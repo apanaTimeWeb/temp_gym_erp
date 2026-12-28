@@ -7,9 +7,9 @@ import {
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/config/superadmin_analytics_dashboard.url_config';
 
 describe('analytics_dashboard strict 1:1 contract', () => {
-  it('owns strictly /superadmin/analytics endpoint and canonical route', () => {
+  it('owns strictly /api/v1/superadmin/analytics endpoint and canonical route', () => {
     expect(SUPERADMIN_ANALYTICS_DASHBOARD_API).toEqual({
-      BASE: '/superadmin/analytics',
+      BASE: '/api/v1/superadmin/analytics',
     });
     expect(SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES).toEqual({
       MAIN: '/frontend_superadmin/superadmin_analytics/analytics_dashboard',

@@ -1,4 +1,4 @@
-const SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_API_BASE = '/superadmin/release-notes';
+const SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_API_BASE = '/api/v1/superadmin/release-notes';
 
 /** Feature-owned navigation and frozen wire endpoints. Only these two contracts are exported. */
 export const SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_ROUTES = {

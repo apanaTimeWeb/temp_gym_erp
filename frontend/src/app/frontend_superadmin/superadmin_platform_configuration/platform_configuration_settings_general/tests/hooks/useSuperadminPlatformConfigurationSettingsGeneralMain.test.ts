@@ -12,7 +12,7 @@ vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_co
     updateSetting,
   }),
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminPlatformConfigurationSettingsGeneralMain', () => {
   it('groups settings by category and clears a saved draft', async () => {

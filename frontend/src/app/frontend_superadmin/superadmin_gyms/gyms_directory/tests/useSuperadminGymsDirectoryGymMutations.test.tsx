@@ -19,7 +19,7 @@ vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin
 }));
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: mocks.confirm }) }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string, values?: Record<string, unknown>) => (values?.name ? `${key}:${values.name}` : key) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryGhostLoginWorkflow', () => ({
   useSuperadminGymsDirectoryGhostLoginWorkflow: () => ({
     startGhostLogin: mocks.startGhostLogin,

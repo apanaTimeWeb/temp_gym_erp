@@ -85,3 +85,4 @@ Disposable PG 19 script covers `35` migrations, `down/up`, empty DB, seed idempo
 
 ## 22. Known Deferred Items
 Live Redis (`6379` closed locally), global `nestjs-i18n` `ValidationExceptionFilter` lookup of `messageKey`, static FE Changelog copy (`v2.4.1`/`v2.4.0`), live NestJS/Next.js HTTP servers, browser/axe/CWV & Python E2E suites.
+- `1.0.1` (2026-12-28): Unit 24 re-audit added `ResponseInterceptor` JSON + secret-free `?format=rag` contract test.

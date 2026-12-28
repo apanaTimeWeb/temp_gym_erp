@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Contract, RBAC, DTO, and isolated DI tests for analytics-dashboard (Gate 8).
 // FLOW: Jest -> TestingModule + ValidationPipe + Reflector (zero sibling imports).
 
-import { ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { IDEMPOTENT_METADATA_KEY } from '@/core/decorators/idempotent.decorator';
 import { ROLES_METADATA_KEY } from '@/core/decorators/roles.decorator';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminAnalyticsDashboardQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-dashboard/dashboard-controllers/superadmin-analytics-dashboard-query.controller';
 import { SuperadminAnalyticsQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-dashboard/dashboard-dto/superadmin-analytics-dashboard-query.dto';
@@ -83,5 +86,42 @@ describe('analytics-dashboard contract & DI suite', () => {
     expect(
       Array.isArray(SUPERADMIN_ANALYTICS_MOCK_SCENARIOS.VALIDATION_ERROR.body.validationErrors),
     ).toBe(true);
+  });
+
+  it('wraps GET /superadmin/analytics in canonical ApiSuccess and serves markdown on ?format=rag', async () => {
+    const sample = SUPERADMIN_ANALYTICS_MOCK_SCENARIOS.ACTIVE.body.data;
+    const res = {
+      status: jest.fn(),
+      setHeader: jest.fn(),
+      getHeader: () => undefined,
+    };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminAnalyticsDashboardQueryController.prototype.getRevenueMetrics,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope).not.toHaveProperty('meta');
+    expect(envelope.data).toEqual(sample);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminAnalyticsDashboardQueryController.prototype.getRevenueMetrics,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Superadmin Revenue Analytics');
   });
 });

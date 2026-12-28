@@ -41,7 +41,7 @@ Platform-scoped Superadmin catalog inside `MASTER_DB` (`tenantScope: 'PLATFORM_S
 - `status`: FE `'INACTIVE'` ↔ DB `'DISABLED'`; `'EXPIRED'` and `'DEPLETED'` derived honestly on read from `valid_until` and `used_count >= max_uses`.
 
 ## 7. Request Validation
-Strict `ValidationPipe` (`transform`, `whitelist`, `forbidNonWhitelisted`). Accepts FE `range`, `kpi`, `status`, `statusFilter`, `startDate`, `endDate`, `search`, `page`, `limit`. Rejects decimal minor units, `% > 100`, impossible/past expiry dates, empty PATCH body, and `status` toggles outside `ACTIVE | INACTIVE`.
+Strict `ValidationPipe` (`transform`, `whitelist`, `forbidNonWhitelisted`). Accepts FE `range`, `kpi`, `status`, `statusFilter`, `startDate`, `endDate`, `search`, `page`, `limit`, `format` (`json|rag`). Rejects decimal minor units, `% > 100`, impossible/past expiry dates, empty PATCH body, invalid `format`, and `status` toggles outside `ACTIVE | INACTIVE`.
 
 ## 8. Concurrency & Invariants
 `PATCH /:id` acquires `SELECT ... FOR UPDATE` inside `UnitOfWork`, rejecting `maxUses < usedCount` with `409 Conflict`. Restore rejects already-active (`409`) or duplicate active code (`23505 → 409`).

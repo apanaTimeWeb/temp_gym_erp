@@ -10,12 +10,13 @@ version: 1.0.0
 # account-security — Autonomous Sub-Module Specification
 
 ## 1. Scope and Non-Scope
-Owns `PATCH /api/v1/superadmin/profile/password` (current-password verification, scrypt rotation, other-session revocation) and `PATCH /api/v1/superadmin/profile/2fa` (password-confirmed `mfa_enabled` toggle returning updated profile). Non-scope: `GET/PATCH /superadmin/profile` and `POST /superadmin/export-data` (sibling `account-profile-overview/`), TOTP QR enrollment (not supplied in frontend contract).
+Owns `GET /api/v1/superadmin/profile/security` (read 2FA/security status with `?format=rag`), `PATCH /api/v1/superadmin/profile/password` (current-password verification, scrypt rotation, other-session revocation), and `PATCH /api/v1/superadmin/profile/2fa` (password-confirmed `mfa_enabled` toggle returning updated profile). Non-scope: `GET/PATCH /api/v1/superadmin/profile` and `POST /api/v1/superadmin/export-data` (sibling `account-profile-overview/`), TOTP QR enrollment (not supplied in frontend contract).
 
 ## 2. Sub-Module Directory & Component Inventory
 `security-{constants,types,exceptions,dto,domain,repositories,mappers,services,controllers,locales,tests}/`, `contracts/`, `account-security.module.ts` (zero migrations — owns 0 new tables).
 
 ## 3. Controller & Endpoint Inventory
+- `SuperadminAccountSecurityQueryController`: `GET /api/v1/superadmin/profile/security` (`@Roles(SUPERADMIN)`, `@RagResponse`, `200`).
 - `SuperadminAccountSecurityCommandController`: `PATCH /api/v1/superadmin/profile/password` (`@Roles(SUPERADMIN)`, `@Idempotent()`, `200`), `PATCH /api/v1/superadmin/profile/2fa` (`@Roles(SUPERADMIN)`, `@Idempotent()`, `200`).
 
 ## 4. Frozen API Contract
@@ -72,7 +73,7 @@ Local `node:crypto` `scrypt` + 16-byte random salt + `timingSafeEqual`; dummy `s
 All TS files carry `// RESPONSIBILITY:` + `// FLOW:` headers and obey `Rule 75` ceilings.
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- ADR: `GET /superadmin/profile` remains owned by `account-profile-overview` (`CONTRACT_GAP` noted in frontend `account_security` §4 — no duplicate route registered).
+- ADR: Dedicated `GET /api/v1/superadmin/profile/security` added inside `SuperadminAccountSecurityQueryController` (with PII-masked `?format=rag`) to close the former sibling HTTP `CONTRACT_GAP` (`account_security` no longer calls `account-profile-overview`).
 - ADR: TOTP secret generation / QR enrollment / OTP verification is **not** declared in `frontend_superadmin/account_security` (`Toggle2FAPayload` carries only `{ enabled, password }`). Backend toggles `mfa_enabled` and clears `mfa_secret_encrypted` on disable without inventing fake TOTP secrets or endpoints.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)

@@ -3,7 +3,8 @@
 import { useState } from 'react';
 
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+
+import { toast } from '@/lib/toast';
 
 import { useSuperadminCommunicationMessagingCenter } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenter';
 import { useSuperadminCommunicationMessagingCenterCompose } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenterCompose';

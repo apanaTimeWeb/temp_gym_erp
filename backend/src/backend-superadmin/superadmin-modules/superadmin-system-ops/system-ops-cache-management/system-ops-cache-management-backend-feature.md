@@ -76,3 +76,4 @@ Zero DDL added or modified; rollback removes module registration and host regist
 
 ## 22. Version History
 - `1.0.0` (2026-12-23): Initial Wave 2C implementation, FE parity/locale fixes, unit/contract specs, and PG 19 tenant-lookup/audit/outbox verification.
+- `1.0.1` (2026-12-28): Unit 30 re-audit added `ResponseInterceptor` JSON + secret-free `?format=rag` contract test.

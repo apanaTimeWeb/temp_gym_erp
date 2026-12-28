@@ -28,7 +28,7 @@
 - `SUPERADMIN.AFFILIATE.DELETED`
 - `SUPERADMIN.AFFILIATE.COMMISSION_PAID`
 
-## Same-DB Write Contract (Pending Unit 04 Consolidation)
+## Same-DB Write Contract
 
 - `POST /api/v1/superadmin/affiliates/:id/pay` atomically inserts a `PAID` row into `MASTER_DB.platform_affiliate_payouts` via local parameterized SQL (zero TS/entity imports from `affiliates-payout-history`).
-- `platform_affiliate_payouts.amount_minor` is currently `integer` (`PAYOUT_TABLE_INT4_MAX = 2_147_483_647`); payouts exceeding that ceiling fail safely with `400 SUPERADMIN.AFFILIATE.PAYOUT_LIMIT_EXCEEDED`. Upgrading `amount_minor` to `BIGINT` belongs to **Unit 04 (`affiliates-payout-history`)**.
+- Sibling migration `1766478400000-SuperadminAffiliatePayouts-UpgradeBigintAndAddMethodColumn.ts` already upgraded `platform_affiliate_payouts.amount_minor` to `BIGINT`. `PAYOUT_TABLE_INT4_MAX = 2_147_483_647` remains enforced in `payout.repository.ts` as a conservative per-payout cap returning `400 SUPERADMIN.AFFILIATE.PAYOUT_LIMIT_EXCEEDED` pending any explicit product/finance cap increase.

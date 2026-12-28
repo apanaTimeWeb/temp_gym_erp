@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { useSuperadminPlatformConfigurationSettingsGeneralPage } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralPage';
 import { useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard';

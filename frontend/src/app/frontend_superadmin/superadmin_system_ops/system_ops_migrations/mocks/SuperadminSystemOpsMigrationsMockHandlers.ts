@@ -28,43 +28,56 @@ export function resetSuperadminSystemOpsMigrationsMockState(): void {
   migrationLogs.splice(0, migrationLogs.length, ...MOCK_MIGRATIONS);
   responsesByIdempotencyKey.clear();
 }
+const MIGRATION_TARGET_VERSION_RE = /^v?\d+(?:\.\d+){1,2}$/;
+
 export const superadminMigrationsHandlers = [
-    http.get('*' + SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE, async () => {
+    http.get('*' + SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE, async ({ request }) => {
         await delay(400);
+        const url = new URL(request.url);
+        const status = url.searchParams.get('status')?.trim();
+        const filtered = status && status !== 'ALL'
+            ? migrationLogs.filter((item) => item.status === status)
+            : migrationLogs;
         return HttpResponse.json<ApiResponse<MigrationLog[]>>({
             success: true,
             message: 'Success',
-            data: migrationLogs,
+            data: filtered,
             requestId: crypto.randomUUID(),
         });
     }),
     http.post('*' + SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.TRIGGER, async ({ request }) => {
         await delay(600);
-        const body = (await request.json()) as { targetVersion?: unknown };
-        const targetVersion = typeof body.targetVersion === 'string' ? body.targetVersion.trim() : '';
+        let parsed: unknown;
+        try {
+            parsed = await request.json();
+        } catch {
+            return HttpResponse.json({ success: false, message: 'Invalid JSON payload.', error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST, requestId: crypto.randomUUID(), data: null }, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST });
+        }
+        const rawVersion = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as { targetVersion?: unknown }).targetVersion : undefined;
+        const targetVersion = typeof rawVersion === 'string' ? rawVersion.trim() : '';
         const idempotencyKey = request.headers.get('Idempotency-Key')?.trim();
-        if (!idempotencyKey || !targetVersion) {
-            return HttpResponse.json({ success: false, message: !idempotencyKey ? 'An idempotency key is required.' : 'A target version is required.', errorCode: 'VALIDATION_ERROR', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST, requestId: crypto.randomUUID(), data: null}, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST });
+        if (!idempotencyKey || !targetVersion || !MIGRATION_TARGET_VERSION_RE.test(targetVersion)) {
+            return HttpResponse.json({ success: false, message: !idempotencyKey ? 'An idempotency key is required.' : 'A valid target version is required.', error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST, requestId: crypto.randomUUID(), data: null}, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST });
         }
         const previous = responsesByIdempotencyKey.get(idempotencyKey);
         if (previous) {
             if (previous.targetVersion !== targetVersion) {
-                return HttpResponse.json({ success: false, message: 'This idempotency key was already used for a different target version.', errorCode: 'CONFLICT', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT, requestId: crypto.randomUUID(), data: null}, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT });
+                return HttpResponse.json({ success: false, message: 'This idempotency key was already used for a different target version.', error: 'Conflict', errorCode: 'CONFLICT', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT, requestId: crypto.randomUUID(), data: null}, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT });
             }
-            return HttpResponse.json<ApiResponse<MigrationLog>>({ success: true, message: 'Migration already triggered for this intent', data: previous.response, requestId: crypto.randomUUID()});
+            return HttpResponse.json<ApiResponse<MigrationLog>>({ success: true, message: 'Migration already triggered for this intent', data: previous.response, requestId: crypto.randomUUID() }, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.ACCEPTED });
         }
         const newMigration: MigrationLog = {
             id: `migration-${Date.now()}-${responsesByIdempotencyKey.size + 1}`,
             version: targetVersion,
             description: 'Manual schema rollout',
             appliedAt: null,
-            status: SUPERADMIN_MIGRATION_STATUS_CODES.IN_PROGRESS,
+            status: SUPERADMIN_MIGRATION_STATUS_CODES.PENDING,
             targetTenants: 'ALL',
             durationMs: null,
             errorLog: null,
         };
         migrationLogs.unshift(newMigration);
         responsesByIdempotencyKey.set(idempotencyKey, { targetVersion, response: newMigration });
-        return HttpResponse.json<ApiResponse<MigrationLog>>({ success: true, message: 'Migration triggered', data: newMigration, requestId: crypto.randomUUID()});
+        return HttpResponse.json<ApiResponse<MigrationLog>>({ success: true, message: 'Migration triggered', data: newMigration, requestId: crypto.randomUUID() }, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.ACCEPTED });
     }),
 ];

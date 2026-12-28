@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { describe, expect, it, vi } from 'vitest';
 
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
@@ -22,7 +22,7 @@ vi.mock('@/lib/usePermissions', () => ({
   }),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const sampleInvoice: SaaSInvoice = {
   id: 'INV-1',

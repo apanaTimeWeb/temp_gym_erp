@@ -45,7 +45,7 @@ Owns `MASTER_DB.platform_superadmin_profiles` (`PK_platform_superadmin_profiles`
 Idempotency distributed lock keys managed solely by host `IdempotencyService`.
 
 ## 11. Event Emitter & Consumer Registry
-Emits `SUPERADMIN.ACCOUNT_PROFILE.UPDATED` and `SUPERADMIN.ACCOUNT_EXPORT.REQUESTED` via `events_outbox`. Worker emits `EXPORT.DATA.COMPLETED` on completion (matches frontend `export.completed` listener).
+Emits `SUPERADMIN.ACCOUNT_PROFILE.UPDATED` and `SUPERADMIN.ACCOUNT_EXPORT.REQUESTED` via `events_outbox`. Canonical completion event in `EVENT_REGISTRY` is `EXPORT.DATA.COMPLETED` (aligned 1:1 with frontend `useSuperadminAccountProfileOverviewDataExportMutation` listener). Note: downstream BullMQ + S3 export worker consumer for `SUPERADMIN.ACCOUNT_EXPORT.REQUESTED` is NOT yet implemented in the repository (`CONTRACT_MISSING` / pending worker integration).
 
 ## 12. Background Jobs & Distributed Queue Tasks
 Async export job decoupled via `events_outbox` (`OutboxRelayService`).

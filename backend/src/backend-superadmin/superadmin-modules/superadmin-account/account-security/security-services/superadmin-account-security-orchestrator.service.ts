@@ -50,6 +50,17 @@ export class SuperadminAccountSecurityOrchestratorService {
     private readonly cryptoService: SuperadminAccountSecurityCryptoService,
   ) {}
 
+  /** Returns the authenticated Superadmin's sanitized security profile (including 2FA flag). */
+  async getSecurityProfile(userId: string): Promise<SuperadminSecurityProfileWireData> {
+    const profileRow = await this.readRepo.findProfileByUserId(userId);
+    if (!profileRow) {
+      throw new SuperadminAccountSecurityNotFoundException();
+    }
+    return SuperadminAccountSecurityMapper.toWire(
+      SuperadminAccountSecurityMapper.toDomain(profileRow),
+    );
+  }
+
   /** Verifies current password, hashes new password with scrypt, revokes other sessions, and persists atomically. */
   async updatePassword(
     userId: string,
@@ -128,11 +139,12 @@ export class SuperadminAccountSecurityOrchestratorService {
         payload: fingerprint,
       },
       async () => {
-        await this.verifyPassword(userId, dto.password);
+        const previousEnabled = await this.verifyPassword(userId, dto.password);
         await this.unitOfWork.execute(dataSource, (session) =>
           this.writeRepo.updateTwoFactorFlag(session.manager, {
             userId,
             enabled: dto.enabled,
+            previousEnabled,
             correlationId: requestId,
             ipAddress: ctx?.client.ipAddress ?? null,
           }),
@@ -168,7 +180,7 @@ export class SuperadminAccountSecurityOrchestratorService {
     };
   }
 
-  private async verifyPassword(userId: string, suppliedPassword: string): Promise<void> {
+  private async verifyPassword(userId: string, suppliedPassword: string): Promise<boolean> {
     const credentials = await this.readRepo.findCredentialsByUserId(userId);
     const valid = await this.cryptoService.verifyPassword(
       suppliedPassword,
@@ -180,5 +192,6 @@ export class SuperadminAccountSecurityOrchestratorService {
     if (!valid) {
       throw new SuperadminAccountSecurityInvalidPasswordException();
     }
+    return Boolean(credentials.mfa_enabled);
   }
 }

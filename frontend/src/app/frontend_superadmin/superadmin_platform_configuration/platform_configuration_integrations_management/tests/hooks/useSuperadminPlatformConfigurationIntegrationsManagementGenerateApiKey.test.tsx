@@ -19,7 +19,7 @@ vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_co
   generateSuperadminApiKey: vi.fn(),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminPlatformConfigurationIntegrationsManagementGenerateApiKey', () => {
   beforeEach(() => {

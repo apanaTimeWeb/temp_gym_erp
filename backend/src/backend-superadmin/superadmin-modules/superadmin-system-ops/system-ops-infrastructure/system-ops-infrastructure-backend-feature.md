@@ -4,7 +4,7 @@ domain: superadmin-system-ops
 submodule: system-ops-infrastructure
 database: MASTER_DB
 status: IMPLEMENTED_WAVE_2C_TSDB_DEFERRED
-version: 1.0.0
+version: 1.0.1
 ---
 
 # `system-ops-infrastructure` — Backend Feature Specification
@@ -77,3 +77,4 @@ Zero DDL; rollback removes module registration and host registry entries cleanly
 
 ## 22. Version History
 - `1.0.0` (2026-12-23): Initial Wave 2C implementation, FE CSS token / locale / Refresh fixes, unit/contract specs, and PG 19 verification.
+- `1.0.1` (2026-12-28): Unit 31 full-stack audit — verified clean production BE (`ResponseInterceptor`-compatible array/object payloads, zero raw `throw new Error`, zero `exports:`, zero DDL, `4/7` core slots, EN/HI parity), added `ResponseInterceptor` JSON (no `statusCode`) + secret-free `?format=rag` contract tests across all 3 endpoints, and aligned FE `url_config.ts` / MSW / `superadminMockHandlers.ts` to `/api/v1`.

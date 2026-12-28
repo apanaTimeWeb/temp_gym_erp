@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }) }));
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/api/superadmin_system_ops_migrations.api", () => ({ migrationsApi: { startMigration: vi.fn() } }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 type StartMigrationResult = ApiResponse<{ id: string; version: string; status: string }>;
 
@@ -34,7 +34,7 @@ describe('useSuperadminSystemOpsMigrationsDeploymentMutation', () => {
   });
 
   it('preserves domain error messages and distinguishes transport failures', async () => {
-    const { toast } = await import('sonner');
+    const { toast } = await import('@/lib/toast');
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const { result } = renderHook(() => useSuperadminSystemOpsMigrationsDeploymentMutation(), { wrapper });

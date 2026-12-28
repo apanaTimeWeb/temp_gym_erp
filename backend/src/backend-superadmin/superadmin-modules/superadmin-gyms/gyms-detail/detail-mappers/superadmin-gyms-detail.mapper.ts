@@ -7,6 +7,7 @@ import {
   computeGymHealthScore,
   resolveGymDetailStatus,
 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/detail-domain/superadmin-gyms-detail.domain';
+import { SuperadminGymDetailNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/detail-exceptions/superadmin-gyms-detail.exceptions';
 
 import type {
   GymDetailAggregateBundle,
@@ -23,7 +24,7 @@ export class SuperadminGymsDetailMapper {
   static toPayload(bundle: GymDetailAggregateBundle): SuperadminGymDetailPayload {
     const row = bundle.gym;
     if (!row) {
-      throw new Error('Cannot map null gym row to SuperadminGymDetailPayload.');
+      throw new SuperadminGymDetailNotFoundException('Cannot map null gym row to SuperadminGymDetailPayload.');
     }
     const status = resolveGymDetailStatus(row.access_status, row.subscription_state);
     const createdIso = toIso(row.created_at);

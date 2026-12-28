@@ -42,9 +42,10 @@ export class SuperadminSupportTicketsQueryController {
   async listTickets(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: SuperadminTicketsListQueryDto,
-  ): Promise<{ items: SupportTicketWire[]; meta: SupportTicketsPaginationMeta }> {
+  ): Promise<{ data: SupportTicketWire[]; meta: SupportTicketsPaginationMeta }> {
     if (!actor) throw new SuperadminSupportUnauthenticatedException();
-    return this.queryService.listTickets(query);
+    const { items, meta } = await this.queryService.listTickets(query);
+    return { data: items, meta };
   }
 
   /** Returns single ticket detail including chronological messages. */

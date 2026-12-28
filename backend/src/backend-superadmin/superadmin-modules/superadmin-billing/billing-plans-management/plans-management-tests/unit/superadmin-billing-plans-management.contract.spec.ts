@@ -1,14 +1,18 @@
 // RESPONSIBILITY: Contract tests validating DTO boundaries, auth rejection, idempotency replay headers, and 8-state envelopes.
 // FLOW: Jest --runInBand -> class-validator + controllers + PLANS_MOCK_SCENARIOS.
 
-import { HttpStatus } from '@nestjs/common';
+import { ExecutionContext, HttpStatus } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
+import { SuperadminBillingPlansQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-controllers/superadmin-billing-plans-query.controller';
 import { SuperadminPlanCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-dto/superadmin-billing-plans-create.dto';
 import { SuperadminPlansListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-dto/superadmin-billing-plans-list-query.dto';
 import { SuperadminPlanUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-exceptions/superadmin-billing-plans-management.exceptions';
@@ -128,5 +132,56 @@ describe('billing-plans-management contract & DTO verification', () => {
     expect(PLANS_MOCK_SCENARIOS.conflictActiveTenants.statusCode).toBe(HttpStatus.CONFLICT);
     expect(PLANS_MOCK_SCENARIOS.notFound.statusCode).toBe(HttpStatus.NOT_FOUND);
     expect(PLANS_MOCK_SCENARIOS.serverError.statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('accepts ?format=rag, wraps JSON in ApiSuccess with meta, and emits PII-free markdown', async () => {
+    const ragQuery = plainToInstance(SuperadminPlansListQueryDto, { format: 'RAG' });
+    expect(await validate(ragQuery)).toHaveLength(0);
+    expect(ragQuery.format).toBe('rag');
+
+    const badFormat = plainToInstance(SuperadminPlansListQueryDto, { format: 'xml' });
+    expect((await validate(badFormat)).length).toBeGreaterThanOrEqual(1);
+
+    const sample = {
+      data: PLANS_MOCK_SCENARIOS.success.data,
+      meta: {
+        total: PLANS_MOCK_SCENARIOS.success.data.length,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+      message: PLANS_MOCK_SCENARIOS.success.message,
+    };
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminBillingPlansQueryController.prototype.listPlans,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.meta).toEqual(sample.meta);
+    expect(envelope.data).toEqual(sample.data);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminBillingPlansQueryController.prototype.listPlans,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Superadmin SaaS Plans');
   });
 });

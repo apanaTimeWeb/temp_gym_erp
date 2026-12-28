@@ -1,4 +1,4 @@
-// Ambient host contracts required by the isolated feature ZIP guarantee.
+// Ambient host contracts required by the isolated feature ZIP guarantee (7/7 cap).
 // Kept 1:1 with host src/lib/* and src/components/ui/* public signatures.
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
@@ -97,4 +97,23 @@ export interface ConfirmContextValue {
   }
 export const ConfirmProvider: import('react').ComponentType<{ children: import('react').ReactNode }>;
 export function useConfirm(): ConfirmContextValue;
+}
+
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    description?: string;
+    duration?: number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
 }

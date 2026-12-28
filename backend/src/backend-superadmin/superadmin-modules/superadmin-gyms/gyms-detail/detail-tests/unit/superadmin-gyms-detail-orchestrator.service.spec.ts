@@ -1,10 +1,14 @@
 // RESPONSIBILITY: Unit & contract tests for gyms-detail live mapping, auth denial, 404 handling, DTO validation, and RAG redaction (Rule 101).
 // FLOW: Isolated harness -> SuperadminGymsDetailQueryController & OrchestratorService.
 
+import { Reflector } from '@nestjs/core';
+
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminGymsDetailQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/detail-controllers/superadmin-gyms-detail-query.controller';
 import { SuperadminGymDetailQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/detail-dto/superadmin-gyms-detail-query.dto';
@@ -18,6 +22,7 @@ import { createGymsDetailTestHarness } from '@/backend-superadmin/superadmin-mod
 import { buildGymDetailRowSeed } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/detail-tests/harness/gyms-detail.seed';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { ExecutionContext } from '@nestjs/common';
 
 const ACTOR: AuthenticatedActor = {
   userId: '44444444-4444-4444-8444-444444441901',
@@ -95,5 +100,45 @@ describe('SuperadminGymsDetailOrchestratorService', () => {
     await expect(controller.getBusinessOverview(ACTOR, okDto)).rejects.toThrow(
       SuperadminGymDetailNotFoundException,
     );
+  });
+
+  it('wraps GET /business-overview in canonical ApiSuccess and emits PII-free markdown on ?format=rag', async () => {
+    const seed = buildGymDetailRowSeed();
+    const moduleRef = await createGymsDetailTestHarness({
+      readRepo: { fetchGymOverviewRows: jest.fn().mockResolvedValue(seed) },
+    });
+    const service = moduleRef.get(SuperadminGymsDetailOrchestratorService);
+    const sample = await service.getBusinessOverview(seed.gym!.id);
+
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminGymsDetailQueryController.prototype.getBusinessOverview,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.data).toEqual(sample);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminGymsDetailQueryController.prototype.getBusinessOverview,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(String(ragOutput)).not.toContain('owner@irontemple.in');
+    expect(String(ragOutput)).not.toContain('9876543210');
+    expect(String(ragOutput)).not.toContain('Aarav Mehta');
   });
 });

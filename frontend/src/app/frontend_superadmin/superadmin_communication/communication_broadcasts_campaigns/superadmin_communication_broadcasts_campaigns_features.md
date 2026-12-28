@@ -121,13 +121,13 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[BASE]` | `"/superadmin/broadcasts"` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[TENANTS]` | `"/superadmin/broadcasts/tenants"` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DETAIL]` | `(id: string) => `/superadmin/broadcasts/${encodeURIComponent(id)}`` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DETAIL_PATTERN]` | `"/superadmin/broadcasts/:id"` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[RECIPIENT_COUNT]` | `"/superadmin/broadcasts/recipient-count"` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DELIVER_TO_RECIPIENT]` | `(broadcastId: string, recipientId: string) => `/superadmin/broadcasts/${encodeURIComponent(broadcastId)}/deliveries/${encodeURIComponent(recipientId)}`` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DELIVER_TO_RECIPIENT_PATTERN]` | `"/superadmin/broadcasts/:id/deliveries/:recipientId"` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[BASE]` | `"/api/v1/superadmin/broadcasts"` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[TENANTS]` | `"/api/v1/superadmin/broadcasts/tenants"` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DETAIL]` | ``(id: string) => `/api/v1/superadmin/broadcasts/${encodeURIComponent(id)}` `` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DETAIL_PATTERN]` | `"/api/v1/superadmin/broadcasts/:id"` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[RECIPIENT_COUNT]` | `"/api/v1/superadmin/broadcasts/recipient-count"` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DELIVER_TO_RECIPIENT]` | ``(broadcastId: string, recipientId: string) => `/api/v1/superadmin/broadcasts/${encodeURIComponent(broadcastId)}/deliveries/${encodeURIComponent(recipientId)}` `` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DELIVER_TO_RECIPIENT_PATTERN]` | `"/api/v1/superadmin/broadcasts/:id/deliveries/:recipientId"` |
 
 ### Route config and contract boundaries
 
@@ -626,6 +626,7 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 
 - Paired backend owner: `backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/` (`7` routes under `/api/v1/superadmin/broadcasts`, `UserRole.SUPERADMIN`, `MASTER_DB` only).
 - Forward additive migration `1766478640000-SuperadminBroadcasts-AddCampaignMetadataColumns.ts` adds `target_gym_ids`, `sent_at`, and `audience` (`plat_bcast_audience_enum`); applied migration `1766477620000` remains untouched.
-- Truthful delivery queueing (`Rule 113`): `POST /superadmin/broadcasts/:id/deliveries/:recipientId` persists `PENDING` + emits `SUPERADMIN.BROADCAST.DELIVERY_REQUESTED`; FE `SuperadminBroadcastDeliveryStatusSchema`, delivery hook, queue hook/modal, EN/HI locales (`queued_for_delivery`), and Vitest tests aligned to display `QUEUED` honestly without falsely claiming `DELIVERED`.
-- Privacy & contract alignment: `GET /tenants` omits optional `ownerName`/`phone` PII (selector falls back to non-PII `gym.plan`); `DELETE /:id` returns `data: {}`; `BroadcastModalData` uses localized fallback messages.
+- Truthful delivery queueing (`Rule 113`): `POST /api/v1/superadmin/broadcasts/:id/deliveries/:recipientId` persists `PENDING` + emits `SUPERADMIN.BROADCAST.DELIVERY_REQUESTED`; FE `SuperadminBroadcastDeliveryStatusSchema`, delivery hook, queue hook/modal, EN/HI locales (`queued_for_delivery`), and Vitest tests aligned to display `QUEUED` honestly without falsely claiming `DELIVERED`.
+- Privacy & contract alignment: `GET /api/v1/superadmin/broadcasts/tenants` omits optional `ownerName`/`phone` PII (selector falls back to non-PII `gym.plan`); `DELETE /:id` returns `data: {}`; `BroadcastModalData` uses localized fallback messages.
+- Unit 15 code-level audit refresh (`2026-12-28`): Added `/api/v1` prefix to all 7 URL config entries, migrated direct `'sonner'` imports to `@/lib/toast` (`contracts/host-stubs.d.ts` trimmed to `7/7` core infrastructure contracts: `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/lib/toast`, `@/hooks/useUrlState`, `@/components/ui/Feedback/ConfirmProvider`; UI primitive `@/components/ui/SearchableDropdown` documented outside the `7/7` core stub cap), hardened `superadminMockHandlers.ts` (PII-free tenants, real active count, truthful `PENDING` delivery shape, `400`/`404`, PATCH whitelist, `limit <= 100` & `meta`), and added `ResponseInterceptor` JSON + `?format=rag` BE contract test. Live browser, PostgreSQL, Redis, and relay worker execution remain `DEFERRED_TO_HOST_RUNTIME`.
 

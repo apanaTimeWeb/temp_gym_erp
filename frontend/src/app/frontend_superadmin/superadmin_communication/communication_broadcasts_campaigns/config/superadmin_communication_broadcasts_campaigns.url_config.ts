@@ -7,13 +7,13 @@
 export const SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_ROUTES = { MAIN: "/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns" } as const;
 
 export const SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API = {
-  BASE: '/superadmin/broadcasts',
-  TENANTS: '/superadmin/broadcasts/tenants',
-  DETAIL: (id: string) => `/superadmin/broadcasts/${encodeURIComponent(id)}`,
-  DETAIL_PATTERN: '/superadmin/broadcasts/:id',
-  RECIPIENT_COUNT: '/superadmin/broadcasts/recipient-count',
-  DELIVER_TO_RECIPIENT: (broadcastId: string, recipientId: string) => `/superadmin/broadcasts/${encodeURIComponent(broadcastId)}/deliveries/${encodeURIComponent(recipientId)}`,
-  DELIVER_TO_RECIPIENT_PATTERN: '/superadmin/broadcasts/:id/deliveries/:recipientId',
+  BASE: '/api/v1/superadmin/broadcasts',
+  TENANTS: '/api/v1/superadmin/broadcasts/tenants',
+  DETAIL: (id: string) => `/api/v1/superadmin/broadcasts/${encodeURIComponent(id)}`,
+  DETAIL_PATTERN: '/api/v1/superadmin/broadcasts/:id',
+  RECIPIENT_COUNT: '/api/v1/superadmin/broadcasts/recipient-count',
+  DELIVER_TO_RECIPIENT: (broadcastId: string, recipientId: string) => `/api/v1/superadmin/broadcasts/${encodeURIComponent(broadcastId)}/deliveries/${encodeURIComponent(recipientId)}`,
+  DELIVER_TO_RECIPIENT_PATTERN: '/api/v1/superadmin/broadcasts/:id/deliveries/:recipientId',
 } as const;
 
 

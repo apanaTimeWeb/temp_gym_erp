@@ -19,8 +19,8 @@ Provides Superadmins a live audit ledger of settled and pending affiliate commis
 
 ## 4. Strict 1:1 API Ownership (`config/superadmin_affiliates_payout_history.url_config.ts`)
 Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_API` (`as const`):
-- `GET /superadmin/affiliates/payout-history` (`PAYOUT_HISTORY`) — Fetch filtered, paginated payout ledger validated with `SuperadminAffiliatesPayoutHistoryDataSchema`.
-- Sibling `/superadmin/affiliates*` CRUD/mutation endpoints are excluded per Rule 11.
+- `GET /api/v1/superadmin/affiliates/payout-history` (`PAYOUT_HISTORY`) — Fetch filtered, paginated payout ledger validated with `SuperadminAffiliatesPayoutHistoryDataSchema`.
+- Sibling `/api/v1/superadmin/affiliates*` CRUD/mutation endpoints are excluded per Rule 11.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
 - `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS` in `api/superadmin_affiliates_payout_history.query_keys.ts` (`all`, `scoped(scope?)`, `lists`, `list(queryParams)`, `scopedList(scope?, queryParams)`).
@@ -34,7 +34,7 @@ Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_A
 - Filter controls validate untrusted URL query parameters through `normalizePayoutHistoryUrlState()` before issuing API calls.
 
 ## 8. Security & Server-Side RBAC Enforcement
-- Host Superadmin shell enforces authenticated `SUPER_ADMIN` navigation; backend `/superadmin/affiliates/payout-history` validates HTTP-only session cookie and Superadmin RBAC claims server-side.
+- Host Superadmin shell enforces authenticated `SUPERADMIN` navigation; backend `/api/v1/superadmin/affiliates/payout-history` validates HTTP-only session cookie and Superadmin RBAC claims server-side.
 
 ## 9. PII & Data Classification Table
 | Field | Source | Classification | Storage / Masking Policy |
@@ -97,4 +97,4 @@ Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_A
 
 ## 22. Known Constraints & Audit Sign-Off
 - **Backend Parity Note (2026-12-23):** Live endpoint `GET /api/v1/superadmin/affiliates/payout-history` backed by `MASTER_DB.platform_affiliate_payouts` (`amount_minor BIGINT`, `method` enum `'BANK_TRANSFER' | 'PAYPAL'`). `normalizePayoutHistoryUrlState()` clamps `limit` to `100` matching backend DTO validation. DB `'PAID'` maps to `'COMPLETED'`; `'PROCESSING'`/`'FAILED'` currently project to `'PENDING'` pending future UI badge decision.
-- Requires live backend `GET /superadmin/affiliates/payout-history` returning `ApiResponse<AffiliatePayoutRecord[]>`.
+- Requires live backend `GET /api/v1/superadmin/affiliates/payout-history` returning `ApiResponse<AffiliatePayoutRecord[]>`.

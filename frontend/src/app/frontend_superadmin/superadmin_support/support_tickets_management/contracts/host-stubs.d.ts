@@ -96,3 +96,22 @@ declare module '@/components/ui/Feedback/ConfirmProvider' {
   }
   export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
 }
+
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    description?: string;
+    duration?: number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
+}

@@ -119,13 +119,13 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[BASE]` | `"/superadmin/saas-billing/invoices"` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[MANUAL_PAYMENT]` | `"/superadmin/saas-billing/invoices/manual-payment"` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[TENANTS]` | `"/superadmin/saas-billing/invoices/tenants"` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[DOWNLOAD]` | `(invoiceId: string) => `/superadmin/saas-billing/invoices/${encodeURIComponent(invoiceId)}/download`` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[EXPORT]` | `"/superadmin/saas-billing/invoices/export"` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[RESEND]` | `(invoiceId: string) => `/superadmin/saas-billing/invoices/${encodeURIComponent(invoiceId)}/resend`` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[RECOVERY_CENTER.BACKEND_API.BASE]` | `"/superadmin/saas-billing/invoices/recovery-center"` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[BASE]` | `"/api/v1/superadmin/saas-billing/invoices"` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[MANUAL_PAYMENT]` | `"/api/v1/superadmin/saas-billing/invoices/manual-payment"` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[TENANTS]` | `"/api/v1/superadmin/saas-billing/invoices/tenants"` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[DOWNLOAD]` | `(invoiceId: string) => \`/api/v1/superadmin/saas-billing/invoices/${encodeURIComponent(invoiceId)}/download\`` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[EXPORT]` | `"/api/v1/superadmin/saas-billing/invoices/export"` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[RESEND]` | `(invoiceId: string) => \`/api/v1/superadmin/saas-billing/invoices/${encodeURIComponent(invoiceId)}/resend\`` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[RECOVERY_CENTER.BACKEND_API.BASE]` | `"/api/v1/superadmin/saas-billing/invoices/recovery-center"` |
 
 ### Manual-payment currency-unit boundary
 
@@ -394,7 +394,7 @@ The role-level layout/navigation dependencies remain visible in imports because 
   - Added `isPending` re-entry guards across `export`/`download`/`resend`/`handleLogManualPayment`, fail-closed `try/catch` confirm on manual payment, empty `response.message` toast fallbacks + 4 EN/HI keys, and `parseSafeHttpUrl`/SSR/`.catch()` fail-closed handling in `useUnsavedChangesGuard`.
   - Replaced cross-module `.superadmin-page-title` with `text-page-title font-bold` in `Header.tsx`; added `useId()` `aria-labelledby` in `SectionErrorBoundary.tsx`; added `aria-busy` on modal submit & row/card action buttons; added `max-w-full` guards on skeletons, header export CTA, and modal submit button.
   - Replaced magic HTTP numbers with `StatusCodes` in mock scenarios; fixed EN/HI `module.name` and 3 Hindi ellipses (`155/155` parity); upgraded tests (removed all `12` `as never` casts, mocked `usePermissions`, added `scopedKey`, `5xx`/raw error masking, and HI rendering tests).
-- **External / Host Gaps (`NOT_VERIFIED`):** Backend repo / OpenAPI types / `TENANTS` composite ownership endpoint, `scrollbar-thin` / `custom-scrollbar` / `custom-date-input` helper classes not defined in host `globals.css`, hardcoded Zod validation messages in `manual_payment_form.schemas.ts`, and `node_modules` absent (`tsc`/`eslint`/`vitest`/`next build` unexecuted; browser verification waived by user). Do not guess backend contracts.
+- **External / Host Runtime Gaps (`DEFERRED_TO_HOST_RUNTIME`):** All `7` endpoints are implemented in `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/` (`/api/v1/superadmin/saas-billing/invoices`). Live PostgreSQL/Redis, live S3 upload/download smoke tests, live SMTP outbox consumer, and Playwright browser checks remain deferred. Optional CSS helper classes (`scrollbar-thin` / `custom-scrollbar` / `custom-date-input`) and Zod message i18n in `manual_payment_form.schemas.ts` remain tracked hygiene notes.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

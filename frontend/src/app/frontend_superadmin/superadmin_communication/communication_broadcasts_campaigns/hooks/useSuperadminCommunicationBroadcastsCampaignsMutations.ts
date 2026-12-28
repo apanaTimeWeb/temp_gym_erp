@@ -3,9 +3,8 @@ import { useMemo } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations as useFeedbackTranslations } from 'next-intl';
-import { toast } from 'sonner';
-
 import { usePermissions } from '@/lib/usePermissions';
+import { toast } from '@/lib/toast';
 
 import { broadcastsApi } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.api';
 import { SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.query_keys';

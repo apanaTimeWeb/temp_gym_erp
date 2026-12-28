@@ -32,7 +32,7 @@ vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => true, user: { id: 'sa_1', tenantId: 'tenant_1' } }),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminAccountProfileOverviewPage hook', () => {
   beforeEach(() => {

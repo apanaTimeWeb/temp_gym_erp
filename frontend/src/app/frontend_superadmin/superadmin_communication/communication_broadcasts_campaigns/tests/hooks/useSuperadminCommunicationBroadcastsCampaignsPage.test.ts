@@ -13,7 +13,7 @@ const setQueueModalOpen = vi.fn();
 const setQueueBroadcastId = vi.fn();
 
 vi.mock('next-intl', () => ({ useTranslations: vi.fn(() => (key: string) => key) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/hooks/useSuperadminCommunicationBroadcastsCampaignsUnsavedChangesGuard', () => ({ useSuperadminCommunicationBroadcastsCampaignsUnsavedChangesGuard: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/hooks/useSuperadminCommunicationBroadcastsCampaignsData', () => ({
     useSuperadminCommunicationBroadcastsCampaignsData: vi.fn(() => ({

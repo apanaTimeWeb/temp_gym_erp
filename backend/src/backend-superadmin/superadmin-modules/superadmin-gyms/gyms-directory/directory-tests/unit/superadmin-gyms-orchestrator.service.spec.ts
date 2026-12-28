@@ -4,8 +4,12 @@
 import 'reflect-metadata';
 
 import { HttpStatus } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+
+import { firstValueFrom, of } from 'rxjs';
 
 import { TenantDbLifecycleStatus } from '@/core/constants/auth.roles.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import {
   GymAccessStatus,
@@ -24,6 +28,8 @@ import { SuperadminGymMapper } from '@/backend-superadmin/superadmin-modules/sup
 import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-orchestrator.service';
 import { createGymsDirectoryTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-tests/harness/gyms-directory.harness';
 import { buildGymDomainSeed } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-tests/harness/gyms-directory.seed';
+
+import type { ExecutionContext } from '@nestjs/common';
 
 describe('SuperadminGymsOrchestratorService', () => {
   it('encrypts Aadhaar PII, writes lifecycle event + outbox, and returns 201 envelope without ciphertext', async () => {
@@ -226,5 +232,43 @@ describe('SuperadminGymsOrchestratorService', () => {
     expect(Reflect.getMetadata('path', SuperadminGymsQueryController.prototype.listPlans)).toBe(
       'plans',
     );
+  });
+
+  it('wraps GET /gyms in canonical ApiSuccess with meta and emits PII-free markdown on ?format=rag', async () => {
+    const wire = SuperadminGymMapper.toWire(buildGymDomainSeed());
+    const sample = {
+      data: [wire],
+      meta: { total: 1, page: 1, limit: 20, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+    };
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminGymsQueryController.prototype.listGyms,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.meta).toEqual(sample.meta);
+    expect(envelope.data).toEqual(sample.data);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminGymsQueryController.prototype.listGyms,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(String(ragOutput)).not.toContain('ownerEmail');
+    expect(String(ragOutput)).not.toContain('phone');
   });
 });

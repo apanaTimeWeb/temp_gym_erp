@@ -20,13 +20,13 @@ Manages platform partner and reseller affiliates:
 
 ## 4. Strict 1:1 API Ownership (`config/superadmin_affiliates_management.url_config.ts`)
 Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFILIATES_MANAGEMENT_API` (`as const`):
-- `GET /superadmin/affiliates` (`LIST`) — Paginated affiliate list validated with `SuperadminAffiliatesListDataSchema`.
-- `POST /superadmin/affiliates` (`CREATE`) — Create affiliate with `Idempotency-Key`.
-- `PATCH /superadmin/affiliates/:id` (`DETAIL`) — Update affiliate with `Idempotency-Key`.
-- `PATCH /superadmin/affiliates/:id/status` (`STATUS`) — Toggle `ACTIVE`/`INACTIVE` with `Idempotency-Key`.
-- `DELETE /superadmin/affiliates/:id` (`DELETE`) — Delete affiliate with `Idempotency-Key`.
-- `POST /superadmin/affiliates/:id/pay` (`PAY_COMMISSION`) — Pay pending commission with `Idempotency-Key`.
-- Sibling `/superadmin/affiliates/payout-history` endpoint is excluded per Rule 11.
+- `GET /api/v1/superadmin/affiliates` (`LIST`) — Paginated affiliate list validated with `SuperadminAffiliatesListDataSchema` (`limit` clamped `<= 100` per backend `@Max(100)`).
+- `POST /api/v1/superadmin/affiliates` (`CREATE`) — Create affiliate with `Idempotency-Key`.
+- `PATCH /api/v1/superadmin/affiliates/:id` (`DETAIL`) — Update affiliate with `Idempotency-Key`.
+- `PATCH /api/v1/superadmin/affiliates/:id/status` (`STATUS`) — Toggle `ACTIVE`/`INACTIVE` with `Idempotency-Key`.
+- `DELETE /api/v1/superadmin/affiliates/:id` (`DELETE`) — Delete affiliate with `Idempotency-Key`.
+- `POST /api/v1/superadmin/affiliates/:id/pay` (`PAY_COMMISSION`) — Pay pending commission with `Idempotency-Key`.
+- Sibling `/api/v1/superadmin/affiliates/payout-history` endpoint is excluded per Rule 11.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
 - `SUPERADMIN_AFFILIATES_QUERY_KEYS` in `api/superadmin_affiliates_management.query_keys.ts` (`all`, `scoped(scope?)`, `lists`, `list(queryParams)`, `scopedList(scope?, queryParams)`).
@@ -43,7 +43,7 @@ Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFIL
 - `useSuperadminAffiliatesManagementUnsavedChangesGuard` intercepts dirty form closes and route navigation; `useSuperadminAffiliatesManagementDialogA11y` manages focus trap, `Esc` dismissal, scroll lock, and trigger focus restoration.
 
 ## 8. Security & Server-Side RBAC Enforcement
-- Host Superadmin middleware gates UI access; backend `/superadmin/affiliates*` endpoints enforce `SUPER_ADMIN` role authorization, CSRF validation, HTTP-only cookies, uniqueness checks on `referralCode`, and idempotency deduplication.
+- Host Superadmin middleware gates UI access; backend `/api/v1/superadmin/affiliates*` endpoints enforce `SUPERADMIN` role authorization, CSRF validation, HTTP-only cookies, uniqueness checks on `referralCode`, and idempotency deduplication.
 
 ## 9. PII & Data Classification Table
 | Field | Source | Classification | Storage / Masking Policy |
@@ -97,7 +97,7 @@ Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFIL
 - **Split Decision:** **NO SPLIT** — all actions belong to one cohesive `affiliates` entity lifecycle; payout history is already separated in `affiliates_payout_history`.
 
 ## 19. Dependencies & Host Compatibility
-- Approved libs only (`next`, `react`, `@tanstack/react-query`, `react-hook-form`, `zod`, `next-intl`, `lucide-react`, `sonner`, `date-fns`, `http-status-codes`); host stubs scoped within `contracts/host-stubs.d.ts`.
+- Approved libs only (`next`, `react`, `@tanstack/react-query`, `react-hook-form`, `zod`, `next-intl`, `lucide-react`, `@/lib/toast` (`sonner` wrapper), `date-fns`, `http-status-codes`); **7/7** host stubs scoped within `contracts/host-stubs.d.ts`.
 
 ## 20. Verification, Run & Test Harness
 - Vitest + RTL: `npx vitest run src/app/frontend_superadmin/superadmin_affiliates/affiliates_management`
@@ -109,4 +109,5 @@ Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFIL
 
 ## 22. Known Constraints & Audit Sign-Off
 - **Edit Payout Contract Note (2026-12-23):** Backend returns masked `bankDetails` (`****XXXX`); `openEditModal` leaves `payoutDetails` blank so saving Edit without changing payout destination never overwrites encrypted ciphertext. Backend also ignores `""` and `****`-prefixed `payoutDetails` on `PATCH /:id`.
-- Requires live backend `/superadmin/affiliates*` returning canonical `ApiResponse<T>` envelopes. Zero production mock fallbacks.
+- Mixed-currency guard: `useSuperadminAffiliatesManagementPage` returns `Number.NaN` (`—` in `StatsBar`) if page rows span multiple currencies instead of summing incompatible minor units.
+- Requires live backend `/api/v1/superadmin/affiliates*` returning canonical `ApiResponse<T>` envelopes. Zero production mock fallbacks.

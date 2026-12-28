@@ -19,8 +19,8 @@ Provides the Superadmin Reports Center monthly SaaS revenue trend and period bre
 
 ## 3. Frontend 1:1 Mapping
 - FE leaf: `frontend/src/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/`
-- Revenue config: `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.REVENUE = '/superadmin/reports/revenue'`
-- Export config fix: `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT = '/superadmin/export-data'` (points to Unit 01 owner).
+- Revenue config: `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.REVENUE = '/api/v1/superadmin/reports/revenue'`
+- Export config fix: `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT = '/api/v1/superadmin/export-data'` (points to Unit 01 owner).
 
 ## 4. Database Placement & Ownership
 `MASTER_DB` read-only. Zero owned tables or DDL migrations. Same-DB read-only joins over `platform_saas_subscriptions` and `platform_saas_plans`.

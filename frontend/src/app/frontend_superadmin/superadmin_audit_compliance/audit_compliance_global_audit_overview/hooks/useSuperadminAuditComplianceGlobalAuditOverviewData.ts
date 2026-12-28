@@ -27,7 +27,7 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/types/superadmin_audit_compliance_global_audit_overview_filter.types';
 
 /**
- * Fetches paginated audit logs from `/superadmin/audit-logs` with actor/tenant-scoped cache isolation.
+ * Fetches paginated audit logs from `/api/v1/superadmin/audit-logs` with actor/tenant-scoped cache isolation.
  */
 export function useSuperadminAuditComplianceGlobalAuditOverviewData(
   search: string,

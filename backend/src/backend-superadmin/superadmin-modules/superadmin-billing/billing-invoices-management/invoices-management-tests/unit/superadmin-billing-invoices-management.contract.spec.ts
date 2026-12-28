@@ -1,14 +1,18 @@
 // RESPONSIBILITY: Contract tests validating DTO boundaries, auth rejection, idempotency replay headers, and 8-state envelopes.
 // FLOW: Jest --runInBand -> class-validator + controllers + INVOICES_MOCK_SCENARIOS.
 
-import { HttpStatus } from '@nestjs/common';
+import { ExecutionContext, HttpStatus } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
+import { SuperadminBillingInvoicesQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-controllers/superadmin-billing-invoices-query.controller';
 import { SuperadminInvoicesListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-dto/superadmin-billing-invoices-list-query.dto';
 import { SuperadminManualPaymentDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-dto/superadmin-billing-invoices-manual-payment.dto';
 import { SuperadminInvoiceUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-exceptions/superadmin-billing-invoices-management.exceptions';
@@ -121,5 +125,57 @@ describe('billing-invoices-management contract & DTO verification', () => {
     expect(INVOICES_MOCK_SCENARIOS.forbidden.statusCode).toBe(HttpStatus.FORBIDDEN);
     expect(INVOICES_MOCK_SCENARIOS.notFound.statusCode).toBe(HttpStatus.NOT_FOUND);
     expect(INVOICES_MOCK_SCENARIOS.serverError.statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('accepts ?format=rag, wraps JSON in ApiSuccess with meta, and emits taxId-free markdown', async () => {
+    const ragQuery = plainToInstance(SuperadminInvoicesListQueryDto, { format: 'RAG' });
+    expect(await validate(ragQuery)).toHaveLength(0);
+    expect(ragQuery.format).toBe('rag');
+
+    const badFormat = plainToInstance(SuperadminInvoicesListQueryDto, { format: 'xml' });
+    expect((await validate(badFormat)).length).toBeGreaterThanOrEqual(1);
+
+    const sample = {
+      data: INVOICES_MOCK_SCENARIOS.success.data,
+      meta: {
+        total: INVOICES_MOCK_SCENARIOS.success.data.length,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+      message: INVOICES_MOCK_SCENARIOS.success.message,
+    };
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminBillingInvoicesQueryController.prototype.listInvoices,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.meta).toEqual(sample.meta);
+    expect(envelope.data).toEqual(sample.data);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminBillingInvoicesQueryController.prototype.listInvoices,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Superadmin SaaS Invoices');
+    expect(ragOutput).not.toContain('taxId');
   });
 });

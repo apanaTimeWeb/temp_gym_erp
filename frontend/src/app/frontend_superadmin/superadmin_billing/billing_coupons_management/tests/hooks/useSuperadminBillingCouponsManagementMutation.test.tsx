@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, act } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 import { SUPERADMIN_BILLING_COUPONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/api/superadmin_billing_coupons_management.query_keys';
@@ -12,7 +12,7 @@ import { useSuperadminBillingCouponsManagementMutation } from '@/app/frontend_su
 import type { ApiFailure, ApiSuccess } from '@/lib/api';
 import type { ReactNode } from 'react';
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({

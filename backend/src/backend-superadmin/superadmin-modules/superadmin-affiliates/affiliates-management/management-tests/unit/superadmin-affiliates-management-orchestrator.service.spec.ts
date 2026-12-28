@@ -141,6 +141,31 @@ describe('SuperadminAffiliatesManagement unit suite', () => {
         ipAddress: null,
       }),
     ).rejects.toBeInstanceOf(SuperadminAffiliateDuplicateException);
+
+    const statusQuery = jest.fn().mockResolvedValueOnce([[], 0]);
+    await expect(
+      repo.updateStatus(makeManager(statusQuery), {
+        id: AFF_ID,
+        status: 'INACTIVE',
+        actorId: ACTOR_ID,
+        correlationId: 'req-status-404',
+        ipAddress: null,
+      }),
+    ).rejects.toBeInstanceOf(SuperadminAffiliateNotFoundException);
+    expect(statusQuery).toHaveBeenCalledWith(
+      expect.stringContaining('::plat_aff_status_enum'),
+      [AFF_ID, 'INACTIVE', expect.any(Date)],
+    );
+
+    const deleteQuery = jest.fn().mockResolvedValueOnce([[], 0]);
+    await expect(
+      repo.softDelete(makeManager(deleteQuery), {
+        id: AFF_ID,
+        actorId: ACTOR_ID,
+        correlationId: 'req-del-404',
+        ipAddress: null,
+      }),
+    ).rejects.toBeInstanceOf(SuperadminAffiliateNotFoundException);
   });
 
   it('enforces row-locked payout guards for missing, zero pending, int4 overflow, and pg tuple return', async () => {

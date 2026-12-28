@@ -117,3 +117,4 @@ Imported via `SuperadminGymsModule` (zero `exports:`); registered in `ENDPOINT_S
 | ------- | ------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `1.1.0` | `2026-12-23` | Antigravity | Unit 19 audit & upgrade: live Wave 2B/2C `MASTER_DB` reads, removed `exports:`, `401` guard, split `en`/`hi` locales, FE i18n/Hinglish/status/date fixes |
 | `1.0.0` | `2026-12-23` | Antigravity | Initial Wave 2A scaffold                                                                                                                                 |
+| `1.0.1` | `2026-12-28` | Antigravity | Replaced raw `Error` in `mapper.ts` with `SuperadminGymDetailNotFoundException`; added `ResponseInterceptor` JSON + PII-free `?format=rag` contract test |

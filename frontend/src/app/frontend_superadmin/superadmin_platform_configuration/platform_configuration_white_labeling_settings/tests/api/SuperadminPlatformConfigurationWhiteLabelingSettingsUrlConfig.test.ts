@@ -6,15 +6,15 @@ import {
 } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_white_labeling_settings/config/superadmin_platform_configuration_white_labeling_settings.url_config';
 
 describe('platform_configuration_white_labeling_settings URL config', () => {
-  it('enforces Rule 11 strict /superadmin/white-labeling endpoint prefix ownership', () => {
+  it('enforces Rule 11 strict /api/v1/superadmin/white-labeling endpoint prefix ownership', () => {
     expect(SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.DOMAINS).toBe(
-      '/superadmin/white-labeling/domains',
+      '/api/v1/superadmin/white-labeling/domains',
     );
     expect(SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.UPDATE_STATUS('dom-1')).toBe(
-      '/superadmin/white-labeling/domains/dom-1/status',
+      '/api/v1/superadmin/white-labeling/domains/dom-1/status',
     );
     expect(SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.UPDATE_STATUS_PATTERN).toBe(
-      '/superadmin/white-labeling/domains/:id/status',
+      '/api/v1/superadmin/white-labeling/domains/:id/status',
     );
   });
 

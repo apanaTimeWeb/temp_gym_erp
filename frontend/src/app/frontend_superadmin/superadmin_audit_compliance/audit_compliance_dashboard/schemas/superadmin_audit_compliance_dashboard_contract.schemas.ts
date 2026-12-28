@@ -16,14 +16,14 @@ export const SuperadminAuditComplianceResponseSchema = z.object({
             registered: z.number(),
             missing: z.number(),
             taxRate: z.number(),
-            status: z.string(),
+            status: z.enum(['READY', 'ATTENTION']),
         }),
     ),
     documents: z.array(
         z.object({
             tenant: z.string(),
             document: z.string(),
-            status: z.string(),
+            status: z.enum(['VALID', 'EXPIRING']),
             expires: z.string().nullable(),
         }),
     ),

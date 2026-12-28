@@ -7,7 +7,7 @@ import { SuperadminAuditComplianceDashboardQueryController } from '@/backend-sup
 import { SuperadminAuditComplianceDashboardReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-dashboard/dashboard-repositories/superadmin-audit-compliance-dashboard-read.repository';
 import { SuperadminAuditComplianceDashboardQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-dashboard/dashboard-services/superadmin-audit-compliance-dashboard-query.service';
 
-/** Autonomous read-only sub-module owning GET /superadmin/compliance. */
+/** Autonomous read-only sub-module owning GET /api/v1/superadmin/compliance. */
 @Module({
   controllers: [SuperadminAuditComplianceDashboardQueryController],
   providers: [

@@ -38,7 +38,13 @@ export const superadminIntegrationsHandlers = [
       if (replay) return HttpResponse.json(replay);
     }
 
-    const parsed = SuperadminGenerateApiKeyFormSchema.safeParse(await request.json());
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return HttpResponse.json<ApiResponse<SuperadminGenerateApiKeyResult>>({ success: false, message: 'Invalid JSON payload.', error: 'Invalid JSON payload.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    }
+    const parsed = SuperadminGenerateApiKeyFormSchema.safeParse(rawBody);
     if (!parsed.success) {
       return HttpResponse.json<ApiResponse<SuperadminGenerateApiKeyResult>>({ success: false, message: 'Invalid API key request.', error: 'Invalid API key request.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     }
@@ -69,6 +75,6 @@ export const superadminIntegrationsHandlers = [
 
     mockIntegrations = { ...mockIntegrations, keys: [generatedKey, ...mockIntegrations.keys] };
     if (idempotencyKey) idempotentResults.set(idempotencyKey, result);
-    return HttpResponse.json(result);
+    return HttpResponse.json(result, { status: StatusCodes.CREATED });
   }),
 ];

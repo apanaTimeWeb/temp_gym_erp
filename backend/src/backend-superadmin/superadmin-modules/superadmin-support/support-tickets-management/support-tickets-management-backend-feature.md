@@ -95,3 +95,4 @@ Disposable PG 19 script verifies `37` migrations, `down/up`, empty DB, seed idem
 
 ## 22. Known Deferred Items
 Live Redis (`6379` closed), outbound email/push relay workers for ticket replies (Wave 2D), `nestjs-i18n` global filter lookup, live NestJS/Next.js HTTP servers, browser/axe/CWV & Python E2E.
+- `1.0.1` (2026-12-28): Unit 28 re-audit fixed `SuperadminSupportTicketsQueryController.listTickets` returning `{ items, meta }` instead of `{ data: items, meta }` (which broke `ResponseInterceptor` JSON envelope & `?format=rag` array unwrapping against FE `SupportTicket[]`), and added `ResponseInterceptor` JSON + `meta` + PII-free `?format=rag` contract test.

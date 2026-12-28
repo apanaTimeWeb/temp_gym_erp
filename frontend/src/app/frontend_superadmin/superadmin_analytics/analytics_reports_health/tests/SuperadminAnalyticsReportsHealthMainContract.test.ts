@@ -6,9 +6,9 @@ import {
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/config/superadmin_analytics_reports_health.url_config';
 
 describe('analytics_reports_health 1:1 backend & route contract (Rule 11)', () => {
-  it('owns strictly its /superadmin/reports/health endpoint with zero sibling endpoints', () => {
+  it('owns strictly its /api/v1/superadmin/reports/health endpoint with zero sibling endpoints', () => {
     expect(SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API).toEqual({
-      REPORT: '/superadmin/reports/health',
+      REPORT: '/api/v1/superadmin/reports/health',
     });
     expect(Object.keys(SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API)).toEqual(['REPORT']);
     expect(SUPERADMIN_ANALYTICS_REPORTS_HEALTH_ROUTES.MAIN).toBe(

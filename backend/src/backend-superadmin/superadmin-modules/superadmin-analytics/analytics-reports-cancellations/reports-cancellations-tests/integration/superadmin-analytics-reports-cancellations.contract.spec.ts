@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Contract, RBAC, DTO, and isolated DI tests for analytics-reports-cancellations (Gate 8).
 // FLOW: Jest -> TestingModule + ValidationPipe + Reflector (zero sibling imports).
 
-import { ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { IDEMPOTENT_METADATA_KEY } from '@/core/decorators/idempotent.decorator';
 import { ROLES_METADATA_KEY } from '@/core/decorators/roles.decorator';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminAnalyticsReportsCancellationsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-reports-cancellations/reports-cancellations-controllers/superadmin-analytics-reports-cancellations-query.controller';
 import { SuperadminCancellationsQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-reports-cancellations/reports-cancellations-dto/superadmin-analytics-reports-cancellations-query.dto';
@@ -82,5 +85,44 @@ describe('analytics-reports-cancellations contract & DI suite', () => {
     expect(
       Array.isArray(SUPERADMIN_CANCELLATIONS_MOCK_SCENARIOS.VALIDATION_ERROR.body.validationErrors),
     ).toBe(true);
+  });
+
+  it('wraps GET /cancellations in canonical ApiSuccess and serves PII-free markdown on ?format=rag', async () => {
+    const sample = SUPERADMIN_CANCELLATIONS_MOCK_SCENARIOS.ACTIVE.body.data;
+    const res = {
+      status: jest.fn(),
+      setHeader: jest.fn(),
+      getHeader: () => undefined,
+    };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () =>
+        SuperadminAnalyticsReportsCancellationsQueryController.prototype.listCancellations,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope).not.toHaveProperty('meta');
+    expect(envelope.data).toEqual(sample);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () =>
+        SuperadminAnalyticsReportsCancellationsQueryController.prototype.listCancellations,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Cancellation Report');
   });
 });

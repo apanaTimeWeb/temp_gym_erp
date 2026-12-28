@@ -5,15 +5,15 @@ export const SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_ROUTES = {
 } as const;
 
 export const SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API = {
-  BASE: '/superadmin/system-ops/infrastructure',
-  REDIS_TELEMETRY: '/superadmin/system-ops/infrastructure/redis',
-  REDIS_FLUSH_GLOBAL: '/superadmin/system-ops/infrastructure/redis/flush-global',
-  REDIS_FLUSH_TENANT: '/superadmin/system-ops/infrastructure/redis/flush-tenant',
-  TENANTS: '/superadmin/system-ops/infrastructure/tenants',
-  UPTIME_HISTORY: '/superadmin/system-ops/infrastructure/uptime-history',
+  BASE: '/api/v1/superadmin/system-ops/infrastructure',
+  REDIS_TELEMETRY: '/api/v1/superadmin/system-ops/infrastructure/redis',
+  REDIS_FLUSH_GLOBAL: '/api/v1/superadmin/system-ops/infrastructure/redis/flush-global',
+  REDIS_FLUSH_TENANT: '/api/v1/superadmin/system-ops/infrastructure/redis/flush-tenant',
+  TENANTS: '/api/v1/superadmin/system-ops/infrastructure/tenants',
+  UPTIME_HISTORY: '/api/v1/superadmin/system-ops/infrastructure/uptime-history',
   SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API_HEALTH: {
     BACKEND_API: {
-      BASE: '/superadmin/system-ops/infrastructure/api-health',
+      BASE: '/api/v1/superadmin/system-ops/infrastructure/api-health',
     },
   },
 } as const;

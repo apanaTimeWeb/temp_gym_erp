@@ -39,7 +39,7 @@ Canonical route entries live at `frontend_superadmin/superadmin_system_ops/syste
 Overview is the default System Ops screen and links to Infrastructure (now an autonomous sibling submodule with a backward-compatible query redirect), Jobs, Backups and Migrations. Infrastructure is no longer an internal view in this leaf; its historic physical route redirects here rather than introducing a fifth leaf.
 
 ## 4. API Contract & UI Data Requirements
-Observed summary endpoint: `GET /superadmin/system-ops/summary`. The leaf locally owns `schemas/SuperadminSystemOpsOverviewTypesSchemas.ts`, `types/SuperadminSystemOpsOverviewStatusTypes.ts` and `api/superadmin_system_ops_overview.api.ts`. Endpoint `/superadmin/system-ops/summary` and its response field contract are preserved.
+Observed summary endpoint: `GET /api/v1/superadmin/system-ops/summary`. The leaf locally owns `schemas/superadmin_system_ops_overview_types.schemas.ts`, `types/superadmin_system_ops_overview_status.types.ts` and `api/superadmin_system_ops_overview.api.ts`. Endpoint `/api/v1/superadmin/system-ops/summary` and its response field contract are preserved.
 
 
 ### v18 source-derived transport map
@@ -107,7 +107,7 @@ The canonical Overview route renders the leaf-owned summary screen directly. The
 - `tests/useSuperadminSystemOpsOverviewSummary.test.tsx`
 - `tests/hooks/useSuperadminSystemOpsOverviewUnsavedChangesGuard.test.tsx`
 
-Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
+Live browser/Playwright checks were waived by the user; backend paired unit (`system-ops-overview`) is verified in this monorepo while live Redis (`6379`) and browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 The summary type/schema, query keys, API client, mocks, tests and URL config are local to this leaf. The role navigation registry is route-path-only; it is not a shared business contract.
@@ -135,7 +135,7 @@ The summary type/schema, query keys, API client, mocks, tests and URL config are
   - Mocks & tests: replaced magic HTTP numbers with `StatusCodes` across `MockHandlers.ts`, `development.scenarios.ts`, `Contract.test.ts`, `DevelopmentScenarios.test.ts`, `useSummary.test.tsx`; removed all `as never` casts across `Overview.test.tsx` & `useSummary.test.tsx`; fixed `text-primary` → `text-text-primary` in `DevelopmentHarness.tsx`; added `locale?: 'en' | 'hi'` to `Harness.tsx`; added `SuperadminSystemOpsOverviewSafety.test.tsx`.
 - **Open gaps:**
   - `url_config.ts` retains legacy route path strings for sibling System Ops destinations (`infrastructure`, `cache_management`, `jobs`, `backups`, `migrations`) to support `?view=` redirects and Overview card navigation (no sibling code imports).
-  - Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`).
+  - Live Redis (`6379`) and runtime PG/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 The supplied ZIP excludes host app/package configuration; integrated Next route rewrite and runtime behavior remain `NOT_VERIFIED`. Static import graph confirms no sibling-leaf business import.
 
@@ -200,4 +200,10 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - **1:1 Backend Owner:** `backend/src/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-overview/` (`SystemOpsOverviewModule`, zero `exports:`, zero DDL, read-only, `3/7` core slots) completing `superadmin-system-ops` **`6/6`**.
 - **Wired Frozen Route:** `GET /api/v1/superadmin/system-ops/summary` (`?format=rag`) returning live `infrastructureStatus` (`SELECT 1` + `RedisClientService.checkHealth()`, honestly `DEGRADED` when Redis is offline), `pendingJobs` (`events_outbox` `PENDING` count), `lastBackupAt` / `backupStatus` (`platform_backups`, `48h` staleness / 24h failures), and `migrationStatus` (`DISTINCT ON ("gym_id")` latest run status).
 - **FE Fixes Applied:** Localized hardcoded fallback in `useSuperadminSystemOpsOverviewSummary.ts` (+ `next-intl` test mock), replaced leaked `"Superadmin System Ops — Feature Map"` / `"superadmin_system_ops"` `module.name` in `locales/superadmin_system_ops_{en,hi}.json`, and normalized `"Saving..."` → `"Saving…"` (`en.json`).
+
+### Unit 34 Full-Stack Parity Audit (2026-12-28)
+- **URL Prefix Parity:** Migrated `SUMMARY` in `config/superadmin_system_ops_overview.url_config.ts` and `frontend/src/lib/superadminMockHandlers.ts` to exact `/api/v1/superadmin/system-ops/summary` (`GET`).
+- **Mock Contract Symmetry:** Added canonical `error:` field to `server_error` / `401` / `500` envelopes in `SuperadminSystemOpsOverviewMockHandlers.ts` & `superadmin_system_ops_overview_development.scenarios.ts`.
+- **BE Contract Tests:** Added `ResponseInterceptor` JSON (no `statusCode`) and PII/secret-free `?format=rag` assertions to `superadmin-overview.contract.spec.ts`.
+- **Domain Closed:** Completes **`superadmin_system_ops` `6/6`** (`backups`, `cache_management`, `infrastructure`, `jobs`, `migrations`, `overview`).
 

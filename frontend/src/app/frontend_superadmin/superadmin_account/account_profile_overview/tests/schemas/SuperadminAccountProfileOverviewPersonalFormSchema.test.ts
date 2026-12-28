@@ -31,5 +31,21 @@ describe('personalSchema', () => {
         phone: '+91 ' + '9'.repeat(25),
       }).success,
     ).toBe(false);
+
+    expect(
+      personalSchema.safeParse({
+        name: 'Satya',
+        phone: '+91 9876543210',
+        timezone: 'Mars/Base',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      personalSchema.safeParse({
+        name: 'Satya',
+        phone: '+91 9876543210',
+        language: 'fr',
+      }).success,
+    ).toBe(false);
   });
 });

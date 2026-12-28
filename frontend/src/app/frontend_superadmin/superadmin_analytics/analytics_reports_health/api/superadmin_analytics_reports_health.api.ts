@@ -14,7 +14,7 @@ function buildQuerySuffix(params?: Record<string, string>): string {
 }
 
 /**
- * Owning API client for Tenant Health scores under `/superadmin/reports/health`.
+ * Owning API client for Tenant Health scores under `/api/v1/superadmin/reports/health`.
  */
 export const superadminReportsHealthApi = {
   fetchHealthReports: (params?: Record<string, string>) =>

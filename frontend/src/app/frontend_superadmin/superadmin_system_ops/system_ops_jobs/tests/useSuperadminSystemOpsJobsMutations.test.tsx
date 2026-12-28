@@ -16,7 +16,7 @@ const confirm = vi.fn().mockResolvedValue(true);
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm }) }));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }) }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/api/superadmin_system_ops_jobs.api", () => ({ jobsApi: { retryJob: vi.fn(), retryAllJobs: vi.fn(), cancelJob: vi.fn(), deleteJob: vi.fn(), clearCompletedJobs: vi.fn(), bulkRetryJobs: vi.fn(), bulkDeleteJobs: vi.fn() } }));
 
 describe('useSuperadminSystemOpsJobsMutations', () => {

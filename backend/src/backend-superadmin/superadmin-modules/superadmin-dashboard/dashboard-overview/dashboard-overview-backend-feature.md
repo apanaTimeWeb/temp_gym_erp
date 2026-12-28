@@ -150,3 +150,4 @@ portability_score: '10/10'
 | Version | Date         | Author      | Changes                                                                                                           |
 | ------- | ------------ | ----------- | ----------------------------------------------------------------------------------------------------------------- |
 | `1.0.0` | `2026-12-23` | Antigravity | Full Unit 18 implementation, `SuperadminDashboardModule` domain root, minor-unit parity, FE i18n/Devanagari fixes |
+| `1.0.1` | `2026-12-28` | Antigravity | Added `ResponseInterceptor` JSON (no `statusCode`) + PII-free `?format=rag` contract test; live PG/Redis/FX remain `DEFERRED_TO_HOST_RUNTIME` |

@@ -21,7 +21,7 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview/global-audit-overview-types/superadmin-audit-compliance-global-audit-overview.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
-/** Query controller owning GET /superadmin/audit-logs (EXPORT routes to Unit 01 owner POST /superadmin/export-data). */
+/** Query controller owning GET /api/v1/superadmin/audit-logs (EXPORT routes to Unit 01 owner POST /api/v1/superadmin/export-data). */
 @ApiTags('Superadmin — Global Audit Logs')
 @ApiBearerAuth('jwt')
 @Roles(UserRole.SUPERADMIN)

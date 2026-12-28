@@ -60,4 +60,13 @@ export class SuperadminGlobalAuditQueryDto {
   @IsOptional()
   @IsIn(GLOBAL_AUDIT_ACTOR_TYPE_FILTERS)
   actorType?: GlobalAuditActorTypeFilter = 'ALL';
+
+  @ApiPropertyOptional({
+    enum: ['json', 'rag'],
+    default: 'json',
+    description: 'Output projection format (json or rag markdown)',
+  })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

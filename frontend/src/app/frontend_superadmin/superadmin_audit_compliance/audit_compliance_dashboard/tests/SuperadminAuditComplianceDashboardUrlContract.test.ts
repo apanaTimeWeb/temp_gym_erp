@@ -6,9 +6,9 @@ import {
 } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/config/superadmin_audit_compliance_dashboard.url_config';
 
 describe('audit_compliance_dashboard URL & API contract (Rule 11)', () => {
-  it('owns strictly /superadmin/compliance and centralized route destinations', () => {
+  it('owns strictly /api/v1/superadmin/compliance and centralized route destinations', () => {
     expect(SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API).toEqual({
-      BASE: '/superadmin/compliance',
+      BASE: '/api/v1/superadmin/compliance',
     });
     expect(Object.keys(SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API)).toEqual(['BASE']);
     expect(SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.MAIN).toBe(

@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Provides feature-local HTTP status constants, session cache scoping, and safe error masking for system_ops_migrations.
 export const SUPERADMIN_MIGRATIONS_HTTP_STATUS = Object.freeze({
   OK: 200,
+  ACCEPTED: 202,
   BAD_REQUEST: 400,
   UNAUTHORIZED: 401,
   CONFLICT: 409,

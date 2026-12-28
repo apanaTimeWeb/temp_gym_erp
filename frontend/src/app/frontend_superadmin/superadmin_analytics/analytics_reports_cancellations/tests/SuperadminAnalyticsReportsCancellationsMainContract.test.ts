@@ -6,9 +6,9 @@ import {
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/config/superadmin_analytics_reports_cancellations.url_config';
 
 describe('analytics_reports_cancellations strict 1:1 backend contract', () => {
-  it('owns only /superadmin/reports/cancellations and excludes sibling endpoints', () => {
+  it('owns only /api/v1/superadmin/reports/cancellations and excludes sibling endpoints', () => {
     expect(SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API).toEqual({
-      CANCELLATIONS: '/superadmin/reports/cancellations',
+      CANCELLATIONS: '/api/v1/superadmin/reports/cancellations',
     });
     expect(SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API).not.toHaveProperty('BASE');
     expect(SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API).not.toHaveProperty('EXPORT');

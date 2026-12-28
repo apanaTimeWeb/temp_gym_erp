@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import type { FieldErrors } from 'react-hook-form';
 
+import { TIMEZONE_OPTIONS } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/constants/superadmin_account_profile_overview.constants';
 import { useSuperadminAccountProfileOverviewUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewUnsavedChangesGuard';
 import { personalSchema } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/schemas/superadmin_account_profile_overview_personal_form.schemas';
 import { applySuperadminAccountProfileOverviewFormApiErrors } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/utils/SuperadminAccountProfileOverviewFormApiErrors';
@@ -30,11 +31,14 @@ export function useSuperadminAccountProfileOverviewPersonalForm({
 }: Pick<SuperadminAccountProfilePersonalFormProps, 'profile' | 'onSave'>) {
   const t = useTranslations('superadmin_account_profile_overview');
 
+  const normalizedTimezone = TIMEZONE_OPTIONS.find((tz) => tz === profile.timezone) ?? 'Asia/Kolkata';
+  const normalizedLanguage = profile.language === 'hi' ? 'hi' : 'en';
+
   const profileValues: SuperadminAccountProfilePersonalFormValues = {
     name: profile.name,
     phone: profile.phone ?? '',
-    timezone: profile.timezone ?? 'Asia/Kolkata',
-    language: profile.language ?? 'en',
+    timezone: normalizedTimezone,
+    language: normalizedLanguage,
   };
 
   const {

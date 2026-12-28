@@ -2,7 +2,7 @@
 feature: "superadmin_dashboard_overview"
 owner_role: "superadmin"
 module_version: 19
-api_contract_source: "src/lib/superadminMockHandlers.ts verified statically (/superadmin/dashboard, /superadmin/dashboard/metrics); live backend absent"
+api_contract_source: "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview (/api/v1/superadmin/dashboard, /api/v1/superadmin/dashboard/metrics)"
 last_verified_date: "2026-12-19"
 last_verified_commit: "59275dfa (branch: features)"
 documentation_status: "static-audited-repaired; host-tooling-deferred; browser-waived-by-user"
@@ -23,7 +23,7 @@ Read-only platform KPI dashboard, growth charts and recent tenant onboarding pro
 - **(c) Executable business source files:** **30 files** (`api/` 3, `components/` 14, `constants/` 3, `hooks/` 3, `schemas/` 1, `types/` 3, `utils/` 3 — excluding route stubs, docs, config, contracts, locales, mocks, tests, `.gitkeep`).
   - **Split Decision:** **NO SPLIT** — despite 30 files (>25 heuristic), there is only **1 cohesive read-only operational workflow** (platform overview metrics/charts/recent onboards). Splitting a single read-only screen into artificial nano-modules is forbidden per Gate 3/11.
 - **(d) Standalone testability:** Yes (`tests/harness/` with EN/HI support + 5 canonical MSW scenarios).
-- **(e) Backend entity lifecycle / 1:1 API:** `GET /superadmin/dashboard` & `GET /superadmin/dashboard/metrics` (matched to `src/lib/superadminMockHandlers.ts:107`; live backend OpenAPI prefix `CONTRACT_MISSING`).
+- **(e) Backend entity lifecycle / 1:1 API:** `GET /api/v1/superadmin/dashboard` & `GET /api/v1/superadmin/dashboard/metrics` (paired 1:1 with `dashboard-overview/` controller; live PG/browser runtime `DEFERRED_TO_HOST_RUNTIME`).
 
 ### B04 Fresh Static Repair Summary (2026-12-19)
 - Fixed undefined token `text-text-muted` -> `text-text-secondary` in `SuperadminDashboardOverviewRecentOnboards.tsx`.
@@ -134,8 +134,8 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_DASHBOARD_OVERVIEW_API[BASE]` | `"/superadmin/dashboard"` |
-| `SUPERADMIN_DASHBOARD_OVERVIEW_API[METRICS]` | `"/superadmin/dashboard/metrics"` |
+| `SUPERADMIN_DASHBOARD_OVERVIEW_API[BASE]` | `"/api/v1/superadmin/dashboard"` |
+| `SUPERADMIN_DASHBOARD_OVERVIEW_API[METRICS]` | `"/api/v1/superadmin/dashboard/metrics"` |
 
 ### Route config and contract boundaries
 
@@ -520,4 +520,5 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
   - Returns `platformHealthScore: undefined` and `revenue: []`, `growth: []` on an empty platform (no fabricated KPIs or regions); `?format=rag` strips ALL owner PII.
 - Replaced hardcoded English fallback in `useSuperadminDashboardOverviewMain.ts` with `useTranslations('superadmin_dashboard')` (`ui.failed_to_load_dashboard_ba720cf`) and translated `ui.date_custom_range` in `hi.json` to `"कस्टम अवधि"`.
 - Multi-currency FX conversion table and live NestJS/Next.js HTTP + Redis + browser axe/Lighthouse runtime remain deferred.
+- Unit 18 code-level audit refresh (`2026-12-28`): Added `/api/v1` prefix to `BASE` and `METRICS` in `url_config.ts` and `superadminMockHandlers.ts` (plus `400` validation for invalid `range`/reversed custom dates), updated stale doc URL references, and added `ResponseInterceptor` JSON + PII-free `?format=rag` BE contract test. Live PG, Redis, FX table, and browser execution remain `DEFERRED_TO_HOST_RUNTIME`.
 

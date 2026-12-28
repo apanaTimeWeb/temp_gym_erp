@@ -3,7 +3,7 @@
 The following patterns are permanently forbidden inside `src/app/frontend_superadmin/superadmin_account/account_security`:
 
 1. **Cross-Submodule HTTP Coupling (Rule 11 P0):**
-   - Adding non-security mutations or unrelated endpoints (e.g., `PATCH /superadmin/profile`, `POST /superadmin/profile/export`, or billing/gym/team endpoints) into `SUPERADMIN_ACCOUNT_SECURITY_API`.
+   - Adding non-security mutations or unrelated endpoints (e.g., `GET /api/v1/superadmin/profile`, `PATCH /api/v1/superadmin/profile`, `POST /api/v1/superadmin/export-data`, or billing/gym/team endpoints) into `SUPERADMIN_ACCOUNT_SECURITY_API`.
 2. **Mock Fallbacks in Production Code (Gate 1):**
    - Returning fake profile or mock 2FA status when `apiFetch` fails or returns `!response.success`.
    - Hardcoding `/superadmin/...` or `/frontend_superadmin/...` strings outside `config/superadmin_account_security.url_config.ts`.

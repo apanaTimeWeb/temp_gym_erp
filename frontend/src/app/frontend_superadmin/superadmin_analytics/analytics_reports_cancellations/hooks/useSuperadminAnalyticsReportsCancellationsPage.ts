@@ -21,11 +21,11 @@ import {
   SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS,
   SUPERADMIN_REPORT_FILTER_ALL,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/constants/superadmin_analytics_reports_cancellations.constants';
+import { sanitizeSuperadminAnalyticsReportsCancellationsMessage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/utils/SuperadminAnalyticsReportsCancellationsFeedback';
 
 const ALLOWED_PRESETS: ReadonlySet<string> = new Set(
   SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS.map((option) => option.value),
 );
-import { sanitizeSuperadminAnalyticsReportsCancellationsMessage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/utils/SuperadminAnalyticsReportsCancellationsFeedback';
 
 function createCancellationsApiError(message: string): Error {
   const err = new Error(message);

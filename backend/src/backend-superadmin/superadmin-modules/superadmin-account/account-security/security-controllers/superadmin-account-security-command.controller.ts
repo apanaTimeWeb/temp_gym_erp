@@ -22,7 +22,7 @@ import type { Response } from 'express';
 
 /**
  * Command controller matching frontend SUPERADMIN_ACCOUNT_SECURITY_API 1:1.
- * Note: GET /superadmin/profile is owned by account-profile-overview (not duplicated here).
+ * Read endpoint GET /api/v1/superadmin/profile/security is served by SuperadminAccountSecurityQueryController.
  */
 @ApiTags('Superadmin — Account Security')
 @ApiBearerAuth('jwt')

@@ -42,7 +42,7 @@ Canonical route entry: `frontend_superadmin/superadmin_system_ops/system_ops_job
 Overview links use the canonical leaf route. The old `?view=jobs` entry and prior physical route remain as compatibility facades redirecting to the canonical leaf.
 
 ## 4. API Contract & UI Data Requirements
-Observed jobs API base is `/superadmin/system-ops/jobs`. Existing constants include retry-all, lookup-by-id, retry, cancel, clear-completed, bulk-retry, bulk-delete and queue-health routes. This grouping RBG changes none of them.
+Observed jobs API base is `/api/v1/superadmin/system-ops/jobs`. Existing constants include retry-all, lookup-by-id, retry, cancel, clear-completed, bulk-retry, bulk-delete and queue-health routes. All 9 routes match `SystemOpsJobsModule` 1:1.
 
 
 ### v18 source-derived transport map
@@ -120,8 +120,8 @@ Physical inventory confirms Jobs APIs, hooks, schemas/types, constants, mocks, t
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
-- Backend repo and OpenAPI specifications are absent in this frontend-only workspace; live backend compatibility and authorization enforcement remain unverified (`X = 0/35`).
-- `contracts/host-stubs.d.ts` declares `7/7` core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`). Standard host UI primitives consumed outside this 7-contract budget: `@/components/ui/CopyButton`, `@/components/ui/Pagination`, `@/components/ui/Tooltip`.
+- Live BullMQ worker execution / Redis relay remains deferred to host runtime (`DEFERRED_TO_HOST_RUNTIME`); backend paired unit (`system-ops-jobs`) is verified in this monorepo.
+- `contracts/host-stubs.d.ts` declares `7/7` core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`). Standard host UI primitives consumed outside this 7-contract budget: `@/components/ui/CopyButton`, `@/components/ui/Pagination`, `@/components/ui/Tooltip`, `@/lib/toast`.
 - Business source count is `38` (`> 25` heuristic); retained as one cohesive background-job queue lifecycle leaf without destructive splitting.
 - In `SuperadminSystemOpsJobsTable.tsx` and `SuperadminSystemOpsJobsJobInspectModal.tsx`, `job.error` displays the backend job trace field intentionally for Superadmin operations debugging (Rule 01 preservation); API failure toasts and query errors are masked via `sanitizeSuperadminJobsMessage`.
 
@@ -197,3 +197,9 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - **Wired Frozen Routes (`/api/v1/superadmin/system-ops/jobs`):** `GET /` (`{ data, meta }` matching `SuperadminSystemOpsJobsListDataSchema`), `GET /queue-health`, `POST /retry-all`, `POST /clear-completed`, `POST /bulk-retry`, `POST /bulk-delete`, `POST /:id/retry`, `POST /:id/cancel`, `DELETE /:id` (all 7 mutations guarded by durable PG `Idempotency-Key` + `FOR UPDATE` locks + PII-free `audit_logs`).
 - **Truthful Semantics:** `PENDING` → `DELAYED`, `PUBLISHED` → `COMPLETED`, `FAILED` + `CANCELLED_BY_SUPERADMIN` → `CANCELLED`, `FAILED` → `FAILED`; `?status=ACTIVE` returns `[]` honestly (`running: 0`); secret/PII payload keys are redacted recursively (`[REDACTED]`); live `PENDING` events cannot be deleted (`409`); `retry-all` excludes explicitly cancelled jobs.
 - **FE Fix Applied:** Replaced stale `"Module Purpose"` EN title/module/description with `"Background Jobs"` / `"Monitor async queues, inspect payloads, and manage tasks."` (`hi.json` already localized). Live BullMQ/Redis relay remains `DEFERRED_TO_HOST_RUNTIME`.
+
+### Unit 32 Full-Stack Parity Audit (2026-12-28)
+- **URL Prefix Parity:** Migrated `SUPERADMIN_SYSTEM_OPS_JOBS_API_BASE` and `QUEUE_HEALTH` in `config/superadmin_system_ops_jobs.url_config.ts` to `/api/v1/superadmin/system-ops/jobs*`.
+- **Toast Adapter:** Migrated direct `'sonner'` import in `hooks/useSuperadminSystemOpsJobsMutations.ts` and `tests/useSuperadminSystemOpsJobsMutations.test.tsx` to `@/lib/toast` (documented outside the `7/7` `host-stubs.d.ts` budget).
+- **Mock Contract Symmetry:** Added `GET /queue-health`, clamped `limit<=100`, added `error:` on `404`/`400`/`500` envelopes, added safe `try/catch request.json()` + empty `ids` `400` validation in `SuperadminSystemOpsJobsMockHandlers.ts` and `superadmin_system_ops_jobs_development.scenarios.ts`, and refactored all 9 Unit 32 routes in `frontend/src/lib/superadminMockHandlers.ts` to exact `/api/v1` regexes (removing `failedCount || 1`, `ids.length || 1`, and `|| currentJobs[0]` fake fallbacks; adding `status`/`queue` filtering and honest `400`/`404` responses).
+- **BE Contract Tests:** Added `ResponseInterceptor` JSON (top-level `meta`, no `statusCode`), static-before-`:id` controller registration order, and secret-free `?format=rag` assertions to `superadmin-jobs.contract.spec.ts`.

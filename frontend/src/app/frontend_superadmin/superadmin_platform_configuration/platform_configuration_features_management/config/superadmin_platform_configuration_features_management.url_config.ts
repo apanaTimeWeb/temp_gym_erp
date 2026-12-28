@@ -3,7 +3,7 @@
  * Host rewrites/public route mapping are integration-owned and intentionally remain unverified.
  * Cross-leaf imports are forbidden, including sibling URL-config imports. Role navigation owns its separate public destination registry and duplicates only verified navigation href values; feature route/API contracts remain leaf-local.
  */
-const SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_API_BASE = "/superadmin/features";
+const SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_API_BASE = "/api/v1/superadmin/features";
 const SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_FLAGS_BASE = `${SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_API_BASE}/flags`;
 const SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_NOTES_BASE = `${SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_API_BASE}/notes`;
 

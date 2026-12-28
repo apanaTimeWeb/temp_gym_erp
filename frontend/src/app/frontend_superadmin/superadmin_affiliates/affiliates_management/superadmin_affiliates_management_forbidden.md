@@ -1,7 +1,7 @@
 # Forbidden Patterns & Architecture Boundaries: superadmin_affiliates_management
 
 1. **Cross-Submodule HTTP Coupling (Rule 11 P0):**
-   - Never add `/superadmin/affiliates/payout-history` or any sibling submodule endpoint to `SUPERADMIN_AFFILIATES_MANAGEMENT_API`.
+   - Never add `/api/v1/superadmin/affiliates/payout-history` or any sibling submodule endpoint to `SUPERADMIN_AFFILIATES_MANAGEMENT_API`.
 2. **Production Mock Leakage (Gate 1):**
    - Never import `mocks/` inside runtime components/hooks/API files or return fake affiliates on API errors.
 3. **Cross-Module Business Imports & Relative Paths (Gate 2):**

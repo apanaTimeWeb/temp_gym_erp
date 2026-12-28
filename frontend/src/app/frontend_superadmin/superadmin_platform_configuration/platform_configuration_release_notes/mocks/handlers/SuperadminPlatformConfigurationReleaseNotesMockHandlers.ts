@@ -28,7 +28,23 @@ export const superadminFeaturesHandlers = [
   }),
   http.post(BASE_URL, async ({ request }) => {
     await delay(250);
-    const body = (await request.json()) as Partial<ReleaseNote>;
+    let body: Partial<ReleaseNote>;
+    try {
+      body = (await request.json()) as Partial<ReleaseNote>;
+    } catch {
+      return HttpResponse.json<ApiResponse<ReleaseNote>>(
+        {
+          success: false,
+          message: 'Invalid JSON payload.',
+          error: 'Invalid JSON payload.',
+          data: null,
+          errorCode: 'VALIDATION_ERROR',
+          statusCode: StatusCodes.BAD_REQUEST,
+          requestId: crypto.randomUUID(),
+        },
+        { status: StatusCodes.BAD_REQUEST },
+      );
+    }
     const newNote: ReleaseNote = {
       id: `rn${Date.now()}`,
       version: body.version || 'v1.0.0',
@@ -38,17 +54,36 @@ export const superadminFeaturesHandlers = [
       isPublished: body.isPublished || false,
     };
     mockNotes = [newNote, ...mockNotes];
-    return HttpResponse.json<ApiResponse<ReleaseNote>>({
-      success: true,
-      message: 'Created',
-      data: newNote,
-      requestId: crypto.randomUUID(),
-    });
+    return HttpResponse.json<ApiResponse<ReleaseNote>>(
+      {
+        success: true,
+        message: 'Created',
+        data: newNote,
+        requestId: crypto.randomUUID(),
+      },
+      { status: StatusCodes.CREATED },
+    );
   }),
   http.patch(`${BASE_URL}/:id`, async ({ params, request }) => {
     await delay(250);
     const id = params.id as string;
-    const body = (await request.json()) as Partial<ReleaseNote>;
+    let body: Partial<ReleaseNote>;
+    try {
+      body = (await request.json()) as Partial<ReleaseNote>;
+    } catch {
+      return HttpResponse.json<ApiResponse<ReleaseNote>>(
+        {
+          success: false,
+          message: 'Invalid JSON payload.',
+          error: 'Invalid JSON payload.',
+          data: null,
+          errorCode: 'VALIDATION_ERROR',
+          statusCode: StatusCodes.BAD_REQUEST,
+          requestId: crypto.randomUUID(),
+        },
+        { status: StatusCodes.BAD_REQUEST },
+      );
+    }
     let updated: ReleaseNote | null = null;
     mockNotes = mockNotes.map((n) => {
       if (n.id === id) {
@@ -81,6 +116,21 @@ export const superadminFeaturesHandlers = [
   http.delete(`${BASE_URL}/:id`, async ({ params }) => {
     await delay(200);
     const id = params.id as string;
+    const exists = mockNotes.some((n) => n.id === id);
+    if (!exists) {
+      return HttpResponse.json<ApiResponse<null>>(
+        {
+          success: false,
+          message: 'Not found',
+          error: 'Not found',
+          data: null,
+          errorCode: 'NOT_FOUND',
+          statusCode: StatusCodes.NOT_FOUND,
+          requestId: crypto.randomUUID(),
+        },
+        { status: StatusCodes.NOT_FOUND },
+      );
+    }
     mockNotes = mockNotes.filter((n) => n.id !== id);
     return HttpResponse.json<ApiResponse<null>>({
       success: true,

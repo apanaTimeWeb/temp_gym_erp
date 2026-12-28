@@ -43,8 +43,10 @@ export const superadminMessagingHandlers = [
   http.get(SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.MESSAGES, async ({ request }) => {
     await delay(150);
     const url = new URL(request.url);
-    const page = Math.max(Number(url.searchParams.get('page') || '1'), 1);
-    const limit = Math.max(Number(url.searchParams.get('limit') || String(DEFAULT_LIMIT)), 1);
+    const rawPage = Number(url.searchParams.get('page') || '1');
+    const rawLimit = Number(url.searchParams.get('limit') || String(DEFAULT_LIMIT));
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : DEFAULT_LIMIT;
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const channel = url.searchParams.get('channel');
     const startDate = parseDateBoundary(url.searchParams.get('startDate'));
@@ -61,12 +63,13 @@ export const superadminMessagingHandlers = [
     });
 
     const total = filtered.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
     const data = filtered.slice((page - 1) * limit, page * limit);
     return HttpResponse.json<ApiResponse<TenantMessage[]>>({
       success: true,
       message: 'Messages loaded.',
       data,
-      meta: { total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)), hasNextPage: page < (Math.max(1, Math.ceil(total / limit))), hasPrevPage: page > 1},
+      meta: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
       requestId: crypto.randomUUID(),
     });
   }),
@@ -86,17 +89,17 @@ export const superadminMessagingHandlers = [
     const rawPayload: unknown = await request.json();
     const parsedPayload = TenantMessageCreatePayloadSchema.safeParse(rawPayload);
     if (!parsedPayload.success) {
-      return HttpResponse.json<ApiResponse<TenantMessage>>({ success: false, message: 'Invalid message payload.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+      return HttpResponse.json<ApiResponse<TenantMessage>>({ success: false, message: 'Invalid message payload.', data: null, error: 'VALIDATION_ERROR', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     }
     const payload = parsedPayload.data;
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    if (!idempotencyKey) return HttpResponse.json<ApiResponse<TenantMessage>>({ success: false, message: 'Idempotency-Key is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    if (!idempotencyKey) return HttpResponse.json<ApiResponse<TenantMessage>>({ success: false, message: 'Idempotency-Key is required.', data: null, error: 'VALIDATION_ERROR', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     const fingerprint = JSON.stringify(payload);
     const previous = processedMessageIntents.get(idempotencyKey);
-    if (previous) return previous.fingerprint === fingerprint ? HttpResponse.json(previous.response) : HttpResponse.json({ success: false, message: 'Idempotency key was reused for a different message.', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+    if (previous) return previous.fingerprint === fingerprint ? HttpResponse.json(previous.response) : HttpResponse.json({ success: false, message: 'Idempotency key was reused for a different message.', data: null, error: 'CONFLICT', errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
     const tenant = MOCK_SUPERADMIN_COMMUNICATION_MESSAGING_TENANTS.find((candidate) => candidate.id === payload.tenantId);
     if (!tenant || tenant.name !== payload.tenantName) {
-      return HttpResponse.json<ApiResponse<TenantMessage>>({ success: false, message: 'Tenant recipient is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+      return HttpResponse.json<ApiResponse<TenantMessage>>({ success: false, message: 'Tenant recipient is invalid.', data: null, error: 'VALIDATION_ERROR', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     }
     const newMessage: TenantMessage = {
       id: `m${Date.now()}`,
@@ -105,14 +108,14 @@ export const superadminMessagingHandlers = [
       channel: payload.channel,
       subject: payload.subject,
       body: payload.body,
-      status: SUPERADMIN_COMMUNICATION_MESSAGING_STATUS_CODES.SENT,
-      sentAt: new Date().toISOString(),
+      status: SUPERADMIN_COMMUNICATION_MESSAGING_STATUS_CODES.QUEUED,
+      sentAt: null,
       scheduledAt: null,
       createdAt: new Date().toISOString(),
     };
     mockMessages = [newMessage, ...mockMessages];
-    const response: ApiResponse<TenantMessage> = { success: true, message: 'Message sent.', data: newMessage, requestId: crypto.randomUUID()};
+    const response: ApiResponse<TenantMessage> = { success: true, message: 'Message queued for delivery.', data: newMessage, requestId: crypto.randomUUID()};
     processedMessageIntents.set(idempotencyKey, { fingerprint, response });
-    return HttpResponse.json(response);
+    return HttpResponse.json(response, { status: StatusCodes.CREATED });
   }),
 ];

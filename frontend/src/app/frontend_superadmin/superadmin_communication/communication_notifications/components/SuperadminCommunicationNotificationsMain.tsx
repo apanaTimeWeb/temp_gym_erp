@@ -3,7 +3,8 @@
 
 import { CheckCheck, Loader2, RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+
+import { toast } from '@/lib/toast';
 
 import { SuperadminCommunicationNotificationsList } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/components/SuperadminCommunicationNotificationsList';
 import { SuperadminCommunicationNotificationsSectionErrorBoundary } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/components/SuperadminCommunicationNotificationsSectionErrorBoundary';

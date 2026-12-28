@@ -7,8 +7,7 @@ import { useMemo } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
-
+import { toast } from '@/lib/toast';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { SUPERADMIN_AFFILIATES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/api/superadmin_affiliates_management.query_keys';

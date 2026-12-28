@@ -66,7 +66,7 @@ export const superadminFeaturesHandlers = [
             message: 'Created',
             data: newFlag,
             requestId: crypto.randomUUID(),
-        });
+        }, { status: StatusCodes.CREATED });
     }),
     http.patch(`${BASE_URL}/flags/:id`, async ({ params, request }) => {
         await delay(500);
@@ -116,6 +116,9 @@ export const superadminFeaturesHandlers = [
     http.delete(`${BASE_URL}/flags/:id`, async ({ params }) => {
         await delay(400);
         const id = params.id as string;
+        if (!mockFlags.some(f => f.id === id)) {
+            return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
+        }
         mockFlags = mockFlags.filter(f => f.id !== id);
         return HttpResponse.json<ApiResponse<null>>({
             success: true,
@@ -142,7 +145,7 @@ export const superadminFeaturesHandlers = [
             message: 'Created',
             data: newNote,
             requestId: crypto.randomUUID(),
-        });
+        }, { status: StatusCodes.CREATED });
     }),
     http.patch(`${BASE_URL}/notes/:id`, async ({ params, request }) => {
         await delay(500);
@@ -169,6 +172,9 @@ export const superadminFeaturesHandlers = [
     http.delete(`${BASE_URL}/notes/:id`, async ({ params }) => {
         await delay(400);
         const id = params.id as string;
+        if (!mockNotes.some(n => n.id === id)) {
+            return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
+        }
         mockNotes = mockNotes.filter(n => n.id !== id);
         return HttpResponse.json<ApiResponse<null>>({
             success: true,

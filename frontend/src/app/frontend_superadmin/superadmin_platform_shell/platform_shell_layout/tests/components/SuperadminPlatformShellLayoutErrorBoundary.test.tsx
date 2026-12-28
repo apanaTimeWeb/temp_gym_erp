@@ -26,11 +26,15 @@ describe('SuperadminPlatformShellLayout error boundaries', () => {
     const loggerSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     let shouldThrow = true;
 
+    function DynamicFlakyChild() {
+      return <FlakySection shouldThrow={shouldThrow} />;
+    }
+
     function Wrapper() {
       return (
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <SuperadminPlatformShellLayoutErrorBoundary variant="inline" testId="custom-boundary-id">
-            <FlakySection shouldThrow={shouldThrow} />
+            <DynamicFlakyChild />
           </SuperadminPlatformShellLayoutErrorBoundary>
         </NextIntlClientProvider>
       );

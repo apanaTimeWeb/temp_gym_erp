@@ -19,7 +19,7 @@ Computes transparent, real-time tenant health scores (`0–100`, grade `A–F`) 
 
 ## 3. Frontend 1:1 Mapping
 - FE leaf: `frontend/src/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/`
-- Config: `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API.REPORT = '/superadmin/reports/health'`
+- Config: `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API.REPORT = '/api/v1/superadmin/reports/health'`
 
 ## 4. Database Placement & Ownership
 `MASTER_DB` read-only. Zero owned tables or DDL migrations. Authorized same-DB reads across `platform_gyms`, `platform_saas_subscriptions`, `platform_saas_plans`, `platform_saas_invoices`, `auth_user_tenant_memberships`, `auth_device_sessions`, `platform_support_tickets`, and `platform_usage_meters`.

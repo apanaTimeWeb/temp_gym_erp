@@ -35,8 +35,15 @@ export const superadminUsageMetersHandlers = [
     await delay(200);
     const url = new URL(request.url);
     const data = filterSuperadminBillingUsageMetersByDateRange(MOCK_SUPERADMIN_BILLING_USAGE_METERS, url.searchParams);
+    const rawPage = Number(url.searchParams.get('page'));
+    const rawLimit = Number(url.searchParams.get('limit'));
+    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 200) : 50;
+    const total = data.length;
+    const totalPages = Math.ceil(total / limit);
+    const paged = data.slice((page - 1) * limit, page * limit);
     return HttpResponse.json<ApiResponse<UsageMeter[]>>(
-      { success: true, message: 'Success', requestId: crypto.randomUUID(), statusCode: StatusCodes.OK, data },
+      { success: true, message: 'Success', requestId: crypto.randomUUID(), data: paged, meta: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 } },
       { status: StatusCodes.OK },
     );
   }),

@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept 1:1 with host src/lib/* and src/components/ui/* public signatures (6/7 infra contracts).
+// Kept 1:1 with host src/lib/* and src/components/ui/* public signatures (6/7 infra families; @/components/ui/* counts as 1 family).
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -59,6 +59,23 @@ declare module '@/lib/logger' {
 
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
+}
+
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
 }
 
 declare module '@/lib/usePermissions' {

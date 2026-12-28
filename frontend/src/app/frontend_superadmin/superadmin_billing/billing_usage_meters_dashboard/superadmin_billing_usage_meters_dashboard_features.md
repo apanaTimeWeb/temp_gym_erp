@@ -101,7 +101,7 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API[BASE]` | `"/superadmin/usage-meters"` |
+| `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API[BASE]` | `"/api/v1/superadmin/usage-meters"` |
 | `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES[MAIN]` | `"/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard"` |
 | `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES[CROSS_LINK_GYMS_DETAIL]` | `"/frontend_superadmin/superadmin_gyms/gyms_detail"` |
 
@@ -297,7 +297,7 @@ The role-level layout/navigation dependencies remain visible in imports because 
   - Replaced cross-module `.superadmin-page-title` with `text-page-title font-bold` in `Main.tsx`; encoded `meter.tenantId` with `encodeURIComponent` in `Card.tsx`; added `useId()` `aria-labelledby` in `SectionErrorBoundary.tsx`; added `max-w-full` on `PageSuspenseSkeleton.tsx`.
   - Fixed EN/HI `module.name` (`Usage Meters` / `उपयोग मीटर`), Hindi `failed_to_load_view_f0191174` (`दृश्य लोड नहीं हो सका`), and Hindi `to_01b6e203` (`तक`).
   - Updated `Harness` (`locale?: 'en' | 'hi'`), removed all 7 `as never` casts, mocked `usePermissions`, added `scopedKey`, `500` masking, and HI rendering tests.
-- **External Gaps (`NOT_VERIFIED`):** Backend repo / generated OpenAPI types and live backend authorization enforcement remain `NOT_VERIFIED` (browser verification waived by user). Do not guess backend contracts.
+- **Runtime Verification Note (`DEFERRED_TO_HOST_RUNTIME`):** `GET /api/v1/superadmin/usage-meters` is implemented in `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/` (`MASTER_DB` read-only CTE over `platform_usage_meters`). Usage-meter ingestion producer/cron workers, live PostgreSQL/Redis, and Playwright browser checks remain deferred.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

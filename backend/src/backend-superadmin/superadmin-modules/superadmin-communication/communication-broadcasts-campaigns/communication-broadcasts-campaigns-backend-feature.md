@@ -175,3 +175,4 @@ portability_score: "10/10"
 | Version | Date | Author | Changes |
 | --- | --- | --- | --- |
 | `1.0.0` | `2026-12-23` | Antigravity | Full Unit 15 implementation, additive migration `1766478640000`, truthful `PENDING` queueing, Rule 75/89/94/95/107/113 parity |
+| `1.0.1` | `2026-12-28` | Antigravity | Added `ResponseInterceptor` JSON (no `statusCode`, preserves `meta`) + PII-free `?format=rag` contract test; live PG/Redis/relay remain `DEFERRED_TO_HOST_RUNTIME` |

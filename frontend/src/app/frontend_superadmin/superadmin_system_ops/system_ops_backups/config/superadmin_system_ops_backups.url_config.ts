@@ -5,14 +5,14 @@ export const SUPERADMIN_SYSTEM_OPS_BACKUPS_ROUTES = {
 } as const;
 
 export const SUPERADMIN_SYSTEM_OPS_BACKUPS_API = {
-  BASE: '/superadmin/system-ops/backups',
-  SCHEDULE: '/superadmin/system-ops/backups/schedule',
-  TRIGGER: '/superadmin/system-ops/backups/trigger',
-  DOWNLOAD: (id: string) => `/superadmin/system-ops/backups/${encodeURIComponent(id)}/download`,
-  RESTORE: (id: string) => `/superadmin/system-ops/backups/${encodeURIComponent(id)}/restore`,
+  BASE: '/api/v1/superadmin/system-ops/backups',
+  SCHEDULE: '/api/v1/superadmin/system-ops/backups/schedule',
+  TRIGGER: '/api/v1/superadmin/system-ops/backups/trigger',
+  DOWNLOAD: (id: string) => `/api/v1/superadmin/system-ops/backups/${encodeURIComponent(id)}/download`,
+  RESTORE: (id: string) => `/api/v1/superadmin/system-ops/backups/${encodeURIComponent(id)}/restore`,
   SUPERADMIN_SYSTEM_OPS_BACKUPS_HEALTH: {
     BACKEND_API: {
-      BASE: '/superadmin/system-ops/backups/health',
+      BASE: '/api/v1/superadmin/system-ops/backups/health',
     },
   },
 } as const;

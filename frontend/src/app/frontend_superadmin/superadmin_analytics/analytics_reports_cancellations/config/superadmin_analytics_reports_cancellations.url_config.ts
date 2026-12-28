@@ -7,5 +7,5 @@ export const SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES = {
 } as const;
 
 export const SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API = {
-  CANCELLATIONS: '/superadmin/reports/cancellations',
+  CANCELLATIONS: '/api/v1/superadmin/reports/cancellations',
 } as const;

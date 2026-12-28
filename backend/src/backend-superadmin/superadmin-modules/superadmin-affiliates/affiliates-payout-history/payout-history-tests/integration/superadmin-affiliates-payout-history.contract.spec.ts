@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Contract, RBAC, DTO, and isolated DI specs for affiliates-payout-history (Gate 8).
 // FLOW: Jest -> TestingModule + ValidationPipe + Reflector (100% standalone — zero sibling imports).
 
-import { ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { IDEMPOTENT_METADATA_KEY } from '@/core/decorators/idempotent.decorator';
 import { ROLES_METADATA_KEY } from '@/core/decorators/roles.decorator';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminAffiliatesPayoutHistoryQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-payout-history/payout-history-controllers/superadmin-affiliates-payout-history-query.controller';
 import { SuperadminAffiliatePayoutHistoryQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-payout-history/payout-history-dto/superadmin-affiliates-payout-history-query.dto';
@@ -90,5 +93,45 @@ describe('affiliates-payout-history contract & DI suite', () => {
         SUPERADMIN_PAYOUT_HISTORY_MOCK_SCENARIOS.VALIDATION_ERROR.body.validationErrors,
       ),
     ).toBe(true);
+  });
+
+  it('wraps GET /payout-history in canonical ApiSuccess + meta and serves markdown on ?format=rag', async () => {
+    const sample = {
+      data: SUPERADMIN_PAYOUT_HISTORY_MOCK_SCENARIOS.ACTIVE.body.data,
+      meta: SUPERADMIN_PAYOUT_HISTORY_MOCK_SCENARIOS.ACTIVE.body.meta,
+      message: 'Affiliate payout history loaded',
+    };
+    const res = {
+      status: jest.fn(),
+      setHeader: jest.fn(),
+      getHeader: () => undefined,
+    };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminAffiliatesPayoutHistoryQueryController.prototype.listPayoutHistory,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.meta).toEqual(sample.meta);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminAffiliatesPayoutHistoryQueryController.prototype.listPayoutHistory,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Affiliate Payout History');
   });
 });

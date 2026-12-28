@@ -162,3 +162,4 @@ portability_score: '10/10'
 | Version | Date         | Author      | Changes                                                                                                                                         |
 | ------- | ------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `1.0.0` | `2026-12-23` | Antigravity | Full Unit 17 implementation, additive migration `1766478760000`, strict cross-user `404` isolation, static `read-all` ordering, FE i18n cleanup |
+| `1.0.1` | `2026-12-28` | Antigravity | Added `ResponseInterceptor` JSON (no `statusCode`, preserves `meta`) + PII-free `?format=rag` contract test; live PG/Redis/WS remain `DEFERRED_TO_HOST_RUNTIME` |

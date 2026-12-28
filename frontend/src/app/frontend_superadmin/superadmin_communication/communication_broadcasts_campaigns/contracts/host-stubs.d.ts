@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept 1:1 with host src/lib/*, src/hooks/*, and src/components/ui/* public signatures (7/7 infra budget).
+// Kept 1:1 with host src/lib/* and src/hooks/* public signatures (7/7 core stubs; @/components/ui/SearchableDropdown documented outside cap).
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -81,6 +81,25 @@ declare module '@/lib/display_value' {
   export function displayValue(value: unknown, fallback?: string): string;
 }
 
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    description?: string;
+    duration?: number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
+}
+
 declare module '@/hooks/useUrlState' {
   export function useUrlState(): {
     getParam: (key: string, fallback?: string) => string;
@@ -99,26 +118,4 @@ declare module '@/components/ui/Feedback/ConfirmProvider' {
     cancelText?: string;
   }
   export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
-}
-
-declare module '@/components/ui/SearchableDropdown' {
-  import type React from 'react';
-  export interface SearchableDropdownOption<T extends string | number = string> {
-    label: string;
-    value: T;
-    disabled?: boolean;
-  }
-  export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
-    options: readonly SearchableDropdownOption<T>[];
-    value?: T;
-    onChange: (value: T) => void;
-    placeholder?: string;
-    disabled?: boolean;
-    'aria-label'?: string;
-    'aria-labelledby'?: string;
-    'aria-invalid'?: boolean | 'true' | 'false';
-    'aria-describedby'?: string;
-    'data-testid'?: string;
-  };
-  export function SearchableDropdown<T extends string | number = string>(props: SearchableDropdownProps<T>): React.ReactElement | null;
 }

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Exposes CQRS read endpoints GET /superadmin/saas-billing/coupons and /:id/redemptions (Rules 12, 48, 83, 94, 117).
+// RESPONSIBILITY: Exposes CQRS read endpoints GET /api/v1/superadmin/saas-billing/coupons and /:id/redemptions (Rules 12, 48, 83, 94, 117).
 // FLOW: JwtAuthGuard + RolesGuard(SUPERADMIN) -> QueryController -> QueryService -> ResponseInterceptor.
 
 import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query } from '@nestjs/common';

@@ -19,7 +19,7 @@ Analyzes platform tenant cancellations and churn drivers:
 
 ## 4. Strict 1:1 API Ownership (`config/superadmin_analytics_reports_cancellations.url_config.ts`)
 Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API` (`as const`):
-- `GET /superadmin/reports/cancellations` (`CANCELLATIONS`) — Fetches cancellation rows validated by `SuperadminAnalyticsReportsCancellationsListDataSchema`.
+- `GET /api/v1/superadmin/reports/cancellations` (`CANCELLATIONS`) — Fetches cancellation rows validated by `SuperadminAnalyticsReportsCancellationsListDataSchema`.
 - Non-owning endpoints (`/revenue`, `/health`, `/export-data`) removed per Rule 11.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
@@ -35,7 +35,7 @@ Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERA
 - Filter inputs sanitize calendar bounds (`/^\d{4}-\d{2}-\d{2}$/`) and search strings (`trim().slice(0, 200)`) before querying API.
 
 ## 8. Security & Server-Side RBAC Enforcement
-- Host Superadmin shell gates route access; backend `/superadmin/reports/cancellations` validates `SUPER_ADMIN` RBAC claims and HTTP-only session cookies server-side.
+- Host Superadmin shell gates route access; backend `/api/v1/superadmin/reports/cancellations` validates `SUPERADMIN` RBAC claims and HTTP-only session cookies server-side.
 
 ## 9. PII & Data Classification Table
 | Field | Source | Classification | Storage / Masking Policy |
@@ -89,7 +89,6 @@ Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERA
 - Strict `@/` paths, zero barrels, zero relative imports.
 
 ## 22. Known Constraints & Audit Sign-Off
-- Requires live `GET /superadmin/reports/cancellations` returning `ApiResponse<CancellationsRecord[]>`. Zero mock fallback in production.
-- Backend repo / OpenAPI specs are absent from this workspace; live API ownership and runtime browser verification remain open (`X = 0/35`).
+- Requires live `GET /api/v1/superadmin/reports/cancellations` returning `ApiResponse<CancellationsRecord[]>`. Zero mock fallback in production.
 - **Backend Parity Note (2026-12-23):** Live endpoint `GET /api/v1/superadmin/reports/cancellations` joins `MASTER_DB.platform_saas_subscriptions` (`CANCELLED`), `platform_gyms` (including soft-deleted), `platform_saas_plans` (`ANNUAL/12` MRR), and `LATERAL` latest `platform_gym_lifecycle_events.reason` (`'Not specified'` fallback), capped at `500` rows. `useSuperadminAnalyticsReportsCancellationsPage` now sanitizes unknown URL `preset` values back to `'THIS_MONTH'`.
 - Shared `superadmin_analytics_reports` locale namespace with B17 (`analytics_reports_center`) and B19 (`analytics_reports_health`).

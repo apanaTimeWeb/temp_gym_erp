@@ -6,7 +6,7 @@
 - **Sub-Module:** `account_security` (`superadmin_account_security`)
 - **Primary Route:** `/frontend_superadmin/superadmin_account/account_security`
 - **Primary Entry Component:** `SuperadminAccountSecurityMain`
-- **Status:** Static Audit & Source Repair Complete (`node_modules` absent; live backend & host tooling pending; browser waived)
+- **Status:** Code-level audit & repair complete (BE + FE 1:1 wired, live DB/Redis/browser deferred)
 
 ## 2. Purpose & Business Scope
 Provides authenticated Superadmin users with credential hardening workflows:
@@ -19,11 +19,11 @@ Provides authenticated Superadmin users with credential hardening workflows:
 
 ## 4. Strict 1:1 API Ownership (`config/superadmin_account_security.url_config.ts`)
 Exports strictly `SUPERADMIN_ACCOUNT_SECURITY_ROUTES` and `SUPERADMIN_ACCOUNT_SECURITY_API` (`as const`):
-- `GET /superadmin/profile` (`SUPERADMIN_ACCOUNT_SECURITY_API.BASE`) — Fetch authoritative Superadmin profile including `twoFactorEnabled` state.
-- `PATCH /superadmin/profile/password` (`SUPERADMIN_ACCOUNT_SECURITY_API.PASSWORD`) — Update password (`{ currentPassword, newPassword }`) with `Idempotency-Key` header.
-- `PATCH /superadmin/profile/2fa` (`SUPERADMIN_ACCOUNT_SECURITY_API.TWO_FACTOR`) — Toggle 2FA (`{ enabled, password }`) with `Idempotency-Key` header.
-- Non-owning profile mutation/export endpoints (`PATCH /superadmin/profile`, `POST /api/v1/superadmin/export-data`) are excluded.
-- **Ownership note:** `GET /superadmin/profile` is currently shared read-only to hydrate `twoFactorEnabled` because no dedicated `GET /superadmin/profile/security` endpoint is supplied in this frontend-only repo (`CONTRACT_GAP`, pending backend confirmation).
+- `GET /api/v1/superadmin/profile/security` (`SUPERADMIN_ACCOUNT_SECURITY_API.BASE`) — Fetch authoritative Superadmin security profile including `twoFactorEnabled` state (1:1 owning `SuperadminAccountSecurityQueryController`, supports `?format=rag` PII-masked projection).
+- `PATCH /api/v1/superadmin/profile/password` (`SUPERADMIN_ACCOUNT_SECURITY_API.PASSWORD`) — Update password (`{ currentPassword, newPassword }`) with `Idempotency-Key` header.
+- `PATCH /api/v1/superadmin/profile/2fa` (`SUPERADMIN_ACCOUNT_SECURITY_API.TWO_FACTOR`) — Toggle 2FA (`{ enabled, password }`) with `Idempotency-Key` header.
+- Non-owning profile mutation/export endpoints (`PATCH /api/v1/superadmin/profile`, `POST /api/v1/superadmin/export-data`) are excluded.
+- **Ownership note:** Dedicated `GET /api/v1/superadmin/profile/security` endpoint is wired on `account-security` (`SuperadminAccountSecurityQueryController`), closing the former `CONTRACT_GAP` for strict 1:1 FE ↔ BE ownership.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
 - Query key factory in `api/superadmin_account_security.query_keys.ts`: `SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all` and `SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.scoped(scope)`.
@@ -44,15 +44,15 @@ Exports strictly `SUPERADMIN_ACCOUNT_SECURITY_ROUTES` and `SUPERADMIN_ACCOUNT_SE
 - Disabling active 2FA requires explicit `useConfirm({ type: 'danger', ... })` confirmation before issuing the mutation (guarded against double-click with `twoFAInFlightRef` and failing closed on rejection).
 
 ## 8. Security & Server-Side RBAC Enforcement
-- Frontend hides unauthenticated access behind the host Superadmin shell; backend server routes (`/superadmin/profile`, `/superadmin/profile/password`, `/superadmin/profile/2fa`) enforce HTTP-only session authentication, CSRF validation, Superadmin role authorization (`SUPERADMIN`), current-password verification, and rate-limiting. Live backend enforcement is `NOT_VERIFIED_IN_SCOPE`.
+- Frontend hides unauthenticated access behind the host Superadmin shell; backend server routes (`/api/v1/superadmin/profile/security`, `/api/v1/superadmin/profile/password`, `/api/v1/superadmin/profile/2fa`) enforce HTTP-only session authentication, CSRF validation, Superadmin role authorization (`SUPERADMIN`), current-password verification, and rate-limiting. Live runtime DB/Redis enforcement is `DEFERRED_TO_HOST_RUNTIME`.
 - Password inputs include appropriate `autoComplete` attributes (`current-password`, `new-password`), `lucide-react` `Eye`/`EyeOff` toggles (`size={18} strokeWidth={2}`), and never enable copy-to-clipboard on passwords or secrets.
 
 ## 9. PII & Data Classification Table
 | Field | Source | Classification | Storage / Masking Policy |
 |---|---|---|---|
-| `id`, `name`, `role` | `GET /superadmin/profile` | Internal / Identity | Kept in memory via TanStack Query; never persisted in `localStorage`. |
-| `email`, `phone` | `GET /superadmin/profile` | PII | Unused in security UI views; zero logging or telemetry emission. |
-| `twoFactorEnabled` | `GET /superadmin/profile` | Security Flag | Rendered as accessible Enabled/Disabled badge (`ShieldCheck`/`ShieldOff`). |
+| `id`, `name`, `role` | `GET /api/v1/superadmin/profile/security` | Internal / Identity | Kept in memory via TanStack Query; never persisted in `localStorage`. |
+| `email`, `phone` | `GET /api/v1/superadmin/profile/security` | PII | Unused in security UI views; masked in `?format=rag`; zero logging or telemetry emission. |
+| `twoFactorEnabled` | `GET /api/v1/superadmin/profile/security` | Security Flag | Rendered as accessible Enabled/Disabled badge (`ShieldCheck`/`ShieldOff`). |
 | `currentPassword`, `newPassword`, `password` | Form input only | Secret Credential | Ephemeral React/RHF state only; cleared after submit; never logged or cached. |
 
 ## 10. File & Folder Structure
@@ -100,8 +100,8 @@ Exports strictly `SUPERADMIN_ACCOUNT_SECURITY_ROUTES` and `SUPERADMIN_ACCOUNT_SE
 - Feature surface is an interactive credential-management form rather than a paginated data table; loading skeleton and error retry banners prevent empty flash states.
 
 ## 19. Dependencies & Host Compatibility
-- Locked stack only: Next.js, Tailwind CSS v4, TanStack Query v5, React Hook Form v7, Zod v4, `next-intl`, `lucide-react`, `sonner`.
-- External host contracts declared strictly inside `contracts/host-stubs.d.ts` (**7/7** approved host infra declarations: `@/lib/api`, `@/lib/logger`, `@/lib/socket`, `@/lib/display_value`, `@/lib/usePermissions`, `@/components/ui/*`, `@/components/ui/Feedback/ConfirmProvider`).
+- Locked stack only: Next.js, Tailwind CSS v4, TanStack Query v5, React Hook Form v7, Zod v4, `next-intl`, `lucide-react`, `@/lib/toast` (`sonner` wrapper).
+- External host contracts declared strictly inside `contracts/host-stubs.d.ts` (**5/7** approved host infra declarations: `@/lib/api`, `@/lib/logger`, `@/lib/toast`, `@/components/ui/Feedback/ConfirmProvider`, `@/lib/usePermissions`).
 
 ## 20. Verification, Run & Test Harness
 - Unit & component tests (Vitest + RTL):
@@ -119,5 +119,5 @@ Exports strictly `SUPERADMIN_ACCOUNT_SECURITY_ROUTES` and `SUPERADMIN_ACCOUNT_SE
 - Zero barrel exports (`index.ts`), zero relative imports (`../`, `./`), zero cross-submodule imports.
 
 ## 22. Known Constraints & Audit Sign-Off
-- Requires live backend endpoints `/superadmin/profile`, `/superadmin/profile/password`, and `/superadmin/profile/2fa` returning canonical `ApiResponse<T>` envelopes.
+- Requires live backend endpoints `/api/v1/superadmin/profile/security`, `/api/v1/superadmin/profile/password`, and `/api/v1/superadmin/profile/2fa` returning canonical `ApiResponse<T>` envelopes.
 - Production mode uses 100% live API transport via `@/lib/api` with zero mock fallbacks.

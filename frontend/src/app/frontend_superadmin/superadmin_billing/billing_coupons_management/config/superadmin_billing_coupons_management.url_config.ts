@@ -5,7 +5,7 @@ export const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_ROUTES = {
   CROSS_LINK_BILLING_PLANS: "/frontend_superadmin/superadmin_billing/billing_plans_management",
 } as const;
 
-const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API_BASE = "/superadmin/saas-billing/coupons";
+const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API_BASE = '/api/v1/superadmin/saas-billing/coupons';
 export const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API = {
   BASE: SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API_BASE,
   LIST: SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API_BASE,

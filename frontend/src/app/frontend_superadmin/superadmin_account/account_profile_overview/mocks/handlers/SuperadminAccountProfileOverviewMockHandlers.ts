@@ -27,7 +27,13 @@ export const superadminProfileHandlers = [
   http.patch(BASE_URL, async ({ request }) => {
     await delay(500);
     const body = (await request.json()) as Record<string, unknown>;
-    mockProfile = { ...mockProfile, ...body };
+    mockProfile = {
+      ...mockProfile,
+      ...(typeof body.name === 'string' ? { name: body.name.trim() } : {}),
+      ...(typeof body.phone === 'string' ? { phone: body.phone.trim() } : {}),
+      ...(typeof body.timezone === 'string' ? { timezone: body.timezone } : {}),
+      ...(typeof body.language === 'string' ? { language: body.language } : {}),
+    };
     return HttpResponse.json<ApiResponse<SuperadminAccountProfileData>>({
       success: true,
       message: 'Profile updated',

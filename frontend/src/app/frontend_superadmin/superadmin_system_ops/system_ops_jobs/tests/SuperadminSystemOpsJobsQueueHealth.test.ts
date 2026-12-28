@@ -21,7 +21,7 @@ describe('Jobs API response envelope', () => {
   const schema = SuperadminSystemOpsJobsApiResponseSchema(z.object({ id: z.string() }));
   it('accepts the success and failure discriminants independently', () => {
     expect(schema.safeParse({ success: true, message: 'ok', data: { id: 'job-1' }, requestId: 'req-1' }).success).toBe(true);
-    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'UNAVAILABLE', statusCode: SUPERADMIN_JOBS_HTTP_STATUS.SERVICE_UNAVAILABLE, requestId: 'req-2' }).success).toBe(true);
+    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, error: 'Service Unavailable', errorCode: 'UNAVAILABLE', statusCode: SUPERADMIN_JOBS_HTTP_STATUS.SERVICE_UNAVAILABLE, requestId: 'req-2' }).success).toBe(true);
   });
   it('rejects invalid branch/data combinations', () => {
     expect(schema.safeParse({ success: true, message: 'missing data', requestId: 'req-4' }).success).toBe(false);

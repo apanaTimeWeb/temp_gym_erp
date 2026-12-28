@@ -9,6 +9,6 @@ export const SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES = {
   CROSS_LINK_GYMS_DETAIL: '/frontend_superadmin/superadmin_gyms/gyms_detail',
 } as const;
 
-export const SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API = { BASE: '/superadmin/usage-meters' } as const;
+export const SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API = { BASE: '/api/v1/superadmin/usage-meters' } as const;
 
 

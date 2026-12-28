@@ -6,7 +6,7 @@ api_contract_source: "host src/lib/api.ts verified statically; backend endpoints
 last_verified_date: "2026-12-19"
 last_verified_commit: "59275dfa (branch: features)"
 documentation_status: "static-audited-repaired; host-runtime-deferred"
-portability_score: "NOT_VERIFIED (node_modules absent in local checkout; runtime/tests deferred)"
+portability_score: "code-level-verified (Unit 26, 2026-12-28); live browser/WS/Playwright deferred"
 ---
 
 # Superadmin Layout Shell — Autonomous Sub-Module Contract
@@ -121,7 +121,7 @@ Current leaf test files (10 specs + 2 harness files):
 - `tests/harness/bootstrap.ts`
 - `tests/harness/SuperadminPlatformShellLayoutHarness.tsx` (supports `locale?: 'en' | 'hi'`)
 
-Local execution status: `node_modules` is not installed in this checkout (`Test-Path node_modules` = `False`). `npm run i18n:merge` executed and passed (5/5 Node tests, 0 migration violations, 0 collisions across 143 registered sources). Vitest, `tsc --noEmit`, ESLint, `next build`, and Playwright are `DEFERRED_TO_HOST_RUNTIME`.
+Local execution status (Unit 26 refresh, 2026-12-28): `node_modules` is installed; `tsc --noEmit`, ESLint (`--max-warnings=0`), `npm run i18n:merge`, Vitest (`platform_shell_layout`), and `next build` are verified at code level. Live browser/Socket.IO/Playwright runtime checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -143,7 +143,7 @@ No new architecture exception is introduced by RBG-1. The existing role-shell tr
 - `CONTRACT_CONFLICT` (ApiFailure.error): Host `src/lib/api.ts:25` declares `error?: string` (optional) vs Rule 59 mandatory `error: string`.
 - `BLOCKED_BY_SUPPLIED_SCOPE` (i18n namespace): Root locale namespace `"SuperadminPlatformShellLayoutStyles"` is intentionally shared with sibling `platform_shell_navigation` and domain `layout.tsx` files; renaming requires cross-submodule migration outside B02.
 - `DEFERRED_TO_HOST_RUNTIME` (Dialog portal focus): `useSuperadminPlatformShellLayoutDialogA11y` `focusin` trap does not yet exempt `z-40` portaled menus/comboboxes in `document.body`; requires a shared portal marker attribute convention.
-- `DEFERRED_TO_HOST_RUNTIME`: `node_modules` absent locally; `tsc --noEmit`, ESLint, Vitest, `next build`, and Playwright require installed host dependencies.
+- `DEFERRED_TO_HOST_RUNTIME`: Live browser, WebSocket server, and Playwright runtime checks remain deferred (code-level `typecheck`, ESLint, `i18n:merge`, Vitest, and `next build` verified in Unit 26, 2026-12-28).
 - `SuperadminPlatformShellLayoutStyles.css` preserves 0-hit legacy classes (`superadmin-section-title`, `superadmin-kpi-number`, `modal-scroll-area`) for zero feature eviction; header `z-index` fixed from `32` to `20` and `!important` removed from `.superadmin-shell-scrollbar`.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)

@@ -1,4 +1,4 @@
-const SUPERADMIN_SYSTEM_OPS_JOBS_API_BASE = '/superadmin/system-ops/jobs';
+const SUPERADMIN_SYSTEM_OPS_JOBS_API_BASE = '/api/v1/superadmin/system-ops/jobs';
 
 /** Feature-owned navigation and frozen wire endpoints. Only these two contracts are exported. */
 export const SUPERADMIN_SYSTEM_OPS_JOBS_ROUTES = {
@@ -17,7 +17,7 @@ export const SUPERADMIN_SYSTEM_OPS_JOBS_API = {
   BULK_DELETE: `${SUPERADMIN_SYSTEM_OPS_JOBS_API_BASE}/bulk-delete`,
   SUPERADMIN_SYSTEM_OPS_JOBS_QUEUE_HEALTH: {
     BACKEND_API: {
-      BASE: '/superadmin/system-ops/jobs/queue-health',
+      BASE: '/api/v1/superadmin/system-ops/jobs/queue-health',
     },
   },
 } as const;

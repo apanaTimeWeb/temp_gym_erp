@@ -8,5 +8,5 @@ export const SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES = {
 } as const;
 
 export const SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API = {
-  BASE: '/superadmin/compliance',
+  BASE: '/api/v1/superadmin/compliance',
 } as const;

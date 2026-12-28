@@ -80,3 +80,4 @@ Registered in `master-entities.registry.ts`, `master-runtime-migrations.registry
 ## 22. Deliverables & Version History
 ### Version Changelog
 - `1.0.0` (2026-12-23): Wave 2C initial implementation & Unit 23 combined audit complete.
+- `1.0.1` (2026-12-28): Unit 23 re-audit added `ResponseInterceptor` JSON + PII-free `?format=rag` contract test confirming `{ flags, notes }` parity with FE `ListDataSchema`.

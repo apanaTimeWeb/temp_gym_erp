@@ -126,6 +126,7 @@ export class SuperadminAccountSecurityWriteRepository {
     input: {
       userId: string;
       enabled: boolean;
+      previousEnabled: boolean;
       correlationId: string;
       ipAddress: string | null;
     },
@@ -183,7 +184,9 @@ export class SuperadminAccountSecurityWriteRepository {
       action: SUPERADMIN_ACCOUNT_SECURITY_EVENTS.TWO_FACTOR_UPDATED,
       entityType: 'users',
       entityId: input.userId,
-      oldValue: null,
+      oldValue: {
+        twoFactorEnabled: input.previousEnabled,
+      } as QueryDeepPartialEntity<Record<string, unknown>>,
       newValue: {
         twoFactorEnabled: input.enabled,
       } as QueryDeepPartialEntity<Record<string, unknown>>,

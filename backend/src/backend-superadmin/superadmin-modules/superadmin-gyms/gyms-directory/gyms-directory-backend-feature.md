@@ -102,3 +102,4 @@ All artifacts present; disposable PG 19 verification passed; live Redis/SMTP/exp
 ### Version Changelog
 - `1.1.0` (2026-12-23): Unit 20 audit — removed module exports, added `GET /plans` & `POST /:gymId/email`, fixed null-stripping mapper + `gstin`, `ESCAPE '\\'`, `23505 -> 409`, combined `status`, `@CurrentUser()` `401` guards, `messageKey`, split locales, `@Column({ comment })`, DTO split, RAG escaping, IP audit logging.
 - `1.0.0` (2026-12-23): Wave 2A complete.
+- `1.0.1` (2026-12-28): Added `ResponseInterceptor` JSON (no `statusCode`, preserves `meta`) + PII-free `?format=rag` contract test; live PG/Redis/export/impersonation ledger remain `DEFERRED_TO_HOST_RUNTIME`.

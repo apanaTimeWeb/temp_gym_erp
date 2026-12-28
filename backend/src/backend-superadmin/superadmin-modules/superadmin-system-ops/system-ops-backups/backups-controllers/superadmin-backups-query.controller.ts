@@ -47,9 +47,10 @@ export class SuperadminBackupsQueryController {
   async listBackups(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: SuperadminBackupsListQueryDto,
-  ): Promise<{ items: BackupRecordWire[]; meta: BackupsPaginationMeta }> {
+  ): Promise<{ data: BackupRecordWire[]; meta: BackupsPaginationMeta }> {
     if (!actor) throw new SuperadminBackupsUnauthenticatedException();
-    return this.queryService.listBackups(query);
+    const { items, meta } = await this.queryService.listBackups(query);
+    return { data: items, meta };
   }
 
   /** Static route BEFORE /:id/download — returns backup posture per active gym and restore history. */

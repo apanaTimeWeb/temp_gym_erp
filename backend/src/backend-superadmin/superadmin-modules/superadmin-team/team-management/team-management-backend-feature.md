@@ -4,7 +4,7 @@ domain: superadmin-team
 submodule: team-management
 database: MASTER_DB
 status: IMPLEMENTED_WAVE_2A
-version: 1.0.0
+version: 1.0.1
 ---
 
 # team-management — Autonomous Sub-Module Specification
@@ -60,7 +60,7 @@ Atomic `UnitOfWork` batch toggle updates; duplicate alert names rejected fail-fa
 Zero password hashes or MFA secrets selected; RAG mapper omits emails (`Rule 117`).
 
 ## 16. Approved External & Infrastructure Dependencies
-`ApiResponse`, `TenantContext`, `UnitOfWorkService`, `RateLimitGuard`, `RolesGuard` (`5 / 7`).
+`MasterDataSourceProvider`, `UnitOfWorkService`, `IdempotencyService`, `TenantContextService`, `EventsOutboxEntity`, `AuditLogEntity` (`6 / 7`).
 
 ## 17. File Responsibility Map & Architecture Exceptions
 All TS files carry `// RESPONSIBILITY:` + `// FLOW:` headers and obey `Rule 75` ceilings.
@@ -84,3 +84,4 @@ Registered in `src/database/master-entities.registry.ts`, `src/database/master-r
 All artifacts present; live DB execution: `DEFERRED_TO_HOST_RUNTIME`.
 ### Version Changelog
 - `1.0.0` (2026-12-23): Wave 2A complete.
+- `1.0.1` (2026-12-28): Unit 35 full-stack audit — verified clean production BE (`GET /api/v1/superadmin/team`, `@Idempotent()` `PATCH /api/v1/superadmin/team/alerts`, zero `exports:`, zero raw `throw new Error`, `6/7` core slots synced, EN/HI `4/4` messages); added `ResponseInterceptor` JSON (no `statusCode`) + email-free `?format=rag` contract test to `superadmin-team.contract.spec.ts`.

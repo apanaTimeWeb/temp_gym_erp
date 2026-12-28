@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { superadminProfileApi } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api';
@@ -17,7 +17,7 @@ vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => true, user: { id: 'sa_1', tenantId: 'tenant_1' } }),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminAccountProfileOverviewUpdateProfileMutation', () => {
   const scopedKey = SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.scoped({ tenantId: 'tenant_1', userId: 'sa_1' });

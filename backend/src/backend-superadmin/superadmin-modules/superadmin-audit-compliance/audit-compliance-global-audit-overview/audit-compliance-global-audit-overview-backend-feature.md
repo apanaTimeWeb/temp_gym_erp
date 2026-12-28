@@ -19,8 +19,8 @@ Provides paginated, filterable browsing of the immutable `MASTER_DB.audit_logs` 
 
 ## 3. Frontend 1:1 Mapping
 - FE leaf: `frontend/src/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/`
-- `BASE = '/superadmin/audit-logs'`
-- `EXPORT = '/superadmin/export-data'` (aligned from `'/export-data'` to Unit 01 owner).
+- `BASE = '/api/v1/superadmin/audit-logs'`
+- `EXPORT = '/api/v1/superadmin/export-data'` (aligned to Unit 01 owner).
 
 ## 4. Database Placement & Ownership
 `MASTER_DB` immutable read-only over `audit_logs` (`BaseImmutableEntity` — NO `deleted_at` column!), `LEFT JOIN users` (`u.id::text = a.actor_id` preventing `22P02` on non-UUID system actor IDs), `LEFT JOIN platform_gyms`.
@@ -29,7 +29,7 @@ Provides paginated, filterable browsing of the immutable `MASTER_DB.audit_logs` 
 Platform-scoped Superadmin audit view across master & tenant-tagged events.
 
 ## 6. Request Validation
-`SuperadminGlobalAuditQueryDto` (`transform`, `whitelist`, `forbidNonWhitelisted`): `page` (int ≥ 1), `limit` (int `1..100`), `search` (max 200), `severity` (`ALL|INFO|WARNING|CRITICAL`), `actorType` (`ALL|SUPERADMIN|SYSTEM|TENANT`).
+`SuperadminGlobalAuditQueryDto` (`transform`, `whitelist`, `forbidNonWhitelisted`): `page` (int ≥ 1), `limit` (int `1..100`), `search` (max 200), `severity` (`ALL|INFO|WARNING|CRITICAL`), `actorType` (`ALL|SUPERADMIN|SYSTEM|TENANT`), `format` (optional `json|rag`).
 
 ## 7. Response Envelope & Pagination Meta
 `ApiSuccess<GlobalAuditLogWire[]>` with `meta: { total, page, limit, totalPages, hasNextPage, hasPrevPage }` where `totalPages >= 1` and `page <= totalPages` (strictly matches FE `SuperadminAuditComplianceGlobalAuditListMetaSchema`).

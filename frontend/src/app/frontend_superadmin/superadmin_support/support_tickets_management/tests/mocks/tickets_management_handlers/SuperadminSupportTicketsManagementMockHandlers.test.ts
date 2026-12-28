@@ -7,7 +7,7 @@ import { superadminTicketsHandlers, resetSuperadminSupportTicketsMockState } fro
 
 
 const server = setupServer(...superadminTicketsHandlers);
-const base = 'http://localhost/superadmin/tickets';
+const base = 'http://localhost/api/v1/superadmin/tickets';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => { server.resetHandlers(); resetSuperadminSupportTicketsMockState(); });
 afterAll(() => server.close());

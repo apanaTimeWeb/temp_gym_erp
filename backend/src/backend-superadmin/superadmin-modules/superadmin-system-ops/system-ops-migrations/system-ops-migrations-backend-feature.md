@@ -92,3 +92,4 @@
 
 ## 22. Rollback Safety
 - Zero new DDL added; rollback removes `SystemOpsMigrationsModule` mount, SLA/event entries, and added files while keeping applied `1766478220000` intact.
+- **Unit 33 Audit (`2026-12-28`):** Verified clean production BE (`{ data, meta, message }` shape, `202 Accepted` on `POST /trigger`, durable PG idempotency, `SUPERADMIN.MIGRATION.TRIGGERED` outbox event, zero `exports:`, zero raw `throw new Error`, `6/7` core slots, EN/HI `3/3` errors & `2/2` messages); added `ResponseInterceptor` JSON (top-level `meta`, no `statusCode`) + error-free `?format=rag` contract test to `superadmin-migrations.contract.spec.ts`.

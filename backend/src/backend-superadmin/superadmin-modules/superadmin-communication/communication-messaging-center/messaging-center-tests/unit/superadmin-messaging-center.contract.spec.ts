@@ -2,13 +2,17 @@
 // FLOW: Jest --runInBand -> class-validator + controllers + MESSAGING_MOCK_SCENARIOS.
 
 import { HttpStatus } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
+import { SuperadminMessagingQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-controllers/superadmin-messaging-center-query.controller';
 import { SuperadminMessageCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-dto/superadmin-messages-create.dto';
 import { SuperadminMessagesListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-dto/superadmin-messages-list-query.dto';
 import { SuperadminMessageUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-exceptions/superadmin-messaging-center.exceptions';
@@ -16,6 +20,7 @@ import { MESSAGING_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-module
 import { createMessagingTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-tests/harness/superadmin-messaging-center.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { ExecutionContext } from '@nestjs/common';
 import type { Response } from 'express';
 
 const ACTOR: AuthenticatedActor = {
@@ -139,5 +144,44 @@ describe('communication-messaging-center contract & DTO verification', () => {
     expect(MESSAGING_MOCK_SCENARIOS.notFound.statusCode).toBe(HttpStatus.NOT_FOUND);
     expect(MESSAGING_MOCK_SCENARIOS.conflict.statusCode).toBe(HttpStatus.CONFLICT);
     expect(MESSAGING_MOCK_SCENARIOS.serverError.statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('wraps GET /messages in canonical ApiSuccess with meta and emits PII-free markdown on ?format=rag', async () => {
+    const sample = {
+      data: MESSAGING_MOCK_SCENARIOS.success.data,
+      meta: MESSAGING_MOCK_SCENARIOS.success.meta,
+      message: MESSAGING_MOCK_SCENARIOS.success.message,
+    };
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminMessagingQueryController.prototype.listMessages,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.meta).toEqual(sample.meta);
+    expect(envelope.data).toEqual(sample.data);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminMessagingQueryController.prototype.listMessages,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Superadmin Messaging Center');
+    expect(String(ragOutput)).not.toContain('recipient');
+    expect(String(ragOutput)).not.toContain('phone');
   });
 });

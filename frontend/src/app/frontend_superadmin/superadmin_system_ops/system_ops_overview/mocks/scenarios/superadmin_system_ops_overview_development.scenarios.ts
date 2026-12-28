@@ -20,7 +20,7 @@ export function createSuperadminSystemOpsOverviewDevelopmentHandler(getScenario:
   if (scenario === 'TIMEOUT') await delay(15000);
   if (scenario === 'SERVER_500' || scenario === 'UNAUTHORIZED') {
    const status = scenario === 'UNAUTHORIZED' ? StatusCodes.UNAUTHORIZED : StatusCodes.INTERNAL_SERVER_ERROR;
-   return HttpResponse.json({ success: false, message: status === StatusCodes.UNAUTHORIZED ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === StatusCodes.UNAUTHORIZED ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
+   return HttpResponse.json({ success: false, message: status === StatusCodes.UNAUTHORIZED ? 'Authentication required.' : 'Simulated server failure.', data: null, error: status === StatusCodes.UNAUTHORIZED ? 'Unauthorized' : 'Internal Server Error', errorCode: status === StatusCodes.UNAUTHORIZED ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
   }
   const response = await getResponse(superadminSystemOpsHandlers, request);
   if (!response || scenario !== 'EMPTY' || request.method !== 'GET' || !response.ok) return response;

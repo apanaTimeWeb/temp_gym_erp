@@ -358,8 +358,8 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/settings`, `/superadmin/settings/:id`, `/superadmin/settings/governance` (retained source metadata), error envelopes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
-- **Host stubs (`5/7` strictly 1:1):** `contracts/host-stubs.d.ts` declares `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/SearchableDropdown`, and `@/components/ui/Feedback/ConfirmProvider` with `extraHost: []`.
+- **Backend / OpenAPI contract alignment (Unit 24 refresh, 2026-12-28):** Paired backend owner `backend/src/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general` verified at code level with `GET /api/v1/superadmin/settings`, `GET /api/v1/superadmin/settings/governance` (both with secret-free `?format=rag`), and `PATCH /api/v1/superadmin/settings/:id` (AES-256-GCM write-only secrets, idempotent). Live DB/Redis/OpenAPI/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
+- **Host stubs (`6/7` strictly 1:1):** `contracts/host-stubs.d.ts` declares `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/toast`, `@/components/ui/SearchableDropdown`, and `@/components/ui/Feedback/ConfirmProvider` with `extraHost: []`.
 - **Static changelog copy:** `Main.tsx` renders localized historical changelog entries from EN/HI locale JSON (`v2.4.1`/`v2.4.0`); confirm whether changelog should come from a live API (`release_notes` sibling B30) in future product review.
 - **Dev harness locale:** `tests/harness/SuperadminPlatformConfigurationSettingsGeneralDevelopmentHarness.tsx` hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
 - **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.

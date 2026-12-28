@@ -41,7 +41,7 @@ Canonical page: `system_ops_infrastructure/page.tsx`. The original `?view=infras
 System Ops domain secondary tab Infrastructure. New canonical URL `/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure`.
 
 ## 4. API Contract & UI Data Requirements
-Preserves exact source-verified endpoints `/superadmin/system-ops/infrastructure`, `/redis`, `/redis/flush-global`, `/redis/flush-tenant`, `/uptime-history`, `/api-health`, and `/superadmin/gyms` using module-local `config/superadmin_system_ops_infrastructure.url_config.ts`.
+Preserves exact backend-matched endpoints under `/api/v1/superadmin/system-ops/infrastructure` (`/`, `/uptime-history`, `/api-health` owned by Unit 31 `system-ops-infrastructure`, plus retained `/redis`, `/redis/flush-global`, `/redis/flush-tenant`, `/tenants` owned by Unit 30 `system-ops-cache-management`) using module-local `config/superadmin_system_ops_infrastructure.url_config.ts`.
 
 
 ### v18 source-derived transport map
@@ -103,7 +103,7 @@ Preserves module-local infrastructure query keys and existing mutation invalidat
 Source split is additive: legacy query entry redirects to canonical new sibling. Revert by restoring pre-split v12 ZIP.
 
 ## 16. Test Coverage Map & Quality Gates
-**B32 current inventory:** **93** total files, **52** executable business source files (`> 25` heuristic — see Section 18 overlap note), **20** Vitest spec files, **129/129** EN/HI locale keys. Includes new `tests/SuperadminSystemOpsInfrastructureSafety.test.tsx` (Header `<SearchableDropdown>` HI `aria-label`, `ErrorBoundary` own-namespace `aria-labelledby` + sanitized `logger.error`, `error.tsx` sanitized logger, `5xx`/SQL/ORM masking). Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
+**B32 current inventory:** **93** total files, **52** executable business source files (`> 25` heuristic — see Section 18 overlap note), **20** Vitest spec files, **129/129** EN/HI locale keys. Includes new `tests/SuperadminSystemOpsInfrastructureSafety.test.tsx` (Header `<SearchableDropdown>` HI `aria-label`, `ErrorBoundary` own-namespace `aria-labelledby` + sanitized `logger.error`, `error.tsx` sanitized logger, `5xx`/SQL/ORM masking). Live browser/Playwright checks were waived by the user; backend paired unit is verified in this monorepo while live Redis (`6379`) and historical TSDB uptime storage remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 Infrastructure is independent from Overview; intentionally duplicates required generic feature-owned hooks and wrappers locally under Strict WET.
@@ -119,7 +119,7 @@ Infrastructure is independent from Overview; intentionally duplicates required g
 ## 18. Known Contract Gaps & Bug Log
 ### B32 Fresh Audit & Source Repair Log (`features` branch, `59275dfa`, 2026-12-20)
 - **Inventory:** `93` total files, `52` executable business source files (`> 25` heuristic — **NO destructive deletion/split**: `Main.tsx` renders node metrics/filter/uptime chart, while retained `RedisControls`/`RedisTelemetry*`/`FlushTenantModal*` files remain preserved alongside sibling `B33` `system_ops_cache_management` per Rule 01 Zero Feature Eviction), `20` Vitest spec files, `129/129` EN/HI locale keys (`hiAscii`: approved `currency.locale` + `ms_c4ff4a7 = "ms"`).
-- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed from `8` (`> 7` cap) and synced strictly **1:1 (`7/7`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`). Standard host UI primitives outside the `7`-contract budget (`@/components/ui/Tooltip`, `@/components/ui/ProgressBar`) documented here.
+- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed from `8` (`> 7` cap) and synced strictly **1:1 (`7/7`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`). Standard host UI primitives outside the `7`-contract budget (`@/components/ui/Tooltip`, `@/components/ui/ProgressBar`, `@/lib/toast`) documented here.
 - **Fixed in B32:**
   - `api_fetch.api.ts`: typed with explicit `ApiFetchOptions`.
   - `utils/SuperadminSystemOpsInfrastructureFeedback.ts` *(new)*, `query_keys.ts`, `useData.ts`, `useTenants.ts`, `useUptime.ts`, `useActions.ts`, `useFlushTenantMutation.ts`: wired `scopedAll`/`scopedNodes`/`scopedRedis`/`scopedTenants`/`scopedUptimeHistory` via `usePermissions().user` + `StatusCodes`/`UNSAFE_ERROR_PATTERN` error masking.
@@ -130,10 +130,8 @@ Infrastructure is independent from Overview; intentionally duplicates required g
   - Locales (`en`/`hi`): added `filter_by_status_label`, `unsaved_changes_title`, `unsaved_changes_message`, `leave_page`, `stay_on_page` (`129/129` parity).
   - Mocks & tests: replaced real magic HTTP codes with `StatusCodes` (`MockHandlers.ts`, `development.scenarios.ts`, `ApiHealth.test.ts`, `DevelopmentScenarios.test.ts`, `Data.test.tsx`, `Tenants.test.tsx`, `Uptime.test.tsx`); `ScaleFixtures.test.ts: toBe(500)` confirmed as false positive (500-node count); removed all `as never` across 7 test files; fixed `text-primary` → `text-text-primary` (`DevelopmentHarness.tsx`); added `locale?: 'en' | 'hi'` (`Harness.tsx`); added `SuperadminSystemOpsInfrastructureSafety.test.tsx`.
 - **Open gaps:**
-  - `BIZ: 52 > 25` due to retained Redis/FlushTenantModal components overlapping with `B33` `system_ops_cache_management` (preserved for Rule 01).
-  - Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`).
-
-No backend source or host dependencies were provided; dynamic browser integration tests require host runtime.
+  - `BIZ: 52 > 25` due to retained Redis/FlushTenantModal components overlapping with `system_ops_cache_management` (preserved for Rule 01 Zero Feature Eviction).
+  - Live Redis (`6379`) and historical TSDB uptime store remain deferred to host runtime (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 Source-level file/import/route inventory must be re-run after packaging; no declaration of live test pass is made.
@@ -191,3 +189,9 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - **Matched Active Routes (`/api/v1/superadmin/system-ops/infrastructure`):** `GET /` (real Node `os` memory % / CPU load on POSIX, `SELECT 1` DB probe, `RedisClientService.checkHealth()`), `GET /uptime-history` (truthful `[]` until TSDB store is connected), `GET /api-health` (real `prom-client` snapshot + recent `FAILED` `events_outbox` incidents with `last_error` stripped). Redis/tenants endpoints stay owned by Unit 28 (`system-ops-cache-management`).
 - **FE Alignment Fixes:** Fixed undefined CSS token `var(--text-text-secondary)` → `var(--text-secondary)` in `SuperadminSystemOpsInfrastructureUptimeChart.tsx`, stopped `Force Sync Metrics` from firing Unit 28's disabled `refetchRedis()` in `SuperadminSystemOpsInfrastructureMain.tsx`, and replaced stale `"Module Purpose"` titles in `en.json`.
 - **Deferrals:** No historical TSDB uptime store yet; live Redis (`6379`) closed locally (`redis-cache` reports `DEGRADED`); retained pre-split Redis/FlushTenantModal components preserved per Rule 01 (`FE_EXEC=56`); global `ValidationExceptionFilter` does not yet resolve `messageKey` via `nestjs-i18n`.
+
+### Unit 31 Full-Stack Parity Audit (2026-12-28)
+- **URL Prefix Parity:** Migrated all 7 entries in `config/superadmin_system_ops_infrastructure.url_config.ts` to `/api/v1/superadmin/system-ops/infrastructure*`.
+- **Toast Adapter:** Migrated direct `'sonner'` import in `hooks/useSuperadminSystemOpsInfrastructureMainViewModel.ts` and `tests/useSuperadminSystemOpsInfrastructureMainViewModel.test.ts` to `@/lib/toast` (documented outside the `7/7` `contracts/host-stubs.d.ts` budget).
+- **Mock Contract Symmetry:** Added canonical `error:` field to MSW failure envelopes (`SuperadminSystemOpsInfrastructureMockHandlers.ts`, `superadmin_system_ops_infrastructure_development.scenarios.ts`, `SuperadminSystemOpsInfrastructureApiHealth.test.ts`), added `statusFilter` (`400`) and safe `try/catch` `request.json()` (`400`) validation on `REDIS_FLUSH_TENANT`, and converted `frontend/src/lib/superadminMockHandlers.ts` Unit 31 routes (`/api-health`, `/uptime-history`, `/infrastructure`) to exact `/api/v1` regexes with `GET` method + `statusFilter` validation.
+- **BE Contract Tests:** Added `ResponseInterceptor` JSON (no `statusCode`) and secret-free `?format=rag` assertions across all 3 endpoints in `superadmin-infrastructure.contract.spec.ts`.

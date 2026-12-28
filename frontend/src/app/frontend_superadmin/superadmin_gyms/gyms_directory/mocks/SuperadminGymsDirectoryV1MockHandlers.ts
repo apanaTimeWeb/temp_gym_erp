@@ -65,7 +65,7 @@ export const superadminGymsV1Handlers = [
   http.post('*' + SUPERADMIN_GYMS_MANAGEMENT_API.BUSINESS_CONTROLS.BACKEND_API.BASE, async ({ request }) => {
     const parsed = SuperadminGymsV1BulkMutationRequestSchema.safeParse(await request.json());
     if (!parsed.success) {
-      return HttpResponse.json({ success: false, message: 'Bulk action payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+      return HttpResponse.json({ success: false, message: 'Bulk action payload is invalid.', error: 'VALIDATION_ERROR', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     }
     const { action, gymIds, targetPlan } = parsed.data;
     const selected = new Set(gymIds);

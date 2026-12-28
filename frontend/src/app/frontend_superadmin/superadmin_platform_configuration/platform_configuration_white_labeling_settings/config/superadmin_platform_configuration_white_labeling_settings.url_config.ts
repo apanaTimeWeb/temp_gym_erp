@@ -9,9 +9,9 @@ export const SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_ROUTES = 
     } as const;
 
 export const SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API = {
-      DOMAINS: '/superadmin/white-labeling/domains',
-      UPDATE_STATUS: (id: string) => `/superadmin/white-labeling/domains/${encodeURIComponent(id)}/status`,
-      UPDATE_STATUS_PATTERN: '/superadmin/white-labeling/domains/:id/status',
+      DOMAINS: '/api/v1/superadmin/white-labeling/domains',
+      UPDATE_STATUS: (id: string) => `/api/v1/superadmin/white-labeling/domains/${encodeURIComponent(id)}/status`,
+      UPDATE_STATUS_PATTERN: '/api/v1/superadmin/white-labeling/domains/:id/status',
     } as const;
 
 

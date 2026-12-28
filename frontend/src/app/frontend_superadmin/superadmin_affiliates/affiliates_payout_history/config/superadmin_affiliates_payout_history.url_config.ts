@@ -5,5 +5,5 @@ export const SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES = {
 } as const;
 
 export const SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_API = {
-  PAYOUT_HISTORY: '/superadmin/affiliates/payout-history',
+  PAYOUT_HISTORY: '/api/v1/superadmin/affiliates/payout-history',
 } as const;

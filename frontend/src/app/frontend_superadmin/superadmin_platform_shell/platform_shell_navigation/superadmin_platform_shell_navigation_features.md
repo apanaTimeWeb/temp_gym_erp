@@ -6,7 +6,7 @@ api_contract_source: "host src/lib/* verified statically; backend endpoints N/A 
 last_verified_date: "2026-12-19"
 last_verified_commit: "59275dfa (branch: features)"
 documentation_status: "static-audited-repaired; host-tooling-deferred; browser-waived-by-user"
-portability_score: "NOT_VERIFIED (node_modules absent locally)"
+portability_score: "code-level-verified (Unit 27, 2026-12-28); live browser/Playwright deferred"
 ---
 
 # Superadmin Navigation Shell — Autonomous Sub-Module Contract
@@ -131,7 +131,7 @@ Current leaf test files (6 specs + 2 harness files):
 - `tests/harness/bootstrap.ts`
 - `tests/harness/SuperadminPlatformShellNavigationHarness.tsx` (supports `locale?: 'en' | 'hi'`)
 
-Local execution status: `npm run i18n:merge` PASS (5/5 Node tests, 0 migration violations, 0 collisions / 143 sources). Real-time browser verification waived by user. `node_modules` absent locally so `tsc --noEmit`, ESLint, Vitest, and `next build` are `DEFERRED_TO_HOST_RUNTIME`.
+Local execution status (Unit 27 refresh, 2026-12-28): `node_modules` is installed; `tsc --noEmit`, ESLint (`--max-warnings=0`), `npm run i18n:merge`, Vitest (`platform_shell_navigation`), and `next build` are verified at code level. Real-time browser verification waived by user (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -150,7 +150,7 @@ No new architecture exception is introduced by RBG-1. The existing role-shell tr
 - `CONTRACT_MISSING` (E2E selector drift, outside B03 leaf): `playwright_E2E/frontend_superadmin_e2e/superadmin_layout/superadmin_platform_shell_layout_e2e.spec.ts:8` references `...-superadmin-sidebar-tablet-search`, while `Sidebar.tsx` exposes `...-superadmin-sidebar-search-menu`.
 - `CONTRACT_MISSING` (Presence/status): Profile dropdown renders `displayValue(undefined)` (`—`) because no verified online-presence endpoint/contract exists.
 - `BLOCKED_BY_SUPPLIED_SCOPE` (Shared i18n namespace): `"SuperadminPlatformShellLayoutStyles"` is shared with `platform_shell_layout` and domain `layout.tsx` files.
-- `DEFERRED_TO_HOST_RUNTIME`: `node_modules` absent locally (`tsc --noEmit`, ESLint, Vitest, `next build` not executed). Real-time browser verification explicitly waived by user.
+- `DEFERRED_TO_HOST_RUNTIME`: Real-time browser/Playwright verification explicitly waived by user (code-level `typecheck`, ESLint, `i18n:merge`, Vitest, and `next build` verified in Unit 27, 2026-12-28).
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

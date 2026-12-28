@@ -10,9 +10,9 @@ export const SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES = {
 } as const;
 
 export const SUPERADMIN_ANALYTICS_REPORTS_CENTER_API = {
-  BASE: '/superadmin/reports',
-  REVENUE: '/superadmin/reports/revenue',
-  CANCELLATIONS_SUMMARY: '/superadmin/reports/cancellations',
-  HEALTH_SUMMARY: '/superadmin/reports/health',
-  EXPORT: '/superadmin/export-data',
+  BASE: '/api/v1/superadmin/reports',
+  REVENUE: '/api/v1/superadmin/reports/revenue',
+  CANCELLATIONS_SUMMARY: '/api/v1/superadmin/reports/cancellations',
+  HEALTH_SUMMARY: '/api/v1/superadmin/reports/health',
+  EXPORT: '/api/v1/superadmin/export-data',
 } as const;

@@ -14,4 +14,4 @@ export const SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES = {
           ANALYTICS_REPORTS_HEALTH: "/frontend_superadmin/superadmin_analytics/analytics_reports_health",
       } as const;
 
-export const SUPERADMIN_DASHBOARD_OVERVIEW_API = { BASE: '/superadmin/dashboard', METRICS: '/superadmin/dashboard/metrics' } as const;
+export const SUPERADMIN_DASHBOARD_OVERVIEW_API = { BASE: '/api/v1/superadmin/dashboard', METRICS: '/api/v1/superadmin/dashboard/metrics' } as const;

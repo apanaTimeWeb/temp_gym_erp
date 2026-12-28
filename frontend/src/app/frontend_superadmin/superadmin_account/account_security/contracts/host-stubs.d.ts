@@ -57,6 +57,23 @@ declare module '@/lib/logger' {
   };
 }
 
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
+}
+
 declare module '@/components/ui/Feedback/ConfirmProvider' {
   import type React from 'react';
   export const ConfirmProvider: React.FC<React.PropsWithChildren>;

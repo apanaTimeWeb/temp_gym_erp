@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept 1:1 with host src/lib/* and src/components/ui/* public signatures.
+// Kept 1:1 with host src/lib/* public signatures (5/7 core stubs; @/components/ui/{SearchableDropdown,Pagination,Tooltip} documented outside cap).
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -77,6 +77,25 @@ declare module '@/lib/logger' {
   };
 }
 
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    description?: string;
+    duration?: number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
+}
+
 declare module '@/components/ui/Feedback/ConfirmProvider' {
   export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;
   export interface ConfirmOptions {
@@ -87,53 +106,4 @@ declare module '@/components/ui/Feedback/ConfirmProvider' {
     cancelText?: string;
   }
   export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
-}
-
-declare module '@/components/ui/SearchableDropdown' {
-  import type React from 'react';
-  export interface SearchableDropdownOption<T extends string | number = string> {
-    label: string;
-    value: T;
-    disabled?: boolean;
-  }
-  export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
-    options: readonly SearchableDropdownOption<T>[];
-    value?: T;
-    onChange: (value: T) => void;
-    placeholder?: string;
-    disabled?: boolean;
-    'aria-label'?: string;
-    'aria-labelledby'?: string;
-    'aria-invalid'?: boolean | 'true' | 'false';
-    'aria-describedby'?: string;
-    'data-testid'?: string;
-  };
-  export function SearchableDropdown<T extends string | number = string>(props: SearchableDropdownProps<T>): React.ReactElement | null;
-}
-
-declare module '@/components/ui/Pagination' {
-  import type React from 'react';
-  export interface PaginationProps {
-    currentPage: number;
-    totalPages: number;
-    totalItems?: number;
-    itemsPerPage?: number;
-    onPageChange: (page: number) => void;
-    className?: string;
-    'data-testid'?: string;
-  }
-  export function Pagination(props: PaginationProps): React.ReactElement | null;
-  export default Pagination;
-}
-
-declare module '@/components/ui/Tooltip' {
-  import type React from 'react';
-  export interface TooltipProps {
-    content: React.ReactNode;
-    children: React.ReactNode;
-    className?: string;
-    side?: 'top' | 'bottom' | 'left' | 'right';
-  }
-  export function Tooltip(props: TooltipProps): React.ReactElement;
-  export default Tooltip;
 }

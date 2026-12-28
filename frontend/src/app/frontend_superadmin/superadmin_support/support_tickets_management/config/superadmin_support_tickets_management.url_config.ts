@@ -11,9 +11,9 @@ export const SUPERADMIN_SUPPORT_TICKETS_MANAGEMENT_ROUTES = {
 } as const;
 
 export const SUPERADMIN_SUPPORT_TICKETS_MANAGEMENT_API = {
-  BASE: '/superadmin/tickets',
-  DETAIL: (id: string) => `/superadmin/tickets/${encodeURIComponent(id)}`,
-  REPLY: (id: string) => `/superadmin/tickets/${encodeURIComponent(id)}/reply`,
-  CLOSE: (id: string) => `/superadmin/tickets/${encodeURIComponent(id)}/close`,
-  ASSIGN: (id: string) => `/superadmin/tickets/${encodeURIComponent(id)}/assign`,
+  BASE: '/api/v1/superadmin/tickets',
+  DETAIL: (id: string) => `/api/v1/superadmin/tickets/${encodeURIComponent(id)}`,
+  REPLY: (id: string) => `/api/v1/superadmin/tickets/${encodeURIComponent(id)}/reply`,
+  CLOSE: (id: string) => `/api/v1/superadmin/tickets/${encodeURIComponent(id)}/close`,
+  ASSIGN: (id: string) => `/api/v1/superadmin/tickets/${encodeURIComponent(id)}/assign`,
 } as const;

@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept strictly 1:1 with host src/lib/* and src/components/ui/* public signatures (6/7 approved contracts).
+// Kept strictly 1:1 with host src/lib/* and src/components/ui/* public signatures (7/7 approved contracts).
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;

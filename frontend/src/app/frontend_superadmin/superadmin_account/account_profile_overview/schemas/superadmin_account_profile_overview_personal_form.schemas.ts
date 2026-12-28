@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { TIMEZONE_OPTIONS } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/constants/superadmin_account_profile_overview.constants';
+
 const formattedPhonePattern = /^[+().\s\-\d]+$/;
 
 export const personalSchema = z.object({
@@ -15,6 +17,6 @@ export const personalSchema = z.object({
         value.replace(/\D/g, '').length <= 15,
       'ui.profile_phone_invalid',
     ),
-  timezone: z.string().optional(),
-  language: z.string().optional(),
+  timezone: z.enum(TIMEZONE_OPTIONS).optional(),
+  language: z.enum(['en', 'hi']).optional(),
 });

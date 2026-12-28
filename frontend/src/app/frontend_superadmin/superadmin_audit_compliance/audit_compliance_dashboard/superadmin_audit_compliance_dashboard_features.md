@@ -98,7 +98,7 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchComplianceOverview` | `GET` | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` (`/superadmin/compliance`) | `SuperadminAuditComplianceResponse` | `dataSchema` + `responseSchema` | N/A (`GET`) | `superadmin_audit_compliance_dashboard.api.ts` |
+| `fetchComplianceOverview` | `GET` | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` (`/api/v1/superadmin/compliance`) | `SuperadminAuditComplianceResponse` | `dataSchema` + `responseSchema` | N/A (`GET`) | `superadmin_audit_compliance_dashboard.api.ts` |
 | `superadminComplianceApiFetch` | `GET` | `url` (`Accept-Language` forwarded) | `T` | Caller-supplied | N/A | `superadmin_audit_compliance_dashboard_api_fetch.api.ts` |
 
 ### Canonical URL configuration values
@@ -108,12 +108,12 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.MAIN` | `"/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard"` |
 | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.GLOBAL_AUDIT_OVERVIEW` | `"/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview"` |
 | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.GYMS_DIRECTORY` | `"/frontend_superadmin/superadmin_gyms/gyms_directory"` |
-| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` | `"/superadmin/compliance"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` | `"/api/v1/superadmin/compliance"` |
 
 ### Route config and contract boundaries
 
 - URL config file(s): `superadmin_audit_compliance_dashboard.url_config.ts`.
-- Configured `*_ROUTES.MAIN` value: `"/frontend_superadmin/superadmin_compliance"`.
+- Configured `*_ROUTES.MAIN` value: `"/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard"`.
 - Response field shapes and mutation payloads are governed by the TypeScript/Zod schemas and function signatures in this leaf; values not declared there must not be invented.
 - Public URL aliases/rewrites outside the supplied role tree and live backend behavior are `NOT_VERIFIED_IN_SCOPE`.
 
@@ -307,7 +307,7 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/compliance` envelope, error codes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
+- **Backend / Runtime verification note:** `GET /api/v1/superadmin/compliance` is implemented in `backend/src/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-dashboard/` (`MASTER_DB` read-only, `@Roles(UserRole.SUPERADMIN)`). Live PostgreSQL/Redis, browser cookies/CSRF, and Playwright verification remain deferred (`DEFERRED_TO_HOST_RUNTIME`).
 - **Host UI primitives outside `contracts/host-stubs.d.ts` (`4/7` core infra stubs):** `contracts/host-stubs.d.ts` declares `4/7` approved core contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`). Standard host UI primitives imported directly by components/dev harness outside the `7`-contract stub budget: `@/components/ui/EmptyState`, `@/components/ui/MetricCard`, `@/components/ui/Panel`, `@/components/ui/ProgressBar`, `@/components/ui/Tooltip`, and `@/components/ui/Feedback/ConfirmProvider` (`tests/harness/SuperadminAuditComplianceDashboardDevelopmentHarness.tsx` only).
 - **Dev harness locale:** `tests/harness/SuperadminAuditComplianceDashboardDevelopmentHarness.tsx` currently hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
 - **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.

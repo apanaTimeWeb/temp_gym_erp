@@ -7,7 +7,7 @@ import type { SuperadminPlatformConfigurationFeaturesActionsConfig } from '@/app
 
 const confirm = vi.fn().mockResolvedValue(true);
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm }) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminPlatformConfigurationFeaturesManagementActions', () => {
   it('sends the selected flag id, next state, and stable idempotency key to the supplied mutation boundary', async () => {

@@ -19,7 +19,7 @@ Provides platform-wide tax registration completeness, regional GST coverage, 30-
 
 ## 3. Frontend 1:1 Mapping
 - FE leaf: `frontend/src/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/`
-- Config: `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE = '/superadmin/compliance'`
+- Config: `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE = '/api/v1/superadmin/compliance'`
 
 ## 4. Database Placement & Ownership
 `MASTER_DB` read-only. Zero owned tables or DDL migrations. Reads `platform_gyms`, `platform_saas_subscriptions`, `platform_custom_domains`, and `platform_settings`.
@@ -28,7 +28,7 @@ Provides platform-wide tax registration completeness, regional GST coverage, 30-
 Platform-scoped Superadmin read across non-deleted `platform_gyms`. Raw `gst_number`, `owner_email`, `phone`, and `aadhaar_encrypted` values are never returned.
 
 ## 6. Request Validation
-Empty strict `SuperadminComplianceQueryDto` with `forbidNonWhitelisted: true` (rejects unexpected query params).
+Strict `SuperadminComplianceQueryDto` with `forbidNonWhitelisted: true` (allows optional `?format=json|rag` for Rule 117 RAG projection while rejecting unexpected query params).
 
 ## 7. Response Envelope & Fields
 `ApiSuccess<SuperadminAuditComplianceWire>` (no `statusCode` on success): `summary`, `regions[]`, `documents[]`.

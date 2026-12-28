@@ -18,7 +18,7 @@ vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/a
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string, values?: Record<string, string>) => values ? `${key} ${values.version}` : key }));
 const confirmMock = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: confirmMock }) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 function createWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });

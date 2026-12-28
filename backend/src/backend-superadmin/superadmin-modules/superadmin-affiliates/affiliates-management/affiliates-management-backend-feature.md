@@ -101,6 +101,6 @@ Includes `ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATIO
 
 Verified with static isolation audit (`SCANNED=28 ISSUES=0`), `type-check`, `build`, `lint`, `format:check`, `test:sql-parity` (`68` migs, `97` entities, `93` tables), `test:encoding` (`618` files), `locales:merge` (`13` en + `13` hi), `jest --runInBand` (`31/31` suites, `102/102` tests), FE Vitest (`18/18` files, `53/53` tests, exit `0`), FE ESLint (exit `0`), and live disposable PostgreSQL 19 proof (`26` migrations, `down/up` reversible, `PG_LIVE_PROOF=PASSED`). Redis remains disabled locally (`REDIS_ENABLED=false`).
 
-## 22. Known Constraints & Pending Unit 04 Follow-Up
+## 22. Known Constraints & Verified Schema Note
 
-`platform_affiliate_payouts.amount_minor` is `integer` until Unit 04 upgrades it to `BIGINT`; payouts above `2_147_483_647` minor units return `400 SUPERADMIN.AFFILIATE.PAYOUT_LIMIT_EXCEEDED`.
+Sibling migration `1766478400000-SuperadminAffiliatePayouts-UpgradeBigintAndAddMethodColumn.ts` already upgraded `platform_affiliate_payouts.amount_minor` to `BIGINT`. `PAYOUT_TABLE_INT4_MAX` (`2_147_483_647` minor units) remains enforced in `payout.repository.ts` as a conservative per-payout safety cap (`400 SUPERADMIN.AFFILIATE.PAYOUT_LIMIT_EXCEEDED`); raising it requires an explicit product/finance ceiling decision.

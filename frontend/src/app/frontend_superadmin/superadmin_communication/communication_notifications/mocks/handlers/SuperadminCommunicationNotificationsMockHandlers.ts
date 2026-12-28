@@ -10,12 +10,28 @@ export const resetSuperadminCommunicationNotificationsMockState = () => {
   notifications = [...MOCK_SUPERADMIN_NOTIFICATIONS];
 };
 export const superadminCommunicationNotificationsHandlers = [
-  http.get(SUPERADMIN_COMMUNICATION_NOTIFICATIONS_API.NOTIFICATIONS, async () => {
+  http.get(SUPERADMIN_COMMUNICATION_NOTIFICATIONS_API.NOTIFICATIONS, async ({ request }) => {
     await delay(150);
+    const url = new URL(request.url);
+    const rawPage = Number(url.searchParams.get('page') || '1');
+    const rawLimit = Number(url.searchParams.get('limit') || '50');
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 50;
+    const typeFilter = (url.searchParams.get('type') || '').trim().toUpperCase();
+    const unreadOnly = url.searchParams.get('unreadOnly');
+    const filtered = notifications.filter((notification) => {
+      const matchesType = !typeFilter || notification.type === typeFilter;
+      const matchesUnread = unreadOnly !== 'true' && unreadOnly !== '1' ? true : !notification.read;
+      return matchesType && matchesUnread;
+    });
+    const total = filtered.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+    const data = filtered.slice((page - 1) * limit, page * limit);
     return HttpResponse.json<ApiResponse<SuperadminNotification[]>>({
       success: true,
       message: 'Notifications loaded.',
-      data: [...notifications],
+      data,
+      meta: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
       requestId: crypto.randomUUID(),
     });
   }),

@@ -3,7 +3,7 @@
 
 import { Clock, DatabaseBackup, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import Pagination from '@/components/ui/Pagination';
 import { SearchableDropdown } from '@/components/ui/SearchableDropdown';

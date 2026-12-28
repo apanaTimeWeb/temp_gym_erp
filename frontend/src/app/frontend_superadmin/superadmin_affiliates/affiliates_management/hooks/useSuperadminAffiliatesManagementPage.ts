@@ -88,7 +88,15 @@ export const useSuperadminAffiliatesManagementPage = () => {
     setIsModalOpen(true);
   }, [form]);
 
-  const totalCommission = useMemo(() => affiliates.reduce((sum, a) => sum + a.commissionEarned, 0), [affiliates]);
+  const primaryCurrency = affiliates[0]?.currency || 'INR';
+  const hasMixedCurrencies = affiliates.some((a) => (a.currency || 'INR') !== primaryCurrency);
+  const totalCommission = useMemo(
+    () =>
+      hasMixedCurrencies
+        ? Number.NaN
+        : affiliates.reduce((sum, a) => sum + a.commissionEarned, 0),
+    [affiliates, hasMixedCurrencies],
+  );
 
   return {
     status,

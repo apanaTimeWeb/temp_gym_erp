@@ -5,6 +5,7 @@ import {
   BadRequestException,
   ConflictException,
   HttpStatus,
+  InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 
@@ -47,6 +48,19 @@ export class SuperadminIntegrationDuplicateKeyException extends ConflictExceptio
       error: ERROR_CATEGORIES.CONFLICT,
       errorCode: SUPERADMIN_INTEGRATIONS_ERROR_CODES.DUPLICATE_KEY,
       statusCode: HttpStatus.CONFLICT,
+    });
+  }
+}
+
+/** Raised when the canonical developer_api integration anchor row cannot be resolved. */
+export class SuperadminIntegrationAnchorUnavailableException extends InternalServerErrorException {
+  constructor() {
+    super({
+      message: 'Developer API integration anchor could not be resolved.',
+      messageKey: 'errors.integrations_management.anchorUnavailable',
+      error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+      errorCode: SUPERADMIN_INTEGRATIONS_ERROR_CODES.ANCHOR_UNAVAILABLE,
+      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
     });
   }
 }

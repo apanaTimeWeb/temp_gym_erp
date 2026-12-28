@@ -95,3 +95,4 @@ Registered in `master-entities.registry.ts`, `master-runtime-migrations.registry
 All artifacts present; disposable PG 19 verification passed; live Redis/HTTP/browser checks: `DEFERRED_TO_HOST_RUNTIME`.
 ### Version Changelog
 - `1.0.0` (2026-12-23): Wave 2C initial implementation & Unit 21 combined FE+BE audit complete.
+- `1.0.1` (2026-12-28): Added `ResponseInterceptor` JSON (no `statusCode`) + PII-free `?format=rag` contract test; live PG/Redis remain `DEFERRED_TO_HOST_RUNTIME`.

@@ -26,12 +26,12 @@ const processedReplyIntents = new Map<string, { fingerprint: string; response: i
 function idempotentReplay(key: string, fingerprint: string): Response | null {
     const prior = processedReplyIntents.get(key);
     if (!prior) return null;
-    if (prior.fingerprint !== fingerprint) return HttpResponse.json({ success: false, message: 'Idempotency key was reused for a different ticket intent', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+    if (prior.fingerprint !== fingerprint) return HttpResponse.json({ success: false, message: 'Idempotency key was reused for a different ticket intent', error: 'Idempotency key was reused for a different ticket intent', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
     return HttpResponse.json(prior.response);
 }
 function requireIdempotencyKey(request: Request): string | Response {
     const key = request.headers.get('Idempotency-Key');
-    return key || HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    return key || HttpResponse.json({ success: false, message: 'Idempotency-Key is required', error: 'Idempotency-Key is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
 }
 export function resetSuperadminSupportTicketsMockState(): void {
     mockTickets = [...MOCK_TICKETS];
@@ -42,8 +42,10 @@ export const superadminTicketsHandlers = [
     http.get(BASE_URL, async ({ request }) => {
         await delay(400);
         const url = new URL(request.url);
-        const page = Number(url.searchParams.get('page')) || 1;
-        const limit = Number(url.searchParams.get('limit')) || 10;
+        const rawPage = Number(url.searchParams.get('page'));
+        const rawLimit = Number(url.searchParams.get('limit'));
+        const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+        const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 10;
         const search = url.searchParams.get('search')?.toLowerCase() || '';
         const status = url.searchParams.get('status');
         const priority = url.searchParams.get('priority');
@@ -60,12 +62,13 @@ export const superadminTicketsHandlers = [
             filtered = filtered.filter(t => t.priority === priority);
         }
         const total = filtered.length;
+        const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
         const paginated = filtered.slice((page - 1) * limit, page * limit);
         return HttpResponse.json<ApiResponse<SupportTicket[]>>({
             success: true,
             message: 'Success',
             data: paginated,
-            meta: { total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: page < (Math.ceil(total / limit)), hasPrevPage: page > 1},
+            meta: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 && totalPages > 0 },
             requestId: crypto.randomUUID(),
         });
     }),
@@ -74,7 +77,7 @@ export const superadminTicketsHandlers = [
         const id = params.id as string;
         const ticket = mockTickets.find(t => t.id === id);
         if (!ticket) {
-            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         return HttpResponse.json<ApiResponse<SupportTicket>>({
             success: true,
@@ -86,7 +89,12 @@ export const superadminTicketsHandlers = [
     http.patch(`${BASE_URL}/:id`, async ({ params, request }) => {
         await delay(500);
         const id = params.id as string;
-        const body = (await request.json()) as Partial<SupportTicket>;
+        let body: Partial<SupportTicket>;
+        try {
+            body = (await request.json()) as Partial<SupportTicket>;
+        } catch {
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Invalid JSON payload', error: 'Invalid JSON payload', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        }
         const keyValue = requireIdempotencyKey(request); if (keyValue instanceof Response) return keyValue;
         const fingerprint = JSON.stringify({ operation: 'update', id, body });
         const replay = idempotentReplay(keyValue, fingerprint); if (replay) return replay;
@@ -99,7 +107,7 @@ export const superadminTicketsHandlers = [
             return t;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         const response: ApiResponse<SupportTicket> = { success: true, message: 'Updated', data: updated, requestId: crypto.randomUUID()};
         processedReplyIntents.set(keyValue, { fingerprint, response });
@@ -120,7 +128,7 @@ export const superadminTicketsHandlers = [
             return t;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         const response: ApiResponse<SupportTicket> = { success: true, message: 'Closed', data: updated, requestId: crypto.randomUUID()};
         processedReplyIntents.set(keyValue, { fingerprint, response });
@@ -130,18 +138,18 @@ export const superadminTicketsHandlers = [
         await delay(400);
         const id = params.id as string;
         const idempotencyKey = request.headers.get('Idempotency-Key');
-        if (!idempotencyKey) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!idempotencyKey) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Idempotency-Key is required', error: 'Idempotency-Key is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         let body: unknown;
-        try { body = await request.json(); } catch { return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Invalid reply payload', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { body = await request.json(); } catch { return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Invalid reply payload', error: 'Invalid reply payload', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
         const parsed = replySchema.safeParse(body);
-        if (!parsed.success) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Reply text is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Reply text is required', error: 'Reply text is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const ticket = mockTickets.find((item) => item.id === id);
-        if (!ticket) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!ticket) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         const replyText = parsed.data.replyText.trim();
         const fingerprint = JSON.stringify({ ticketId: id, replyText });
         const priorIntent = processedReplyIntents.get(idempotencyKey);
         if (priorIntent) {
-            if (priorIntent.fingerprint !== fingerprint) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Idempotency key was reused for a different reply', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+            if (priorIntent.fingerprint !== fingerprint) return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Idempotency key was reused for a different reply', error: 'Idempotency key was reused for a different reply', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
             return HttpResponse.json(priorIntent.response);
         }
         const index = mockTickets.findIndex((item) => item.id === id);
@@ -156,9 +164,15 @@ export const superadminTicketsHandlers = [
     http.post(`${BASE_URL}/:id/assign`, async ({ params, request }) => {
         await delay(400);
         const id = params.id as string;
-        const parsed = TicketAssigneeInputSchema.safeParse(await request.json());
+        let rawBody: unknown;
+        try {
+            rawBody = await request.json();
+        } catch {
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Invalid JSON payload', error: 'Invalid JSON payload', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        }
+        const parsed = TicketAssigneeInputSchema.safeParse(rawBody);
         if (!parsed.success) {
-            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Assignee is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Assignee is required', error: 'Assignee is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         }
         const assignee = parsed.data.assignee;
         const keyValue = requireIdempotencyKey(request); if (keyValue instanceof Response) return keyValue;
@@ -173,7 +187,7 @@ export const superadminTicketsHandlers = [
             return t;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<SupportTicket>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         const response: ApiResponse<SupportTicket> = { success: true, message: 'Assigned', data: updated, requestId: crypto.randomUUID()};
         processedReplyIntents.set(keyValue, { fingerprint, response });

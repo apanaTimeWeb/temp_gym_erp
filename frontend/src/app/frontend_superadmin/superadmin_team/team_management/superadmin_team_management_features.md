@@ -104,8 +104,8 @@ The table below records feature operations that call the leaf-local transport ad
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_TEAM_MANAGEMENT_API[BASE]` | `"/superadmin/team"` |
-| `SUPERADMIN_TEAM_MANAGEMENT_API[ALERT_PREFERENCES]` | `"/superadmin/team/alerts"` |
+| `SUPERADMIN_TEAM_MANAGEMENT_API[BASE]` | `"/api/v1/superadmin/team"` |
+| `SUPERADMIN_TEAM_MANAGEMENT_API[ALERT_PREFERENCES]` | `"/api/v1/superadmin/team/alerts"` |
 
 ### Route config and contract boundaries
 
@@ -453,4 +453,11 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 
 - **1:1 Backend Owner:** `backend/src/backend-superadmin/superadmin-modules/superadmin-team/team-management/` (`TeamManagementModule`, strictly zero `exports:` on both leaf and `SuperadminTeamModule`, `6/7` core slots, zero new DDL).
 - **Critical Bugs Fixed in Legacy Wave 1/2A BE:** (1) Removed illegal `exports:` on leaf & domain aggregator; (2) Fixed silent-404 `UPDATE ... RETURNING` TypeORM tuple bug in `SuperadminTeamWriteRepository` (`[[], 0].length === 2`) via `WITH updated AS (...) SELECT "id" FROM updated` CTE; (3) Added `@Idempotent()` + durable PG `IdempotencyService.executeOnce` on `PATCH /api/v1/superadmin/team/alerts` (`endpoint-sla.registry.ts` `idempotencyRequired: true`); (4) Added `@CurrentUser()` `401` guards + `@ApiBearerAuth('jwt')` + `@ApiResponse` + `messageKey` + `unauthenticated` EN/HI locales; (5) Fixed `status` (`'INACTIVE'` → `'DISABLED'`), `mfa` (`'ENABLED'`/`'DISABLED'` → `'Enabled'`/`null`), real `lastLogin` from `auth_device_sessions`, `ipAddress` audit capture, `ArrayMaxSize(100)` + `@Transform(trim)` DTO hardening, and `@Column({ comment })` across all 4 RBAC/alert entities.
+
+### Unit 35 Full-Stack Parity Audit (2026-12-28)
+- **URL Prefix Parity:** Migrated `BASE` & `ALERT_PREFERENCES` in `config/superadmin_team_management.url_config.ts` and `frontend/src/lib/superadminMockHandlers.ts` to exact `/api/v1/superadmin/team` (`GET`) and `/api/v1/superadmin/team/alerts` (`PATCH`).
+- **Toast Adapter:** Migrated direct `'sonner'` import in `SuperadminTeamManagementRolesAndAlertPreferencesPanel.tsx` and its test to `@/lib/toast` (`contracts/host-stubs.d.ts` updated `6/7 → 7/7`).
+- **Mock Contract Symmetry:** Added canonical `error:` to all `400`/`409`/`401`/`500` envelopes in `SuperadminTeamManagementMockHandlers.ts` & `superadmin_team_management_development.scenarios.ts`; added safe JSON parsing, duplicate/empty/unknown validation (`400`/`404`), and real `currentTeam.alerts` mutation in `frontend/src/lib/superadminMockHandlers.ts`.
+- **BE Contract Tests:** Added `ResponseInterceptor` JSON (no `statusCode`) and email/secret-free `?format=rag` assertions to `superadmin-team.contract.spec.ts`.
+- **Milestone:** Completes **`superadmin_team` `1/1`** and **`frontend_superadmin` ↔ `backend-superadmin` `35/35`** code-level audits!
 

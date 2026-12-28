@@ -1,7 +1,7 @@
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => ({ 'ui.your_message_5fbe072': 'Your Message', 'ui.send_reply_ea329ca': 'Send Reply' }[key] ?? key), useLocale: () => 'en-IN' }));
 // RESPONSIBILITY: Renders the SuperadminSupportTicketsReplyModal.test overlay UI and delegates submission or mutation behavior to module-owned hooks/callbacks.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SuperadminSupportTicketsReplyModal from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/components/tickets_management_reply_modal/SuperadminSupportTicketsManagementReplyModal';
@@ -12,7 +12,7 @@ import { resetSuperadminSupportTicketsMockState } from '@/app/frontend_superadmi
 
 vi.mock('@/app/frontend_superadmin/superadmin_support/support_tickets_management/hooks/useSuperadminSupportTicketsManagementTicketReply', () => ({ useSuperadminSupportTicketsManagementTicketReply: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_support/support_tickets_management/hooks/useSuperadminSupportTicketsManagementUnsavedChangesGuard', () => ({ useSuperadminSupportTicketsManagementUnsavedChangesGuard: vi.fn() }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const mockedUseReply = vi.mocked(useSuperadminSupportTicketsManagementTicketReply);
 const mockedToast = vi.mocked(toast);

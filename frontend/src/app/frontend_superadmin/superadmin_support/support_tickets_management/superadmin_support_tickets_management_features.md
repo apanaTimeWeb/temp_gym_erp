@@ -368,7 +368,7 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-Backend repository, OpenAPI specs, and live server RBAC enforcement are absent from this workspace (browser verification waived by user; `X = 0/35`). `host-stubs.d.ts` declares `6/7` infra contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useDebouncedValue`, `ConfirmProvider`); `CopyButton` and `Pagination` are standard host UI primitives imported in table/cards.
+**Backend / OpenAPI contract alignment (Unit 28 refresh, 2026-12-28):** Paired backend owner `backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management` verified at code level across all `6` routes under `/api/v1/superadmin/tickets` (plus PII-free `?format=rag`). Live DB/Redis/OpenAPI/browser checks remain `DEFERRED_TO_HOST_RUNTIME`. `host-stubs.d.ts` declares `7/7` infra contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useDebouncedValue`, `ConfirmProvider`, `@/lib/toast`); `CopyButton` and `Pagination` are standard host UI primitives imported in table/cards.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

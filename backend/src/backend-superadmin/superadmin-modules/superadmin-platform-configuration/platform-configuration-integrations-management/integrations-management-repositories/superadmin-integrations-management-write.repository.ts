@@ -13,6 +13,7 @@ import {
   DEVELOPER_API_PROVIDER_KEY,
   INTEGRATIONS_MANAGEMENT_LIMITS,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-constants/superadmin-integrations-management.constants';
+import { SuperadminIntegrationAnchorUnavailableException } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-exceptions/superadmin-integrations-management.exceptions';
 import { PlatformIntegrationApiKeyEntity } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-repositories/platform-integration-api-key.entity';
 
 import type { EntityManager } from 'typeorm';
@@ -55,7 +56,7 @@ export class SuperadminIntegrationsManagementWriteRepository {
     );
     const id = extractReturningRows<{ id: string }>(raw)[0]?.id;
     if (!id) {
-      throw new Error('Failed to resolve developer_api integration record.');
+      throw new SuperadminIntegrationAnchorUnavailableException();
     }
     return id;
   }

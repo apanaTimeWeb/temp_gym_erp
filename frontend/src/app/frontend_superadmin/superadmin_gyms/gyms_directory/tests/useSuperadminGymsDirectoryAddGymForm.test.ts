@@ -13,7 +13,7 @@ import { useSuperadminGymsDirectoryAddGymForm } from '@/app/frontend_superadmin/
 
 vi.mock('next-intl', () => ({ useTranslations: vi.fn(() => (key: string) => key) }));
 vi.mock('next/navigation', () => ({ useRouter: vi.fn(() => ({ push: vi.fn() })) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryUnsavedChangesGuard', () => ({ useSuperadminGymsDirectoryUnsavedChangesGuard: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryAddGymFormSubmit', () => ({
     useSuperadminGymsDirectoryAddGymFormSubmit: vi.fn(() => ({ onSubmit: vi.fn(), isProvisioning: false, provisioningLogs: [] })),

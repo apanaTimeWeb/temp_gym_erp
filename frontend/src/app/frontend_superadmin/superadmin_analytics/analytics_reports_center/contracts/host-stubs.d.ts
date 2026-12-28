@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept strictly 1:1 with host src/lib/* and src/components/ui/* public signatures (7/7 approved contracts).
+// Kept strictly 1:1 with host src/lib/* public signatures (6/7 core stubs; @/components/ui/ChartConstants and @/components/ui/SearchableDropdown documented outside cap in features.md).
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -55,6 +55,25 @@ declare module '@/lib/logger' {
   };
 }
 
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    description?: string;
+    duration?: number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
+}
+
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
@@ -80,40 +99,5 @@ declare module '@/hooks/useUrlState' {
     setParam: (key: string, value: string) => void;
   };
   export default useUrlState;
-}
-
-declare module '@/components/ui/ChartConstants' {
-  export const CHART_COLORS: {
-    readonly DANGER: string;
-    readonly WARNING: string;
-    readonly PRIMARY: string;
-    readonly INFO: string;
-    readonly SUCCESS: string;
-    readonly TEXT_SECONDARY: string;
-    readonly WHITE: string;
-    readonly BORDER: string;
-  };
-}
-
-declare module '@/components/ui/SearchableDropdown' {
-  import type React from 'react';
-  export interface SearchableDropdownOption<T extends string | number = string> {
-    label: string;
-    value: T;
-    disabled?: boolean;
-  }
-  export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
-    options: readonly SearchableDropdownOption<T>[];
-    value?: T;
-    onChange: (value: T) => void;
-    placeholder?: string;
-    disabled?: boolean;
-    'aria-label'?: string;
-    'aria-labelledby'?: string;
-    'aria-invalid'?: boolean | 'true' | 'false';
-    'aria-describedby'?: string;
-    'data-testid'?: string;
-  };
-  export function SearchableDropdown<T extends string | number = string>(props: SearchableDropdownProps<T>): React.ReactElement | null;
 }
 

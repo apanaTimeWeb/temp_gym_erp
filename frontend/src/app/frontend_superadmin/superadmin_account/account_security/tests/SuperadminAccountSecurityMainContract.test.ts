@@ -7,9 +7,9 @@ import {
 describe('account_security frozen backend contract', () => {
   it('retains strict 1:1 profile security endpoints', () => {
     expect(SUPERADMIN_ACCOUNT_SECURITY_API).toEqual({
-      BASE: '/superadmin/profile',
-      PASSWORD: '/superadmin/profile/password',
-      TWO_FACTOR: '/superadmin/profile/2fa',
+      BASE: '/api/v1/superadmin/profile/security',
+      PASSWORD: '/api/v1/superadmin/profile/password',
+      TWO_FACTOR: '/api/v1/superadmin/profile/2fa',
     });
   });
 

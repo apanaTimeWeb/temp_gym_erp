@@ -20,7 +20,7 @@ Provides Superadmins with SaaS platform financial & operational intelligence:
 
 ## 4. Strict 1:1 API Ownership (`config/superadmin_analytics_dashboard.url_config.ts`)
 Exports strictly `SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES` and `SUPERADMIN_ANALYTICS_DASHBOARD_API` (`as const`):
-- `GET /superadmin/analytics` (`BASE`) — Fetches platform revenue metrics (`metrics`) and monthly series (`monthly`) validated at boundary by `AnalyticsApiDataSchema`.
+- `GET /api/v1/superadmin/analytics` (`BASE`) — Fetches platform revenue metrics (`metrics`) and monthly series (`monthly`) validated at boundary by `AnalyticsApiDataSchema`.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
 - `SUPERADMIN_ANALYTICS_QUERY_KEYS` (`all`, `scoped(scope?)`, `byRange`, `scopedByRange(scope?, timeRange, customStart, customEnd)`).
@@ -36,7 +36,7 @@ Exports strictly `SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES` and `SUPERADMIN_ANALYTI
 - `SuperadminAnalyticsDashboardDateFilterDropdown` validates custom start/end dates via `hasValidAnalyticsCustomRange`, marking invalid inputs with `aria-invalid` and announcing via `role="alert"`.
 
 ## 8. Security & Server-Side RBAC Enforcement
-- Host Superadmin shell gates route access; backend `/superadmin/analytics` enforces `SUPER_ADMIN` RBAC claims, HTTP-only cookies, and CORS origin controls server-side.
+- Host Superadmin shell gates route access; backend `/api/v1/superadmin/analytics` enforces `SUPERADMIN` RBAC claims, HTTP-only cookies, and CORS origin controls server-side.
 
 ## 9. PII & Data Classification Table
 | Field | Source | Classification | Storage / Masking Policy |
@@ -95,4 +95,4 @@ Exports strictly `SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES` and `SUPERADMIN_ANALYTI
 
 ## 22. Known Constraints & Audit Sign-Off
 - **Backend Parity Note (2026-12-23):** Live endpoint `GET /api/v1/superadmin/analytics` aggregates `MASTER_DB.platform_saas_subscriptions` & `platform_saas_plans` (dominant active currency, `ANNUAL/12` MRR normalization, `LATERAL` fan-out-free series capped at `60` months). `cac` returns `0` honestly (no marketing-spend table yet). `arrDeltaPercent` currently equals equal-period delta (UI label `from_last_year` logged for future alignment).
-- Requires live backend `GET /superadmin/analytics` returning `ApiResponse<AnalyticsApiData>`. Zero production mock fallbacks.
+- Requires live backend `GET /api/v1/superadmin/analytics` returning `ApiResponse<AnalyticsApiData>`. Zero production mock fallbacks.

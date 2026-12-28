@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 
 
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin_gyms_directory.api', () => ({ gymsApi: { deleteGym: vi.fn() } }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminGymsDirectoryGymDeleteModal', () => {
   it('requires the exact DELETE confirmation before calling the delete API', async () => {

@@ -14,7 +14,7 @@ vi.mock('next-intl', async (importOriginal) => ({
   useTranslations: () => (key: string) => key,
   useLocale: () => 'en',
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock(
   '@/app/frontend_superadmin/superadmin_team/team_management/hooks/useSuperadminTeamManagementAlertPreferences',
   async (importOriginal) => {

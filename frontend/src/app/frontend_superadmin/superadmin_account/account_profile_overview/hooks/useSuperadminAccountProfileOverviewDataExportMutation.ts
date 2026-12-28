@@ -7,7 +7,6 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import { SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.query_keys';
 import { superadminProfileDataExportApi } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview_data_export.api';
@@ -18,6 +17,7 @@ import {
   getSafeSuperadminAccountProfileOverviewErrorMessage,
 } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/utils/SuperadminAccountProfileOverviewFormApiErrors';
 import { usePermissions } from '@/lib/usePermissions';
+import { toast } from '@/lib/toast';
 
 /**
  * @description Triggers asynchronous Superadmin full-data export and tracks socket completion events.
@@ -70,7 +70,7 @@ export function useSuperadminAccountProfileOverviewDataExportMutation() {
     toast.success(t('ui.export_completed_success'), { id: 'superadmin-profile-data-export-completed' });
   }, [t]);
 
-  useSuperadminAccountProfileOverviewSocketEvent('export.completed', handleExportCompleted);
+  useSuperadminAccountProfileOverviewSocketEvent('EXPORT.DATA.COMPLETED', handleExportCompleted);
 
   const requestExport = async (): Promise<void> => {
     if (mutation.isPending) return;

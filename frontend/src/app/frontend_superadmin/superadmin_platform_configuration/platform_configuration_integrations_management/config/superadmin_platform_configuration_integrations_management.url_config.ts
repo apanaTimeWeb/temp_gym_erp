@@ -9,8 +9,8 @@ export const SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_MANAGEMENT_ROUTES = 
     } as const;
 
 export const SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_MANAGEMENT_API = {
-      BASE: '/superadmin/integrations',
-      GENERATE_API_KEY: '/superadmin/integrations/keys',
+      BASE: '/api/v1/superadmin/integrations',
+      GENERATE_API_KEY: '/api/v1/superadmin/integrations/keys',
     } as const;
 
 

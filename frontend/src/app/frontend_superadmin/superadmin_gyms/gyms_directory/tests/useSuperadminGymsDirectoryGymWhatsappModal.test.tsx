@@ -9,7 +9,7 @@ import { useSuperadminGymsDirectoryStore } from '@/app/frontend_superadmin/super
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryUnsavedChangesGuard', () => ({ useSuperadminGymsDirectoryUnsavedChangesGuard: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en-IN' }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 describe('useSuperadminGymsDirectoryGymWhatsappModal', () => {
   type WhatsappGymArg = Parameters<NonNullable<ReturnType<typeof useSuperadminGymsDirectoryStore.getState>['openWhatsappModal']>>[0];

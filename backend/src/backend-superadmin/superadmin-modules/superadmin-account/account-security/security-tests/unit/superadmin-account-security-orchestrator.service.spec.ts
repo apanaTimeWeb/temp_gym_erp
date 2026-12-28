@@ -124,6 +124,28 @@ describe('SuperadminAccountSecurityOrchestratorService', () => {
     spy.mockRestore();
   });
 
+  it('returns sanitized security profile and throws 404 when account is missing', async () => {
+    const findProfileByUserId = jest
+      .fn()
+      .mockResolvedValueOnce(buildSecurityProfileSeed({ mfa_enabled: true, avatar_url: null }))
+      .mockResolvedValueOnce(null);
+    const moduleRef = await createAccountSecurityTestHarness({
+      readRepo: { findProfileByUserId },
+      writeRepo: {},
+    });
+    const service = moduleRef.get(SuperadminAccountSecurityOrchestratorService);
+
+    const profile = await service.getSecurityProfile(USER_ID);
+    expect(profile.twoFactorEnabled).toBe(true);
+    expect(profile.role).toBe('SUPERADMIN');
+    expect(profile).not.toHaveProperty('avatarUrl');
+    expect(profile).not.toHaveProperty('passwordHash');
+
+    await expect(service.getSecurityProfile(USER_ID)).rejects.toThrow(
+      SuperadminAccountSecurityNotFoundException,
+    );
+  });
+
   it('toggles 2FA atomically, omits null optional avatarUrl, and keeps secrets out of idempotency_keys', async () => {
     const currentHash = await crypto.hashPassword('CurrentPass#1');
     const updateTwoFactorFlag = jest.fn().mockResolvedValue(undefined);
@@ -164,7 +186,7 @@ describe('SuperadminAccountSecurityOrchestratorService', () => {
     expect(result.body.data).not.toHaveProperty('avatarUrl');
     expect(updateTwoFactorFlag).toHaveBeenCalledWith(
       expect.any(Object),
-      expect.objectContaining({ userId: USER_ID, enabled: true }),
+      expect.objectContaining({ userId: USER_ID, enabled: true, previousEnabled: false }),
     );
     expect(JSON.stringify(capturedInput?.payload)).not.toContain('CurrentPass#1');
     expect(JSON.stringify(capturedBody)).not.toContain('CurrentPass#1');
@@ -207,6 +229,7 @@ describe('SuperadminAccountSecurityOrchestratorService', () => {
       repo.updateTwoFactorFlag(emptyManager as never, {
         userId: USER_ID,
         enabled: false,
+        previousEnabled: true,
         correlationId: '550e8400-e29b-41d4-a716-446655440979',
         ipAddress: null,
       }),

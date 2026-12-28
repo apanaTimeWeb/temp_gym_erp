@@ -83,3 +83,4 @@ Disposable PG 19 script verifies `36` migrations, `down/up`, empty DB, seed idem
 
 ## 22. Known Deferred Items
 Live ACME/DNS verification worker (Wave 2D), dedicated FE `DISABLED` badge (currently maps to `'failed'`), live Redis (`6379` closed), `nestjs-i18n` global filter lookup, minor pre-existing `act(...)` stderr in `Drawer.test.tsx`, live NestJS/Next.js HTTP servers, browser/axe/CWV & Python E2E.
+- `1.0.1` (2026-12-28): Unit 25 re-audit added `ResponseInterceptor` JSON + PII-free `?format=rag` contract test.

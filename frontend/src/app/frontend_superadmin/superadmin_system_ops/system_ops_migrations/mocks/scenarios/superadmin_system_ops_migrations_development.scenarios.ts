@@ -20,7 +20,7 @@ export function createSuperadminSystemOpsMigrationsDevelopmentHandler(getScenari
   if (scenario === 'TIMEOUT') await delay(15000);
   if (scenario === 'SERVER_500' || scenario === 'UNAUTHORIZED') {
    const status = scenario === 'UNAUTHORIZED' ? SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED : SUPERADMIN_MIGRATIONS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
-   return HttpResponse.json({ success: false, message: status === SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
+   return HttpResponse.json({ success: false, message: status === SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED ? 'Authentication required.' : 'Simulated server failure.', data: null, error: status === SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED ? 'Unauthorized' : 'Internal Server Error', errorCode: status === SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
   }
   const response = await getResponse(superadminMigrationsHandlers, request);
   if (!response || scenario !== 'EMPTY' || request.method !== 'GET' || !response.ok) return response;

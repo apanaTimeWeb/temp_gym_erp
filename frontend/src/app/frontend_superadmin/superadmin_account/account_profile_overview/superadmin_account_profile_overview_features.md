@@ -108,7 +108,7 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 | --- | --- |
 | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES.MAIN` | `"/frontend_superadmin/superadmin_account/account_profile_overview"` |
 | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES.SECURITY` | `"/frontend_superadmin/superadmin_account/account_security"` |
-| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | `"/superadmin/profile"` |
+| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | `"/api/v1/superadmin/profile"` |
 | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA` | `"/api/v1/superadmin/export-data"` |
 
 ### Route config and contract boundaries
@@ -250,7 +250,7 @@ When a violation is found, repair the owning module rather than broadening the b
 ### Implementation evidence scan (reconciled B05 audit)
 
 - Password and 2FA endpoints (`/superadmin/profile/password`, `/superadmin/profile/2fa`) and `SuperadminAccountProfileOverviewSecurityForm.tsx` were moved to sibling `account_security` and are NOT present in `account_profile_overview`.
-- Remaining `Idempotency-Key` mutation callsites: `api/superadmin_account_profile_overview.api.ts` (`PATCH /superadmin/profile`) and `api/superadmin_account_profile_overview_data_export.api.ts` (`POST /api/v1/superadmin/export-data`).
+- Remaining `Idempotency-Key` mutation callsites: `api/superadmin_account_profile_overview.api.ts` (`PATCH /api/v1/superadmin/profile`) and `api/superadmin_account_profile_overview_data_export.api.ts` (`POST /api/v1/superadmin/export-data`).
 - `utils/SuperadminAccountProfileOverviewFormApiErrors.ts` masks `5xx` messages and stack/internal error strings via `sanitizeServerMessage` and `getSafeSuperadminAccountProfileOverviewErrorMessage` before displaying toasts or `root.server` alerts.
 - `hooks/useSuperadminAccountProfileOverviewUnsavedChangesGuard.ts` validates anchor/popstate URLs with `parseSafeHttpUrl` (http/https only) and fails closed on rejected `confirm()`.
 - Zero `localStorage`/`sessionStorage`, zero `any`/`as any`, zero `console.*`, zero `window.alert`/`confirm`, zero hardcoded hex/RGB or semantic opacity hacks in production source.

@@ -118,8 +118,8 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[BASE]` | `"/superadmin/audit-logs"` |
-| `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[EXPORT]` | `"/superadmin/export-data"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[BASE]` | `"/api/v1/superadmin/audit-logs"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[EXPORT]` | `"/api/v1/superadmin/export-data"` |
 
 ### Route config and contract boundaries
 
@@ -363,8 +363,8 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/audit-logs`, `/export-data` (canonical Extended Rule 21 export endpoint), error envelopes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
-- **Host UI primitives outside `contracts/host-stubs.d.ts` (`6/7` core infra stubs):** `contracts/host-stubs.d.ts` declares `6/7` approved core contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`). Standard host UI primitives imported directly outside the `7`-contract stub budget: `@/components/ui/CopyButton`, `@/components/ui/Pagination`, plus `@/components/ui/Feedback/ConfirmProvider` (`tests/harness/SuperadminAuditComplianceGlobalAuditOverviewDevelopmentHarness.tsx` only).
+- **Backend / Runtime verification note:** `GET /api/v1/superadmin/audit-logs` is implemented in `backend/src/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview/` (`MASTER_DB.audit_logs` read-only) and `POST /api/v1/superadmin/export-data` routes to Unit 01 (`account-profile-overview`). Live PostgreSQL/Redis, browser cookies/CSRF, and Playwright verification remain deferred (`DEFERRED_TO_HOST_RUNTIME`).
+- **Host UI primitives outside `contracts/host-stubs.d.ts` (`7/7` core infra stubs):** `contracts/host-stubs.d.ts` declares `7/7` approved core contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/lib/toast`, `@/hooks/useUrlState`, `@/components/ui/Feedback/ConfirmProvider`). Standard host UI primitives imported directly outside the `7/7` core stub budget: `@/components/ui/SearchableDropdown`, `@/components/ui/CopyButton`, `@/components/ui/Pagination`.
 - **Fixed in B25:** Mobile card (`SuperadminAuditComplianceGlobalAuditOverviewMobileCard.tsx`) previously labeled `ipAddress` as `"Timestamp"` (`ui.timestamp_a3d5de3e`); replaced with localized `ui.origin_ip_label` (`"Origin IP"` / `"स्रोत IP"`).
 - **Dev harness locale:** `tests/harness/SuperadminAuditComplianceGlobalAuditOverviewDevelopmentHarness.tsx` hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
 - **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.
@@ -514,6 +514,6 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 
 ### Backend Parity Note (Unit 10 — 2026-12-23)
 
-- `BASE` (`GET /superadmin/audit-logs`): Live in `backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview` (`MASTER_DB.audit_logs` immutable, zero `deleted_at`, `u.id::text = a.actor_id` safe join, secret-free `details`, `totalPages >= 1` matching FE Zod, IP/email-free `?format=rag`).
-- `EXPORT` (`POST /superadmin/export-data`): Aligned from `'/export-data'` to `'/superadmin/export-data'` pointing to live owner `account-profile-overview` (`Unit 01`, `202 Accepted`, `data: null`, `@Idempotent()`).
+- `BASE` (`GET /api/v1/superadmin/audit-logs`): Live in `backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview` (`MASTER_DB.audit_logs` immutable, zero `deleted_at`, `u.id::text = a.actor_id` safe join, secret-free `details`, `totalPages >= 1` matching FE Zod, IP/email-free `?format=rag`).
+- `EXPORT` (`POST /api/v1/superadmin/export-data`): Aligned to `'/api/v1/superadmin/export-data'` pointing to live owner `account-profile-overview` (`Unit 01`, `202 Accepted`, `data: null`, `@Idempotent()`).
 

@@ -29,7 +29,7 @@ export function resetSuperadminSystemOpsMockState(): void {
 export const superadminSystemOpsHandlers = [
   http.get(`*${SUPERADMIN_SYSTEM_OPS_API.SUMMARY}`, async () => {
     const scenario = getSuperadminSystemOpsOverviewScenario();
-    if (scenario === 'server_error') return HttpResponse.json({ success: false, message: 'System Ops summary unavailable.', data: null, errorCode: 'SYSTEM_OPS_MOCK_FAILURE', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
+    if (scenario === 'server_error') return HttpResponse.json({ success: false, message: 'System Ops summary unavailable.', data: null, error: 'Internal Server Error', errorCode: 'SYSTEM_OPS_MOCK_FAILURE', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     if (scenario === 'slow') await new Promise((resolve) => setTimeout(resolve, 1200));
     const data = scenario === 'empty' ? { ...summaryState, pendingJobs: 0 } : summaryState;
     return HttpResponse.json({ success: true, message: 'System Ops summary loaded.', data, requestId: crypto.randomUUID() });

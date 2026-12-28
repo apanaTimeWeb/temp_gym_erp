@@ -106,10 +106,10 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[BASE]` | `"/superadmin/saas-billing/plans"` |
-| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[BY_ID]` | `(planId: string) => `/superadmin/saas-billing/plans/${encodeURIComponent(planId)}`` |
-| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[ARCHIVE]` | `(planId: string) => `/superadmin/saas-billing/plans/${encodeURIComponent(planId)}/archive`` |
-| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[BUSINESS_CONTROLS.BACKEND_API.BASE]` | `"/superadmin/saas-billing/plans/business-controls"` |
+| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[BASE]` | `"/api/v1/superadmin/saas-billing/plans"` |
+| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[BY_ID]` | `(planId: string) => \`/api/v1/superadmin/saas-billing/plans/${encodeURIComponent(planId)}\`` |
+| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[ARCHIVE]` | `(planId: string) => \`/api/v1/superadmin/saas-billing/plans/${encodeURIComponent(planId)}/archive\`` |
+| `SUPERADMIN_BILLING_PLANS_MANAGEMENT_API[BUSINESS_CONTROLS.BACKEND_API.BASE]` | `"/api/v1/superadmin/saas-billing/plans/business-controls"` |
 
 ### Route config and contract boundaries
 
@@ -392,7 +392,7 @@ The role-level layout/navigation dependencies remain visible in imports because 
 | B10-SPLIT | Info | Gate 3 / #11 (`68` total / `32` biz files) | **NO SPLIT:** single cohesive Subscription Plans CRUD workflow (list/filter/sort + create modal + edit modal + archive/delete + `business_controls` API contract). |
 | B10-REPAIRS | P0/P1 | Audit repairs applied | Synced `contracts/host-stubs.d.ts` 1:1 (`7/7`, replaced bogus `@/lib/socket` with `@/lib/usePermissions`, `safeParse()`, `getVerifiedSessionUser`, 1-arg `displayValue`, `ConfirmOptions` `'default'`); added `SuperadminBillingPlansScope` (`scoped`, `scopedList`, `scopedBusinessControls`) wired via `usePermissions().user` and scope-safe `placeholderData`; added `StatusCodes` + `UNSAFE_ERROR_PATTERN` masking in `FormApiErrors.ts`, `Feedback.ts`, `useList`; added `isPending` re-entry guard & fail-closed `try/catch` confirm on destructive actions; added empty `response.message` toast fallbacks + 4 EN/HI keys; added `parseSafeHttpUrl`/SSR/`.catch()` in `useUnsavedChangesGuard`; added `.int()` on `maxMembers`/`maxStaff`/`maxBranches`; replaced `.superadmin-page-title` with `text-page-title font-bold`; added `useId()` `aria-labelledby` on `SectionErrorBoundary`, `setupFee` `aria-invalid`/`aria-describedby`/`id`, `plan.dbLimitGb != null` null safety, `max-w-full` skeleton/button guards, `StatusCodes` in mock scenarios, EN/HI `module.name` & Hindi danda fix; upgraded tests (removed all 10 `as never`, added `500` masking, `scopedKey`, `.int()`, and HI rendering tests). |
 
-Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED` (backend repo / OpenAPI types absent; `node_modules` absent so `tsc`/`eslint`/`vitest`/`next build` unexecuted; browser verification waived by user). Also note `custom-scrollbar` class is not defined in host `globals.css`.
+All `7` endpoints are implemented in `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/` (`/api/v1/superadmin/saas-billing/plans`). Live PostgreSQL/Redis, browser cookies/CSRF, and Playwright verification remain deferred (`DEFERRED_TO_HOST_RUNTIME`). Optional `custom-scrollbar` CSS helper class remains a tracked hygiene note.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

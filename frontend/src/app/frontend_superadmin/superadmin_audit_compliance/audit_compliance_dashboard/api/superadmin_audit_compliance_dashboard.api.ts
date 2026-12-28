@@ -6,7 +6,7 @@ import { SuperadminAuditComplianceResponseSchema } from '@/app/frontend_superadm
 import type { SuperadminAuditComplianceResponse } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/types/superadmin_audit_compliance_dashboard.types';
 import type { ApiResponse } from '@/lib/api';
 
-/** Fetches Superadmin Audit & Compliance overview data from `/superadmin/compliance`. */
+/** Fetches Superadmin Audit & Compliance overview data from `/api/v1/superadmin/compliance`. */
 export async function fetchComplianceOverview(): Promise<ApiResponse<SuperadminAuditComplianceResponse>> {
   return apiFetch<SuperadminAuditComplianceResponse>(SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE, {
     method: 'GET',

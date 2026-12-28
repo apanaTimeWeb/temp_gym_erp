@@ -183,6 +183,14 @@ export const ENDPOINT_SLA_REGISTRY: readonly EndpointSlaEntry[] = [
 
   // Verified backend-superadmin account-security endpoints
   {
+    method: 'GET',
+    path: '/api/v1/superadmin/profile/security',
+    owner: 'superadmin-account/account-security',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: false,
+  },
+  {
     method: 'PATCH',
     path: '/api/v1/superadmin/profile/password',
     owner: 'superadmin-account/account-security',

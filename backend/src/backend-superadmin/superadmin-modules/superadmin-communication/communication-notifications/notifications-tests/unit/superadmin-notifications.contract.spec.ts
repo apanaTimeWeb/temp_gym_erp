@@ -3,20 +3,25 @@
 
 import { HttpStatus } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants';
+import { Reflector } from '@nestjs/core';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminNotificationsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-controllers/superadmin-notifications-command.controller';
+import { SuperadminNotificationsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-controllers/superadmin-notifications-query.controller';
 import { SuperadminNotificationsListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-dto/superadmin-notifications-list-query.dto';
 import { SuperadminNotificationUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-exceptions/superadmin-notifications.exceptions';
 import { NOTIFICATIONS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-tests/fixtures/superadmin-notifications.mock-scenarios';
 import { createNotificationsTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-tests/harness/superadmin-notifications.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { ExecutionContext } from '@nestjs/common';
 import type { Response } from 'express';
 
 const ACTOR: AuthenticatedActor = {
@@ -118,5 +123,51 @@ describe('communication-notifications contract & route verification', () => {
     expect(NOTIFICATIONS_MOCK_SCENARIOS.serverError.statusCode).toBe(
       HttpStatus.INTERNAL_SERVER_ERROR,
     );
+  });
+
+  it('wraps GET /notifications in canonical ApiSuccess with meta and emits PII-free markdown on ?format=rag', async () => {
+    const sample = {
+      data: NOTIFICATIONS_MOCK_SCENARIOS.success.data,
+      meta: {
+        total: NOTIFICATIONS_MOCK_SCENARIOS.success.data.length,
+        page: 1,
+        limit: 50,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+      message: NOTIFICATIONS_MOCK_SCENARIOS.success.message,
+    };
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminNotificationsQueryController.prototype.listNotifications,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.meta).toEqual(sample.meta);
+    expect(envelope.data).toEqual(sample.data);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminNotificationsQueryController.prototype.listNotifications,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Superadmin Notifications');
+    expect(String(ragOutput)).not.toContain('userId');
+    expect(String(ragOutput)).not.toContain('user_id');
   });
 });

@@ -35,8 +35,10 @@ export const superadminBroadcastsHandlers = [
     http.get(BASE_URL, async ({ request }) => {
         await delay(350);
         const url = new URL(request.url);
-        const page = Number(url.searchParams.get('page') || '1');
-        const limit = Number(url.searchParams.get('limit') || '10');
+        const rawPage = Number(url.searchParams.get('page') || '1');
+        const rawLimit = Number(url.searchParams.get('limit') || '10');
+        const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+        const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 10;
         const search = (url.searchParams.get('search') || '').toLowerCase();
         const status = url.searchParams.get('status') || 'ALL';
         let filtered = [...mockBroadcasts];
@@ -47,8 +49,9 @@ export const superadminBroadcastsHandlers = [
         if (status === SUPERADMIN_BROADCAST_STATUS_CODES.FAILED)
             filtered = filtered.filter((b) => (b.failedCount ?? 0) > 0);
         const total = filtered.length;
+        const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
         const data = filtered.slice((page - 1) * limit, page * limit);
-        return HttpResponse.json<ApiResponse<Broadcast[]>>({ success: true, message: 'Success', data, meta: { total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)), hasNextPage: page < (Math.max(1, Math.ceil(total / limit))), hasPrevPage: page > 1}, requestId: crypto.randomUUID()});
+        return HttpResponse.json<ApiResponse<Broadcast[]>>({ success: true, message: 'Success', data, meta: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 }, requestId: crypto.randomUUID()});
     }),
     http.post(BASE_URL, async ({ request }) => {
         await delay(300);
@@ -59,7 +62,7 @@ export const superadminBroadcastsHandlers = [
         mockBroadcasts = [newBroadcast, ...mockBroadcasts];
         const response: ApiResponse<Broadcast> = { success: true, message: 'Broadcast created', data: newBroadcast, requestId: crypto.randomUUID()};
         if (key) idempotentBroadcastResponses.set(`create:${key}`, response);
-        return HttpResponse.json(response);
+        return HttpResponse.json(response, { status: StatusCodes.CREATED });
     }),
     http.patch(`*${SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DETAIL_PATTERN}`, async ({ params, request }) => {
         await delay(300);

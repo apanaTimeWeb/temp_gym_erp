@@ -40,7 +40,7 @@ Strict Rule 11 1:1 backend ownership (`config/superadmin_analytics_reports_healt
 
 | Operation | HTTP Method | Endpoint Constant | Request Params | Response Schema |
 |---|---|---|---|---|
-| `superadminReportsHealthApi.fetchHealthReports` | `GET` | `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API.REPORT` (`/superadmin/reports/health`) | `preset`, `startDate`, `endDate`, `search`, `plan` | `SuperadminAnalyticsReportsHealthApiResponseSchema(z.array(TenantHealthScoreSchema))` |
+| `superadminReportsHealthApi.fetchHealthReports` | `GET` | `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API.REPORT` (`/api/v1/superadmin/reports/health`) | `preset`, `startDate`, `endDate`, `search`, `plan` | `SuperadminAnalyticsReportsHealthApiResponseSchema(z.array(TenantHealthScoreSchema))` |
 
 Transport uses `superadminReportsCenterApiFetch` delegating to `@/lib/api` (`apiFetch`) with `Accept-Language`, `credentials: 'include'`, `dataSchema`, and `responseSchema`. Zero sibling endpoints (`/revenue`, `/cancellations`, `/export-data`) exist in this module.
 
@@ -57,7 +57,7 @@ Read-only analytics view; zero client mutations or optimistic writes exist in th
 ## 7. Permissions and Role Rules
 
 - Surface scoped to Superadmin role shell (`frontend_superadmin`).
-- **Server enforcement requirement:** Host API `GET /superadmin/reports/health` must validate authenticated Superadmin JWT/session claims, CSRF/tenant headers, and role authorization server-side. Unauthorized requests return `401` (`error.tsx` / global `@/lib/api` handler) or `403` without exposing tenant metrics.
+- **Server enforcement requirement:** Host API `GET /api/v1/superadmin/reports/health` must validate authenticated Superadmin JWT/session claims, CSRF/tenant headers, and role authorization server-side. Unauthorized requests return `401` (`error.tsx` / global `@/lib/api` handler) or `403` without exposing tenant metrics.
 
 ## 8. State Ownership & Architecture Flow
 
@@ -104,7 +104,7 @@ Filter/date changes produce deterministic `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_Q
 ## 16. Test Coverage Map & Quality Gates
 
 - Inventory: `45` total files, `24` business source files (`components/hooks/api/constants/types/schemas/utils`; `<= 25`, **NO SPLIT**), `4` Vitest test files (`12/12` tests).
-- `tests/SuperadminAnalyticsReportsHealthMainContract.test.ts` — verifies strict 1:1 `REPORT: '/superadmin/reports/health'` and zero sibling API keys (Rule 11).
+- `tests/SuperadminAnalyticsReportsHealthMainContract.test.ts` — verifies strict 1:1 `REPORT: '/api/v1/superadmin/reports/health'` and zero sibling API keys (Rule 11).
 - `tests/hooks/useSuperadminAnalyticsReportsHealthPage.test.tsx` — verifies URL parameter pass-through, `scopedList` query key, cross-scope `placeholderData` isolation, ascending sort immutability, 4xx vs 5xx error classification, and 300ms search debounce.
 - `tests/components/SuperadminAnalyticsReportsHealthMain.test.tsx` — verifies heading, navigation link, filter controls, loading, safe 4xx vs masked SQL/5xx retry, empty state, and localized Hindi rendering (`स्वास्थ्य`, `रिपोर्ट केंद्र`, `निर्यात हो रहा है…`).
 - `tests/SuperadminAnalyticsReportsHealthDevelopmentScenarios.test.ts` — verifies MSW `ACTIVE`, `EMPTY`, `SERVER_500`, `UNAUTHORIZED` handlers using `StatusCodes`.
@@ -115,7 +115,7 @@ Zero cross-submodule exceptions. Host dependencies are limited to `@/lib/api`, `
 
 ## 18. Known Contract Gaps & Bug Log
 
-Host runtime browser authentication (cookies/CSRF), OpenAPI specs, and live backend `/superadmin/reports/health` data assertions remain absent/open (browser verification waived by user; `X = 0/35`). Shared `superadmin_analytics_reports` locale namespace with B17 (`analytics_reports_center`) and B18 (`analytics_reports_cancellations`) remains aligned until a coordinated sibling rename.
+Live runtime browser authentication (cookies/CSRF), PostgreSQL/Redis integration, and Playwright verification remain deferred (`DEFERRED_TO_HOST_RUNTIME`). Shared `superadmin_analytics_reports` locale namespace with `analytics_reports_center` and `analytics_reports_cancellations` remains aligned until a coordinated sibling rename.
 
 ## 19. Rule Compliance Checklist
 

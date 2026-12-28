@@ -321,7 +321,7 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 - `tests/useSuperadminPlatformConfigurationWhiteLabelingSettingsStore.test.ts`
 - `tests/utils/SuperadminPlatformConfigurationWhiteLabelingSettingsFormatters.test.ts`
 
-Live browser/Playwright runtime checks were explicitly waived by the user for this pass; backend API/OpenAPI contract checks remain `NOT_VERIFIED` while backend specs are absent.
+Live browser/Playwright runtime checks were explicitly waived by the user for this pass; paired backend owner `platform-configuration-white-labeling-settings` verified at code level in Unit 25 (2026-12-28). Live DB/Redis/OpenAPI/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -343,14 +343,14 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 - **Inventory:** `56` total files, `23` executable business source files (`<= 25` — **NO SPLIT**), `14` Vitest spec files (`33/33` tests passed), `80/80` EN/HI locale keys (`0` Hindi ASCII `...`; `ui.ssl_ea52c362 = "SSL"` is an approved technical acronym).
 - **Host stub contract (`contracts/host-stubs.d.ts`):** synced at **`7/7`** approved core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useDebouncedValue`, `@/components/ui/CopyButton`). Caught & fixed cross-role `CopyButtonProps` shadowing bug (`value?: string; text?: string; 'data-testid'?: string;`) so `tsc --noEmit` exits `0` across the entire repo (`26` shadowed `frontend_admin` errors cleared).
-- **Extra host UI import outside 7-contract budget:** `@/components/ui/Tooltip` (imported in `SuperadminPlatformConfigurationWhiteLabelingSettingsTable.tsx`) is a standard host UI primitive left outside `host-stubs.d.ts` to respect the `7`-contract cap.
+- **Extra host imports outside 7-contract budget:** `@/components/ui/Tooltip` (in `Table.tsx`) and `@/lib/toast` (migrated from `'sonner'` in Unit 25) are standard host infrastructure imports kept outside `host-stubs.d.ts` to respect the `7`-contract cap.
 - **Fixed in B29:**
   - Hardcoded English ARIA in `Table.tsx` (`label={\`Copy domain ${domain.domain}\`}`) replaced with localized `t('ui.copy_domain_label', { domain: domain.domain })` (`"Copy domain {domain}"` / `"डोमेन {domain} कॉपी करें"`).
   - Scoped query keys (`scopedAll`, `scopedDomains`), cross-scope `placeholderData` guard (`previousQuery?.queryKey[1] === scopeKey`), double-submit guard (`mutation.isPending`), empty success message fallback (`ui.domain_status_updated_success`), and `5xx`/SQL/ORM/stack error masking (`StatusCodes`, `UNSAFE_ERROR_PATTERN`).
   - `Drawer.tsx`: `.catch(() => false)` fail-closed `confirm()`, `if (res) setSelectedDomainId(null)` guard after `updateStatus`, removed undefined `custom-scrollbar`, replaced `text-text-muted` → `text-text-secondary`.
   - Semantic/token & a11y fixes: `superadmin-page-title` → `text-page-title font-bold` (`Main.tsx`), `text-text-muted` → `text-text-secondary` (`Table.tsx`), `border-danger-border` → `border-border` (`ErrorState.tsx`, `SectionErrorBoundary.tsx`, `error.tsx`), `useId()` `aria-labelledby` + `<h2>` heading (`SectionErrorBoundary.tsx`), `min-w-0 max-w-full overflow-x-hidden` + `max-w-full` (`PageSuspenseSkeleton.tsx`), `loading.tsx` delegated to localized skeleton, `min-w-11` (`not-found.tsx`).
   - Tests & harnesses: added `locale?: 'en' | 'hi'` to `Harness.tsx`; `text-primary` → `text-text-primary` in `DevelopmentHarness.tsx`; removed all `as never` casts (`Main.test.tsx`, `Domains.test.tsx`); mocked `usePermissions` + cross-scope `placeholderData` & SQL masking tests (`Domains.test.tsx`); replaced all magic HTTP numbers with `StatusCodes` (`DevelopmentScenarios.test.ts`, `MockScenarios.test.ts`, `MockHandlers.test.ts`); added `SuperadminPlatformConfigurationWhiteLabelingSettingsSafety.test.tsx`.
-- **Open external gaps:** Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`). Non-fatal pre-existing React `act(...)` stderr warnings remain in `Drawer.test.tsx`.
+- **Backend alignment (Unit 25 refresh, 2026-12-28):** Paired backend owner `backend/src/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings` verified at code level (`GET /api/v1/superadmin/white-labeling/domains` + `?format=rag`, `PATCH /api/v1/superadmin/white-labeling/domains/:id/status`). URL config, `'sonner'` → `@/lib/toast`, MSW malformed JSON `400`, and `superadminMockHandlers.ts` filtering/PATCH updated. Live DB/Redis/OpenAPI/browser checks remain `DEFERRED_TO_HOST_RUNTIME`. Non-fatal pre-existing React `act(...)` stderr warnings remain in `Drawer.test.tsx`.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

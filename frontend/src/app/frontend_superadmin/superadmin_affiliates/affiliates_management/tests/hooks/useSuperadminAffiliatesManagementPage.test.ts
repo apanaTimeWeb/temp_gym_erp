@@ -164,4 +164,40 @@ describe('useSuperadminAffiliatesManagementPage', () => {
     expect(result.current.isModalOpen).toBe(true);
     expect(result.current.form.getValues('payoutDetails')).toBe('');
   });
+
+  it('returns NaN totalCommission instead of summing mixed currencies', async () => {
+    vi.mocked(affiliatesApi.fetchAffiliates).mockResolvedValueOnce({
+      success: true,
+      message: 'Affiliates loaded',
+      data: [
+        {
+          id: 'AFF-INR',
+          name: 'India Partner',
+          status: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE,
+          commissionEarned: 10000,
+          email: 'in@example.com',
+          referralCode: 'IN100',
+          totalReferred: 2,
+          currency: 'INR',
+          joinedAt: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'AFF-USD',
+          name: 'US Partner',
+          status: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE,
+          commissionEarned: 500,
+          email: 'us@example.com',
+          referralCode: 'US100',
+          totalReferred: 1,
+          currency: 'USD',
+          joinedAt: '2026-01-02T00:00:00.000Z',
+        },
+      ],
+      meta: { total: 2, page: 1, limit: 10, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      requestId: 'req-mixed',
+    });
+    const { result } = renderHook(() => useSuperadminAffiliatesManagementPage(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.status).toBe('success'));
+    expect(Number.isNaN(result.current.totalCommission)).toBe(true);
+  });
 });

@@ -10,7 +10,7 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'en-IN',
 }));
 
-vi.mock('sonner', () => ({
+vi.mock('@/lib/toast', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),

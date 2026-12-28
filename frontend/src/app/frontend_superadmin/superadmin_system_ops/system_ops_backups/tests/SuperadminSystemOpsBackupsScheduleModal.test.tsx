@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Renders the SuperadminSystemOpsBackupsScheduleModal.test overlay UI and delegates submission or mutation behavior to module-owned hooks/callbacks.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SuperadminSystemOpsBackupsScheduleModal from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/components/SuperadminSystemOpsBackupsScheduleModal';
@@ -10,7 +10,7 @@ import { resetSuperadminBackupsMockState } from '@/app/frontend_superadmin/super
 
 
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsSchedule", () => ({ useSuperadminSystemOpsBackupsSchedule: vi.fn() }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const mockedUseSchedule = vi.mocked(useSuperadminSystemOpsBackupsSchedule);
 const mockedToast = vi.mocked(toast);

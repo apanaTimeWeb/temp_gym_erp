@@ -4,7 +4,7 @@
 /** Rolling UTC expiry lookahead window (days) flagging expiring subscription contracts. */
 export const COMPLIANCE_EXPIRY_LOOKAHEAD_DAYS = 30;
 
-/** Maximum document rows returned by GET /superadmin/compliance preventing memory exhaustion. */
+/** Maximum document rows returned by GET /api/v1/superadmin/compliance preventing memory exhaustion. */
 export const COMPLIANCE_MAX_DOCUMENTS = 100;
 
 /** Maximum regional coverage buckets returned. */

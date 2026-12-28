@@ -2,14 +2,21 @@
 // FLOW: Jest -> controller metadata + DTO validation + module DI isolation check.
 
 import { MODULE_METADATA } from '@nestjs/common/constants';
+import { Reflector } from '@nestjs/core';
+
+import { firstValueFrom, of } from 'rxjs';
+
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { PlatformConfigurationSettingsGeneralModule } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/platform-configuration-settings-general.module';
 import { SuperadminSettingsGeneralCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-controllers/superadmin-settings-general-command.controller';
 import { SuperadminSettingsGeneralQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-controllers/superadmin-settings-general-query.controller';
 import { SuperadminSettingUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-exceptions/superadmin-settings-general.exceptions';
+import { SETTINGS_GENERAL_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-tests/fixtures/superadmin-settings-general-mock-scenarios';
 import { createSettingsGeneralTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-tests/harness/settings-general.harness';
 import { SETTINGS_GENERAL_SEED_IDS } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-tests/harness/settings-general.seed';
 
+import type { ExecutionContext } from '@nestjs/common';
 import type { Response } from 'express';
 
 describe('SuperadminSettingsGeneral contract', () => {
@@ -46,5 +53,38 @@ describe('SuperadminSettingsGeneral contract', () => {
         mockRes,
       ),
     ).rejects.toThrow(SuperadminSettingUnauthenticatedException);
+  });
+
+  it('wraps GET /settings in canonical ApiSuccess and emits secret-free markdown on ?format=rag', async () => {
+    const sample = SETTINGS_GENERAL_MOCK_SCENARIOS.ACTIVE;
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminSettingsGeneralQueryController.prototype.listSettings,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.data).toEqual(sample);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminSettingsGeneralQueryController.prototype.listSettings,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(String(ragOutput)).not.toContain('value_encrypted');
+    expect(String(ragOutput)).not.toContain('whsec_');
   });
 });

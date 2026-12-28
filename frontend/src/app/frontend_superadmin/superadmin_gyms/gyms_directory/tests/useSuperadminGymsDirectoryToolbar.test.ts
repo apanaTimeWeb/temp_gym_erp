@@ -8,7 +8,7 @@ import { useSuperadminGymsDirectoryToolbar } from '@/app/frontend_superadmin/sup
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryUrlState', () => ({ useSuperadminGymsDirectoryUrlState: () => ({ getParam: (key: string, fallback: string) => ({ search: 'alpha', statusFilter: 'ACTIVE', planFilter: 'All' } as Record<string, string>)[key] ?? fallback, setParam: vi.fn() }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/state/useSuperadminGymsDirectoryStore', () => ({ useSuperadminGymsDirectoryStore: (selector: (state: { viewMode: string; setViewMode: (value: string) => void }) => unknown) => selector({ viewMode: 'list', setViewMode: vi.fn() }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin_gyms_directory.api', () => ({ gymsApi: { exportGymsReport: vi.fn().mockResolvedValue({ message: 'Export ready', data: { downloadUrl: 'https://example.com/export.csv' } }) } }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 beforeEach(() => vi.clearAllMocks());
 

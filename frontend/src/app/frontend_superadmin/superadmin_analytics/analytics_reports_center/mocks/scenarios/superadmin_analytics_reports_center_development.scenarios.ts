@@ -19,7 +19,7 @@ export function createSuperadminAnalyticsReportsCenterDevelopmentHandler(getScen
   if (scenario === 'TIMEOUT') await delay(15000);
   if (scenario === 'SERVER_500' || scenario === 'UNAUTHORIZED') {
    const status = scenario === 'UNAUTHORIZED' ? 401 : 500;
-   return HttpResponse.json({ success: false, message: status === 401 ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
+   return HttpResponse.json({ success: false, message: status === 401 ? 'Authentication required.' : 'Simulated server failure.', data: null, error: status === 401 ? 'Unauthorized' : 'Internal Server Error', errorCode: status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
   }
   const response = await getResponse(superadminReportsHandlers, request);
   if (!response || scenario !== 'EMPTY' || request.method !== 'GET' || !response.ok) return response;

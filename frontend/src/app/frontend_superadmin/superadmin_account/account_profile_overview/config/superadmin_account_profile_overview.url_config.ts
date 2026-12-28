@@ -11,6 +11,6 @@ export const SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES = {
 } as const;
 
 export const SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API = {
-  BASE: '/superadmin/profile',
+  BASE: '/api/v1/superadmin/profile',
   EXPORT_DATA: '/api/v1/superadmin/export-data',
 } as const;

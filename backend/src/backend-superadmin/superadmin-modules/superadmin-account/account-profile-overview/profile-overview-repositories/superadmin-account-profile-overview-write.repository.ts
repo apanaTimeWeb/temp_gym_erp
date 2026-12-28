@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { maskPhone } from '@/core/utils/sanitization.utils';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { SUPERADMIN_ACCOUNT_PROFILE_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-profile-overview/profile-overview-constants/superadmin-account-profile-overview.constants';
@@ -24,7 +25,29 @@ export class SuperadminAccountProfileOverviewWriteRepository {
     input: UpdateSuperadminProfilePersistenceInput,
   ): Promise<void> {
     const now = new Date();
-    const updatedUsers = (await manager.query(
+    const previousRows = (await manager.query(
+      `SELECT u."phone", p."timezone", p."language"
+       FROM "users" u
+       INNER JOIN "auth_user_tenant_memberships" m
+         ON m."user_id" = u."id"
+        AND m."role" = 'SUPERADMIN'
+        AND m."is_active" = true
+        AND m."deleted_at" IS NULL
+       LEFT JOIN "platform_superadmin_profiles" p
+         ON p."user_id" = u."id"
+        AND p."deleted_at" IS NULL
+       WHERE u."id" = $1
+         AND u."is_active" = true
+         AND u."deleted_at" IS NULL
+       LIMIT 1`,
+      [input.userId],
+    )) as Array<{ phone: string | null; timezone: string | null; language: string | null }>;
+    const previous = previousRows[0];
+    if (!previous) {
+      throw new SuperadminAccountProfileNotFoundException();
+    }
+
+    const rawUpdatedUsers: unknown = await manager.query(
       `UPDATE "users"
        SET "full_name" = $2, "phone" = $3, "updated_at" = $4
        WHERE "id" = $1
@@ -39,7 +62,8 @@ export class SuperadminAccountProfileOverviewWriteRepository {
          )
        RETURNING "id"`,
       [input.userId, input.name, input.phone, now],
-    )) as Array<{ id: string }>;
+    );
+    const updatedUsers = extractReturningRows<{ id: string }>(rawUpdatedUsers);
 
     if (updatedUsers.length === 0) {
       throw new SuperadminAccountProfileNotFoundException();
@@ -85,11 +109,15 @@ export class SuperadminAccountProfileOverviewWriteRepository {
       action: SUPERADMIN_ACCOUNT_PROFILE_EVENTS.PROFILE_UPDATED,
       entityType: 'platform_superadmin_profiles',
       entityId: input.userId,
-      oldValue: null,
+      oldValue: {
+        phoneMasked: previous.phone ? maskPhone(previous.phone) : null,
+        timezone: previous.timezone ?? null,
+        language: previous.language ?? null,
+      } as QueryDeepPartialEntity<Record<string, unknown>>,
       newValue: {
         phoneMasked: maskPhone(input.phone),
-        timezone: input.timezone ?? null,
-        language: input.language ?? null,
+        timezone: input.timezone ?? previous.timezone ?? null,
+        language: input.language ?? previous.language ?? null,
       } as QueryDeepPartialEntity<Record<string, unknown>>,
       correlationId: input.correlationId,
       ipAddress: input.ipAddress,

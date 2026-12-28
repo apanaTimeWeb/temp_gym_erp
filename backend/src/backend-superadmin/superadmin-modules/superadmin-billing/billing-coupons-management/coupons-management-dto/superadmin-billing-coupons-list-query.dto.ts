@@ -88,4 +88,13 @@ export class SuperadminCouponsListQueryDto {
   @IsString()
   @Matches(DATE_ONLY_PATTERN, { message: 'endDate must be YYYY-MM-DD' })
   endDate?: string;
+
+  @ApiPropertyOptional({
+    enum: ['json', 'rag'],
+    default: 'json',
+    description: 'Output projection format (json or rag markdown)',
+  })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

@@ -31,7 +31,7 @@ export const superadminCouponsHandlers = [
         const requestedPage = url.searchParams.get('page');
         const requestedLimit = url.searchParams.get('limit');
         const page = Math.max(1, Number(requestedPage) || 1);
-        const limit = Math.max(1, Number(requestedLimit) || 20);
+        const limit = Math.min(Math.max(1, Number(requestedLimit) || 20), 100);
         const search = url.searchParams.get('search')?.toLowerCase() || '';
         const status = url.searchParams.get('status') ?? url.searchParams.get('statusFilter');
         let filtered = status === SUPERADMIN_COUPON_STATUS_CODES.DELETED ? mockCoupons.filter(c => c.isDeleted) : mockCoupons.filter(c => !c.isDeleted);
@@ -62,7 +62,7 @@ export const superadminCouponsHandlers = [
         const candidate = typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {};
         const payload = { ...candidate, code: typeof candidate.code === 'string' && candidate.code.trim() ? candidate.code.trim() : `COUPON-${crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}` };
         const parsed = CouponApiPayloadSchema.safeParse(payload);
-        if (!parsed.success) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Invalid coupon payload', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Invalid coupon payload', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const body = parsed.data;
         const newCoupon: Coupon = {
             ...body,
@@ -90,7 +90,7 @@ export const superadminCouponsHandlers = [
         const id = params.id as string;
         const raw = await request.json();
         const parsed = CouponUpdatePayloadSchema.safeParse(raw);
-        if (!parsed.success) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Invalid coupon update payload', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Invalid coupon update payload', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const body = parsed.data;
         let updated: Coupon | null = null;
         mockCoupons = mockCoupons.map(c => {
@@ -102,7 +102,7 @@ export const superadminCouponsHandlers = [
             return c;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({
             success: true,
@@ -116,7 +116,7 @@ export const superadminCouponsHandlers = [
         const id = String(params.id);
         let restored: Coupon | null = null;
         mockCoupons = mockCoupons.map((coupon) => coupon.id === id ? (restored = { ...coupon, isDeleted: false, status: coupon.status === SUPERADMIN_COUPON_STATUS_CODES.EXPIRED ? SUPERADMIN_COUPON_STATUS_CODES.ACTIVE : coupon.status }) : coupon);
-        if (!restored) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!restored) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: true, message: 'Coupon restored', data: restored, requestId: crypto.randomUUID()});
     }),
     http.patch(`${BASE_URL}/:id/status`, async ({ params, request }) => {
@@ -124,18 +124,18 @@ export const superadminCouponsHandlers = [
         const id = String(params.id);
         const raw = await request.json();
         const statusResult = typeof raw === 'object' && raw !== null && 'status' in raw ? CouponStatusSchema.safeParse((raw as { status: unknown }).status) : { success: false } as const;
-        if (!statusResult.success || (statusResult.data !== SUPERADMIN_COUPON_STATUS_CODES.ACTIVE && statusResult.data !== SUPERADMIN_COUPON_STATUS_CODES.INACTIVE)) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Invalid coupon status', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!statusResult.success || (statusResult.data !== SUPERADMIN_COUPON_STATUS_CODES.ACTIVE && statusResult.data !== SUPERADMIN_COUPON_STATUS_CODES.INACTIVE)) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Invalid coupon status', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         let updated: Coupon | null = null;
         const nextStatus = statusResult.data;
         mockCoupons = mockCoupons.map((coupon) => coupon.id === id ? (updated = { ...coupon, status: nextStatus }) : coupon);
-        if (!updated) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!updated) return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         return HttpResponse.json<ApiResponse<Coupon> | ApiResponse<null>>({ success: true, message: 'Coupon status updated', data: updated, requestId: crypto.randomUUID()});
     }),
     http.get(`${BASE_URL}/:id/redemptions`, async ({ params }) => {
         await delay(250);
         const id = String(params.id);
         const coupon = mockCoupons.find((item) => item.id === id);
-        if (!coupon) return HttpResponse.json<ApiResponse<RedemptionRecord[]> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!coupon) return HttpResponse.json<ApiResponse<RedemptionRecord[]> | ApiResponse<null>>({ success: false, message: 'Not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         return HttpResponse.json<ApiResponse<RedemptionRecord[]> | ApiResponse<null>>({ success: true, message: 'Coupon redemptions loaded', data: coupon.redemptions ?? [], requestId: crypto.randomUUID()});
     }),
     http.delete(`${BASE_URL}/:id`, async ({ params }) => {
@@ -143,7 +143,7 @@ export const superadminCouponsHandlers = [
         const id = params.id as string;
         let updated: Coupon | null = null;
         mockCoupons = mockCoupons.map((coupon) => coupon.id === id ? (updated = { ...coupon, isDeleted: true }) : coupon);
-        if (!updated) return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!updated) return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         return HttpResponse.json<ApiResponse<null>>({ success: true, message: 'Deleted', data: null, requestId: crypto.randomUUID()});
     }),
 ];

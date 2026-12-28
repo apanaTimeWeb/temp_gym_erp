@@ -22,7 +22,7 @@ export const superadminAffiliatesHandlers = [
     const requestedPage = Number(url.searchParams.get('page'));
     const requestedLimit = Number(url.searchParams.get('limit'));
     const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-    const limit = Number.isInteger(requestedLimit) && requestedLimit > 0 ? requestedLimit : 10;
+    const limit = Number.isInteger(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 100) : 10;
     const search = url.searchParams.get('search')?.toLowerCase().trim() || '';
     const status = url.searchParams.get('status') || '';
 

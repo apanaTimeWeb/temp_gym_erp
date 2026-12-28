@@ -77,3 +77,4 @@ Applied `1766478160000` remains untouched. Forward additive `1766479060000-Super
 
 ## 22. Version History
 - `1.0.0` (2026-12-23): Initial Wave 2C implementation, additive migration `1766479060000`, unit/contract tests, and disposable PG 19 verification.
+- `1.0.1` (2026-12-28): Unit 29 re-audit fixed `SuperadminBackupsQueryController.listBackups` returning `{ items, meta }` instead of `{ data: items, meta }` (matching `ResponseInterceptor` JSON + `?format=rag` unwrapping) and added contract test.

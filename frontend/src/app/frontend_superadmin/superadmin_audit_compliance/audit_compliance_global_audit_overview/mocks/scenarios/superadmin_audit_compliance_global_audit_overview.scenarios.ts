@@ -24,7 +24,7 @@ export function createGlobalAuditOverviewScenarioHandler(
         const resolved = resolveData(scenario, request);
         const rows = Array.isArray(resolved) ? resolved : [];
         const url = new URL(request.url);
-        const limit = Math.max(Number(url.searchParams.get('limit')) || 20, 1);
+        const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 20, 1), 100);
         const requestedPage = Math.max(Number(url.searchParams.get('page')) || 1, 1);
         const total = rows.length;
         const totalPages = Math.max(Math.ceil(total / limit), 1);
@@ -43,6 +43,7 @@ export function createGlobalAuditOverviewScenarioHandler(
           success: false,
           message: 'Simulated server failure.',
           data: null,
+          error: 'Internal Server Error',
           errorCode: 'INTERNAL_SERVER_ERROR',
           statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
           requestId: crypto.randomUUID(),
@@ -54,6 +55,7 @@ export function createGlobalAuditOverviewScenarioHandler(
           success: false,
           message: 'Authentication is required for this scenario.',
           data: null,
+          error: 'Unauthorized',
           errorCode: 'UNAUTHORIZED',
           statusCode: StatusCodes.UNAUTHORIZED,
           requestId: crypto.randomUUID(),
@@ -63,6 +65,7 @@ export function createGlobalAuditOverviewScenarioHandler(
           success: false,
           message: 'Unknown mock scenario.',
           data: null,
+          error: 'Bad Request',
           errorCode: 'VALIDATION_ERROR',
           statusCode: StatusCodes.BAD_REQUEST,
           requestId: crypto.randomUUID(),

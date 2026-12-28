@@ -6,8 +6,7 @@ import { useMemo, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations as useFeedbackTranslations } from 'next-intl';
-import { toast } from 'sonner';
-
+import { toast } from '@/lib/toast';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminReportsExportApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/api/superadmin_analytics_reports_center_export.api';

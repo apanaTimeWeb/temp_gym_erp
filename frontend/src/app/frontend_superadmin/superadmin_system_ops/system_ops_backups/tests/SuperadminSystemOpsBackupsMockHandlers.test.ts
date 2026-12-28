@@ -7,7 +7,7 @@ import { SuperadminSystemOpsBackupsApiResponseSchema } from '@/app/frontend_supe
 import { SUPERADMIN_BACKUPS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormApiErrors';
 
 const server = setupServer(...superadminBackupsHandlers);
-const listUrl = 'http://localhost/superadmin/system-ops/backups';
+const listUrl = 'http://localhost/api/v1/superadmin/system-ops/backups';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => { server.resetHandlers(); resetSuperadminBackupsMockState(); });
 afterAll(() => server.close());

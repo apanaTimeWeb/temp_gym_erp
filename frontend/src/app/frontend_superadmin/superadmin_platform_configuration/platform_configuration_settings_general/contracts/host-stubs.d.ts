@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept 1:1 with host src/lib/* and approved UI infra signatures (5/7 core stubs; zero extra host imports).
+// Kept 1:1 with host src/lib/* and approved UI infra signatures (6/7 core stubs; zero extra host imports).
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -104,4 +104,23 @@ declare module '@/components/ui/Feedback/ConfirmProvider' {
     cancelText?: string;
   }
   export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
+}
+
+declare module '@/lib/toast' {
+  export interface AppToastOptions {
+    id?: string | number;
+    description?: string;
+    duration?: number;
+    [key: string]: unknown;
+  }
+  export const toast: {
+    success: (message: string, options?: AppToastOptions) => string | number;
+    error: (message: string, options?: AppToastOptions) => string | number;
+    warning: (message: string, options?: AppToastOptions) => string | number;
+    info: (message: string, options?: AppToastOptions) => string | number;
+    loading: (message: string, options?: AppToastOptions) => string | number;
+    message: (message: string, options?: AppToastOptions) => string | number;
+    dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
 }

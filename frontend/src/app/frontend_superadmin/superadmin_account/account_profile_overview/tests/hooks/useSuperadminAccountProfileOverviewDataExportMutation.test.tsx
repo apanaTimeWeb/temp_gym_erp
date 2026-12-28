@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -12,6 +12,7 @@ import { SuperadminAccountProfileOverviewApiResponseSchema } from '@/app/fronten
 import type { ReactNode } from 'react';
 
 const socketMocks = vi.hoisted(() => ({
+  event: undefined as string | undefined,
   handler: undefined as ((payload: unknown) => void) | undefined,
 }));
 
@@ -19,7 +20,8 @@ vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/a
   superadminProfileDataExportApi: { requestFullDataExport: vi.fn() },
 }));
 vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewSocketEvent', () => ({
-  useSuperadminAccountProfileOverviewSocketEvent: (_event: string, cb: (payload: unknown) => void) => {
+  useSuperadminAccountProfileOverviewSocketEvent: (event: string, cb: (payload: unknown) => void) => {
+    socketMocks.event = event;
     socketMocks.handler = cb;
   },
 }));
@@ -27,7 +29,7 @@ vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => true, user: { id: 'sa_1', tenantId: 'tenant_1' } }),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminAccountProfileOverviewDataExportMutation', () => {
   beforeEach(() => {
@@ -73,6 +75,7 @@ describe('useSuperadminAccountProfileOverviewDataExportMutation', () => {
     expect(secondKey).toBe(firstKey);
     await waitFor(() => expect(result.current.completionState).toBe('started'));
 
+    expect(socketMocks.event).toBe('EXPORT.DATA.COMPLETED');
     act(() => {
       socketMocks.handler?.({});
     });

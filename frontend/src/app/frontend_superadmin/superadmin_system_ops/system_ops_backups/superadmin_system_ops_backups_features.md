@@ -122,8 +122,8 @@ Physical inventory confirms API clients, hooks, schemas/types, mocks, constants,
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
-- Backend repo and OpenAPI specifications are absent in this frontend-only workspace; live backend compatibility and authorization enforcement remain unverified (`X = 0/35`).
-- `contracts/host-stubs.d.ts` declares `7/7` core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useDebouncedValue`, `@/hooks/useUrlState`). Standard host UI primitives consumed outside this 7-contract budget: `@/components/ui/Pagination`, `@/components/ui/SearchableDropdown`, `@/components/ui/CopyButton`.
+- **Backend / OpenAPI contract alignment (Unit 29 refresh, 2026-12-28):** Paired backend owner `backend/src/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups` verified at code level across all `7` routes under `/api/v1/superadmin/system-ops/backups` (incl. `listBackups` `{ data: items, meta }` fix for `ResponseInterceptor` parity & PII-free `?format=rag`). Live DB/Redis/S3/pg_dump/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
+- `contracts/host-stubs.d.ts` declares `7/7` core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useDebouncedValue`, `@/hooks/useUrlState`). Standard host infrastructure/UI primitives consumed outside this 7-contract budget: `@/lib/toast` (migrated from `'sonner'` in Unit 29), `@/components/ui/Pagination`, `@/components/ui/SearchableDropdown`, `@/components/ui/CopyButton`.
 - Business source count is `40` (`> 25` heuristic); retained as one cohesive backup snapshot + restore + schedule workflow without destructive splitting.
 - Backup type filtering intentionally stays disabled with an explicit contract note (`ui.type_filter_unavailable_contract`) because the API contract does not define an authoritative backup type field.
 

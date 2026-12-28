@@ -20,10 +20,11 @@ describe('buildSuperadminAffiliatesQueryParams', () => {
 
 
 describe('normalizeSuperadminAffiliatesUrlState', () => {
-  it('falls back safely for unknown status and invalid pagination values', () => {
+  it('falls back safely for unknown status and invalid pagination values and clamps limit to 100', () => {
     expect(normalizeSuperadminAffiliatesUrlState({ status: 'ADMIN', page: '-2', limit: 'NaN', startDate: '', endDate: '' })).toEqual({
       statusFilter: 'ALL', currentPage: 1, pageLimit: 10, startDate: '', endDate: '',
     });
+    expect(normalizeSuperadminAffiliatesUrlState({ status: 'ALL', page: '1', limit: '500', startDate: '', endDate: '' }).pageLimit).toBe(100);
   });
 
   it('keeps valid calendar dates and removes malformed or inverted date ranges', () => {

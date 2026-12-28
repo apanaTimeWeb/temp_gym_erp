@@ -36,5 +36,5 @@ it('returns the canonical failure envelope when the selected MSW scenario is API
   const response = await fetch(`http://localhost${SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH_URL_CONTRACT.SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH.BACKEND_API.BASE}`);
   expect(response.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
   const body = await response.json();
-  expect(body).toMatchObject({ success: false, message: expect.any(String), data: null, errorCode: expect.any(String), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: expect.any(String) });
+  expect(body).toMatchObject({ success: false, message: expect.any(String), data: null, error: expect.any(String), errorCode: expect.any(String), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: expect.any(String) });
 });

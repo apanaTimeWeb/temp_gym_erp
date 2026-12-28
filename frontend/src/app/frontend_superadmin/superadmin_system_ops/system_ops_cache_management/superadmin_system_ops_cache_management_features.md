@@ -101,7 +101,7 @@ Restore the previous archive for rollback. Existing node monitoring route remain
 - `tests/SuperadminSystemOpsCacheManagementMain.test.tsx`
 - `tests/SuperadminSystemOpsCacheManagementSafety.test.tsx` *(added in B33: HI localized `<ProgressBar>` labels, `error.tsx` sanitized logger, `5xx`/SQL/ORM masking, scoped query keys)*
 
-Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
+Live browser/Playwright checks were waived by the user; paired backend owner `system-ops-cache-management` verified at code level in Unit 30 (2026-12-28). Live Redis/DB/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -128,7 +128,7 @@ Five-gate decision: independent secondary route; independent cache read/mutation
   - `error.tsx`, `not-found.tsx`, `Main.tsx`, `PageSuspenseSkeleton.tsx`, `FlushTenantModal.tsx`, `SelectionControls.tsx`, `RedisTelemetry.tsx`, `RedisTelemetrySection.tsx`: fixed raw `logger.error` leak → `{ name, digest }`, `superadmin-page-title` → `text-page-title font-bold`, removed `custom-scrollbar`, replaced `placeholder:text-text-muted` → `placeholder:text-text-secondary` and `border-danger` → `border-border`, fixed empty `<ProgressBar label="">` → localized labels, added `.catch(() => false)` on modal confirm, `min-w-11` / `min-w-0 max-w-full overflow-x-hidden`.
   - Locales (`en`/`hi`): added `unsaved_changes_title`, `unsaved_changes_message`, `leave_page`, `stay_on_page` (`128/128` parity).
   - Tests & harness: fixed `text-primary` → `text-text-primary` (`Harness.tsx`), magic HTTP `409`/`401` → `StatusCodes` (`Api.test.ts`), mocked `@/lib/usePermissions` (`Main.test.tsx`), added `SuperadminSystemOpsCacheManagementSafety.test.tsx`.
-- **Open gaps:** Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`). Also note `url_config.ts` retains `/superadmin/system-ops/infrastructure*` endpoint prefix shared conceptually with `B32` until backend confirms dedicated `/cache` routes.
+- **Backend / OpenAPI alignment (Unit 30 refresh, 2026-12-28):** Paired backend owner `backend/src/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-cache-management` verified at code level across all `4` routes (`/api/v1/superadmin/system-ops/infrastructure/{redis,tenants,redis/flush-global,redis/flush-tenant}`). `'sonner'` migrated to `@/lib/toast` (kept outside the `7`-contract `host-stubs.d.ts` cap), MSW `error:` & malformed JSON `400` added, and `superadminMockHandlers.ts` cache routes aligned to `/api/v1/...` with `data: null` & `400` validation. Live Redis/DB/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 Host build, authenticated browser execution and backend enforcement remain outside supplied evidence. Other role-wide audit findings are tracked in the root result; this leaf does not certify them.
 

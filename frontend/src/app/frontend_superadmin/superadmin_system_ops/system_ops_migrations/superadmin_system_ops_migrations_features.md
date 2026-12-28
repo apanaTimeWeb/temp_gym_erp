@@ -44,8 +44,8 @@ The URL config declares:
 
 - `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_ROUTES.MAIN`: `/frontend_superadmin/superadmin_system_ops/system_ops_migrations`
 - `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_ROUTES.CANONICAL_LEAF`: `/frontend_superadmin/superadmin_system_ops/system_ops_migrations`
-- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE`: `/superadmin/system-ops/migrations`
-- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.TRIGGER`: `/superadmin/system-ops/migrations/trigger`
+- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE`: `/api/v1/superadmin/system-ops/migrations`
+- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.TRIGGER`: `/api/v1/superadmin/system-ops/migrations/trigger`
 
 These literal values are preserved from `config/superadmin_system_ops_migrations.url_config.ts`; successful host-level navigation and alias handling remain `DEFERRED_TO_HOST_RUNTIME`.
 
@@ -53,8 +53,8 @@ These literal values are preserved from `config/superadmin_system_ops_migrations
 
 | Operation | Method | Endpoint expression | Request | Response contract/schema | Evidence |
 |---|---|---|---|---|---|
-| `migrationsApi.fetchMigrations` | `GET` (explicit) | `${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`; base `/superadmin/system-ops/migrations` | Optional `Record<string, string>` serialized through `URLSearchParams` | `MigrationLog[]` validated with `SuperadminMigrationsListDataSchema` | `api/superadmin_system_ops_migrations.api.ts` |
-| `migrationsApi.startMigration` | `POST` | `/superadmin/system-ops/migrations/trigger` | JSON `{ targetVersion }` and `Idempotency-Key` header | Data shape validated by `MigrationTriggerResponseSchema`: `{ id: string; version: string; status: string }` inside the host API envelope | Same API file and `schemas/SuperadminSystemOpsMigrationsApiSchema.ts` |
+| `migrationsApi.fetchMigrations` | `GET` (explicit) | `${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`; base `/api/v1/superadmin/system-ops/migrations` | Optional `Record<string, string>` serialized through `URLSearchParams` | `MigrationLog[]` validated with `SuperadminMigrationsListDataSchema` | `api/superadmin_system_ops_migrations.api.ts` |
+| `migrationsApi.startMigration` | `POST` | `/api/v1/superadmin/system-ops/migrations/trigger` | JSON `{ targetVersion }` and `Idempotency-Key` header | Data shape validated by `MigrationTriggerResponseSchema`: `{ id: string; version: string; status: string }` inside the host API envelope (`202 Accepted`) | Same API file and `schemas/SuperadminSystemOpsMigrationsApiSchema.ts` |
 
 All API transport and unsaved-changes guard helpers live locally inside `api/superadmin_system_ops_migrations_api_fetch.api.ts` and `hooks/useSuperadminSystemOpsMigrationsUnsavedChangesGuard.ts`, maintaining full leaf isolation with zero cross-leaf business imports. No other endpoint is implied by this contract.
 
@@ -161,9 +161,9 @@ All `14/14` Vitest spec files (`33/33` tests) pass locally (`17/17` files under 
 
 ## 18. Known Contract Gaps & Bug Log
 
-- `NOT_VERIFIED`: backend authentication/authorization contract for starting migrations (`X = 0/35`; backend repo and OpenAPI specs absent).
+- `DEFERRED_TO_HOST_RUNTIME`: live multi-tenant DDL execution worker (`migrations-jobs/.gitkeep` Wave 2D), live PG/Redis/browser/pytest/Selenium; backend paired unit (`system-ops-migrations`) is verified in this monorepo.
 - `RESOLVED`: list request now sends explicit `method: 'GET'` in `api/superadmin_system_ops_migrations.api.ts`.
-- `RESOLVED`: `contracts/host-stubs.d.ts` declares exact **`6/7`, `extraHost: []`** contracts matching real host signatures 1:1 (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/CopyButton`, `@/components/ui/Feedback/ConfirmProvider`).
+- `RESOLVED`: `contracts/host-stubs.d.ts` declares exact **`7/7`, `extraHost: []`** contracts matching real host signatures 1:1 (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/CopyButton`, `@/components/ui/Feedback/ConfirmProvider`, `@/lib/toast`).
 - `NOT_VERIFIED`: server-side version compatibility, execution status transition, rollback semantics and any tenant-specific rollout scoping.
 - `NOT_VERIFIED`: host handling of network timeouts, request cancellation and reconciliation after an ambiguous response.
 - `RESOLVED`: All transport and guard helpers are module-owned with zero cross-leaf imports.
@@ -206,7 +206,7 @@ Browser scenario entry: `tests/harness/SuperadminSystemOpsMigrationsDevelopmentH
 ## 21. Module Portability & Host Integration Guide
 
 1. Copy this terminal leaf as a single unit, including its documentation trio, `config/`, `contracts/`, tests, mock data/handlers, locales, schemas/types and all canonical category folders.
-2. Ensure the host provides the approved web baseline: React/Next.js, TanStack Query v5, `next-intl`, Zod, MSW/Vitest for tests, `sonner`, icon/UI primitives, and the documented `@/lib/api`, logger, socket and display-value contracts as actually imported.
+2. Ensure the host provides the approved web baseline: React/Next.js, TanStack Query v5, `next-intl`, Zod, MSW/Vitest for tests, `@/lib/toast`, icon/UI primitives, and the documented `@/lib/api`, logger, socket and display-value contracts as actually imported.
 3. All API transport and unsaved-changes guard helpers are module-owned inside this leaf with zero cross-leaf imports (`crossImports: []`).
 4. Connect only the endpoints and response schemas listed in Section 4. Verify server authorization, migration safety, and error semantics with the backend owner before live rollout.
 5. Run isolated typecheck/unit tests, then host browser E2E and accessibility checks. Until these execute, label them `DEFERRED_TO_HOST_RUNTIME`.
@@ -252,7 +252,7 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 - Localized hardcoded error fallback in `useSuperadminSystemOpsMigrationsPage.ts` and hardcoded `"Copy version ..."` ARIA label via `ui.a11y_copy_version` in EN/HI locale bundles, completing remaining Hindi translations in `superadmin_system_ops_migrations_hi.json`.
 - Used `displayValue()` for nullable/string table cells and normalized `min-h-11` interactive targets, `<h1>` landmarks on `error.tsx`/`not-found.tsx`, and `size={18} strokeWidth={2}` icons.
 - Added `TestQueryWrapper` display name in `tests/useSuperadminSystemOpsMigrationsPage.test.tsx`, eliminating the ESLint `react/display-name` error.
-- Verified Rule 11 1:1 API prefix ownership (`/superadmin/system-ops/migrations`) and zero cross-leaf business imports.
+- Verified Rule 11 1:1 API prefix ownership (`/api/v1/superadmin/system-ops/migrations`) and zero cross-leaf business imports.
 
 ### V20-Audit (2026-12-20, `features` branch)
 
@@ -272,4 +272,10 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 - **Wired Frozen Routes (`/api/v1/superadmin/system-ops/migrations`):** `GET /` (`{ data, meta }` matching `SuperadminMigrationsListDataSchema`, escaped error-free `?format=rag`), `POST /trigger` (`202 Accepted`, `@Idempotent()`, `{ id, version, status: 'PENDING' }`, durable PG `Idempotency-Key`, `SUPERADMIN.MIGRATION.TRIGGERED` outbox event, PII-free `audit_logs`).
 - **Honest Semantics:** Queued rollouts persist `PENDING` honestly (live multi-tenant DDL worker deferred to Wave 2D); returns `409 MIGRATIONS.ROLLOUT.NO_ACTIVE_TENANTS` when 0 active gyms exist and `409 MIGRATIONS.ROLLOUT.ALREADY_QUEUED` when already queued/running; `?status=ROLLED_BACK`/`ROLLBACK` return `[]` honestly; `errorLog` sanitized to single line `<= 200` chars.
 - **FE Fix Applied:** Added `shrink-0` to `AlertTriangle` icon inside table error summary for narrow 320px viewports (`locales/{en,hi}.json` already clean at `75/75`).
+
+### Unit 33 Full-Stack Parity Audit (2026-12-28)
+- **URL Prefix Parity:** Migrated `BASE` & `TRIGGER` in `config/superadmin_system_ops_migrations.url_config.ts` to `/api/v1/superadmin/system-ops/migrations*`.
+- **Toast Adapter:** Migrated direct `'sonner'` import in `hooks/useSuperadminSystemOpsMigrationsDeploymentMutation.ts` and tests to `@/lib/toast` (`contracts/host-stubs.d.ts` updated `6/7 → 7/7`, `extraHost: []`).
+- **Mock Contract Symmetry:** Added `ACCEPTED: 202`, `status` filtering, safe `try/catch request.json()`, `targetVersion` regex validation, `PENDING` honest trigger status, `202 Accepted` status code, and canonical `error:` on `400`/`409`/`401`/`500` envelopes in `SuperadminSystemOpsMigrationsMockHandlers.ts` & `development.scenarios.ts`. Refactored `frontend/src/lib/superadminMockHandlers.ts` Unit 33 routes to exact `/api/v1` regexes + HTTP method guards (removing fake `'v2.5.0'` default fallback and returning `202` + `PENDING`).
+- **BE Contract Tests:** Added `ResponseInterceptor` JSON (top-level `meta`, no `statusCode`) and error-free `?format=rag` assertions to `superadmin-migrations.contract.spec.ts`.
 

@@ -27,14 +27,20 @@ const idempotencyResponses = new Map<string, CachedMutationResponse>();
 const emailOwnerPayloadSchema = emailOwnerSchema;
 const ghostCookiePayloadSchema = z.object({ token: z.string().min(1) });
 function readIdempotencyKey(request: Request): string | null { return request.headers.get('Idempotency-Key'); }
+function mockFailure(message: string, errorCode: string, statusCode: number): Response {
+    return HttpResponse.json(
+        { success: false, message, error: errorCode, data: null, errorCode, statusCode, requestId: crypto.randomUUID() },
+        { status: statusCode },
+    );
+}
 function missingIdempotencyKey(): Response {
-    return HttpResponse.json({ success: false, message: 'Idempotency-Key is required for gym mutations.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    return mockFailure('Idempotency-Key is required for gym mutations.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
 }
 function getIdempotentReplay(key: string, fingerprint: string): Response | null {
     const previous = idempotencyResponses.get(key);
     if (!previous) return null;
     if (previous.fingerprint === fingerprint) return previous.response.clone();
-    return HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different request.', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+    return mockFailure('Idempotency key was reused with a different request.', 'CONFLICT', StatusCodes.CONFLICT);
 }
 function cacheIdempotentResponse(key: string, fingerprint: string, response: Response): Response {
     idempotencyResponses.set(key, { fingerprint, response: response.clone() });
@@ -59,8 +65,10 @@ export const superadminGymsHandlers = [
         try {
             await delay(400);
         const url = new URL(request.url);
-        const page = Math.max(Number(url.searchParams.get('page') || '1'), 1);
-        const limit = Math.max(Number(url.searchParams.get('limit') || '20'), 1);
+        const rawPage = Number(url.searchParams.get('page') || '1');
+        const rawLimit = Number(url.searchParams.get('limit') || '20');
+        const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+        const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 20;
         const search = (url.searchParams.get('search') || '').trim().toLowerCase();
         const status = url.searchParams.get('status') || '';
         const plan = url.searchParams.get('plan') || '';
@@ -85,9 +93,10 @@ export const superadminGymsHandlers = [
         });
         rows.sort((a,b) => { const av = a[sortBy as keyof typeof a]; const bv = b[sortBy as keyof typeof b]; const left=String(av ?? ''); const right=String(bv ?? ''); const cmp=left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }); return order === 'asc' ? cmp : -cmp; });
         const total = rows.length;
+        const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
         const start = (page - 1) * limit;
         const paginatedData = rows.slice(start, start + limit);
-        return HttpResponse.json({ success: true, message: 'Success', data: paginatedData, meta: { total, page, limit, totalPages: Math.max(Math.ceil(total / limit), 1), hasNextPage: page < (Math.max(Math.ceil(total / limit), 1)), hasPrevPage: page > 1}, requestId: crypto.randomUUID()});
+        return HttpResponse.json({ success: true, message: 'Success', data: paginatedData, meta: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 }, requestId: crypto.randomUUID()});
         } catch (error) {
             throw error;
         }
@@ -95,9 +104,9 @@ export const superadminGymsHandlers = [
     http.post('*' + `${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/provision`, async ({ request }) => {
         await delay(300);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
         const parsed = gymProvisionSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Gym provisioning payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return mockFailure('Gym provisioning payload is invalid.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = mutationFingerprint(request, parsed.data);
@@ -130,9 +139,9 @@ export const superadminGymsHandlers = [
     http.post('*' + SUPERADMIN_GYMS_MANAGEMENT_API.BASE, async ({ request }) => {
         await delay(250);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
         const parsed = gymCreateSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Gym creation payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return mockFailure('Gym creation payload is invalid.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = mutationFingerprint(request, parsed.data);
@@ -145,10 +154,10 @@ export const superadminGymsHandlers = [
     http.patch('*' + `${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/:id/status`, async ({ params, request }) => {
         await delay(200);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
         const statusPayloadSchema = z.object({ status: z.enum(SUPERADMIN_GYM_STATUS_VALUES) });
         const parsed = statusPayloadSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Unsupported gym status.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return mockFailure('Unsupported gym status.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = mutationFingerprint(request, parsed.data);
@@ -156,7 +165,7 @@ export const superadminGymsHandlers = [
         if (replay) return replay;
         const targetId = String(params.id);
         const exists = mockGymsList.some((gym) => gym.id === targetId);
-        if (!exists) return HttpResponse.json({ success: false, message: 'Gym not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!exists) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         const validStatus = parsed.data.status;
         mockGymsList = mockGymsList.map((gym) => gym.id === targetId ? { ...gym, status: validStatus } : gym);
         return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Status updated', data: mockGymsList.find((gym) => gym.id === targetId), requestId: crypto.randomUUID()}));
@@ -164,9 +173,9 @@ export const superadminGymsHandlers = [
     http.patch('*' + `${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/:id`, async ({ params, request }) => {
         await delay(250);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
         const parsed = gymEditSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Gym update payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return mockFailure('Gym update payload is invalid.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = mutationFingerprint(request, parsed.data);
@@ -174,7 +183,7 @@ export const superadminGymsHandlers = [
         if (replay) return replay;
         const targetId = String(params.id);
         const exists = mockGymsList.some((gym) => gym.id === targetId);
-        if (!exists) return HttpResponse.json({ success: false, message: 'Gym not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!exists) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         mockGymsList = mockGymsList.map((gym) => gym.id === targetId ? { ...gym, ...parsed.data } : gym);
         return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Updated', data: mockGymsList.find((gym) => gym.id === targetId), requestId: crypto.randomUUID()}));
     }),
@@ -187,7 +196,7 @@ export const superadminGymsHandlers = [
         if (replay) return replay;
         const targetId = String(params.id);
         const exists = mockGymsList.some((gym) => gym.id === targetId);
-        if (!exists) return HttpResponse.json({ success: false, message: 'Gym not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!exists) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         mockGymsList = mockGymsList.filter((gym) => gym.id !== targetId);
         return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Deleted', data: null, requestId: crypto.randomUUID()}));
     }),
@@ -199,7 +208,7 @@ export const superadminGymsHandlers = [
     http.get('*' + `${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/:id`, async ({ params }) => {
         await delay(300);
         const gym = mockGymsList.find(g => g.id === params.id);
-        if (!gym) return HttpResponse.json({ success: false, message: 'Gym not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!gym) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         return HttpResponse.json({ success: true, message: 'Success', data: gym, requestId: crypto.randomUUID()});
     }),
     http.post('*' + `${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/:id/impersonate`, async ({ params, request }) => {
@@ -210,29 +219,29 @@ export const superadminGymsHandlers = [
         const fingerprint = mutationFingerprint(request);
         const replay = getIdempotentReplay(key, fingerprint);
         if (replay) return replay;
-        if (!mockGymsList.some((gym) => gym.id === targetId)) return HttpResponse.json({ success: false, message: 'Gym not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!mockGymsList.some((gym) => gym.id === targetId)) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Impersonating', data: { token: `mock-jwt-token-${targetId}` }, requestId: crypto.randomUUID()}));
     }),
     http.post('*' + `${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/:id/email`, async ({ params, request }) => {
         await delay(200);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
         const parsed = emailOwnerPayloadSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Email payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return mockFailure('Email payload is invalid.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
         const targetId = String(params.id);
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = mutationFingerprint(request, parsed.data);
         const replay = getIdempotentReplay(key, fingerprint);
         if (replay) return replay;
-        if (!mockGymsList.some((gym) => gym.id === targetId)) return HttpResponse.json({ success: false, message: 'Gym not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!mockGymsList.some((gym) => gym.id === targetId)) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Owner email queued.', data: null, requestId: crypto.randomUUID()}));
     }),
     http.post('*' + SUPERADMIN_GYMS_MANAGEMENT_API.GHOST_LOGIN.SET_COOKIE_PROXY, async ({ request }) => {
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
         const parsed = ghostCookiePayloadSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Ghost-login token is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return mockFailure('Ghost-login token is required.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = mutationFingerprint(request, parsed.data);

@@ -17,8 +17,8 @@ export function getSuperadminAuditComplianceMockBody(scenario: SuperadminAuditCo
 export const superadminComplianceHandlers = [
   http.get('*' + SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE, ({ request }) => {
     const scenario = new URL(request.url).searchParams.get('__mockScenario') as SuperadminAuditComplianceMockScenario | null;
-    if (scenario === 'permission-denied') return HttpResponse.json({ success: false, message: 'Access denied.', data: null, errorCode: 'FORBIDDEN', statusCode: StatusCodes.FORBIDDEN, requestId: crypto.randomUUID()}, { status: StatusCodes.FORBIDDEN });
-    if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Compliance service unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: crypto.randomUUID()}, { status: StatusCodes.SERVICE_UNAVAILABLE });
+    if (scenario === 'permission-denied') return HttpResponse.json({ success: false, message: 'Access denied.', data: null, error: 'Forbidden', errorCode: 'FORBIDDEN', statusCode: StatusCodes.FORBIDDEN, requestId: crypto.randomUUID()}, { status: StatusCodes.FORBIDDEN });
+    if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Compliance service unavailable.', data: null, error: 'Service Unavailable', errorCode: 'SERVICE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: crypto.randomUUID()}, { status: StatusCodes.SERVICE_UNAVAILABLE });
     return HttpResponse.json(getSuperadminAuditComplianceMockBody(scenario === 'empty' ? 'empty' : 'success'));
   }),
 ];

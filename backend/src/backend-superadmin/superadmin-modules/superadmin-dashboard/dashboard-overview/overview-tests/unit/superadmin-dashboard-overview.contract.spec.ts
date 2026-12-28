@@ -3,11 +3,14 @@
 
 import { HttpStatus } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants';
+import { Reflector } from '@nestjs/core';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminDashboardOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-controllers/superadmin-dashboard-overview-query.controller';
 import { SuperadminDashboardOverviewQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-dto/superadmin-dashboard-overview-query.dto';
@@ -16,6 +19,7 @@ import { DASHBOARD_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadm
 import { createDashboardOverviewTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-tests/harness/superadmin-dashboard-overview.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { ExecutionContext } from '@nestjs/common';
 
 const ACTOR: AuthenticatedActor = {
   userId: '44444444-4444-4444-8444-444444441801',
@@ -93,5 +97,40 @@ describe('dashboard-overview contract & route verification', () => {
     expect(DASHBOARD_OVERVIEW_MOCK_SCENARIOS.serverError.statusCode).toBe(
       HttpStatus.INTERNAL_SERVER_ERROR,
     );
+  });
+
+  it('wraps GET /dashboard in canonical ApiSuccess and emits PII-free markdown on ?format=rag', async () => {
+    const sample = DASHBOARD_OVERVIEW_MOCK_SCENARIOS.success.data;
+    const res = { status: jest.fn(), setHeader: jest.fn(), getHeader: () => undefined };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminDashboardOverviewQueryController.prototype.getDashboard,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope.data).toEqual(sample);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminDashboardOverviewQueryController.prototype.getDashboard,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Superadmin Dashboard Overview');
+    expect(String(ragOutput)).not.toContain('ownerName');
+    expect(String(ragOutput)).not.toContain('adminEmail');
+    expect(String(ragOutput)).not.toContain('phone');
   });
 });

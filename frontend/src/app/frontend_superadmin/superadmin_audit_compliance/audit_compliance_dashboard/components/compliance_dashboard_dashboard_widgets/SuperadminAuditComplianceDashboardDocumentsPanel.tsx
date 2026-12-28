@@ -24,14 +24,22 @@ export default function SuperadminAuditComplianceDashboardDocumentsPanel({
   const locale = useLocale();
   const [expandedDocument, setExpandedDocument] = useState<string | null>(null);
 
-  const documentKey = (tenant: string, document: string) => `${tenant}::${document}`;
+  const keyedDocuments = (() => {
+    const seen = new Map<string, number>();
+    return data.documents.map((doc) => {
+      const base = `${doc.tenant}::${doc.document}::${doc.expires ?? 'none'}`;
+      const occurrence = (seen.get(base) ?? 0) + 1;
+      seen.set(base, occurrence);
+      return { doc, key: occurrence === 1 ? base : `${base}#${occurrence}` };
+    });
+  })();
   const documentStatusLabel = (status: string) => {
     if (status === SUPERADMIN_AUDIT_COMPLIANCE_DOCUMENT_STATUS_CODES.VALID) return t('ui.document_status_valid');
     if (status === SUPERADMIN_AUDIT_COMPLIANCE_DOCUMENT_STATUS_CODES.EXPIRING) return t('ui.document_status_expiring');
     return displayValue(status);
   };
 
-  if (data.documents.length === 0) {
+  if (keyedDocuments.length === 0) {
     return (
       <Panel
         title={t('ui.compliance_documents_02396dac')}
@@ -48,8 +56,7 @@ export default function SuperadminAuditComplianceDashboardDocumentsPanel({
       description={t('ui.tenant_level_registrations_and_expiry_dates_929cfe01')}
     >
       <div className="space-y-3 md:hidden">
-        {data.documents.map((doc) => {
-          const key = documentKey(doc.tenant, doc.document);
+        {keyedDocuments.map(({ doc, key }) => {
           const expanded = expandedDocument === key;
           const statusText = documentStatusLabel(doc.status);
 
@@ -114,8 +121,7 @@ export default function SuperadminAuditComplianceDashboardDocumentsPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {data.documents.map((doc) => {
-                const key = documentKey(doc.tenant, doc.document);
+              {keyedDocuments.map(({ doc, key }) => {
                 const expanded = expandedDocument === key;
                 return (
                   <SuperadminAuditComplianceDashboardDocumentRow

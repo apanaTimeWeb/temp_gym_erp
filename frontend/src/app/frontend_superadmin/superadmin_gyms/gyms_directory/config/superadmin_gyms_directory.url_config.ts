@@ -30,20 +30,20 @@ export const SUPERADMIN_GYMS_DIRECTORY_ROUTES = {
 } as const;
 export const SUPERADMIN_GYMS_DIRECTORY_API = {
   ...({
-  BASE: '/superadmin/gyms',
-  BY_ID: (gymId: string) => `/superadmin/gyms/${encodeURIComponent(gymId)}`,
-  STATUS: (gymId: string) => `/superadmin/gyms/${encodeURIComponent(gymId)}/status`,
-  IMPERSONATE_GYM: (gymId: string) => `/superadmin/gyms/${encodeURIComponent(gymId)}/impersonate`,
-  EMAIL_OWNER: (gymId: string) => `/superadmin/gyms/${encodeURIComponent(gymId)}/email`,
-  EXPORT: '/superadmin/gyms/export',
-  STATS: '/superadmin/gyms/stats',
-  PROVISION: '/superadmin/gyms/provision',
-  SUBSCRIPTION_PLANS: '/superadmin/gyms/plans',
+  BASE: '/api/v1/superadmin/gyms',
+  BY_ID: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}`,
+  STATUS: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}/status`,
+  IMPERSONATE_GYM: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}/impersonate`,
+  EMAIL_OWNER: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}/email`,
+  EXPORT: '/api/v1/superadmin/gyms/export',
+  STATS: '/api/v1/superadmin/gyms/stats',
+  PROVISION: '/api/v1/superadmin/gyms/provision',
+  SUBSCRIPTION_PLANS: '/api/v1/superadmin/gyms/plans',
   GHOST_LOGIN: {
     SET_COOKIE_PROXY: '/auth/set-cookie',
     EXIT_GHOST_LOGIN_PROXY: '/auth/exit-ghost-login',
   },
-  BUSINESS_CONTROLS: { BACKEND_API: { BASE: '/superadmin/gyms/business-controls' } },
+  BUSINESS_CONTROLS: { BACKEND_API: { BASE: '/api/v1/superadmin/gyms/business-controls' } },
 } as const),
 
 } as const;

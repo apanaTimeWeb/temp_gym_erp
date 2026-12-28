@@ -31,7 +31,7 @@ Standalone notifications page, list, loading/error/empty states, one/read-all ac
 `/frontend_superadmin/superadmin_communication/communication_notifications` secondary tab. Legacy Messaging `?tab=notifications` redirects.
 
 ## 4. API Contract & UI Data Requirements
-Exact existing endpoints `GET /superadmin/messaging/notifications`, `PATCH /superadmin/messaging/notifications/:id/read`, `PATCH /superadmin/messaging/notifications/read-all`. Request and response wire shape unchanged.
+Exact existing endpoints `GET /api/v1/superadmin/messaging/notifications`, `PATCH /api/v1/superadmin/messaging/notifications/:id/read`, `PATCH /api/v1/superadmin/messaging/notifications/read-all`. Request and response wire shape unchanged.
 
 
 ### v18 source-derived transport map
@@ -158,4 +158,5 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - Forward additive migration `1766478760000` adds `plat_notif_type_enum` (`INFO|WARNING|CRITICAL`), `type`, and `IDX_plat_notif_user_created`.
 - Replaced hardcoded English mutation error fallbacks in `useSuperadminCommunicationNotificationsMutations.ts` with `useTranslations('superadmin_communication_notifications')` (`ui.action_failed_retry`), and converted active Roman Hinglish entries in `hi.json` to Devanagari Hindi.
 - Live WebSocket / Redis Pub/Sub push gateway (`useSuperadminCommunicationNotificationsSocketEvent`) remains deferred to host runtime when Redis is unavailable locally.
+- Unit 17 code-level audit refresh (`2026-12-28`): Added `/api/v1` prefix to all 4 URL config entries, migrated direct `'sonner'` import/mock in `SuperadminCommunicationNotificationsMain.tsx` & its test to `@/lib/toast` (`contracts/host-stubs.d.ts` `6/7` core infrastructure families with `@/components/ui/*` grouped as 1 family), added `type`/`unreadOnly`/`page`/`limit<=100`/`meta` parity in feature MSW & `superadminMockHandlers.ts` (removed fake `notif || currentNotifications` fallback, returns `404`), and added `ResponseInterceptor` JSON + PII-free `?format=rag` BE contract test. Live PG, Redis/WebSocket, and browser execution remain `DEFERRED_TO_HOST_RUNTIME`.
 

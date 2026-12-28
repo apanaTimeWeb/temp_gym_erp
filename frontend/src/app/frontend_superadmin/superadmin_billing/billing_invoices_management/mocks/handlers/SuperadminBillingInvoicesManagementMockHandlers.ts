@@ -34,8 +34,8 @@ export const superadminInvoicesHandlers = [
     http.get('*' + BASE_URL, async ({ request }) => {
         await delay(400);
         const url = new URL(request.url);
-        const page = Number(url.searchParams.get('page')) || 1;
-        const limit = Number(url.searchParams.get('limit')) || 10;
+        const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+        const limit = Math.min(Math.max(1, Number(url.searchParams.get('limit')) || 10), 100);
         const search = url.searchParams.get('search')?.toLowerCase() || '';
         const status = url.searchParams.get('status');
         let filtered = [...mockInvoices];
@@ -63,20 +63,20 @@ export const superadminInvoicesHandlers = [
     http.post('*' + `${BASE_URL}/manual-payment`, async ({ request }) => {
         await delay(500);
         const parsed = CreateManualPaymentDtoSchema.safeParse(await request.json());
-        if (!parsed.success) return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Invalid manual payment request', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Invalid manual payment request', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const dto: CreateManualPaymentDto = parsed.data;
         const idempotencyKey = request.headers.get('Idempotency-Key');
-        if (!idempotencyKey) return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!idempotencyKey) return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Idempotency-Key is required', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const fingerprint = JSON.stringify({ gymId: dto.gymId, amount: dto.amount, planName: dto.planName, currency: dto.currency ?? null });
         const replay = manualPaymentReplay.get(idempotencyKey);
         if (replay) {
             if (replay.fingerprint !== fingerprint) {
-                return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Idempotency-Key was already used for a different payment intent', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+                return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Idempotency-Key was already used for a different payment intent', data: null, error: 'Conflict', errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
             }
             return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: true, message: 'Created', data: replay.invoice, requestId: crypto.randomUUID()});
         }
         const tenant = MOCK_INVOICE_TENANTS.find((item) => item.id === dto.gymId);
-        if (!tenant) return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Tenant not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!tenant) return HttpResponse.json<ApiResponse<SaaSInvoice>>({ success: false, message: 'Tenant not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         const newInvoice: SaaSInvoice = {
             id: `inv${Date.now()}`,
             tenantId: dto.gymId,

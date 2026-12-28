@@ -84,3 +84,4 @@ Registered in `master-entities.registry.ts`, `master-runtime-migrations.registry
 ## 22. Deliverables & Version History
 ### Version Changelog
 - `1.0.0` (2026-12-23): Wave 2C initial implementation, additive migration `1766478820000`, and Unit 22 combined audit complete.
+- `1.0.1` (2026-12-28): Unit 22 re-audit replaced raw `throw new Error` in `write.repository.ts` with typed `SuperadminIntegrationAnchorUnavailableException` (`SUPERADMIN.INTEGRATION.ANCHOR_UNAVAILABLE`, EN/HI locales) and added `ResponseInterceptor` JSON + secret-free `?format=rag` contract test.

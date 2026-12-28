@@ -45,7 +45,8 @@ export function normalizeSuperadminAffiliatesUrlState(
   return {
     statusFilter,
     currentPage: parsePositiveInteger(input.page, 1),
-    pageLimit: parsePositiveInteger(input.limit, 10),
+    // Matches backend SuperadminAffiliateListQueryDto @Max(100) bound (Rule 67).
+    pageLimit: Math.min(parsePositiveInteger(input.limit, 10), 100),
     startDate,
     // An inverted valid date range is not sent to the server.
     endDate: startDate && endDate && endDate < startDate ? '' : endDate,

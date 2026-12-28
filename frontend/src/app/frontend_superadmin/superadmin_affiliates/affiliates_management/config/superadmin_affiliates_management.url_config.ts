@@ -5,11 +5,11 @@ export const SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES = {
 } as const;
 
 export const SUPERADMIN_AFFILIATES_MANAGEMENT_API = {
-  BASE: '/superadmin/affiliates',
-  LIST: '/superadmin/affiliates',
-  CREATE: '/superadmin/affiliates',
-  DETAIL: (id: string) => `/superadmin/affiliates/${encodeURIComponent(id)}`,
-  STATUS: (id: string) => `/superadmin/affiliates/${encodeURIComponent(id)}/status`,
-  DELETE: (id: string) => `/superadmin/affiliates/${encodeURIComponent(id)}`,
-  PAY_COMMISSION: (id: string) => `/superadmin/affiliates/${encodeURIComponent(id)}/pay`,
+  BASE: '/api/v1/superadmin/affiliates',
+  LIST: '/api/v1/superadmin/affiliates',
+  CREATE: '/api/v1/superadmin/affiliates',
+  DETAIL: (id: string) => `/api/v1/superadmin/affiliates/${encodeURIComponent(id)}`,
+  STATUS: (id: string) => `/api/v1/superadmin/affiliates/${encodeURIComponent(id)}/status`,
+  DELETE: (id: string) => `/api/v1/superadmin/affiliates/${encodeURIComponent(id)}`,
+  PAY_COMMISSION: (id: string) => `/api/v1/superadmin/affiliates/${encodeURIComponent(id)}/pay`,
 } as const;

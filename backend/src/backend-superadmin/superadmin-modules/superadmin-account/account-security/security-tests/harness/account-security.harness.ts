@@ -9,6 +9,7 @@ import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.servic
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { SuperadminAccountSecurityCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-security/security-controllers/superadmin-account-security-command.controller';
+import { SuperadminAccountSecurityQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-security/security-controllers/superadmin-account-security-query.controller';
 import { SuperadminAccountSecurityReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-security/security-repositories/superadmin-account-security-read.repository';
 import { SuperadminAccountSecurityWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-security/security-repositories/superadmin-account-security-write.repository';
 import { SuperadminAccountSecurityCryptoService } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-security/security-services/superadmin-account-security-crypto.service';
@@ -28,7 +29,10 @@ export async function createAccountSecurityTestHarness(overrides: {
   };
 
   return Test.createTestingModule({
-    controllers: [SuperadminAccountSecurityCommandController],
+    controllers: [
+      SuperadminAccountSecurityQueryController,
+      SuperadminAccountSecurityCommandController,
+    ],
     providers: [
       SuperadminAccountSecurityOrchestratorService,
       SuperadminAccountSecurityCryptoService,

@@ -1,12 +1,15 @@
 // RESPONSIBILITY: Contract, RBAC, DTO, and isolated DI tests for analytics-reports-health (Gate 8).
 // FLOW: Jest -> TestingModule + ValidationPipe + Reflector (zero sibling imports).
 
-import { ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+
+import { firstValueFrom, of } from 'rxjs';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { IDEMPOTENT_METADATA_KEY } from '@/core/decorators/idempotent.decorator';
 import { ROLES_METADATA_KEY } from '@/core/decorators/roles.decorator';
+import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 
 import { SuperadminAnalyticsReportsHealthQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-reports-health/reports-health-controllers/superadmin-analytics-reports-health-query.controller';
 import { SuperadminHealthReportQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-reports-health/reports-health-dto/superadmin-analytics-reports-health-query.dto';
@@ -82,5 +85,42 @@ describe('analytics-reports-health contract & DI suite', () => {
     expect(
       Array.isArray(SUPERADMIN_HEALTH_MOCK_SCENARIOS.VALIDATION_ERROR.body.validationErrors),
     ).toBe(true);
+  });
+
+  it('wraps GET /health in canonical ApiSuccess and serves PII-free markdown on ?format=rag', async () => {
+    const sample = SUPERADMIN_HEALTH_MOCK_SCENARIOS.ACTIVE.body.data;
+    const res = {
+      status: jest.fn(),
+      setHeader: jest.fn(),
+      getHeader: () => undefined,
+    };
+    const interceptor = new ResponseInterceptor(new Reflector());
+    const jsonCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: {} }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminAnalyticsReportsHealthQueryController.prototype.listHealthReports,
+    } as unknown as ExecutionContext;
+    const envelope = (await firstValueFrom(
+      interceptor.intercept(jsonCtx, { handle: () => of(sample) }),
+    )) as unknown as Record<string, unknown>;
+    expect(envelope.success).toBe(true);
+    expect(envelope).not.toHaveProperty('statusCode');
+    expect(envelope).not.toHaveProperty('meta');
+    expect(envelope.data).toEqual(sample);
+
+    const ragCtx = {
+      switchToHttp: () => ({
+        getRequest: () => ({ method: 'GET', query: { format: 'rag' } }),
+        getResponse: () => res,
+      }),
+      getHandler: () => SuperadminAnalyticsReportsHealthQueryController.prototype.listHealthReports,
+    } as unknown as ExecutionContext;
+    const ragOutput = await firstValueFrom(
+      interceptor.intercept(ragCtx, { handle: () => of(sample) }),
+    );
+    expect(typeof ragOutput).toBe('string');
+    expect(ragOutput).toContain('# Tenant Health Report');
   });
 });

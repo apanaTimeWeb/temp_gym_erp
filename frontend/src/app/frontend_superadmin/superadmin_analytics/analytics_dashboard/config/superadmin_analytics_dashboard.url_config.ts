@@ -9,7 +9,7 @@ export const SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES = {
       } as const;
 
 export const SUPERADMIN_ANALYTICS_DASHBOARD_API = {
-          BASE: '/superadmin/analytics',
-      } as const;
+  BASE: '/api/v1/superadmin/analytics',
+} as const;
 
 

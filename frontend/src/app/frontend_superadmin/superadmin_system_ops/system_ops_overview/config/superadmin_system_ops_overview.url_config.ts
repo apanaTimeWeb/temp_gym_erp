@@ -41,5 +41,5 @@ export const SUPERADMIN_SYSTEM_OPS_OVERVIEW_ROUTES = {
 } as const;
 
 export const SUPERADMIN_SYSTEM_OPS_OVERVIEW_API = {
-  SUMMARY: '/superadmin/system-ops/summary',
+  SUMMARY: '/api/v1/superadmin/system-ops/summary',
 } as const;

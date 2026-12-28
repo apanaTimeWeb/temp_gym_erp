@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { Bell, Loader2, Save } from 'lucide-react';
 import { useLocale as useFormatterLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import Panel from '@/components/ui/Panel';
 import { displayValue } from '@/lib/display_value';

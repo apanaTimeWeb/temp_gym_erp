@@ -141,7 +141,7 @@ export class SuperadminAffiliatesManagementWriteRepository {
   ): Promise<RawPlatformAffiliateRow> {
     const now = new Date();
     const raw: unknown = await manager.query(
-      `UPDATE "platform_affiliates" SET "status" = $2, "updated_at" = $3 WHERE "id" = $1 AND "deleted_at" IS NULL RETURNING ${AFFILIATE_RETURNING_COLUMNS}`,
+      `UPDATE "platform_affiliates" SET "status" = $2::plat_aff_status_enum, "updated_at" = $3 WHERE "id" = $1 AND "deleted_at" IS NULL RETURNING ${AFFILIATE_RETURNING_COLUMNS}`,
       [input.id, input.status, now],
     );
     const row = extractReturningRows<RawPlatformAffiliateRow>(raw)[0];

@@ -44,7 +44,13 @@ export const superadminWhiteLabelingHandlers = [
   http.patch('*' + SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.UPDATE_STATUS_PATTERN, async ({ params, request }) => {
     const idempotencyKey = request.headers.get('Idempotency-Key');
     if (!idempotencyKey) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Idempotency-Key is required.', error: 'Idempotency-Key is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
-    const parsed = UpdateDomainStatusSchema.safeParse(await request.json());
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Invalid JSON payload.', error: 'Invalid JSON payload.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    }
+    const parsed = UpdateDomainStatusSchema.safeParse(rawBody);
     if (!parsed.success) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Invalid domain status.', error: 'Invalid domain status.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     const id = String(params.id);
     const fingerprint = `${id}:${parsed.data.status}`;

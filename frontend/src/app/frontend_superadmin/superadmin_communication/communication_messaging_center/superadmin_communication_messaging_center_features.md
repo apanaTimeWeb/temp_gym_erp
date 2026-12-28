@@ -111,16 +111,16 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[BASE]` | `"/superadmin/messaging"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[MESSAGES]` | `"/superadmin/messaging/messages"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATIONS]` | `"/superadmin/messaging/notifications"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATION_READ_PATTERN]` | `"/superadmin/messaging/notifications/:id/read"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[TENANTS]` | `"/superadmin/messaging/tenants"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATION_READ]` | `(id: string) => `/superadmin/messaging/notifications/${encodeURIComponent(id)}/read`` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATIONS_READ_ALL]` | `"/superadmin/messaging/notifications/read-all"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[WHATSAPP_BASE]` | `"/superadmin/messaging/whatsapp"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[WHATSAPP_BULK_CENTER]` | `"/superadmin/messaging/whatsapp/bulk-center"` |
-| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[WHATSAPP_CAMPAIGNS]` | `"/superadmin/messaging/whatsapp/campaigns"` |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[BASE]` | `"/api/v1/superadmin/messaging"` |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[MESSAGES]` | `"/api/v1/superadmin/messaging/messages"` |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATIONS]` | `"/superadmin/messaging/notifications"` _(moved to `communication_notifications`)_ |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATION_READ_PATTERN]` | `"/superadmin/messaging/notifications/:id/read"` _(moved to `communication_notifications`)_ |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[TENANTS]` | `"/api/v1/superadmin/messaging/tenants"` |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATION_READ]` | ``(id: string) => `/superadmin/messaging/notifications/${encodeURIComponent(id)}/read` `` _(moved to `communication_notifications`)_ |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[NOTIFICATIONS_READ_ALL]` | `"/superadmin/messaging/notifications/read-all"` _(moved to `communication_notifications`)_ |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[WHATSAPP_BASE]` | `"/api/v1/superadmin/messaging/whatsapp"` |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[WHATSAPP_BULK_CENTER]` | `"/api/v1/superadmin/messaging/whatsapp/bulk-center"` |
+| `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API[WHATSAPP_CAMPAIGNS]` | `"/api/v1/superadmin/messaging/whatsapp/campaigns"` |
 
 ### Route config and contract boundaries
 
@@ -608,6 +608,7 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 
 - Paired backend owner: `backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/` (`3` active routes under `/api/v1/superadmin/messaging`, `UserRole.SUPERADMIN`, `MASTER_DB` only).
 - Forward additive migration `1766478700000-SuperadminMessages-AddChannelStatusAndSubjectColumns.ts` adds `IN_APP` channel enum value, `DRAFT`/`SCHEDULED` status enum values, `subject`, and `scheduled_at` (applied `1766477680000` untouched).
-- Truthful dispatch (`Rule 113`): `POST /superadmin/messaging/messages` persists `status = 'QUEUED'`, `sent_at = NULL`, derives `recipient` server-side from `platform_gyms`, emits `SUPERADMIN.MESSAGE.QUEUED` outbox event, and never exposes raw `recipient` PII.
+- Truthful dispatch (`Rule 113`): `POST /api/v1/superadmin/messaging/messages` persists `status = 'QUEUED'`, `sent_at = NULL`, derives `recipient` server-side from `platform_gyms`, emits `SUPERADMIN.MESSAGE.QUEUED` outbox event, and never exposes raw `recipient` PII.
 - FE localization fixes: replaced hardcoded English fallbacks in `useSuperadminCommunicationMessagingCenter.ts` with `useTranslations` keys and converted Roman Hinglish values (`unsaved_message_changes`, `range_*`) in `hi.json` to Devanagari Hindi. Legacy `WHATSAPP_*` constants remain unused metadata.
+- Unit 16 code-level audit refresh (`2026-12-28`): Added `/api/v1` prefix to all 6 URL config entries, migrated `'sonner'` import in `useSuperadminCommunicationMessagingCenterMainViewModel.ts` to `@/lib/toast` (`contracts/host-stubs.d.ts` trimmed to `5/7` core infrastructure contracts: `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/toast`, `@/components/ui/Feedback/ConfirmProvider`; UI primitives `@/components/ui/SearchableDropdown`, `@/components/ui/Pagination`, `@/components/ui/Tooltip` documented outside the `7/7` core stub cap), added `ApiFailure.error` + `limit<=100` + `totalPages=0` + truthful `QUEUED`/`201` in feature MSW handler, hardened `superadminMockHandlers.ts` (`/api/v1/superadmin/messaging*`, POST `QUEUED`, `400`/`404`, filter/`meta`/`limit<=100`), and added `ResponseInterceptor` JSON + PII-free `?format=rag` BE contract test. Live browser, PostgreSQL, Redis, and relay workers remain `DEFERRED_TO_HOST_RUNTIME`.
 

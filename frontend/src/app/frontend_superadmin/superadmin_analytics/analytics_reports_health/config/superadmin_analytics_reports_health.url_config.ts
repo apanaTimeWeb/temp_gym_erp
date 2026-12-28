@@ -7,5 +7,5 @@ export const SUPERADMIN_ANALYTICS_REPORTS_HEALTH_ROUTES = {
 } as const;
 
 export const SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API = {
-  REPORT: '/superadmin/reports/health',
+  REPORT: '/api/v1/superadmin/reports/health',
 } as const;

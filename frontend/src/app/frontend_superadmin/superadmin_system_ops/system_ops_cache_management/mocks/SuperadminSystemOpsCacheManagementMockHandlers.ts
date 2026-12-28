@@ -13,7 +13,7 @@ let telemetry = { ...MOCK_REDIS_TELEMETRY };
 const intents = new Map<string, string>();
 const tenantPayload = z.object({ tenantIds: z.array(z.string().min(1)).min(1) });
 function failure(message: string, statusCode: number) {
- return HttpResponse.json({ success: false, message, data: null, errorCode: `MOCK_${statusCode}`, statusCode, requestId: crypto.randomUUID() }, { status: statusCode });
+ return HttpResponse.json({ success: false, message, error: message, data: null, errorCode: `MOCK_${statusCode}`, statusCode, requestId: crypto.randomUUID() }, { status: statusCode });
 }
 function success<T extends import('msw').JsonBodyType>(message: string, data: T) {
  return HttpResponse.json({ success: true, message, data, requestId: crypto.randomUUID() });
@@ -31,7 +31,13 @@ async function flush(request: Request, scoped: boolean) {
  if (!key) return failure('Idempotency-Key is required', StatusCodes.BAD_REQUEST);
  let payload: { tenantIds: string[] } | null = null;
  if (scoped) {
-  const parsed = tenantPayload.safeParse(await request.json());
+  let rawBody: unknown;
+  try {
+   rawBody = await request.json();
+  } catch {
+   return failure('Invalid JSON payload', StatusCodes.BAD_REQUEST);
+  }
+  const parsed = tenantPayload.safeParse(rawBody);
   if (!parsed.success) return failure('Choose at least one tenant', StatusCodes.BAD_REQUEST);
   payload = parsed.data;
  }

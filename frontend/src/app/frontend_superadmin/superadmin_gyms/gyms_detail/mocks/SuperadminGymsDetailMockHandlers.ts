@@ -28,7 +28,7 @@ export const superadminGymDetailHandlers = [
         const gymId = new URL(request.url).searchParams.get('gymId');
         const fixture = gymId ? currentGymDetailFixtures[gymId] : undefined;
         if (!fixture) {
-            return HttpResponse.json({ success: false, message: 'Gym details were not found.', data: null, statusCode: StatusCodes.NOT_FOUND , errorCode: 'NOT_FOUND', requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json({ success: false, message: 'Gym details were not found.', error: 'NOT_FOUND', data: null, statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         return HttpResponse.json({ success: true, message: 'Gym data loaded.', data: fixture, requestId: crypto.randomUUID()});
     }),

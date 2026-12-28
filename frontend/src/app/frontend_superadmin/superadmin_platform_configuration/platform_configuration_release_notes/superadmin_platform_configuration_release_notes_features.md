@@ -78,7 +78,7 @@ Original v14 ZIP is immutable; new sibling routes are additive with legacy compa
 - `tests/SuperadminPlatformConfigurationReleaseNotesSafety.test.tsx` *(added in B30: HI localized Zod validation errors, SectionErrorBoundary `aria-labelledby` + sanitized `logger.error`, 5xx/SQL/ORM masking, scoped query keys)*
 - `tests/components/SuperadminPlatformConfigurationReleaseNotesMain.test.tsx`
 
-Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
+Live browser/Playwright checks were waived by the user; paired backend owner `platform-configuration-release-notes` verified at code level in Unit 23 (2026-12-28). Live DB/Redis/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 Internal source symbols copied/renamed under Strict WET; no sibling imports.
@@ -94,7 +94,7 @@ Internal source symbols copied/renamed under Strict WET; no sibling imports.
 ## 18. Known Contract Gaps & Bug Log
 ### B30 Fresh Audit & Source Repair Log (`features` branch, `59275dfa`, 2026-12-20)
 - **Inventory:** `40` total files, `20` executable business source files (`5–20` target — **NO SPLIT**), `4` Vitest spec files, `183/183` EN/HI locale keys (`0` Hindi ASCII `...`; `currency.locale = "hi-IN"` is an approved BCP-47 tag).
-- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed/synced strictly **1:1 (`4/7`, `extraHost: []`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/Feedback/ConfirmProvider`).
+- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed/synced strictly **1:1 (`5/7`, `extraHost: []`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/toast`, `@/components/ui/Feedback/ConfirmProvider`).
 - **Fixed in B30:**
   - `api_fetch.api.ts`: typed with explicit `ApiFetchOptions`.
   - `FormApiErrors.ts`: added `StatusCodes`, `UNSAFE_ERROR_PATTERN`, and `sanitizeSuperadminPlatformConfigurationReleaseNotesMessage` masking `5xx`/empty/SQL/ORM/stack leaks in both `create...FormApiError` and `apply...FormApiErrors` (including per-field `validationErrors`).
@@ -104,8 +104,8 @@ Internal source symbols copied/renamed under Strict WET; no sibling imports.
   - Tests & harnesses: `text-primary` → `text-text-primary` (`DevelopmentHarness.tsx`), magic HTTP → `StatusCodes` (`Main.test.tsx`, `DevelopmentScenarios.test.ts`), mocked `@/lib/usePermissions` to eliminate unhandled `/frontend_auth/auth/token` MSW errors, added `SuperadminPlatformConfigurationReleaseNotesSafety.test.tsx`.
 - **Open gaps:**
   - **Shared locale namespace (`B27` ↔ `B30`):** RESOLVED in `B40` — `locales/platform_configuration_release_notes_{en,hi}.json` and all 7 `useTranslations` call sites now use the dedicated namespace `superadmin_platform_configuration_release_notes`.
-  - **Combined read schema:** `GET /superadmin/release-notes` still expects `{ flags, notes }` via `SuperadminPlatformConfigurationFeaturesListDataSchema`; preserved until live backend/OpenAPI contract is supplied.
-  - Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`).
+  - **Combined read schema:** `GET /api/v1/superadmin/release-notes` returns `{ flags, notes }` via `SuperadminPlatformConfigurationFeaturesListDataSchema`, matching BE `SuperadminReleaseNotesReadRepository.listFlagsProjection` 1:1 (verified in Unit 23, 2026-12-28).
+  - Unit 23 refresh (2026-12-28): URL config aligned to `/api/v1/superadmin/release-notes`, `'sonner'` migrated to `@/lib/toast`, `host-stubs.d.ts` updated (`5/7`), MSW `400`/`404`/`201` aligned, `superadminMockHandlers.ts` fake fallbacks removed. Live DB/Redis/OpenAPI/browser checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 Full source graph, file ceilings, URL config, docs, locales and harness checked before delivery.

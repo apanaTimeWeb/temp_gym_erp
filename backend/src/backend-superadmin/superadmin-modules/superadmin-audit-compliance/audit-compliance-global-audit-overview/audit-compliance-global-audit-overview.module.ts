@@ -7,7 +7,7 @@ import { SuperadminAuditComplianceGlobalAuditOverviewQueryController } from '@/b
 import { SuperadminAuditComplianceGlobalAuditOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview/global-audit-overview-repositories/superadmin-audit-compliance-global-audit-overview-read.repository';
 import { SuperadminAuditComplianceGlobalAuditOverviewQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview/global-audit-overview-services/superadmin-audit-compliance-global-audit-overview-query.service';
 
-/** Autonomous read-only sub-module owning GET /superadmin/audit-logs. */
+/** Autonomous read-only sub-module owning GET /api/v1/superadmin/audit-logs. */
 @Module({
   controllers: [SuperadminAuditComplianceGlobalAuditOverviewQueryController],
   providers: [

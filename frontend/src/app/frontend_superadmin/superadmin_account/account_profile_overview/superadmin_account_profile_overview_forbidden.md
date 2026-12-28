@@ -23,7 +23,7 @@ When a violation is found, repair the owning module rather than broadening the b
 - Do not create duplicate global mock handlers for this module.
 - Do not create role-wide business components, stores, APIs, schemas, or utilities for this module.
 - Do not import sibling feature business logic; only approved global infrastructure is allowed.
-- `account_profile_overview` owns ONLY `/superadmin/profile` (GET/PATCH) and `/api/v1/superadmin/export-data` (POST). Sibling `account_security` endpoints (`/superadmin/profile/password`, `/superadmin/profile/2fa`) MUST NOT be declared in `superadmin_account_profile_overview.url_config.ts` or called from this leaf.
+- `account_profile_overview` owns ONLY `/api/v1/superadmin/profile` (GET/PATCH) and `/api/v1/superadmin/export-data` (POST). Sibling `account_security` endpoints (`/superadmin/profile/password`, `/superadmin/profile/2fa`) MUST NOT be declared in `superadmin_account_profile_overview.url_config.ts` or called from this leaf.
 - Do not hardcode feature UI copy, business status labels, currency symbols, raw theme colors, or arbitrary Tailwind values.
 
 

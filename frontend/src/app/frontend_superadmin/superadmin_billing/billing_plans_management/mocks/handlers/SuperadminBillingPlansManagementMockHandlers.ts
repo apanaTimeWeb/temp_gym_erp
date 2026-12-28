@@ -20,11 +20,11 @@ import type { SubscriptionPlan } from '@/app/frontend_superadmin/superadmin_bill
 const BASE_URL = `*${SUPERADMIN_BILLING_PLANS_MANAGEMENT_API.BASE}`;
 const idempotencyResponses = new Map<string, { fingerprint: string; response: Response }>();
 function readIdempotencyKey(request: Request): string | null { return request.headers.get('Idempotency-Key'); }
-function missingIdempotencyKey(): Response { return HttpResponse.json({ success: false, message: 'Idempotency-Key is required for plan mutations.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+function missingIdempotencyKey(): Response { return HttpResponse.json({ success: false, message: 'Idempotency-Key is required for plan mutations.', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
 function idempotentResponse(key: string | null, fingerprint: string, response: Response): Response {
   if (!key) return response;
   const previous = idempotencyResponses.get(key);
-  if (previous) return previous.fingerprint === fingerprint ? previous.response.clone() : HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different request.', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+  if (previous) return previous.fingerprint === fingerprint ? previous.response.clone() : HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different request.', data: null, error: 'Conflict', errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
   idempotencyResponses.set(key, { fingerprint, response: response.clone() });
   return response;
 }
@@ -39,7 +39,7 @@ export const superadminPlansHandlers = [
         await delay(250);
         const url = new URL(request.url);
         const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-        const limit = Math.max(1, Number(url.searchParams.get('limit')) || 10);
+        const limit = Math.min(Math.max(1, Number(url.searchParams.get('limit')) || 10), 100);
         const search = (url.searchParams.get('search') || '').toLowerCase();
         const status = url.searchParams.get('status');
         const sortBy = url.searchParams.get('sortBy') || 'name';
@@ -59,14 +59,14 @@ export const superadminPlansHandlers = [
         const plan = mockPlansList.find((item) => item.id === params.id);
         return plan
             ? HttpResponse.json({ success: true, message: 'Success', data: plan, requestId: crypto.randomUUID()})
-            : HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            : HttpResponse.json({ success: false, message: 'Plan not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
     }),
     http.post(BASE_URL, async ({ request }) => {
         await delay(350);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
         const parsed = CreatePlanPayloadSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Plan payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Plan payload is invalid.', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = JSON.stringify({ method: 'POST', path: new URL(request.url).pathname, payload: parsed.data });
@@ -79,11 +79,11 @@ export const superadminPlansHandlers = [
     http.patch(`${BASE_URL}/:id`, async ({ params, request }) => {
         await delay(350);
         let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
+        try { rawBody = await request.json(); } catch { return HttpResponse.json({ success: false, message: 'Invalid JSON body.', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST }); }
         const parsed = UpdatePlanPayloadSchema.safeParse(rawBody);
-        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Plan update payload is invalid.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+        if (!parsed.success) return HttpResponse.json({ success: false, message: 'Plan update payload is invalid.', data: null, error: 'Bad Request', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         const current = mockPlansList.find((item) => item.id === params.id);
-        if (!current) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!current) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         const key = readIdempotencyKey(request);
         if (!key) return missingIdempotencyKey();
         const fingerprint = JSON.stringify({ method: 'PATCH', path: new URL(request.url).pathname, payload: parsed.data });
@@ -100,7 +100,7 @@ export const superadminPlansHandlers = [
         const fingerprint = JSON.stringify({ method: 'DELETE', path: new URL(request.url).pathname });
         const prior = key ? idempotencyResponses.get(key) : undefined;
         if (prior) return idempotentResponse(key, fingerprint, prior.response.clone());
-        if (!mockPlansList.some((item) => item.id === params.id)) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!mockPlansList.some((item) => item.id === params.id)) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         mockPlansList = mockPlansList.filter((item) => item.id !== params.id);
         return idempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Deleted', data: null, requestId: crypto.randomUUID()}));
     }),
@@ -112,7 +112,7 @@ export const superadminPlansHandlers = [
         const prior = key ? idempotencyResponses.get(key) : undefined;
         if (prior) return idempotentResponse(key, fingerprint, prior.response.clone());
         const current = mockPlansList.find((item) => item.id === params.id);
-        if (!current) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!current) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, error: 'Not Found', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         const archived = { ...current, isArchived: true };
         mockPlansList = mockPlansList.map((item) => item.id === params.id ? archived : item);
         return idempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Archived', data: archived, requestId: crypto.randomUUID()}));
