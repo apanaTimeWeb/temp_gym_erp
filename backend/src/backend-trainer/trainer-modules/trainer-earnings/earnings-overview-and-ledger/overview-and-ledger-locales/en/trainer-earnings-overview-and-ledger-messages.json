@@ -1,0 +1,7 @@
+{
+  "DATA_FETCHED": "Earnings data fetched successfully",
+  "KPIS_FETCHED": "Earnings KPIs fetched successfully",
+  "PENDING_FETCHED": "Pending payouts fetched successfully",
+  "HISTORY_FETCHED": "Earnings history fetched successfully",
+  "ADVANCE_REQUESTED": "Advance payout request submitted."
+}

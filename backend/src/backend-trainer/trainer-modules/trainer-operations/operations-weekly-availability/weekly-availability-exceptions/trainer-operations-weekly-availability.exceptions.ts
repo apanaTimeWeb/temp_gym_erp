@@ -1,0 +1,39 @@
+// RESPONSIBILITY: Defines typed HttpException classes with DOMAIN.ENTITY.REASON codes and HttpStatus enums (Rules 5, 6, 9, 64, 107).
+// FLOW: Controllers / Services -> typed exceptions -> global ExceptionFilter -> canonical ApiFailure.
+
+import { HttpException, HttpStatus } from '@nestjs/common';
+
+import {
+  TRAINER_AVAILABILITY_ERROR_CODES,
+  TRAINER_AVAILABILITY_MESSAGES,
+} from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-constants/trainer-operations-weekly-availability.constants';
+
+class TrainerAvailabilityBaseException extends HttpException {
+  constructor(status: HttpStatus, errorCode: string, message: string, messageKey: string) {
+    super({ statusCode: status, errorCode, message, messageKey }, status);
+  }
+}
+
+export class TrainerAvailabilityUnauthenticatedException extends TrainerAvailabilityBaseException {
+  constructor() {
+    super(HttpStatus.UNAUTHORIZED, TRAINER_AVAILABILITY_ERROR_CODES.UNAUTHENTICATED, TRAINER_AVAILABILITY_MESSAGES.UNAUTHENTICATED, 'TRAINER_AVAILABILITY.AUTH.REQUIRED');
+  }
+}
+
+export class TrainerAvailabilityStaffMissingException extends TrainerAvailabilityBaseException {
+  constructor() {
+    super(HttpStatus.FORBIDDEN, TRAINER_AVAILABILITY_ERROR_CODES.STAFF_PROFILE_MISSING, TRAINER_AVAILABILITY_MESSAGES.STAFF_PROFILE_MISSING, 'TRAINER_AVAILABILITY.AUTH.STAFF_PROFILE_MISSING');
+  }
+}
+
+export class TrainerAvailabilityInvalidDaysException extends TrainerAvailabilityBaseException {
+  constructor() {
+    super(HttpStatus.BAD_REQUEST, TRAINER_AVAILABILITY_ERROR_CODES.INVALID_DAYS, TRAINER_AVAILABILITY_MESSAGES.INVALID_DAYS, 'TRAINER_AVAILABILITY.FIELD.INVALID_DAYS');
+  }
+}
+
+export class TrainerAvailabilityInvalidTimeRangeException extends TrainerAvailabilityBaseException {
+  constructor() {
+    super(HttpStatus.BAD_REQUEST, TRAINER_AVAILABILITY_ERROR_CODES.INVALID_TIME_RANGE, TRAINER_AVAILABILITY_MESSAGES.INVALID_TIME_RANGE, 'TRAINER_AVAILABILITY.FIELD.INVALID_TIME_RANGE');
+  }
+}

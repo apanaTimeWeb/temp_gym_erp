@@ -1,0 +1,6 @@
+{
+  "unauthenticated": "Exercises manage karne ke liye login zaroori hai.",
+  "notFound": "Exercise nahi mili.",
+  "duplicateName": "Is naam ki active exercise pehle se maujood hai.",
+  "invalidDifficulty": "Difficulty Beginner, Intermediate, ya Advanced honi chahiye."
+}

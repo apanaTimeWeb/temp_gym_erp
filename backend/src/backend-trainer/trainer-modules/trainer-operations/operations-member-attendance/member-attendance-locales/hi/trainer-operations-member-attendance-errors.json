@@ -1,0 +1,12 @@
+{
+  "UNAUTHENTICATED": "Member attendance dekhne ke liye authentication zaroori hai.",
+  "STAFF_MISSING": "Is gym ke liye trainer staff profile nahi mili.",
+  "MEMBER_NOT_FOUND": "Is gym branch mein member nahi mila.",
+  "MEMBER_NOT_ASSIGNED": "Member aapke trainer profile se assigned nahi hai.",
+  "RECORD_NOT_FOUND": "Member attendance record nahi mila.",
+  "FORBIDDEN_RECORD": "Aap unassigned member ke attendance record ko check-out nahi kar sakte.",
+  "INVALID_PAYLOAD": "Member attendance payload galat hai.",
+  "INVALID_TIME_RANGE": "Check-out samay check-in samay se kam nahi ho sakta.",
+  "ALREADY_RECORDED": "Is member ke liye is tareekh ki attendance pehle se darj hai.",
+  "ALREADY_CHECKED_OUT": "Ye attendance record pehle hi check-out ho chuka hai."
+}

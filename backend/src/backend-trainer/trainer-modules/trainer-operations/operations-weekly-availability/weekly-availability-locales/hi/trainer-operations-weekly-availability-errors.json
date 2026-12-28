@@ -1,0 +1,6 @@
+{
+  "TRAINER_AVAILABILITY.AUTH.REQUIRED": "Weekly availability manage karne ke liye authentication zaroori hai.",
+  "TRAINER_AVAILABILITY.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
+  "TRAINER_AVAILABILITY.FIELD.INVALID_DAYS": "Monday se Sunday tak exact 7 unique entries provide karein.",
+  "TRAINER_AVAILABILITY.FIELD.INVALID_TIME_RANGE": "Available dino ke liye endTime strictly startTime se bada hona chahiye."
+}

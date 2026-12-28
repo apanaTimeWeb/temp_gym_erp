@@ -1,0 +1,7 @@
+{
+  "TRAINER_PROGRESS.AUTH.REQUIRED": "Member progress manage karne ke liye authentication zaroori hai.",
+  "TRAINER_PROGRESS.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
+  "TRAINER_PROGRESS.MEMBER.NOT_ASSIGNED": "Ye member is trainer ko assigned nahi hai.",
+  "TRAINER_PROGRESS.ENTRY.NOT_FOUND": "Progress entry nahi mili.",
+  "TRAINER_PROGRESS.FIELD.INVALID_DATE": "Date valid YYYY-MM-DD calendar date honi chahiye."
+}

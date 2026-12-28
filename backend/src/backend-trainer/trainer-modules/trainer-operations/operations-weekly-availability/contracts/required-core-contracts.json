@@ -1,0 +1,28 @@
+{
+  "submodule": "operations-weekly-availability",
+  "role": "trainer",
+  "domain": "trainer-operations",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": ["TENANT_DB.trainer_availability"],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.trainer_availability",
+    "TENANT_DB.trainer_leave_requests",
+    "TENANT_DB.staff",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": ["TRAINER_AVAILABILITY.SCHEDULE.UPDATED"],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

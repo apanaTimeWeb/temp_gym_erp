@@ -1,0 +1,8 @@
+{
+  "TRAINER_PROGRESS.MEMBERS_LOADED": "Progress members loaded.",
+  "TRAINER_PROGRESS.ENTRIES_LOADED": "Progress entries loaded.",
+  "TRAINER_PROGRESS.SUMMARY_LOADED": "Progress summary loaded.",
+  "TRAINER_PROGRESS.CREATED": "Progress entry created.",
+  "TRAINER_PROGRESS.UPDATED": "Progress entry updated.",
+  "TRAINER_PROGRESS.DELETED": "Progress entry deleted."
+}

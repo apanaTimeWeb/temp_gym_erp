@@ -1,0 +1,11 @@
+{
+  "TRAINER_SESSIONS.AUTH.REQUIRED": "Coaching sessions manage karne ke liye authentication zaroori hai.",
+  "TRAINER_SESSIONS.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
+  "TRAINER_SESSIONS.ITEM.NOT_FOUND": "Session nahi mila.",
+  "TRAINER_SESSIONS.BOOKING_REQUEST.NOT_FOUND": "Booking request nahi mili.",
+  "TRAINER_SESSIONS.SLOT.CONFLICT": "Is time slot par pehle se ek active session scheduled hai.",
+  "TRAINER_SESSIONS.STATE.INVALID_TRANSITION": "Current status mein is session ko modify nahi kiya ja sakta.",
+  "TRAINER_SESSIONS.FIELD.INVALID_DATETIME": "Date valid YYYY-MM-DD aur time HH:mm ya h:mm AM/PM hona chahiye.",
+  "TRAINER_SESSIONS.FIELD.MEMBER_REQUIRED": "Coaching session schedule karne ke liye valid member UUID zaroori hai.",
+  "TRAINER_SESSIONS.ASSIGN.MEMBER_NOT_ASSIGNED": "Chuna gaya member is trainer ko assigned nahi hai."
+}

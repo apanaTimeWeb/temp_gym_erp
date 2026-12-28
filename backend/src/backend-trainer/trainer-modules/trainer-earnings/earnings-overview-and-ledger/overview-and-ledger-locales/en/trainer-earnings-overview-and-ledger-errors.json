@@ -1,0 +1,8 @@
+{
+  "UNAUTHENTICATED": "Authentication is required to view earnings.",
+  "STAFF_MISSING": "Trainer staff profile was not found for this gym.",
+  "INVALID_DATE_RANGE": "End date must be greater than or equal to start date.",
+  "INVALID_AMOUNT": "Advance amount must be a positive integer within policy limits (minor units).",
+  "INVALID_REASON": "Advance reason must contain visible text.",
+  "PENDING_ADVANCE_EXISTS": "You already have a pending advance request awaiting review."
+}

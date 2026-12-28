@@ -1,0 +1,9 @@
+{
+  "TRAINER_DIET_PLANS.AUTH.REQUIRED": "Diet plans manage karne ke liye authentication zaroori hai.",
+  "TRAINER_DIET_PLANS.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
+  "TRAINER_DIET_PLANS.ITEM.NOT_FOUND": "Diet plan nahi mila.",
+  "TRAINER_DIET_PLANS.ITEM.DUPLICATE_TITLE": "Is naam ka active diet plan pehle se maujood hai.",
+  "TRAINER_DIET_PLANS.ITEM.INACTIVE": "Inactive diet plan members ko assign nahi kiya ja sakta.",
+  "TRAINER_DIET_PLANS.ITEM.DELETION_ALREADY_REQUESTED": "Is diet plan ke liye deletion request pehle se pending hai.",
+  "TRAINER_DIET_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED": "Ye member is trainer ko assigned nahi hai."
+}

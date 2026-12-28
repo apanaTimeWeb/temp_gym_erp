@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit chronological ordered host registry for ALL TENANT_DB migrations (Rule 24A).
-// FLOW: Host composition layer (AppModule & scripts/run-migrations.ts) -> aggregates pure core + all 49 TENANT_DB feature migrations.
+// FLOW: Host composition layer (AppModule & scripts/run-migrations.ts) -> aggregates pure core + all 50 TENANT_DB feature migrations.
 
 import { TENANT_RUNTIME_MIGRATIONS as CORE_TENANT_MIGRATIONS } from '@/core/database/tenant-runtime-migrations.registry';
 
@@ -84,6 +84,7 @@ import { ManagerDietPlansCreateDietTables1766480460000 } from '@/backend-manager
 import { ManagerDietPlansAddMacrosStatusAndDeletionRequests1766483280000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-migrations/1766483280000-ManagerDietPlans-AddMacrosStatusAndDeletionRequests';
 import { ManagerWorkoutPlansCreateWorkoutTables1766480400000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-migrations/1766480400000-ManagerWorkoutPlans-CreateWorkoutTables';
 import { ManagerWorkoutPlansAddPlanMetadataAndIndexes1766483220000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-migrations/1766483220000-ManagerWorkoutPlans-AddPlanMetadataAndIndexes';
+import { TrainerAccountProfileCreateTrainerProfilesTable1766483460000 } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-migrations/1766483460000-TrainerAccountProfile-CreateTrainerProfilesTable';
 import { TrainerProgressCreateProgressLogsTable1766480580000 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-migrations/1766480580000-TrainerProgress-CreateProgressLogsTable';
 import { TrainerCoachingSessionsCreateSessionsTable1766480520000 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-migrations/1766480520000-TrainerCoachingSessions-CreateSessionsTable';
 import { TrainerNotesCreateTrainerNotesTable1766480640000 } from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-migrations/1766480640000-TrainerNotes-CreateTrainerNotesTable';
@@ -91,7 +92,7 @@ import { TrainerLeavesCreateLeaveRequestsTable1766480700000 } from '@/backend-tr
 import { TrainerAvailCreateAvailabilityTable1766480760000 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-migrations/1766480760000-TrainerAvail-CreateAvailabilityTable';
 
 /**
- * Authoritative host-level ordered TENANT_DB migrations registry (87 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered TENANT_DB migrations registry (88 migrations total; ZERO globs — Rule 24A).
  */
 export const TENANT_RUNTIME_MIGRATIONS = [
   ...CORE_TENANT_MIGRATIONS,
@@ -181,4 +182,5 @@ export const TENANT_RUNTIME_MIGRATIONS = [
   ManagerDietPlansAddMacrosStatusAndDeletionRequests1766483280000,
   ManagerCommChurnRecoveryCreateWinBackOutreachTable1766483340000,
   ManagerCommComposeCreateManagerCampaignsTable1766483400000,
+  TrainerAccountProfileCreateTrainerProfilesTable1766483460000,
 ] as const;

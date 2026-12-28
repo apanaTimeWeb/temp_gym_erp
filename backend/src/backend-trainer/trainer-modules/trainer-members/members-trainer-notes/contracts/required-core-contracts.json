@@ -1,0 +1,33 @@
+{
+  "submodule": "members-trainer-notes",
+  "role": "trainer",
+  "domain": "trainer-members",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [
+    "TENANT_DB.trainer_notes"
+  ],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.members",
+    "TENANT_DB.staff",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_NOTES.NOTE.UPDATED",
+    "TRAINER_NOTES.NOTE.DELETED"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

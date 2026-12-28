@@ -1,0 +1,15 @@
+{
+  "info": {
+    "name": "trainer-dashboard",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for backend-trainer trainer-dashboard domain (1/1 COMPLETE: Unit 17 dashboard-overview)."
+  },
+  "item": [
+    {
+      "name": "dashboard-overview",
+      "item": [
+        { "name": "Get Trainer Dashboard Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_dashboard/stats?range=this_month" } }
+      ]
+    }
+  ]
+}

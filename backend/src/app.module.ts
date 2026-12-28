@@ -25,6 +25,7 @@ import { BackendAuthModule } from '@/backend-auth/backend-auth.module';
 import { BackendManagerModule } from '@/backend-manager/backend-manager.module';
 import { BackendPublicModule } from '@/backend-public/backend-public.module';
 import { BackendSuperadminModule } from '@/backend-superadmin/backend-superadmin.module';
+import { BackendTrainerModule } from '@/backend-trainer/backend-trainer.module';
 
 /**
  * Modular-monolith host root module.
@@ -43,6 +44,7 @@ import { BackendSuperadminModule } from '@/backend-superadmin/backend-superadmin
     BackendSuperadminModule,
     BackendAdminModule,
     BackendManagerModule,
+    BackendTrainerModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: RedisRateLimitGuard },

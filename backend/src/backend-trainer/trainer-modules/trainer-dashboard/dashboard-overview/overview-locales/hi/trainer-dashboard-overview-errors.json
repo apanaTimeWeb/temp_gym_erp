@@ -1,0 +1,5 @@
+{
+  "UNAUTHENTICATED": "Dashboard dekhne ke liye authentication zaroori hai.",
+  "STAFF_MISSING": "Is gym ke liye trainer staff profile nahi mili.",
+  "INVALID_DATE_RANGE": "Dashboard end date start date se chhoti nahi ho sakti."
+}

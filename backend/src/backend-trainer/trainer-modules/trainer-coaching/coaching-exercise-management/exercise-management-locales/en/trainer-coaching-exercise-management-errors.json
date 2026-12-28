@@ -1,0 +1,6 @@
+{
+  "unauthenticated": "Authentication is required to manage exercises.",
+  "notFound": "Exercise not found.",
+  "duplicateName": "An active exercise with this name already exists.",
+  "invalidDifficulty": "Difficulty must be Beginner, Intermediate, or Advanced."
+}

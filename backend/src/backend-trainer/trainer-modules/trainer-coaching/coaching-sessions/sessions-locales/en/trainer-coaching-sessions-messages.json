@@ -1,0 +1,10 @@
+{
+  "TRAINER_SESSIONS.LIST_LOADED": "Sessions loaded.",
+  "TRAINER_SESSIONS.MEMBERS_LOADED": "Session members loaded.",
+  "TRAINER_SESSIONS.BOOKING_REQUESTS_LOADED": "Booking requests loaded.",
+  "TRAINER_SESSIONS.CREATED": "Session created.",
+  "TRAINER_SESSIONS.UPDATED": "Session updated.",
+  "TRAINER_SESSIONS.CANCELLED": "Session cancelled successfully.",
+  "TRAINER_SESSIONS.ATTENDANCE_MARKED": "Attendance marked.",
+  "TRAINER_SESSIONS.NO_SHOW_MARKED": "Session marked as No Show successfully."
+}

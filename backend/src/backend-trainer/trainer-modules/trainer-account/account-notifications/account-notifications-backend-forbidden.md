@@ -1,0 +1,8 @@
+# Trainer Account Notifications — Forbidden Patterns (`Rule 78`)
+
+1. **No Cross-User or Cross-Tenant Notification Access** (`Rule 0G`, `Rule 39`, `Rule 83`): Every `SELECT` and `UPDATE` on `TENANT_DB.notifications` must filter `gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid OR branch_id IS NULL) AND recipient_user_id = $3::uuid AND deleted_at IS NULL`. Never trust a client-supplied `recipientUserId` or `gymId`.
+2. **No Duplicate DDL or Competing Entity for `TENANT_DB.notifications`** (`Rule 39A`, `Rule 39B`): `notifications` is owned exclusively by `admin-communication/communication-notifications-center` (`1766479440000` + `1766481900000`). Do not create a second entity or migration here.
+3. **No Fabricated Category Classification** (`Rule 03`, `Rule 95`): `TENANT_DB.notifications` has no `type` column. Return honest `'SYSTEM'` default on reads and empty `{ notifications: [], total: 0 }` when filtered by `MEMBER`, `WORKOUT`, or `ATTENDANCE` — never guess categories via regex/mocking.
+4. **No Hard Delete on Notifications** (`Rule 29`, `Rule 111`): Always filter `deleted_at IS NULL` and preserve Rule 111 soft-delete semantics; never execute `DELETE FROM "notifications"`.
+5. **No Sibling Module Imports or Shared Domain Helpers** (`Rule 0A.2`, `Rule 8C`, `Rule 84`): Never import from `account-personal-profile`, `account-security`, `backend-admin`, or `backend-manager`. Keep DTOs, mappers, constants, services, repos, fixtures, and harness strictly WET.
+6. **No Relative Time Strings From Backend** (`Rule 71`, `Rule 124`): Emit canonical ISO-8601 UTC timestamps (`toIsoUtc()`), never hardcoded English strings like `"2h ago"` or `"Yesterday"`.

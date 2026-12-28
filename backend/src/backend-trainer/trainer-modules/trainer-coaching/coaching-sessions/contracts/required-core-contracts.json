@@ -1,0 +1,35 @@
+{
+  "submodule": "coaching-sessions",
+  "role": "trainer",
+  "domain": "trainer-coaching",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": ["TENANT_DB.coaching_sessions"],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.coaching_sessions",
+    "TENANT_DB.staff",
+    "TENANT_DB.members",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_SESSIONS.SESSION.CREATED",
+    "TRAINER_SESSIONS.SESSION.UPDATED",
+    "TRAINER_SESSIONS.SESSION.CANCELLED",
+    "TRAINER_SESSIONS.SESSION.COMPLETED",
+    "TRAINER_SESSIONS.SESSION.NO_SHOW"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

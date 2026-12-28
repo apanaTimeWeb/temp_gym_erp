@@ -1,0 +1,7 @@
+{
+  "unauthenticated": "Authentication is required to access trainer account security.",
+  "accountNotFound": "Active trainer security account was not found for this workspace.",
+  "currentPasswordInvalid": "Current password is incorrect.",
+  "passwordMismatch": "New password and confirmation must match.",
+  "passwordUnchanged": "New password must be different from your current password."
+}

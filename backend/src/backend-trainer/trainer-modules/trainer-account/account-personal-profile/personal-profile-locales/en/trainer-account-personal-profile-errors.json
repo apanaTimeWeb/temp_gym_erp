@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "trainer_account_personal_profile": {
+      "unauthenticated": "Authentication is required to access your trainer profile.",
+      "notFound": "Trainer profile not found for the authenticated account.",
+      "invalidPhone": "Phone number must contain between 7 digits and 20 stored characters.",
+      "invalidPhotoUrl": "Profile photo URL must use http or https protocol.",
+      "invalidIfsc": "IFSC code must contain 4 to 20 alphanumeric characters.",
+      "invalidExperience": "Experience years must be a whole number between 0 and 50.",
+      "specializationLimit": "You can select up to 10 specializations.",
+      "persistenceFailed": "Unable to save trainer profile changes right now."
+    }
+  }
+}

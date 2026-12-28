@@ -1,0 +1,32 @@
+{
+  "submodule": "account-security",
+  "role": "trainer",
+  "domain": "trainer-account",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "MasterDataSourceProvider",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "authorizedMasterDbReferences": [
+    "MASTER_DB.users",
+    "MASTER_DB.auth_user_tenant_memberships",
+    "MASTER_DB.auth_device_sessions",
+    "MASTER_DB.auth_refresh_tokens",
+    "MASTER_DB.auth_push_devices",
+    "MASTER_DB.events_outbox",
+    "MASTER_DB.audit_logs",
+    "MASTER_DB.idempotency_keys"
+  ],
+  "tenantDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_SECURITY.PASSWORD.UPDATED"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

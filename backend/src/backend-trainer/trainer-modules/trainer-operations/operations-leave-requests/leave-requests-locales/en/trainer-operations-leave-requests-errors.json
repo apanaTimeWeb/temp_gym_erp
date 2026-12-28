@@ -1,0 +1,9 @@
+{
+  "UNAUTHENTICATED": "Authentication is required to manage leave requests.",
+  "STAFF_MISSING": "Trainer staff profile was not found for this gym.",
+  "INVALID_DATE_RANGE": "Leave end date must be greater than or equal to start date.",
+  "DATE_OVERLAP": "An active leave request already overlaps the selected dates.",
+  "LEAVE_NOT_FOUND": "Leave request was not found.",
+  "FORBIDDEN_LEAVE": "You can only withdraw your own leave requests.",
+  "CANNOT_WITHDRAW": "Only pending leave requests can be withdrawn."
+}

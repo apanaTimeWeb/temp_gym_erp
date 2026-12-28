@@ -1,0 +1,6 @@
+{
+  "TRAINER_COMPARISON.AUTH.REQUIRED": "Member progress compare karne ke liye authentication zaroori hai.",
+  "TRAINER_COMPARISON.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
+  "TRAINER_COMPARISON.MEMBER.NOT_ASSIGNED": "Chune gaye kuch members is trainer ko assigned nahi hain.",
+  "TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS": "1 se 10 valid member UUIDs provide karein."
+}

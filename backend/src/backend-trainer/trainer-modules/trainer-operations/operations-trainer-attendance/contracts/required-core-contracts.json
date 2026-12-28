@@ -1,0 +1,34 @@
+{
+  "submodule": "operations-trainer-attendance",
+  "role": "trainer",
+  "domain": "trainer-operations",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.attendance_records",
+    "TENANT_DB.staff",
+    "TENANT_DB.members",
+    "TENANT_DB.branches",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_ATTENDANCE.STAFF.CHECKED_IN",
+    "TRAINER_ATTENDANCE.STAFF.CHECKED_OUT",
+    "TRAINER_ATTENDANCE.RECORD.CREATED"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

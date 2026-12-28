@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "trainer-coaching",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for backend-trainer trainer-coaching domain (6/6 COMPLETE)."
+  },
+  "item": [
+    {
+      "name": "coaching-exercise-management",
+      "item": [
+        { "name": "List Exercises", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/exercises?page=1&limit=10" } },
+        { "name": "Create Exercise", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/exercises" } },
+        { "name": "Update Exercise", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/exercises/{{exerciseId}}" } },
+        { "name": "Delete Exercise", "request": { "method": "DELETE", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/exercises/{{exerciseId}}" } }
+      ]
+    },
+    {
+      "name": "coaching-workout-plans",
+      "item": [
+        { "name": "List Workout Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/workouts?page=1&limit=10" } },
+        { "name": "List Assigned Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/assigned-members" } },
+        { "name": "Create Workout Plan", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/workouts" } },
+        { "name": "Update Workout Plan", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/workouts/{{workoutPlanId}}" } },
+        { "name": "Assign Workout Plan", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/workouts/{{workoutPlanId}}/assign" } },
+        { "name": "Delete Workout Plan", "request": { "method": "DELETE", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_workout/workouts/{{workoutPlanId}}" } }
+      ]
+    },
+    {
+      "name": "coaching-diet-library-and-assignments",
+      "item": [
+        { "name": "List Diet Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_library/diet-plans?page=1&limit=10" } },
+        { "name": "List Assigned Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_library/assigned-members" } },
+        { "name": "Create Diet Plan", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_library/diet-plans" } },
+        { "name": "Update Diet Plan", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_library/diet-plans/{{dietPlanId}}" } },
+        { "name": "Request Diet Deletion", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_library/diet-plans/{{dietPlanId}}/request-deletion" } },
+        { "name": "Assign Diet To Member", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_library/assigned-members/{{memberId}}/diet" } }
+      ]
+    },
+    {
+      "name": "coaching-sessions",
+      "item": [
+        { "name": "List Sessions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/sessions?date=2026-12-28&filter=All" } },
+        { "name": "List Session Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/members" } },
+        { "name": "List Booking Requests", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/booking-requests" } },
+        { "name": "Create Session", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/sessions" } },
+        { "name": "Update Session", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/{{sessionId}}" } },
+        { "name": "Cancel Session", "request": { "method": "DELETE", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/{{sessionId}}" } },
+        { "name": "Mark Attendance Or No-Show", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/{{sessionId}}/attendance" } },
+        { "name": "Accept Booking Request", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/booking-requests/{{requestId}}/accept" } },
+        { "name": "Decline Booking Request", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_sessions/booking-requests/{{requestId}}/decline" } }
+      ]
+    },
+    {
+      "name": "coaching-individual-progress",
+      "item": [
+        { "name": "List Progress Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_tracking/members" } },
+        { "name": "List Progress Entries", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_tracking/{{memberId}}/entries?page=1&limit=10&sortBy=date&sortDirection=desc" } },
+        { "name": "Get Progress Summary", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_tracking/{{memberId}}/summary" } },
+        { "name": "Create Progress Entry", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_tracking/{{memberId}}/entries" } },
+        { "name": "Update Progress Entry", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_tracking/{{memberId}}/entries/{{entryId}}" } },
+        { "name": "Delete Progress Entry", "request": { "method": "DELETE", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_tracking/{{memberId}}/entries/{{entryId}}" } }
+      ]
+    },
+    {
+      "name": "coaching-progress-comparison",
+      "item": [
+        { "name": "List Comparison Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_comparison/members" } },
+        { "name": "Get Comparison Snapshots", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_progress_comparison/snapshots?memberIds={{memberIdA}},{{memberIdB}}" } }
+      ]
+    }
+  ]
+}

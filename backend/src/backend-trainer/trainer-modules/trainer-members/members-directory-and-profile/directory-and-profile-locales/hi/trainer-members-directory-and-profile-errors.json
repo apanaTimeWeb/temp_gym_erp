@@ -1,0 +1,8 @@
+{
+  "unauthenticated": "Trainer members access karne ke liye login zaroori hai.",
+  "trainerNotFound": "Is workspace mein active trainer staff profile nahi mila.",
+  "memberNotFound": "Is trainer ke liye assigned member nahi mila.",
+  "planNotFound": "Is gym mein chuna hua diet ya workout plan nahi mila.",
+  "invalidNote": "Note text khali nahi ho sakta.",
+  "invalidBroadcast": "Broadcast message khali nahi ho sakta."
+}

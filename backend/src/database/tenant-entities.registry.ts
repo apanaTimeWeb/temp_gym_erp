@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit host composition registry of ALL TENANT_DB TypeORM entities (zero core/infra -> feature coupling).
-// FLOW: AppModule constructor -> registers all 62 TENANT_DB entities with DatabaseConfig.
+// FLOW: AppModule constructor -> registers all 63 TENANT_DB entities with DatabaseConfig.
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsLogEntity } from '@/core/entities/events-log.entity';
@@ -59,13 +59,14 @@ import { AssignedDietPlanEntity } from '@/backend-manager/manager-modules/manage
 import { DietPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-repositories/diet-plan.entity';
 import { AssignedWorkoutPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-repositories/assigned-workout-plan.entity';
 import { WorkoutPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-repositories/workout-plan.entity';
+import { TrainerProfileEntity } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-repositories/trainer-profile.entity';
 import { MemberProgressLogEntity } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-repositories/member-progress-log.entity';
 import { CoachingSessionEntity } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-repositories/coaching-session.entity';
 import { TrainerNoteEntity } from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-repositories/trainer-note.entity';
 import { TrainerLeaveRequestEntity } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-repositories/trainer-leave-request.entity';
 import { TrainerAvailabilityEntity } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-repositories/trainer-availability.entity';
 
-/** Authoritative TENANT_DB entity list (4 core + 32 admin + 21 manager + 5 trainer = 62 tables). */
+/** Authoritative TENANT_DB entity list (4 core + 32 admin + 21 manager + 6 trainer = 63 tables). */
 export const TENANT_HOST_ENTITIES = [
   EventsOutboxEntity,
   IdempotencyKeyEntity,
@@ -126,6 +127,7 @@ export const TENANT_HOST_ENTITIES = [
   AssignedDietPlanEntity,
   CoachingSessionEntity,
   MemberProgressLogEntity,
+  TrainerProfileEntity,
   TrainerNoteEntity,
   TrainerLeaveRequestEntity,
   TrainerAvailabilityEntity,

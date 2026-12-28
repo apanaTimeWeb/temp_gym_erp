@@ -1,0 +1,29 @@
+{
+  "submodule": "earnings-overview-and-ledger",
+  "role": "trainer",
+  "domain": "trainer-earnings",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.payrolls",
+    "TENANT_DB.salary_advances",
+    "TENANT_DB.staff",
+    "TENANT_DB.coaching_sessions",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": ["TRAINER_EARNINGS.ADVANCE.REQUESTED"],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

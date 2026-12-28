@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "trainer-operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for backend-trainer trainer-operations domain (Unit 12: operations-weekly-availability)."
+  },
+  "item": [
+    {
+      "name": "operations-weekly-availability",
+      "item": [
+        { "name": "Get Schedule", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/schedule" } },
+        { "name": "Update Weekly Availability", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_schedule/availability" } }
+      ]
+    },
+    {
+      "name": "operations-trainer-attendance",
+      "item": [
+        { "name": "List Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/attendance?page=1&limit=10" } },
+        { "name": "Attendance Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_attendance/stats?range=TODAY" } },
+        { "name": "Today Attendance Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_attendance/today-stats" } },
+        { "name": "Assigned Members Basic", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_attendance/members-basic" } },
+        { "name": "Create or Self Check-In", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/attendance" } },
+        { "name": "Self Check-Out", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_attendance/checkout/:staffId" } }
+      ]
+    },
+    {
+      "name": "operations-member-attendance",
+      "item": [
+        { "name": "List Member Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_member_attendance?page=1&limit=10" } },
+        { "name": "Member Attendance Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_member_attendance/stats?date=TODAY" } },
+        { "name": "Today Member Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_member_attendance/today-stats" } },
+        { "name": "Assigned Members Basic", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_member_attendance/members-basic" } },
+        { "name": "Mark Member Attendance", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_member_attendance" } },
+        { "name": "Check Out Member Record", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_member_attendance/checkout/:id" } }
+      ]
+    },
+    {
+      "name": "operations-leave-requests",
+      "item": [
+        { "name": "List Leave Requests", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_schedule/leaves?page=1&limit=20" } },
+        { "name": "Submit Leave Request", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_schedule/leaves" } },
+        { "name": "Withdraw Leave Request", "request": { "method": "DELETE", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_schedule/leaves/:id" } }
+      ]
+    }
+  ]
+}
