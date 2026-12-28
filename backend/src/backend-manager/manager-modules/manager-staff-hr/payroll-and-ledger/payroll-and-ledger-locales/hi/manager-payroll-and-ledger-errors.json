@@ -1,0 +1,13 @@
+{
+  "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+  "invalidId": "अमान्य पहचान संख्या।",
+  "invalidMonth": "महीना मान्य YYYY-MM प्रारूप में होना चाहिए।",
+  "invalidStatus": "स्थिति PENDING, PARTIAL, या PAID होनी चाहिए।",
+  "invalidPaymentMode": "असमर्थित भुगतान माध्यम।",
+  "invalidAmount": "राशि गैर-ऋणात्मक पूर्णांक होनी चाहिए और paid <= total होना चाहिए।",
+  "amountExceedsDue": "भुगतान राशि बकाया पेरोल से अधिक है।",
+  "staffNotFound": "स्टाफ सदस्य इस शाखा में नहीं मिला।",
+  "payrollNotFound": "पेरोल रिकॉर्ड इस शाखा में नहीं मिला।",
+  "duplicatePayroll": "इस स्टाफ सदस्य और महीने के लिए पेरोल पहले से मौजूद है।",
+  "operationFailed": "अभी पेरोल प्रक्रिया पूरी नहीं हो पा रही है।"
+}

@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "business_settings": {
+      "unauthenticated": "Authentication is required to access business settings.",
+      "invalid_timezone": "Provided timezone is not a valid IANA timezone identifier.",
+      "invalid_url": "URL fields must be empty or start with http:// or https://.",
+      "empty_update": "At least one settings section must be provided.",
+      "query_failed": "Unable to load business settings right now.",
+      "mutation_failed": "Unable to save business settings right now."
+    }
+  }
+}

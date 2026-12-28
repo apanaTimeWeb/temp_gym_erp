@@ -1,0 +1,28 @@
+{
+  "module": "dashboard-overview",
+  "role": "manager",
+  "domain": "manager-dashboard",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 3,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "ownedTables": [],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.members",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.membership_plans",
+    "TENANT_DB.payments",
+    "TENANT_DB.payment_refunds",
+    "TENANT_DB.staff",
+    "TENANT_DB.store_products",
+    "TENANT_DB.inquiries",
+    "TENANT_DB.attendance_records",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [],
+  "siblingModuleImports": []
+}

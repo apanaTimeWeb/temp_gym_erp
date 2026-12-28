@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "unauthenticated": "Authentication is required.",
+    "invalidDateRange": "Provide valid startDate and endDate where startDate is not after endDate.",
+    "pdfExportUnavailable": "PDF export is not configured on this server yet. Use CSV export instead.",
+    "collectionContractConflict": "Payment collection is blocked here pending CONTRACT_CONFLICT resolution between analytics read-only scope and legacy payment form.",
+    "queryFailed": "Unable to load finance data right now."
+  }
+}

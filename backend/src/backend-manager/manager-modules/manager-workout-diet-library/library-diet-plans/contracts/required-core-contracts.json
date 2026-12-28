@@ -1,0 +1,21 @@
+{
+  "submodule": "library-diet-plans",
+  "role": "manager",
+  "domain": "manager-workout-diet-library",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "LIBRARY.DIET_PLAN.CREATED",
+    "LIBRARY.DIET_PLAN.UPDATED",
+    "LIBRARY.DIET_PLAN.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

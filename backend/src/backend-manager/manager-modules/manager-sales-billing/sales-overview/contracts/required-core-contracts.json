@@ -1,0 +1,23 @@
+{
+  "module": "sales-overview",
+  "role": "manager",
+  "domain": "manager-sales-billing",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 2,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService"
+  ],
+  "ownedTables": [],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.tenant_settings",
+    "TENANT_DB.payments",
+    "TENANT_DB.payment_refunds",
+    "TENANT_DB.store_orders",
+    "TENANT_DB.members",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.membership_plans"
+  ],
+  "emittedEvents": [],
+  "siblingModuleImports": []
+}

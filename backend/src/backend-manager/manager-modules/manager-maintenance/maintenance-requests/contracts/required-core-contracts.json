@@ -1,0 +1,22 @@
+{
+  "submodule": "maintenance-requests",
+  "role": "manager",
+  "domain": "manager-maintenance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "MAINTENANCE.TICKET.CREATED",
+    "MAINTENANCE.TICKET.UPDATED",
+    "MAINTENANCE.TICKET.RESOLVED",
+    "MAINTENANCE.TICKET.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

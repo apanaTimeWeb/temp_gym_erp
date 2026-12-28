@@ -1,0 +1,12 @@
+{
+  "unauthenticated": "Kripya pehle login karein.",
+  "invalid_id": "Shift ID sahi nahi hai.",
+  "invalid_time_range": "End time start time ke baad ka hona chahiye.",
+  "self_substitute": "Trainer khud ka substitute nahi ho sakta.",
+  "not_found": "Trainer shift nahi mili.",
+  "trainer_not_found": "Trainer is branch mein nahi mila.",
+  "substitute_not_found": "Substitute trainer is branch mein nahi mila.",
+  "overlap": "Is trainer ki pehle se ek active shift is samay se overlap kar rahi hai.",
+  "query_failed": "Abhi trainer schedule load nahi ho saka.",
+  "mutation_failed": "Abhi trainer shift update nahi ho saki."
+}

@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "dashboard_overview": {
+      "unauthenticated": "डैशबोर्ड अवलोकन देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalid_date_range": "प्रदान की गई startDate, YYYY-MM-DD प्रारूप में endDate से पहले या बराबर होनी चाहिए।",
+      "query_failed": "अभी डैशबोर्ड अवलोकन मेट्रिक्स लोड करने में असमर्थ हैं।"
+    }
+  }
+}

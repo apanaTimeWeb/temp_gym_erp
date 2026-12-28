@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "inquiries_pipeline": {
+      "unauthenticated": "Authentication required to access inquiries.",
+      "invalidId": "Inquiry identifier must be a valid UUID.",
+      "invalidDateRange": "Start date cannot be after end date.",
+      "invalidConversion": "Invalid lead conversion parameters.",
+      "notFound": "Inquiry was not found for this branch.",
+      "planNotFound": "Selected membership plan was not found for this gym.",
+      "planPriceMissing": "Selected membership plan does not have a valid price configured for this billing cycle.",
+      "alreadyConverted": "This inquiry has already been converted to a member.",
+      "memberAlreadyExists": "A member with this phone number or email already exists.",
+      "queryFailed": "Unable to load inquiries at this time.",
+      "mutationFailed": "Unable to save inquiry changes at this time."
+    }
+  }
+}

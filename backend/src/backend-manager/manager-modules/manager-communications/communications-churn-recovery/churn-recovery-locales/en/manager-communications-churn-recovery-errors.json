@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "churn_recovery": {
+      "unauthenticated": "Authentication is required to access churn recovery.",
+      "invalid_member_id": "Provided member identifier is not a valid UUID.",
+      "member_not_found": "The requested member was not found in this branch.",
+      "subject_required": "Subject must be at least 3 characters for email outreach.",
+      "contact_missing": "Member does not have a valid contact address for the selected channel.",
+      "query_failed": "Unable to load churn recovery data right now.",
+      "mutation_failed": "Unable to queue win-back outreach right now."
+    }
+  }
+}

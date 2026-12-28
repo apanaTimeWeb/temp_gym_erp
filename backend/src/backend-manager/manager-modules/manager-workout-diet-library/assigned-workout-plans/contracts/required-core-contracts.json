@@ -1,0 +1,14 @@
+{
+  "submodule": "assigned-workout-plans",
+  "role": "manager",
+  "domain": "manager-workout-diet-library",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

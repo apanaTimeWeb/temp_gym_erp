@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "comm_automations": {
+      "created": "Automation rule created successfully.",
+      "updated": "Automation rule updated successfully.",
+      "deleted": "Automation rule deleted successfully."
+    }
+  }
+}

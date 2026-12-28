@@ -1,0 +1,45 @@
+{
+  "info": {
+    "name": "Smart Gym 360 — Manager Communications Automations API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Automations",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/communications/automations?page=1&limit=50" }
+    },
+    {
+      "name": "Get Automation By ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/communications/automations/{{automationId}}" }
+    },
+    {
+      "name": "Create Automation",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/communications/automations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\":\"birthday\",\"title\":\"Birthday Wishes\",\"description\":\"Send birthday message\",\"enabled\":true,\"channel\":\"whatsapp\",\"messageTemplate\":\"Happy Birthday {name}!\",\"sendTime\":\"09:00\"}"
+        }
+      }
+    },
+    {
+      "name": "Update Automation",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/communications/automations/{{automationId}}",
+        "body": { "mode": "raw", "raw": "{\"enabled\":false,\"sendTime\":\"10:00\"}" }
+      }
+    },
+    {
+      "name": "Delete Automation",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/communications/automations/{{automationId}}"
+      }
+    }
+  ]
+}

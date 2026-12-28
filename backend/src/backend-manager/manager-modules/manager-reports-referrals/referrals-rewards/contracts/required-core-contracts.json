@@ -1,0 +1,20 @@
+{
+  "submodule": "referrals-rewards",
+  "role": "manager",
+  "domain": "manager-reports-referrals",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "REFERRALS.REFERRAL.CREATED",
+    "REFERRALS.REWARD.CLAIMED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

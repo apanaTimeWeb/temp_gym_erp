@@ -1,0 +1,90 @@
+// RESPONSIBILITY: Validated write DTOs for POST /api/v1/manager/store/orders (Rules 10, 67, 82A, 109).
+// FLOW: ValidationPipe(transform, whitelist, forbidNonWhitelisted) -> CommandController -> Orchestrator.
+
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+import { STORE_POS_LIMITS } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-constants/manager-store-point-of-sale.constants';
+
+/** Single POS cart item; optional client `price` is accepted for FE wire parity and ignored server-side. */
+export class CreateStorePosOrderItemDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  productId!: string;
+
+  @ApiProperty({ minimum: 1, maximum: STORE_POS_LIMITS.MAX_ITEM_QTY })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(STORE_POS_LIMITS.MAX_ITEM_QTY)
+  qty!: number;
+
+  @ApiPropertyOptional({ description: 'Ignored server-side; authoritative price is loaded from TENANT_DB.store_products.' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  price?: number;
+}
+
+/** POS checkout payload; optional client `total`/`status` are accepted for FE parity and always overwritten server-side. */
+export class CreateStorePosOrderDto {
+  @ApiProperty({ type: [CreateStorePosOrderItemDto] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(STORE_POS_LIMITS.MAX_ITEMS)
+  @ValidateNested({ each: true })
+  @Type(() => CreateStorePosOrderItemDto)
+  items!: CreateStorePosOrderItemDto[];
+
+  @ApiProperty({ example: 'CASH' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(STORE_POS_LIMITS.MAX_METHOD_LEN)
+  method!: string;
+
+  @ApiPropertyOptional({ maxLength: STORE_POS_LIMITS.MAX_NOTES_LEN })
+  @IsOptional()
+  @IsString()
+  @MaxLength(STORE_POS_LIMITS.MAX_NOTES_LEN)
+  notes?: string;
+
+  @ApiPropertyOptional({ maxLength: STORE_POS_LIMITS.MAX_CUSTOMER_NAME_LEN })
+  @IsOptional()
+  @IsString()
+  @MaxLength(STORE_POS_LIMITS.MAX_CUSTOMER_NAME_LEN)
+  customerName?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Optional branch member UUID linked to store_orders.member_id.' })
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
+
+  @ApiPropertyOptional({ description: 'Ignored server-side; authoritative total is recomputed in minor units.' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  total?: number;
+
+  @ApiPropertyOptional({ description: 'Ignored server-side; POS orders always persist as PAID.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  status?: string;
+}

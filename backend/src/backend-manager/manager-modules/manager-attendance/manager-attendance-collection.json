@@ -1,0 +1,9 @@
+{
+  "info": { "name": "Manager Attendance", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "List Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/attendance?page=1&limit=10" } },
+    { "name": "Attendance Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/attendance/stats?range=this_month" } },
+    { "name": "Mark Attendance", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"type\":\"MEMBER\",\"memberId\":\"{{memberId}}\",\"date\":\"2026-12-26\",\"checkIn\":\"09:00\",\"status\":\"PRESENT\"}" }, "url": "{{baseUrl}}/api/v1/manager/attendance" } },
+    { "name": "Checkout Attendance", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }], "url": "{{baseUrl}}/api/v1/manager/attendance/checkout/{{attendanceId}}" } }
+  ]
+}

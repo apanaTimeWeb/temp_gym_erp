@@ -1,0 +1,7 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid order identifier.",
+  "invalid_date_range": "Start date cannot be after end date.",
+  "not_found": "Order not found.",
+  "query_failed": "Unable to load store orders at this time."
+}

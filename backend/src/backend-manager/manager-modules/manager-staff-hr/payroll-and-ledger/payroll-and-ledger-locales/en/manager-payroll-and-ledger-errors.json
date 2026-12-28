@@ -1,0 +1,13 @@
+{
+  "unauthenticated": "Authentication is required.",
+  "invalidId": "Invalid identifier.",
+  "invalidMonth": "Month must be a valid YYYY-MM value.",
+  "invalidStatus": "Status must be PENDING, PARTIAL, or PAID.",
+  "invalidPaymentMode": "Unsupported payment mode.",
+  "invalidAmount": "Amounts must be valid non-negative minor-unit integers with paid <= total.",
+  "amountExceedsDue": "Due payment exceeds outstanding payroll balance.",
+  "staffNotFound": "Staff member was not found in this branch.",
+  "payrollNotFound": "Payroll record was not found in this branch.",
+  "duplicatePayroll": "A payroll record already exists for this staff member and month.",
+  "operationFailed": "Unable to process payroll operation right now."
+}

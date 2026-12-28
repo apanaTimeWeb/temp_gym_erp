@@ -1,0 +1,14 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid attendance identifier.",
+  "invalid_date": "Invalid attendance date or range.",
+  "invalid_time": "Invalid check-in time format.",
+  "invalid_subject": "Provide memberId for MEMBER or staffId for STAFF attendance.",
+  "not_found": "Attendance record not found.",
+  "subject_not_found": "Referenced member or staff record not found.",
+  "duplicate": "Attendance is already marked for this date.",
+  "already_checked_out": "Attendance record is already checked out.",
+  "not_checked_in": "Cannot check out an absent or on-leave attendance record.",
+  "query_failed": "Failed to fetch attendance data.",
+  "mutation_failed": "Failed to save attendance record."
+}

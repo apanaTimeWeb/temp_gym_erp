@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "unauthenticated": "Authentication is required.",
+    "invalidDateRange": "Provide valid startDate and endDate where startDate is not after endDate.",
+    "exportContractConflict": "Manager report export is blocked pending CONTRACT_CONFLICT resolution with platform export policy (Admin/Superadmin only).",
+    "queryFailed": "Unable to load reports summary right now."
+  }
+}

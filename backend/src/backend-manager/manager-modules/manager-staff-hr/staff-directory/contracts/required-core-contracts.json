@@ -1,0 +1,31 @@
+{
+  "module": "staff-directory",
+  "role": "manager",
+  "domain": "manager-staff-hr",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 5,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService"
+  ],
+  "ownedTables": [],
+  "sharedDbAuthorizedWrites": [
+    "TENANT_DB.staff",
+    "TENANT_DB.branch_staff"
+  ],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.branches",
+    "TENANT_DB.payrolls",
+    "TENANT_DB.ledger_entries",
+    "TENANT_DB.attendance_records"
+  ],
+  "emittedEvents": [
+    "STAFF.MEMBER.CREATED",
+    "STAFF.MEMBER.UPDATED",
+    "STAFF.MEMBER.DELETED"
+  ],
+  "siblingModuleImports": []
+}

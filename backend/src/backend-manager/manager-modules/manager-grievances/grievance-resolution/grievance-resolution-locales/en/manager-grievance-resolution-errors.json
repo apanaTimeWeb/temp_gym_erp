@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "grievance_resolution": {
+      "unauthenticated": "Authentication is required to access grievances.",
+      "invalid_id": "Provided grievance identifier is not a valid UUID.",
+      "invalid_date_range": "Start date must be less than or equal to end date.",
+      "not_found": "The requested grievance ticket was not found.",
+      "member_not_found": "The referenced member does not exist in this branch.",
+      "already_closed": "This grievance ticket is already resolved or closed.",
+      "invalid_status_transition": "The requested grievance status transition is not allowed.",
+      "query_failed": "Unable to load grievance records right now.",
+      "mutation_failed": "Unable to save grievance changes right now."
+    }
+  }
+}

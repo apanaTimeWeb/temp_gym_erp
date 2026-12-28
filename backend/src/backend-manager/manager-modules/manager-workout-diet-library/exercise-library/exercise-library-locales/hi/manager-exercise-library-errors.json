@@ -1,0 +1,8 @@
+{
+  "unauthenticated": "Kripya pehle login karein.",
+  "invalid_id": "Exercise ID sahi nahi hai.",
+  "not_found": "Exercise nahi mili.",
+  "duplicate_name": "Is naam ki exercise pehle se maujood hai.",
+  "query_failed": "Abhi exercises load nahi ho sakin.",
+  "mutation_failed": "Abhi exercise update nahi ho saki."
+}

@@ -1,0 +1,13 @@
+{
+  "messages": {
+    "membership_lifecycle": {
+      "plan_created": "Membership plan created successfully.",
+      "plan_updated": "Membership plan updated successfully.",
+      "plan_deleted": "Membership plan deleted successfully.",
+      "change_request_created": "Plan change request submitted successfully.",
+      "activated": "Membership activated successfully.",
+      "renewed": "Membership renewed successfully.",
+      "frozen": "Membership freeze applied successfully."
+    }
+  }
+}

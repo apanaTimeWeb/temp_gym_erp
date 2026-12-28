@@ -1,0 +1,210 @@
+// RESPONSIBILITY: Behavioral unit tests for inquiries-pipeline query & orchestrator flows (Rules 101, 109, 119).
+// FLOW: Jest -> createInquiriesPipelineHarness() -> asserts real tenant scoping, validation, minor-unit math, and conflict guards.
+
+import { HttpStatus } from '@nestjs/common';
+
+import { UserRole } from '@/core/constants/auth.roles.constants';
+
+import {
+  InquiryBillingCycle,
+  InquiryLeadGender,
+  InquiryPaymentMethod,
+} from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-constants/manager-inquiries-pipeline.constants';
+import {
+  InquiryAlreadyConvertedException,
+  InquiryInvalidConversionException,
+  InquiryInvalidDateRangeException,
+  InquiryInvalidIdException,
+  InquiryNotFoundException,
+  InquiryPlanPriceMissingException,
+} from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-exceptions/manager-inquiries-pipeline.exceptions';
+import { InquiryStatus } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/inquiry.entity';
+import { createInquiriesPipelineHarness } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-tests/harness/inquiries-pipeline.harness';
+import {
+  buildSeededInquiries,
+  HARNESS_BRANCH_ID,
+  HARNESS_GYM_ID,
+  HARNESS_INQUIRY_ID,
+  HARNESS_PLAN_ID,
+} from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-tests/harness/inquiries-pipeline.seed';
+
+import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+
+const ACTOR: AuthenticatedActor = {
+  userId: '77777777-7777-4777-8777-777777777777',
+  role: UserRole.MANAGER,
+  deviceSessionId: '88888888-8888-4888-8888-888888888888',
+  permVersion: 1,
+};
+
+const IDEM_KEY = '55555555-5555-4555-8555-555555555555';
+
+describe('ManagerInquiriesPipeline', () => {
+  it('lists paginated inquiries strictly scoped to JWT gymId and branchId', async () => {
+    const h = await createInquiriesPipelineHarness();
+    const seeded = buildSeededInquiries();
+    h.readRepo.findPaginated.mockResolvedValue({ entities: seeded, total: 1 });
+
+    const res = await h.queryService.findAllInquiries({ page: 1, limit: 10, format: 'json' });
+    expect(h.readRepo.findPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ gymId: HARNESS_GYM_ID, branchId: HARNESS_BRANCH_ID, page: 1, limit: 10 }),
+    );
+    expect(res.data.total).toBe(1);
+    expect(res.data.inquiries[0]?.name).toBe('Rahul Sharma');
+    expect(res.meta).toEqual({
+      total: 1,
+      page: 1,
+      limit: 10,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPrevPage: false,
+    });
+  });
+
+  it('rejects inverted date range and invalid UUID identifiers', async () => {
+    const h = await createInquiriesPipelineHarness();
+    await expect(
+      h.queryService.findAllInquiries({ page: 1, limit: 10, format: 'json', startDate: '2026-12-31', endDate: '2026-12-01' }),
+    ).rejects.toThrow(InquiryInvalidDateRangeException);
+    await expect(h.queryService.findInquiryByIdOrThrow('not-a-uuid')).rejects.toThrow(
+      InquiryInvalidIdException,
+    );
+  });
+
+  it('throws InquiryNotFoundException when detail record is absent in caller branch', async () => {
+    const h = await createInquiriesPipelineHarness();
+    h.readRepo.findById.mockResolvedValue(null);
+    await expect(h.queryService.findInquiryByIdOrThrow(HARNESS_INQUIRY_ID)).rejects.toThrow(
+      InquiryNotFoundException,
+    );
+  });
+
+  it('converts lead atomically using minor-unit plan pricing and balanced ledger write', async () => {
+    const h = await createInquiriesPipelineHarness();
+    const [inquiry] = buildSeededInquiries();
+    h.writeRepo.lockActiveById.mockResolvedValue(inquiry!);
+    h.readRepo.findActivePlanById.mockResolvedValue({
+      id: HARNESS_PLAN_ID,
+      name: 'Gold Monthly',
+      price_minor: 300000,
+      price_1_month_minor: 300000,
+      price_3_month_minor: 800000,
+      price_6_month_minor: 1500000,
+      price_12_month_minor: 2800000,
+      price_custom_minor: null,
+      currency: 'INR',
+    });
+    h.conversionRepo.insertMember.mockResolvedValue('12121212-1212-4121-8121-121212121212');
+    h.conversionRepo.insertSubscription.mockResolvedValue('34343434-3434-4343-8343-343434343434');
+    h.conversionRepo.insertPaymentAndBalancedLedger.mockResolvedValue('56565656-5656-4565-8565-565656565656');
+
+    const result = await h.orchestrator.convertLead(
+      ACTOR,
+      HARNESS_INQUIRY_ID,
+      {
+        name: 'Rahul Sharma',
+        phone: '+919876543210',
+        gender: InquiryLeadGender.MALE,
+        billingCycle: InquiryBillingCycle.ONE_MONTH,
+        planId: HARNESS_PLAN_ID,
+        joinDate: '2026-12-26',
+        paidAmountMinor: 100000,
+        currency: 'INR',
+        paymentMethod: InquiryPaymentMethod.UPI,
+        aadhaar: '123456789012',
+      },
+      IDEM_KEY,
+    );
+
+    expect(result.statusCode).toBe(HttpStatus.CREATED);
+    expect(result.body.data.memberId).toBe('12121212-1212-4121-8121-121212121212');
+    expect(h.conversionRepo.insertMember).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ cachedPaidMinor: 100000, cachedDueMinor: 200000, currency: 'INR' }),
+    );
+    expect(h.conversionRepo.insertPaymentAndBalancedLedger).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ amountMinor: 100000, method: InquiryPaymentMethod.UPI }),
+    );
+    expect(h.writeRepo.markConvertedById).toHaveBeenCalled();
+    expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalled();
+  });
+
+  it('rejects duplicate conversion, missing plan price, and overpayment', async () => {
+    const h = await createInquiriesPipelineHarness();
+    const [inquiry] = buildSeededInquiries();
+
+    h.writeRepo.lockActiveById.mockResolvedValue({ ...inquiry!, status: InquiryStatus.CONVERTED });
+    await expect(
+      h.orchestrator.convertLead(
+        ACTOR,
+        HARNESS_INQUIRY_ID,
+        {
+          name: 'Rahul Sharma',
+          phone: '+919876543210',
+          gender: InquiryLeadGender.MALE,
+          billingCycle: InquiryBillingCycle.ONE_MONTH,
+          planId: HARNESS_PLAN_ID,
+          joinDate: '2026-12-26',
+        },
+        IDEM_KEY,
+      ),
+    ).rejects.toThrow(InquiryAlreadyConvertedException);
+
+    h.writeRepo.lockActiveById.mockResolvedValue(inquiry!);
+    h.readRepo.findActivePlanById.mockResolvedValue({
+      id: HARNESS_PLAN_ID,
+      name: 'Zero Price Plan',
+      price_minor: 0,
+      price_1_month_minor: 0,
+      price_3_month_minor: 0,
+      price_6_month_minor: 0,
+      price_12_month_minor: 0,
+      price_custom_minor: null,
+      currency: 'INR',
+    });
+    await expect(
+      h.orchestrator.convertLead(
+        ACTOR,
+        HARNESS_INQUIRY_ID,
+        {
+          name: 'Rahul Sharma',
+          phone: '+919876543210',
+          gender: InquiryLeadGender.MALE,
+          billingCycle: InquiryBillingCycle.ONE_MONTH,
+          planId: HARNESS_PLAN_ID,
+          joinDate: '2026-12-26',
+        },
+        IDEM_KEY,
+      ),
+    ).rejects.toThrow(InquiryPlanPriceMissingException);
+
+    h.readRepo.findActivePlanById.mockResolvedValue({
+      id: HARNESS_PLAN_ID,
+      name: 'Gold Monthly',
+      price_minor: 300000,
+      price_1_month_minor: 300000,
+      price_3_month_minor: 800000,
+      price_6_month_minor: 1500000,
+      price_12_month_minor: 2800000,
+      price_custom_minor: null,
+      currency: 'INR',
+    });
+    await expect(
+      h.orchestrator.convertLead(
+        ACTOR,
+        HARNESS_INQUIRY_ID,
+        {
+          name: 'Rahul Sharma',
+          phone: '+919876543210',
+          gender: InquiryLeadGender.MALE,
+          billingCycle: InquiryBillingCycle.ONE_MONTH,
+          planId: HARNESS_PLAN_ID,
+          joinDate: '2026-12-26',
+          paidAmountMinor: 500000,
+        },
+        IDEM_KEY,
+      ),
+    ).rejects.toThrow(InquiryInvalidConversionException);
+  });
+});

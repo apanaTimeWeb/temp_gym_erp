@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "comm_history": {
+      "campaigns_fetched": "अभियान इतिहास सफलतापूर्वक लोड हुआ।",
+      "kpis_fetched": "संचार KPI सफलतापूर्वक लोड हुए।"
+    }
+  }
+}

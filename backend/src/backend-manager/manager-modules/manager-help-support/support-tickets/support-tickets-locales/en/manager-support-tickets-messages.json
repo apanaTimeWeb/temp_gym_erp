@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "support_tickets": {
+      "created": "Support ticket raised successfully.",
+      "replied": "Reply sent successfully.",
+      "updated": "Support ticket updated successfully.",
+      "deleted": "Support ticket deleted successfully."
+    }
+  }
+}

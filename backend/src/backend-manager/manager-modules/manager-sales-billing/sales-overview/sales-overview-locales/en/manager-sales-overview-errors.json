@@ -1,0 +1,5 @@
+{
+  "unauthenticated": "Authentication is required.",
+  "invalidDateRange": "Provide valid startDate and endDate where startDate is not after endDate.",
+  "queryFailed": "Unable to load sales overview data right now."
+}

@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "dashboard_overview": {
+      "unauthenticated": "Authentication is required to access dashboard overview.",
+      "invalid_date_range": "Provided startDate must be on or before endDate in YYYY-MM-DD format.",
+      "query_failed": "Unable to load dashboard overview metrics right now."
+    }
+  }
+}

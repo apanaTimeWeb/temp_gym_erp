@@ -1,0 +1,21 @@
+{
+  "submodule": "store-products-catalog",
+  "role": "manager",
+  "domain": "manager-sales-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "STORE.PRODUCT.CREATED",
+    "STORE.PRODUCT.UPDATED",
+    "STORE.PRODUCT.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

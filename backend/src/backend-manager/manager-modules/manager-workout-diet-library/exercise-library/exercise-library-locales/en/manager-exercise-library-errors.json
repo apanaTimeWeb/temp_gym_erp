@@ -1,0 +1,8 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid exercise identifier.",
+  "not_found": "Exercise not found.",
+  "duplicate_name": "An exercise with this name already exists.",
+  "query_failed": "Unable to load exercises at this time.",
+  "mutation_failed": "Unable to update exercise at this time."
+}

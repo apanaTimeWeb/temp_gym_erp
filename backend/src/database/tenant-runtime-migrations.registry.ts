@@ -53,21 +53,37 @@ import { AdminSecurityPermsCreatePermOverridesTable1766478420000 } from '@/backe
 import { AdminSecurityPermsCreateStaffPermOverridesTable1766480880000 } from '@/backend-admin/admin-modules/admin-security/security-permissions-management/permissions-management-migrations/1766480880000-AdminSecurityPerms-CreateStaffPermOverridesTable';
 import { AdminSettingsCreateTenantSettingsTable1766478360000 } from '@/backend-admin/admin-modules/admin-settings/settings-management/management-migrations/1766478360000-AdminSettings-CreateTenantSettingsTable';
 import { ManagerCommAutomationsCreateAutomationsTable1766479740000 } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-migrations/1766479740000-ManagerCommAutomations-CreateAutomationsTable';
+import { ManagerCommAutomationsAddRuleConfigColumns1766482740000 } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-migrations/1766482740000-ManagerCommAutomations-AddRuleConfigColumns';
+import { ManagerCommChurnRecoveryCreateWinBackOutreachTable1766483340000 } from '@/backend-manager/manager-modules/manager-communications/communications-churn-recovery/churn-recovery-migrations/1766483340000-ManagerCommChurnRecovery-CreateWinBackOutreachTable';
+import { ManagerCommComposeCreateManagerCampaignsTable1766483400000 } from '@/backend-manager/manager-modules/manager-communications/communications-compose/compose-migrations/1766483400000-ManagerCommCompose-CreateManagerCampaignsTable';
 import { ManagerGrievancesCreateGrievancesTable1766479860000 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-migrations/1766479860000-ManagerGrievances-CreateGrievancesTable';
+import { ManagerGrievancesAddCategoryMemberNameAndResolution1766482560000 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-migrations/1766482560000-ManagerGrievances-AddCategoryMemberNameAndResolution';
 import { ManagerSupportCreateSupportTicketsTable1766480040000 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-migrations/1766480040000-ManagerSupport-CreateSupportTicketsTable';
+import { ManagerSupportAddTicketNumberCategoryAndMessages1766482680000 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-migrations/1766482680000-ManagerSupport-AddTicketNumberCategoryAndMessages';
 import { ManagerInquiriesCreateInquiriesTable1766479800000 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-migrations/1766479800000-ManagerInquiries-CreateInquiriesTable';
+import { ManagerInquiriesAddPipelineFieldsAndFollowUpStatus1766482500000 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-migrations/1766482500000-ManagerInquiries-AddPipelineFieldsAndFollowUpStatus';
 import { ManagerMaintenanceCreateMaintenanceTable1766479920000 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-migrations/1766479920000-ManagerMaintenance-CreateMaintenanceTable';
+import { ManagerMaintenanceAddVendorCostAndResolution1766482620000 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-migrations/1766482620000-ManagerMaintenance-AddVendorCostAndResolution';
 import { ManagerMembershipLifecycleCreateSubTables1766479680000 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-migrations/1766479680000-ManagerMembershipLifecycle-CreateSubTables';
+import { ManagerMembershipLifecycleAddFreezeAndChangeReqColumns1766482800000 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-migrations/1766482800000-ManagerMembershipLifecycle-AddFreezeAndChangeReqColumns';
 import { ManagerReferralsCreateReferralsTable1766479980000 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-migrations/1766479980000-ManagerReferrals-CreateReferralsTable';
+import { ManagerReferralsAddStatusRewardAndAuditColumns1766482860000 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-migrations/1766482860000-ManagerReferrals-AddStatusRewardAndAuditColumns';
 import { ManagerStoreOrdersCreateOrdersTables1766480160000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-migrations/1766480160000-ManagerStoreOrders-CreateOrdersTables';
 import { ManagerStoreOrdersAddMethodColumn1766482380000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-migrations/1766482380000-ManagerStoreOrders-AddMethodColumn';
+import { ManagerStoreOrdersAddNotesGstAndReturnStatus1766482980000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-migrations/1766482980000-ManagerStoreOrders-AddNotesGstAndReturnStatus';
 import { ManagerStoreProductsCreateProductsTable1766480100000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-migrations/1766480100000-ManagerStoreProducts-CreateProductsTable';
 import { ManagerStoreProductsAddCategoryColumn1766482440000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-migrations/1766482440000-ManagerStoreProducts-AddCategoryColumn';
+import { ManagerStoreProductsAddCatalogDetailColumns1766482920000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-migrations/1766482920000-ManagerStoreProducts-AddCatalogDetailColumns';
 import { ManagerPtAssignmentsCreatePtTables1766480220000 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-migrations/1766480220000-ManagerPtAssignments-CreatePtTables';
+import { ManagerPtAssignmentsAddSessionAndPaymentColumns1766483040000 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-migrations/1766483040000-ManagerPtAssignments-AddSessionAndPaymentColumns';
 import { ManagerTrainerScheduleCreateShiftsTable1766480280000 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/trainer-schedule/trainer-schedule-migrations/1766480280000-ManagerTrainerSchedule-CreateShiftsTable';
+import { ManagerTrainerScheduleAddStatusLocationNotesAndSub1766483100000 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/trainer-schedule/trainer-schedule-migrations/1766483100000-ManagerTrainerSchedule-AddStatusLocationNotesAndSub';
 import { ManagerExerciseLibCreateExercisesTable1766480340000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-migrations/1766480340000-ManagerExerciseLib-CreateExercisesTable';
+import { ManagerExerciseLibAddMuscleGroupsDifficultyAndAudit1766483160000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-migrations/1766483160000-ManagerExerciseLib-AddMuscleGroupsDifficultyAndAudit';
 import { ManagerDietPlansCreateDietTables1766480460000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-migrations/1766480460000-ManagerDietPlans-CreateDietTables';
+import { ManagerDietPlansAddMacrosStatusAndDeletionRequests1766483280000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-migrations/1766483280000-ManagerDietPlans-AddMacrosStatusAndDeletionRequests';
 import { ManagerWorkoutPlansCreateWorkoutTables1766480400000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-migrations/1766480400000-ManagerWorkoutPlans-CreateWorkoutTables';
+import { ManagerWorkoutPlansAddPlanMetadataAndIndexes1766483220000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-migrations/1766483220000-ManagerWorkoutPlans-AddPlanMetadataAndIndexes';
 import { TrainerProgressCreateProgressLogsTable1766480580000 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-migrations/1766480580000-TrainerProgress-CreateProgressLogsTable';
 import { TrainerCoachingSessionsCreateSessionsTable1766480520000 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-migrations/1766480520000-TrainerCoachingSessions-CreateSessionsTable';
 import { TrainerNotesCreateTrainerNotesTable1766480640000 } from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-migrations/1766480640000-TrainerNotes-CreateTrainerNotesTable';
@@ -75,7 +91,7 @@ import { TrainerLeavesCreateLeaveRequestsTable1766480700000 } from '@/backend-tr
 import { TrainerAvailCreateAvailabilityTable1766480760000 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-migrations/1766480760000-TrainerAvail-CreateAvailabilityTable';
 
 /**
- * Authoritative host-level ordered TENANT_DB migrations registry (71 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered TENANT_DB migrations registry (87 migrations total; ZERO globs — Rule 24A).
  */
 export const TENANT_RUNTIME_MIGRATIONS = [
   ...CORE_TENANT_MIGRATIONS,
@@ -149,4 +165,20 @@ export const TENANT_RUNTIME_MIGRATIONS = [
   AdminFinancePaymentsAddSubscriptionAndPlanColumns1766482320000,
   ManagerStoreOrdersAddMethodColumn1766482380000,
   ManagerStoreProductsAddCategoryColumn1766482440000,
+  ManagerInquiriesAddPipelineFieldsAndFollowUpStatus1766482500000,
+  ManagerGrievancesAddCategoryMemberNameAndResolution1766482560000,
+  ManagerMaintenanceAddVendorCostAndResolution1766482620000,
+  ManagerSupportAddTicketNumberCategoryAndMessages1766482680000,
+  ManagerCommAutomationsAddRuleConfigColumns1766482740000,
+  ManagerMembershipLifecycleAddFreezeAndChangeReqColumns1766482800000,
+  ManagerReferralsAddStatusRewardAndAuditColumns1766482860000,
+  ManagerStoreProductsAddCatalogDetailColumns1766482920000,
+  ManagerStoreOrdersAddNotesGstAndReturnStatus1766482980000,
+  ManagerPtAssignmentsAddSessionAndPaymentColumns1766483040000,
+  ManagerTrainerScheduleAddStatusLocationNotesAndSub1766483100000,
+  ManagerExerciseLibAddMuscleGroupsDifficultyAndAudit1766483160000,
+  ManagerWorkoutPlansAddPlanMetadataAndIndexes1766483220000,
+  ManagerDietPlansAddMacrosStatusAndDeletionRequests1766483280000,
+  ManagerCommChurnRecoveryCreateWinBackOutreachTable1766483340000,
+  ManagerCommComposeCreateManagerCampaignsTable1766483400000,
 ] as const;

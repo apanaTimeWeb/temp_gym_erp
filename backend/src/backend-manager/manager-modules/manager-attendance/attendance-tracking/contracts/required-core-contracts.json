@@ -1,0 +1,20 @@
+{
+  "submodule": "attendance-tracking",
+  "role": "manager",
+  "domain": "manager-attendance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "ATTENDANCE.RECORD.MARKED",
+    "ATTENDANCE.RECORD.CHECKED_OUT"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

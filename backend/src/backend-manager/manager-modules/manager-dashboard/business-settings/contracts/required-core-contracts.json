@@ -1,0 +1,20 @@
+{
+  "module": "business-settings",
+  "role": "manager",
+  "domain": "manager-dashboard",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 5,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "ownedTables": [],
+  "sharedOwnerTable": "TENANT_DB.tenant_settings (owner: admin-settings/settings-management; namespaced manager_* keys)",
+  "emittedEvents": [
+    "SETTINGS.TENANT.UPDATED"
+  ],
+  "siblingModuleImports": []
+}

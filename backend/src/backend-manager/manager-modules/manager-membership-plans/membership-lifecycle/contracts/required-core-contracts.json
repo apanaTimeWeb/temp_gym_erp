@@ -1,0 +1,25 @@
+{
+  "submodule": "membership-lifecycle",
+  "role": "manager",
+  "domain": "manager-membership-plans",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "MEMBERSHIP.PLAN.CREATED",
+    "MEMBERSHIP.PLAN.UPDATED",
+    "MEMBERSHIP.PLAN.DELETED",
+    "MEMBERSHIP.CHANGE_REQUEST.CREATED",
+    "MEMBERSHIP.SUBSCRIPTION.ACTIVATED",
+    "MEMBERSHIP.SUBSCRIPTION.RENEWED",
+    "MEMBERSHIP.SUBSCRIPTION.FROZEN"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

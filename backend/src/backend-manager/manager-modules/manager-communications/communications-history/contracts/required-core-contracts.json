@@ -1,0 +1,19 @@
+{
+  "module": "communications-history",
+  "role": "manager",
+  "domain": "manager-communications",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 3,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "ownedTables": [],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.manager_campaigns",
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [],
+  "siblingModuleImports": []
+}

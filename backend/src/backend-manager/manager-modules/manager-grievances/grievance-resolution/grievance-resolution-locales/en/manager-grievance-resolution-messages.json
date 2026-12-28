@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "grievance_resolution": {
+      "created": "Grievance ticket logged successfully.",
+      "updated": "Grievance ticket updated successfully.",
+      "resolved": "Grievance ticket resolved and closed successfully.",
+      "deleted": "Grievance ticket deleted successfully."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "submodule": "inquiries-pipeline",
+  "role": "manager",
+  "domain": "manager-inquiries-crm",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService",
+    "AesEncryptionService"
+  ],
+  "emittedEvents": [
+    "INQUIRIES.INQUIRY.CREATED",
+    "INQUIRIES.INQUIRY.UPDATED",
+    "INQUIRIES.INQUIRY.DELETED",
+    "INQUIRIES.INQUIRY.CONVERTED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

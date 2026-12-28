@@ -1,0 +1,14 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid referral identifier.",
+  "not_found": "Referral not found.",
+  "referrer_not_found": "Referrer member not found in this branch.",
+  "referrer_blacklisted": "Blacklisted members cannot create referrals.",
+  "source_not_found": "Referral source not found.",
+  "duplicate_phone": "An active pending referral already exists for this phone number.",
+  "not_eligible_claim": "Referral is not eligible for reward claim.",
+  "already_claimed": "Referral reward has already been claimed.",
+  "reward_expired": "Referral reward has expired.",
+  "query_failed": "Unable to load referrals at this time.",
+  "mutation_failed": "Unable to process referral action at this time."
+}

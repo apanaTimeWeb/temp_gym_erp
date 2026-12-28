@@ -1,0 +1,39 @@
+{
+  "module": "members-directory",
+  "role": "manager",
+  "domain": "manager-members",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 5,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService"
+  ],
+  "ownedTables": [],
+  "sameDbReferences": [
+    "TENANT_DB.members",
+    "TENANT_DB.branches",
+    "TENANT_DB.staff",
+    "TENANT_DB.membership_plans",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.payments",
+    "TENANT_DB.attendance_records",
+    "TENANT_DB.diet_plans",
+    "TENANT_DB.assigned_diet_plans",
+    "TENANT_DB.workout_plans",
+    "TENANT_DB.assigned_workout_plans",
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [
+    "MEMBERS.MEMBER.CREATED",
+    "MEMBERS.MEMBER.UPDATED",
+    "MEMBERS.MEMBER.DELETED",
+    "MEMBERS.MEMBER.RENEWED",
+    "MEMBERS.PAYMENT.RECORDED",
+    "MEMBERS.DIET_PLAN.ASSIGNED",
+    "MEMBERS.WORKOUT_PLAN.ASSIGNED"
+  ],
+  "siblingModuleImports": []
+}

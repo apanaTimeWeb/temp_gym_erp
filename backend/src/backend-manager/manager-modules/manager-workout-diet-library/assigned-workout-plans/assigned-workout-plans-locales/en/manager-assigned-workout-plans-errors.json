@@ -1,0 +1,4 @@
+{
+  "unauthenticated": "Authentication required.",
+  "query_failed": "Failed to fetch assigned workout plans."
+}

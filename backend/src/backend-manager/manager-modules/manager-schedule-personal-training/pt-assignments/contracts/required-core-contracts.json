@@ -1,0 +1,20 @@
+{
+  "submodule": "pt-assignments",
+  "role": "manager",
+  "domain": "manager-schedule-personal-training",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "PT.ASSIGNMENT.CREATED",
+    "PT.SESSION.COMPLETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

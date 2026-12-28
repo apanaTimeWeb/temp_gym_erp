@@ -1,0 +1,15 @@
+{
+  "messages": {
+    "inquiries_pipeline": {
+      "listLoaded": "Inquiries loaded successfully.",
+      "detailLoaded": "Inquiry details loaded successfully.",
+      "statsLoaded": "Inquiry pipeline statistics loaded successfully.",
+      "plansLoaded": "Inquiry plan options loaded successfully.",
+      "plansSnapshotLoaded": "Membership plan pricing snapshot loaded successfully.",
+      "created": "Inquiry created successfully.",
+      "updated": "Inquiry updated successfully.",
+      "deleted": "Inquiry deleted successfully.",
+      "converted": "Inquiry converted to member successfully."
+    }
+  }
+}

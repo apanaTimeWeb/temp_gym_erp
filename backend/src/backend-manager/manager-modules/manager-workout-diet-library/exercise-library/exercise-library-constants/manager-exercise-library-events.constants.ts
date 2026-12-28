@@ -1,0 +1,6 @@
+// RESPONSIBILITY: Local durable domain event constants for exercise-library (Rules 49, 50).
+export const MANAGER_EXERCISE_LIBRARY_EVENTS = {
+  CREATED: 'WORKOUTS.EXERCISE.CREATED',
+  UPDATED: 'WORKOUTS.EXERCISE.UPDATED',
+  DELETED: 'WORKOUTS.EXERCISE.DELETED',
+} as const;

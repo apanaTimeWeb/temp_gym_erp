@@ -1,0 +1,102 @@
+// RESPONSIBILITY: Concern-split TENANT_DB lookup repository for member/staff attendance dropdowns & subject ownership verification (Rules 7, 39A, 56).
+// FLOW: QueryService/Orchestrator -> LookupRepository -> scoped TENANT_DB SELECT (zero writes).
+import { Injectable } from '@nestjs/common';
+
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
+
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
+
+import type {
+  RawMemberSnapshotRow,
+  RawStaffSnapshotRow,
+  SubjectOwnerRow,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-types/manager-attendance-tracking.types';
+import type { EntityManager } from 'typeorm';
+
+@Injectable()
+export class ManagerAttendanceTrackingLookupRepository {
+  constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
+
+  private async withRunner<T>(work: (q: (sql: string, p?: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, p) => runner.query(sql, p));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
+  async findMemberSnapshots(gymId: string, search: string | undefined, status: string | undefined, limit: number): Promise<RawMemberSnapshotRow[]> {
+    const params: unknown[] = [gymId];
+    const where: string[] = ['m."gym_id" = $1::uuid', 'm."deleted_at" IS NULL'];
+    if (status) {
+      const dbStatus = status === 'BANNED' ? 'BLACKLISTED' : status === 'SUSPENDED' ? 'INACTIVE' : status;
+      if (['ACTIVE', 'FROZEN', 'EXPIRED', 'INACTIVE', 'BLACKLISTED'].includes(dbStatus)) {
+        params.push(dbStatus);
+        where.push(`m."status" = $${params.length}::"members_status_enum"`);
+      }
+    }
+    if (search && search.trim().length > 0) {
+      const esc = search.trim().replace(/[\\%_]/g, '\\$&');
+      params.push(`%${esc}%`);
+      where.push(`(m."full_name" ILIKE $${params.length} ESCAPE '\\' OR m."phone" ILIKE $${params.length} ESCAPE '\\' OR m."member_code" ILIKE $${params.length} ESCAPE '\\')`);
+    }
+    params.push(limit);
+    const sql = `
+      SELECT m."id", m."full_name", m."phone", m."status"::text AS "status", m."joined_date", sub."plan_name"
+      FROM "members" m
+      LEFT JOIN LATERAL (
+        SELECT mp."name" AS "plan_name" FROM "member_subscriptions" ms
+        INNER JOIN "membership_plans" mp ON mp."id" = ms."plan_id" AND mp."gym_id" = m."gym_id"
+        WHERE ms."gym_id" = m."gym_id" AND ms."member_id" = m."id" AND ms."deleted_at" IS NULL
+        ORDER BY (ms."status" = 'ACTIVE') DESC, ms."end_date" DESC LIMIT 1
+      ) sub ON true
+      WHERE ${where.join(' AND ')}
+      ORDER BY m."full_name" ASC, m."id" ASC
+      LIMIT $${params.length}::int`;
+    return this.withRunner(async (q) => extractReturningRows<RawMemberSnapshotRow>(await q(sql, params)));
+  }
+
+  async findStaffSnapshots(gymId: string, search: string | undefined, status: string | undefined, limit: number): Promise<RawStaffSnapshotRow[]> {
+    const params: unknown[] = [gymId];
+    const where: string[] = ['s."gym_id" = $1::uuid', 's."deleted_at" IS NULL', `s."status" <> 'TERMINATED'`];
+    if (status && ['ACTIVE', 'ON_LEAVE', 'INACTIVE'].includes(status)) {
+      params.push(status);
+      where.push(`s."status" = $${params.length}::"staff_status_enum"`);
+    }
+    if (search && search.trim().length > 0) {
+      const esc = search.trim().replace(/[\\%_]/g, '\\$&');
+      params.push(`%${esc}%`);
+      where.push(`(s."full_name" ILIKE $${params.length} ESCAPE '\\' OR COALESCE(s."role_code",'') ILIKE $${params.length} ESCAPE '\\' OR COALESCE(s."designation",'') ILIKE $${params.length} ESCAPE '\\')`);
+    }
+    params.push(limit);
+    const sql = `
+      SELECT s."id", s."full_name", s."role_code", s."designation", s."phone", s."status"::text AS "status"
+      FROM "staff" s
+      WHERE ${where.join(' AND ')}
+      ORDER BY s."full_name" ASC, s."id" ASC
+      LIMIT $${params.length}::int`;
+    return this.withRunner(async (q) => extractReturningRows<RawStaffSnapshotRow>(await q(sql, params)));
+  }
+
+  async findActiveMemberOwner(manager: EntityManager, gymId: string, memberId: string): Promise<SubjectOwnerRow | null> {
+    const raw: unknown = await manager.query(
+      `SELECT "id", "branch_id", "full_name" FROM "members" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [gymId, memberId],
+    );
+    return extractReturningRows<SubjectOwnerRow>(raw)[0] ?? null;
+  }
+
+  async findActiveStaffOwner(manager: EntityManager, gymId: string, staffId: string): Promise<SubjectOwnerRow | null> {
+    const raw: unknown = await manager.query(
+      `SELECT "id", "primary_branch_id" AS "branch_id", "full_name", "role_code" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [gymId, staffId],
+    );
+    return extractReturningRows<SubjectOwnerRow>(raw)[0] ?? null;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "messages": {
+    "fetched": "Profile fetched successfully.",
+    "updated": "Profile updated successfully.",
+    "passwordUpdated": "Password updated successfully."
+  }
+}

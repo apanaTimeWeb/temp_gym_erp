@@ -1,0 +1,55 @@
+{
+  "info": {
+    "name": "Manager Sales & Billing — Store Products Catalog",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Store Summary",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/store/summary" }
+    },
+    {
+      "name": "List Store Products",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/store/products?page=1&limit=10" }
+    },
+    {
+      "name": "Get Store Product By ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/store/products/{{productId}}" }
+    },
+    {
+      "name": "Create Store Product",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Idempotency-Key", "value": "{{uuid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Whey Protein (2kg)\",\n  \"category\": \"Supplements\",\n  \"price\": 450000,\n  \"stock\": 25,\n  \"sku\": \"SUP-WHEY-001\",\n  \"unit\": \"Tub\",\n  \"costPrice\": 380000,\n  \"reorderThreshold\": 10\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/manager/store/products"
+      }
+    },
+    {
+      "name": "Update Store Product",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Idempotency-Key", "value": "{{uuid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"stock\": 30\n}" },
+        "url": "{{baseUrl}}/api/v1/manager/store/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Delete Store Product",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/store/products/{{productId}}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Smart Gym 360 — Manager Maintenance API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Maintenance Requests",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/maintenance?page=1&limit=50" }
+    },
+    {
+      "name": "Maintenance Stats",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/maintenance/stats" }
+    },
+    {
+      "name": "Get Maintenance Ticket By ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/maintenance/{{ticketId}}" }
+    },
+    {
+      "name": "Create Maintenance Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/maintenance",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"AC not cooling\",\"equipment\":\"AC Unit - Cardio Zone\",\"priority\":\"HIGH\",\"estimatedCostMinor\":150000,\"currency\":\"INR\"}"
+        }
+      }
+    },
+    {
+      "name": "Resolve Maintenance Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/maintenance/{{ticketId}}/resolve"
+      }
+    },
+    {
+      "name": "Update Maintenance Request",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/maintenance/{{ticketId}}",
+        "body": { "mode": "raw", "raw": "{\"status\":\"IN_PROGRESS\"}" }
+      }
+    },
+    {
+      "name": "Delete Maintenance Request",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/maintenance/{{ticketId}}"
+      }
+    }
+  ]
+}

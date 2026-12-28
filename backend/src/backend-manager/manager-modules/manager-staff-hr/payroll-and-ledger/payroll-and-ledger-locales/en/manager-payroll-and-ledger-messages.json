@@ -1,0 +1,11 @@
+{
+  "payrollsFetched": "Payrolls fetched.",
+  "payrollFetched": "Payroll fetched.",
+  "payrollCreated": "Payroll created.",
+  "payrollGenerated": "Payrolls generated.",
+  "payrollUpdated": "Payroll updated.",
+  "summaryFetched": "HR summary fetched.",
+  "ledgerFetched": "Staff ledger fetched.",
+  "advanceRecorded": "Salary advance recorded.",
+  "duePaid": "Due payment recorded."
+}

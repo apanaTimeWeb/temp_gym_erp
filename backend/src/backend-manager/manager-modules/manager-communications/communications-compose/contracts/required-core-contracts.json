@@ -1,0 +1,26 @@
+{
+  "module": "communications-compose",
+  "role": "manager",
+  "domain": "manager-communications",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 5,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "ownedTables": [
+    "TENANT_DB.manager_campaigns"
+  ],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.members",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [
+    "COMM.CAMPAIGN.QUEUED"
+  ],
+  "siblingModuleImports": []
+}

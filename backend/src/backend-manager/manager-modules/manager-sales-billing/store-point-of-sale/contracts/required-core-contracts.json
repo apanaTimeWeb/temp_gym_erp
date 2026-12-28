@@ -1,0 +1,27 @@
+{
+  "module": "store-point-of-sale",
+  "role": "manager",
+  "domain": "manager-sales-billing",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 4,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "sharedDbAuthorizedWrites": [
+    "TENANT_DB.store_orders",
+    "TENANT_DB.store_order_items",
+    "TENANT_DB.store_products"
+  ],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.tenant_settings",
+    "TENANT_DB.members"
+  ],
+  "emittedEvents": [
+    "STORE.ORDER.CREATED"
+  ],
+  "siblingModuleImports": []
+}

@@ -1,0 +1,20 @@
+{
+  "errors": {
+    "membership_lifecycle": {
+      "unauthenticated": "Authentication is required.",
+      "invalid_id": "Provided identifier is not a valid UUID.",
+      "invalid_date_range": "End date must be on or after start date.",
+      "plan_not_found": "The requested membership plan was not found.",
+      "plan_in_use": "Plan cannot be deleted while active subscriptions reference it.",
+      "plan_price_missing": "Plan must have a positive minor-unit price before activation.",
+      "plan_freeze_disallowed": "The member current plan does not allow freezing.",
+      "member_not_found": "Member does not exist in this branch.",
+      "member_blacklisted": "Blacklisted members cannot activate, renew, or freeze plans.",
+      "subscription_not_found": "No eligible membership subscription found for this member.",
+      "subscription_already_active": "Member already has an active overlapping subscription.",
+      "subscription_not_freezable": "Only ACTIVE subscriptions can be frozen.",
+      "query_failed": "Unable to load membership plan data right now.",
+      "mutation_failed": "Unable to process membership lifecycle change right now."
+    }
+  }
+}

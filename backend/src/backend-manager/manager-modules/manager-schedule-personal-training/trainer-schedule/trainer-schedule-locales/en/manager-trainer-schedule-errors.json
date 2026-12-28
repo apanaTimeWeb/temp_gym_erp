@@ -1,0 +1,12 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid shift identifier.",
+  "invalid_time_range": "End time must be after start time.",
+  "self_substitute": "A trainer cannot substitute for themselves.",
+  "not_found": "Trainer shift not found.",
+  "trainer_not_found": "Trainer not found in this branch.",
+  "substitute_not_found": "Substitute trainer not found in this branch.",
+  "overlap": "Shift overlaps an existing active shift for this trainer.",
+  "query_failed": "Unable to load trainer schedule at this time.",
+  "mutation_failed": "Unable to update trainer shift at this time."
+}

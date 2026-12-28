@@ -1,0 +1,9 @@
+{
+  "unauthenticated": "Kripya pehle login karein.",
+  "invalid_id": "Product ID sahi nahi hai.",
+  "not_found": "Product nahi mila.",
+  "duplicate_sku": "Is branch mein is SKU ka product pehle se maujood hai.",
+  "invalid_image_url": "Product image URL sirf HTTPS hona chahiye.",
+  "query_failed": "Abhi store catalog load nahi ho saka.",
+  "mutation_failed": "Abhi store catalog update nahi ho saka."
+}

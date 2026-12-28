@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "unauthenticated": "कृपया आगे बढ़ने से पहले लॉग इन करें।",
+    "notFound": "खर्च रिकॉर्ड नहीं मिला।",
+    "duplicateReference": "इस बिल/रेफरेंस नंबर वाला खर्च पहले से मौजूद है।",
+    "invalidDateRange": "मान्य startDate और endDate दें जहाँ startDate, endDate के बाद न हो।",
+    "invalidPaymentMode": "यह भुगतान माध्यम समर्थित नहीं है।",
+    "invalidReceiptUrl": "रसीद URL http:// या https:// से शुरू होना चाहिए।",
+    "emptyUpdate": "अपडेट करने के लिए कम से कम एक फ़ील्ड प्रदान करें।",
+    "constraintViolation": "खर्च डेटा डेटाबेस नियम का उल्लंघन करता है।",
+    "queryFailed": "अभी खर्च डेटा लोड नहीं हो सका।"
+  }
+}

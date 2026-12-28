@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "unauthenticated": "कृपया आगे बढ़ने से पहले लॉग इन करें।",
+    "memberNotFound": "सदस्य नहीं मिला।",
+    "planNotFound": "चयनित सदस्यता प्लान नहीं मिला।",
+    "dietNotFound": "चयनित डाइट प्लान नहीं मिला।",
+    "workoutNotFound": "चयनित वर्कआउट प्लान नहीं मिला।",
+    "duplicateMember": "इस फ़ोन, ईमेल या कोड वाला सदस्य पहले से मौजूद है।",
+    "invalidDateRange": "expiryFrom, expiryTo के बाद नहीं होना चाहिए।",
+    "emptyUpdate": "अपडेट करने के लिए कम से कम एक फ़ील्ड प्रदान करें।",
+    "constraintViolation": "सदस्य डेटा डेटाबेस नियम का उल्लंघन करता है।",
+    "queryFailed": "अभी सदस्य डेटा लोड नहीं हो सका।"
+  }
+}

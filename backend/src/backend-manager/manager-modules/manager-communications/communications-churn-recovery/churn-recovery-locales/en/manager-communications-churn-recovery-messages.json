@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "churn_recovery": {
+      "churned_fetched": "Churned members fetched successfully.",
+      "kpis_fetched": "Churn recovery KPIs fetched successfully.",
+      "win_back_queued": "Win-back outreach queued for delivery."
+    }
+  }
+}

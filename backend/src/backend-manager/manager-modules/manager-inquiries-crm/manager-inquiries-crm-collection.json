@@ -1,0 +1,23 @@
+{
+  "info": {
+    "name": "Manager Inquiries CRM",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "inquiryId", "value": "" },
+    { "key": "idempotencyKey", "value": "{{$guid}}" }
+  ],
+  "item": [
+    { "name": "Get Inquiry Stats", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/manager/inquiries/stats" } },
+    { "name": "Get Plan Options", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/manager/inquiries/plans" } },
+    { "name": "Get Plans Snapshot", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/manager/inquiries/plans-snapshot" } },
+    { "name": "List Inquiries", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/manager/inquiries?page=1&limit=10" } },
+    { "name": "Get Inquiry By ID", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/manager/inquiries/{{inquiryId}}" } },
+    { "name": "Create Inquiry", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Rahul Sharma\",\"phone\":\"+919876543210\",\"email\":\"rahul.s@example.com\",\"interest\":\"Personal Training\",\"source\":\"Walk-in\"}" }, "url": "{{baseUrl}}/api/v1/manager/inquiries" } },
+    { "name": "Update Inquiry", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"FOLLOW_UP\",\"notes\":\"Scheduled trial visit.\"}" }, "url": "{{baseUrl}}/api/v1/manager/inquiries/{{inquiryId}}" } },
+    { "name": "Convert Inquiry Lead", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Rahul Sharma\",\"phone\":\"+919876543210\",\"gender\":\"MALE\",\"billingCycle\":\"ONE_MONTH\",\"planId\":\"00000000-0000-4000-8000-000000000000\",\"joinDate\":\"2026-12-26\",\"paidAmountMinor\":100000,\"currency\":\"INR\",\"paymentMethod\":\"UPI\"}" }, "url": "{{baseUrl}}/api/v1/manager/inquiries/{{inquiryId}}/convert" } },
+    { "name": "Delete Inquiry", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }], "url": "{{baseUrl}}/api/v1/manager/inquiries/{{inquiryId}}" } }
+  ]
+}

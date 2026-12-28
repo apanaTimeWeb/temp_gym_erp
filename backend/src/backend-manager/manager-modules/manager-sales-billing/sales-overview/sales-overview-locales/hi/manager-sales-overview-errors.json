@@ -1,0 +1,5 @@
+{
+  "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+  "invalidDateRange": "मान्य startDate और endDate दें जहाँ startDate, endDate के बाद न हो।",
+  "queryFailed": "अभी बिक्री सारांश डेटा लोड नहीं हो पा रहा है।"
+}
