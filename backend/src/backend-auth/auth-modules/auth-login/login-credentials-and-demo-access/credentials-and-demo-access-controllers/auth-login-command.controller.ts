@@ -37,6 +37,10 @@ export class AuthLoginCommandController {
   })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid credentials.' })
   @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Account is inactive or has no active workspace access.',
+  })
+  @ApiResponse({
     status: HttpStatus.CONFLICT,
     description: 'Idempotency key reused with different credentials.',
   })

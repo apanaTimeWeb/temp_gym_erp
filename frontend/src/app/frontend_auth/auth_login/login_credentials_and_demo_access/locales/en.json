@@ -44,11 +44,37 @@
       "MANAGER": "Manager",
       "TRAINER": "Trainer"
     },
+    "SKIP_TO_SIGN_IN": "Skip to sign in",
+    "BRAND_HOME_ARIA": "GymSmart home",
+    "BRAND_ERP_SUFFIX": "360 ERP",
+    "GYMSMART_SIGN_IN_TITLE": "Sign in",
+    "GYMSMART_SIGN_IN_SUBTITLE": "Enter your account email and password.",
+    "GYMSMART_HEADLINE_PRIMARY": "Gym operations.",
+    "GYMSMART_HEADLINE_SECONDARY": "One workspace.",
+    "GYMSMART_DESCRIPTION": "For gym owners, operations teams, trainers and platform staff.",
+    "GYMSMART_NEED_HELP": "Need help accessing your account? Contact your administrator.",
+    "QUICK_ACCESS_ARIA": "Quick access for local development",
+    "QUICK_ACCESS_LABEL": "Quick access",
+    "QUICK_ACCESS_DEV_BADGE": "· Development only",
+    "QUICK_ACCESS_MISSING_CREDS": "Local test credentials for this role are not configured.",
     "VALIDATION": {
+      "EMAIL_REQUIRED": "Enter your email address.",
       "EMAIL_INVALID": "Please enter a valid email address",
+      "PASSWORD_REQUIRED": "Enter your password.",
       "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters"
     },
     "ERRORS": {
+      "INVALID_REQUEST": "Invalid login request.",
+      "INVALID_INPUT": "Please correct the highlighted fields.",
+      "INVALID_CREDENTIALS": "Invalid email or password.",
+      "ACCOUNT_INACTIVE": "This account is inactive or has no active workspace access.",
+      "ACCOUNT_LOCKED": "Too many failed login attempts. Account is temporarily locked.",
+      "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+      "IDEMPOTENCY_REQUIRED": "This authentication request could not be completed safely. Please try again.",
+      "IDEMPOTENCY_CONFLICT": "This authentication request was already used for a different action.",
+      "DEMO_DISABLED": "Development demo login is disabled.",
+      "DEMO_INVALID_ROLE": "The selected demo role is not available.",
+      "UPSTREAM_UNAVAILABLE": "Authentication service is temporarily unavailable. Please try again.",
       "UNAVAILABLE": "We could not sign you in. Please try again."
     },
     "CLIENT_ERROR": {

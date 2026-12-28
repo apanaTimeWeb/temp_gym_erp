@@ -27,17 +27,18 @@ vi.mock('@/app/frontend_auth/auth_login/login_credentials_and_demo_access/compon
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/components/gymsmart/GymSmartLogin', () => ({
-  default: ({ homeHref, ribbonSrc }: { homeHref?: string; ribbonSrc?: string }) => (
-    <div data-testid="auth_login-gymsmart-login" data-home={homeHref} data-ribbon={ribbonSrc} />
+  default: ({ homeHref, ribbonSrc, showQuickAccess }: { homeHref?: string; ribbonSrc?: string; showQuickAccess?: boolean }) => (
+    <div data-testid="auth_login-gymsmart-login" data-home={homeHref} data-ribbon={ribbonSrc} data-demo={String(showQuickAccess)} />
   ),
 }));
 
 
 describe('AuthLoginMain', () => {
-  it('renders GymSmartLogin wired with the ERP home route and ribbon asset within the error boundary', () => {
+  it('renders GymSmartLogin wired with the ERP home route, ribbon asset, and demo gate within the error boundary', () => {
     render(<AuthLoginMain />);
     const el = screen.getByTestId('auth_login-gymsmart-login');
     expect(el).toHaveAttribute('data-home', '/');
     expect(el).toHaveAttribute('data-ribbon', '/images/gymsmart-ribbon.png');
+    expect(el).toHaveAttribute('data-demo', 'false');
   });
 });

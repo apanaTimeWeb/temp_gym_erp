@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { AuthLoginRoleConstants, AuthLoginSessionConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessServerConstants';
 export const AuthLoginRoleSchema = z.enum([AuthLoginRoleConstants.SUPERADMIN, AuthLoginRoleConstants.ADMIN, AuthLoginRoleConstants.MANAGER, AuthLoginRoleConstants.TRAINER]);
 export const AuthLoginUserSchema = z.object({ id:z.string().min(1), name:z.string().min(1), email:z.string().email(), role:AuthLoginRoleSchema, tenantId:z.string().min(1).optional() });
-export const AuthLoginCredentialsSchema = z.object({ email:z.string().email(), password:z.string().min(AuthLoginSessionConstants.PASSWORD_MIN_LENGTH) });
+export const AuthLoginCredentialsSchema = z.object({ email: z.string().email().max(254), password: z.string().min(AuthLoginSessionConstants.PASSWORD_MIN_LENGTH).max(128) });
 export const AuthDemoLoginRequestSchema = z.object({ role:AuthLoginRoleSchema });
 const authPaginationMeta = z.object({ total:z.number().int().nonnegative(), page:z.number().int().positive(), limit:z.number().int().positive(), totalPages:z.number().int().nonnegative(), hasNextPage:z.boolean(), hasPrevPage:z.boolean() });
 const authShape = { success:z.boolean(), message:z.string(), data:z.unknown().nullable(), meta:authPaginationMeta.optional(), error:z.string().optional(), errorCode:z.string().optional(), statusCode:z.number().int().optional(), validationErrors:z.array(z.object({field:z.string(),message:z.string()})).optional() };

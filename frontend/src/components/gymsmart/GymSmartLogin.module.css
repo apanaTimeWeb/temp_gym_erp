@@ -112,7 +112,7 @@
 .quickAccessLabel { margin: 0 0 6px; text-align: center; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.5; }
 .quickAccessLabel span { font-weight: 400; }
 .quickAccessRow { display: flex; flex-wrap: nowrap; align-items: center; justify-content: safe center; gap: 4px; overflow-x: auto; padding: 4px; }
-.quickAccessButton { flex: 0 0 auto; height: 26px; padding: 0 8px; border: 1px solid var(--input-border); border-radius: 4px; background: transparent; color: var(--text); font-size: 11px; font-weight: 550; line-height: 1; white-space: nowrap; }
+.quickAccessButton { flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 6px; background: transparent; color: var(--text); font-size: 12px; font-weight: 550; line-height: 1; white-space: nowrap; }
 .quickAccessButton:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--entry-focus); }
 .quickAccessButton[aria-pressed="true"] { border-color: var(--entry-focus); background: var(--primary-subtle); color: var(--text); }
 .quickAccessButton:focus-visible { outline-offset: 1px !important; }

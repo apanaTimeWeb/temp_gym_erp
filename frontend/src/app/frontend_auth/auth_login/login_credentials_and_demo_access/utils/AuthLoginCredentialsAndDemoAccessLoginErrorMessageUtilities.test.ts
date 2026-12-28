@@ -11,9 +11,9 @@ import { AuthLoginErrorMessageUtilities } from '@/app/frontend_auth/auth_login/l
 describe('AuthLoginErrorMessageUtilities', () => {
   const translate = vi.fn((key: string) => `translated:${key}`);
 
-  it('maps a recognized machine code to a module-owned safe message', () => {
+  it('maps a recognized machine code to a localized safe message key', () => {
     const error = new AuthApiError('Backend says no; internal detail', AuthErrorConstants.CODE.BACKEND_REJECTED);
-    expect(AuthLoginErrorMessageUtilities.getSafeMessage(error, translate)).toBe(AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS);
+    expect(AuthLoginErrorMessageUtilities.getSafeMessage(error, translate)).toBe('translated:ERRORS.INVALID_CREDENTIALS');
   });
 
   it('never exposes an arbitrary upstream message, even when its error code is unknown', () => {
@@ -25,8 +25,12 @@ describe('AuthLoginErrorMessageUtilities', () => {
     expect(AuthLoginErrorMessageUtilities.getSafeMessage(new AuthApiError('private upstream details'), translate)).toBe('translated:ERRORS.UNAVAILABLE');
   });
 
-  it('uses the mapped safe message for recognized upstream-unavailable codes', () => {
-    expect(AuthLoginErrorMessageUtilities.getSafeMessage(new AuthApiError('any upstream message', AuthErrorConstants.CODE.UPSTREAM_UNAVAILABLE), translate)).toBe(AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE);
+  it('uses the translated safe message key for recognized upstream-unavailable codes', () => {
+    expect(AuthLoginErrorMessageUtilities.getSafeMessage(new AuthApiError('any upstream message', AuthErrorConstants.CODE.UPSTREAM_UNAVAILABLE), translate)).toBe('translated:ERRORS.UPSTREAM_UNAVAILABLE');
     expect(AuthLoginErrorMessageUtilities.getSafeMessage(new Error('secret'), translate)).toBe('translated:ERRORS.UNAVAILABLE');
+  });
+
+  it('maps known English safe message text back to the localized translation key when errorCode is absent', () => {
+    expect(AuthLoginErrorMessageUtilities.getSafeMessage(new AuthApiError(AuthErrorConstants.MESSAGE.ACCOUNT_LOCKED), translate)).toBe('translated:ERRORS.ACCOUNT_LOCKED');
   });
 });

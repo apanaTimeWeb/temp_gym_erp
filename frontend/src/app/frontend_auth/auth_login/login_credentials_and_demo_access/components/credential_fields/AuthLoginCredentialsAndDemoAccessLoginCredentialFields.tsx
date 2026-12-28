@@ -31,7 +31,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
           {t('FORM_EMAIL_LABEL')}
         </label>
         <div className="relative">
-          <Mail size={18} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <Mail size={18} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             id="login-email"
             data-testid="auth_login-form-email"
@@ -48,7 +48,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             placeholder={t('FORM_EMAIL_PLACEHOLDER')}
           />
           {emailIsValid && (
-            <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-email-success" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-success-text" />
+            <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-email-success" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-success-text" />
           )}
         </div>
         {errors.email && <p id="login-email-error" data-testid="auth_login-form-email-error" className="text-xs text-danger-text" role="alert">{errors.email.message}</p>}
@@ -59,12 +59,13 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
           {t('FORM_PASSWORD_LABEL')}
         </label>
         <div className="relative">
-          <Lock size={18} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <Lock size={18} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             id="login-password"
             data-testid="auth_login-form-password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
+            maxLength={128}
             {...register('password')}
             disabled={isSubmitting}
             readOnly={isReadOnly}
@@ -75,7 +76,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             placeholder={t('FORM_PASSWORD_PLACEHOLDER')}
           />
           {passwordIsValid && (
-            <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-password-success" className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-success-text" />
+            <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-password-success" className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-success-text" />
           )}
           <button
             type="button"
@@ -86,7 +87,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             onClick={onTogglePassword}
             className="absolute right-1.5 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-text-secondary motion-safe:transition-colors motion-safe:duration-base hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {showPassword ? <EyeOff size={18} strokeWidth={1.7} aria-hidden="true" /> : <Eye size={18} strokeWidth={1.7} aria-hidden="true" />}
+            {showPassword ? <EyeOff size={18} strokeWidth={2} aria-hidden="true" /> : <Eye size={18} strokeWidth={2} aria-hidden="true" />}
           </button>
         </div>
         {errors.password && <p id="login-password-error" data-testid="auth_login-form-password-error" className="text-xs text-danger-text" role="alert">{errors.password.message}</p>}

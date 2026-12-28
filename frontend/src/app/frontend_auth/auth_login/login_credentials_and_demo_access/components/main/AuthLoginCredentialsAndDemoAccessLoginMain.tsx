@@ -11,7 +11,11 @@ import { env } from '@/config/env';
 
 import GymSmartLogin from '@/components/gymsmart/GymSmartLogin';
 
-import type { DemoRole, LoginInput } from '@/components/gymsmart/auth';
+import { LoginSubmissionError, type DemoRole, type LoginInput } from '@/components/gymsmart/auth';
+
+import { AuthApiError } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/api/AuthLoginCredentialsAndDemoAccessApiError';
+
+import { AuthClientRuntimeConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessClientRuntimeConfig';
 
 import type { AuthRole } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessContracts';
 
@@ -74,7 +78,11 @@ export default function AuthLoginMain() {
       credentialIntentRef.current = null;
       navigateToDashboard(AuthRoleRedirectUtilities.getDashboardRoute(result.role));
     } catch (error) {
-      throw new Error(AuthLoginErrorMessageUtilities.getSafeMessage(error, t));
+      const safeMessage = AuthLoginErrorMessageUtilities.getSafeMessage(error, t);
+      if (error instanceof AuthApiError && error.validationErrors?.length) {
+        throw new LoginSubmissionError(safeMessage, error.validationErrors);
+      }
+      throw new Error(safeMessage);
     }
   }, [mutateCredentials, navigateToDashboard, t]);
 
@@ -100,6 +108,7 @@ export default function AuthLoginMain() {
       <GymSmartLogin
         homeHref="/"
         ribbonSrc="/images/gymsmart-ribbon.png"
+        showQuickAccess={AuthClientRuntimeConfig.isLoginDemoEnabled()}
         onSignIn={handleSignIn}
         onDemoLogin={handleDemoLogin}
       />

@@ -1,5 +1,17 @@
 export type DemoRole = "superadmin" | "admin" | "manager" | "trainer";
 export type LoginInput = { email: string; password: string; remember: boolean };
+export type LoginFieldError = { field: string; message: string };
+
+/** Preserves safe field-level validation errors across the sign-in presentation boundary. */
+export class LoginSubmissionError extends Error {
+  public readonly validationErrors?: LoginFieldError[];
+
+  public constructor(message: string, validationErrors?: LoginFieldError[]) {
+    super(message);
+    this.name = "LoginSubmissionError";
+    this.validationErrors = validationErrors;
+  }
+}
 
 const endpoints = {
   login: process.env.NEXT_PUBLIC_GYMSMART_LOGIN_ENDPOINT,

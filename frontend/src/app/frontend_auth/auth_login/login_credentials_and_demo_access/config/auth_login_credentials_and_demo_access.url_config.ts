@@ -16,6 +16,6 @@ export const AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API = {
   PROXY_SESSION: '/frontend_auth/auth/session',
   PROXY_DEMO_LOGIN: '/frontend_auth/auth/demo_login',
   PROXY_DEMO_LOGIN_ALIAS: '/frontend_auth/auth/demo-login',
-  BACKEND_LOGIN: '/auth/login',
-  BACKEND_ME: '/auth/me',
+  BACKEND_LOGIN: '/api/v1/auth/login',
+  BACKEND_ME: '/api/v1/auth/me',
 } as const;

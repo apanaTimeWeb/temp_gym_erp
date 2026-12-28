@@ -18,5 +18,5 @@ export const AuthLoginFormSchema = (translate: AuthLoginFormTranslator) =>
     password: z.string().min(
       AuthLoginConstants.PASSWORD_MIN_LENGTH,
       translate(AuthLoginFormTranslationKeys.PASSWORD_MIN_LENGTH),
-    ),
+    ).max(128, translate(AuthLoginFormTranslationKeys.PASSWORD_MIN_LENGTH)),
   });

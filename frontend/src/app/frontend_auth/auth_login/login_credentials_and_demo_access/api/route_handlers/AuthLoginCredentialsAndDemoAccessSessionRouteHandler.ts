@@ -132,31 +132,55 @@ export async function POST(request: NextRequest) {
     }
 
     if (!backendResponse.ok) {
-      const responseStatus = backendResponse.status >= StatusCodes.BAD_REQUEST && backendResponse.status < StatusCodes.INTERNAL_SERVER_ERROR
-        ? backendResponse.status
-        : StatusCodes.BAD_GATEWAY;
-      const safeMessage = responseStatus === StatusCodes.BAD_REQUEST
-        ? AuthErrorConstants.MESSAGE.INVALID_INPUT
-        : responseStatus === StatusCodes.UNAUTHORIZED || responseStatus === StatusCodes.FORBIDDEN
-          ? AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS
-          : AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE;
-      const safeStatus = responseStatus === StatusCodes.BAD_REQUEST
-        || responseStatus === StatusCodes.UNAUTHORIZED
-        || responseStatus === StatusCodes.FORBIDDEN
-        ? responseStatus
-        : StatusCodes.BAD_GATEWAY;
-      const safeCode = safeStatus === StatusCodes.BAD_REQUEST
-        ? AuthErrorConstants.CODE.INVALID_INPUT
-        : safeStatus === StatusCodes.UNAUTHORIZED || safeStatus === StatusCodes.FORBIDDEN
-          ? AuthErrorConstants.CODE.BACKEND_REJECTED
-          : AuthErrorConstants.CODE.UPSTREAM_UNAVAILABLE;
+      const upstreamCode = parsedBackend.data.errorCode;
+      if (backendResponse.status === StatusCodes.BAD_REQUEST) {
+        return AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.INVALID_INPUT,
+          StatusCodes.BAD_REQUEST,
+          AuthErrorConstants.NAME.VALIDATION,
+          AuthErrorConstants.CODE.INVALID_INPUT,
+          parsedBackend.data.validationErrors,
+        );
+      }
+      if (backendResponse.status === StatusCodes.UNAUTHORIZED) {
+        return AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS,
+          StatusCodes.UNAUTHORIZED,
+          AuthErrorConstants.NAME.AUTHENTICATION_FAILED,
+          AuthErrorConstants.CODE.BACKEND_REJECTED,
+        );
+      }
+      if (backendResponse.status === StatusCodes.FORBIDDEN) {
+        const isInactive = upstreamCode === AuthErrorConstants.CODE.ACCOUNT_INACTIVE;
+        return AuthApiResponseUtilities.failure(
+          isInactive ? AuthErrorConstants.MESSAGE.ACCOUNT_INACTIVE : AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS,
+          StatusCodes.FORBIDDEN,
+          isInactive ? AuthErrorConstants.NAME.FORBIDDEN : AuthErrorConstants.NAME.AUTHENTICATION_FAILED,
+          isInactive ? AuthErrorConstants.CODE.ACCOUNT_INACTIVE : AuthErrorConstants.CODE.BACKEND_REJECTED,
+        );
+      }
+      if (backendResponse.status === StatusCodes.CONFLICT) {
+        return AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.IDEMPOTENCY_CONFLICT,
+          StatusCodes.CONFLICT,
+          AuthErrorConstants.NAME.CONFLICT,
+          AuthErrorConstants.CODE.IDEMPOTENCY_CONFLICT,
+        );
+      }
+      if (backendResponse.status === StatusCodes.TOO_MANY_REQUESTS) {
+        const isLocked = upstreamCode === AuthErrorConstants.CODE.ACCOUNT_LOCKED;
+        return AuthApiResponseUtilities.failure(
+          isLocked ? AuthErrorConstants.MESSAGE.ACCOUNT_LOCKED : AuthErrorConstants.MESSAGE.RATE_LIMITED,
+          StatusCodes.TOO_MANY_REQUESTS,
+          AuthErrorConstants.NAME.TOO_MANY_REQUESTS,
+          isLocked ? AuthErrorConstants.CODE.ACCOUNT_LOCKED : AuthErrorConstants.CODE.RATE_LIMITED,
+        );
+      }
       return AuthApiResponseUtilities.failure(
-        safeMessage,
-        safeStatus,
-        safeStatus === StatusCodes.BAD_GATEWAY
-          ? AuthErrorConstants.NAME.UPSTREAM_UNAVAILABLE
-          : AuthErrorConstants.NAME.AUTHENTICATION_FAILED,
-        safeCode,
+        AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE,
+        StatusCodes.BAD_GATEWAY,
+        AuthErrorConstants.NAME.UPSTREAM_UNAVAILABLE,
+        AuthErrorConstants.CODE.UPSTREAM_UNAVAILABLE,
       );
     }
 
@@ -170,6 +194,10 @@ export async function POST(request: NextRequest) {
     }
 
     const response = AuthApiResponseUtilities.success(AuthResponseMessages.LOGIN_SUCCESS, parsedBackend.data.data.user);
+    const cacheHeader = backendResponse.headers?.get('x-cache');
+    if (cacheHeader === 'IDEMPOTENCY_HIT') {
+      response.headers.set('X-Cache', 'IDEMPOTENCY_HIT');
+    }
     AuthCookieUtilities.setSession(
       response,
       parsedBackend.data.data.accessToken,

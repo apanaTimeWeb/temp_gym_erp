@@ -41,6 +41,8 @@ const translations: Record<string, string> = {
   OFFLINE: 'Connection unavailable. Check your internet connection and try again.', QUICK_DEMOS: 'Development Demo Logins', DEMO_LOADING: 'Loading demo…',
   SHOW_PASSWORD: 'Show password', HIDE_PASSWORD: 'Hide password', FOOTER: 'Secured with 256-bit encryption · GymSmart ERP',
   'VALIDATION.EMAIL_INVALID': 'Please enter a valid email address', 'VALIDATION.PASSWORD_MIN_LENGTH': 'Password must be at least 6 characters',
+  'ERRORS.INVALID_CREDENTIALS': AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS,
+  'ERRORS.UPSTREAM_UNAVAILABLE': AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE,
   'ERRORS.UNAVAILABLE': 'We could not sign you in. Please try again.', 'DEMO.ADMIN': 'Admin', 'DEMO.SUPERADMIN': 'Superadmin',
   'DEMO.MANAGER': 'Manager', 'DEMO.TRAINER': 'Trainer',
 };

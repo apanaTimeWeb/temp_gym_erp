@@ -1,9 +1,12 @@
-// RESPONSIBILITY: Verifies GymSmartLogin quick-access demo role buttons and mounted server demo_login envelope compliance.
+// RESPONSIBILITY: Verifies GymSmartLogin localization, demo flag gating, field-level validation propagation, and mounted demo_login contract.
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleMockApiRequest } from '@/lib/mockApiHandler';
 import { NextRequest } from 'next/server';
+import enMessages from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/locales/en.json';
+import hiMessages from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/locales/hi.json';
 import { AuthSessionResponseSchema } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/schemas/AuthLoginCredentialsAndDemoAccessSchema';
 
 vi.mock('@/components/ThemeToggle', () => ({
@@ -16,7 +19,21 @@ vi.mock('next/image', () => ({
   ),
 }));
 
-describe('GymSmartLogin demo role buttons & mounted server demo_login contract', () => {
+vi.mock('next/link', () => ({
+  default: ({ href, children, className, 'aria-label': ariaLabel }: { href: string; children: React.ReactNode; className?: string; 'aria-label'?: string }) => (
+    <a href={href} className={className} aria-label={ariaLabel}>{children}</a>
+  ),
+}));
+
+function renderWithLocale(node: React.ReactNode, locale: 'en' | 'hi' = 'en') {
+  return render(
+    <NextIntlClientProvider locale={locale} messages={locale === 'hi' ? hiMessages : enMessages}>
+      {node}
+    </NextIntlClientProvider>,
+  );
+}
+
+describe('GymSmartLogin demo role buttons, i18n, validation & mounted server demo_login contract', () => {
   beforeEach(() => {
     vi.stubEnv('NODE_ENV', 'development');
     vi.resetModules();
@@ -27,17 +44,44 @@ describe('GymSmartLogin demo role buttons & mounted server demo_login contract',
     localStorage.clear();
   });
 
-  it('invokes onDemoLogin for Superadmin, Admin, Manager, and Trainer instead of failing when env credentials are unset', async () => {
+  it('hides quick-access demo buttons when NEXT_PUBLIC_AUTH_DEMO_MODE is false even in development', async () => {
+    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_MODE', 'false');
+    const { default: GymSmartLogin } = await import('@/components/gymsmart/GymSmartLogin');
+    renderWithLocale(<GymSmartLogin onDemoLogin={vi.fn()} />);
+    expect(screen.queryByTestId('auth_login-autofill-superadmin')).toBeNull();
+    expect(screen.queryByTestId('auth_login-autofill-admin')).toBeNull();
+  });
+
+  it('invokes onDemoLogin for Superadmin, Admin, Manager, and Trainer when NEXT_PUBLIC_AUTH_DEMO_MODE is true', async () => {
+    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_MODE', 'true');
     const { default: GymSmartLogin } = await import('@/components/gymsmart/GymSmartLogin');
     const onDemoLogin = vi.fn().mockResolvedValue(undefined);
 
     for (const role of ['superadmin', 'admin', 'manager', 'trainer'] as const) {
-      const { unmount } = render(<GymSmartLogin onDemoLogin={onDemoLogin} />);
+      const { unmount } = renderWithLocale(<GymSmartLogin onDemoLogin={onDemoLogin} />);
       fireEvent.click(screen.getByTestId(`auth_login-autofill-${role}`));
       await waitFor(() => expect(onDemoLogin).toHaveBeenCalledWith(role));
-      expect(screen.queryByText('Local test credentials for this role are not configured.')).toBeNull();
+      expect(screen.queryByText(enMessages.AUTH_LOGIN.QUICK_ACCESS_MISSING_CREDS)).toBeNull();
       unmount();
     }
+  });
+
+  it('renders Hindi copy from locales/hi.json and propagates field-level LoginSubmissionError', async () => {
+    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_MODE', 'false');
+    const { LoginSubmissionError } = await import('@/components/gymsmart/auth');
+    const { default: GymSmartLogin } = await import('@/components/gymsmart/GymSmartLogin');
+    const onSignIn = vi.fn().mockRejectedValueOnce(
+      new LoginSubmissionError(hiMessages.AUTH_LOGIN.ERRORS.INVALID_INPUT, [
+        { field: 'email', message: 'Server email error' },
+      ]),
+    );
+    renderWithLocale(<GymSmartLogin onSignIn={onSignIn} />, 'hi');
+    expect(screen.getByRole('heading', { name: hiMessages.AUTH_LOGIN.GYMSMART_SIGN_IN_TITLE })).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('auth_login-form-email'), { target: { value: 'admin@gymerp.com' } });
+    fireEvent.change(screen.getByTestId('auth_login-form-password'), { target: { value: 'Password123' } });
+    fireEvent.click(screen.getByTestId('auth_login-form-submit'));
+    expect(await screen.findByTestId('auth_login-form-email-error')).toHaveTextContent('Server email error');
+    expect(await screen.findByTestId('auth_login-form-error')).toHaveTextContent(hiMessages.AUTH_LOGIN.ERRORS.INVALID_INPUT);
   });
 
   it('issues valid server-owned HttpOnly demo sessions for all four roles without browser mock identity', async () => {

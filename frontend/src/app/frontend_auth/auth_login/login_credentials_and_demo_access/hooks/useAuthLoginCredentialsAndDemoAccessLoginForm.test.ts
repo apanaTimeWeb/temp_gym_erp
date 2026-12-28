@@ -22,6 +22,7 @@ const replaceMock = vi.fn();
 const translations: Record<string, string> = {
   'VALIDATION.EMAIL_INVALID': 'Please enter a valid email address',
   'VALIDATION.PASSWORD_MIN_LENGTH': 'Password must be at least 6 characters',
+  'ERRORS.INVALID_CREDENTIALS': 'Invalid email or password.',
   'ERRORS.UNAVAILABLE': 'We could not sign you in. Please try again.',
 };
 

@@ -50,7 +50,7 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
                 </>
               ) : (
                 <>
-                  <RoleIcon size={21} strokeWidth={1.7} aria-hidden="true" className={meta.iconColor} />
+                  <RoleIcon size={18} strokeWidth={2} aria-hidden="true" className={meta.iconColor} />
                   <span>{t(demo.labelKey)}</span>
                 </>
               )}
