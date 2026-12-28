@@ -3,6 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 /** Named status codes from http-status-codes for deterministic feature mock responses. */
 export const PUBLIC_LANDING_MOCK_HTTP_STATUS = {
+  CREATED: StatusCodes.CREATED,
   BAD_REQUEST: StatusCodes.BAD_REQUEST,
   UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
   CONFLICT: StatusCodes.CONFLICT,

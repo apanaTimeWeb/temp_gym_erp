@@ -100,3 +100,10 @@ RBG continuation: independently partitioned ghost-session restore and added sour
 - Verified `0` source bugs (`scan_unit.mjs` all `21/21` categories = `0`, `CROSS_SIBLING=[]`, `AUTH_U3_VITEST_EXIT=0` `2/2` suites `3/3` tests, `AUTH_U3_ESLINT_EXIT=0`, `AUTH_U3_STANDALONE_TSC_EXIT=0`, `AUTH_U3_HOST_TSC_EXIT=0`).
 - **Known Retained Notes:** Upstream impersonation initiation flow is not supplied (`CONTRACT_MISSING`); live browser/E2E & host runtime remain `DEFERRED_TO_HOST_RUNTIME`.
 
+## Unit 4 FE↔BE Integration Audit & Fix Addendum — 2026-12-28
+
+- **Cookie-Only BFF ↔ Wave 1 Rule 81 Stub Parity Verified:** FE restores stashed HttpOnly cookies strictly locally (no fake upstream call); BE exposes documented Wave 1 stub `POST /api/v1/auth/exit-ghost-login` (+ `exit_ghost_login`) emitting `X-Stub-Response: true` pending Wave 2 superadmin impersonation audit table (`CONTRACT_MISSING`).
+- **Schema Bounds Parity:** Aligned `AuthSessionUserCookieSchema.email.max(254)` matching Units 1–3.
+- **Regression Tests Added:** Added non-UUIDv4 key rejection, legacy alias (`exit-ghost-login`), and malformed `gymsmart_ghost_original_user` cookie hygiene tests in `AuthSessionGhostRestorationHarness.test.ts`.
+- **User-Approved Deferrals:** Local Redis and live browser E2E checks remain `DEFERRED_BY_USER`.
+

@@ -22,7 +22,8 @@ afterAll(() => mockServer.close());
 describe('Contact contract and mock scenarios', () => {
   it('accepts valid UUIDv4 and returns a clearly local canonical success envelope', async () => {
     const response = await send(validKey);
-    expect(response.status).toBe(StatusCodes.OK);
+    expect(response.status).toBe(StatusCodes.CREATED);
+    expect(response.headers.get('X-Cache')).toBeNull();
     const envelope = await response.json();
     expect(envelope).toMatchObject({ success: true, data: null });
     expect(envelope.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
@@ -33,24 +34,29 @@ describe('Contact contract and mock scenarios', () => {
     expect(landingMockState.contacts).toHaveLength(1);
     resetMockServer();
     expect(landingMockState.contacts).toHaveLength(0);
-    expect((await send(validKey)).status).toBe(StatusCodes.OK);
+    expect((await send(validKey)).status).toBe(StatusCodes.CREATED);
     expect(landingMockState.contacts).toHaveLength(1);
   });
   it('does not duplicate mutations when an accepted UUIDv4 is replayed', async () => {
-    await send(validKey);
-    await send(validKey);
+    const first = await send(validKey);
+    expect(first.status).toBe(StatusCodes.CREATED);
+    const replay = await send(validKey);
+    expect(replay.status).toBe(StatusCodes.CREATED);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
     expect(landingMockState.contacts).toHaveLength(1);
     await send(otherKey);
     expect(landingMockState.contacts).toHaveLength(2);
   });
   it('does not silently accept a different payload under a previously accepted idempotency key', async () => {
-    expect((await send(validKey)).status).toBe(StatusCodes.OK);
+    expect((await send(validKey)).status).toBe(StatusCodes.CREATED);
     const modified = { ...payload, name: 'A Different Intent' };
     const response = await send(validKey, modified);
     expect(response.status).toBe(StatusCodes.CONFLICT);
-    expect(await response.json()).toMatchObject({ success: false, statusCode: StatusCodes.CONFLICT, errorCode: 'IDEMPOTENCY_KEY_CONFLICT' });
+    expect(await response.json()).toMatchObject({ success: false, statusCode: StatusCodes.CONFLICT, errorCode: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH' });
     expect(landingMockState.contacts).toHaveLength(1);
-    expect((await send(validKey)).status).toBe(StatusCodes.OK); // Valid exact replay remains idempotent.
+    const replay = await send(validKey);
+    expect(replay.status).toBe(StatusCodes.CREATED); // Valid exact replay remains idempotent.
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
     expect(landingMockState.contacts).toHaveLength(1);
   });
   it('rejects missing and malformed UUIDv4 keys with explicit error envelopes', async () => {
@@ -59,21 +65,21 @@ describe('Contact contract and mock scenarios', () => {
       const envelope = await response.json();
       expect(response.status).toBe(StatusCodes.BAD_REQUEST);
       expect(envelope).toMatchObject({ success: false, statusCode: StatusCodes.BAD_REQUEST, data: null });
-      expect(envelope.errorCode).toMatch(/^IDEMPOTENCY_KEY_(REQUIRED|INVALID)$/);
+      expect(envelope.errorCode).toMatch(/^IDEMPOTENCY\.KEY\.(REQUIRED|INVALID)$/);
       expect(envelope.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     }
     expect(landingMockState.contacts).toHaveLength(0);
   });
-  it('validates payloads and returns normalized 422 without mutating', async () => {
+  it('validates payloads and returns normalized 400 without mutating', async () => {
     const response = await send(validKey, {});
-    expect(response.status).toBe(StatusCodes.UNPROCESSABLE_ENTITY);
-    expect(await response.json()).toMatchObject({ success: false, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.UNPROCESSABLE_ENTITY });
+    expect(response.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(await response.json()).toMatchObject({ success: false, errorCode: 'VALIDATION.DTO.FAILED', statusCode: StatusCodes.BAD_REQUEST });
     expect(landingMockState.contacts).toHaveLength(0);
   });
   it('EMPTY starts without records but accepts a valid user action', async () => {
     useMockScenario('EMPTY');
     expect(landingMockState.contacts).toHaveLength(0);
-    expect((await send(validKey)).status).toBe(StatusCodes.OK);
+    expect((await send(validKey)).status).toBe(StatusCodes.CREATED);
     expect(landingMockState.contacts).toHaveLength(1);
   });
   it('SERVER_500 gives an error envelope and does not mutate', async () => {

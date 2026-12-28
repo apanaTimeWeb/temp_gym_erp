@@ -15,6 +15,6 @@ export const AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API = {
   PROXY_TOKEN: '/frontend_auth/auth/token',
   PROXY_SET_COOKIE: '/frontend_auth/auth/set_cookie',
   PROXY_SET_COOKIE_ALIAS: '/frontend_auth/auth/set-cookie',
-  BACKEND_REFRESH: '/auth/refresh',
-  BACKEND_ME: '/auth/me',
+  BACKEND_REFRESH: '/api/v1/auth/refresh',
+  BACKEND_ME: '/api/v1/auth/me',
 } as const;

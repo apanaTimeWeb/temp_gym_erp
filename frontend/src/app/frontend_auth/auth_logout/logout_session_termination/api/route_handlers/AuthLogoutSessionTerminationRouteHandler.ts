@@ -26,28 +26,46 @@ import type { NextRequest } from 'next/server';
 
 
 
+const REFRESH_TOKEN_MIN_LENGTH = 10;
+const REFRESH_TOKEN_MAX_LENGTH = 2048;
+
 export async function POST(request: NextRequest) {
   const accessToken = request.cookies.get(AuthSessionConstants.COOKIES.ACCESS_TOKEN)?.value;
   const refreshToken = request.cookies.get(AuthSessionConstants.COOKIES.REFRESH_TOKEN)?.value;
+  const trimmedRefreshToken = refreshToken?.trim();
+  const validRefreshBody = trimmedRefreshToken
+    && trimmedRefreshToken.length >= REFRESH_TOKEN_MIN_LENGTH
+    && trimmedRefreshToken.length <= REFRESH_TOKEN_MAX_LENGTH
+    ? { refreshToken: trimmedRefreshToken }
+    : undefined;
   // Preserve optional-key legacy logout callers; use the validated key unchanged
   // for upstream revocation so explicit retry attempts retain the same identity.
   // Local cookie cleanup must always succeed, including for malformed headers.
   const suppliedIdempotencyKey = AuthRequestHeaderUtilities.getIdempotencyKey(request);
   const idempotencyKey = suppliedIdempotencyKey ?? crypto.randomUUID();
+  let isIdempotencyReplay = false;
 
-  if (AuthServerRuntimeConfig.isLoginDemoEnabled() &&
-      accessToken?.startsWith(`${AuthMockTokenConstants.ACCESS_PREFIX}_`)) {
+  const isDemoSession = AuthServerRuntimeConfig.isLoginDemoEnabled() && (
+    accessToken?.startsWith(`${AuthMockTokenConstants.ACCESS_PREFIX}_`)
+    || refreshToken?.startsWith(`${AuthMockTokenConstants.REFRESH_PREFIX}_`)
+  );
+
+  if (isDemoSession) {
     AuthMockFixturesApi.revokeSession(accessToken, refreshToken);
-  } else if (accessToken) {
+  } else if (accessToken || validRefreshBody) {
     try {
+      const headers: Record<string, string> = {
+        [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: idempotencyKey,
+        ...(accessToken
+          ? { [AuthSessionConstants.HEADERS.AUTHORIZATION]: `${AuthSessionConstants.AUTHORIZATION_PREFIX}${accessToken}` }
+          : {}),
+      };
       const { response: backendResponse, payload } = await AuthBackendTransport.post(
         AUTH_LOGOUT_SESSION_TERMINATION_API.BACKEND_LOGOUT,
-        undefined,
-        {
-          [AuthSessionConstants.HEADERS.AUTHORIZATION]: `${AuthSessionConstants.AUTHORIZATION_PREFIX}${accessToken}`,
-          [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: idempotencyKey,
-        },
+        validRefreshBody,
+        headers,
       );
+      isIdempotencyReplay = backendResponse.headers?.get('x-cache') === 'IDEMPOTENCY_HIT';
       const parsedBackend = AuthBackendLogoutResponseSchema.safeParse(payload);
       if (!parsedBackend.success || parsedBackend.data.success !== backendResponse.ok || (!backendResponse.ok && parsedBackend.data.statusCode !== backendResponse.status)) {
         logger.error('Auth backend logout contract mismatch', {
@@ -68,6 +86,9 @@ export async function POST(request: NextRequest) {
   }
 
   const response = AuthApiResponseUtilities.success(AuthResponseMessages.LOGOUT_SUCCESS, null);
+  if (isIdempotencyReplay) {
+    response.headers.set('X-Cache', 'IDEMPOTENCY_HIT');
+  }
   AuthCookieUtilities.clearSession(response);
   return response;
 }

@@ -10,6 +10,7 @@ import {
   AuthSessionRefreshRejectedException,
   AuthSessionSetCookieRetiredException,
 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-exceptions/auth-session-status-refresh-and-restore.exceptions';
+import { AuthSessionWriteRepository } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-session-write.repository';
 import { AuthSessionOrchestratorService } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-services/auth-session-orchestrator.service';
 import {
   TEST_SESSION_CONFIG,
@@ -18,6 +19,7 @@ import {
 import { buildStoredRefreshTokenSeed } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-tests/harness/auth-session.seed';
 
 import type { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
+import type { EntityManager } from 'typeorm';
 
 const KEY = '550e8400-e29b-41d4-a716-446655440288';
 
@@ -181,5 +183,76 @@ describe('AuthSessionOrchestratorService', () => {
     const moduleRef = await createAuthSessionTestHarness({ readRepo: {}, writeRepo: {} });
     const controller = moduleRef.get(AuthSessionCommandController);
     expect(() => controller.retiredSetCookie()).toThrow(AuthSessionSetCookieRetiredException);
+  });
+});
+
+describe('AuthSessionWriteRepository (concurrency & TypeORM tuple safety)', () => {
+  it('throws AuthSessionRefreshRejectedException when concurrent rotation matches 0 unrotated rows', async () => {
+    const update = jest.fn().mockResolvedValueOnce({ affected: 0 });
+    const insert = jest.fn();
+    const manager = {
+      getRepository: jest.fn(() => ({ update, insert, create: (v: unknown) => v })),
+    } as unknown as EntityManager;
+
+    const repo = new AuthSessionWriteRepository();
+    await expect(
+      repo.rotateRefreshToken(manager, {
+        oldTokenId: 'tok-1',
+        sessionId: 'sess-1',
+        tokenFamilyId: 'fam-1',
+        newTokenHash: 'hash-2',
+        newExpiresAt: new Date(Date.now() + 60_000),
+      }),
+    ).rejects.toThrow(AuthSessionRefreshRejectedException);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('handles both [[], 0] and [[{ id }], 1] tuples safely in insertReplayRefreshToken()', async () => {
+    const repo = new AuthSessionWriteRepository();
+    const queryEmpty = jest.fn().mockResolvedValueOnce([[], 0]);
+    await expect(
+      repo.insertReplayRefreshToken({ query: queryEmpty } as unknown as EntityManager, {
+        sessionId: 'sess-1',
+        tokenFamilyId: 'fam-1',
+        newTokenHash: 'hash-2',
+        newExpiresAt: new Date(Date.now() + 60_000),
+      }),
+    ).resolves.toBe(false);
+
+    const queryHit = jest.fn().mockResolvedValueOnce([[{ id: 'tok-2' }], 1]);
+    await expect(
+      repo.insertReplayRefreshToken({ query: queryHit } as unknown as EntityManager, {
+        sessionId: 'sess-1',
+        tokenFamilyId: 'fam-1',
+        newTokenHash: 'hash-2',
+        newExpiresAt: new Date(Date.now() + 60_000),
+      }),
+    ).resolves.toBe(true);
+  });
+
+  it('scopes revokeOnTokenReuse() device session and push device updates to userId', async () => {
+    const updates: Array<{ where: unknown; patch: unknown }> = [];
+    const insert = jest.fn().mockResolvedValue(undefined);
+    const manager = {
+      getRepository: jest.fn(() => ({
+        update: jest.fn(async (where: unknown, patch: unknown) => {
+          updates.push({ where, patch });
+        }),
+        insert,
+      })),
+    } as unknown as EntityManager;
+
+    const repo = new AuthSessionWriteRepository();
+    await repo.revokeOnTokenReuse(manager, {
+      tokenId: 'tok-1',
+      sessionId: 'sess-1',
+      userId: 'user-1',
+      role: UserRole.ADMIN,
+      gymId: 'gym-1',
+      correlationId: '550e8400-e29b-41d4-a716-446655440399',
+    });
+    expect(updates[1]?.where).toEqual({ id: 'sess-1', userId: 'user-1' });
+    expect(updates[2]?.where).toEqual({ sessionId: 'sess-1', userId: 'user-1' });
+    expect(insert).toHaveBeenCalledTimes(2);
   });
 });

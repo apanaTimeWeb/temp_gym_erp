@@ -118,26 +118,47 @@ export async function POST(request: NextRequest) {
     }
 
     if (!backendResponse.ok) {
-      const responseStatus = backendResponse.status >= StatusCodes.BAD_REQUEST && backendResponse.status < StatusCodes.INTERNAL_SERVER_ERROR
-        ? backendResponse.status
-        : StatusCodes.BAD_GATEWAY;
-      const safeStatus = responseStatus === StatusCodes.UNAUTHORIZED
-        ? StatusCodes.UNAUTHORIZED
-        : StatusCodes.BAD_GATEWAY;
-      const response = AuthApiResponseUtilities.failure(
-        safeStatus === StatusCodes.UNAUTHORIZED
-          ? AuthErrorConstants.MESSAGE.SESSION_EXPIRED
-          : AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE,
-        safeStatus,
-        safeStatus === StatusCodes.UNAUTHORIZED
-          ? AuthErrorConstants.NAME.UNAUTHORIZED
-          : AuthErrorConstants.NAME.UPSTREAM_UNAVAILABLE,
-        safeStatus === StatusCodes.UNAUTHORIZED
-          ? AuthErrorConstants.CODE.REFRESH_REJECTED
-          : AuthErrorConstants.CODE.REFRESH_UPSTREAM_UNAVAILABLE,
+      if (backendResponse.status === StatusCodes.BAD_REQUEST) {
+        return AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.INVALID_INPUT,
+          StatusCodes.BAD_REQUEST,
+          AuthErrorConstants.NAME.VALIDATION,
+          AuthErrorConstants.CODE.INVALID_INPUT,
+          parsedBackend.data.validationErrors,
+        );
+      }
+      if (backendResponse.status === StatusCodes.UNAUTHORIZED) {
+        const response = AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.SESSION_EXPIRED,
+          StatusCodes.UNAUTHORIZED,
+          AuthErrorConstants.NAME.UNAUTHORIZED,
+          AuthErrorConstants.CODE.REFRESH_REJECTED,
+        );
+        AuthCookieUtilities.clearSession(response);
+        return response;
+      }
+      if (backendResponse.status === StatusCodes.CONFLICT) {
+        return AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.IDEMPOTENCY_CONFLICT,
+          StatusCodes.CONFLICT,
+          AuthErrorConstants.NAME.CONFLICT,
+          AuthErrorConstants.CODE.IDEMPOTENCY_CONFLICT,
+        );
+      }
+      if (backendResponse.status === StatusCodes.TOO_MANY_REQUESTS) {
+        return AuthApiResponseUtilities.failure(
+          AuthErrorConstants.MESSAGE.RATE_LIMITED,
+          StatusCodes.TOO_MANY_REQUESTS,
+          AuthErrorConstants.NAME.TOO_MANY_REQUESTS,
+          AuthErrorConstants.CODE.RATE_LIMITED,
+        );
+      }
+      return AuthApiResponseUtilities.failure(
+        AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE,
+        StatusCodes.BAD_GATEWAY,
+        AuthErrorConstants.NAME.UPSTREAM_UNAVAILABLE,
+        AuthErrorConstants.CODE.REFRESH_UPSTREAM_UNAVAILABLE,
       );
-      if (safeStatus === StatusCodes.UNAUTHORIZED) AuthCookieUtilities.clearSession(response);
-      return response;
     }
 
     if (!parsedBackend.data.data) {
@@ -151,6 +172,9 @@ export async function POST(request: NextRequest) {
     }
 
     const response = AuthApiResponseUtilities.success(AuthResponseMessages.REFRESH_SUCCESS, null);
+    if (backendResponse.headers?.get('x-cache') === 'IDEMPOTENCY_HIT') {
+      response.headers.set('X-Cache', 'IDEMPOTENCY_HIT');
+    }
     const newRefreshToken = parsedBackend.data.data.refreshToken ?? refreshToken;
     AuthCookieUtilities.refreshSession(
       response,

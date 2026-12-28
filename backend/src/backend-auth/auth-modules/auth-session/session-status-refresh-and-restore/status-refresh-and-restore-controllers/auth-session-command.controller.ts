@@ -74,6 +74,10 @@ export class AuthSessionCommandController {
     status: HttpStatus.CONFLICT,
     description: 'Idempotency key reused with different refresh token.',
   })
+  @ApiResponse({
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    description: 'Rate limit exceeded.',
+  })
   async refresh(
     @Body() dto: AuthSessionRefreshDto | undefined,
     @Headers(HTTP_HEADERS.AUTHORIZATION) authorizationHeader: string | undefined,

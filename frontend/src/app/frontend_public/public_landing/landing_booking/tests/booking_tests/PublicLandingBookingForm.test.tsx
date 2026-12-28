@@ -8,6 +8,7 @@ import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, beforeAll, afterAll, afterEach } from 'vitest';
 import enMessages from '@/app/frontend_public/public_landing/landing_booking/locales/public_landing_en.json';
 import PublicLandingBooking from '@/app/frontend_public/public_landing/landing_booking/components/booking/PublicLandingBooking';
+import { PUBLIC_LANDING_BOOKING_API } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
 import { landingHandlers } from '@/app/frontend_public/public_landing/landing_booking/mocks/handlers/PublicLandingBookingMockHandlers';
 import { getPublicLandingDateInputValueDaysFromToday } from '@/app/frontend_public/public_landing/landing_booking/utils/PublicLandingBookingDateUtils';
 import { landingMockState, resetPublicLandingMockState } from '@/app/frontend_public/public_landing/landing_booking/mocks/fixtures/PublicLandingBookingMockFixtures';
@@ -38,7 +39,7 @@ describe('PublicLandingBooking', () => {
   it('surfaces an API error, preserves input, retries with the same user intent, and reaches success', async () => {
     let attempts = 0;
     const seenKeys: string[] = [];
-    server.use(http.post('*/landing/bookings', async ({ request }) => {
+    server.use(http.post(`*${PUBLIC_LANDING_BOOKING_API.BOOKING}`, async ({ request }) => {
       attempts += 1;
       const key = request.headers.get('Idempotency-Key');
       if (key) seenKeys.push(key);
@@ -63,7 +64,7 @@ describe('PublicLandingBooking', () => {
     let attempts = 0;
     const seenKeys: string[] = [];
     const seenEmails: string[] = [];
-    server.use(http.post('*/landing/bookings', async ({ request }) => {
+    server.use(http.post(`*${PUBLIC_LANDING_BOOKING_API.BOOKING}`, async ({ request }) => {
       attempts += 1;
       seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
       const body = await request.json() as { email: string };

@@ -7,5 +7,5 @@ export const AUTH_LOGOUT_SESSION_TERMINATION_ROUTES = {} as const;
 
 export const AUTH_LOGOUT_SESSION_TERMINATION_API = {
   PROXY_LOGOUT: '/frontend_auth/auth/logout',
-  BACKEND_LOGOUT: '/auth/logout',
+  BACKEND_LOGOUT: '/api/v1/auth/logout',
 } as const;

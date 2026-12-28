@@ -11,7 +11,7 @@ export const AuthGhostRestorationRoleSchema = z.enum([
 export const AuthSessionUserCookieSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  email: z.string().email(),
+  email: z.string().email().max(254),
   role: AuthGhostRestorationRoleSchema,
   tenantId: z.string().min(1).optional(),
 });

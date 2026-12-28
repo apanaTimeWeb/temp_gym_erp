@@ -23,17 +23,17 @@ export const landingHandlers = [
   http.post(`*${PUBLIC_LANDING_CONTACT_API.CONTACT}`, async ({ request }) => {
     const key = request.headers.get('Idempotency-Key');
     if (!key) return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.BAD_REQUEST,
-      'IDEMPOTENCY_KEY_REQUIRED', 'A request idempotency key is required.');
+      'IDEMPOTENCY.KEY.REQUIRED', 'A request idempotency key is required.');
     if (!uuidV4Pattern.test(key)) return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.BAD_REQUEST,
-      'IDEMPOTENCY_KEY_INVALID', 'Idempotency-Key must be a UUIDv4.');
+      'IDEMPOTENCY.KEY.INVALID', 'Idempotency-Key must be a UUIDv4.');
 
     let body: unknown;
     try { body = await request.json(); }
-    catch { return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.UNPROCESSABLE_ENTITY,
-      'VALIDATION_ERROR', 'Please check the submitted form fields.'); }
+    catch { return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.BAD_REQUEST,
+      'VALIDATION.DTO.FAILED', 'Please check the submitted form fields.'); }
     const parsed = PublicLandingContactApiPayloadSchema.safeParse(body);
-    if (!parsed.success) return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.UNPROCESSABLE_ENTITY,
-      'VALIDATION_ERROR', 'Please check the submitted form fields.');
+    if (!parsed.success) return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.BAD_REQUEST,
+      'VALIDATION.DTO.FAILED', 'Please check the submitted form fields.');
 
     const scenario = getPublicLandingContactMockScenario();
     if (scenario === PUBLIC_LANDING_CONTACT_MOCK_SCENARIOS.UNAUTHORIZED) {
@@ -55,18 +55,25 @@ export const landingHandlers = [
     const payloadFingerprint = JSON.stringify(parsed.data);
     if (isPublicLandingMutationConflict(key, payloadFingerprint)) {
       return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.CONFLICT,
-        'IDEMPOTENCY_KEY_CONFLICT', 'This mock idempotency key was used for a different request.');
+        'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH', 'This mock idempotency key was used for a different request.');
     }
 
     // ACTIVE and EMPTY accept the same contract. EMPTY begins with zero fixtures;
     // a successful mutation must still be visible in its owning mutable collection.
-    if (!hasPublicLandingMutationKey(key)) {
+    const replayed = hasPublicLandingMutationKey(key);
+    if (!replayed) {
       landingMockState.contacts.push({ ...parsed.data, id: nextPublicLandingMockId('contact') });
       rememberPublicLandingMutationKey(key, payloadFingerprint);
     }
-    return HttpResponse.json({
-      success: true, message: 'Message sent successfully. We will get back to you shortly.', data: null, requestId: mockRequestId(),
-    });
+    return HttpResponse.json(
+      {
+        success: true, message: 'Message sent successfully. We will get back to you shortly.', data: null, requestId: mockRequestId(),
+      },
+      {
+        status: PUBLIC_LANDING_MOCK_HTTP_STATUS.CREATED,
+        ...(replayed ? { headers: { 'X-Cache': 'IDEMPOTENCY_HIT' } } : {}),
+      },
+    );
   }),
 ];
 

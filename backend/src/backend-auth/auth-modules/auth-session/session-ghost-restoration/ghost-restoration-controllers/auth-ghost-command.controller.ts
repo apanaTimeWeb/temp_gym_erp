@@ -17,7 +17,7 @@ import { AuthGhostOrchestratorService } from '@/backend-auth/auth-modules/auth-s
 import type { Response } from 'express';
 
 /**
- * Command controller providing parity stub routes for /auth/exit-ghost-login and /auth/exit_ghost_login.
+ * Command controller providing parity stub routes for /api/v1/auth/exit-ghost-login and /api/v1/auth/exit_ghost_login.
  * Intentionally emits X-Stub-Response: true until Wave 2 superadmin impersonation audit table lands (Rule 81).
  */
 @ApiTags('Auth — Ghost Session')
@@ -47,6 +47,7 @@ export class AuthGhostCommandController {
     description: 'Missing or invalid Idempotency-Key.',
   })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.TOO_MANY_REQUESTS, description: 'Rate limit exceeded.' })
   exitGhostLogin(
     @Body() dto: AuthGhostRestoreRequestDto | undefined,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,

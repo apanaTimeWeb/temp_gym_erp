@@ -37,7 +37,7 @@ function readCookieValue(cookieHeader: string | undefined, name: string): string
   return undefined;
 }
 
-/** Command controller matching frontend AUTH_LOGOUT_SESSION_TERMINATION_API.BACKEND_LOGOUT (/auth/logout). */
+/** Command controller matching frontend AUTH_LOGOUT_SESSION_TERMINATION_API.BACKEND_LOGOUT (/api/v1/auth/logout). */
 @ApiTags('Auth — Logout')
 @ApiBearerAuth()
 @Controller('auth')
@@ -60,6 +60,10 @@ export class AuthLogoutCommandController {
   @ApiResponse({
     status: HttpStatus.CONFLICT,
     description: 'Idempotency key reused with different payload.',
+  })
+  @ApiResponse({
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    description: 'Rate limit exceeded.',
   })
   async logout(
     @Body() dto: AuthLogoutRequestDto | undefined,

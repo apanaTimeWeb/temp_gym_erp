@@ -42,6 +42,10 @@ export class PublicLandingBookingCommandController {
     status: HttpStatus.CONFLICT,
     description: 'Idempotency key reused with different payload.',
   })
+  @ApiResponse({
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    description: 'Rate limit exceeded.',
+  })
   async createBooking(
     @Body() dto: PublicLandingBookingCreateDto,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,

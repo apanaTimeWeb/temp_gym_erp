@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { AUTH_LOGOUT_EVENTS } from '@/backend-auth/auth-modules/auth-logout/logout-session-termination/session-termination-constants/auth-logout-session-termination.constants';
@@ -19,19 +20,20 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
  */
 @Injectable()
 export class AuthLogoutWriteRepository {
-  /** Revokes a device session, marks unrotated refresh tokens rotated, deactivates push devices, and appends audit + outbox. */
+  /** Revokes an active device session once, marks unrotated refresh tokens rotated, deactivates push devices, and appends audit + outbox. */
   async revokeSession(
     manager: EntityManager,
     input: RevokeSessionPersistenceInput,
   ): Promise<boolean> {
     const now = new Date();
-    const updatedSessions = (await manager.query(
+    const rawUpdated: unknown = await manager.query(
       `UPDATE "auth_device_sessions"
        SET "revoked_at" = COALESCE("revoked_at", $1), "updated_at" = $1
-       WHERE "id" = $2 AND "user_id" = $3 AND "deleted_at" IS NULL
+       WHERE "id" = $2 AND "user_id" = $3 AND "revoked_at" IS NULL AND "deleted_at" IS NULL
        RETURNING "id"`,
       [now, input.sessionId, input.userId],
-    )) as Array<{ id: string }>;
+    );
+    const updatedSessions = extractReturningRows<{ id: string }>(rawUpdated);
 
     if (updatedSessions.length === 0) {
       return false;
@@ -47,8 +49,8 @@ export class AuthLogoutWriteRepository {
     await manager.query(
       `UPDATE "auth_push_devices"
        SET "is_active" = false, "updated_at" = $1
-       WHERE "session_id" = $2 AND "is_active" = true AND "deleted_at" IS NULL`,
-      [now, input.sessionId],
+       WHERE "session_id" = $2 AND "user_id" = $3 AND "is_active" = true AND "deleted_at" IS NULL`,
+      [now, input.sessionId, input.userId],
     );
 
     const outboxPayload: QueryDeepPartialEntity<EventsOutboxEntity> = {

@@ -32,12 +32,13 @@ describe('Logout idempotency compatibility', () => {
     });
   });
 
-  it('forwards a supplied UUIDv4 unmodified while clearing cookies', async () => {
+  it('forwards a supplied UUIDv4 unmodified to /api/v1/auth/logout while clearing cookies', async () => {
     const key = 'f89e255d-7156-480a-bd87-fac70a529e2e';
     const result = await POST(makeRequest(key));
     expect(result.status).toBe(StatusCodes.OK);
+    expect(AUTH_LOGOUT_SESSION_TERMINATION_API.BACKEND_LOGOUT).toBe('/api/v1/auth/logout');
     expect(AuthBackendTransport.post).toHaveBeenCalledWith(
-      expect.any(String), undefined,
+      '/api/v1/auth/logout', undefined,
       expect.objectContaining({ [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: key }),
     );
     expect(result.headers.get('set-cookie')).toContain(`${AuthSessionConstants.COOKIES.ACCESS_TOKEN}=`);
@@ -51,5 +52,44 @@ describe('Logout idempotency compatibility', () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
     expect(result.headers.get('set-cookie')).toContain(`${AuthSessionConstants.COOKIES.ACCESS_TOKEN}=`);
+  });
+
+  it('revokes upstream via refreshToken body when only the refresh cookie is present and forwards X-Cache replay header', async () => {
+    const key = 'a89e255d-7156-480a-bd87-fac70a529e2e';
+    vi.mocked(AuthBackendTransport.post).mockResolvedValueOnce({
+      response: new Response(JSON.stringify({ success: true, data: null, message: 'OK' }), {
+        status: StatusCodes.OK,
+        headers: { 'x-cache': 'IDEMPOTENCY_HIT' },
+      }),
+      payload: { success: true, data: null, message: 'OK' },
+    });
+    const req = new NextRequest(new URL(AUTH_LOGOUT_SESSION_TERMINATION_API.PROXY_LOGOUT, 'http://localhost:3000'), {
+      method: 'POST',
+      headers: {
+        cookie: `${AuthSessionConstants.COOKIES.REFRESH_TOKEN}=valid-refresh-token-123456`,
+        [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: key,
+      },
+    });
+    const result = await POST(req);
+    expect(result.status).toBe(StatusCodes.OK);
+    expect(result.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+    expect(AuthBackendTransport.post).toHaveBeenCalledWith(
+      '/api/v1/auth/logout',
+      { refreshToken: 'valid-refresh-token-123456' },
+      { [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: key },
+    );
+  });
+
+  it('skips upstream call for malformed short refresh cookies without access token while still clearing cookies', async () => {
+    const req = new NextRequest(new URL(AUTH_LOGOUT_SESSION_TERMINATION_API.PROXY_LOGOUT, 'http://localhost:3000'), {
+      method: 'POST',
+      headers: {
+        cookie: `${AuthSessionConstants.COOKIES.REFRESH_TOKEN}=short`,
+      },
+    });
+    const result = await POST(req);
+    expect(result.status).toBe(StatusCodes.OK);
+    expect(AuthBackendTransport.post).not.toHaveBeenCalled();
+    expect(result.headers.get('set-cookie')).toContain(`${AuthSessionConstants.COOKIES.REFRESH_TOKEN}=`);
   });
 });

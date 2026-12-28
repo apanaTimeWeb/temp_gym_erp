@@ -23,7 +23,7 @@ The public-facing legacy URLs remain exact; aliases are route-only adapters. Gro
 
 ## 4. API Contract
 
-Historical frontend contract: POST /frontend_auth/auth/logout. Verified upstream: POST /auth/logout. Backend route shapes are in owner-local schemas/config; no password-reset API is asserted.
+Historical frontend contract: POST /frontend_auth/auth/logout. Verified upstream: POST /api/v1/auth/logout. Backend route shapes are in owner-local schemas/config; no password-reset API is asserted.
 
 ## 5. Query Key Registry
 
@@ -87,7 +87,7 @@ Canonical 84-rule/14-gate/43P source re-audit is tracked in RE_AUDIT_CHECKLIST_R
 
 ## 20. Standalone Run, Mock & Test Harness
 
-RBG5's `tests/harness/bootstrap.ts` is an executable MSW v2 Node server for the verified upstream `POST /auth/logout` route with the existing endpoint config and envelope. Exports `mockServer`, lifecycle helpers, `observedLogoutKeys` (mutable in-memory retry-key observations), `makeLogoutRequest`, and `runLogoutScenario`, whose local route handler preserves cookie-clearing semantics. No new backend URL is created. The harness does NOT replace the required host `@/lib/api-raw` or `@/server/auth-demo` contracts; host Next/Vitest/MSW and those adapters are required for real route execution. The harness test exercises HTTP interception and mutable reset, not an unverified full Next build.
+RBG5's `tests/harness/bootstrap.ts` is an executable MSW v2 Node server for the verified upstream `POST /api/v1/auth/logout` route with the existing endpoint config and envelope. Exports `mockServer`, lifecycle helpers, `observedLogoutKeys` (mutable in-memory retry-key observations), `makeLogoutRequest`, and `runLogoutScenario`, whose local route handler preserves cookie-clearing semantics. No new backend URL is created. The harness does NOT replace the required host `@/lib/api-raw` or `@/server/auth-demo` contracts; host Next/Vitest/MSW and those adapters are required for real route execution. The harness test exercises HTTP interception and mutable reset, not an unverified full Next build.
 
 ## 21. Module Portability & Host Integration Guide
 
@@ -103,4 +103,12 @@ Generated in the RBG03–RBG12 continuation. This document records source migrat
 - Updated `auth_logout_session_termination_theme_contract.md` to accurately note this submodule is API-only (zero UI rendered) and replaced stale token names.
 - Verified security & isolation: zero cross-sibling imports, `httpOnly` + `sameSite: 'strict'` + `secure: isProduction()` unconditional 6-cookie clear, `Cache-Control: private, no-store`, `redirect: 'manual'`, UUIDv4 `Idempotency-Key` pass-through, safe `logger.error` (zero tokens/PII).
 - **Known Retained Notes:** No browser UI exists; `apiFetchRaw` / `src/lib/api.ts` raw-`Response` contract gap and live backend revocation remain `CONTRACT_MISSING` / `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 2 FE↔BE Integration Audit & Fix Addendum — 2026-12-28
+
+- **1:1 Backend Route Prefix Fixed (P0):** Updated `config/auth_logout_session_termination.url_config.ts` `BACKEND_LOGOUT` from `/auth/logout` to `/api/v1/auth/logout` matching NestJS global URI versioning (`backend/src/main.ts`).
+- **Refresh-Only Logout & Replay Header Parity (P1):** Updated `AuthLogoutSessionTerminationRouteHandler.ts` to call upstream revocation when either `accessToken` or a valid-length (`10..2048`) `refreshToken` cookie is present, detect demo prefix on both cookies, and forward `X-Cache: IDEMPOTENCY_HIT` replay header while unconditionally expiring all 6 active/ghost cookies.
+- **Schema Bounds Parity (P1):** Aligned `AuthLoginCredentialsSchema` `email.max(254)` / `password.max(128)` inside `AuthLogoutSessionTerminationSchema.ts`.
+- **Regression Tests Added:** Extended `AuthLogoutSessionTerminationIdempotencyCompatibility.test.ts` with `/api/v1/auth/logout` URL assertion, refresh-only cookie revocation + `X-Cache: IDEMPOTENCY_HIT`, and short malformed refresh cookie skip tests.
+- **User-Approved Deferrals:** Local Redis (`127.0.0.1:6379`, `REDIS_ENABLED=false`) and live browser E2E checks remain `DEFERRED_BY_USER` / `DEFERRED_TO_HOST_RUNTIME`.
 

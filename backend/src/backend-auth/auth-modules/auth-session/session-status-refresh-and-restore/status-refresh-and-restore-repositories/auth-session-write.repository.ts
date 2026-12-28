@@ -3,11 +3,15 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { IsNull } from 'typeorm';
+
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { AUTH_SESSION_EVENTS } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-constants/auth-session-status-refresh-and-restore.constants';
+import { AuthSessionRefreshRejectedException } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-exceptions/auth-session-status-refresh-and-restore.exceptions';
 import { AuthDeviceSessionEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-device-session.entity';
 import { AuthPushDeviceEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-push-device.entity';
 import { AuthRefreshTokenEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-refresh-token.entity';
@@ -19,7 +23,7 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 /** Write repository owning refresh rotation and breach-containment revocation (Rule 52). */
 @Injectable()
 export class AuthSessionWriteRepository {
-  /** Atomically marks the prior refresh token rotated and inserts its successor hash. */
+  /** Atomically marks the prior unrotated refresh token rotated and inserts its successor hash. */
   async rotateRefreshToken(
     manager: EntityManager,
     input: {
@@ -31,7 +35,13 @@ export class AuthSessionWriteRepository {
     },
   ): Promise<void> {
     const tokenRepo = manager.getRepository(AuthRefreshTokenEntity);
-    await tokenRepo.update({ id: input.oldTokenId }, { rotatedAt: new Date() });
+    const updateResult = await tokenRepo.update(
+      { id: input.oldTokenId, rotatedAt: IsNull() },
+      { rotatedAt: new Date() },
+    );
+    if (updateResult.affected === 0) {
+      throw new AuthSessionRefreshRejectedException();
+    }
     await tokenRepo.insert(
       tokenRepo.create({
         sessionId: input.sessionId,
@@ -45,7 +55,7 @@ export class AuthSessionWriteRepository {
   }
 
   /**
-   * Appends a successor hashed token atomically only if the session is still active (Rule 103, zero TOCTOU race).
+   * Appends a successor hashed token atomically only if the session is still active (Rule 70 & Rule 103, zero TOCTOU race).
    */
   async insertReplayRefreshToken(
     manager: EntityManager,
@@ -56,7 +66,7 @@ export class AuthSessionWriteRepository {
       newExpiresAt: Date;
     },
   ): Promise<boolean> {
-    const rows = (await manager.query(
+    const rawRows: unknown = await manager.query(
       `INSERT INTO "auth_refresh_tokens" ("session_id", "token_family_id", "token_hash", "expires_at")
        SELECT $1, $2, $3, $4
        WHERE EXISTS (
@@ -65,11 +75,11 @@ export class AuthSessionWriteRepository {
        )
        RETURNING "id"`,
       [input.sessionId, input.tokenFamilyId, input.newTokenHash, input.newExpiresAt],
-    )) as Array<{ id: string }>;
-    return rows.length === 1;
+    );
+    return extractReturningRows<{ id: string }>(rawRows).length === 1;
   }
 
-  /** Breach-containment: flags reused token, revokes device session, deactivates push devices, logs audit & outbox. */
+  /** Breach-containment: flags reused token, revokes user-scoped device session, deactivates push devices, logs audit & outbox. */
   async revokeOnTokenReuse(
     manager: EntityManager,
     input: {
@@ -87,10 +97,10 @@ export class AuthSessionWriteRepository {
       .update({ id: input.tokenId }, { reusedAt: now });
     await manager
       .getRepository(AuthDeviceSessionEntity)
-      .update({ id: input.sessionId }, { revokedAt: now });
+      .update({ id: input.sessionId, userId: input.userId }, { revokedAt: now });
     await manager
       .getRepository(AuthPushDeviceEntity)
-      .update({ sessionId: input.sessionId }, { isActive: false });
+      .update({ sessionId: input.sessionId, userId: input.userId }, { isActive: false });
 
     const outboxPayload: QueryDeepPartialEntity<EventsOutboxEntity> = {
       eventId: generateUuidV4(),

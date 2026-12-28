@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Canonical navigation and 1:1 owned API endpoint contract for public_landing_booking.
-// DATA FLOW: Feature routes/URLs -> API/navigation consumers -> backend /landing/bookings endpoint.
+// DATA FLOW: Feature routes/URLs -> API/navigation consumers -> backend /api/v1/landing/bookings endpoint.
 
 export const PUBLIC_LANDING_BOOKING_ROUTES = {
   LANDING: '/frontend_public/public_landing',
@@ -8,5 +8,5 @@ export const PUBLIC_LANDING_BOOKING_ROUTES = {
 } as const;
 
 export const PUBLIC_LANDING_BOOKING_API = {
-  BOOKING: '/landing/bookings',
+  BOOKING: '/api/v1/landing/bookings',
 } as const;

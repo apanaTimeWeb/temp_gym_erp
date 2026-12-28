@@ -13,6 +13,7 @@ const trimString = ({ value }: { value: unknown }): unknown =>
 export class AuthGhostRestoreRequestDto {
   @ApiPropertyOptional({
     description: 'Optional client-supplied exit reason for future Wave 2 audit trail.',
+    maxLength: 200,
   })
   @Transform(trimString)
   @IsOptional()

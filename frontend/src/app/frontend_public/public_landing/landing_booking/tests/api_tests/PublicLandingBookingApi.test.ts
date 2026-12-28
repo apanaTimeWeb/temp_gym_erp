@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { env } from '@/config/env';
 import { PUBLIC_LANDING_BOOKING_API } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
 import { createPublicLandingBooking } from '@/app/frontend_public/public_landing/landing_booking/api/PublicLandingBookingApi';
 import { getPublicLandingDateInputValueDaysFromToday } from '@/app/frontend_public/public_landing/landing_booking/utils/PublicLandingBookingDateUtils';
@@ -10,11 +11,13 @@ beforeEach(() => apiFetchMock.mockReset());
 
 
 describe('PublicLanding booking API client', () => {
-  it('serializes booking dates to UTC and sends the supplied idempotency key', async () => {
+  it('serializes booking dates to UTC, resolves backend origin + /api/v1, and sends the supplied idempotency key', async () => {
     apiFetchMock.mockResolvedValue({ success: true, message: 'ok', data: null });
     const bookingDate = getPublicLandingDateInputValueDaysFromToday(7);
+    const expectedUrl = new URL(PUBLIC_LANDING_BOOKING_API.BOOKING, env.NEXT_PUBLIC_API_URL).toString();
     await createPublicLandingBooking({ name: 'Member One', email: 'member@example.org', phone: '9876543210', date: bookingDate, type: 'trial' }, '00000000-0000-4000-8000-000000000001');
-    expect(apiFetchMock).toHaveBeenCalledWith(PUBLIC_LANDING_BOOKING_API.BOOKING, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000001' } }));
+    expect(PUBLIC_LANDING_BOOKING_API.BOOKING).toBe('/api/v1/landing/bookings');
+    expect(apiFetchMock).toHaveBeenCalledWith(expectedUrl, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000001' } }));
     const firstCall = apiFetchMock.mock.calls[0];
     expect(firstCall).toBeDefined();
     const options = firstCall?.[1] as { body: string };

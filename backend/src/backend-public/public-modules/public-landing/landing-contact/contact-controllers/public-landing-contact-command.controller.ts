@@ -40,6 +40,10 @@ export class PublicLandingContactCommandController {
     status: HttpStatus.CONFLICT,
     description: 'Idempotency key reused with different payload.',
   })
+  @ApiResponse({
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    description: 'Rate limit exceeded.',
+  })
   async createContact(
     @Body() dto: PublicLandingContactCreateDto,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,

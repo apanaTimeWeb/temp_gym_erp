@@ -31,7 +31,7 @@ describe('AuthBackendTransport', () => {
 
     const result = await AuthBackendTransport.post(AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_REFRESH, { refreshToken: 'r-1' }, { [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: '325142be-9eee-413b-ab55-da92ccbc48a3' });
 
-    expect(fetchMock).toHaveBeenCalledWith('https://api.test/auth/refresh', {
+    expect(fetchMock).toHaveBeenCalledWith('https://api.test/api/v1/auth/refresh', {
       method: 'POST',
       headers: {
         [AuthSessionConstants.HEADERS.CONTENT_TYPE]: AuthSessionConstants.HEADERS.CONTENT_TYPE_JSON,
@@ -51,6 +51,6 @@ describe('AuthBackendTransport', () => {
     const result = await AuthBackendTransport.get(AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_ME);
 
     expect(result.payload).toBeNull();
-    expect(fetchMock).toHaveBeenCalledWith('https://api.test/auth/me', expect.objectContaining({ cache: 'no-store', redirect: 'manual' }));
+    expect(fetchMock).toHaveBeenCalledWith('https://api.test/api/v1/auth/me', expect.objectContaining({ cache: 'no-store', redirect: 'manual' }));
   });
 });

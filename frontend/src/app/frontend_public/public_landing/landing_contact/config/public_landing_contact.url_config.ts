@@ -7,5 +7,5 @@ export const PUBLIC_LANDING_CONTACT_ROUTES = {
 } as const;
 
 export const PUBLIC_LANDING_CONTACT_API = {
-  CONTACT: '/landing/contact',
+  CONTACT: '/api/v1/landing/contact',
 } as const;

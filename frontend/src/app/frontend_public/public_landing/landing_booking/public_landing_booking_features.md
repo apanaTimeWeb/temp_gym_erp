@@ -135,3 +135,11 @@ The production public API client now validates caller-provided `Idempotency-Key`
 - Replaced all magic HTTP status numbers with `StatusCodes` (`PublicLandingBookingMockHttpStatusConstants.ts` + 3 test files) and added `error: errorCode` envelope symmetry in `PublicLandingBookingMockHandlers.ts`.
 - Updated `public_landing_booking_theme_contract.md` stale token names (`text-primary-text`, `text-text-secondary`, `text-danger-text`, `focus-visible:ring-focus-ring`).
 - **Known Host/Contract Gaps Retained:** Host `src/lib/api.ts` `ApiFetchOptions` does not declare `auth?: boolean` (ambient `contracts/host-stubs.d.ts` carries `auth?: boolean` and `Promise<Response>`/`Promise<T>` overloads — flagged for host transport alignment; backend `/landing/bookings` contract not in repo). Live backend, browser 7-width/`axe-core`/contrast, and Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Public Unit 1 FE↔BE Integration Audit & Fix Addendum — 2026-12-28
+
+- **1:1 Backend Route Prefix & Origin Fixed (P0):** Updated `config/public_landing_booking.url_config.ts` from `/landing/bookings` to `/api/v1/landing/bookings` and resolved full URL via `new URL(PUBLIC_LANDING_BOOKING_API.BOOKING, env.NEXT_PUBLIC_API_URL)` in `PublicLandingBookingApi.ts` (previously resolved against Next.js `browserOrigin` causing `404`). Removed invalid `auth: false` option from `apiFetch`.
+- **MSW Contract Symmetry Fixed (P1):** Updated `PublicLandingBookingMockHandlers.ts` + `PublicLandingBookingMockHttpStatusConstants.ts` to return `201 Created`, `X-Cache: IDEMPOTENCY_HIT` on replay, `400 VALIDATION.DTO.FAILED`, `IDEMPOTENCY.KEY.REQUIRED`, `IDEMPOTENCY.KEY.INVALID`, and `IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` matching NestJS byte-for-byte.
+- **Test Alignment:** Updated `PublicLandingBookingApi.test.ts`, `PublicLandingBookingMockScenarios.test.ts`, and `PublicLandingBookingForm.test.tsx`.
+- **Backend Parity:** Added `@ApiResponse(HttpStatus.TOO_MANY_REQUESTS)` on `POST /api/v1/landing/bookings`; verified live PG `public_bookings` columns and enums (`NEW/CONTACTED/CONVERTED/CLOSED`, `TRIAL/MEMBERSHIP/CLASS`).
+- **User-Approved Deferrals:** Local Redis and live browser E2E checks remain `DEFERRED_BY_USER`.

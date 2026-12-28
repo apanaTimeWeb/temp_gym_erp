@@ -127,3 +127,12 @@ The production public API client now validates caller-provided `Idempotency-Key`
 - Updated `public_landing_contact_theme_contract.md` stale token names.
 - Added `noUncheckedIndexedAccess` and `Number.isNaN` guards in `PublicLandingContactDateUtils.ts`, added matching `@/config/env` ambient declaration in `contracts/host-stubs.d.ts` (1:1 parity with `src/config/env.ts` for standalone `tsc --noEmit`), and enabled backdrop click-to-stay dismissal on `PublicLandingContactUnsavedChangesDialog.tsx`.
 - **Known Host/Contract Gaps Retained:** Host `src/lib/api.ts` `ApiFetchOptions` lacks `auth?: boolean` (ambient `contracts/host-stubs.d.ts` carries it); backend `/landing/contact` contract not in repo. Live backend, browser 7-width/`axe-core`/contrast, and Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Public Unit 2 Parity Audit & Fix Addendum — 2026-12-28
+
+- Updated `PUBLIC_LANDING_CONTACT_API.CONTACT` from `/landing/contact` to `/api/v1/landing/contact` to match `PublicLandingContactCommandController` (`@Controller('landing/contact')` under global `/api/v1` prefix) 1:1.
+- Updated `PublicLandingContactApi.ts` to resolve `endpointUrl = new URL(PUBLIC_LANDING_CONTACT_API.CONTACT, env.NEXT_PUBLIC_API_URL).toString()` so calls hit the backend origin directly instead of Next.js `:3000` (no API rewrites in `next.config.ts`), and removed the invalid `auth: false` option unsupported by host `ApiFetchOptions`.
+- Aligned MSW mock contract in `PublicLandingContactMockHandlers.ts` and `PublicLandingContactMockHttpStatusConstants.ts` with backend `201 Created`, `X-Cache: IDEMPOTENCY_HIT` on exact key replay, `400 VALIDATION.DTO.FAILED`, `400 IDEMPOTENCY.KEY.REQUIRED`, `400 IDEMPOTENCY.KEY.INVALID`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+- Updated `PublicLandingContactApi.test.ts`, `PublicLandingContactMockScenarios.test.ts`, and `PublicLandingContactForm.test.tsx` (retry override status `201`).
+- Verified live `smart_gym_master.public_contacts` schema and `public_contacts_status_enum` (`NEW`/`REVIEWED`/`RESOLVED`) match `PublicLandingContactEntity` and migration `PublicLandingContactCreateTable1766476960000`.
+- Remaining gaps: `PublicLandingContactTypes.ts` still retains type-only imports from local `PublicLandingContactBmiConstants.ts` and `PublicLandingContactBookingConstants.ts` (left intact per anti-destruction); Redis (`REDIS_ENABLED=false`) and live browser Playwright/7-viewport/`axe-core` E2E remain `DEFERRED_BY_USER` / `DEFERRED_TO_HOST_RUNTIME`.

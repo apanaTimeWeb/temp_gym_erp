@@ -23,7 +23,7 @@ The public-facing legacy URLs remain exact; aliases are route-only adapters. Gro
 
 ## 4. API Contract
 
-Historical frontend contract: POST /frontend_auth/auth/refresh; GET /frontend_auth/auth/token; POST /frontend_auth/auth/set_cookie; POST /frontend_auth/auth/set-cookie. Verified upstream: POST /auth/refresh; GET /auth/me. Backend route shapes are in owner-local schemas/config; no password-reset API is asserted.
+Historical frontend contract: POST /frontend_auth/auth/refresh; GET /frontend_auth/auth/token; POST /frontend_auth/auth/set_cookie; POST /frontend_auth/auth/set-cookie. Verified upstream: POST /api/v1/auth/refresh; GET /api/v1/auth/me. Backend route shapes are in owner-local schemas/config; no password-reset API is asserted.
 
 ## 5. Query Key Registry
 
@@ -103,4 +103,12 @@ Generated in the RBG03–RBG12 continuation. This document records source migrat
 - Added 1:1 `declare module '@/config/env'` ambient declaration in `contracts/host-stubs.d.ts` (matching `src/config/env.ts`) for standalone `tsc --noEmit` parity.
 - Updated `auth_session_status_refresh_and_restore_theme_contract.md` to accurately describe this API-only submodule and updated semantic token names.
 - **Known Retained Notes (Non-Destructive):** Folder name contains `_and_` (Gate 11 candidate — not renamed without approval); host `src/lib/api.ts` lacks `auth?: boolean` / raw-`Response` guarantee; password reset backend contract absent (`CONTRACT_MISSING`); live backend, browser & Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 3 FE↔BE Integration Audit & Fix Addendum — 2026-12-28
+
+- **1:1 Backend Route Prefix Fixed (P0):** Updated `config/auth_session_status_refresh_and_restore.url_config.ts` from `/auth/refresh` & `/auth/me` to `/api/v1/auth/refresh` & `/api/v1/auth/me`.
+- **Error & Replay Parity Fixed (P0):** Updated `AuthSessionStatusRefreshAndRestoreRefreshRouteHandler.ts` and `AuthSessionStatusRefreshAndRestoreErrorConstants.ts` to preserve `400` (`validationErrors[]`), `401` (clears session cookies), `409` (`IDEMPOTENCY_CONFLICT`), `429` (`SYSTEM.RATE_LIMIT.EXCEEDED`), and forward `X-Cache: IDEMPOTENCY_HIT` replay header (never swallowing `400`/`409`/`429` into `502`).
+- **Schema Bounds Parity (P1):** Aligned `AuthLoginCredentialsSchema` `email.max(254)` / `password.max(128)`.
+- **Regression Test Added:** Created `tests/AuthSessionStatusRefreshAndRestoreRefreshRouteHandler.test.ts` (5 tests covering `/api/v1/auth/refresh`, `X-Cache: IDEMPOTENCY_HIT`, `400`/`401`/`409`/`429`).
+- **User-Approved Deferrals:** Local Redis and live browser E2E checks remain `DEFERRED_BY_USER`.
 

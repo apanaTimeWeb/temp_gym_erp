@@ -2,13 +2,14 @@
 // RESPONSIBILITY: Renders the PublicLanding route-segment error boundary, safe recovery action, and module observability event.
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { PUBLIC_LANDING_EXPERIENCE_ROUTES } from '@/app/frontend_public/public_landing/landing_experience/config/public_landing_experience.url_config';
 import type { PublicLandingErrorBoundaryProps, PublicLandingErrorReporter } from '@/app/frontend_public/public_landing/landing_experience/types/PublicLandingExperienceTypes';
 
 export default function PublicLandingExperienceRouteError({ error, reset }: PublicLandingErrorBoundaryProps) {
   const t = useTranslations('LANDING');
   useEffect(() => {
     const reporter = (globalThis as typeof globalThis & { __landingErrorReporter?: PublicLandingErrorReporter }).__landingErrorReporter;
-    reporter?.({ route: '/landing', module: 'landing', digest: error.digest, timestamp: new Date().toISOString() });
+    reporter?.({ route: PUBLIC_LANDING_EXPERIENCE_ROUTES.LANDING, module: 'landing_experience', digest: error.digest, timestamp: new Date().toISOString() });
   }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-page p-6">
