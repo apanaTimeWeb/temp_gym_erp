@@ -15,10 +15,11 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : 'Bad Request',
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
-  }, { ...init, status: success ? init?.status : statusCode });
+  }, { ...init, status: success ? (init?.status ?? StatusCodes.OK) : statusCode });
 };
 
 const MOCK_DELAY_MS = 50;

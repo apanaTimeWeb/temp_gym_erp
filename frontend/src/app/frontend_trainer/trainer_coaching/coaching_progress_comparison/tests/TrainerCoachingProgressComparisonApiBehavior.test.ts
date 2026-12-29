@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
-import { fetchTrainerProgressTrackingProgressSummary, fetchTrainerProgressTrackingProgressMembers, fetchTrainerProgressTrackingProgressEntries, deleteTrainerProgressTrackingProgressEntry } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/api/TrainerCoachingProgressComparisonProgressTrackingApi';
+import { fetchTrainerProgressComparisonSnapshots, fetchTrainerProgressTrackingProgressSummary, fetchTrainerProgressTrackingProgressMembers, fetchTrainerProgressTrackingProgressEntries, deleteTrainerProgressTrackingProgressEntry } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/api/TrainerCoachingProgressComparisonProgressTrackingApi';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api', () => ({ apiFetch }));
@@ -12,6 +12,13 @@ describe('Progress Comparison API behavior', () => {
     await expect(fetchTrainerProgressTrackingProgressMembers()).rejects.toMatchObject({ message: 'Comparison unavailable', errorCode: 'COMPARISON_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'comparison-history-failure' });
     await expect(fetchTrainerProgressTrackingProgressEntries({ memberId: 'member-1', page: 1, limit: 100, sortBy: 'date', sortDirection: 'asc' })).rejects.toMatchObject({ message: 'Comparison unavailable', errorCode: 'COMPARISON_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
+    expect(apiFetch.mock.calls[1][0]).toContain('/api/v1/trainer/trainer_progress_tracking/member-1/entries');
+  });
+
+  it('calls the 1:1 owned snapshots endpoint for batched comparison reads', async () => {
+    apiFetch.mockResolvedValueOnce({ success: true, requestId: 'comp-snap-1', message: 'OK', data: [] });
+    await fetchTrainerProgressComparisonSnapshots(['m1', 'm2']);
+    expect(apiFetch).toHaveBeenLastCalledWith('/api/v1/trainer/trainer_progress_comparison/snapshots?memberIds=m1%2Cm2');
   });
 
   it('rejects a valid failure envelope from the dormant legacy DELETE API', async () => {

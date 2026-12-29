@@ -1,8 +1,8 @@
 {
-  "TRAINER_DIET_PLANS.LIST_LOADED": "Diet plans safaltapoorvak load ho gaye.",
-  "TRAINER_DIET_PLANS.ASSIGNED_MEMBERS_LOADED": "Assigned members safaltapoorvak load ho gaye.",
-  "TRAINER_DIET_PLANS.CREATED": "Diet plan bana diya gaya.",
-  "TRAINER_DIET_PLANS.UPDATED": "Diet plan update ho gaya.",
-  "TRAINER_DIET_PLANS.DELETION_REQUESTED": "Deletion request submit ho gayi.",
-  "TRAINER_DIET_PLANS.ASSIGNED": "Diet plan safaltapoorvak assign ho gaya."
+  "TRAINER_DIET_PLANS.LIST_LOADED": "डाइट प्लान सफलतापूर्वक लोड हो गए।",
+  "TRAINER_DIET_PLANS.ASSIGNED_MEMBERS_LOADED": "असाइन किए गए सदस्य सफलतापूर्वक लोड हो गए।",
+  "TRAINER_DIET_PLANS.CREATED": "डाइट प्लान सफलतापूर्वक बना दिया गया।",
+  "TRAINER_DIET_PLANS.UPDATED": "डाइट प्लान सफलतापूर्वक अपडेट हो गया।",
+  "TRAINER_DIET_PLANS.DELETION_REQUESTED": "हटाने का अनुरोध सबमिट हो गया।",
+  "TRAINER_DIET_PLANS.ASSIGNED": "डाइट प्लान सफलतापूर्वक असाइन हो गया।"
 }

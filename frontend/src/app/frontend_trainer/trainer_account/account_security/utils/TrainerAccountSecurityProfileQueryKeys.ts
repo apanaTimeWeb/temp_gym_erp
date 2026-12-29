@@ -6,11 +6,11 @@ const DEFAULT_BRANCH_SCOPE = 'all';
 const DEFAULT_USER_SCOPE = 'anon';
 
 export const TRAINER_ACCOUNT_SECURITY_QUERY_KEYS = {
-  all: ['trainer_profile'] as const,
-  profile: (scope?: TrainerSecurityQueryScope) => {
+  all: ['trainer_account_security'] as const,
+  posture: (scope?: TrainerSecurityQueryScope) => {
     const tenantId = scope?.tenantId?.trim() || DEFAULT_TENANT_SCOPE;
     const branchId = scope?.branchId?.trim() || DEFAULT_BRANCH_SCOPE;
     const userId = scope?.userId?.trim() || DEFAULT_USER_SCOPE;
-    return [...TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.all, tenantId, branchId, userId, 'profile'] as const;
+    return [...TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.all, tenantId, branchId, userId, 'security_posture'] as const;
   },
 } as const;

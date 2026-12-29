@@ -131,7 +131,7 @@ export class TrainerAccountPersonalProfileReadRepository {
            WHERE m."user_id" = u."id"
              AND m."gym_id" = $2::uuid
              AND (m."branch_id" = $3::uuid OR m."branch_id" IS NULL OR $3::uuid IS NULL)
-             AND m."role" = $4
+             AND m."role" = $4::auth_user_role_enum
              AND m."is_active" = true
              AND m."deleted_at" IS NULL
          )

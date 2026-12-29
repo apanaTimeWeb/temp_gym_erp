@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TrainerWorkoutApiError } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/api/TrainerCoachingExerciseManagementApi';
@@ -49,10 +50,17 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...trainerCoachingExerciseManagementMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...trainerCoachingExerciseManagementMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   resetTrainerCoachingExerciseManagementMocks();
   localeState.current = 'en';
   localeState.search = '';
@@ -103,12 +111,14 @@ describe('coaching_exercise_management security and safety regressions', () => {
     });
   });
 
-  it('enforces max length bounds in TrainerWorkoutCreateExerciseSchema', () => {
+  it('enforces DB-aligned max length bounds in TrainerWorkoutCreateExerciseSchema', () => {
     const result = TrainerWorkoutCreateExerciseSchema.safeParse({
       name: 'a'.repeat(121),
-      muscle: 'b'.repeat(81),
+      muscle: 'b'.repeat(65),
+      category: 'c'.repeat(65),
+      muscleGroup: Array.from({ length: 21 }, (_, i) => `m${i}`),
       difficulty: 'Beginner',
-      instructions: 'c'.repeat(1001),
+      instructions: 'd'.repeat(1001),
       videoUrl: `https://example.com/${'x'.repeat(500)}`,
     });
     expect(result.success).toBe(false);
@@ -118,6 +128,8 @@ describe('coaching_exercise_management security and safety regressions', () => {
       expect(codes).toContain('ERR_MUSCLE_MAX');
       expect(codes).toContain('ERR_INSTRUCTIONS_MAX');
       expect(codes).toContain('ERR_MEDIA_URL_MAX');
+      expect(result.error.issues.some((i) => i.path[0] === 'category')).toBe(true);
+      expect(result.error.issues.some((i) => i.path[0] === 'muscleGroup')).toBe(true);
     }
   });
 

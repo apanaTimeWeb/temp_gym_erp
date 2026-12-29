@@ -3,10 +3,19 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import {
   buildComparisonSnapshot,
   parseMemberIdList,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-domain/trainer-coaching-progress-comparison.domain';
+import {
+  TrainerComparisonInvalidMemberIdsException,
+  TrainerComparisonMemberNotAssignedException,
+  TrainerComparisonUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-exceptions/trainer-coaching-progress-comparison.exceptions';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-locales/hi/trainer-coaching-progress-comparison-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-locales/hi/trainer-coaching-progress-comparison-messages.json';
 import {
   mapComparisonMembersToRag,
   mapComparisonSnapshotsToRag,
@@ -56,5 +65,18 @@ describe('TrainerProgressComparison Contracts', () => {
     const membersMd = mapComparisonMembersToRag([{ id: 'm-1', name: 'Aarav' }]);
     expect(membersMd).toContain('- Aarav');
     expect(membersMd).not.toContain('m-1');
+  });
+
+  it('populates ERROR_CATEGORIES on typed exceptions (Rule 64)', () => {
+    expect(new TrainerComparisonUnauthenticatedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.UNAUTHORIZED });
+    expect(new TrainerComparisonMemberNotAssignedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.FORBIDDEN });
+    expect(new TrainerComparisonInvalidMemberIdsException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.VALIDATION_ERROR });
+  });
+
+  it('uses Devanagari Hindi script in all co-located HI error and message locales (Rule 107)', () => {
+    const devanagari = /[\u0900-\u097F]/;
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(devanagari.test(value)).toBe(true);
+    }
   });
 });

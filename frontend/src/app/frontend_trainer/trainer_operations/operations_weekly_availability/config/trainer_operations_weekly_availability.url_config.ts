@@ -7,6 +7,6 @@ export const TRAINER_OPERATIONS_WEEKLY_AVAILABILITY_ROUTES = {
 
 /** Backend API endpoints owned strictly 1-to-1 by Weekly Availability. */
 export const TRAINER_OPERATIONS_WEEKLY_AVAILABILITY_API = {
-  SCHEDULE: '/trainer/schedule',
-  AVAILABILITY: '/trainer/trainer_schedule/availability',
+  SCHEDULE: '/api/v1/trainer/schedule',
+  AVAILABILITY: '/api/v1/trainer/trainer_schedule/availability',
 } as const;

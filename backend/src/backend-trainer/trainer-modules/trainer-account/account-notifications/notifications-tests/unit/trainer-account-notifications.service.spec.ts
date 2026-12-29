@@ -157,6 +157,27 @@ describe('TrainerAccountNotifications — Service & Orchestrator', () => {
     );
   });
 
+  it('escapes PostgreSQL ILIKE wildcard characters in search input', async () => {
+    const ctx = await buildHarness();
+    ctx.readQueryMock.mockResolvedValueOnce([{ total: 0 }]);
+
+    const result = await ctx.queryService.listNotifications(HARNESS_NOTIF_USER_ID, {
+      page: 1,
+      limit: 20,
+      filter: 'all',
+      type: 'ALL',
+      search: '100%_plan\\',
+      format: 'json',
+    });
+
+    expect(result.data).toEqual({ notifications: [], total: 0 });
+    expect(ctx.readQueryMock).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("ESCAPE '\\'"),
+      [HARNESS_NOTIF_GYM_ID, HARNESS_NOTIF_BRANCH_ID, HARNESS_NOTIF_USER_ID, '%100\\%\\_plan\\\\%'],
+    );
+  });
+
   it('returns honest empty list for unmapped category types (MEMBER/WORKOUT/ATTENDANCE)', async () => {
     const ctx = await buildHarness();
     const result = await ctx.queryService.listNotifications(HARNESS_NOTIF_USER_ID, {

@@ -6,8 +6,18 @@ import { HttpStatus } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import { TrainerMembersListQueryDto } from '@/backend-trainer/trainer-modules/trainer-members/members-directory-and-profile/directory-and-profile-dto/trainer-members-directory-and-profile-query.dto';
 import { SendTrainerBroadcastDto } from '@/backend-trainer/trainer-modules/trainer-members/members-directory-and-profile/directory-and-profile-dto/trainer-members-directory-and-profile-write.dto';
+import {
+  TrainerMembersInvalidBroadcastException,
+  TrainerMembersInvalidNoteException,
+  TrainerMembersMemberNotFoundException,
+  TrainerMembersPlanNotFoundException,
+  TrainerMembersTrainerNotFoundException,
+  TrainerMembersUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-members/members-directory-and-profile/directory-and-profile-exceptions/trainer-members-directory-and-profile.exceptions';
 import enErrors from '@/backend-trainer/trainer-modules/trainer-members/members-directory-and-profile/directory-and-profile-locales/en/trainer-members-directory-and-profile-errors.json';
 import enMessages from '@/backend-trainer/trainer-modules/trainer-members/members-directory-and-profile/directory-and-profile-locales/en/trainer-members-directory-and-profile-messages.json';
 import hiErrors from '@/backend-trainer/trainer-modules/trainer-members/members-directory-and-profile/directory-and-profile-locales/hi/trainer-members-directory-and-profile-errors.json';
@@ -51,8 +61,28 @@ describe('TrainerMembersDirectoryAndProfile — Contract, Validation, RAG & Loca
     expect(md).not.toContain('+919876543210');
   });
 
-  it('maintains 1:1 EN/HI locale key parity', () => {
+  it('maintains 1:1 EN/HI locale key parity in Devanagari Hindi (Rule 107)', () => {
+    const devanagari = /[\u0900-\u097F]/;
     expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
     expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(devanagari);
+    }
+  });
+
+  it('includes canonical ERROR_CATEGORIES on every typed exception (Rule 64)', () => {
+    const cases = [
+      [new TrainerMembersUnauthenticatedException(), HttpStatus.UNAUTHORIZED, ERROR_CATEGORIES.UNAUTHORIZED],
+      [new TrainerMembersTrainerNotFoundException(), HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND],
+      [new TrainerMembersMemberNotFoundException(), HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND],
+      [new TrainerMembersPlanNotFoundException(), HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND],
+      [new TrainerMembersInvalidNoteException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+      [new TrainerMembersInvalidBroadcastException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+    ] as const;
+
+    for (const [ex, status, category] of cases) {
+      expect(ex.getStatus()).toBe(status);
+      expect(ex.getResponse()).toMatchObject({ statusCode: status, error: category });
+    }
   });
 });

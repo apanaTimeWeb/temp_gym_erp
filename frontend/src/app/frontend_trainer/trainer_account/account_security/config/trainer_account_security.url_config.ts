@@ -5,8 +5,8 @@ const TRAINER_ACCOUNT_SECURITY_PAGE_DASHBOARD = '/frontend_trainer/trainer_dashb
 const TRAINER_ACCOUNT_SECURITY_PAGE_LIST = '/frontend_trainer/trainer_account/account_security';
 const TRAINER_ACCOUNT_SECURITY_PAGE_PERSONAL_PROFILE = '/frontend_trainer/trainer_account/account_personal_profile';
 
-const TRAINER_ACCOUNT_SECURITY_API_PROFILE = '/trainer/profile';
-const TRAINER_ACCOUNT_SECURITY_API_PASSWORD = '/trainer/trainer_profile/password';
+const TRAINER_ACCOUNT_SECURITY_API_SECURITY = '/api/v1/trainer/trainer_profile/security';
+const TRAINER_ACCOUNT_SECURITY_API_PASSWORD = '/api/v1/trainer/trainer_profile/password';
 
 export const TRAINER_ACCOUNT_SECURITY_ROUTES = {
   DASHBOARD: TRAINER_ACCOUNT_SECURITY_PAGE_DASHBOARD,
@@ -15,6 +15,6 @@ export const TRAINER_ACCOUNT_SECURITY_ROUTES = {
 } as const;
 
 export const TRAINER_ACCOUNT_SECURITY_API = {
-  PROFILE: TRAINER_ACCOUNT_SECURITY_API_PROFILE,
+  SECURITY: TRAINER_ACCOUNT_SECURITY_API_SECURITY,
   PASSWORD: TRAINER_ACCOUNT_SECURITY_API_PASSWORD,
 } as const;

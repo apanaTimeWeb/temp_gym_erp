@@ -64,7 +64,7 @@ export const TrainerLibraryMockHandlers = [
         return a.name.localeCompare(b.name) * sortDirection;
       });
     const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / rawLimit));
+    const totalPages = total === 0 ? 0 : Math.ceil(total / rawLimit);
     return trainerMockJson({
       success: true,
       message: 'Diet plans loaded.',
@@ -74,8 +74,8 @@ export const TrainerLibraryMockHandlers = [
         page: rawPage,
         limit: rawLimit,
         totalPages,
-        hasNextPage: rawPage < totalPages,
-        hasPrevPage: rawPage > 1,
+        hasNextPage: totalPages > 0 && rawPage < totalPages,
+        hasPrevPage: totalPages > 0 && rawPage > 1,
       },
     });
   }),
@@ -97,11 +97,11 @@ export const TrainerLibraryMockHandlers = [
         isActive: true,
       };
       dietPlansDB.unshift(newPlan);
-      return trainerMockJson({ success: true, message: 'Diet plan created.', data: newPlan });
+      return trainerMockJson({ success: true, message: 'Diet plan created.', data: newPlan }, { status: StatusCodes.CREATED });
     });
   }),
 
-  http.patch('*/trainer/trainer_library/diet-plans/:id', async ({ params, request }) => {
+  http.patch('*/api/v1/trainer/trainer_library/diet-plans/:id', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       await delay(20);
       const idx = dietPlansDB.findIndex((p) => p.id === String(params.id));
@@ -114,7 +114,7 @@ export const TrainerLibraryMockHandlers = [
     });
   }),
 
-  http.post('*/trainer/trainer_library/diet-plans/:id/request-deletion', async ({ params, request }) => {
+  http.post('*/api/v1/trainer/trainer_library/diet-plans/:id/request-deletion', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       await delay(20);
       const idx = dietPlansDB.findIndex((p) => p.id === String(params.id));
@@ -132,7 +132,7 @@ export const TrainerLibraryMockHandlers = [
     return trainerMockJson({ success: true, message: 'Assigned members loaded.', data: assignedMembersDB });
   }),
 
-  http.patch('*/trainer/trainer_library/assigned-members/:memberId/diet', async ({ params, request }) => {
+  http.patch('*/api/v1/trainer/trainer_library/assigned-members/:memberId/diet', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       await delay(20);
       const memberIndex = assignedMembersDB.findIndex((member) => member.id === params.memberId);
@@ -140,8 +140,30 @@ export const TrainerLibraryMockHandlers = [
         return trainerMockJson({ success: false, message: 'Member not found.', data: null }, { status: StatusCodes.NOT_FOUND });
       }
       const body = (await request.json()) as { dietPlanId?: unknown };
-      if (typeof body.dietPlanId !== 'string' || !dietPlansDB.some((plan) => plan.id === body.dietPlanId)) {
-        return trainerMockJson({ success: false, message: 'Diet plan not found.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+      if (typeof body.dietPlanId !== 'string' || body.dietPlanId.trim().length === 0) {
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Validation failed.',
+            data: null,
+            error: 'Bad Request',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors: [{ field: 'dietPlanId', message: 'dietPlanId must be a valid identifier' }],
+          },
+          { status: StatusCodes.BAD_REQUEST },
+        );
+      }
+      if (!dietPlansDB.some((plan) => plan.id === body.dietPlanId)) {
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Diet plan not found.',
+            data: null,
+            error: 'Not Found',
+            errorCode: 'TRAINER_DIET_PLANS.ITEM.NOT_FOUND',
+          },
+          { status: StatusCodes.NOT_FOUND },
+        );
       }
       assignedMembersDB[memberIndex] = { ...assignedMembersDB[memberIndex]!, assignedDietPlanId: body.dietPlanId };
       return trainerMockJson({ success: true, message: 'Diet plan assigned.', data: { ...assignedMembersDB[memberIndex]! } });

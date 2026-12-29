@@ -1,8 +1,8 @@
 {
-  "TRAINER_PROGRESS.MEMBERS_LOADED": "Progress members safaltapoorvak load ho gaye.",
-  "TRAINER_PROGRESS.ENTRIES_LOADED": "Progress entries safaltapoorvak load ho gayin.",
-  "TRAINER_PROGRESS.SUMMARY_LOADED": "Progress summary safaltapoorvak load ho gayi.",
-  "TRAINER_PROGRESS.CREATED": "Progress entry bana di gayi.",
-  "TRAINER_PROGRESS.UPDATED": "Progress entry update ho gayi.",
-  "TRAINER_PROGRESS.DELETED": "Progress entry delete ho gayi."
+  "TRAINER_PROGRESS.MEMBERS_LOADED": "प्रगति सदस्य सफलतापूर्वक लोड हो गए।",
+  "TRAINER_PROGRESS.ENTRIES_LOADED": "प्रगति प्रविष्टियाँ सफलतापूर्वक लोड हो गईं।",
+  "TRAINER_PROGRESS.SUMMARY_LOADED": "प्रगति सारांश सफलतापूर्वक लोड हो गया।",
+  "TRAINER_PROGRESS.CREATED": "प्रगति प्रविष्टि सफलतापूर्वक बना दी गई।",
+  "TRAINER_PROGRESS.UPDATED": "प्रगति प्रविष्टि सफलतापूर्वक अपडेट हो गई।",
+  "TRAINER_PROGRESS.DELETED": "प्रगति प्रविष्टि सफलतापूर्वक हटा दी गई।"
 }

@@ -24,7 +24,7 @@
   ```
 - **200 OK (`?format=rag`):** `Content-Type: text/markdown; charset=utf-8` (email masked as `t***@example.com`, zero secrets/hashes).
 - **Errors:** `401 TRAINER_SECURITY.AUTH.REQUIRED`, `403 TENANT.CONTEXT.MISSING`, `404 TRAINER_SECURITY.ACCOUNT.NOT_FOUND`.
-- **Ownership Note:** Frontend `account_security` currently calls `GET /trainer/profile` (served 1:1 by sibling `account-personal-profile` at `GET /api/v1/trainer/profile`). This leaf exposes `/security` separately to avoid route collision while providing posture telemetry and Rule 117 RAG projection.
+- **Ownership Note (`RESOLVED 2026-12-29`):** Frontend `account_security` now calls `GET /api/v1/trainer/trainer_profile/security` directly (1:1 ownership; zero sibling dependency on `account-personal-profile`).
 
 ### 2. `PATCH /api/v1/trainer/trainer_profile/password`
 - **Auth:** Bearer JWT (`@Roles(UserRole.TRAINER)`)
@@ -51,7 +51,7 @@
   ```
   - Replay header: `X-Cache: IDEMPOTENCY_HIT`
 - **Errors:**
-  - `400 VALIDATION.DTO.FAILED` (FE MSW uses `422` — documented `CONTRACT_CONFLICT` per Rule 98)
+  - `400 VALIDATION.DTO.FAILED` (FE MSW aligned to `400` with `validationErrors[]` on `2026-12-29` per Rule 98)
   - `400 TRAINER_SECURITY.PASSWORD.MISMATCH`
   - `400 TRAINER_SECURITY.PASSWORD.UNCHANGED`
   - `401 TRAINER_SECURITY.AUTH.REQUIRED`

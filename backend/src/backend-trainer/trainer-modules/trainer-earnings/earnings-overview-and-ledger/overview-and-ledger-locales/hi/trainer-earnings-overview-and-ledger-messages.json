@@ -1,7 +1,7 @@
 {
-  "DATA_FETCHED": "Earnings data safaltapoorvak fetch hua",
-  "KPIS_FETCHED": "Earnings KPIs safaltapoorvak fetch hue",
-  "PENDING_FETCHED": "Pending payouts safaltapoorvak fetch hue",
-  "HISTORY_FETCHED": "Earnings history safaltapoorvak fetch hui",
-  "ADVANCE_REQUESTED": "Advance payout request submit ho gayi."
+  "DATA_FETCHED": "आय विवरण सफलतापूर्वक लोड हुआ।",
+  "KPIS_FETCHED": "आय संकेतक (KPIs) सफलतापूर्वक लोड हुए।",
+  "PENDING_FETCHED": "लंबित भुगतान सफलतापूर्वक लोड हुए।",
+  "HISTORY_FETCHED": "आय इतिहास सफलतापूर्वक लोड हुआ।",
+  "ADVANCE_REQUESTED": "अग्रिम भुगतान अनुरोध सफलतापूर्वक सबमिट हो गया।"
 }

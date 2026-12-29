@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import TrainerSearchableDropdown from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/components/TrainerCoachingWorkoutPlansTrainerInfrastructureSearchableDropdown';
 import { TRAINER_WORKOUT_CATEGORY_OPTIONS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansConstants';
 import { TRAINER_WORKOUT_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansQueryKeys';
-import { resolveWorkoutPlansQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansQueryScope';
+import { useWorkoutPlansQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansQueryScope';
 import { useTrainerWorkoutFilters } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/hooks/useTrainerCoachingWorkoutPlansFilters';
 import { useTrainerWorkoutStore } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/state/useTrainerCoachingWorkoutPlansStore';
 import type { TrainerWorkoutSortField } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansSortTypes';
@@ -16,6 +16,7 @@ import type { TrainerWorkoutSortField } from '@/app/frontend_trainer/trainer_coa
 export default function TrainerCoachingWorkoutPlansToolbar() {
   const t = useTranslations('TRAINER_WORKOUT');
   const queryClient = useQueryClient();
+  const scope = useWorkoutPlansQueryScope();
   const { search, setSearch, category, setCategory, sortBy, sortDirection, setSort } = useTrainerWorkoutFilters({ canonicalizeUrl: true });
   const { setEditWorkoutId, setShowWkModal } = useTrainerWorkoutStore();
   const [draft, setDraft] = useState(search);
@@ -105,7 +106,7 @@ export default function TrainerCoachingWorkoutPlansToolbar() {
       <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end shrink-0">
         <button
           type="button"
-          onClick={() => void queryClient.invalidateQueries({ queryKey: TRAINER_WORKOUT_QUERY_KEYS.plansAll(resolveWorkoutPlansQueryScope()) })}
+          onClick={() => void queryClient.invalidateQueries({ queryKey: TRAINER_WORKOUT_QUERY_KEYS.plansAll(scope) })}
           aria-label={t('TEXT_REFRESH')}
           title={t('TEXT_REFRESH')}
           className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-info-bg hover:bg-surface-hover text-info-text motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

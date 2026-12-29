@@ -7,13 +7,19 @@ import { useTrainerProfileMutations } from '@/app/frontend_trainer/trainer_accou
 
 
 
-const { invalidateQueries, setQueryData, api } = vi.hoisted(() => ({
+const { invalidateQueries, setQueryData, api, mockUsePermissions } = vi.hoisted(() => ({
   invalidateQueries: vi.fn().mockResolvedValue(undefined),
   setQueryData: vi.fn(),
   api: {
     updateProfile: vi.fn().mockResolvedValue({ success: true, data: { id: 'trainer-1', name: 'Updated' } }),
   },
+  mockUsePermissions: vi.fn(() => ({
+    can: () => false,
+    user: { id: 'user-1', tenantId: 'tenant-1', role: 'TRAINER' } as { id?: string; tenantId?: string } | null,
+  })),
 }));
+
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: mockUsePermissions }));
 
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries, setQueryData }),
@@ -42,9 +48,20 @@ describe('useTrainerProfileMutations', () => {
 
     expect(api.updateProfile).toHaveBeenCalledWith(values, 'profile-1');
     expect(setQueryData).toHaveBeenCalledWith(
-      ['trainer_profile', 'no-tenant', 'all', 'anon', 'profile'],
+      ['trainer_profile', 'tenant-1', 'all', 'user-1', 'profile'],
       { id: 'trainer-1', name: 'Updated' },
     );
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_profile', 'tenant-1', 'all', 'user-1', 'profile'],
+    });
+  });
+
+  it('falls back to anonymous scope when session user is absent', async () => {
+    mockUsePermissions.mockReturnValueOnce({ can: () => false, user: null });
+    const { result } = renderHook(() => useTrainerProfileMutations());
+    await act(async () => {
+      await result.current.updateProfile({ values: { name: 'Updated' } as never, idempotencyKey: 'profile-anon-1' });
+    });
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: ['trainer_profile', 'no-tenant', 'all', 'anon', 'profile'],
     });

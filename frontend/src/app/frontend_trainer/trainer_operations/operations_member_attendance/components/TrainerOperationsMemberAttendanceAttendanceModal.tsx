@@ -259,7 +259,7 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
               <input
                 id="attendance-notes"
                 type="text"
-                maxLength={500}
+                maxLength={300}
                 {...register('notes')}
                 aria-invalid={Boolean(errors.notes)}
                 placeholder={t("TEXT_OPTIONAL_NOTES")}

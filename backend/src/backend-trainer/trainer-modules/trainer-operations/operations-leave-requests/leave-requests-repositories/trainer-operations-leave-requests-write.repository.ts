@@ -1,12 +1,13 @@
 // RESPONSIBILITY: Atomic TENANT_DB writes for trainer leave submit and soft-withdraw with outbox & redacted audit (Rules 8A.1, 29, 30, 99).
 // FLOW: Orchestrator -> UnitOfWork(TENANT_DB) -> WriteRepository -> trainer_leave_requests + events_outbox + audit_logs.
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TRAINER_LEAVE_AUDIT_ENTITY } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-constants/trainer-operations-leave-requests.constants';
@@ -17,13 +18,6 @@ import type {
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-types/trainer-operations-leave-requests.types';
 import type { EntityManager } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
-
-function extractReturningRows<T>(result: unknown): T[] {
-  if (Array.isArray(result)) {
-    return Array.isArray(result[0]) ? (result[0] as T[]) : (result as T[]);
-  }
-  return [];
-}
 
 /** Write repository owning mutations on TENANT_DB.trainer_leave_requests (zero hard DELETE). */
 @Injectable()
@@ -39,7 +33,7 @@ export class TrainerLeaveWriteRepository {
       [input.gymId, input.branchId, input.staffId, input.startDate, input.endDate, input.reason],
     )) as RawTrainerLeaveRow[];
     const inserted = rows[0];
-    if (!inserted) throw new Error('Leave request insert did not return a row.');
+    if (!inserted) throw new InternalServerErrorException('Unable to persist leave request.');
     return inserted;
   }
 

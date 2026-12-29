@@ -1,56 +1,53 @@
 "use client";
-// RESPONSIBILITY: Owns Trainer Security query, React Hook Form state, validation, mutations, and dirty state.
+// RESPONSIBILITY: Owns Trainer Security posture query, React Hook Form state, validation, mutations, and dirty state.
 // DATA FLOW: TrainerAccountSecurityApi → TanStack Query/useForm → TrainerAccountSecurityMain.
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
+import { TrainerAccountSecurityApi } from '@/app/frontend_trainer/trainer_account/account_security/api/TrainerAccountSecurityProfileApi';
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_account/account_security/hooks/TrainerAccountSecurityuseTrainerInfrastructureFeedback';
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_account/account_security/hooks/TrainerAccountSecurityuseTrainerInfrastructureIdempotencyKey';
-import { TrainerAccountSecurityApi } from '@/app/frontend_trainer/trainer_account/account_security/api/TrainerAccountSecurityProfileApi';
+import { useTrainerAccountSecurityProfileMutations } from '@/app/frontend_trainer/trainer_account/account_security/hooks/useTrainerAccountSecurityProfileMutations';
+import { TrainerAccountSecurityTrainerPasswordFormSchema } from '@/app/frontend_trainer/trainer_account/account_security/schemas/TrainerAccountSecurityProfileSchema';
+import { applyTrainerAccountSecurityValidationErrors } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileConstants';
 import { TRAINER_ACCOUNT_SECURITY_QUERY_KEYS } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileQueryKeys';
 import {
   TrainerInfrastructureUserSafeError,
   TrainerSecurityDomainError,
 } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityTrainerInfrastructureUserSafeError';
-import { useTrainerAccountSecurityProfileMutations } from '@/app/frontend_trainer/trainer_account/account_security/hooks/useTrainerAccountSecurityProfileMutations';
-import { applyTrainerAccountSecurityValidationErrors } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileConstants';
-import { TrainerAccountSecurityTrainerPasswordFormSchema } from '@/app/frontend_trainer/trainer_account/account_security/schemas/TrainerAccountSecurityProfileSchema';
 import type { TrainerAccountSecurityTrainerPasswordFormValues } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountSecurityProfileTypes';
 
 /**
- * @description Manages Trainer Security profile read and password update state with tenant-scoped query keys.
- * @dependencies Uses TrainerAccountSecurityApi, TanStack Query v5, RHF v7 + Zod, and safe feedback helpers.
- * @edge-case Preserves dirty input and idempotency key on failed save; never leaks raw JS/network error.message.
+ * @description Manages Trainer Security posture read and password update state with tenant-scoped query keys.
+ * @dependencies Uses TrainerAccountSecurityApi (1:1 owned endpoints), TanStack Query v5, RHF v7 + Zod, and usePermissions().
+ * @edge-case Reuses Idempotency-Key on identical retry, rotates key if user modifies password fields after failure; never persists passwords.
  */
 export function useTrainerAccountSecurityProfileLogic() {
   const t = useTranslations('TRAINER_ACCOUNT_SECURITY');
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
-  const sessionUser = getUser() as {
-    id?: string;
-    tenantId?: string | null;
-    branchId?: string | null;
-  } | null;
+  const lastAttemptRef = useRef<{ current: string; next: string; confirm: string } | null>(null);
+  const { user: sessionUser } = usePermissions();
   const tenantId = sessionUser?.tenantId ?? null;
-  const branchId = sessionUser?.branchId ?? null;
+  const branchId = null;
   const userId = sessionUser?.id ?? null;
   const queryScope = useMemo(
     () => ({ tenantId, branchId, userId }),
     [branchId, tenantId, userId],
   );
-  const profileQueryKey = useMemo(
-    () => TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.profile(queryScope),
+  const postureQueryKey = useMemo(
+    () => TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.posture(queryScope),
     [queryScope],
   );
-  const profileQuery = useQuery({
-    queryKey: profileQueryKey,
+  const postureQuery = useQuery({
+    queryKey: postureQueryKey,
     queryFn: async () => {
-      const response = await TrainerAccountSecurityApi.fetchProfile();
+      const response = await TrainerAccountSecurityApi.fetchSecurityPosture();
       if (!response.success || !response.data) {
         throw new TrainerSecurityDomainError(
           response.message,
@@ -71,6 +68,21 @@ export function useTrainerAccountSecurityProfileLogic() {
   const changePassword = useCallback(async (values: TrainerAccountSecurityTrainerPasswordFormValues) => {
     passwordForm.clearErrors('root');
     const actionId = 'password-update';
+    const prev = lastAttemptRef.current;
+    // Reuse UUIDv4 key on identical retry; rotate in-memory when edited so BE never returns 409 mismatch.
+    if (
+      prev !== null &&
+      (prev.current !== values.currentPassword ||
+        prev.next !== values.newPassword ||
+        prev.confirm !== values.confirmPassword)
+    ) {
+      actionKeys.clear(actionId);
+    }
+    lastAttemptRef.current = {
+      current: values.currentPassword,
+      next: values.newPassword,
+      confirm: values.confirmPassword,
+    };
     const idempotencyKey = actionKeys.begin(actionId);
     try {
       const response = await updatePassword({ values, idempotencyKey });
@@ -81,6 +93,7 @@ export function useTrainerAccountSecurityProfileLogic() {
       passwordForm.reset();
       showSuccess(response.message, actionId);
       actionKeys.clear(actionId);
+      lastAttemptRef.current = null;
       return response;
     } catch (error) {
       const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
@@ -91,15 +104,14 @@ export function useTrainerAccountSecurityProfileLogic() {
       throw error;
     }
   }, [actionKeys, passwordForm, showError, showSuccess, t, updatePassword]);
-  const user = profileQuery.data ?? null;
   return {
-    user,
+    posture: postureQuery.data ?? null,
     passwordForm,
     changePassword,
     changePasswordPending: updatePasswordPending,
     isDirty: passwordForm.formState.isDirty,
-    isPending: profileQuery.isPending,
-    isError: profileQuery.isError,
-    refetchProfile: profileQuery.refetch,
+    isPending: postureQuery.isPending,
+    isError: postureQuery.isError,
+    refetchPosture: postureQuery.refetch,
   };
 }

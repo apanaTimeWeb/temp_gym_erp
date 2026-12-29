@@ -13,12 +13,12 @@ export const TrainerEarningsDataSchema = z.object({ kpis: TrainerEarningsKPIsDat
 
 export const TrainerEarningsAdvanceFormSchema = z.object({
   amount: z.number().min(1000, 'ERR_ADVANCE_AMOUNT_RANGE').max(50000, 'ERR_ADVANCE_AMOUNT_RANGE'),
-  reason: z.string().trim().min(1, 'ERR_ADVANCE_REASON_REQUIRED').max(500, 'ERR_ADVANCE_REASON_TOO_LONG'),
+  reason: z.string().trim().min(1, 'ERR_ADVANCE_REASON_REQUIRED').max(300, 'ERR_ADVANCE_REASON_TOO_LONG'),
   needByDate: z.string().trim().min(1, 'ERR_ADVANCE_DATE_REQUIRED'),
 });
 
 export const TrainerEarningsAdvanceRequestSchema = z.object({
   amount: z.number().int().positive(),
-  reason: z.string().trim().min(1).max(500),
+  reason: z.string().trim().min(1).max(300),
   needByDate: z.string().trim().min(1),
 });

@@ -8,16 +8,18 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import TrainerAccountSecurityMain from '@/app/frontend_trainer/trainer_account/account_security/components/TrainerAccountSecurityMain';
 import { TRAINER_ACCOUNT_SECURITY_API, TRAINER_ACCOUNT_SECURITY_ROUTES } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
-import { TRAINER_ACCOUNT_SECURITY_MOCK_TRAINER_ACCOUNT_SECURITY } from '@/app/frontend_trainer/trainer_account/account_security/mocks/fixtures/TrainerAccountSecurityProfileMockData';
-import { TrainerAccountSecurityProfileMockHandlers } from '@/app/frontend_trainer/trainer_account/account_security/mocks/handlers/TrainerAccountSecurityProfileMockHandlers';
-import { resetTrainerMockMutationReplays } from '@/app/frontend_trainer/trainer_account/account_security/mocks/utils/TrainerAccountSecurityIdempotentMockResponse';
+import { TRAINER_ACCOUNT_SECURITY_MOCK_POSTURE } from '@/app/frontend_trainer/trainer_account/account_security/mocks/fixtures/TrainerAccountSecurityProfileMockData';
+import {
+  resetTrainerAccountSecurityMockState,
+  TrainerAccountSecurityProfileMockHandlers,
+} from '@/app/frontend_trainer/trainer_account/account_security/mocks/handlers/TrainerAccountSecurityProfileMockHandlers';
 import { createTrainerAccountAccountSecurityScenarioRegistry } from '@/app/frontend_trainer/trainer_account/account_security/mocks/scenarios/trainer_account_account_security.scenarios';
 import TrainerAccountSecurityError from '@/app/frontend_trainer/trainer_account/account_security/error';
 import enMessages from '@/app/frontend_trainer/trainer_account/account_security/locales/trainer_account_security_en.json';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/lib/toast', () => ({ toast: toastMock }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode } & Record<string, unknown>) => (
     <a href={href} {...props}>{children}</a>
@@ -38,12 +40,24 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerAccountSecurityProfileMockHandlers);
+const defaultHandlers = [
+  ...TrainerAccountSecurityProfileMockHandlers,
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({
+      success: true,
+      requestId: crypto.randomUUID(),
+      message: 'Session verified.',
+      data: { user: { id: TRAINER_ACCOUNT_SECURITY_MOCK_POSTURE.id, tenantId: 'gym-001', role: 'TRAINER' } },
+    }),
+  ),
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
-  resetTrainerMockMutationReplays();
+  server.resetHandlers(...defaultHandlers);
+  resetTrainerAccountSecurityMockState();
   toastMock.success.mockClear();
   toastMock.error.mockClear();
 });
@@ -65,12 +79,15 @@ describe('Trainer account_security MSW behavior', () => {
     vi.clearAllMocks();
   });
 
-  it('loads security posture from MSW, renders strength meter, and exposes Personal Info hand-off link', async () => {
+  it('loads security posture from owning /api/v1/trainer/trainer_profile/security endpoint and renders MFA/sessions', async () => {
     renderSecurityScreen();
     expect(screen.getByRole('status')).toBeInTheDocument();
 
     expect(await screen.findByRole('heading', { name: 'Security' })).toBeInTheDocument();
-    expect(screen.getAllByText(TRAINER_ACCOUNT_SECURITY_MOCK_TRAINER_ACCOUNT_SECURITY.email).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(TRAINER_ACCOUNT_SECURITY_MOCK_POSTURE.email).length).toBeGreaterThan(0);
+    expect(screen.getByText('Disabled')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('Account active')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Personal Info' })).toHaveAttribute(
       'href',
       TRAINER_ACCOUNT_SECURITY_ROUTES.PERSONAL_PROFILE,
@@ -177,15 +194,15 @@ describe('Trainer account_security MSW behavior', () => {
 
   it('surfaces server 500 error with working Retry recovery and supports route error boundary reset', async () => {
     const scenarios = createTrainerAccountAccountSecurityScenarioRegistry(
-      `*${TRAINER_ACCOUNT_SECURITY_API.PROFILE}`,
-      TRAINER_ACCOUNT_SECURITY_MOCK_TRAINER_ACCOUNT_SECURITY,
+      `*${TRAINER_ACCOUNT_SECURITY_API.SECURITY}`,
+      TRAINER_ACCOUNT_SECURITY_MOCK_POSTURE,
     );
     server.use(scenarios.SERVER_500_ERROR);
 
     renderSecurityScreen();
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load your profile.');
 
-    server.resetHandlers(...TrainerAccountSecurityProfileMockHandlers);
+    server.resetHandlers(...defaultHandlers);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('trainer_profile-main-password_submit')).toBeInTheDocument();
 
@@ -196,23 +213,35 @@ describe('Trainer account_security MSW behavior', () => {
     expect(resetSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('maps server 400 validationErrors inline onto password inputs and displays root alert', async () => {
+  it('maps server 400 validationErrors inline onto password inputs and rotates key after edit', async () => {
+    const sentKeys: string[] = [];
+    let attempt = 0;
     server.use(
-      http.patch(`*${TRAINER_ACCOUNT_SECURITY_API.PASSWORD}`, () =>
-        HttpResponse.json(
-          {
-            success: false,
-            requestId: crypto.randomUUID(),
-            message: 'Current password is incorrect.',
-            data: null,
-            error: 'Bad Request',
-            errorCode: 'INVALID_CURRENT_PASSWORD',
-            statusCode: StatusCodes.BAD_REQUEST,
-            validationErrors: [{ field: 'currentPassword', message: 'Current password does not match.' }],
-          },
-          { status: StatusCodes.BAD_REQUEST },
-        ),
-      ),
+      http.patch(`*${TRAINER_ACCOUNT_SECURITY_API.PASSWORD}`, ({ request }) => {
+        attempt += 1;
+        sentKeys.push(request.headers.get('Idempotency-Key') ?? '');
+        if (attempt === 1) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              message: 'Current password is incorrect.',
+              data: null,
+              error: 'Bad Request',
+              errorCode: 'INVALID_CURRENT_PASSWORD',
+              statusCode: StatusCodes.BAD_REQUEST,
+              validationErrors: [{ field: 'currentPassword', message: 'Current password does not match.' }],
+            },
+            { status: StatusCodes.BAD_REQUEST },
+          );
+        }
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Password updated.',
+          data: null,
+        });
+      }),
     );
 
     renderSecurityScreen();
@@ -229,5 +258,10 @@ describe('Trainer account_security MSW behavior', () => {
       'Current password does not match.',
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Current password is incorrect.');
+
+    fireEvent.change(currentInput, { target: { value: 'CorrectPass1!' } });
+    fireEvent.click(screen.getByTestId('trainer_profile-main-password_submit'));
+    await waitFor(() => expect(sentKeys).toHaveLength(2));
+    expect(sentKeys[1]).not.toBe(sentKeys[0]);
   });
 });

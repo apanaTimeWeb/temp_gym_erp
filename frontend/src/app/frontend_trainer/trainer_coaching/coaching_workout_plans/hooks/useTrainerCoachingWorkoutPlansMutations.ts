@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { TrainerWorkoutApi } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/api/TrainerCoachingWorkoutPlansApi';
 import { TRAINER_WORKOUT_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansQueryKeys';
-import { resolveWorkoutPlansQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansQueryScope';
+import { useWorkoutPlansQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansQueryScope';
 import type {
   TrainerWorkoutAssignMutationVariables,
   TrainerWorkoutCreateMutationVariables,
@@ -20,7 +20,7 @@ import type {
 /** Encapsulates all Trainer Workout Plans write operations behind feature-local commands. */
 export function useTrainerWorkoutMutations() {
   const queryClient = useQueryClient();
-  const scope = resolveWorkoutPlansQueryScope();
+  const scope = useWorkoutPlansQueryScope();
   const invalidatePlans = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TRAINER_WORKOUT_QUERY_KEYS.plansAll(scope) });
   }, [queryClient, scope]);

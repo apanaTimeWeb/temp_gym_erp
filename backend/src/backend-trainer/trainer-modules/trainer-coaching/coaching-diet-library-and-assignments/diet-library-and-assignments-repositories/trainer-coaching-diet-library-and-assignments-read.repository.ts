@@ -23,6 +23,11 @@ const PLAN_PROJECTION = `
 SELECT dp."id", dp."title", dp."goal", dp."calories_target", dp."protein_g", dp."carbs_g", dp."fats_g",
        dp."description", dp."is_active", dp."deletion_requested", dp."deletion_reason", dp."plan_json", dp."created_by_name"`;
 
+/** Escapes PostgreSQL LIKE/ILIKE wildcard characters so user search behaves literally (Rule 92). */
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, (match) => `\\${match}`);
+}
+
 /** Read-only repository enforcing gym_id, branch_id, and deleted_at IS NULL on all diet library queries. */
 @Injectable()
 export class TrainerDietReadRepository {
@@ -48,8 +53,8 @@ export class TrainerDietReadRepository {
       predicates.push(`(dp."branch_id" = $${values.length}::uuid OR dp."branch_id" IS NULL)`);
     }
     if (params.search.length > 0) {
-      values.push(`%${params.search}%`);
-      predicates.push(`dp."title" ILIKE $${values.length}`);
+      values.push(`%${escapeLikePattern(params.search)}%`);
+      predicates.push(`dp."title" ILIKE $${values.length} ESCAPE '\\'`);
     }
     if (params.goal.length > 0 && params.goal.toLowerCase() !== 'all') {
       values.push(params.goal);

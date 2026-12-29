@@ -11,7 +11,7 @@ const TRAINER_DASHBOARD_OVERVIEW_PAGE_LIBRARY = '/frontend_trainer/trainer_coach
 const TRAINER_DASHBOARD_OVERVIEW_PAGE_PROGRESS_TRACKING = '/frontend_trainer/trainer_coaching/coaching_individual_progress';
 const TRAINER_DASHBOARD_OVERVIEW_PAGE_SCHEDULE = '/frontend_trainer/trainer_operations/operations_weekly_availability';
 
-const TRAINER_DASHBOARD_OVERVIEW_API_STATS = '/trainer/trainer_dashboard/stats';
+const TRAINER_DASHBOARD_OVERVIEW_API_STATS = '/api/v1/trainer/trainer_dashboard/stats';
 
 export const TRAINER_DASHBOARD_OVERVIEW_ROUTES = {
   DASHBOARD: TRAINER_DASHBOARD_OVERVIEW_PAGE_DASHBOARD,

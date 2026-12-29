@@ -1,12 +1,13 @@
 // RESPONSIBILITY: Atomic TENANT_DB writes submitting PENDING salary_advances requests with outbox & redacted audit (Rules 8A.1, 22, 30, 109, 119).
 // FLOW: Orchestrator -> UnitOfWork(TENANT_DB) -> WriteRepository -> salary_advances + events_outbox + audit_logs.
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TRAINER_EARNINGS_AUDIT_ENTITY } from '@/backend-trainer/trainer-modules/trainer-earnings/earnings-overview-and-ledger/overview-and-ledger-constants/trainer-earnings-overview-and-ledger.constants';
@@ -20,7 +21,7 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 export class TrainerEarningsWriteRepository {
   /** Inserts a PENDING salary advance row in integer minor units + ISO-4217 currency. */
   async insertPendingAdvance(manager: EntityManager, input: InsertSalaryAdvanceInput): Promise<string> {
-    const rows = (await manager.query(
+    const rawResult: unknown = await manager.query(
       `INSERT INTO "salary_advances" (
          "gym_id", "branch_id", "staff_id", "amount_minor", "currency",
          "reason", "notes", "recorded_by_user_id", "status"
@@ -37,9 +38,12 @@ export class TrainerEarningsWriteRepository {
         input.notes,
         input.recordedByUserId,
       ],
-    )) as Array<{ id: string }>;
+    );
+    const rows = extractReturningRows<{ id: string }>(rawResult);
     const insertedId = rows[0]?.id;
-    if (!insertedId) throw new Error('Salary advance insert did not return an ID.');
+    if (!insertedId) {
+      throw new InternalServerErrorException('Unable to persist salary advance request.');
+    }
     return insertedId;
   }
 

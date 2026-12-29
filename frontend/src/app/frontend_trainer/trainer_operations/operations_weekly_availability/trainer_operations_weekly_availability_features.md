@@ -132,3 +132,11 @@ The canonical route is availability-only. Dormant combined-tab and duplicate lea
   - `config/trainer_operations_weekly_availability.url_config.ts` mixes `/trainer/schedule` (GET) with `/trainer/trainer_schedule/availability` (PATCH) — `CONTRACT_MISSING` awaiting live backend verification.
   - Host `src/lib/toast.ts` absent, `src/config/env.ts` lacks Zod validation, `usePermissions().can()` fails closed, `getUser()` returns `null`.
   - Live backend RBAC/403/CSRF/idempotency, 7-width browser responsive, `axe-core`, contrast, `next build` CWV, and Playwright E2E execution remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 17 Combined FE+BE Audit & Repair Addendum (FINAL 17/17) — 2026-12-29
+
+- Added `/api/v1` prefix on both routes in `config/trainer_operations_weekly_availability.url_config.ts` (`GET /api/v1/trainer/schedule` & `PATCH /api/v1/trainer/trainer_schedule/availability`, matching BE 1:1).
+- Switched raw `sonner` import in `TrainerOperationsWeeklyAvailabilityuseTrainerInfrastructureFeedback.ts` to `@/lib/toast`.
+- Replaced direct `getUser()` calls across `QueryScope.ts`, `ScheduleQuery.ts`, and `ScheduleMutations.ts` with reactive `useWeeklyAvailabilityQueryScope()` / `usePermissions()`, and added `@/lib/usePermissions` + `@/lib/toast` stubs to `contracts/host-stubs.d.ts`.
+- Upgraded `IdempotentMockResponse.ts` and `ScheduleMockHandlers.ts` to canonical Rule 103/98 parity: `400 VALIDATION.DTO.FAILED` with `validationErrors[]` (replacing `422`), `error` field on all failures, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on fingerprint mismatch.
+- Added `*/frontend_auth/auth/token` handler and `@/lib/usePermissions` mocks across MSW test suites.

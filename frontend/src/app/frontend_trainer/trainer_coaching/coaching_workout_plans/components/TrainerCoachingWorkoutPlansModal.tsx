@@ -40,6 +40,7 @@ export default function TrainerWorkoutModal() {
   });
 
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
+  const lastPayloadSignatureRef = useRef<Record<string, string>>({});
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
 
   const copySuffix = t('TEXT_WP_COPY_SUFFIX');
@@ -101,6 +102,9 @@ export default function TrainerWorkoutModal() {
       : (data.workoutExercises?.length ?? data.exercises ?? 0);
     const dto = TrainerWorkoutCreateWorkoutPlanSchema.parse({ ...data, exercises: exerciseCount });
     const actionId = editWorkout ? `update-workout-${editWorkout.id}` : 'create-workout';
+    const signature = JSON.stringify(dto);
+    if (lastPayloadSignatureRef.current[actionId] && lastPayloadSignatureRef.current[actionId] !== signature) actionKeys.clear(actionId);
+    lastPayloadSignatureRef.current[actionId] = signature;
     const key = actionKeys.begin(actionId);
     try {
       const response = editWorkout
@@ -109,6 +113,7 @@ export default function TrainerWorkoutModal() {
       showSuccess(response.message, actionId);
       reset(dto);
       actionKeys.clear(actionId);
+      delete lastPayloadSignatureRef.current[actionId];
       closeAndReset();
     } catch (error) {
       showError(error, actionId);

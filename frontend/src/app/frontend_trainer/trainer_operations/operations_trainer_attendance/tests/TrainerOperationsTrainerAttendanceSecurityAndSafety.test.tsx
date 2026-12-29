@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StatusCodes } from 'http-status-codes';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,7 +68,18 @@ vi.mock('@/lib/api', async (importOriginal) => {
   };
 });
 
-const server = setupServer(...TrainerAttendanceMockHandlers);
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 's1', tenantId: 'gym-alpha', role: 'TRAINER', name: 'Trainer One' },
+  }),
+}));
+
+const defaultHandlers = [
+  ...TrainerAttendanceMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 
 describe('operations_trainer_attendance security, safety, boundary, and Hindi checks', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -79,7 +91,7 @@ describe('operations_trainer_attendance security, safety, boundary, and Hindi ch
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 

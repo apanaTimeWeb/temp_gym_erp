@@ -44,6 +44,7 @@ const failureEnvelope = (
   success: false,
   message,
   data: null,
+  error: errorCode,
   errorCode,
   statusCode,
   requestId,

@@ -1,12 +1,12 @@
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 "use client";
 // RESPONSIBILITY: Provides the single Trainer-wide success/error feedback API with stable toast deduplication IDs.
-// DATA FLOW: Feature mutation result/error → useTrainerInfrastructureFeedback → sonner → Trainer-wide Toaster host.
+// DATA FLOW: Feature mutation result/error → useTrainerInfrastructureFeedback → @/lib/toast → Trainer-wide Toaster host.
 import { useCallback } from 'react';
 
-import { toast } from 'sonner';
-
 import { useTranslations } from 'next-intl';
+
+import { toast } from '@/lib/toast';
 
 import { TrainerInfrastructureUserSafeError } from '@/app/frontend_trainer/trainer_account/account_notifications/utils/TrainerAccountNotificationsTrainerInfrastructureUserSafeError';
 

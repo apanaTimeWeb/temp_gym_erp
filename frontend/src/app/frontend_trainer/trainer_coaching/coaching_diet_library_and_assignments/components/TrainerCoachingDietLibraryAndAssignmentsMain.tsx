@@ -1,7 +1,7 @@
 "use client";
 // RESPONSIBILITY: Orchestrates the Trainer Diet Library query state and feature-local presentation components.
 // DATA FLOW: URL filter state → useTrainerLibraryLogic → TanStack Query/API → TrainerLibraryDietGrid/TrainerLibraryTabs.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
 import type { TrainerLibraryDietPlan } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingDietLibraryAndAssignmentsTypes';
@@ -42,6 +42,7 @@ export default function TrainerLibraryMain() {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignmentPlan, setAssignmentPlan] = useState<TrainerLibraryDietPlan | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const memberAssignKeysRef = useRef<Map<string, string>>(new Map());
 
   // Effect contract: auto-dismiss transient feedback banner cleanly without leaked timers.
   useEffect(() => {
@@ -212,15 +213,26 @@ export default function TrainerLibraryMain() {
         onClose={() => { setShowAssignModal(false); setAssignmentPlan(null); }}
             onSubmit={async (memberIds, idempotencyKey) => {
               if (!assignmentPlan || memberIds.length === 0) return;
+              const keysForBatch = memberIds.map((memberId) => {
+                const slot = `${idempotencyKey}:${memberId}`;
+                const existing = memberAssignKeysRef.current.get(slot);
+                if (existing) return existing;
+                const generated = crypto.randomUUID();
+                memberAssignKeysRef.current.set(slot, generated);
+                return generated;
+              });
               await Promise.all(
                 memberIds.map((memberId, idx) =>
                   assignment.assignDietPlan({
                     memberId,
                     dietPlanId: assignmentPlan.id,
-                    idempotencyKey: `${idempotencyKey}-${idx}`,
+                    idempotencyKey: keysForBatch[idx]!,
                   }),
                 ),
               );
+              for (const memberId of memberIds) {
+                memberAssignKeysRef.current.delete(`${idempotencyKey}:${memberId}`);
+              }
               setShowAssignModal(false);
               setAssignmentPlan(null);
               showFeedback(t('TEXT_ASSIGNED_MEMBERS_SUMMARY', { name: assignmentPlan.name, count: memberIds.length }));

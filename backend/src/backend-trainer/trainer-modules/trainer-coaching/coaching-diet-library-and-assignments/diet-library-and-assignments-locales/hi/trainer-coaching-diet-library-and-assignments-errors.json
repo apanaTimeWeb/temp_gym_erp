@@ -1,9 +1,9 @@
 {
-  "TRAINER_DIET_PLANS.AUTH.REQUIRED": "Diet plans manage karne ke liye authentication zaroori hai.",
-  "TRAINER_DIET_PLANS.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
-  "TRAINER_DIET_PLANS.ITEM.NOT_FOUND": "Diet plan nahi mila.",
-  "TRAINER_DIET_PLANS.ITEM.DUPLICATE_TITLE": "Is naam ka active diet plan pehle se maujood hai.",
-  "TRAINER_DIET_PLANS.ITEM.INACTIVE": "Inactive diet plan members ko assign nahi kiya ja sakta.",
-  "TRAINER_DIET_PLANS.ITEM.DELETION_ALREADY_REQUESTED": "Is diet plan ke liye deletion request pehle se pending hai.",
-  "TRAINER_DIET_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED": "Ye member is trainer ko assigned nahi hai."
+  "TRAINER_DIET_PLANS.AUTH.REQUIRED": "डाइट प्लान प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+  "TRAINER_DIET_PLANS.AUTH.STAFF_PROFILE_MISSING": "इस खाते से कोई सक्रिय ट्रेनर स्टाफ़ प्रोफ़ाइल जुड़ी नहीं है।",
+  "TRAINER_DIET_PLANS.ITEM.NOT_FOUND": "डाइट प्लान नहीं मिला।",
+  "TRAINER_DIET_PLANS.ITEM.DUPLICATE_TITLE": "इस नाम का सक्रिय डाइट प्लान पहले से मौजूद है।",
+  "TRAINER_DIET_PLANS.ITEM.INACTIVE": "निष्क्रिय डाइट प्लान सदस्यों को असाइन नहीं किए जा सकते।",
+  "TRAINER_DIET_PLANS.ITEM.DELETION_ALREADY_REQUESTED": "इस डाइट प्लान को हटाने का अनुरोध पहले से लंबित है।",
+  "TRAINER_DIET_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED": "यह सदस्य प्रमाणित ट्रेनर को असाइन नहीं है।"
 }

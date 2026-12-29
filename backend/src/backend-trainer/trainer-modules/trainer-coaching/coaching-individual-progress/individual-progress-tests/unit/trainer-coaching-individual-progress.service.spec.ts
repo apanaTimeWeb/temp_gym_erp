@@ -23,7 +23,7 @@ describe('TrainerIndividualProgress Services', () => {
     h.readRepo.findAuthorizedMember.mockResolvedValue({ id: HARNESS_PROG_MEMBER_ID, full_name: 'Aarav' });
     h.readRepo.findEntriesForMember.mockResolvedValue({ rows: buildSeedProgressRows(), total: 1 });
 
-    const res = await svc.listEntries(h.actor, HARNESS_PROG_MEMBER_ID, { page: 1, limit: 10, sortBy: 'date', sortDirection: 'desc' });
+    const res = await svc.listEntries(h.actor, HARNESS_PROG_MEMBER_ID, { page: 1, limit: 10, sortBy: 'date', sortDirection: 'desc', format: 'json' });
     expect(res.data.entries[0]?.weightKg).toBe(75.5);
     expect(res.data.entries[0]?.bodyFatPercent).toBe(18.2);
     expect(res.data.entries[0]?.notes).toBe('mild-knee-strain');

@@ -19,6 +19,11 @@ const SORT_ALLOWLIST: Readonly<Record<TrainerExerciseSortField, string>> = {
 
 const SELECT_COLS = `"id", "name", "muscle_group", "muscle_groups", "equipment", "difficulty"::text AS "difficulty", "category", "instructions", "deleted_at"`;
 
+/** Escapes PostgreSQL LIKE/ILIKE wildcard characters so user search behaves literally (Rule 92). */
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, (match) => `\\${match}`);
+}
+
 /** Read-only repository enforcing gym_id + deleted_at IS NULL on every query. */
 @Injectable()
 export class TrainerExerciseReadRepository {
@@ -29,9 +34,9 @@ export class TrainerExerciseReadRepository {
     const values: unknown[] = [params.gymId];
     const predicates: string[] = [`"gym_id" = $1::uuid`, `"deleted_at" IS NULL`];
     if (params.search.length > 0) {
-      values.push(`%${params.search}%`);
+      values.push(`%${escapeLikePattern(params.search)}%`);
       const p = `$${values.length}`;
-      predicates.push(`("name" ILIKE ${p} OR "muscle_group" ILIKE ${p} OR COALESCE("category", '') ILIKE ${p})`);
+      predicates.push(`("name" ILIKE ${p} ESCAPE '\\' OR "muscle_group" ILIKE ${p} ESCAPE '\\' OR COALESCE("category", '') ILIKE ${p} ESCAPE '\\')`);
     }
     if (params.category && params.category !== 'All') {
       values.push(params.category);

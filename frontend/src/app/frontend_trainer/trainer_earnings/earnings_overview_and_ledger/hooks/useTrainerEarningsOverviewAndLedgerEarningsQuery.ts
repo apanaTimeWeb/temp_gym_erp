@@ -4,7 +4,6 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useSearchParams } from 'next/navigation';
-import { getUser } from '@/lib/api';
 
 import { TrainerEarningsApi } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/api/TrainerEarningsOverviewAndLedgerEarningsApi';
 
@@ -12,7 +11,7 @@ import { TRAINER_EARNINGS_EARNINGS_ITEMS_PER_PAGE, TRAINER_EARNINGS_EARNINGS_SOR
 
 import { TRAINER_EARNINGS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsQueryKeys';
 
-import { getTrainerEarningsQueryScope } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerQueryScope';
+import { useTrainerEarningsQueryScope } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerQueryScope';
 import { TrainerEarningsResolveTrainerEarningsDateRange } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsResolveTrainerEarningsDateRange';
 
 import type { TrainerEarningsDateRange } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsOverviewAndLedgerEarningsDateRangeTypes';
@@ -40,7 +39,7 @@ import type { TrainerEarningsEarningsSortDirection, TrainerEarningsEarningsSortF
  */
 export function useTrainerEarningsQuery() {
   const searchParams = useSearchParams();
-  const queryScope = getTrainerEarningsQueryScope(getUser());
+  const queryScope = useTrainerEarningsQueryScope();
   const search = searchParams.get('search') ?? '';
   const rangeParam = searchParams.get('range') ?? 'this_month';
   const range = TRAINER_EARNINGS_DATE_RANGE_OPTIONS.some((option) => option.value === rangeParam) ? rangeParam as TrainerEarningsDateRange : 'this_month';

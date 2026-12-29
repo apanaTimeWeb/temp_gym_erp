@@ -6,6 +6,7 @@ import type { TrainerLibraryMealsSectionProps } from '@/app/frontend_trainer/tra
 
 const MEAL_ERROR_KEY_SET = new Set([
   'ERR_MEALS_MIN',
+  'ERR_MEALS_MAX',
   'ERR_MEAL_NAME_REQUIRED',
   'ERR_MEAL_NAME_MAX',
   'ERR_MEAL_TIME_MAX',
@@ -82,7 +83,7 @@ export function TrainerCoachingDietLibraryAndAssignmentsDietFormMealsSection({
                 ) : (
                   <input
                     {...register(`meals.${index}.name` as const)}
-                    maxLength={120}
+                    maxLength={100}
                     aria-label={t('TEXT_MEAL_NAME_PLACEHOLDER')}
                     aria-invalid={Boolean(mealError?.name)}
                     placeholder={t('TEXT_MEAL_NAME_PLACEHOLDER')}
@@ -114,24 +115,39 @@ export function TrainerCoachingDietLibraryAndAssignmentsDietFormMealsSection({
                   {resolveMealError(mealError.name.message)}
                 </p>
               )}
+              {mealError?.time && (
+                <p role="alert" className="text-xs text-danger-text">
+                  {resolveMealError(mealError.time.message)}
+                </p>
+              )}
 
               <input
                 {...register(`meals.${index}.items` as const)}
-                maxLength={500}
+                maxLength={200}
                 aria-label={t('TEXT_MEAL_ITEMS_PLACEHOLDER')}
                 aria-invalid={Boolean(mealError?.items)}
                 placeholder={t('TEXT_MEAL_ITEMS_PLACEHOLDER')}
                 className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
+              {mealError?.items && (
+                <p role="alert" className="text-xs text-danger-text">
+                  {resolveMealError(mealError.items.message)}
+                </p>
+              )}
 
               <input
                 {...register(`meals.${index}.description` as const)}
-                maxLength={500}
+                maxLength={200}
                 aria-label={t('TEXT_MEAL_NOTES_PLACEHOLDER')}
                 aria-invalid={Boolean(mealError?.description)}
                 placeholder={t('TEXT_MEAL_NOTES_PLACEHOLDER')}
                 className="w-full min-h-11 px-2.5 py-1 bg-card border border-border-input rounded-lg text-xs text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
+              {mealError?.description && (
+                <p role="alert" className="text-xs text-danger-text">
+                  {resolveMealError(mealError.description.message)}
+                </p>
+              )}
             </div>
           );
         })}

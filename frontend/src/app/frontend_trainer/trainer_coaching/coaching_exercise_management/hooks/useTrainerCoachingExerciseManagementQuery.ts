@@ -5,7 +5,7 @@ import { TrainerWorkoutApi } from '@/app/frontend_trainer/trainer_coaching/coach
 import { TRAINER_WORKOUT_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/config/TrainerCoachingExerciseManagementQueryKeys';
 import { useTrainerInfrastructureDebounce } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/hooks/TrainerCoachingExerciseManagementuseTrainerInfrastructureDebounce';
 import { TRAINER_INFRASTRUCTURE_ITEMS_PER_PAGE } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/utils/TrainerCoachingExerciseManagementTrainerInfrastructureConstants';
-import { resolveExerciseQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/utils/TrainerCoachingExerciseManagementQueryScope';
+import { useExerciseQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/utils/TrainerCoachingExerciseManagementQueryScope';
 import type {
   TrainerWorkoutSortDirection,
   TrainerWorkoutSortField,
@@ -20,7 +20,7 @@ export function useTrainerWorkoutExercisesQuery(
   enabled = true,
 ) {
   const debouncedSearch = useTrainerInfrastructureDebounce(search, 300);
-  const scope = resolveExerciseQueryScope();
+  const scope = useExerciseQueryScope();
 
   return useQuery({
     queryKey: TRAINER_WORKOUT_QUERY_KEYS.exercises({ search: debouncedSearch, category, page, sortBy, sortDirection }, scope),

@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { X, Printer, Receipt, CheckCircle2, ShieldCheck, Building2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { displayValue } from '@/lib/display_value';
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import { useTrainerEarningsOverviewAndLedgerDialogFocusTrap } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/hooks/useTrainerEarningsOverviewAndLedgerDialogFocusTrap';
 import { TRAINER_EARNINGS_PAYOUT_STATUS_STYLES } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsConstants';
 import type { TrainerEarningsHistoryRow } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsOverviewAndLedgerEarningsTypes';
@@ -27,7 +27,7 @@ export default function TrainerEarningsOverviewAndLedgerPayslipModal({
 }: TrainerEarningsPayslipModalProps) {
   const locale = useLocale();
   const t = useTranslations('TRAINER_EARNINGS');
-  const currentUser = getUser();
+  const { user: currentUser } = usePermissions();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useTrainerEarningsOverviewAndLedgerDialogFocusTrap({

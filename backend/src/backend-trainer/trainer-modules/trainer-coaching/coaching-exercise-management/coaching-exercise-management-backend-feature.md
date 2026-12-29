@@ -67,9 +67,10 @@ All files strictly under Rule 75 ceilings (no `ARCHITECTURE-EXCEPTION`).
 
 ## 18. ADR & Known Contract Gaps
 1. **Unstored optional FE fields (`CONTRACT_MISSING`):** `TENANT_DB.exercises` lacks `video_url`, `image_url`, `sets`, `reps`, `duration`, `description` columns.
-2. **Column length parity (`CONFIG_DRIFT`):** `muscle_group`/`category` DB `varchar(64)` vs FE Zod `max(80)`; BE enforces `@MaxLength(64)` to prevent PG truncation errors.
+2. **RESOLVED (2026-12-29) — Column length parity:** FE Zod schema, `maxLength`, and EN/HI `ERR_MUSCLE_MAX` aligned to DB `varchar(64)` (`category`, `muscle`, `muscleGroup[]`).
 3. **Difficulty casing:** DB enum `BEGINNER|INTERMEDIATE|ADVANCED`; BE accepts both Title Case and UPPERCASE and returns FE Title Case (`Beginner|Intermediate|Advanced`).
-4. **FE MSW `422` vs BE `400` (`CONTRACT_CONFLICT`):** Rule 98 canonical `400 VALIDATION.DTO.FAILED`.
+4. **RESOLVED (2026-12-29) — FE MSW parity:** `/api/v1` prefix added, `422` replaced with `400 VALIDATION.DTO.FAILED` (`validationErrors[]`), `201 Created` on POST, `totalPages: 0` on empty results, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+5. **OPEN (host DB drift, untouched):** `smart_gym_tenant_demo.exercises` currently has 10 initial cols and lacks the later drift migration (`smart_gym_tenant_audit_disposable.exercises` has all 15 cols + `exercises_difficulty_enum`).
 
 ## 19. Rule Compliance Checklist
 Complies with Rules `0A.1`, `0A.2`, `0E`, `0F`, `0G`, `0G-B`, `0H`, `0I`, `1–7`, `8A.1`, `8B`, `8C`, `9`, `10`, `12`, `14`, `15`, `17`, `18`, `19`, `26`, `28`, `29`, `30`, `36`, `37`, `38`, `39A`, `39B`, `44`, `46`, `48`, `49`, `50`, `56`, `57`, `62`, `64`, `69`, `70`, `75`, `76`, `78`, `79`, `80`, `82`, `82A`, `83`, `84`, `85`, `86`, `87`, `88`, `89`, `92`, `94`, `95`, `98`, `101`, `103`, `107`, `115`, `116`, `117`.
@@ -81,4 +82,5 @@ Harness: `exercise-management-tests/harness/coaching-exercise-management.harness
 Copy folder, ensure 4 global core providers, register 3 events in `EVENT_REGISTRY.TRAINER`, mount in `TrainerCoachingModule`.
 
 ## 22. Deliverables & Version History
+- `1.0.1` (`2026-12-29`): Extended `PaginationQueryDto` (Rule 94), escaped `ILIKE` search wildcards with `ESCAPE '\\'` (Rule 92), attached `ERROR_CATEGORIES` on typed exceptions (Rule 64), converted HI locales to Devanagari Hindi (Rule 107), bounded `muscleGroup` DTO array (`@ArrayMaxSize(20)`, `@MaxLength(64)`), preserved `muscleGroups`-only PATCH in orchestrator, and added unit/contract regression tests.
 - `1.0.0` (`2026-12-28`): Initial full implementation & verification (Unit 6/17 of `backend-trainer`). No Selenium/E2E (`EXPLICITLY_SKIPPED_BY_USER`). Live PG/Redis `DEFERRED_TO_HOST_RUNTIME`.

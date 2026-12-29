@@ -132,3 +132,12 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
   - Added `tests/TrainerOperationsMemberAttendanceSecurityAndSafety.test.tsx` covering CSV formula neutralization, safe error gating, deterministic scope normalization, section error boundary recovery, and Hindi MSW rendering.
   - Normalized Tailwind v4 semantic tokens, z-index (`z-10`/`z-30`/`z-40`), 44×44px touch targets, `motion-reduce:hidden` spinners, and deduplicated `trainer_operations_member_attendance_theme_contract.md`.
 - **Host Runtime Deferred:** Live backend DTOs/403/CSRF, 7-width responsive layout, dark/light contrast, `axe-core`, `next build` CWV, and Playwright E2E execution remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 15 Combined FE+BE Audit & Repair Addendum — 2026-12-29
+
+- Resolved `SOURCE_CONFLICT` with Unit 16 (`operations_trainer_attendance`): switched all 5 routes in `config/trainer_operations_member_attendance.url_config.ts` to the true 1:1 non-colliding BE prefix `/api/v1/trainer/trainer_member_attendance/*`.
+- Resolved DB-BE-FE `CONFIG_DRIFT`: tightened `notes` max length from `500` to `300` in `AttendanceFormSchema.ts`, `AttendanceModal.tsx`, and EN/HI `ERR_MA_NOTES_TOO_LONG` locales (matching PG `admin_notes varchar(300)` & `CHK_attend_notes_len`).
+- Switched raw `sonner` import in `TrainerOperationsMemberAttendanceuseTrainerInfrastructureFeedback.ts` to `@/lib/toast`.
+- Replaced direct `getUser()` calls across `QueryScope.ts`, `AttendanceQuery.ts`, `AttendanceMutations.ts`, `MyAttendanceCalendar.tsx`, and `SummaryCard.tsx` with reactive `useMemberAttendanceQueryScope()` / `usePermissions()`, and added `@/lib/usePermissions` + `@/lib/toast` stubs to `contracts/host-stubs.d.ts`.
+- Upgraded `IdempotentMockResponse.ts` and `AttendanceMockHandlers.ts` to canonical Rule 103/98 parity: `400 VALIDATION.DTO.FAILED` with `validationErrors[]` (replacing `422`), `201 Created` on `POST`, `totalPages: 0` when empty, `error` field on all failures, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on fingerprint mismatch.
+- Added `*/frontend_auth/auth/token` handler and `@/lib/usePermissions` mocks across unit/MSW test suites (`renderHook()` updated for React hook queries).

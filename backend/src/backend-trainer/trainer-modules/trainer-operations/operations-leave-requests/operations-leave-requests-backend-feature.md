@@ -98,3 +98,4 @@ Owns trainer leave request listing, submission (with date overlap guard and HTML
 
 ## 22. Portability & Integration Notes
 - Mount `OperationsLeaveRequestsModule` inside `TrainerOperationsModule` -> `BackendTrainerModule` (completes **4/4** `trainer-operations`); register 2 events in `EVENT_REGISTRY.TRAINER`. Zero feature `forRoot()` bootstraps.
+- `1.0.1` (`2026-12-29`): Unit 14 combined FE+BE audit fixes — translated HI locale bundles to Devanagari Hindi (Rule 107), reused central `extractReturningRows()` and replaced raw `Error` with `InternalServerErrorException` in `write.repository.ts`, added Devanagari & `ERROR_CATEGORIES.*` contract assertions, verified `trainer_leave_requests` (11 cols, `CHK_tr_leaves_date_range`, 2 FKs, `tr_leaves_status_enum`) read-only on both `smart_gym_tenant_audit_disposable` and `smart_gym_tenant_demo`, and resolved FE `CONFIG_DRIFT` (`reason` 500→300), `/api/v1` prefix, and MSW `422`→`400` parity.

@@ -1,6 +1,6 @@
 {
-  "TRAINER_AVAILABILITY.AUTH.REQUIRED": "Weekly availability manage karne ke liye authentication zaroori hai.",
-  "TRAINER_AVAILABILITY.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
-  "TRAINER_AVAILABILITY.FIELD.INVALID_DAYS": "Monday se Sunday tak exact 7 unique entries provide karein.",
-  "TRAINER_AVAILABILITY.FIELD.INVALID_TIME_RANGE": "Available dino ke liye endTime strictly startTime se bada hona chahiye."
+  "TRAINER_AVAILABILITY.AUTH.REQUIRED": "साप्ताहिक उपलब्धता प्रबंधित करने के लिए लॉगिन आवश्यक है।",
+  "TRAINER_AVAILABILITY.AUTH.STAFF_PROFILE_MISSING": "इस खाते से कोई सक्रिय ट्रेनर स्टाफ़ प्रोफ़ाइल जुड़ी नहीं है।",
+  "TRAINER_AVAILABILITY.FIELD.INVALID_DAYS": "सोमवार से रविवार तक ठीक 7 अलग-अलग प्रविष्टियाँ प्रदान करें।",
+  "TRAINER_AVAILABILITY.FIELD.INVALID_TIME_RANGE": "उपलब्ध दिनों के लिए समाप्ति समय प्रारंभ समय से अधिक होना चाहिए।"
 }

@@ -25,6 +25,10 @@ vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assig
   useTrainerInfrastructureDebounce: (value: string) => value,
 }));
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: null }),
+}));
+
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/api/TrainerCoachingDietLibraryAndAssignmentsApi', () => ({
   TrainerLibraryApi: { fetchDietPlans: vi.fn() },
 }));

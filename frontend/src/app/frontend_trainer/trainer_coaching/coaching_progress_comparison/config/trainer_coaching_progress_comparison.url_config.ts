@@ -1,6 +1,6 @@
 // trainer_coaching_progress_comparison.url_config.ts
-// RESPONSIBILITY: Canonical navigation and API endpoint contract owned only by coaching_progress_comparison.
-// DATA FLOW: feature navigation/API consumers -> typed ROUTES and API constants.
+// RESPONSIBILITY: Canonical navigation and 1:1 owned API endpoint contract for coaching_progress_comparison.
+// DATA FLOW: feature navigation/API consumers -> typed ROUTES and /api/v1/trainer/trainer_progress_comparison constants.
 
 export const TRAINER_COACHING_PROGRESS_COMPARISON_ROUTES = {
   DASHBOARD: '/frontend_trainer/trainer_dashboard/dashboard_overview',
@@ -8,11 +8,6 @@ export const TRAINER_COACHING_PROGRESS_COMPARISON_ROUTES = {
 } as const;
 
 export const TRAINER_COACHING_PROGRESS_COMPARISON_API = {
-  MEMBERS: '/trainer/trainer_progress_tracking/members',
-  ENTRIES: (memberId: string) =>
-    `/trainer/trainer_progress_tracking/${encodeURIComponent(memberId)}/entries`,
-  ENTRY_DETAIL: (memberId: string, entryId: string) =>
-    `/trainer/trainer_progress_tracking/${encodeURIComponent(memberId)}/entries/${encodeURIComponent(entryId)}`,
-  SUMMARY: (memberId: string) =>
-    `/trainer/trainer_progress_tracking/${encodeURIComponent(memberId)}/summary`,
+  MEMBERS: '/api/v1/trainer/trainer_progress_comparison/members',
+  SNAPSHOTS: '/api/v1/trainer/trainer_progress_comparison/snapshots',
 } as const;

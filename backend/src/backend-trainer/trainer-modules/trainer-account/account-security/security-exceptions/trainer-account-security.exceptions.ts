@@ -3,6 +3,8 @@
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import {
   TRAINER_SECURITY_ERROR_CODES,
   TRAINER_SECURITY_MESSAGE_KEYS,
@@ -35,7 +37,7 @@ export class TrainerAccountSecurityUnauthenticatedException extends TrainerAccou
       TRAINER_SECURITY_ERROR_CODES.UNAUTHENTICATED,
       TRAINER_SECURITY_MESSAGE_KEYS.UNAUTHENTICATED,
       HttpStatus.UNAUTHORIZED,
-      'UNAUTHORIZED',
+      ERROR_CATEGORIES.UNAUTHORIZED,
     );
   }
 }
@@ -48,7 +50,7 @@ export class TrainerAccountSecurityNotFoundException extends TrainerAccountSecur
       TRAINER_SECURITY_ERROR_CODES.ACCOUNT_NOT_FOUND,
       TRAINER_SECURITY_MESSAGE_KEYS.ACCOUNT_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -61,7 +63,7 @@ export class TrainerAccountSecurityInvalidPasswordException extends TrainerAccou
       TRAINER_SECURITY_ERROR_CODES.CURRENT_PASSWORD_INVALID,
       TRAINER_SECURITY_MESSAGE_KEYS.CURRENT_PASSWORD_INVALID,
       HttpStatus.UNAUTHORIZED,
-      'UNAUTHORIZED',
+      ERROR_CATEGORIES.UNAUTHORIZED,
     );
   }
 }
@@ -74,7 +76,7 @@ export class TrainerAccountSecurityPasswordMismatchException extends TrainerAcco
       TRAINER_SECURITY_ERROR_CODES.PASSWORD_MISMATCH,
       TRAINER_SECURITY_MESSAGE_KEYS.PASSWORD_MISMATCH,
       HttpStatus.BAD_REQUEST,
-      'BAD_REQUEST',
+      ERROR_CATEGORIES.VALIDATION_ERROR,
     );
   }
 }
@@ -87,7 +89,7 @@ export class TrainerAccountSecurityPasswordUnchangedException extends TrainerAcc
       TRAINER_SECURITY_ERROR_CODES.PASSWORD_UNCHANGED,
       TRAINER_SECURITY_MESSAGE_KEYS.PASSWORD_UNCHANGED,
       HttpStatus.BAD_REQUEST,
-      'BAD_REQUEST',
+      ERROR_CATEGORIES.VALIDATION_ERROR,
     );
   }
 }

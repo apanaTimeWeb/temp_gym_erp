@@ -14,7 +14,7 @@ import { useTrainerLibraryDiet } from '@/app/frontend_trainer/trainer_coaching/c
 import { useTrainerLibraryMutations } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/hooks/useTrainerCoachingDietLibraryAndAssignmentsMutations';
 import { useTrainerInfrastructureDebounce } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/hooks/TrainerCoachingDietLibraryAndAssignmentsuseTrainerInfrastructureDebounce';
 import { TrainerLibraryParsePage } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsParsePage';
-import { resolveDietLibraryQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsQueryScope';
+import { useDietLibraryQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsQueryScope';
 import type {
   TrainerLibraryFilterGoal,
   TrainerLibraryLogicReturn,
@@ -42,7 +42,7 @@ export function useTrainerLibraryLogic(): TrainerLibraryLogicReturn {
     ? (rawSortBy as TrainerLibrarySortField)
     : 'name';
   const sortDirection: TrainerLibrarySortDirection = searchParams.get('sortDirection') === 'desc' ? 'desc' : 'asc';
-  const scope = resolveDietLibraryQueryScope();
+  const scope = useDietLibraryQueryScope();
 
   // Effect contract: canonicalize out-of-range or malformed page query params.
   useEffect(() => {

@@ -5,13 +5,13 @@ import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TrainerLibraryApi } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/api/TrainerCoachingDietLibraryAndAssignmentsApi';
 import { TRAINER_LIBRARY_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/TrainerCoachingDietLibraryAndAssignmentsQueryKeys';
-import { resolveDietLibraryQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsQueryScope';
+import { useDietLibraryQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsQueryScope';
 import type { TrainerLibraryAssignDietPlanMutationVariables } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingDietLibraryAndAssignmentsMutationTypes';
 
 /** Exposes typed, idempotent Diet Library write mutations with scoped cache invalidation. */
 export function useTrainerLibraryMutations() {
   const queryClient = useQueryClient();
-  const scope = resolveDietLibraryQueryScope();
+  const scope = useDietLibraryQueryScope();
 
   const invalidateDietPlans = async () => {
     await queryClient.invalidateQueries({ queryKey: TRAINER_LIBRARY_QUERY_KEYS.dietPlansAll(scope) });

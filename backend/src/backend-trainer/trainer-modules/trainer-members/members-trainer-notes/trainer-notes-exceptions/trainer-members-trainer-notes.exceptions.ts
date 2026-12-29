@@ -3,6 +3,8 @@
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import {
   TRAINER_NOTES_ERROR_CODES,
   TRAINER_NOTES_MESSAGES,
@@ -41,7 +43,7 @@ export class TrainerNotesUnauthenticatedException extends TrainerNotesBaseExcept
       TRAINER_NOTES_ERROR_CODES.UNAUTHENTICATED,
       MESSAGE_KEYS.UNAUTHENTICATED,
       HttpStatus.UNAUTHORIZED,
-      'UNAUTHORIZED',
+      ERROR_CATEGORIES.UNAUTHORIZED,
     );
   }
 }
@@ -53,7 +55,7 @@ export class TrainerNotesTrainerNotFoundException extends TrainerNotesBaseExcept
       TRAINER_NOTES_ERROR_CODES.TRAINER_NOT_FOUND,
       MESSAGE_KEYS.TRAINER_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -65,7 +67,7 @@ export class TrainerNotesMemberNotFoundException extends TrainerNotesBaseExcepti
       TRAINER_NOTES_ERROR_CODES.MEMBER_NOT_FOUND,
       MESSAGE_KEYS.MEMBER_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -77,7 +79,7 @@ export class TrainerNotesNoteNotFoundException extends TrainerNotesBaseException
       TRAINER_NOTES_ERROR_CODES.NOTE_NOT_FOUND,
       MESSAGE_KEYS.NOTE_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -89,7 +91,7 @@ export class TrainerNotesInvalidException extends TrainerNotesBaseException {
       TRAINER_NOTES_ERROR_CODES.INVALID_NOTE,
       MESSAGE_KEYS.INVALID_NOTE,
       HttpStatus.BAD_REQUEST,
-      'BAD_REQUEST',
+      ERROR_CATEGORIES.VALIDATION_ERROR,
     );
   }
 }

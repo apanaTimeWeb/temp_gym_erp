@@ -24,7 +24,7 @@ Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coachin
 - (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }` + local Zustand modal state).
 - (c) Counted executable business files: 27 non-infra files (plus 29 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
 - (d) Independently testable: Yes (10 Vitest files + isolated MSW scenario harness).
-- (e) Backend entity lifecycle & 1:1 API contract: Yes (`GET/POST/PATCH/DELETE /trainer/trainer_workout/exercises`; backend controller verification `CONTRACT_MISSING`).
+- (e) Backend entity lifecycle & 1:1 API contract: Yes (`GET/POST/PATCH/DELETE /api/v1/trainer/trainer_workout/exercises`; 1:1 BE owner `coaching-exercise-management` verified).
 - **Split decision:** Keep cohesive — although raw count is 27 (driven by type-only prop files and view/modal components), all operations manage the single `Exercise` entity CRUD lifecycle on one route. Under the Anti-Action Ban, modal/quick-view actions remain inside `components/`.
 
 ## 3. User Stories
@@ -40,14 +40,14 @@ Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_exercise_manage
 `TrainerWorkoutExercise`, `TrainerWorkoutCreateExerciseDto`, `TrainerWorkoutCreateExerciseFormValues`, `TrainerWorkoutBrowseQueryParams`, `TrainerExerciseQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-Backend RBAC/tenant enforcement is `CONTRACT_MISSING` (frontend-only repo). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
+Backend RBAC (`@Roles(UserRole.TRAINER)`) and tenant isolation (`TenantContextService` + `gym_id` + `deleted_at IS NULL`) are enforced in `coaching-exercise-management`. Frontend query keys use reactive `useExerciseQueryScope()` (via `@/lib/usePermissions`) returning deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when unauthenticated).
 
 ## 7. API Contracts
 Owned strictly by `config/trainer_coaching_exercise_management.url_config.ts` (`TRAINER_COACHING_EXERCISE_MANAGEMENT_API`):
-- `GET /trainer/trainer_workout/exercises`
-- `POST /trainer/trainer_workout/exercises`
-- `PATCH /trainer/trainer_workout/exercises/:id`
-- `DELETE /trainer/trainer_workout/exercises/:id`
+- `GET /api/v1/trainer/trainer_workout/exercises`
+- `POST /api/v1/trainer/trainer_workout/exercises`
+- `PATCH /api/v1/trainer/trainer_workout/exercises/:id`
+- `DELETE /api/v1/trainer/trainer_workout/exercises/:id`
 
 All calls use `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerWorkoutApiError` on failure envelopes.
 
@@ -55,7 +55,7 @@ All calls use `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), val
 Canonical `ApiResponse<T>` discriminated union validated with Zod; `statusCode` bounds use `StatusCodes.BAD_REQUEST`. Failure envelopes in MSW mocks/scenarios include canonical `error`, `errorCode`, `statusCode`, `requestId`, and `data: null`.
 
 ## 9. Data Queries and Cache
-TanStack Query v5 owns server data; module Zustand store (`useTrainerWorkoutStore`) holds only modal open/selection UI state. `resolveExerciseQueryScope()` provides `{ tenantId, branchId, userId }` for both queries and invalidations.
+TanStack Query v5 owns server data; module Zustand store (`useTrainerWorkoutStore`) holds only modal open/selection UI state. `useExerciseQueryScope()` provides reactive `{ tenantId, branchId, userId }` slots for queries, mutations, and toolbar refresh invalidations (`resolveExerciseQueryScope()` retained as pure utility/test fallback).
 
 ## 10. URL and Filter State
 Search, category, page, sortBy, and sortDirection sync with URL search params (`useTrainerWorkoutFilters`).
@@ -64,7 +64,7 @@ Search, category, page, sortBy, and sortDirection sync with URL search params (`
 `page.tsx` (Server Component + `Suspense`) -> `TrainerCoachingExerciseManagementMain` -> `TrainerCoachingExerciseManagementSectionErrorBoundary` isolating `Banner`, `Toolbar`, and `ExercisesView` (`ExerciseTable` + `QuickViewModal`), plus `ExerciseModal`.
 
 ## 12. Forms and Validation
-`TrainerWorkoutExerciseModal`: RHF v7 + Zod (`TrainerWorkoutCreateExerciseSchema`), mirrored `maxLength` (`name` 120, `muscle` 80, `videoUrl` 500, `instructions` 1000), invalid submit scroll+focus (`scrollIntoView({ block: 'center' })`), dirty close guard, retry-safe `Idempotency-Key`.
+`TrainerWorkoutExerciseModal`: RHF v7 + Zod (`TrainerWorkoutCreateExerciseSchema`), mirrored `maxLength` (`name` 120, `muscle` 64, `category` 64, `videoUrl` 500, `instructions` 1000), invalid submit scroll+focus (`scrollIntoView({ block: 'center' })`), dirty close guard, retry-safe `Idempotency-Key` with automatic rotation on edited failed retry.
 
 ## 13. Actions and Mutations
 All `POST`/`PATCH`/`DELETE` requests carry UUIDv4 `Idempotency-Key` generated once per intent and reused across retries. Deletes require Type-to-Confirm.
@@ -104,3 +104,12 @@ Copy `coaching_exercise_management/` with `contracts/`, `config/`, `locales/`, `
 - Fixed `TS2339` (`activeTenantId`/`gymId` missing on host `UserProfile`) in `utils/TrainerCoachingExerciseManagementQueryScope.ts` while preserving deterministic `{ tenantId, branchId, userId }` slots.
 - Replaced `text-info` with `text-info-text` in `TrainerCoachingExerciseManagementToolbar.tsx`.
 - Replaced magic HTTP status codes with `StatusCodes` in `Api.test.ts`, `MswBehavior.test.tsx`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.
+
+### Combined FE+BE Audit Repair Addendum — 2026-12-29
+- Added canonical `/api/v1` prefix to `TRAINER_COACHING_EXERCISE_MANAGEMENT_API`, MSW handlers, and unit/MSW tests.
+- Replaced raw `sonner` import in `useTrainerInfrastructureFeedback.ts` with canonical `@/lib/toast` wrapper (plus `host-stubs.d.ts` declarations for `@/lib/usePermissions` and `@/lib/toast`).
+- Added reactive `useExerciseQueryScope()` hook using `@/lib/usePermissions` and wired it in Query and Mutations hooks.
+- Aligned Zod schema (`muscle` 64, `category` 64, `muscleGroup` `max(20)` items of `max(64)`), `ExerciseModal` `maxLength={64}`, and EN/HI `ERR_MUSCLE_MAX` locale text with DB `varchar(64)` columns.
+- Added `Idempotency-Key` payload-signature rotation on edited failed retry in `ExerciseModal.tsx`.
+- Fixed MSW parity: `totalPages: 0` on empty results, `201 Created` on POST, `400 VALIDATION.DTO.FAILED` instead of `422`, preserved explicit `category` on POST/PATCH, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on divergent payload.
+- Re-open cross-unit parity fix: migrated `TrainerCoachingExerciseManagementToolbar.tsx` from non-reactive `resolveExerciseQueryScope()` (`getUser()`) to reactive `useExerciseQueryScope()` so manual refresh invalidation always tracks the active tenant/branch/user session.

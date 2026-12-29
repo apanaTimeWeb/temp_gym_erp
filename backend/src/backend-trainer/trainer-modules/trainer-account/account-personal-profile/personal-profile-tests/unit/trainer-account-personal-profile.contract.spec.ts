@@ -4,16 +4,25 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { UserRole } from '@/core/constants/auth.roles.constants';
+
 import { UpdateTrainerAccountPersonalProfileDto } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-dto/trainer-account-personal-profile-write.dto';
+import enErrors from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-locales/en/trainer-account-personal-profile-errors.json';
+import enMessages from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-locales/en/trainer-account-personal-profile-messages.json';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-locales/hi/trainer-account-personal-profile-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-locales/hi/trainer-account-personal-profile-messages.json';
 import {
   maskBankAccountNumber,
   maskUpiId,
 } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-mappers/trainer-account-personal-profile-payout-mask.mapper';
 import { mapTrainerProfileToRagMarkdown } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-mappers/trainer-account-personal-profile-rag.mapper';
+import { TrainerAccountPersonalProfileReadRepository } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-repositories/trainer-account-personal-profile-read.repository';
 import {
   SAMPLE_TRAINER_PROFILE_DTO,
   TRAINER_PERSONAL_PROFILE_MOCK_SCENARIOS,
 } from '@/backend-trainer/trainer-modules/trainer-account/account-personal-profile/personal-profile-tests/fixtures/trainer-account-personal-profile-mock-scenarios';
+
+import type { DataSource } from 'typeorm';
 
 describe('TrainerAccountPersonalProfile Contracts', () => {
   it('sanitizes HTML tags and trims inputs while allowing valid partial PATCH payloads', async () => {
@@ -87,6 +96,37 @@ describe('TrainerAccountPersonalProfile Contracts', () => {
         expect(scenario.data).toBeNull();
         expect(scenario.errorCode).toMatch(/^[A-Z0-9_]+\.[A-Z0-9_]+\.[A-Z0-9_]+$/);
       }
+    }
+  });
+
+  it('casts auth_user_role_enum explicitly when verifying MASTER_DB trainer membership (Rule 95)', async () => {
+    const query = jest.fn().mockResolvedValue([]);
+    const repo = new TrainerAccountPersonalProfileReadRepository();
+    await repo.findActiveMasterIdentity(
+      { query } as unknown as DataSource,
+      '11111111-1111-4111-8111-111111111111',
+      '22222222-2222-4222-8222-222222222222',
+      null,
+    );
+    expect(query).toHaveBeenCalledTimes(1);
+    const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('::auth_user_role_enum');
+    expect(params[3]).toBe(UserRole.TRAINER);
+  });
+
+  it('keeps EN and HI locale key parity with Devanagari script values (Rule 107)', () => {
+    const enErrorKeys = Object.keys(enErrors.errors.trainer_account_personal_profile).sort();
+    const hiErrorKeys = Object.keys(hiErrors.errors.trainer_account_personal_profile).sort();
+    const enMsgKeys = Object.keys(enMessages.messages.trainer_account_personal_profile).sort();
+    const hiMsgKeys = Object.keys(hiMessages.messages.trainer_account_personal_profile).sort();
+
+    expect(hiErrorKeys).toEqual(enErrorKeys);
+    expect(hiMsgKeys).toEqual(enMsgKeys);
+    for (const val of Object.values(hiErrors.errors.trainer_account_personal_profile)) {
+      expect(val).toMatch(/[\u0900-\u097F]/);
+    }
+    for (const val of Object.values(hiMessages.messages.trainer_account_personal_profile)) {
+      expect(val).toMatch(/[\u0900-\u097F]/);
     }
   });
 });

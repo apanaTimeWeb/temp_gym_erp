@@ -15,7 +15,7 @@ import {
 
 import type { TrainerLeaveTypeValue } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-constants/trainer-operations-leave-requests.constants';
 
-/** Request payload DTO (reason capped at DB varchar(300); FE Zod 500 CONFIG_DRIFT logged). */
+/** Request payload DTO (reason capped at DB varchar(300), aligned 1:1 with FE Zod). */
 export class CreateTrainerLeaveRequestDto {
   @ApiProperty({ example: '2026-12-30' })
   @IsString()

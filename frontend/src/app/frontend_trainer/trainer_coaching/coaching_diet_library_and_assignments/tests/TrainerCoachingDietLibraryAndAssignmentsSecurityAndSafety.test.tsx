@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TrainerLibraryApiError } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/api/TrainerCoachingDietLibraryAndAssignmentsApi';
@@ -50,10 +51,17 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerLibraryMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...TrainerLibraryMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   resetTrainerLibraryMockState();
   localeState.current = 'en';
   localeState.search = '';
@@ -154,5 +162,47 @@ describe('coaching_diet_library_and_assignments security and safety regressions'
     await waitFor(() => {
       expect(screen.getByRole('button', { name: hiMessages.TRAINER_LIBRARY.TEXT_CREATE_DIET_PLAN })).toBeInTheDocument();
     });
+  });
+
+  it('enforces backend DTO/DB bounds in Zod schema (description, goal, integer macros, meals, meal text)', () => {
+    const base = {
+      name: 'Valid Plan',
+      goal: 'Weight Loss',
+      calories: 2000,
+      protein: 150,
+      carbs: 200,
+      fats: 60,
+      description: 'Valid description',
+      meals: [{ name: 'Meal 1', time: '08:00', items: 'Oats', description: 'Notes' }],
+    };
+
+    const badDesc = TrainerLibraryDietPlanFormSchema.safeParse({ ...base, description: 'a'.repeat(301) });
+    expect(badDesc.success).toBe(false);
+    expect(badDesc.error?.issues.map((i) => i.message)).toContain('ERR_DESCRIPTION_MAX');
+
+    const badGoal = TrainerLibraryDietPlanFormSchema.safeParse({ ...base, goal: 'g'.repeat(61) });
+    expect(badGoal.success).toBe(false);
+    expect(badGoal.error?.issues.map((i) => i.message)).toContain('ERR_GOAL_MAX');
+
+    const badFloat = TrainerLibraryDietPlanFormSchema.safeParse({ ...base, calories: 2000.5 });
+    expect(badFloat.success).toBe(false);
+    expect(badFloat.error?.issues.map((i) => i.message)).toContain('ERR_WHOLE_NUMBER');
+
+    const badMeals = TrainerLibraryDietPlanFormSchema.safeParse({
+      ...base,
+      meals: Array.from({ length: 31 }, (_, i) => ({ name: `Meal ${i + 1}` })),
+    });
+    expect(badMeals.success).toBe(false);
+    expect(badMeals.error?.issues.map((i) => i.message)).toContain('ERR_MEALS_MAX');
+
+    const badMealItems = TrainerLibraryDietPlanFormSchema.safeParse({
+      ...base,
+      meals: [{ name: 'x'.repeat(101), items: 'y'.repeat(201), description: 'z'.repeat(201) }],
+    });
+    expect(badMealItems.success).toBe(false);
+    const mealCodes = badMealItems.error?.issues.map((i) => i.message) ?? [];
+    expect(mealCodes).toContain('ERR_MEAL_NAME_MAX');
+    expect(mealCodes).toContain('ERR_MEAL_ITEMS_MAX');
+    expect(mealCodes).toContain('ERR_MEAL_NOTES_MAX');
   });
 });

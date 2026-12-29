@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const useQuery = vi.fn();
@@ -12,7 +13,9 @@ interface MockQueryOptions {
 
 vi.mock('@tanstack/react-query', () => ({ useQuery }));
 vi.mock('next/navigation', () => ({ useSearchParams }));
-vi.mock('@/lib/api', () => ({ getUser: () => null }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: null }),
+}));
 vi.mock('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/api/TrainerDashboardOverviewApi', () => ({ TrainerDashboardApi: { fetchDashboardStats } }));
 
 describe('useTrainerDashboardQuery', () => {
@@ -21,11 +24,14 @@ describe('useTrainerDashboardQuery', () => {
     useQuery.mockImplementation((options: MockQueryOptions) => options);
   });
 
+  const runHook = async () => {
+    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
+    return renderHook(() => useTrainerDashboardQuery()).result.current as unknown as MockQueryOptions;
+  };
+
   it('defaults a missing URL range to this_month', async () => {
     useSearchParams.mockReturnValue(new URLSearchParams(''));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
 
     expect(JSON.stringify(result.queryKey)).toContain('this_month');
     expect(result.enabled).toBe(true);
@@ -33,9 +39,7 @@ describe('useTrainerDashboardQuery', () => {
 
   it.each(['this_month', 'last_month', 'last_3_months', 'last_6_months', 'this_year'])('preserves the supported preset %s', async (range) => {
     useSearchParams.mockReturnValue(new URLSearchParams(`range=${range}`));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
 
     expect(JSON.stringify(result.queryKey)).toContain(range);
     expect(result.enabled).toBe(true);
@@ -43,9 +47,7 @@ describe('useTrainerDashboardQuery', () => {
 
   it('normalizes unsupported URL range values before query key or API use', async () => {
     useSearchParams.mockReturnValue(new URLSearchParams('range=last_30_days&startDate=2026-09-01&endDate=2026-09-30'));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
     const serializedKey = JSON.stringify(result.queryKey);
 
     expect(serializedKey).toContain('this_month');
@@ -56,9 +58,7 @@ describe('useTrainerDashboardQuery', () => {
 
   it('does not execute the query for an incomplete custom date range', async () => {
     useSearchParams.mockReturnValue(new URLSearchParams('range=custom&startDate=2026-09-01'));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
 
     expect(result.queryKey).toEqual([
       'trainer_dashboard',
@@ -71,18 +71,14 @@ describe('useTrainerDashboardQuery', () => {
 
   it('does not execute the query for a reversed custom date range', async () => {
     useSearchParams.mockReturnValue(new URLSearchParams('range=custom&startDate=2026-10-01&endDate=2026-09-30'));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
 
     expect(result.enabled).toBe(false);
   });
 
   it('allows a complete chronological custom date range', async () => {
     useSearchParams.mockReturnValue(new URLSearchParams('range=custom&startDate=2026-09-01&endDate=2026-09-30'));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
 
     expect(result.enabled).toBe(true);
     expect(JSON.stringify(result.queryKey)).toContain('2026-09-01');
@@ -95,9 +91,7 @@ describe('useTrainerDashboardQuery', () => {
     'range=custom&startDate=not-a-date&endDate=2026-03-01',
   ])('does not execute custom-range queries for incomplete or invalid dates (%s)', async (query) => {
     useSearchParams.mockReturnValue(new URLSearchParams(query));
-    const { useTrainerDashboardQuery } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery');
-
-    const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
+    const result = await runHook();
 
     expect(result.enabled).toBe(false);
   });

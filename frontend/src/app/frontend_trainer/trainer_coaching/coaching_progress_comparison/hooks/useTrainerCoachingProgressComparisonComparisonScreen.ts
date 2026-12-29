@@ -1,31 +1,37 @@
 "use client";
-// RESPONSIBILITY: Owns comparison-only progress queries, selections, snapshots and retry actions.
-// DATA FLOW: selected comparison IDs -> member and per-member queries -> read-only comparison view.
-import { useCallback, useMemo } from 'react';
+// RESPONSIBILITY: Owns comparison-only progress queries, selections, snapshots and retry actions (1:1 BE ownership).
+// DATA FLOW: selected comparison IDs -> single batched snapshots query -> read-only comparison view.
+import { useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchTrainerProgressComparisonSnapshots } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/api/TrainerCoachingProgressComparisonProgressTrackingApi';
 import { useTrainerProgressTrackingMembersQuery } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/hooks/useTrainerCoachingProgressComparisonProgressTrackingQuery';
-import { useTrainerProgressTrackingComparisonQueries } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/hooks/useTrainerCoachingProgressComparisonProgressTrackingComparisonQueries';
 import { useTrainerProgressTrackingStore } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/state/useTrainerCoachingProgressComparisonProgressTrackingStore';
-import { TrainerProgressTrackingComparisonSnapshotBuilder } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingComparisonSnapshotBuilder';
+import { TRAINER_PROGRESS_TRACKING_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingQueryKeys';
+import { useComparisonQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonQueryScope';
 
-/** Read-only comparison lifecycle; does not fetch single-member history or instantiate mutations. */
+/** Read-only comparison lifecycle calling strictly /api/v1/trainer/trainer_progress_comparison/{members,snapshots}. */
 export function useTrainerCoachingProgressComparisonComparisonScreen() {
+  const scope = useComparisonQueryScope();
   const membersQuery = useTrainerProgressTrackingMembersQuery();
   const selectedComparisonIds = useTrainerProgressTrackingStore(state => state.selectedComparisonIds);
   const toggleComparisonMember = useTrainerProgressTrackingStore(state => state.toggleComparisonMember);
   const activeComparisonMetric = useTrainerProgressTrackingStore(state => state.activeComparisonMetric);
   const setActiveComparisonMetric = useTrainerProgressTrackingStore(state => state.setActiveComparisonMetric);
-  const comparisonQueries = useTrainerProgressTrackingComparisonQueries(selectedComparisonIds.length >= 2 ? selectedComparisonIds : []);
 
-  const comparisonSnapshots = useMemo(() => selectedComparisonIds.map((memberId, index) => {
-    const name = membersQuery.data?.find(member => member.id === memberId)?.name ?? memberId;
-    return TrainerProgressTrackingComparisonSnapshotBuilder(memberId, name, comparisonQueries[index]?.data?.entries ?? []);
-  }), [selectedComparisonIds, membersQuery.data, comparisonQueries]);
+  const shouldCompare = selectedComparisonIds.length >= 2;
+  const snapshotsQuery = useQuery({
+    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.snapshots(selectedComparisonIds, scope),
+    queryFn: () => fetchTrainerProgressComparisonSnapshots(selectedComparisonIds),
+    enabled: shouldCompare,
+    staleTime: 5 * 60 * 1000,
+  });
 
-  const comparisonIsPending = comparisonQueries.some(query => query.isPending);
-  const comparisonIsError = comparisonQueries.some(query => query.isError);
+  const comparisonSnapshots = shouldCompare ? (snapshotsQuery.data ?? []) : [];
+  const comparisonIsPending = shouldCompare && snapshotsQuery.isPending;
+  const comparisonIsError = shouldCompare && snapshotsQuery.isError;
   const retryComparisonQueries = useCallback(() => {
-    comparisonQueries.filter(query => query.isError).forEach(query => { void query.refetch(); });
-  }, [comparisonQueries]);
+    void snapshotsQuery.refetch();
+  }, [snapshotsQuery]);
   const retryMembers = useCallback(() => { void membersQuery.refetch(); }, [membersQuery]);
 
   return {

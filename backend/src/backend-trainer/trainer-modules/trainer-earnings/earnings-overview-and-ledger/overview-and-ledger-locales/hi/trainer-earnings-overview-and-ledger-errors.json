@@ -1,8 +1,8 @@
 {
-  "UNAUTHENTICATED": "Earnings dekhne ke liye authentication zaroori hai.",
-  "STAFF_MISSING": "Is gym ke liye trainer staff profile nahi mili.",
-  "INVALID_DATE_RANGE": "End date start date se chhoti nahi ho sakti.",
-  "INVALID_AMOUNT": "Advance raashi positive integer (minor units) policy limit ke andar honi chahiye.",
-  "INVALID_REASON": "Advance ka kaaran likhna zaroori hai.",
-  "PENDING_ADVANCE_EXISTS": "Aapka ek pending advance request pehle se review mein hai."
+  "UNAUTHENTICATED": "आय विवरण देखने के लिए प्रमाणीकरण आवश्यक है।",
+  "STAFF_MISSING": "इस जिम के लिए ट्रेनर स्टाफ़ प्रोफ़ाइल नहीं मिली।",
+  "INVALID_DATE_RANGE": "समाप्ति तिथि प्रारंभ तिथि से छोटी नहीं हो सकती।",
+  "INVALID_AMOUNT": "अग्रिम राशि नीति सीमा के भीतर धनात्मक पूर्णांक (माइनर यूनिट्स) में होनी चाहिए।",
+  "INVALID_REASON": "अग्रिम अनुरोध का कारण लिखना आवश्यक है।",
+  "PENDING_ADVANCE_EXISTS": "आपका एक लंबित अग्रिम अनुरोध पहले से समीक्षा में है।"
 }

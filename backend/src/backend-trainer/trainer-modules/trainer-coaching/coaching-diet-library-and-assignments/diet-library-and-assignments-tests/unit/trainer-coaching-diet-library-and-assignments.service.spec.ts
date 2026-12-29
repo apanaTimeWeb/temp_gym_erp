@@ -11,6 +11,7 @@ import {
   TrainerDietNotFoundException,
   TrainerDietStaffMissingException,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-exceptions/trainer-coaching-diet-library-and-assignments.exceptions';
+import { TrainerDietReadRepository } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-repositories/trainer-coaching-diet-library-and-assignments-read.repository';
 import { TrainerDietOrchestratorService } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-services/trainer-coaching-diet-library-and-assignments-orchestrator.service';
 import { TrainerDietQueryService } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-services/trainer-coaching-diet-library-and-assignments-query.service';
 import { createDietLibraryHarness } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-tests/harness/coaching-diet-library-and-assignments.harness';
@@ -27,7 +28,7 @@ describe('TrainerDietLibrary Services', () => {
     h.readRepo.findDietPlans.mockResolvedValue({ rows: buildSeedDietPlanRows(), total: 1 });
     const svc = h.moduleRef.get(TrainerDietQueryService);
 
-    const res = await svc.listDietPlans({ page: 1, limit: 10, goal: 'All', sortBy: 'name', sortDirection: 'asc' });
+    const res = await svc.listDietPlans({ page: 1, limit: 10, goal: 'All', sortBy: 'name', sortDirection: 'asc', format: 'json' });
 
     expect(res.data.total).toBe(1);
     expect(res.data.dietPlans[0]?.name).toBe('Lean Protein Plan');
@@ -99,5 +100,30 @@ describe('TrainerDietLibrary Services', () => {
     const assigned = await orch.assignDietToMember(h.actor, HARNESS_DIET_MEMBER_ID, { dietPlanId: HARNESS_DIET_PLAN_ID }, 'k8');
     expect(assigned.body.data).toEqual({ id: HARNESS_DIET_MEMBER_ID, name: 'Aarav', assignedDietPlanId: HARNESS_DIET_PLAN_ID });
     expect(h.writeRepo.assignDietToMember).toHaveBeenCalledTimes(1);
+  });
+
+  it('escapes PostgreSQL LIKE wildcards in diet plan search queries (Rule 92)', async () => {
+    const query = jest.fn()
+      .mockResolvedValueOnce([{ total: 0 }])
+      .mockResolvedValueOnce([]);
+    const repo = new TrainerDietReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({ manager: { query } })),
+    } as never);
+
+    await repo.findDietPlans({
+      gymId: '00000000-0000-4000-8000-000000000001',
+      branchId: null,
+      search: '50%_cut\\plan',
+      goal: 'All',
+      sortBy: 'name',
+      sortDirection: 'asc',
+      page: 1,
+      limit: 10,
+    });
+
+    const countSql = String(query.mock.calls[0]?.[0] ?? '');
+    const countParams = query.mock.calls[0]?.[1] as unknown[];
+    expect(countSql).toContain("ILIKE $2 ESCAPE '\\'");
+    expect(countParams[1]).toBe('%50\\%\\_cut\\\\plan%');
   });
 });

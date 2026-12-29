@@ -1,15 +1,22 @@
 'use client';
 // DATA FLOW: Member Notes UI -> notes query/mutation hook -> Notes API client -> scoped TanStack Query cache -> notes UI.
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import { TrainerMembersTrainerNotesApi } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/api/TrainerMembersTrainerNotesApi';
 import { TRAINER_MEMBERS_TRAINER_NOTES_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/config/TrainerMembersTrainerNotesQueryKeys';
 import { getTrainerMembersTrainerNotesQueryScope } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/utils/TrainerMembersTrainerNotesQueryScope';
 
+/** Derives a reactive tenant/branch/user query scope from verified session identity. */
+export function useTrainerMembersTrainerNotesQueryScope() {
+  const { user } = usePermissions();
+  return useMemo(() => getTrainerMembersTrainerNotesQueryScope(user), [user]);
+}
+
 /** Owns member selector query, selected member detail query, and idempotent note CRUD mutations. */
 export function useTrainerMembersTrainerNotes(id: string) {
   const client = useQueryClient();
-  const scope = getTrainerMembersTrainerNotesQueryScope(typeof getUser === 'function' ? getUser() : null);
+  const scope = useTrainerMembersTrainerNotesQueryScope();
 
   const membersQuery = useQuery({
     queryKey: TRAINER_MEMBERS_TRAINER_NOTES_QUERY_KEYS.selector(scope),

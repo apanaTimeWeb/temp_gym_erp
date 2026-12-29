@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import { TrainerProfileApi } from '@/app/frontend_trainer/trainer_account/account_personal_profile/api/TrainerAccountPersonalProfileProfileApi';
 import { TrainerProfileFormSchema } from '@/app/frontend_trainer/trainer_account/account_personal_profile/schemas/TrainerAccountPersonalProfileProfileSchema';
 import {
@@ -27,14 +27,11 @@ export function useTrainerAccountPersonalProfileDetails() {
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const keys = useTrainerInfrastructureIdempotencyKey();
   const queryClient = useQueryClient();
-  const sessionUser = getUser() as {
-    id?: string;
-    tenantId?: string | null;
-    branchId?: string | null;
-  } | null;
+  const { user: sessionUser } = usePermissions();
   const tenantId = sessionUser?.tenantId ?? null;
-  const branchId = sessionUser?.branchId ?? null;
+  const branchId = null;
   const userId = sessionUser?.id ?? null;
+  const lastPayloadSignatureRef = useRef<string | null>(null);
   const queryScope = useMemo(
     () => ({ tenantId, branchId, userId }),
     [branchId, tenantId, userId],
@@ -107,6 +104,12 @@ export function useTrainerAccountPersonalProfileDetails() {
   const saveProfile = useCallback(async (values: TrainerProfileFormValues) => {
     form.clearErrors('root');
     const actionId = 'profile-update';
+    const payloadSignature = JSON.stringify(values);
+    // Reuse the UUIDv4 key on identical retries; rotate if payload changed so BE never returns 409 mismatch.
+    if (lastPayloadSignatureRef.current !== null && lastPayloadSignatureRef.current !== payloadSignature) {
+      keys.clear(actionId);
+    }
+    lastPayloadSignatureRef.current = payloadSignature;
     try {
       const response = await mutation.mutateAsync({ values, idempotencyKey: keys.begin(actionId) });
       if (!response.success || !response.data) {
@@ -119,6 +122,7 @@ export function useTrainerAccountPersonalProfileDetails() {
       }
       reset(toTrainerProfileFormValues(response.data));
       keys.clear(actionId);
+      lastPayloadSignatureRef.current = null;
       showSuccess(response.message, actionId);
       return response;
     } catch (error) {

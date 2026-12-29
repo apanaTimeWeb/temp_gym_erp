@@ -18,7 +18,7 @@ export const TrainerWorkoutWorkoutSchema = z.object({
   days: z.coerce.number().int().min(1, 'ERR_POSITIVE_NUMBER').max(7, 'ERR_MAX_DAYS_PER_WEEK'),
   exercises: z.coerce.number().min(0, 'ERR_POSITIVE_NUMBER'),
   focus: z.string().trim().min(2, 'ERR_FOCUS_REQUIRED').max(120),
-  duration: z.string().trim().min(2, 'ERR_DURATION_REQUIRED').max(60),
+  duration: z.string().trim().min(2, 'ERR_DURATION_REQUIRED').max(40),
   tags: z.array(z.string()).or(z.string().transform(s => s.split(',').map(t => t.trim()).filter(Boolean))),
   goal: z.string().trim().max(200).optional(),
   startDate: z.string().optional(),

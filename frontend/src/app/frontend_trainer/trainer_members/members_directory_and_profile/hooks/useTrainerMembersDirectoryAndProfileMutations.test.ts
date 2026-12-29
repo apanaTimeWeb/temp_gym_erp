@@ -32,6 +32,9 @@ vi.mock('@tanstack/react-query', () => ({
   }),
 }));
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: null }),
+}));
 vi.mock('@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi', () => ({ TrainerMembersApi: api }));
 
 

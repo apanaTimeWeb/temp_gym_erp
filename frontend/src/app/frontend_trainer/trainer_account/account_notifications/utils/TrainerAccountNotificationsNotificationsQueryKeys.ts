@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Canonical TanStack Query key registry for Trainer Notifications server state.
-import type { TrainerNotificationsQueryTenantScope } from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
+import type {
+  TrainerNotificationsListQueryFilters,
+  TrainerNotificationsQueryTenantScope,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
 
 const DEFAULT_TENANT_SCOPE = 'no-tenant';
 const DEFAULT_BRANCH_SCOPE = 'all';
@@ -15,6 +18,32 @@ function scopedPrefix(scope?: TrainerNotificationsQueryTenantScope): readonly st
 export const TRAINER_NOTIFICATIONS_QUERY_KEYS = {
   all: ['trainer_notifications'] as const,
   lists: (scope?: TrainerNotificationsQueryTenantScope) => [...scopedPrefix(scope), 'list'] as const,
-  list: (page: number, limit: number, scope?: TrainerNotificationsQueryTenantScope) =>
-    [...TRAINER_NOTIFICATIONS_QUERY_KEYS.lists(scope), { page, limit }] as const,
+  filteredList: (
+    scope?: TrainerNotificationsQueryTenantScope,
+    filters?: TrainerNotificationsListQueryFilters,
+  ) =>
+    [
+      ...TRAINER_NOTIFICATIONS_QUERY_KEYS.lists(scope),
+      {
+        filter: filters?.filter ?? 'all',
+        type: filters?.type ?? 'ALL',
+        search: (filters?.search ?? '').trim(),
+      },
+    ] as const,
+  list: (
+    page: number,
+    limit: number,
+    scope?: TrainerNotificationsQueryTenantScope,
+    filters?: TrainerNotificationsListQueryFilters,
+  ) =>
+    [
+      ...TRAINER_NOTIFICATIONS_QUERY_KEYS.lists(scope),
+      {
+        page,
+        limit,
+        filter: filters?.filter ?? 'all',
+        type: filters?.type ?? 'ALL',
+        search: (filters?.search ?? '').trim(),
+      },
+    ] as const,
 } as const;

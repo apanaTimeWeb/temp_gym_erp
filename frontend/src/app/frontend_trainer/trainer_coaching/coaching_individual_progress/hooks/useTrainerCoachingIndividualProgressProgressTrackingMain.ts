@@ -1,7 +1,7 @@
 "use client";
 // RESPONSIBILITY: Owns Trainer Progress Tracking route orchestration state and action handlers; the Main component remains a view compositor.
 // DATA FLOW: URL filters + feature queries + module store → useTrainerProgressTrackingMain → Main view and child components.
-import { useMemo, useCallback, useEffect } from 'react';
+import { useMemo, useCallback, useEffect, useRef } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -53,6 +53,7 @@ export function useTrainerProgressTrackingMain({ enableComparison = true }: { en
   const { confirm } = useTrainerInfrastructureConfirm();
   const t = useTranslations('TRAINER_PROGRESS_TRACKING');
   const idempotency = useTrainerInfrastructureIdempotencyKey();
+  const lastPayloadSignatureRef = useRef<Record<string, string>>({});
 
   const activeMetric = useTrainerProgressTrackingStore(s => s.activeMetric);
   const setActiveMetric = useTrainerProgressTrackingStore(s => s.setActiveMetric);
@@ -68,7 +69,11 @@ export function useTrainerProgressTrackingMain({ enableComparison = true }: { en
 
   const openAddModal = useCallback(() => { setEditingEntryId(null); setShowModal(true); }, [setEditingEntryId, setShowModal]);
   const openEditModal = useCallback((entry: { id: string }) => { setEditingEntryId(entry.id); setShowModal(true); }, [setEditingEntryId, setShowModal]);
-  const closeModal = useCallback(() => { setShowModal(false); setEditingEntryId(null); }, [setEditingEntryId, setShowModal]);
+  const closeModal = useCallback(() => {
+    const activeId = editingEntryId ? `update-${editingEntryId}` : `create-${selectedMemberId}`;
+    idempotency.clear(activeId); delete lastPayloadSignatureRef.current[activeId];
+    setShowModal(false); setEditingEntryId(null);
+  }, [editingEntryId, idempotency, selectedMemberId, setEditingEntryId, setShowModal]);
 
   const handleDelete = useCallback(async (entryId: string) => {
     const confirmed = await confirm({
@@ -94,6 +99,9 @@ export function useTrainerProgressTrackingMain({ enableComparison = true }: { en
 
   const handleSave = useCallback(async (data: TrainerProgressTrackingCreateProgressEntryDto): Promise<boolean> => {
     const actionId = editingEntry ? `update-${editingEntry.id}` : `create-${selectedMemberId}`;
+    const sig = JSON.stringify(data);
+    if (lastPayloadSignatureRef.current[actionId] !== undefined && lastPayloadSignatureRef.current[actionId] !== sig) idempotency.clear(actionId);
+    lastPayloadSignatureRef.current[actionId] = sig;
     const key = idempotency.begin(actionId);
     try {
       if (editingEntry) {
@@ -103,7 +111,7 @@ export function useTrainerProgressTrackingMain({ enableComparison = true }: { en
         const response = await createEntry({ memberId: selectedMemberId, dto: data, idempotencyKey: key });
         showSuccess(response.message, `progress-create-${selectedMemberId}`);
       }
-      idempotency.clear(actionId);
+      idempotency.clear(actionId); delete lastPayloadSignatureRef.current[actionId];
       closeModal();
       return true;
     } catch (error) {

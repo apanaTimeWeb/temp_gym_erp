@@ -152,7 +152,11 @@ export class TrainerExerciseOrchestratorService {
     const muscle = dto.muscle !== undefined ? sanitizePlainText(dto.muscle) : undefined;
     return {
       ...(name !== undefined ? { name } : {}),
-      ...(muscle !== undefined ? { muscleGroup: muscle, muscleGroups: dto.muscleGroup?.length ? dto.muscleGroup.map(sanitizePlainText) : [muscle] } : {}),
+      ...(muscle !== undefined
+        ? { muscleGroup: muscle, muscleGroups: dto.muscleGroup?.length ? dto.muscleGroup.map(sanitizePlainText).filter(Boolean) : [muscle] }
+        : dto.muscleGroup?.length
+          ? { muscleGroups: dto.muscleGroup.map(sanitizePlainText).filter(Boolean) }
+          : {}),
       ...(dto.category !== undefined ? { category: sanitizePlainText(dto.category) } : {}),
       ...(dto.equipment !== undefined ? { equipment: sanitizePlainText(dto.equipment) } : {}),
       ...(difficulty !== undefined && difficulty !== null ? { difficulty } : {}),

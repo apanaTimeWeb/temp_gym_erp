@@ -4,12 +4,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { TrainerScheduleApi } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/api/TrainerOperationsLeaveRequestsScheduleApi';
-import { resolveLeaveRequestsQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsQueryScope';
+import { useLeaveRequestsQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsQueryScope';
 import { TRAINER_SCHEDULE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsScheduleQueryKeys';
 
 /** Fetches trainer availability and leave history scoped to the current trainer/tenant session. */
 export function useTrainerScheduleQuery() {
-  const scope = resolveLeaveRequestsQueryScope();
+  const scope = useLeaveRequestsQueryScope();
   return useQuery({
     queryKey: TRAINER_SCHEDULE_QUERY_KEYS.schedule(scope),
     queryFn: TrainerScheduleApi.fetchSchedule,

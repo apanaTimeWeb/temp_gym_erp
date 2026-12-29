@@ -7,7 +7,7 @@ import { eachDayOfInterval, endOfMonth, endOfWeek, format, startOfMonth, startOf
 import { fetchTrainerSessions } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/api/TrainerCoachingSessionsApi';
 import { TRAINER_SESSIONS_ALL_SESSION_FILTER } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsConstants';
 import { TRAINER_SESSIONS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsQueryKeys';
-import { resolveSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
+import { useSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
 import type { TrainerSessionsTrainerSession } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingSessionsTypes';
 
 export function getTrainerSessionsKpiQueryDates(now: Date = new Date()): string[] {
@@ -26,7 +26,7 @@ export function getTrainerSessionsKpiQueryDates(now: Date = new Date()): string[
  * @edge-case Limits concurrency to four requests, deduplicates stable IDs, and exposes retry state if a date request fails.
  */
 export function useTrainerSessionsKpisQuery() {
-  const scope = resolveSessionsQueryScope();
+  const scope = useSessionsQueryScope();
   const dates = getTrainerSessionsKpiQueryDates();
   const periodStart = dates[0] ?? format(new Date(), 'yyyy-MM-dd');
   const periodEnd = dates[dates.length - 1] ?? periodStart;

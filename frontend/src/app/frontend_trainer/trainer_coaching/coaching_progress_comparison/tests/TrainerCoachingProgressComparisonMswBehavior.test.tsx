@@ -36,7 +36,14 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerProgressTrackingBrowseMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...TrainerProgressTrackingBrowseMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 function renderMain() {
   const queryClient = new QueryClient({
@@ -62,7 +69,7 @@ describe('coaching_progress_comparison MSW behavioral flows', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 
@@ -100,21 +107,23 @@ describe('coaching_progress_comparison MSW behavioral flows', () => {
     expect(revokeObjectUrlSpy).toHaveBeenCalledWith('blob:mock-csv');
   }, 15000);
 
-  it('shows comparison load error and recovers cleanly via Retry, and scopes query keys', async () => {
+  it('shows comparison load error and recovers cleanly via Retry using 1:1 owned snapshots endpoint', async () => {
     const user = userEvent.setup();
-    let failEntries = true;
+    let failSnapshots = true;
+    const snapshotUrls: string[] = [];
 
     server.use(
-      http.get('*/trainer/trainer_progress_tracking/:memberId/entries', () => {
-        if (failEntries) {
+      http.get('*/api/v1/trainer/trainer_progress_comparison/snapshots', ({ request }) => {
+        snapshotUrls.push(request.url);
+        if (failSnapshots) {
           return HttpResponse.json(
             {
               success: false,
               requestId: 'comp-err-1',
-              error: 'Comparison history unavailable',
+              error: 'Comparison snapshots unavailable',
               errorCode: 'SERVER_ERROR',
               statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
-              message: 'Comparison history unavailable',
+              message: 'Comparison snapshots unavailable',
               data: null,
             },
             { status: StatusCodes.INTERNAL_SERVER_ERROR },
@@ -123,19 +132,19 @@ describe('coaching_progress_comparison MSW behavioral flows', () => {
         return HttpResponse.json({
           success: true,
           requestId: 'comp-ok-2',
-          message: 'Loaded.',
-          data: { entries: [], total: 0, page: 1, limit: 100 },
+          message: 'Comparison snapshots loaded.',
+          data: [],
         });
       }),
     );
 
-    expect(TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS).toBe('/trainer/trainer_progress_tracking/members');
-    expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.completeHistory('1', { tenantId: 'gym-1', branchId: 'all', userId: 'trainer-1' })).toEqual([
-      'trainer_progress_tracking',
+    expect(TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS).toBe('/api/v1/trainer/trainer_progress_comparison/members');
+    expect(TRAINER_COACHING_PROGRESS_COMPARISON_API.SNAPSHOTS).toBe('/api/v1/trainer/trainer_progress_comparison/snapshots');
+    expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.snapshots(['2', '1'], { tenantId: 'gym-1', branchId: 'all', userId: 'trainer-1' })).toEqual([
+      'trainer_progress_comparison',
       { tenantId: 'gym-1', branchId: 'all', userId: 'trainer-1' },
-      'entries',
-      '1',
-      'complete-history',
+      'snapshots',
+      ['1', '2'],
     ]);
 
     renderMain();
@@ -143,13 +152,20 @@ describe('coaching_progress_comparison MSW behavioral flows', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Comparison data could not be loaded.');
     });
+    expect(snapshotUrls[0]).toContain('/api/v1/trainer/trainer_progress_comparison/snapshots?memberIds=');
 
-    failEntries = false;
-    server.resetHandlers();
+    failSnapshots = false;
+    server.resetHandlers(...defaultHandlers);
     await user.click(screen.getByRole('button', { name: 'Retry' }));
 
     await waitFor(() => {
       expect(screen.getByTestId('trainer_comparison-view-1')).toBeInTheDocument();
     });
   }, 15000);
+
+  it('returns 400 TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS when memberIds query is missing or >10', async () => {
+    const empty = await fetch('http://localhost/api/v1/trainer/trainer_progress_comparison/snapshots');
+    expect(empty.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(((await empty.json()) as { errorCode: string }).errorCode).toBe('TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS');
+  });
 });

@@ -80,8 +80,14 @@ describe('TrainerAccountSecurity — Contract, Validation, RAG & Locales', () =>
     expect(markdown).not.toContain('password_hash');
   });
 
-  it('maintains 1:1 EN/HI locale key parity', () => {
+  it('maintains 1:1 EN/HI locale key parity with Devanagari Hindi values (Rule 107)', () => {
     expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
     expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    for (const value of Object.values(hiErrors)) {
+      expect(value).toMatch(/[\u0900-\u097F]/);
+    }
+    for (const value of Object.values(hiMessages)) {
+      expect(value).toMatch(/[\u0900-\u097F]/);
+    }
   });
 });

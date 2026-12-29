@@ -26,8 +26,10 @@ export const TrainerMembersTrainerNotesSelectorResponseSchema = z.discriminatedU
     requestId: z.string().min(1),
     message: z.string(),
     data: z.null(),
+    error: z.string().optional(),
     errorCode: z.string().min(1),
     statusCode: z.number().int().min(400).max(599),
+    validationErrors: z.array(z.object({ field: z.string(), message: z.string() })).optional(),
   }),
 ]);
 
@@ -55,8 +57,10 @@ export const TrainerMembersTrainerNotesResponseSchema = z.discriminatedUnion('su
     requestId: z.string().min(1),
     message: z.string(),
     data: z.null(),
+    error: z.string().optional(),
     errorCode: z.string().min(1),
     statusCode: z.number().int().min(400).max(599),
+    validationErrors: z.array(z.object({ field: z.string(), message: z.string() })).optional(),
   }),
 ]);
 

@@ -1,7 +1,7 @@
 {
-  "LIST_FETCHED": "Member attendance records safaltapoorvak fetch hue",
-  "STATS_FETCHED": "Member attendance stats safaltapoorvak fetch hue",
-  "MEMBERS_FETCHED": "Assigned attendance members safaltapoorvak fetch hue",
-  "RECORD_CREATED": "Attendance record safaltapoorvak ban gaya",
-  "CHECKOUT_RECORDED": "Check-out darj ho gaya."
+  "LIST_FETCHED": "सदस्य उपस्थिति रिकॉर्ड सफलतापूर्वक प्राप्त हुए",
+  "STATS_FETCHED": "सदस्य उपस्थिति आँकड़े सफलतापूर्वक प्राप्त हुए",
+  "MEMBERS_FETCHED": "आवंटित उपस्थिति सदस्य सफलतापूर्वक प्राप्त हुए",
+  "RECORD_CREATED": "उपस्थिति रिकॉर्ड सफलतापूर्वक बन गया",
+  "CHECKOUT_RECORDED": "चेक-आउट दर्ज हो गया।"
 }

@@ -1,12 +1,12 @@
 {
-  "UNAUTHENTICATED": "Member attendance dekhne ke liye authentication zaroori hai.",
-  "STAFF_MISSING": "Is gym ke liye trainer staff profile nahi mili.",
-  "MEMBER_NOT_FOUND": "Is gym branch mein member nahi mila.",
-  "MEMBER_NOT_ASSIGNED": "Member aapke trainer profile se assigned nahi hai.",
-  "RECORD_NOT_FOUND": "Member attendance record nahi mila.",
-  "FORBIDDEN_RECORD": "Aap unassigned member ke attendance record ko check-out nahi kar sakte.",
-  "INVALID_PAYLOAD": "Member attendance payload galat hai.",
-  "INVALID_TIME_RANGE": "Check-out samay check-in samay se kam nahi ho sakta.",
-  "ALREADY_RECORDED": "Is member ke liye is tareekh ki attendance pehle se darj hai.",
-  "ALREADY_CHECKED_OUT": "Ye attendance record pehle hi check-out ho chuka hai."
+  "UNAUTHENTICATED": "सदस्य उपस्थिति देखने के लिए लॉगिन आवश्यक है।",
+  "STAFF_MISSING": "इस जिम के लिए ट्रेनर स्टाफ़ प्रोफ़ाइल नहीं मिली।",
+  "MEMBER_NOT_FOUND": "इस जिम शाखा में सदस्य नहीं मिला।",
+  "MEMBER_NOT_ASSIGNED": "सदस्य आपकी ट्रेनर प्रोफ़ाइल से आवंटित नहीं है।",
+  "RECORD_NOT_FOUND": "सदस्य उपस्थिति रिकॉर्ड नहीं मिला।",
+  "FORBIDDEN_RECORD": "आप अनावंटित सदस्य का उपस्थिति रिकॉर्ड चेक-आउट नहीं कर सकते।",
+  "INVALID_PAYLOAD": "सदस्य उपस्थिति डेटा अमान्य है।",
+  "INVALID_TIME_RANGE": "चेक-आउट समय चेक-इन समय से पहले नहीं हो सकता।",
+  "ALREADY_RECORDED": "इस सदस्य के लिए इस तिथि की उपस्थिति पहले से दर्ज है।",
+  "ALREADY_CHECKED_OUT": "यह उपस्थिति रिकॉर्ड पहले ही चेक-आउट हो चुका है।"
 }

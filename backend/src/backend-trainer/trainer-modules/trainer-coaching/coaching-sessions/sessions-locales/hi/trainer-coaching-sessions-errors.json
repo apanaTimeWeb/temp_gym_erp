@@ -1,11 +1,11 @@
 {
-  "TRAINER_SESSIONS.AUTH.REQUIRED": "Coaching sessions manage karne ke liye authentication zaroori hai.",
-  "TRAINER_SESSIONS.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
-  "TRAINER_SESSIONS.ITEM.NOT_FOUND": "Session nahi mila.",
-  "TRAINER_SESSIONS.BOOKING_REQUEST.NOT_FOUND": "Booking request nahi mili.",
-  "TRAINER_SESSIONS.SLOT.CONFLICT": "Is time slot par pehle se ek active session scheduled hai.",
-  "TRAINER_SESSIONS.STATE.INVALID_TRANSITION": "Current status mein is session ko modify nahi kiya ja sakta.",
-  "TRAINER_SESSIONS.FIELD.INVALID_DATETIME": "Date valid YYYY-MM-DD aur time HH:mm ya h:mm AM/PM hona chahiye.",
-  "TRAINER_SESSIONS.FIELD.MEMBER_REQUIRED": "Coaching session schedule karne ke liye valid member UUID zaroori hai.",
-  "TRAINER_SESSIONS.ASSIGN.MEMBER_NOT_ASSIGNED": "Chuna gaya member is trainer ko assigned nahi hai."
+  "TRAINER_SESSIONS.AUTH.REQUIRED": "कोचिंग सेशन प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+  "TRAINER_SESSIONS.AUTH.STAFF_PROFILE_MISSING": "इस खाते से कोई सक्रिय ट्रेनर स्टाफ़ प्रोफ़ाइल लिंक नहीं है।",
+  "TRAINER_SESSIONS.ITEM.NOT_FOUND": "सेशन नहीं मिला।",
+  "TRAINER_SESSIONS.BOOKING_REQUEST.NOT_FOUND": "बुकिंग अनुरोध नहीं मिला।",
+  "TRAINER_SESSIONS.SLOT.CONFLICT": "इस समय स्लॉट पर पहले से एक सक्रिय सेशन निर्धारित है।",
+  "TRAINER_SESSIONS.STATE.INVALID_TRANSITION": "वर्तमान स्थिति में इस सेशन को संशोधित नहीं किया जा सकता।",
+  "TRAINER_SESSIONS.FIELD.INVALID_DATETIME": "तिथि मान्य YYYY-MM-DD और समय HH:mm या h:mm AM/PM होना चाहिए।",
+  "TRAINER_SESSIONS.FIELD.MEMBER_REQUIRED": "कोचिंग सेशन शेड्यूल करने के लिए मान्य सदस्य UUID आवश्यक है।",
+  "TRAINER_SESSIONS.ASSIGN.MEMBER_NOT_ASSIGNED": "चुना गया सदस्य इस ट्रेनर को आवंटित नहीं है।"
 }

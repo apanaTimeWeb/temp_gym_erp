@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TrainerDashboardApiError } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/api/TrainerDashboardOverviewApi';
@@ -45,10 +46,15 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerDashboardMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerDashboardMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => server.resetHandlers());
+afterEach(() => server.resetHandlers(...defaultHandlers));
 afterAll(() => server.close());
 
 describe('TrainerDashboardOverview security, safety, and Hindi parity', () => {

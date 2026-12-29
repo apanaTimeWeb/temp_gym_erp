@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Resolves deterministic tenant/branch/user scope for Member Attendance TanStack Query keys.
-import { getUser } from '@/lib/api';
+import { useMemo } from 'react';
+import { usePermissions } from '@/lib/usePermissions';
 
 export interface TrainerAttendanceQueryTenantScope {
   tenantId: string;
@@ -34,8 +35,8 @@ export function normalizeMemberAttendanceQueryScope(
   return { tenantId, branchId, userId };
 }
 
-/** Returns deterministic `{ tenantId, branchId, userId }` scope from host identity accessor. */
-export function resolveMemberAttendanceQueryScope(): TrainerAttendanceQueryTenantScope {
-  const user = typeof getUser === 'function' ? (getUser() as SessionIdentityLike | null) : null;
-  return normalizeMemberAttendanceQueryScope(user);
+/** Reactive hook deriving deterministic `{ tenantId, branchId, userId }` scope from verified session identity. */
+export function useMemberAttendanceQueryScope(): TrainerAttendanceQueryTenantScope {
+  const { user } = usePermissions();
+  return useMemo(() => normalizeMemberAttendanceQueryScope(user as SessionIdentityLike | null), [user]);
 }

@@ -1,8 +1,8 @@
 {
-  "LIST_FETCHED": "Attendance records safaltapoorvak fetch hue",
-  "STATS_FETCHED": "Attendance stats safaltapoorvak fetch hue",
-  "MEMBERS_FETCHED": "Attendance members safaltapoorvak fetch hue",
-  "SELF_CHECKIN_CREATED": "Check-in darj ho gaya.",
-  "RECORD_CREATED": "Attendance record safaltapoorvak ban gaya",
-  "CHECKOUT_RECORDED": "Check-out darj ho gaya."
+  "LIST_FETCHED": "उपस्थिति रिकॉर्ड सफलतापूर्वक प्राप्त हुए",
+  "STATS_FETCHED": "उपस्थिति आँकड़े सफलतापूर्वक प्राप्त हुए",
+  "MEMBERS_FETCHED": "उपस्थिति सदस्य सफलतापूर्वक प्राप्त हुए",
+  "SELF_CHECKIN_CREATED": "चेक-इन दर्ज हो गया।",
+  "RECORD_CREATED": "उपस्थिति रिकॉर्ड सफलतापूर्वक बन गया",
+  "CHECKOUT_RECORDED": "चेक-आउट दर्ज हो गया।"
 }

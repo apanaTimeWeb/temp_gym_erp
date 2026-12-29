@@ -23,6 +23,9 @@ vi.mock('@tanstack/react-query', () => ({
     isPending: false,
   }),
 }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: null }),
+}));
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/api/TrainerCoachingWorkoutPlansApi', () => ({ TrainerWorkoutApi: api }));
 
 describe('useTrainerWorkoutMutations', () => {

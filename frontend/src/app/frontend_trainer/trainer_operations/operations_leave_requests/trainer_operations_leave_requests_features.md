@@ -139,3 +139,12 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 - Replaced `text-primary` with `text-primary-text` on sort icons in `components/TrainerOperationsLeaveRequestsLeaveTableBody.tsx` (lines 51–52).
 - Added `aria-hidden="true"` on decorative `<AlertTriangle>` inside `components/TrainerOperationsLeaveRequestsTrainerInfrastructureConfirmModal.tsx` (line 99).
 - Verified `utils/TrainerOperationsLeaveRequestsQueryScope.ts` uses a safe local structural interface (`SessionIdentityLike`) and `contracts/host-stubs.d.ts` aligns 1:1 with host `src/lib/api.ts` / `src/lib/session_identity.ts`.
+
+## Unit 14 Combined FE+BE Audit & Repair Addendum — 2026-12-29
+
+- Added `/api/v1` prefix on all 4 routes in `config/trainer_operations_leave_requests.url_config.ts` (`SCHEDULE`, `AVAILABILITY`, `LEAVES`, `LEAVE(id)`); co-domain ownership documented (`LEAVES`/`LEAVE` owned by BE `operations-leave-requests`, `SCHEDULE`/`AVAILABILITY` owned by BE `operations-weekly-availability`).
+- Resolved DB-BE-FE `CONFIG_DRIFT`: tightened `reason` max length from `500` to `300` in `TrainerScheduleCreateLeaveDtoSchema`, `RequestLeaveModal.tsx`, and EN/HI `ERR_LR_REASON_TOO_LONG` locales (matching PG `varchar(300)`).
+- Switched raw `sonner` import in `TrainerOperationsLeaveRequestsuseTrainerInfrastructureFeedback.ts` to `@/lib/toast`.
+- Replaced direct `getUser()` call in `TrainerOperationsLeaveRequestsQueryScope.ts` with reactive `useLeaveRequestsQueryScope()` backed by `usePermissions()`; updated `useTrainerScheduleQuery` & `useTrainerScheduleMutations`; added `@/lib/usePermissions` and `@/lib/toast` stubs to `contracts/host-stubs.d.ts`.
+- Upgraded `TrainerOperationsLeaveRequestsIdempotentMockResponse.ts` and `TrainerScheduleMockHandlers` to canonical Rule 103/98 parity: `400 VALIDATION.DTO.FAILED` with `validationErrors[]` (replacing `422`), `201 Created` on `POST /leaves`, `error` field on all failures, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on fingerprint mismatch.
+- Added `*/frontend_auth/auth/token` handler to `defaultHandlers` in both MSW test suites.

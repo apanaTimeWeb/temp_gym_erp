@@ -1,6 +1,6 @@
 {
-  "unauthenticated": "Exercises manage karne ke liye login zaroori hai.",
-  "notFound": "Exercise nahi mili.",
-  "duplicateName": "Is naam ki active exercise pehle se maujood hai.",
-  "invalidDifficulty": "Difficulty Beginner, Intermediate, ya Advanced honi chahiye."
+  "unauthenticated": "व्यायाम प्रबंधित करने के लिए लॉगिन आवश्यक है।",
+  "notFound": "व्यायाम नहीं मिला।",
+  "duplicateName": "इस नाम का सक्रिय व्यायाम पहले से मौजूद है।",
+  "invalidDifficulty": "कठिनाई स्तर Beginner, Intermediate, या Advanced होना चाहिए।"
 }

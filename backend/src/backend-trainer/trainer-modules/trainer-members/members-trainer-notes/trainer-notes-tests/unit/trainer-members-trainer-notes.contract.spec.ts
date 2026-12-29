@@ -6,7 +6,16 @@ import { HttpStatus } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import { UpdateTrainerNoteDto } from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-dto/trainer-members-trainer-notes-write.dto';
+import {
+  TrainerNotesInvalidException,
+  TrainerNotesMemberNotFoundException,
+  TrainerNotesNoteNotFoundException,
+  TrainerNotesTrainerNotFoundException,
+  TrainerNotesUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-exceptions/trainer-members-trainer-notes.exceptions';
 import enErrors from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-locales/en/trainer-members-trainer-notes-errors.json';
 import enMessages from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-locales/en/trainer-members-trainer-notes-messages.json';
 import hiErrors from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-locales/hi/trainer-members-trainer-notes-errors.json';
@@ -43,8 +52,35 @@ describe('TrainerMembersTrainerNotes — Contract, Validation, RAG & Locales', (
     expect(mapNotesSelectorToRag({ members: [] })).toContain('No assigned members available.');
   });
 
-  it('maintains 1:1 EN/HI locale key parity', () => {
+  it('maintains 1:1 EN/HI locale key parity and Devanagari Hindi script', () => {
+    const devanagariRegex = /[\u0900-\u097F]/;
     expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
     expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(devanagariRegex);
+    }
+  });
+
+  it('uses canonical ERROR_CATEGORIES on every typed exception', () => {
+    expect(new TrainerNotesUnauthenticatedException().getResponse()).toMatchObject({
+      error: ERROR_CATEGORIES.UNAUTHORIZED,
+      statusCode: HttpStatus.UNAUTHORIZED,
+    });
+    expect(new TrainerNotesTrainerNotFoundException().getResponse()).toMatchObject({
+      error: ERROR_CATEGORIES.NOT_FOUND,
+      statusCode: HttpStatus.NOT_FOUND,
+    });
+    expect(new TrainerNotesMemberNotFoundException().getResponse()).toMatchObject({
+      error: ERROR_CATEGORIES.NOT_FOUND,
+      statusCode: HttpStatus.NOT_FOUND,
+    });
+    expect(new TrainerNotesNoteNotFoundException().getResponse()).toMatchObject({
+      error: ERROR_CATEGORIES.NOT_FOUND,
+      statusCode: HttpStatus.NOT_FOUND,
+    });
+    expect(new TrainerNotesInvalidException().getResponse()).toMatchObject({
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
   });
 });

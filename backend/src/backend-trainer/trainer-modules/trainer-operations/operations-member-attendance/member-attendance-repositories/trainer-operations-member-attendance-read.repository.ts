@@ -18,6 +18,11 @@ import type {
   RawMemberAttendanceStatsRow,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-types/trainer-operations-member-attendance.types';
 
+/** Escapes PostgreSQL LIKE/ILIKE metacharacters so user search input is literal (Rule 92). */
+export function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
 const SORT_ALLOWLIST: Record<MemberAttendanceSortField, string> = {
   name: `COALESCE(m."full_name", '')`,
   type: `ar."subject_type"::text`,
@@ -74,7 +79,10 @@ export class MemberAttendanceReadRepository {
       params.push(input.startDate, input.endDate);
       filters.push(`ar."attendance_date" BETWEEN $${params.length - 1}::date AND $${params.length}::date`);
     }
-    if (input.search) { params.push(`%${input.search}%`); filters.push(`m."full_name" ILIKE $${params.length}`); }
+    if (input.search) {
+      params.push(`%${escapeLikePattern(input.search)}%`);
+      filters.push(`m."full_name" ILIKE $${params.length} ESCAPE '\\'`);
+    }
     const whereClause = filters.join(' AND ');
     const countRows = (await ds.manager.query(
       `SELECT COUNT(*)::int AS "total" FROM "attendance_records" ar ${MEMBER_JOIN} WHERE ${whereClause}`,

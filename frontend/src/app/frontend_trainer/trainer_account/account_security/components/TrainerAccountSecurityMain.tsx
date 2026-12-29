@@ -96,7 +96,7 @@ export default function TrainerAccountSecurityMain() {
     );
   }
 
-  if (model.isError || !model.user) {
+  if (model.isError || !model.posture) {
     return (
       <div role="alert" className="p-4 sm:p-6">
         <div className="rounded-2xl border border-danger bg-danger-bg p-6 text-danger-text">
@@ -104,7 +104,7 @@ export default function TrainerAccountSecurityMain() {
           <button
             type="button"
             className="mt-3 h-11 min-h-11 inline-flex items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-            onClick={() => void model.refetchProfile()}
+            onClick={() => void model.refetchPosture()}
           >
             {t('TEXT_RETRY')}
           </button>
@@ -144,16 +144,10 @@ export default function TrainerAccountSecurityMain() {
               </h1>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-text-secondary">
-                {model.user.name && (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-                    <UserCircle2 size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
-                    <span>{displayValue(model.user.name)}</span>
-                  </span>
-                )}
-                {model.user.email && (
+                {model.posture.email && (
                   <span className="inline-flex items-center gap-1.5 truncate">
                     <Mail size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
-                    <span>{displayValue(model.user.email)}</span>
+                    <span>{displayValue(model.posture.email)}</span>
                   </span>
                 )}
               </div>
@@ -182,7 +176,10 @@ export default function TrainerAccountSecurityMain() {
           changePasswordPending={model.changePasswordPending}
           passwordVisibility={visibility}
           setPasswordVisibility={setVisibility}
-          userEmail={model.user.email}
+          userEmail={model.posture.email}
+          mfaEnabled={model.posture.mfaEnabled}
+          accountActive={model.posture.accountActive}
+          activeSessionCount={model.posture.activeSessionCount}
         />
       </TrainerAccountSecuritySectionErrorBoundary>
 

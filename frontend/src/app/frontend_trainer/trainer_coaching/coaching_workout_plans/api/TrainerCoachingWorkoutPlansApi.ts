@@ -57,6 +57,10 @@ const ExerciseCollectionSchema = z.object({
 
 const TrainerWorkoutAssignedMembersSchema = z.array(TrainerWorkoutAssignedMemberSchema);
 
+/** @deprecated Dormant sibling exercise-catalog helper retained for backwards test/source compatibility; owned by coaching_exercise_management. */
+const LEGACY_EXERCISES_BASE = '/api/v1/trainer/trainer_workout/exercises';
+const legacyExerciseUrl = (id: string) => `${LEGACY_EXERCISES_BASE}/${encodeURIComponent(id)}`;
+
 const fetchCollection = async <T extends z.ZodTypeAny>(url: string, schema: T, params?: Record<string, string>) => {
   const query = params ? new URLSearchParams(params).toString() : '';
   const requestUrl = query ? `${url}?${query}` : url;
@@ -103,27 +107,31 @@ export const TrainerWorkoutApi = {
     const response = parseTrainerWorkoutResponse(raw, z.null());
     return { data: { id }, message: response.message };
   },
+  /** @deprecated Dormant sibling helper; owned by coaching_exercise_management. */
   fetchExercises: async (params?: Record<string, string>) => {
-    const response = await fetchCollection(TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISES, ExerciseCollectionSchema, params);
+    const response = await fetchCollection(LEGACY_EXERCISES_BASE, ExerciseCollectionSchema, params);
     if (!response.data) throw new TrainerWorkoutApiError(response.message, 'EMPTY_DATA', StatusCodes.INTERNAL_SERVER_ERROR);
     return { data: response.data, message: response.message };
   },
+  /** @deprecated Dormant sibling helper; owned by coaching_exercise_management. */
   createExercise: async (body: TrainerWorkoutCreateExerciseDto, idempotencyKey: string) => {
-    const raw = await apiFetch<unknown>(TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISES, {
+    const raw = await apiFetch<unknown>(LEGACY_EXERCISES_BASE, {
       method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey },
     });
     const response = parseTrainerWorkoutResponse(raw, TrainerWorkoutExerciseSchema);
     return { data: response.data, message: response.message };
   },
+  /** @deprecated Dormant sibling helper; owned by coaching_exercise_management. */
   updateExercise: async (id: string, body: Partial<TrainerWorkoutCreateExerciseDto>, idempotencyKey: string) => {
-    const raw = await apiFetch<unknown>(TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISE(id), {
+    const raw = await apiFetch<unknown>(legacyExerciseUrl(id), {
       method: 'PATCH', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey },
     });
     const response = parseTrainerWorkoutResponse(raw, TrainerWorkoutExerciseSchema);
     return { data: response.data, message: response.message };
   },
+  /** @deprecated Dormant sibling helper; owned by coaching_exercise_management. */
   deleteExercise: async (id: string, idempotencyKey: string) => {
-    const raw = await apiFetch<unknown>(TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISE(id), {
+    const raw = await apiFetch<unknown>(legacyExerciseUrl(id), {
       method: 'DELETE', headers: { 'Idempotency-Key': idempotencyKey },
     });
     const response = parseTrainerWorkoutResponse(raw, z.null());

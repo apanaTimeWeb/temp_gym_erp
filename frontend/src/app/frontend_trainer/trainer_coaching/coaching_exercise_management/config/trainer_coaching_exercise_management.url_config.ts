@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Canonical navigation and 1:1 owned API endpoint contract for coaching_exercise_management.
-// DATA FLOW: Feature navigation/API consumers -> named ROUTE/API contracts -> /trainer/trainer_workout/exercises routes.
+// DATA FLOW: Feature navigation/API consumers -> named ROUTE/API contracts -> /api/v1/trainer/trainer_workout/exercises routes.
 
 export const TRAINER_COACHING_EXERCISE_MANAGEMENT_ROUTES = {
   DASHBOARD: '/frontend_trainer/trainer_dashboard/dashboard_overview',
@@ -8,6 +8,6 @@ export const TRAINER_COACHING_EXERCISE_MANAGEMENT_ROUTES = {
 } as const;
 
 export const TRAINER_COACHING_EXERCISE_MANAGEMENT_API = {
-  EXERCISES: '/trainer/trainer_workout/exercises',
-  EXERCISE: (id: string) => `/trainer/trainer_workout/exercises/${encodeURIComponent(id)}`,
+  EXERCISES: '/api/v1/trainer/trainer_workout/exercises',
+  EXERCISE: (id: string) => `/api/v1/trainer/trainer_workout/exercises/${encodeURIComponent(id)}`,
 } as const;

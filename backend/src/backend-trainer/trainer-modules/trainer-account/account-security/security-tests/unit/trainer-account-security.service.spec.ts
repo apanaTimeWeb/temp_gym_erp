@@ -138,6 +138,10 @@ describe('TrainerAccountSecurity — Service & Orchestrator', () => {
       passwordLastUpdatedAt: '2026-12-28T09:00:00.000Z',
     });
     expect(ctx.masterQueryMock).toHaveBeenCalledWith(
+      expect.stringContaining('::auth_user_role_enum'),
+      [HARNESS_TRAINER_USER_ID, HARNESS_GYM_ID, HARNESS_BRANCH_ID, UserRole.TRAINER],
+    );
+    expect(ctx.masterQueryMock).toHaveBeenCalledWith(
       expect.not.stringContaining('password_hash'),
       [HARNESS_TRAINER_USER_ID, HARNESS_GYM_ID, HARNESS_BRANCH_ID, UserRole.TRAINER],
     );
@@ -188,6 +192,7 @@ describe('TrainerAccountSecurity — Service & Orchestrator', () => {
     expect(JSON.stringify(idempotencyCall.payload)).not.toContain('NewStrong!456');
 
     expect(ctx.txQueryMock).toHaveBeenCalledTimes(4);
+    expect(String(ctx.txQueryMock.mock.calls[0]?.[0])).toContain('::auth_user_role_enum');
     expect(ctx.insertMock).toHaveBeenCalledTimes(2);
     const outboxInsert = ctx.insertMock.mock.calls[0]?.[0] as Record<string, unknown>;
     const auditInsert = ctx.insertMock.mock.calls[1]?.[0] as Record<string, unknown>;

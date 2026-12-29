@@ -29,6 +29,9 @@ const harness = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'u-1', tenantId: 't-1', role: 'TRAINER' } }),
+}));
 vi.mock('@tanstack/react-query', () => ({
   useInfiniteQuery: () => harness.query,
   useQueryClient: () => ({ invalidateQueries: harness.queryClientInvalidate }),

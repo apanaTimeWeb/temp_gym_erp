@@ -80,11 +80,15 @@ Raw deletion reason text omitted from `audit_logs`/`events_outbox` (`hasReason: 
 8-state canonical catalog + standalone NestJS harness & seed fixture.
 
 ## 20. Known Contract Gaps & Conflicts
-- FE `url_config.ts` omits `/api/v1` prefix (BE serves `/api/v1/trainer/trainer_library/*`, Rule 26).
-- FE MSW returns `422` on invalid `dietPlanId` vs BE canonical `400 VALIDATION.DTO.FAILED` / `404` (Rule 98).
+- RESOLVED (2026-12-29): FE `url_config.ts` and MSW handlers now use canonical `/api/v1/trainer/trainer_library/*` prefix (Rule 26).
+- RESOLVED (2026-12-29): FE MSW returns `404 TRAINER_DIET_PLANS.ITEM.NOT_FOUND` on unknown `dietPlanId` and `400 VALIDATION.DTO.FAILED` on missing/non-string `dietPlanId`, plus `X-Cache: IDEMPOTENCY_HIT` replay header and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on divergent payload (Rule 98/103).
+- RESOLVED (2026-12-29): FE Zod bounds & `maxLength` aligned with BE DTO/DB (`description` 300, `goal` 2..60, integer macros, `meals` max 30, meal `name` 100, meal `items`/`description` 200).
+- OPEN (host DB drift, untouched): `smart_gym_tenant_demo.diet_plans` currently has 9 initial cols and lacks drift migration `1766483280000` (`smart_gym_tenant_audit_disposable` has all 20 cols).
+- NOTE (`CONTRACT_MISSING`): `TenantContextService` does not yet expose `businessTimezone`; `orchestrator.service.ts` records `start_date` using UTC ISO date.
 
 ## 21. Portability & Host Requirements
 Requires only `4/7` `@Global()` core contracts listed in `contracts/required-core-contracts.json`.
 
 ## 22. Verification Summary
-Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; live PG/Redis runtime remains `DEFERRED_TO_HOST_RUNTIME`.
+- Updated 2026-12-29 (`1.0.1`): Extended `PaginationQueryDto` (Rule 94), escaped `ILIKE` search wildcards with `ESCAPE '\\'` (Rule 92), attached `ERROR_CATEGORIES` on typed exceptions (Rule 64), converted co-located HI error/message locales to Devanagari Hindi (Rule 107), and added unit/contract regression tests.
+- Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; live PG/Redis runtime remains `DEFERRED_TO_HOST_RUNTIME`.

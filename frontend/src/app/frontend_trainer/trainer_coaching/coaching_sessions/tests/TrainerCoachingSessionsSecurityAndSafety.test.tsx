@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,7 +51,12 @@ vi.mock('@/components/trainer/navigation/TrainerDirtyFormGuard', () => ({
   },
 }));
 
-const server = setupServer(...TrainerSessionsMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerSessionsMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 describe('coaching_sessions security and safety regressions', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -61,7 +67,7 @@ describe('coaching_sessions security and safety regressions', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 

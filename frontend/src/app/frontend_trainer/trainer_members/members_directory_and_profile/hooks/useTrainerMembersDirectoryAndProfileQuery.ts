@@ -2,13 +2,12 @@
 // RESPONSIBILITY: Owns Trainer member list and KPI server-state queries with deterministic tenant/branch/user cache isolation.
 // DATA FLOW: Members URL/query state -> TanStack Query -> TrainerMembersApi -> validated records -> list/profile UI.
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { getUser } from '@/lib/api';
 import {
   TrainerMembersApi,
   TrainerMembersApiError,
 } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
 import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
-import { getTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
+import { useTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
 import type { TrainerMembersQueryParams } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileQueryTypes';
 
 /**
@@ -16,7 +15,7 @@ import type { TrainerMembersQueryParams } from '@/app/frontend_trainer/trainer_m
  * @dependencies TrainerMembersApi, tenant/branch/user-scoped query keys, and the URL-derived TrainerMembersQueryParams contract.
  */
 export function useTrainerMembersQuery(params: TrainerMembersQueryParams) {
-  const scope = getTrainerMembersQueryScope(typeof getUser === 'function' ? getUser() : null);
+  const scope = useTrainerMembersQueryScope();
   return useQuery({
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.list(params, scope),
     queryFn: async () => {
@@ -39,7 +38,7 @@ export function useTrainerMembersQuery(params: TrainerMembersQueryParams) {
  * @dependencies TrainerMembersApi and tenant/branch/user-scoped stats query key.
  */
 export function useTrainerMembersMemberStatsQuery() {
-  const scope = getTrainerMembersQueryScope(typeof getUser === 'function' ? getUser() : null);
+  const scope = useTrainerMembersQueryScope();
   return useQuery({
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.stats(scope),
     queryFn: async () => {

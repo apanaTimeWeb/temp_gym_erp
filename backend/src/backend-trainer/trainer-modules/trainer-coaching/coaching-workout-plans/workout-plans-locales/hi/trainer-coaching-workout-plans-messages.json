@@ -1,8 +1,8 @@
 {
-  "TRAINER_WORKOUT_PLANS.LIST_LOADED": "Workouts safaltapoorvak load ho gaye.",
-  "TRAINER_WORKOUT_PLANS.ASSIGNED_MEMBERS_LOADED": "Assigned members safaltapoorvak load ho gaye.",
-  "TRAINER_WORKOUT_PLANS.CREATED": "Workout plan bana diya gaya.",
-  "TRAINER_WORKOUT_PLANS.UPDATED": "Workout plan update ho gaya.",
-  "TRAINER_WORKOUT_PLANS.ASSIGNED": "Workout plan safaltapoorvak assign ho gaya.",
-  "TRAINER_WORKOUT_PLANS.DELETED": "Workout plan delete ho gaya."
+  "TRAINER_WORKOUT_PLANS.LIST_LOADED": "वर्कआउट प्लान सफलतापूर्वक लोड हो गए।",
+  "TRAINER_WORKOUT_PLANS.ASSIGNED_MEMBERS_LOADED": "आवंटित सदस्य सफलतापूर्वक लोड हो गए।",
+  "TRAINER_WORKOUT_PLANS.CREATED": "वर्कआउट प्लान सफलतापूर्वक बना दिया गया।",
+  "TRAINER_WORKOUT_PLANS.UPDATED": "वर्कआउट प्लान सफलतापूर्वक अपडेट हो गया।",
+  "TRAINER_WORKOUT_PLANS.ASSIGNED": "वर्कआउट प्लान सफलतापूर्वक आवंटित हो गया।",
+  "TRAINER_WORKOUT_PLANS.DELETED": "वर्कआउट प्लान सफलतापूर्वक हटा दिया गया।"
 }

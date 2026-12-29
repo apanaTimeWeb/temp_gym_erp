@@ -3,6 +3,7 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { EVENT_REGISTRY, isValidEventName } from '@/core/event-registry.constants';
 
 import { TRAINER_LEAVE_EVENTS } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-constants/trainer-operations-leave-requests.constants';
@@ -10,6 +11,19 @@ import {
   sanitizeLeaveReason,
   validateAndComputeLeaveRange,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-domain/trainer-operations-leave-requests.domain';
+import {
+  TrainerLeaveCannotWithdrawException,
+  TrainerLeaveForbiddenException,
+  TrainerLeaveInvalidDateRangeException,
+  TrainerLeaveNotFoundException,
+  TrainerLeaveOverlapException,
+  TrainerLeaveStaffMissingException,
+  TrainerLeaveUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-exceptions/trainer-operations-leave-requests.exceptions';
+import enErrors from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-locales/en/trainer-operations-leave-requests-errors.json';
+import enMessages from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-locales/en/trainer-operations-leave-requests-messages.json';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-locales/hi/trainer-operations-leave-requests-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-locales/hi/trainer-operations-leave-requests-messages.json';
 import { mapLeaveRequestsToRag } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-mappers/trainer-operations-leave-requests-rag.mapper';
 import {
   LEAVES_ACTIVE_DATA,
@@ -41,5 +55,24 @@ describe('TrainerLeaveRequests Contracts', () => {
       'VALIDATION_ERROR',
     ]);
     expect(LEAVES_MOCK_SCENARIOS.VALIDATION_ERROR.statusCode).toBe(HttpStatus.BAD_REQUEST);
+  });
+
+  it('maintains 1:1 EN/HI locale key parity and Devanagari Hindi script', () => {
+    const devanagariRegex = /[\u0900-\u097F]/;
+    expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
+    expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(devanagariRegex);
+    }
+  });
+
+  it('uses canonical ERROR_CATEGORIES on every typed exception', () => {
+    expect(new TrainerLeaveUnauthenticatedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.UNAUTHORIZED, statusCode: HttpStatus.UNAUTHORIZED });
+    expect(new TrainerLeaveStaffMissingException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND, statusCode: HttpStatus.NOT_FOUND });
+    expect(new TrainerLeaveInvalidDateRangeException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.VALIDATION_ERROR, statusCode: HttpStatus.BAD_REQUEST });
+    expect(new TrainerLeaveOverlapException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.CONFLICT, statusCode: HttpStatus.CONFLICT });
+    expect(new TrainerLeaveNotFoundException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND, statusCode: HttpStatus.NOT_FOUND });
+    expect(new TrainerLeaveForbiddenException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.FORBIDDEN, statusCode: HttpStatus.FORBIDDEN });
+    expect(new TrainerLeaveCannotWithdrawException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.CONFLICT, statusCode: HttpStatus.CONFLICT });
   });
 });

@@ -148,7 +148,7 @@
                             "TEXT_SECTION_ERROR_DESCRIPTION":  "Other parts of exercise management remain available. Please retry loading this section.",
                             "TEXT_COPY_EXERCISE_NAME":  "Copy exercise name",
                             "ERR_NAME_MAX":  "Exercise name cannot exceed 120 characters",
-                            "ERR_MUSCLE_MAX":  "Primary muscle cannot exceed 80 characters",
+                            "ERR_MUSCLE_MAX":  "Primary muscle cannot exceed 64 characters",
                             "ERR_INSTRUCTIONS_MAX":  "Instructions cannot exceed 1,000 characters",
                             "ERR_MEDIA_URL_MAX":  "Media URL cannot exceed 500 characters",
                             "TEXT_ERROR_NETWORK":  "Network error. Please check your connection and try again.",

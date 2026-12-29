@@ -45,9 +45,20 @@ export const TrainerProfileMockHandlers = [
       await delay(50);
       const parsed = TrainerProfileFormSchema.partial().strict().safeParse(await request.json());
       if (!parsed.success) {
+        const validationErrors = parsed.error.issues.map((issue) => ({
+          field: issue.path.join('.') || 'body',
+          message: issue.message,
+        }));
         return trainerMockJson(
-          { success: false, message: 'Invalid profile fields.', data: null },
-          { status: StatusCodes.UNPROCESSABLE_ENTITY },
+          {
+            success: false,
+            message: 'Invalid profile fields.',
+            data: null,
+            error: 'VALIDATION_ERROR',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors,
+          },
+          { status: StatusCodes.BAD_REQUEST },
         );
       }
       profileDB = {

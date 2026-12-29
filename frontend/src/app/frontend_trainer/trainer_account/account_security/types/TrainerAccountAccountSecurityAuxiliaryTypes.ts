@@ -29,6 +29,9 @@ export interface TrainerAccountSecuritySecurityViewProps {
   passwordVisibility: TrainerAccountSecurityPasswordVisibility;
   setPasswordVisibility: Dispatch<SetStateAction<TrainerAccountSecurityPasswordVisibility>>;
   userEmail?: string;
+  mfaEnabled?: boolean;
+  accountActive?: boolean;
+  activeSessionCount?: number;
 }
 
 export type TrainerAccountSecurityProfileTabId = typeof TRAINER_ACCOUNT_SECURITY_PROFILE_TABS[number]['id'];

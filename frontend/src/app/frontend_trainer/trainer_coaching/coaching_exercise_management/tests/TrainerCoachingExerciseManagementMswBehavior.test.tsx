@@ -51,11 +51,18 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...trainerCoachingExerciseManagementMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...trainerCoachingExerciseManagementMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   resetTrainerCoachingExerciseManagementMocks();
   navigationState.search = '';
   navigationState.push.mockClear();
@@ -121,15 +128,17 @@ describe('coaching_exercise_management MSW behavior', () => {
     expect(mutations.some((m) => m.method === 'DELETE' && m.key.length > 0)).toBe(true);
   });
 
-  it('reuses identical Idempotency-Key on retry when exercise creation fails then succeeds', async () => {
+  it('reuses identical UUIDv4 Idempotency-Key on retry and rotates when payload is edited after failure', async () => {
     const postKeys: string[] = [];
+    const postUrls: string[] = [];
     let attempt = 0;
 
     server.use(
-      http.post('*/trainer/trainer_workout/exercises', async ({ request }) => {
+      http.post('*/api/v1/trainer/trainer_workout/exercises', async ({ request }) => {
         attempt += 1;
+        postUrls.push(request.url);
         postKeys.push(request.headers.get('Idempotency-Key') ?? '');
-        if (attempt === 1) {
+        if (attempt <= 2) {
           return HttpResponse.json(
             {
               success: false,
@@ -143,20 +152,23 @@ describe('coaching_exercise_management MSW behavior', () => {
             { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
-        return HttpResponse.json({
-          success: true,
-          requestId: crypto.randomUUID(),
-          message: 'Exercise created.',
-          data: {
-            id: 'ex-retry-1',
-            name: 'Cable Face Pull',
-            category: 'Shoulders',
-            muscleGroup: ['Shoulders'],
-            equipment: 'Cables',
-            difficulty: 'Beginner',
-            isActive: true,
+        return HttpResponse.json(
+          {
+            success: true,
+            requestId: crypto.randomUUID(),
+            message: 'Exercise created.',
+            data: {
+              id: 'ex-retry-1',
+              name: 'Cable Face Pull V2',
+              category: 'Shoulders',
+              muscleGroup: ['Shoulders'],
+              equipment: 'Cables',
+              difficulty: 'Beginner',
+              isActive: true,
+            },
           },
-        });
+          { status: StatusCodes.CREATED },
+        );
       }),
     );
 
@@ -169,9 +181,56 @@ describe('coaching_exercise_management MSW behavior', () => {
     fireEvent.click(screen.getByTestId('trainer_workout-trainerworkoutexercisemodal-button_10'));
 
     await waitFor(() => expect(postKeys).toHaveLength(1));
+    // Identical retry -> same UUIDv4 key
+    fireEvent.click(screen.getByTestId('trainer_workout-trainerworkoutexercisemodal-button_10'));
+    await waitFor(() => expect(postKeys).toHaveLength(2));
+    expect(postKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    expect(postKeys[1]).toBe(postKeys[0]);
+    expect(postUrls[0]).toContain('/api/v1/trainer/trainer_workout/exercises');
+
+    // Edited retry -> rotated UUIDv4 key to prevent 409 payload mismatch
+    fireEvent.change(screen.getByLabelText('Exercise Name *'), { target: { value: 'Cable Face Pull V2' } });
     fireEvent.click(screen.getByTestId('trainer_workout-trainerworkoutexercisemodal-button_10'));
     await waitFor(() => expect(screen.queryByTestId('trainer_workout-trainerworkoutexercisemodal-form_2')).toBeNull());
-    expect(postKeys).toHaveLength(2);
-    expect(postKeys[1]).toBe(postKeys[0]);
+    expect(postKeys).toHaveLength(3);
+    expect(postKeys[2]).not.toBe(postKeys[1]);
+    expect(postKeys[2]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  });
+
+  it('returns 201 on create, X-Cache replay hit on identical retry, 409 on mismatch, and 400 on invalid DTO', async () => {
+    const bad = await fetch('http://localhost/api/v1/trainer/trainer_workout/exercises', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ name: 'A', muscle: 'x', difficulty: 'Beginner' }),
+    });
+    expect(bad.status).toBe(StatusCodes.BAD_REQUEST);
+    const badBody = (await bad.json()) as { errorCode: string };
+    expect(badBody.errorCode).toBe('VALIDATION.DTO.FAILED');
+
+    const key = crypto.randomUUID();
+    const payload = { name: 'Incline Press', muscle: 'Chest', category: 'Strength', difficulty: 'Beginner' };
+    const first = await fetch('http://localhost/api/v1/trainer/trainer_workout/exercises', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify(payload),
+    });
+    expect(first.status).toBe(StatusCodes.CREATED);
+
+    const replay = await fetch('http://localhost/api/v1/trainer/trainer_workout/exercises', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify(payload),
+    });
+    expect(replay.status).toBe(StatusCodes.CREATED);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const conflict = await fetch('http://localhost/api/v1/trainer/trainer_workout/exercises', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify({ ...payload, name: 'Different Exercise' }),
+    });
+    expect(conflict.status).toBe(StatusCodes.CONFLICT);
+    const conflictBody = (await conflict.json()) as { errorCode: string };
+    expect(conflictBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 });

@@ -11,10 +11,10 @@ import {
 import { TRAINER_SESSIONS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsQueryKeys';
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/TrainerCoachingSessionsuseTrainerInfrastructureFeedback';
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/TrainerCoachingSessionsuseTrainerInfrastructureIdempotencyKey';
-import { resolveSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
+import { useSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
 
 export function useTrainerCoachingSessionsBookingRequests() {
-  const scope = resolveSessionsQueryScope();
+  const scope = useSessionsQueryScope();
   const queryClient = useQueryClient();
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const idempotency = useTrainerInfrastructureIdempotencyKey();

@@ -74,7 +74,7 @@ export const TrainerNotificationsMockHandlers = [
       );
     }
     const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
     return trainerMockJson({
       success: true,
       message: 'Notifications loaded.',
@@ -84,8 +84,8 @@ export const TrainerNotificationsMockHandlers = [
         page,
         limit,
         totalPages,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1,
+        hasNextPage: totalPages > 0 && page < totalPages,
+        hasPrevPage: totalPages > 0 && page > 1,
       },
     });
   }),

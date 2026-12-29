@@ -15,9 +15,10 @@ describe('Leave Request owned mutation API', () => {
     const result = await TrainerScheduleApi.requestLeave(dto, 'a550b8aa-87a4-42d2-90a8-26602f28f2ec');
     expect(result.data).toMatchObject({ id: 'LR-001' });
     expect(apiFetch).toHaveBeenCalledWith(
-      TRAINER_OPERATIONS_LEAVE_REQUESTS_API.LEAVES,
+      '/api/v1/trainer/trainer_schedule/leaves',
       expect.objectContaining({ method: 'POST', headers: expect.objectContaining({ 'Idempotency-Key': 'a550b8aa-87a4-42d2-90a8-26602f28f2ec' }) }),
     );
+    expect(TRAINER_OPERATIONS_LEAVE_REQUESTS_API.LEAVES).toBe('/api/v1/trainer/trainer_schedule/leaves');
   });
 
   it('rejects incomplete canonical failure envelope', async () => {

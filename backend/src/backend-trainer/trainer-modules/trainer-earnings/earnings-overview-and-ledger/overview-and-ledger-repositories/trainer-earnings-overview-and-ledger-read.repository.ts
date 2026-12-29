@@ -32,6 +32,10 @@ const SORT_ALLOWLIST: Record<TrainerEarningsSortField, string> = {
   status: `"status"::text`,
 };
 
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
 /** Read-only repository enforcing gym_id, branch_id, staff_id, and deleted_at IS NULL on all financial reads. */
 @Injectable()
 export class TrainerEarningsReadRepository {
@@ -121,7 +125,7 @@ export class TrainerEarningsReadRepository {
     if (input.startDate) { params.push(input.startDate.slice(0, 7)); filters.push(`"period_month" >= $${params.length}`); }
     if (input.endDate) { params.push(input.endDate.slice(0, 7)); filters.push(`"period_month" <= $${params.length}`); }
     if (input.status && input.status !== 'ALL') { params.push(STATUS_TO_DB[input.status]); filters.push(`"status" = $${params.length}::payrolls_status_enum`); }
-    if (input.search) { params.push(`%${input.search}%`); filters.push(`("period_month" ILIKE $${params.length} OR COALESCE("reference_code", '') ILIKE $${params.length})`); }
+    if (input.search) { params.push(`%${escapeLikePattern(input.search)}%`); filters.push(`("period_month" ILIKE $${params.length} ESCAPE '\\' OR COALESCE("reference_code", '') ILIKE $${params.length} ESCAPE '\\')`); }
     const whereClause = filters.join(' AND ');
     const countRows = (await ds.manager.query(
       `SELECT COUNT(*)::int AS "total" FROM "payrolls" WHERE ${whereClause}`,

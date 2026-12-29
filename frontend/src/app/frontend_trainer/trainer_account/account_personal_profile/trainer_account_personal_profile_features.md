@@ -125,13 +125,21 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 
 The canonical Personal Profile screen is `DetailsMain` using `useTrainerAccountPersonalProfileDetails`. The unused legacy `ProfileMain` and `useTrainerProfileLogic` implementations and their implementation-specific tests were removed after repository-local reference scanning found no production route consumer. The Security hand-off is owned by the role navigation and the independent `account_security` route; this leaf does not render a combined Security tab.
 
-## Known Contract & Host Gaps (Verified 2026-12-22)
-- Backend source code is absent in this repository (`CONTRACT_MISSING`): live backend DTO/auth rules for `PATCH /trainer/profile` cannot be verified from source.
-- Host `src/lib/session_identity.ts` returns `null` from synchronous `getUser()`; query keys now always emit `['trainer_profile', tenantId, branchId, userId, 'profile']`.
-- Host `src/lib/toast.ts` is absent; `TrainerAccountPersonalProfileuseTrainerInfrastructureFeedback.ts` imports `sonner` directly with deterministic `{ id }`.
+## Known Contract & Host Gaps (Updated 2026-12-29)
+- Backend owner exists at `backend/src/backend-trainer/trainer-modules/trainer-account/account-personal-profile/` serving `GET`/`PATCH /api/v1/trainer/profile`; `url_config.ts` now uses `/api/v1/trainer/profile` 1:1.
+- `useTrainerAccountPersonalProfileDetails.ts` and `useTrainerAccountPersonalProfileProfileMutations.ts` now consume `usePermissions()` (`@/lib/usePermissions`, backed by `getVerifiedSessionUser()` + `subscribeSessionInvalidated()`). Host `UserProfile` omits `branchId` (`CONTRACT_MISSING`), so `branchId` defaults safely to `null` (`all` scope bucket).
+- `TrainerAccountPersonalProfileuseTrainerInfrastructureFeedback.ts` now imports `@/lib/toast` (wrapping `sonner` with deterministic `{ id }`).
 - Host `src/lib/trainerMockHandlers.ts:39` imports `TRAINER_PROFILE_MOCK_TRAINER_PROFILE` from this leaf's fixture, so that filename/export is preserved.
-- `personal_profile` owns editable user payout fields (bank/UPI) for the signed-in trainer; server-side masking/authorization must be enforced at the backend API.
+- `personal_profile` owns editable user payout fields (bank/UPI) for the signed-in trainer; server-side AES-256-GCM encryption, masking, masked-echo preservation, and authorization are enforced in the backend owner.
 - `account_personal_profile` renders one cohesive workflow (personal details + coaching + payout form); >25 total files stem from WET-isolated `TrainerInfrastructure*` primitives.
+
+## Unit 2 Integrated FE+BE Repair Addendum — 2026-12-29
+- Aligned `TRAINER_ACCOUNT_PERSONAL_PROFILE_API.PROFILE` to `/api/v1/trainer/profile` (matches `backend/src/main.ts` + `frontend/next.config.ts` rewrite).
+- Migrated session scoping from legacy `getUser()` (always `null`) to `usePermissions()` and switched feedback hook from raw `sonner` to `@/lib/toast`; added matching stubs in `contracts/host-stubs.d.ts`.
+- Added payload-signature tracking to rotate `Idempotency-Key` when user edits form fields after a failed save attempt, while reusing the same UUIDv4 key on identical retries.
+- Aligned `TrainerProfileFormSchema` with backend DTO bounds (`phone` >= 7 digits & <= 20 normalized chars, `ifscCode` alphanumeric `4..20` w/ EN+HI `ERR_IFSC_INVALID`, integer `experienceYears` `0..50`).
+- Fixed potential stray `0` render in `SidebarSnapshot.tsx` (`Boolean(...)`), raised `Tooltip.tsx` from `z-30` to `z-40`, and upgraded MSW handlers/idempotency helper to emit `400 VALIDATION.DTO.FAILED` + `validationErrors[]`, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+- Live browser/Playwright/Redis E2E remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## Unit 2 Source Repair Addendum — 2026-12-22
 - Aligned `contracts/host-stubs.d.ts` 1:1 with host `src/lib/api.ts`, `src/lib/socket.ts`, and added missing `@/config/env` stub (`STANDALONE_TSC_EXIT=0`).

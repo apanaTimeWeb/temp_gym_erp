@@ -140,7 +140,7 @@
     "TEXT_MA_CUSTOM_TIME": "कस्टम समय",
     "TEXT_MA_SECTION_ERROR_TITLE": "यह सेक्शन नहीं दिखाया जा सका",
     "TEXT_MA_SECTION_ERROR_DESCRIPTION": "इस सेक्शन को लोड करते समय कोई तकनीकी समस्या आई। सुरक्षित रूप से पुनः लोड करने के लिए रीफ़्रेश करें।",
-    "ERR_MA_NOTES_TOO_LONG": "नोट्स 500 अक्षरों या उससे कम के होने चाहिए"
+    "ERR_MA_NOTES_TOO_LONG": "नोट्स 300 अक्षरों या उससे कम के होने चाहिए"
   },
   "TEXT_TAB_MEMBERS": "सदस्य",
   "TEXT_TAB_MY_ATTENDANCE": "मेरी उपस्थिति",

@@ -12,6 +12,11 @@ import type {
   TrainerNotificationsFilterParams,
 } from '@/backend-trainer/trainer-modules/trainer-account/account-notifications/notifications-types/trainer-account-notifications.types';
 
+/** Escapes PostgreSQL LIKE/ILIKE wildcard characters so user search behaves literally (Rule 92). */
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, (match) => `\\${match}`);
+}
+
 /** Read-only repository enforcing strict gym_id + branch_id/null + recipient_user_id + deleted_at IS NULL isolation. */
 @Injectable()
 export class TrainerAccountNotificationsReadRepository {
@@ -38,9 +43,11 @@ export class TrainerAccountNotificationsReadRepository {
       predicates.push(`n."read_at" IS NULL`);
     }
     if (params.search.length > 0) {
-      values.push(`%${params.search}%`);
+      values.push(`%${escapeLikePattern(params.search)}%`);
       const placeholder = `$${values.length}`;
-      predicates.push(`(n."title" ILIKE ${placeholder} OR n."body" ILIKE ${placeholder})`);
+      predicates.push(
+        `(n."title" ILIKE ${placeholder} ESCAPE '\\' OR n."body" ILIKE ${placeholder} ESCAPE '\\')`,
+      );
     }
 
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();

@@ -109,7 +109,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
         )}
       </section>
 
-      {(user.certifications?.length || user.languagesSpoken?.length || user.emergencyContact) && (
+      {Boolean(user.certifications?.length || user.languagesSpoken?.length || user.emergencyContact) && (
         <section className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
           <h2 className="text-sm font-bold text-text-primary">{t('TEXT_CREDENTIALS_ADDITIONAL_INFO')}</h2>
 

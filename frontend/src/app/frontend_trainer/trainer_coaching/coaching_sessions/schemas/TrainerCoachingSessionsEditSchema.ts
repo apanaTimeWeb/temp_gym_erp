@@ -4,6 +4,6 @@ import { TrainerSessionsCreateSessionDtoSchema } from '@/app/frontend_trainer/tr
 export const TrainerSessionsEditFormSchema = z.object({
   time: TrainerSessionsCreateSessionDtoSchema.shape.time,
   duration: TrainerSessionsCreateSessionDtoSchema.shape.duration,
-  location: z.string().optional(),
-  room: z.string().optional(),
+  location: TrainerSessionsCreateSessionDtoSchema.shape.location,
+  room: TrainerSessionsCreateSessionDtoSchema.shape.room,
 }).strict();

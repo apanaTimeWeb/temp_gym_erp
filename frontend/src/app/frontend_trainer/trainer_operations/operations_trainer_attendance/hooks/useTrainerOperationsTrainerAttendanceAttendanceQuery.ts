@@ -3,14 +3,14 @@
 // DATA FLOW: Attendance URL state → useTrainerAttendanceRecordsQuery params → attendanceApi → TanStack Query → UI
 import { useQuery } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { fetchAllTrainerAttendanceRecords, fetchTrainerAttendanceRecords, fetchTrainerAttendanceStats, fetchTrainerAttendanceMembersBasic } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/api/TrainerOperationsTrainerAttendanceAttendanceApi';
 
 import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 
 import { TRAINER_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceQueryKeys';
-import { resolveTrainerAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceQueryScope';
+import { useTrainerAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceQueryScope';
 
 import { useTrainerInfrastructureDebounce } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/hooks/TrainerOperationsTrainerAttendanceuseTrainerInfrastructureDebounce';
 
@@ -34,8 +34,8 @@ import type { TrainerAttendanceFetchParams, TrainerAttendanceRecordsQueryParams 
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, currentPage, sortBy, sortDirection }: TrainerAttendanceRecordsQueryParams) {
-  const user = getUser();
-  const scope = resolveTrainerAttendanceQueryScope();
+  const { user } = usePermissions();
+  const scope = useTrainerAttendanceQueryScope();
   const debouncedSearch = useTrainerInfrastructureDebounce(search, 300);
   const params: TrainerAttendanceFetchParams = {
     page: currentPage,
@@ -75,8 +75,8 @@ export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, curr
  * The query key is scoped to the trainer identity; the query never falls back to an unscoped STAFF list.
  */
 export function useTrainerAttendanceMyHistoryQuery(enabled: boolean) {
-  const user = getUser();
-  const scope = resolveTrainerAttendanceQueryScope();
+  const { user } = usePermissions();
+  const scope = useTrainerAttendanceQueryScope();
   const staffId = user?.id == null ? '' : String(user.id);
 
   return useQuery({
@@ -91,7 +91,7 @@ export function useTrainerAttendanceMyHistoryQuery(enabled: boolean) {
 }
 
 export function useTrainerAttendanceStatsQuery(range?: string) {
-  const scope = resolveTrainerAttendanceQueryScope();
+  const scope = useTrainerAttendanceQueryScope();
   return useQuery({ queryKey: [...TRAINER_ATTENDANCE_QUERY_KEYS.stats(scope), range], queryFn: () => fetchTrainerAttendanceStats(range), staleTime: 5 * 60 * 1000 });
 }
 
@@ -106,6 +106,6 @@ export function useTrainerAttendanceStatsQuery(range?: string) {
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerAttendanceMembersQuery() {
-  const scope = resolveTrainerAttendanceQueryScope();
+  const scope = useTrainerAttendanceQueryScope();
   return useQuery({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.members(scope), queryFn: fetchTrainerAttendanceMembersBasic, staleTime: 60 * 60 * 1000 });
 }

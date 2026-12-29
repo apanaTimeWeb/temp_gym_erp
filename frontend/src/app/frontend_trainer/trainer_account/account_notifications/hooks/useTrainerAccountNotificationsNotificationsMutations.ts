@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import {
   markTrainerNotificationsAllTrainerNotificationsRead,
@@ -16,19 +16,18 @@ import type { TrainerNotificationsMarkReadMutationVariables } from '@/app/fronte
 
 /**
  * @description Orchestrates Trainer notification read-state mutations with tenant-scoped cache invalidation.
- * @dependencies Notifications API, query key factory, active session scope, and TanStack Query v5.
+ * @dependencies Notifications API, query key factory, verified session identity (usePermissions), and TanStack Query v5.
  * @edge-case Invalidates only the owning trainer/tenant notification cache keys without retaining optimistic state.
  */
 export function useTrainerNotificationsMutations() {
   const queryClient = useQueryClient();
-  const user = getUser() as { id?: string; tenantId?: string | null; branchId?: string | null } | null;
+  const { user } = usePermissions();
   const hasUser = Boolean(user);
   const tenantId = user?.tenantId ?? null;
-  const branchId = user?.branchId ?? null;
   const userId = user?.id ?? null;
   const scope = useMemo(
-    () => (hasUser ? { tenantId, branchId, userId } : undefined),
-    [branchId, hasUser, tenantId, userId],
+    () => (hasUser ? { tenantId, branchId: null, userId } : undefined),
+    [hasUser, tenantId, userId],
   );
 
   const invalidateLists = useCallback(() => {

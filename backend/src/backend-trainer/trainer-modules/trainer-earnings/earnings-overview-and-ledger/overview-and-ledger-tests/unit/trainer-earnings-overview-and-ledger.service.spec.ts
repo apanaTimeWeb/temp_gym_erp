@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Unit tests for earnings overview, ISSUE-033 pagination, minor-unit advance request (anti-100x), duplicate pending 409, and outbox redaction (Rules 32, 109).
 // FLOW: Jest -> mocked ReadRepo/WriteRepo/UoW/Idempotency -> real QueryService & OrchestratorService.
 
-import { HttpStatus } from '@nestjs/common';
+import { HttpStatus, InternalServerErrorException } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
@@ -96,5 +96,28 @@ describe('TrainerEarnings Services', () => {
     await expect(orchestrator.requestAdvance(ACTOR, { amount: 300_000, reason: '<b></b>', needByDate: '2026-12-30' }, 'idem-3')).rejects.toThrow(TrainerEarningsInvalidReasonException);
     readRepo.hasPendingAdvanceRequest.mockResolvedValueOnce(true);
     await expect(orchestrator.requestAdvance(ACTOR, { amount: 300_000, reason: 'Second request', needByDate: '2026-12-30' }, 'idem-4')).rejects.toThrow(TrainerEarningsPendingAdvanceExistsException);
+  });
+
+  it('normalizes RETURNING rows via extractReturningRows and throws InternalServerErrorException when empty', async () => {
+    const repo = new TrainerEarningsWriteRepository();
+    const input = {
+      gymId: GYM_ID,
+      branchId: BRANCH_ID,
+      staffId: STAFF_ID,
+      amountMinor: 100_000,
+      currency: 'INR',
+      reason: 'Medical',
+      notes: 'Need by: 2026-12-30',
+      recordedByUserId: ACTOR.userId,
+    };
+
+    const flatManager = { query: jest.fn().mockResolvedValue([{ id: ADVANCE_ID }]) };
+    await expect(repo.insertPendingAdvance(flatManager as never, input)).resolves.toBe(ADVANCE_ID);
+
+    const tupleManager = { query: jest.fn().mockResolvedValue([[{ id: ADVANCE_ID }], 1]) };
+    await expect(repo.insertPendingAdvance(tupleManager as never, input)).resolves.toBe(ADVANCE_ID);
+
+    const emptyManager = { query: jest.fn().mockResolvedValue([]) };
+    await expect(repo.insertPendingAdvance(emptyManager as never, input)).rejects.toThrow(InternalServerErrorException);
   });
 });

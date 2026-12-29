@@ -22,7 +22,7 @@ Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coachin
 - (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }` + local Zustand UI selection state).
 - (c) Counted executable business files: 41 non-infra files (plus 17 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
 - (d) Independently testable: Yes (8 Vitest files + isolated MSW scenario harness).
-- (e) Backend entity lifecycle & 1:1 API contract: Yes (`/trainer/trainer_progress_tracking/*`; backend controller verification `CONTRACT_MISSING`).
+- (e) Backend entity lifecycle & 1:1 API contract: Yes (`/api/v1/trainer/trainer_progress_comparison/{members,snapshots}`; 1:1 BE owner `coaching-progress-comparison` verified).
 - **Split decision:** Keep cohesive — the active route is a single read-only comparison workflow. Dormant individual-entry artifacts (`ProgressTrackingModal`, `useTrainerProgressTrackingMain`, `useTrainerProgressTrackingMutations`) remain preserved under Zero Feature Eviction while individual CRUD lives in sibling `coaching_individual_progress`.
 
 ## 3. User Stories
@@ -37,18 +37,14 @@ Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_progress_compar
 `TrainerProgressTrackingProgressEntry`, `TrainerProgressTrackingProgressSummary`, `TrainerProgressTrackingProgressMemberBasic`, `TrainerProgressTrackingComparisonMemberSnapshot`, `TrainerProgressQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-Backend RBAC/tenant enforcement is `CONTRACT_MISSING` (frontend-only repo). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
+Backend RBAC (`@Roles(UserRole.TRAINER)`) and dual-layer tenant isolation (`gym_id`, `branch_id`, `pt_assignments` ownership, zero `medical_notes_encrypted` selection) are enforced in `coaching-progress-comparison`. Frontend query keys use reactive `useComparisonQueryScope()` (via `@/lib/usePermissions`) under the isolated `'trainer_progress_comparison'` namespace.
 
 ## 7. API Contracts
-Owned by `config/trainer_coaching_progress_comparison.url_config.ts` (`TRAINER_COACHING_PROGRESS_COMPARISON_API`):
-- `GET /trainer/trainer_progress_tracking/members`
-- `GET /trainer/trainer_progress_tracking/:memberId/entries`
-- `POST /trainer/trainer_progress_tracking/:memberId/entries` (dormant legacy helper)
-- `PATCH /trainer/trainer_progress_tracking/:memberId/entries/:entryId` (dormant legacy helper)
-- `DELETE /trainer/trainer_progress_tracking/:memberId/entries/:entryId` (dormant legacy helper)
-- `GET /trainer/trainer_progress_tracking/:memberId/summary`
+Owned strictly by `config/trainer_coaching_progress_comparison.url_config.ts` (`TRAINER_COACHING_PROGRESS_COMPARISON_API`):
+- `GET /api/v1/trainer/trainer_progress_comparison/members`
+- `GET /api/v1/trainer/trainer_progress_comparison/snapshots?memberIds=id1,id2`
 
-All calls invoke `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerProgressComparisonApiError` on failure envelopes.
+All active comparison calls invoke `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerProgressComparisonApiError` on failure envelopes. Dormant legacy helper functions retained under Zero Feature Eviction are marked `@deprecated` in `ProgressTrackingApi.ts` and excluded from `url_config.ts`.
 
 ## 8. Types and Response Shapes
 Canonical `ApiResponse<T>` discriminated union validated with Zod (`StatusCodes.BAD_REQUEST` lower bound). MSW failure envelopes include `error`, `errorCode`, `statusCode`, `requestId`, and `data: null`.
@@ -86,7 +82,7 @@ Locales live in `locales/trainer_coaching_progress_comparison_tracking_{en,hi}.j
 8 Vitest + RTL + MSW test files cover API envelopes, complete history pagination, member filter, scenario registry, route boundary, MSW comparison + retry + CSV flows, and security/safety/CSV/Hindi regressions. Playwright smoke spec lives in mirrored `playwright_E2E/`.
 
 ## 19. Dependency Manifest and Boundary
-Zero cross-role or sibling business module imports. WET-local copies hold shared trainer primitives. Host `src/lib/toast.ts` does not exist in this repo (`useTrainerInfrastructureFeedback` uses `sonner` with deterministic `{ id }`).
+Zero cross-role or sibling business module imports. WET-local copies hold shared trainer primitives. `useTrainerInfrastructureFeedback` uses canonical `@/lib/toast` wrapper (`host-stubs.d.ts` updated with `@/lib/usePermissions` and `@/lib/toast`).
 
 ## 20. Standalone Run and Mock Harness
 Canonical MSW scenario registry: `mocks/scenarios/trainer_coaching_coaching_progress_comparison.scenarios.ts` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`) using `StatusCodes` and canonical `ApiFailure.error`.
@@ -102,3 +98,11 @@ Copy `coaching_progress_comparison/` with `contracts/`, `config/`, `locales/`, `
 - Aligned `contracts/host-stubs.d.ts` 1:1 with real host `src/lib/api.ts`, `src/lib/session_identity.ts`, `src/config/env.ts`, and `@/components/ui/CopyButton`.
 - Fixed `TS2339` (`activeTenantId`/`gymId` missing on host `UserProfile`) in `utils/TrainerCoachingProgressComparisonQueryScope.ts` while preserving deterministic `{ tenantId, branchId, userId }` slots.
 - Replaced magic HTTP status codes with `StatusCodes` in `ApiBehavior.test.ts`, `MswBehavior.test.tsx`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.
+
+### Combined FE+BE Audit Repair Addendum — 2026-12-29
+- Resolved P0 sibling HTTP conflict: `url_config.ts` now owns strictly `/api/v1/trainer/trainer_progress_comparison/{members,snapshots}` matching BE `TrainerComparisonQueryController` 1:1.
+- Switched active comparison hook (`useTrainerCoachingProgressComparisonComparisonScreen`) from N+1 per-member sibling fan-out to a single batched `GET /api/v1/trainer/trainer_progress_comparison/snapshots?memberIds=...` query with Zod `TrainerProgressComparisonSnapshotSchema`.
+- Isolated query-key namespace from `'trainer_progress_tracking'` to `'trainer_progress_comparison'` and added `snapshots(memberIds, scope)`.
+- Replaced raw `sonner` import in `useTrainerInfrastructureFeedback.ts` with canonical `@/lib/toast` wrapper.
+- Added reactive `useComparisonQueryScope()` hook using `@/lib/usePermissions` across Query, ComparisonQueries, Mutations, and ComparisonScreen hooks (plus `host-stubs.d.ts` declarations).
+- Added MSW `/api/v1/trainer/trainer_progress_comparison/snapshots` handler (with `400 TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS` validation) and updated retained legacy mock handlers (`totalPages: 0` on empty).

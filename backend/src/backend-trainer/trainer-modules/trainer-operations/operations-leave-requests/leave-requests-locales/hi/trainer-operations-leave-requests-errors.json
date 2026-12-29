@@ -1,9 +1,9 @@
 {
-  "UNAUTHENTICATED": "Leave requests manage karne ke liye authentication zaroori hai.",
-  "STAFF_MISSING": "Is gym ke liye trainer staff profile nahi mili.",
-  "INVALID_DATE_RANGE": "Leave ki end date start date se chhoti nahi ho sakti.",
-  "DATE_OVERLAP": "In tareekhon par pehle se ek active leave request maujood hai.",
-  "LEAVE_NOT_FOUND": "Leave request nahi mili.",
-  "FORBIDDEN_LEAVE": "Aap sirf apni leave requests withdraw kar sakte hain.",
-  "CANNOT_WITHDRAW": "Sirf pending leave requests withdraw ki ja sakti hain."
+  "UNAUTHENTICATED": "अवकाश अनुरोध प्रबंधित करने के लिए लॉगिन आवश्यक है।",
+  "STAFF_MISSING": "इस जिम के लिए ट्रेनर स्टाफ़ प्रोफ़ाइल नहीं मिली।",
+  "INVALID_DATE_RANGE": "अवकाश की समाप्ति तिथि प्रारंभ तिथि से पहले नहीं हो सकती।",
+  "DATE_OVERLAP": "चुनी गई तिथियों पर पहले से एक सक्रिय अवकाश अनुरोध मौजूद है।",
+  "LEAVE_NOT_FOUND": "अवकाश अनुरोध नहीं मिला।",
+  "FORBIDDEN_LEAVE": "आप केवल अपने अवकाश अनुरोध वापस ले सकते हैं।",
+  "CANNOT_WITHDRAW": "केवल लंबित अवकाश अनुरोध वापस लिए जा सकते हैं।"
 }

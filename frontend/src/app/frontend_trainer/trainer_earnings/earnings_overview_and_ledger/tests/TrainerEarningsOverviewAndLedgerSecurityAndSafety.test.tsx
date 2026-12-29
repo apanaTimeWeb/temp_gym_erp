@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TrainerEarningsApiError } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/api/TrainerEarningsOverviewAndLedgerEarningsApi';
@@ -40,10 +41,15 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerEarningsMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerEarningsMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => server.resetHandlers());
+afterEach(() => server.resetHandlers(...defaultHandlers));
 afterAll(() => server.close());
 
 describe('TrainerEarningsOverviewAndLedger security, safety, and Hindi parity', () => {

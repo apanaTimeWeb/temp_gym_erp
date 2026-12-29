@@ -86,10 +86,12 @@ Zero sibling table writes, zero direct deletes (soft-cancel preserves audit trai
 - `CONTRACT_MISSING`: No `booking_requests` table exists (`GET` returns `[]`, `accept/decline` throw honest `404`).
 - `CONTRACT_MISSING`: `coaching_sessions` models 1:1 PT sessions (`member_id NOT NULL`); no group-class capacity, `is_online`, or `recurrence_rule` columns (`filter=Group` returns `[]`).
 - `location`/`room` packed concisely into `notes varchar(500)`.
-- FE `url_config.ts` omits `/api/v1` prefix; FE MSW returns `422` vs BE canonical `400 VALIDATION.DTO.FAILED` (Rule 98).
+- Resolved in v1.0.1: FE `url_config.ts` now uses canonical `/api/v1` prefix on all 10 routes; FE MSW returns canonical `400 VALIDATION.DTO.FAILED` with `error` and `validationErrors[]`, `201` on create, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
 
 ## 21. Portability & Host Requirements
 Requires only `4/7` `@Global()` core contracts listed in `contracts/required-core-contracts.json`.
 
 ## 22. Verification Summary
-Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; live PG/Redis runtime remains `DEFERRED_TO_HOST_RUNTIME`.
+- v1.0.1 (2026-12-29): Added `ERROR_CATEGORIES.*` on all 9 typed exceptions (Rule 64), converted HI locale JSON files to Devanagari (Rule 107), and added contract unit assertions.
+- Read-only PostgreSQL probe confirmed both `smart_gym_tenant_audit_disposable.coaching_sessions` and `smart_gym_tenant_demo.coaching_sessions` match all 12 columns, `coach_sess_status_enum`, PK/FK, and `CHK_coach_sess_dur_pos`.
+- Static type-check, ESLint, Jest unit/contract tests, SQL parity, encoding, and build verified locally; live Redis/browser runtime remains `DEFERRED_TO_HOST_RUNTIME`.

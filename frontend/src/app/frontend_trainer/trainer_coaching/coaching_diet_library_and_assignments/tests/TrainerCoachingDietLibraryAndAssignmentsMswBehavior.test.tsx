@@ -47,11 +47,18 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerLibraryMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...TrainerLibraryMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   resetTrainerLibraryMockState();
   navigationState.search = '';
   navigationState.replace.mockClear();
@@ -114,8 +121,8 @@ describe('coaching_diet_library_and_assignments MSW behavior', () => {
 
     expect(await screen.findByText('Competition Prep Cut')).toBeInTheDocument();
     expect(capturedRequests[0]).toMatchObject({ method: 'POST' });
-    expect(capturedRequests[0]!.url).toContain('/trainer/trainer_library/diet-plans');
-    expect(capturedRequests[0]!.key).not.toBe('');
+    expect(capturedRequests[0]!.url).toContain('/api/v1/trainer/trainer_library/diet-plans');
+    expect(capturedRequests[0]!.key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 
     // Open created plan details -> Request Deletion
     fireEvent.click(screen.getByTestId('trainer_library-diet-grid-plan-diet-4'));
@@ -130,18 +137,22 @@ describe('coaching_diet_library_and_assignments MSW behavior', () => {
     });
     expect(
       capturedRequests.some(
-        (r) => r.method === 'POST' && r.url.includes('/request-deletion') && r.key.length > 0,
+        (r) =>
+          r.method === 'POST' &&
+          r.url.includes('/api/v1/trainer/trainer_library/diet-plans/') &&
+          r.url.includes('/request-deletion') &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(r.key),
       ),
     ).toBe(true);
   });
 
-  it('retains identical Idempotency-Key on retry when diet assignment fails then succeeds', async () => {
+  it('retains identical UUIDv4 Idempotency-Key on retry when diet assignment fails then succeeds', async () => {
     const patchKeys: string[] = [];
     const patchUrls: string[] = [];
     let attempt = 0;
 
     server.use(
-      http.patch('*/trainer/trainer_library/assigned-members/:memberId/diet', async ({ request }) => {
+      http.patch('*/api/v1/trainer/trainer_library/assigned-members/:memberId/diet', async ({ request }) => {
         attempt += 1;
         patchUrls.push(request.url);
         patchKeys.push(request.headers.get('Idempotency-Key') ?? '');
@@ -182,7 +193,96 @@ describe('coaching_diet_library_and_assignments MSW behavior', () => {
     fireEvent.click(screen.getByTestId('trainer_library-trainerlibraryassignmodal-button_4'));
     await waitFor(() => expect(screen.queryByTestId('trainer_library-assign-modal')).toBeNull());
     expect(patchKeys).toHaveLength(2);
+    expect(patchKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(patchKeys[1]).toBe(patchKeys[0]);
-    expect(patchUrls[0]).toContain('/trainer/trainer_library/assigned-members/');
+    expect(patchUrls[0]).toContain('/api/v1/trainer/trainer_library/assigned-members/');
+  });
+
+  it('rotates Idempotency-Key when diet form payload is edited after a failed save', async () => {
+    const postKeys: string[] = [];
+    let attempt = 0;
+
+    server.use(
+      http.post('*/api/v1/trainer/trainer_library/diet-plans', async ({ request }) => {
+        attempt += 1;
+        postKeys.push(request.headers.get('Idempotency-Key') ?? '');
+        if (attempt === 1) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              message: 'Temporary save error.',
+              data: null,
+              error: 'Internal Server Error',
+              errorCode: 'MOCK_HTTP_500',
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+            },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
+          );
+        }
+        const body = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(
+          {
+            success: true,
+            requestId: crypto.randomUUID(),
+            message: 'Diet plan created.',
+            data: { id: 'diet-retry-1', ...body, isActive: true },
+          },
+          { status: StatusCodes.CREATED },
+        );
+      }),
+    );
+
+    renderDietLibrary();
+    expect(await screen.findByText('Lean Protein Plan')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('trainer_library-trainerlibrarytabs-button-create'));
+    fireEvent.change(screen.getByLabelText('Plan Name *'), { target: { value: 'Retry Plan V1' } });
+    fireEvent.change(screen.getByLabelText('Calories (kcal) *'), { target: { value: '2000' } });
+    fireEvent.change(screen.getByLabelText('Protein (g) *'), { target: { value: '150' } });
+    fireEvent.change(screen.getByLabelText('Carbs (g) *'), { target: { value: '200' } });
+    fireEvent.change(screen.getByLabelText('Fats (g) *'), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText('e.g., Afternoon Snack / Pre-Workout'), { target: { value: 'Meal 1' } });
+
+    const submitBtns = screen.getAllByRole('button', { name: 'Create Diet Plan' });
+    fireEvent.click(submitBtns[submitBtns.length - 1]!);
+    await waitFor(() => expect(postKeys).toHaveLength(1));
+
+    // Edit payload before retrying -> must rotate key to avoid 409 payload mismatch
+    fireEvent.change(screen.getByLabelText('Plan Name *'), { target: { value: 'Retry Plan V2' } });
+    const retryBtns = screen.getAllByRole('button', { name: 'Create Diet Plan' });
+    fireEvent.click(retryBtns[retryBtns.length - 1]!);
+    await waitFor(() => expect(postKeys).toHaveLength(2));
+    expect(postKeys[1]).not.toBe(postKeys[0]);
+    expect(postKeys[1]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  });
+
+  it('returns 201 on create, X-Cache replay hit on identical retry, and 409 on mismatched payload', async () => {
+    const key = crypto.randomUUID();
+    const payload = { name: 'Replay Diet', goal: 'Weight Loss', calories: 1900, protein: 140, carbs: 180, fats: 55, meals: [{ name: 'Lunch' }] };
+
+    const first = await fetch('http://localhost/api/v1/trainer/trainer_library/diet-plans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify(payload),
+    });
+    expect(first.status).toBe(StatusCodes.CREATED);
+
+    const replay = await fetch('http://localhost/api/v1/trainer/trainer_library/diet-plans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify(payload),
+    });
+    expect(replay.status).toBe(StatusCodes.CREATED);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const conflict = await fetch('http://localhost/api/v1/trainer/trainer_library/diet-plans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify({ ...payload, name: 'Different Payload' }),
+    });
+    expect(conflict.status).toBe(StatusCodes.CONFLICT);
+    const conflictBody = (await conflict.json()) as { errorCode: string };
+    expect(conflictBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 });

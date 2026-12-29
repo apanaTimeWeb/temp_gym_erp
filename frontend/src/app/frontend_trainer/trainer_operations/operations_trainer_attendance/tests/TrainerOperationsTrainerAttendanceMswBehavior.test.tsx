@@ -38,7 +38,18 @@ vi.mock('@/lib/api', async (importOriginal) => {
   };
 });
 
-const server = setupServer(...TrainerAttendanceMockHandlers);
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 's1', tenantId: 'gym-alpha', role: 'TRAINER', name: 'Trainer Demo' },
+  }),
+}));
+
+const defaultHandlers = [
+  ...TrainerAttendanceMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 const apiBase = env.NEXT_PUBLIC_API_URL;
 const checkoutMswPattern = TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.CHECKOUT(':staffId').replace('%3AstaffId', ':staffId');
 
@@ -64,7 +75,7 @@ beforeEach(() => {
   useTrainerAttendanceStore.getState().setViewMode('calendar');
   vi.clearAllMocks();
   resetTrainerAttendanceMockData();
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
 });
 
 describe('OperationsTrainerAttendance MSW end-to-end flows', () => {
@@ -96,6 +107,46 @@ describe('OperationsTrainerAttendance MSW end-to-end flows', () => {
 
     createObjectUrlSpy.mockRestore();
     revokeObjectUrlSpy.mockRestore();
+  }, 20000);
+
+  it('returns 400 VALIDATION.DTO.FAILED, 201 Created, X-Cache: IDEMPOTENCY_HIT replay, and 409 mismatch', async () => {
+    const endpoint = `${apiBase}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`;
+    const invalidRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'ta-invalid-1' },
+      body: JSON.stringify({ type: 'STAFF', date: '2026-12-29', isSelfCheckIn: true }),
+    });
+    expect(invalidRes.status).toBe(StatusCodes.BAD_REQUEST);
+    const invalidBody = (await invalidRes.json()) as { error: string; errorCode: string; validationErrors?: unknown[] };
+    expect(invalidBody.error).toBe('VALIDATION_ERROR');
+    expect(invalidBody.errorCode).toBe('VALIDATION.DTO.FAILED');
+    expect(invalidBody.validationErrors?.length).toBeGreaterThanOrEqual(1);
+
+    const payload = { type: 'MEMBER', memberId: 'm1', date: '2026-12-29', checkIn: '06:30' };
+    const createdRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'ta-idem-1' },
+      body: JSON.stringify(payload),
+    });
+    expect(createdRes.status).toBe(StatusCodes.CREATED);
+
+    const replayRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'ta-idem-1' },
+      body: JSON.stringify(payload),
+    });
+    expect(replayRes.status).toBe(StatusCodes.CREATED);
+    expect(replayRes.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const conflictRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'ta-idem-1' },
+      body: JSON.stringify({ ...payload, checkIn: '07:00' }),
+    });
+    expect(conflictRes.status).toBe(StatusCodes.CONFLICT);
+    const conflictBody = (await conflictRes.json()) as { error: string; errorCode: string };
+    expect(conflictBody.error).toBe('CONFLICT');
+    expect(conflictBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 
   it('posts trainer self check-in with Idempotency-Key and preserves stable checkout key on retry', async () => {

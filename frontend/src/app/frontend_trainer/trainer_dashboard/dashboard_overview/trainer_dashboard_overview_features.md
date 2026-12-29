@@ -27,7 +27,7 @@ Owned by `trainer_dashboard/dashboard_overview/`; the canonical UI route is `/fr
 
 ## 4. Routes and Navigation
 
-Canonical UI route: `/frontend_trainer/trainer_dashboard/dashboard_overview`. Filter query parameters: `range`, `startDate`, and `endDate`. No removed `/trainer/dashboard` legacy UI route or adapter is shipped in this role archive. Host navigation targets the canonical route; any inbound redirect is host-owned. Backend `/trainer/trainer_dashboard/stats` remains an unchanged API endpoint.
+Canonical UI route: `/frontend_trainer/trainer_dashboard/dashboard_overview`. Filter query parameters: `range`, `startDate`, and `endDate`. No removed `/trainer/dashboard` legacy UI route or adapter is shipped in this role archive. Host navigation targets the canonical route; any inbound redirect is host-owned. Backend `/api/v1/trainer/trainer_dashboard/stats` matches 1:1.
 
 ## 5. Entities and Aggregate
 
@@ -39,7 +39,7 @@ Use existing trainer auth/guard plumbing; permission and tenant enforcement must
 
 ## 7. API Contracts
 
-The source-owned API constant is `TRAINER_DASHBOARD_API_STATS = /trainer/trainer_dashboard/stats`; this is a backend endpoint and remains unchanged. Auth/response DTO semantics still require host/backend verification.
+The source-owned API constant is `TRAINER_DASHBOARD_OVERVIEW_API.STATS = '/api/v1/trainer/trainer_dashboard/stats'`, matching BE `@Controller('trainer/trainer_dashboard')` `@Get('stats')` 1:1.
 
 ## 8. Types and Response Shapes
 
@@ -134,3 +134,9 @@ Both English and Hindi leaf resources include verbatim `TRAINER_INFRASTRUCTURE` 
 ### Gate 10 Reopen Fix Addendum — 2026-12-22
 - Normalized remaining `text-info`/`text-success`/`text-warning`/`text-primary` icon/bar tokens to `text-*-text` across `EmptyState.tsx`, `KPIs.tsx`, `Main.tsx`, `MembershipDistribution.tsx`, and `UpcomingSessions.tsx` (`SHORT_SEMANTIC_TEXT: []`).
 - Verified `TrainerDashboardOverviewQueryScope.ts` uses a local `TrainerDashboardSessionIdentityInput` interface (not a wrong `UserProfile` cast); `host tsc` and standalone `tsc` are both green.
+
+### Unit 10 Combined FE+BE Parity Repair Addendum — 2026-12-29
+- Prefixed `TRAINER_DASHBOARD_OVERVIEW_API.STATS` with `/api/v1` matching BE `@Controller('trainer/trainer_dashboard')` `@Get('stats')` 1:1.
+- Added reactive `useTrainerDashboardQueryScope()` backed by `usePermissions()` (and added `@/lib/usePermissions` to `contracts/host-stubs.d.ts`) replacing direct `getUser()` call in `useTrainerDashboardOverviewQuery.ts`.
+- Added canonical `error` field on MSW failure envelopes (`501 Not Implemented`) and added `/frontend_auth/auth/token` handler in MSW test servers.
+- Remaining honest runtime/contract gaps: `goalCompletionTrend` returns `[]` (no historical target table); `coaching_sessions` models PT sessions only; live Redis/browser/E2E checks `DEFERRED_TO_HOST_RUNTIME`.

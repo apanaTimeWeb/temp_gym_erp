@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  TrainerEarningsAdvanceFormSchema,
   TrainerEarningsDataSchema,
   TrainerEarningsHistoryRowSchema,
   TrainerEarningsKPIsDataSchema,
@@ -75,5 +76,10 @@ describe('Trainer Earnings domain schemas', () => {
     expect(TrainerEarningsDataSchema.safeParse(response).success).toBe(true);
     expect(TrainerEarningsDataSchema.safeParse({ ...response, historyPage: 2, historyLimit: 10, historyTotal: 21 }).success).toBe(true);
     expect(TrainerEarningsDataSchema.safeParse({ ...response, historyPage: 0 }).success).toBe(false);
+  });
+
+  it('enforces DB varchar(300) limit on advance request reason', () => {
+    expect(TrainerEarningsAdvanceFormSchema.safeParse({ amount: 15000, reason: 'x'.repeat(300), needByDate: '2026-12-30' }).success).toBe(true);
+    expect(TrainerEarningsAdvanceFormSchema.safeParse({ amount: 15000, reason: 'x'.repeat(301), needByDate: '2026-12-30' }).success).toBe(false);
   });
 });

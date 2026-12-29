@@ -4,7 +4,7 @@
 import { useCallback, useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { TrainerProfileApi } from '@/app/frontend_trainer/trainer_account/account_personal_profile/api/TrainerAccountPersonalProfileProfileApi';
 import { TRAINER_PROFILE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileQueryKeys';
@@ -18,13 +18,9 @@ import type { TrainerProfileData } from '@/app/frontend_trainer/trainer_account/
  */
 export function useTrainerProfileMutations() {
   const queryClient = useQueryClient();
-  const sessionUser = getUser() as {
-    id?: string;
-    tenantId?: string | null;
-    branchId?: string | null;
-  } | null;
+  const { user: sessionUser } = usePermissions();
   const tenantId = sessionUser?.tenantId ?? null;
-  const branchId = sessionUser?.branchId ?? null;
+  const branchId = null;
   const userId = sessionUser?.id ?? null;
   const profileQueryKey = useMemo(
     () => TRAINER_PROFILE_QUERY_KEYS.profile({ tenantId, branchId, userId }),

@@ -8,7 +8,7 @@ import { fetchTrainerProgressTrackingCompleteHistory } from '@/app/frontend_trai
 import { fetchTrainerProgressTrackingProgressEntries, fetchTrainerProgressTrackingProgressSummary, fetchTrainerProgressTrackingProgressMembers } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/api/TrainerCoachingIndividualProgressProgressTrackingApi';
 
 import { TRAINER_PROGRESS_TRACKING_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingQueryKeys';
-import { resolveIndividualProgressQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressQueryScope';
+import { useIndividualProgressQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressQueryScope';
 
 import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingQueryTypes';
 
@@ -29,7 +29,7 @@ import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_t
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerProgressTrackingMembersQuery() {
-  const scope = resolveIndividualProgressQueryScope();
+  const scope = useIndividualProgressQueryScope();
   return useQuery({
     queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.members(scope),
     queryFn: fetchTrainerProgressTrackingProgressMembers,
@@ -48,7 +48,7 @@ export function useTrainerProgressTrackingMembersQuery() {
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerProgressTrackingEntriesQuery(params: TrainerProgressTrackingEntriesQueryParams) {
-  const scope = resolveIndividualProgressQueryScope();
+  const scope = useIndividualProgressQueryScope();
   return useQuery({
     queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entries(params.memberId, { page: params.page, limit: params.limit, sortBy: params.sortBy, sortDirection: params.sortDirection, comparison: params.comparison }, scope),
     queryFn: () => fetchTrainerProgressTrackingProgressEntries(params),
@@ -68,7 +68,7 @@ export function useTrainerProgressTrackingEntriesQuery(params: TrainerProgressTr
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerProgressTrackingSummaryQuery(memberId: string) {
-  const scope = resolveIndividualProgressQueryScope();
+  const scope = useIndividualProgressQueryScope();
   return useQuery({
     queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.summary(memberId, scope),
     queryFn: () => fetchTrainerProgressTrackingProgressSummary(memberId),
@@ -79,7 +79,7 @@ export function useTrainerProgressTrackingSummaryQuery(memberId: string) {
 
 /** Complete history is isolated from paged table queries to avoid stale partial chart data. */
 export function useTrainerProgressTrackingCompleteHistoryQuery(memberId: string) {
-  const scope = resolveIndividualProgressQueryScope();
+  const scope = useIndividualProgressQueryScope();
   return useQuery({
     queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.completeHistory(memberId, scope),
     queryFn: () => fetchTrainerProgressTrackingCompleteHistory(memberId),

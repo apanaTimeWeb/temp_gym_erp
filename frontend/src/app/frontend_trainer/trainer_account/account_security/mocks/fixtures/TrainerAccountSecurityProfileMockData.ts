@@ -1,4 +1,14 @@
-// RESPONSIBILITY: Feature-owned trainer profile demo data for browser-first development.
+// RESPONSIBILITY: Feature-owned trainer account security posture fixture for isolated dev/MSW testing.
+export const TRAINER_ACCOUNT_SECURITY_MOCK_POSTURE = {
+  id: '22222222-2222-4222-8222-222222222222',
+  email: 'trainer@example.com',
+  mfaEnabled: false,
+  accountActive: true,
+  activeSessionCount: 2,
+  passwordLastUpdatedAt: '2026-12-28T10:00:00.000Z',
+};
+
+/** @deprecated Legacy fixture retained for backwards-compatible isolated test imports. */
 export const TRAINER_ACCOUNT_SECURITY_MOCK_TRAINER_ACCOUNT_SECURITY = {
   id: 'trainer-001',
   name: 'Michael Trainer',

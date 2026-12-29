@@ -13,12 +13,11 @@ const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api', () => ({ apiFetch }));
 
 describe('Trainer notifications API behavior', () => {
-  it('forwards pagination and returns server notifications', async () => {
+  it('forwards pagination and server-side filters and returns server notifications', async () => {
     const notification = { id: 'n1', text: 'New member', time: '2m ago', unread: true, type: TRAINER_NOTIFICATIONS_TYPE_IDS[0] };
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'notifications-list-test-request', message: 'OK', data: { notifications: [notification], total: 1 } });
-    const result = await fetchTrainerNotifications(2, 20);
-    expect(apiFetch.mock.calls[0][0]).toContain('page=2');
-    expect(apiFetch.mock.calls[0][0]).toContain('limit=20');
+    const result = await fetchTrainerNotifications(2, 20, { filter: 'unread', type: 'MEMBER', search: 'PT' });
+    expect(apiFetch.mock.calls[0][0]).toBe('/api/v1/trainer/notifications?page=2&limit=20&filter=unread&type=MEMBER&search=PT');
     expect(result.notifications[0]?.text).toBe('New member');
   });
   it('uses PATCH for marking a notification read', async () => {

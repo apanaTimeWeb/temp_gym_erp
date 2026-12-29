@@ -19,12 +19,29 @@ import type { TrainerProgressTrackingEntriesResponse } from '@/app/frontend_trai
 import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingQueryTypes';
 
 import type { 
+  TrainerProgressTrackingComparisonMemberSnapshot,
   TrainerProgressTrackingProgressEntry, 
   TrainerProgressTrackingProgressSummary, 
   TrainerProgressTrackingCreateProgressEntryDto, 
   TrainerProgressTrackingProgressMemberBasic,
 } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingTypes';
 
+/** @deprecated Dormant legacy path retained only for backwards-compatible non-active helpers (Zero Feature Eviction). */
+const LEGACY_PROGRESS_TRACKING_BASE = '/api/v1/trainer/trainer_progress_tracking';
+
+export const TrainerProgressComparisonSnapshotSchema = z.object({
+  memberId: z.string(),
+  memberName: z.string(),
+  latestWeightKg: z.number().nullable(),
+  latestBmi: z.number().nullable(),
+  latestBodyFatPercent: z.number().nullable(),
+  latestMuscleMassKg: z.number().nullable(),
+  weightChangeKg: z.number().nullable(),
+  bodyFatChange: z.number().nullable(),
+  muscleMassChange: z.number().nullable(),
+  totalEntries: z.number().int().nonnegative(),
+  trend: z.enum(['improving', 'plateau', 'declining', 'insufficient']),
+});
 
 export class TrainerProgressComparisonApiError extends Error {
   constructor(message: string, readonly errorCode: string, readonly statusCode: number) {
@@ -33,11 +50,7 @@ export class TrainerProgressComparisonApiError extends Error {
   }
 }
 
-/**
- * @description Owns fetchTrainerProgressTrackingProgressMembers behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** Fetches eligible trainer-assigned comparison members from the 1:1 owned backend endpoint. */
 export async function fetchTrainerProgressTrackingProgressMembers(): Promise<TrainerProgressTrackingProgressMemberBasic[]> {
   const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS);
   const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerProgressTrackingProgressMemberBasicSchema)).parse(raw);
@@ -45,39 +58,38 @@ export async function fetchTrainerProgressTrackingProgressMembers(): Promise<Tra
   return z.array(TrainerProgressTrackingProgressMemberBasicSchema).parse(response.data);
 }
 
-/**
- * @description Owns fetchTrainerProgressTrackingProgressEntries behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** Fetches side-by-side comparison snapshots in a single batched call (1:1 owned BE endpoint, zero N+1). */
+export async function fetchTrainerProgressComparisonSnapshots(
+  memberIds: string[],
+): Promise<TrainerProgressTrackingComparisonMemberSnapshot[]> {
+  const params = new URLSearchParams({ memberIds: memberIds.join(',') });
+  const raw = await apiFetch<unknown>(`${TRAINER_COACHING_PROGRESS_COMPARISON_API.SNAPSHOTS}?${params.toString()}`);
+  const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerProgressComparisonSnapshotSchema)).parse(raw);
+  if (!response.success) throw new TrainerProgressComparisonApiError(response.message, response.errorCode, response.statusCode);
+  return z.array(TrainerProgressComparisonSnapshotSchema).parse(response.data);
+}
+
+/** @deprecated Dormant legacy helper retained under Zero Feature Eviction; not called by active comparison screen. */
 export async function fetchTrainerProgressTrackingProgressEntries({ memberId, page, limit, sortBy, sortDirection }: TrainerProgressTrackingEntriesQueryParams): Promise<TrainerProgressTrackingEntriesResponse> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), sortBy, sortDirection });
-  const raw = await apiFetch<unknown>(`${TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRIES(memberId)}?${params.toString()}`);
+  const raw = await apiFetch<unknown>(`${LEGACY_PROGRESS_TRACKING_BASE}/${encodeURIComponent(memberId)}/entries?${params.toString()}`);
   const schema = TrainerInfrastructureApiResponseSchema(TrainerProgressTrackingEntriesResponseSchema);
   const response = schema.parse(raw);
   if (!response.success) throw new TrainerProgressComparisonApiError(response.message, response.errorCode, response.statusCode);
   return { entries: response.data.entries, total: response.data.total, page: response.data.page, limit: response.data.limit };
 }
 
-/**
- * @description Owns fetchTrainerProgressTrackingProgressSummary behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** @deprecated Dormant legacy helper retained under Zero Feature Eviction; not called by active comparison screen. */
 export async function fetchTrainerProgressTrackingProgressSummary(memberId: string): Promise<TrainerProgressTrackingProgressSummary> {
-  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.SUMMARY(memberId));
+  const raw = await apiFetch<unknown>(`${LEGACY_PROGRESS_TRACKING_BASE}/${encodeURIComponent(memberId)}/summary`);
   const response = TrainerInfrastructureApiResponseSchema(TrainerProgressTrackingProgressSummarySchema).parse(raw);
   if (!response.success) throw new TrainerProgressComparisonApiError(response.message, response.errorCode, response.statusCode);
   return TrainerProgressTrackingProgressSummarySchema.parse(response.data);
 }
 
-/**
- * @description Owns createTrainerProgressTrackingProgressEntry behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** @deprecated Dormant legacy helper retained under Zero Feature Eviction; not called by active comparison screen. */
 export async function createTrainerProgressTrackingProgressEntry(memberId: string, dto: TrainerProgressTrackingCreateProgressEntryDto, idempotencyKey: string): Promise<{ data: TrainerProgressTrackingProgressEntry; message: string }> {
-  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRIES(memberId), {
+  const raw = await apiFetch<unknown>(`${LEGACY_PROGRESS_TRACKING_BASE}/${encodeURIComponent(memberId)}/entries`, {
     method: 'POST',
     body: JSON.stringify(dto), headers: { 'Idempotency-Key': idempotencyKey }
 });
@@ -86,13 +98,9 @@ export async function createTrainerProgressTrackingProgressEntry(memberId: strin
   return { data: response.data, message: response.message };
 }
 
-/**
- * @description Owns updateTrainerProgressTrackingProgressEntry behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** @deprecated Dormant legacy helper retained under Zero Feature Eviction; not called by active comparison screen. */
 export async function updateTrainerProgressTrackingProgressEntry(memberId: string, entryId: string, dto: Partial<TrainerProgressTrackingCreateProgressEntryDto>, idempotencyKey: string): Promise<{ data: TrainerProgressTrackingProgressEntry; message: string }> {
-  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRY_DETAIL(memberId, entryId), {
+  const raw = await apiFetch<unknown>(`${LEGACY_PROGRESS_TRACKING_BASE}/${encodeURIComponent(memberId)}/entries/${encodeURIComponent(entryId)}`, {
     method: 'PATCH',
     body: JSON.stringify(dto), headers: { 'Idempotency-Key': idempotencyKey }
 });
@@ -101,13 +109,9 @@ export async function updateTrainerProgressTrackingProgressEntry(memberId: strin
   return { data: response.data, message: response.message };
 }
 
-/**
- * @description Owns deleteTrainerProgressTrackingProgressEntry behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** @deprecated Dormant legacy helper retained under Zero Feature Eviction; not called by active comparison screen. */
 export async function deleteTrainerProgressTrackingProgressEntry(memberId: string, entryId: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRY_DETAIL(memberId, entryId), {
+  const raw = await apiFetch<unknown>(`${LEGACY_PROGRESS_TRACKING_BASE}/${encodeURIComponent(memberId)}/entries/${encodeURIComponent(entryId)}`, {
     method: 'DELETE', headers: { 'Idempotency-Key': idempotencyKey }
 });
   const response = TrainerInfrastructureApiResponseSchema(z.null()).parse(raw);

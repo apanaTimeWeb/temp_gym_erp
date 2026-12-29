@@ -1,11 +1,12 @@
 import { StatusCodes } from 'http-status-codes';
-import { env } from '@/config/env';
 
 import { delay, http, HttpResponse } from 'msw';
 
 import { TRAINER_PROGRESS_TRACKING_GOAL_STATUS } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingConstants';
 
 import { TRAINER_COACHING_PROGRESS_COMPARISON_API } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/config/trainer_coaching_progress_comparison.url_config';
+
+import { TrainerProgressTrackingComparisonSnapshotBuilder } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingComparisonSnapshotBuilder';
 
 import { getTrainerProgressTrackingMockProgress } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/mocks/handlers/TrainerCoachingProgressComparisonProgressTrackingMockState';
 
@@ -31,20 +32,45 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   }, { ...init, status: success ? init?.status : statusCode });
 };
 
-const BASE = env.NEXT_PUBLIC_API_URL;
-const MOCK_DELAY_MS = 300;
+const MOCK_DELAY_MS = 20;
 const PROGRESS_DEFAULT_LIMIT = 10;
 
 const response = <T,>(data: T, message: string, meta?: TrainerProgressTrackingPaginationMeta) =>
   trainerMockJson({ success: true, message, data, ...(meta ? { meta } : {}) });
 
 export const TrainerProgressTrackingBrowseMockHandlers = [
-  http.get(`${BASE}${TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS}`, async () => {
+  http.get(`*${TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS}`, async () => {
     await delay(MOCK_DELAY_MS);
-    return response(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS, 'Progress members loaded.');
+    return response(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS, 'Comparison members loaded.');
   }),
 
-  http.get('*/trainer/trainer_progress_tracking/:memberId/entries', async ({ params, request }) => {
+  http.get(`*${TRAINER_COACHING_PROGRESS_COMPARISON_API.SNAPSHOTS}`, async ({ request }) => {
+    await delay(MOCK_DELAY_MS);
+    const rawIds = new URL(request.url).searchParams.get('memberIds') ?? '';
+    const memberIds = Array.from(new Set(rawIds.split(',').map((s) => s.trim()).filter(Boolean)));
+    if (memberIds.length === 0 || memberIds.length > 10) {
+      return trainerMockJson(
+        {
+          success: false,
+          message: 'Provide between 1 and 10 valid member IDs.',
+          data: null,
+          error: 'Bad Request',
+          errorCode: 'TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS',
+          validationErrors: [{ field: 'memberIds', message: 'Provide between 1 and 10 valid member IDs.' }],
+        },
+        { status: StatusCodes.BAD_REQUEST },
+      );
+    }
+    const allEntries = getTrainerProgressTrackingMockProgress();
+    const snapshots = memberIds.map((memberId) => {
+      const memberName = TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS.find((m) => m.id === memberId)?.name ?? memberId;
+      const memberEntries = allEntries.filter((entry) => entry.memberId === memberId);
+      return TrainerProgressTrackingComparisonSnapshotBuilder(memberId, memberName, memberEntries);
+    });
+    return response(snapshots, 'Comparison snapshots loaded.');
+  }),
+
+  http.get('*/api/v1/trainer/trainer_progress_tracking/:memberId/entries', async ({ params, request }) => {
     await delay(MOCK_DELAY_MS);
     const url = new URL(request.url);
     const page = Math.max(1, Number(url.searchParams.get('page') ?? '1'));
@@ -59,13 +85,13 @@ export const TrainerProgressTrackingBrowseMockHandlers = [
       return sortDirection === 'asc' ? comparison : -comparison;
     });
     const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const safePage = Math.min(page, totalPages);
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+    const safePage = totalPages === 0 ? 1 : Math.min(page, totalPages);
     const entries = filtered.slice((safePage - 1) * limit, safePage * limit);
-    return response({ entries, total, page: safePage, limit }, 'Progress entries loaded.', { total, page: safePage, limit, totalPages, hasNextPage: safePage < totalPages, hasPrevPage: safePage > 1 });
+    return response({ entries, total, page: safePage, limit }, 'Progress entries loaded.', { total, page: safePage, limit, totalPages, hasNextPage: totalPages > 0 && safePage < totalPages, hasPrevPage: totalPages > 0 && safePage > 1 });
   }),
 
-  http.get('*/trainer/trainer_progress_tracking/:memberId/summary', async ({ params }) => {
+  http.get('*/api/v1/trainer/trainer_progress_tracking/:memberId/summary', async ({ params }) => {
     await delay(MOCK_DELAY_MS);
     const entries = getTrainerProgressTrackingMockProgress().filter((entry) => entry.memberId === params.memberId).sort((a, b) => a.date.localeCompare(b.date));
     const firstEntry = entries[0] || null;

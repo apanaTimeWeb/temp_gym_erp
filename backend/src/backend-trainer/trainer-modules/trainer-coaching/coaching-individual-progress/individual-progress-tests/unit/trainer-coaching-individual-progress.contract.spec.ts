@@ -3,6 +3,8 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
 import { EVENT_REGISTRY, isValidEventName } from '@/core/event-registry.constants';
 
 import { TRAINER_PROGRESS_EVENTS } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-constants/trainer-coaching-individual-progress.constants';
@@ -14,7 +16,15 @@ import {
   kgToGrams,
   percentToBps,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-domain/trainer-coaching-individual-progress.domain';
-import { TrainerProgressInvalidDateException } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-exceptions/trainer-coaching-individual-progress.exceptions';
+import { ProgressEntriesQueryDto } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-dto/trainer-coaching-individual-progress-query.dto';
+import {
+  TrainerProgressEntryNotFoundException,
+  TrainerProgressInvalidDateException,
+  TrainerProgressMemberNotAssignedException,
+  TrainerProgressUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-exceptions/trainer-coaching-individual-progress.exceptions';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-locales/hi/trainer-coaching-individual-progress-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-locales/hi/trainer-coaching-individual-progress-messages.json';
 import {
   mapProgressEntriesToRag,
   mapProgressSummaryToRag,
@@ -79,5 +89,27 @@ describe('TrainerIndividualProgress Contracts', () => {
     expect(sumMd).toContain('Aarav');
     expect(sumMd).not.toContain('SECRET_MEDICAL_NOTE');
     expect(sumMd).not.toContain('m-1');
+  });
+
+  it('extends canonical PaginationQueryDto with default limit 10 (Rule 94)', () => {
+    const dto = new ProgressEntriesQueryDto();
+    expect(dto).toBeInstanceOf(PaginationQueryDto);
+    expect(dto.page).toBe(1);
+    expect(dto.limit).toBe(10);
+    expect(dto.format).toBe('json');
+  });
+
+  it('populates ERROR_CATEGORIES on typed exceptions (Rule 64)', () => {
+    expect(new TrainerProgressUnauthenticatedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.UNAUTHORIZED });
+    expect(new TrainerProgressMemberNotAssignedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.FORBIDDEN });
+    expect(new TrainerProgressEntryNotFoundException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND });
+    expect(new TrainerProgressInvalidDateException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.VALIDATION_ERROR });
+  });
+
+  it('uses Devanagari Hindi script in all co-located HI error and message locales (Rule 107)', () => {
+    const devanagari = /[\u0900-\u097F]/;
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(devanagari.test(value)).toBe(true);
+    }
   });
 });

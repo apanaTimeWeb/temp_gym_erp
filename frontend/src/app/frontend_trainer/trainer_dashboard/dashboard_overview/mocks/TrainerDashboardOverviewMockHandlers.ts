@@ -11,11 +11,13 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   const response = body as Record<string, unknown>;
   const success = response.success === true;
   const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
+  const defaultError = statusCode === StatusCodes.NOT_IMPLEMENTED ? 'Not Implemented' : 'Bad Request';
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : defaultError,
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
@@ -35,6 +37,7 @@ export const TrainerDashboardMockHandlers = [
           success: false,
           message: 'Historical dashboard aggregates are unavailable in the supplied mock fixture.',
           data: null,
+          error: 'Not Implemented',
           errorCode: 'MOCK_RANGE_NOT_AVAILABLE',
           statusCode: StatusCodes.NOT_IMPLEMENTED,
         },

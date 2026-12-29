@@ -14,6 +14,9 @@ export default function TrainerAccountSecuritySecurityView({
   passwordVisibility,
   setPasswordVisibility,
   userEmail,
+  mfaEnabled,
+  accountActive,
+  activeSessionCount,
 }: TrainerAccountSecuritySecurityViewProps) {
   const t = useTranslations('TRAINER_ACCOUNT_SECURITY');
 
@@ -167,6 +170,25 @@ export default function TrainerAccountSecuritySecurityView({
                 <p className="text-xs font-medium text-text-primary truncate">{userEmail}</p>
               </div>
             </div>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
+              <p className="text-xs text-text-secondary">{t('TEXT_MFA_STATUS')}</p>
+              <p className={`text-xs font-semibold mt-0.5 ${mfaEnabled ? 'text-success-text' : 'text-warning-text'}`}>
+                {mfaEnabled ? t('TEXT_ENABLED') : t('TEXT_DISABLED')}
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
+              <p className="text-xs text-text-secondary">{t('TEXT_ACTIVE_SESSIONS')}</p>
+              <p className="text-xs font-semibold text-text-primary mt-0.5 tabular-nums">
+                {typeof activeSessionCount === 'number' ? activeSessionCount : 0}
+              </p>
+            </div>
+          </div>
+          {typeof accountActive === 'boolean' && (
+            <p className={`text-xs font-medium ${accountActive ? 'text-success-text' : 'text-danger-text'}`}>
+              {accountActive ? t('TEXT_ACCOUNT_ACTIVE') : t('TEXT_ACCOUNT_INACTIVE')}
+            </p>
           )}
           <p className="text-xs text-text-secondary leading-relaxed">{t('TEXT_SECURITY_POSTURE_HINT')}</p>
         </section>

@@ -26,7 +26,7 @@ WHERE "id" = $1::uuid
     WHERE m."user_id" = "users"."id"
       AND m."gym_id" = $4::uuid
       AND ($5::uuid IS NULL OR m."branch_id" = $5::uuid OR m."branch_id" IS NULL)
-      AND m."role" = $6
+      AND m."role" = $6::auth_user_role_enum
       AND m."is_active" = true
       AND m."deleted_at" IS NULL
   )

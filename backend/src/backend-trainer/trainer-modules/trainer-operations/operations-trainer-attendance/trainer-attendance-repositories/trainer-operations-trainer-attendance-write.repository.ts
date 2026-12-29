@@ -1,12 +1,13 @@
 // RESPONSIBILITY: Atomic TENANT_DB writes for attendance check-in/out with durable events_outbox & redacted audit_logs (Rules 8A.1, 29, 30, 99).
 // FLOW: Orchestrator -> UnitOfWork(TENANT_DB) -> WriteRepository -> attendance_records + events_outbox + audit_logs.
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TRAINER_ATTENDANCE_AUDIT_ENTITY } from '@/backend-trainer/trainer-modules/trainer-operations/operations-trainer-attendance/trainer-attendance-constants/trainer-operations-trainer-attendance.constants';
@@ -17,14 +18,6 @@ import type {
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-trainer-attendance/trainer-attendance-types/trainer-operations-trainer-attendance.types';
 import type { EntityManager } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
-
-function extractReturningRows<T>(result: unknown): T[] {
-  if (Array.isArray(result)) {
-    if (Array.isArray(result[0])) return result[0] as T[];
-    return result as T[];
-  }
-  return [];
-}
 
 /** Write repository owning parameterized mutations on TENANT_DB.attendance_records (owned DDL stays in admin-attendance). */
 @Injectable()
@@ -63,7 +56,7 @@ export class TrainerAttendanceWriteRepository {
       ],
     )) as RawAttendanceRecordRow[];
     const inserted = rows[0];
-    if (!inserted) throw new Error('Attendance insert did not return a row.');
+    if (!inserted) throw new InternalServerErrorException('Unable to persist attendance record.');
     return { ...inserted, member_name: null, member_phone: null, staff_name: null, staff_phone: null };
   }
 

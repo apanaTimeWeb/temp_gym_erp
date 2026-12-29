@@ -8,7 +8,7 @@ import { CheckCircle2, Coffee, TrendingUp, XCircle } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { TRAINER_ATTENDANCE_RECORD_TYPE } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 
@@ -33,7 +33,7 @@ import type { TrainerAttendanceSummaryCardProps } from '@/app/frontend_trainer/t
  */
 export default function TrainerAttendanceSummaryCard({ records }: TrainerAttendanceSummaryCardProps) {
   const t = useTranslations('TRAINER_ATTENDANCE');
-  const user = getUser();
+  const { user } = usePermissions();
   const searchParams = useSearchParams();
   const range = searchParams.get('range') || 'this_month';
 

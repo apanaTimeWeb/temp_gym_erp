@@ -54,6 +54,19 @@ describe('account_notifications security, error safety, and regression guards', 
       'anon',
       'list',
     ]);
+    expect(
+      TRAINER_NOTIFICATIONS_QUERY_KEYS.filteredList(
+        { tenantId: 't-1', branchId: 'b-2', userId: 'u-3' },
+        { filter: 'unread', type: 'WORKOUT', search: ' PT ' },
+      ),
+    ).toEqual([
+      'trainer_notifications',
+      't-1',
+      'b-2',
+      'u-3',
+      'list',
+      { filter: 'unread', type: 'WORKOUT', search: 'PT' },
+    ]);
   });
 
   it('derives category counts and filtered lists deterministically', () => {

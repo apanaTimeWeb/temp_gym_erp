@@ -7,6 +7,8 @@ import { setupServer } from 'msw/node';
 import { useState, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { env } from '@/config/env';
+
 import TrainerAccountNotificationsLocalProviders from '@/app/frontend_trainer/trainer_account/account_notifications/components/TrainerAccountNotificationsLocalProviders';
 import TrainerNotificationsMain from '@/app/frontend_trainer/trainer_account/account_notifications/components/TrainerAccountNotificationsNotificationsMain';
 import { TRAINER_ACCOUNT_NOTIFICATIONS_API } from '@/app/frontend_trainer/trainer_account/account_notifications/config/trainer_account_notifications.url_config';
@@ -17,7 +19,25 @@ import {
   TrainerNotificationsMockHandlers,
 } from '@/app/frontend_trainer/trainer_account/account_notifications/mocks/handlers/TrainerAccountNotificationsNotificationsMockHandlers';
 
-const server = setupServer(...TrainerNotificationsMockHandlers);
+const sessionHandler = http.get('*/frontend_auth/auth/token', () =>
+  HttpResponse.json({
+    success: true,
+    message: 'Session active',
+    requestId: '550e8400-e29b-41d4-a716-446655440099',
+    data: {
+      authenticated: true,
+      user: {
+        id: '22222222-2222-4222-8222-222222222222',
+        name: 'Trainer Demo',
+        email: 'trainer@example.com',
+        role: 'TRAINER',
+        tenantId: '11111111-1111-4111-8111-111111111111',
+      },
+    },
+  }),
+);
+
+const server = setupServer(sessionHandler, ...TrainerNotificationsMockHandlers);
 
 function TestApp({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -103,7 +123,46 @@ describe('account_notifications live MSW behavioral contract', () => {
     });
 
     fireEvent.click(screen.getByTestId('trainer_notifications-category-card-member'));
-    expect(screen.queryByText('You have a PT session at 2:00 PM.')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText('You have a PT session at 2:00 PM.')).not.toBeInTheDocument();
+    });
+  });
+
+  it('forwards server-side filter/type/search params and returns totalPages: 0 on empty matches', async () => {
+    const requestedUrls: string[] = [];
+    let lastMeta: { total: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean } | undefined;
+
+    server.use(
+      http.get(`*${TRAINER_ACCOUNT_NOTIFICATIONS_API.LIST}`, async ({ request }) => {
+        requestedUrls.push(request.url);
+        const url = new URL(request.url);
+        if (url.searchParams.get('search') === 'definitely-no-match') {
+          lastMeta = { total: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false };
+          return HttpResponse.json({
+            success: true,
+            message: 'Notifications loaded.',
+            data: { notifications: [], total: 0 },
+            meta: { page: 1, limit: 20, ...lastMeta },
+            requestId: crypto.randomUUID(),
+          });
+        }
+        return undefined;
+      }),
+    );
+
+    render(<TrainerNotificationsMain />, { wrapper: TestApp });
+    await waitFor(() => {
+      expect(screen.getAllByText('You have a PT session at 2:00 PM.').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.change(screen.getByTestId('trainer_notifications-search-input'), {
+      target: { value: 'definitely-no-match' },
+    });
+
+    expect(await screen.findByTestId('trainer_notifications-filtered-empty-state')).toBeInTheDocument();
+    expect(screen.getByTestId('trainer_notifications-empty-clear-filters')).toBeInTheDocument();
+    expect(requestedUrls.some((url) => url.includes('/api/v1/trainer/notifications') && url.includes('search=definitely-no-match'))).toBe(true);
+    expect(lastMeta?.totalPages).toBe(0);
   });
 
   it('sends Idempotency-Key when marking individual and all notifications as read', async () => {
@@ -188,5 +247,37 @@ describe('account_notifications live MSW behavioral contract', () => {
       expect(screen.getAllByText('You have a PT session at 2:00 PM.').length).toBeGreaterThan(0);
     });
     expect(screen.getByRole('button', { name: 'सभी को पढ़ा हुआ चिह्नित करें' })).toBeInTheDocument();
+  });
+
+  it('replays matching Idempotency-Key with X-Cache: IDEMPOTENCY_HIT and rejects payload mismatch with 409', async () => {
+    const idemKey = '550e8400-e29b-41d4-a716-446655440123';
+    const base = env.NEXT_PUBLIC_API_URL.replace(/\/$/, '') || 'http://localhost';
+    const targetUrl = `${base}${TRAINER_ACCOUNT_NOTIFICATIONS_API.MARK_ALL_READ}`;
+
+    const first = await fetch(targetUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idemKey },
+      body: JSON.stringify({ scope: 'all' }),
+    });
+    expect(first.status).toBe(StatusCodes.OK);
+    expect(first.headers.get('X-Cache')).toBeNull();
+
+    const replay = await fetch(targetUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idemKey },
+      body: JSON.stringify({ scope: 'all' }),
+    });
+    expect(replay.status).toBe(StatusCodes.OK);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const mismatch = await fetch(targetUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idemKey },
+      body: JSON.stringify({ scope: 'different-payload' }),
+    });
+    expect(mismatch.status).toBe(StatusCodes.CONFLICT);
+    const mismatchBody = (await mismatch.json()) as { errorCode?: string; statusCode?: number };
+    expect(mismatchBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
+    expect(mismatchBody.statusCode).toBe(StatusCodes.CONFLICT);
   });
 });

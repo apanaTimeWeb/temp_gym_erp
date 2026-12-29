@@ -7,8 +7,8 @@ export const TRAINER_OPERATIONS_LEAVE_REQUESTS_ROUTES = {
 
 /** Backend API endpoints owned by Leave Requests. */
 export const TRAINER_OPERATIONS_LEAVE_REQUESTS_API = {
-  SCHEDULE: '/trainer/schedule',
-  AVAILABILITY: '/trainer/trainer_schedule/availability',
-  LEAVES: '/trainer/trainer_schedule/leaves',
-  LEAVE: (id: string) => `/trainer/trainer_schedule/leaves/${encodeURIComponent(id)}`,
+  SCHEDULE: '/api/v1/trainer/schedule',
+  AVAILABILITY: '/api/v1/trainer/trainer_schedule/availability',
+  LEAVES: '/api/v1/trainer/trainer_schedule/leaves',
+  LEAVE: (id: string) => `/api/v1/trainer/trainer_schedule/leaves/${encodeURIComponent(id)}`,
 } as const;

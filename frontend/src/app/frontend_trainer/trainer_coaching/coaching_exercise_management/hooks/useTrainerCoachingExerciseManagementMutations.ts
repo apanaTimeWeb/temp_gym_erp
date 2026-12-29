@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TrainerWorkoutApi } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/api/TrainerCoachingExerciseManagementApi';
 import { TRAINER_WORKOUT_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/config/TrainerCoachingExerciseManagementQueryKeys';
-import { resolveExerciseQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/utils/TrainerCoachingExerciseManagementQueryScope';
+import { useExerciseQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/utils/TrainerCoachingExerciseManagementQueryScope';
 import type {
   TrainerWorkoutCreateExerciseMutationVariables,
   TrainerWorkoutDeleteExerciseMutationVariables,
@@ -13,7 +13,7 @@ import type {
 
 export function useTrainerWorkoutMutations() {
   const client = useQueryClient();
-  const scope = resolveExerciseQueryScope();
+  const scope = useExerciseQueryScope();
   const invalidate = useCallback(() => {
     void client.invalidateQueries({ queryKey: TRAINER_WORKOUT_QUERY_KEYS.exercisesAll(scope) });
   }, [client, scope]);

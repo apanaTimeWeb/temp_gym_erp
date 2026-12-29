@@ -101,3 +101,4 @@ Provides trainer personal attendance history, stats, assigned-member lookup, dua
 
 ## 22. Portability & Integration Notes
 - Mount `OperationsTrainerAttendanceModule` inside `TrainerOperationsModule` -> `BackendTrainerModule`; register 3 events in `EVENT_REGISTRY.TRAINER`. Zero feature `forRoot()` bootstraps.
+- `1.0.1` (`2026-12-29`): Unit 16 combined FE+BE audit fixes — added `escapeLikePattern()` + `ESCAPE '\\'` on both `ILIKE` search columns in `read.repository.ts` (Rule 92), reused central `extractReturningRows()` and replaced raw `Error` with `InternalServerErrorException` in `write.repository.ts`, translated HI locale bundles to Devanagari Hindi (Rule 107) with contract tests, and aligned FE `url_config.ts` (`/api/v1`), reactive `usePermissions()`, `@/lib/toast`, and MSW `400`/`201`/fingerprint `X-Cache: IDEMPOTENCY_HIT`/`409`.

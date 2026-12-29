@@ -117,6 +117,25 @@ declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
 
+declare module '@/lib/usePermissions' {
+  import type { UserProfile } from '@/lib/session_identity';
+  export type UserSessionData = UserProfile;
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
+}
+
+declare module '@/lib/toast' {
+  export const toast: {
+    success: (message: string) => void;
+    error: (message: string) => void;
+    info: (message: string) => void;
+    warning: (message: string) => void;
+  };
+}
+
 declare module '@/components/ui/*' {
   import type React from 'react';
   export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;

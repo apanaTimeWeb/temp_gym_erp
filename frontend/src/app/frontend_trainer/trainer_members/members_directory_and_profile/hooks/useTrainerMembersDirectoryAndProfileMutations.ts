@@ -3,10 +3,9 @@
 // DATA FLOW: TrainerMembersMember UI action -> command function -> TanStack mutation -> TrainerMembersApi -> targeted scoped member caches -> feedback.
 import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getUser } from '@/lib/api';
 import { TrainerMembersApi } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
 import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
-import { getTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
+import { useTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
 import type {
   TrainerMembersAddNoteMutationVariables,
   TrainerMembersAssignDietMutationVariables,
@@ -23,18 +22,15 @@ import type {
  */
 export function useTrainerMembersMutations() {
   const queryClient = useQueryClient();
-  const resolveScope = useCallback(
-    () => getTrainerMembersQueryScope(typeof getUser === 'function' ? getUser() : null),
-    [],
-  );
+  const scope = useTrainerMembersQueryScope();
   const invalidateMemberList = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.lists() });
   }, [queryClient]);
   const invalidateMemberDetail = useCallback(
     (memberId: string) => {
-      void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(memberId, resolveScope()) });
+      void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(memberId, scope) });
     },
-    [queryClient, resolveScope],
+    [queryClient, scope],
   );
 
   const addNoteMutation = useMutation({

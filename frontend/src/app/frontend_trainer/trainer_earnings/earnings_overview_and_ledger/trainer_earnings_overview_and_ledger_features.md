@@ -123,3 +123,12 @@ The current Earnings UI sends `page` and `limit`, and its ledger pager consumes 
 - Replaced short `text-info` with `text-info-text` in `components/TrainerEarningsOverviewAndLedgerEarningsToolbar.tsx` (line 34).
 - Replaced `text-primary` with `text-primary-text` (and added `aria-hidden="true"` on `SearchX`) in `components/TrainerEarningsOverviewAndLedgerEarningsNotFoundView.tsx` (line 31) and `components/TrainerEarningsOverviewAndLedgerHistoryDesktopTable.tsx` (lines 64, 66).
 - Verified `utils/TrainerEarningsOverviewAndLedgerQueryScope.ts` uses a safe local structural interface (`TrainerEarningsSessionIdentityInput`) and `contracts/host-stubs.d.ts` matches host `src/lib/api.ts` / `src/lib/session_identity.ts` 1:1 (no wrong `UserProfile` cast).
+
+### Unit 11 Combined FE+BE Parity Repair Addendum — 2026-12-29
+- Prefixed all 5 `TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API` endpoints with `/api/v1` matching BE `@Controller('trainer')` & `@Controller('trainer/trainer_earnings')` 1:1 (mixed prefixes preserved intentionally).
+- Added reactive `useTrainerEarningsQueryScope()` via `usePermissions()` (and `@/lib/usePermissions` stub), updating `useTrainerEarningsOverviewAndLedgerEarningsQuery.ts` & its test (`renderHook()`).
+- Aligned advance `reason` max length to DB `salary_advances.reason varchar(300)` across `TrainerEarningsAdvanceFormSchema`, `TrainerEarningsAdvanceRequestSchema`, and `AdvanceModal.tsx` (`maxLength={300}`), plus `motion-reduce:hidden` on spinner.
+- Added payload-signature `Idempotency-Key` rotation in `useTrainerEarningsOverviewAndLedgerAdvanceMutation.ts` on edited failed retries.
+- Upgraded MSW handlers to `201`, `400 VALIDATION.DTO.FAILED` with `error` + `validationErrors[]`, `totalPages: 0` when empty, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`; added `/frontend_auth/auth/token` handler in MSW tests.
+- Remaining honest runtime/contract gaps: `payrolls` lacks `tds_minor`, `staff` lacks `commission_rate`/`commission_tier`, `salary_advances` lacks `need_by_date`; `AdvanceModal` limit hint (₹30,000) vs form cap (₹50,000) awaits product decision; Redis/browser/live E2E checks `DEFERRED_TO_HOST_RUNTIME`.
+- Re-open cross-unit parity fix: migrated `TrainerEarningsOverviewAndLedgerPayslipModal.tsx` from direct `getUser()` to reactive `usePermissions()` hook.

@@ -1,7 +1,7 @@
 {
-  "unauthenticated": "Trainer notes access karne ke liye login zaroori hai.",
-  "trainerNotFound": "Is workspace mein active trainer staff profile nahi mila.",
-  "memberNotFound": "Is trainer ke liye assigned member nahi mila.",
-  "noteNotFound": "Is member ke liye trainer note nahi mila.",
-  "invalidNote": "Note text khali nahi ho sakta."
+  "unauthenticated": "ट्रेनर नोट्स देखने या बदलने के लिए लॉगिन आवश्यक है।",
+  "trainerNotFound": "इस कार्यक्षेत्र के लिए सक्रिय ट्रेनर स्टाफ़ प्रोफ़ाइल नहीं मिली।",
+  "memberNotFound": "इस ट्रेनर के लिए आवंटित सदस्य नहीं मिला।",
+  "noteNotFound": "इस सदस्य के लिए ट्रेनर नोट नहीं मिला।",
+  "invalidNote": "नोट का टेक्स्ट खाली नहीं हो सकता।"
 }

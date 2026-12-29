@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Resolves deterministic tenant/branch/user scope for Leave Requests TanStack Query keys.
-import { getUser } from '@/lib/api';
+import { useMemo } from 'react';
+import { usePermissions } from '@/lib/usePermissions';
 
 export interface TrainerScheduleQueryTenantScope {
   tenantId: string;
@@ -34,8 +35,8 @@ export function normalizeLeaveRequestsQueryScope(
   return { tenantId, branchId, userId };
 }
 
-/** Returns deterministic `{ tenantId, branchId, userId }` scope from host identity accessor. */
-export function resolveLeaveRequestsQueryScope(): TrainerScheduleQueryTenantScope {
-  const user = typeof getUser === 'function' ? (getUser() as SessionIdentityLike | null) : null;
-  return normalizeLeaveRequestsQueryScope(user);
+/** Reactive hook deriving deterministic `{ tenantId, branchId, userId }` scope from verified session identity. */
+export function useLeaveRequestsQueryScope(): TrainerScheduleQueryTenantScope {
+  const { user } = usePermissions();
+  return useMemo(() => normalizeLeaveRequestsQueryScope(user as SessionIdentityLike | null), [user]);
 }

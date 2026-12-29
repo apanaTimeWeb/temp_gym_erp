@@ -3,6 +3,7 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { EVENT_REGISTRY, isValidEventName } from '@/core/event-registry.constants';
 
 import { TRAINER_WORKOUT_PLAN_EVENTS } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-constants/trainer-coaching-workout-plans.constants';
@@ -11,7 +12,19 @@ import {
   normalizeWorkoutPlanLevel,
   normalizeWorkoutPlanTags,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-domain/trainer-coaching-workout-plans.domain';
-import { TrainerWorkoutPlanInvalidLevelException } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-exceptions/trainer-coaching-workout-plans.exceptions';
+import {
+  TrainerWorkoutPlanDuplicateTitleException,
+  TrainerWorkoutPlanExercisesRequiredException,
+  TrainerWorkoutPlanInactiveException,
+  TrainerWorkoutPlanInvalidDateRangeException,
+  TrainerWorkoutPlanInvalidLevelException,
+  TrainerWorkoutPlanMemberNotAssignedException,
+  TrainerWorkoutPlanNotFoundException,
+  TrainerWorkoutPlanStaffMissingException,
+  TrainerWorkoutPlanUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-exceptions/trainer-coaching-workout-plans.exceptions';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-locales/hi/trainer-coaching-workout-plans-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-locales/hi/trainer-coaching-workout-plans-messages.json';
 import {
   mapAssignedMembersToRag,
   mapWorkoutPlansListToRag,
@@ -65,5 +78,31 @@ describe('TrainerWorkoutPlan Contracts', () => {
     const membersMd = mapAssignedMembersToRag([{ id: 'm-1', name: 'Aarav Sharma' }]);
     expect(membersMd).toContain('- Aarav Sharma');
     expect(membersMd).not.toContain('m-1');
+  });
+
+  it('includes canonical ERROR_CATEGORIES on every typed exception (Rule 64)', () => {
+    const cases = [
+      [new TrainerWorkoutPlanUnauthenticatedException(), HttpStatus.UNAUTHORIZED, ERROR_CATEGORIES.UNAUTHORIZED],
+      [new TrainerWorkoutPlanStaffMissingException(), HttpStatus.FORBIDDEN, ERROR_CATEGORIES.FORBIDDEN],
+      [new TrainerWorkoutPlanNotFoundException(), HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND],
+      [new TrainerWorkoutPlanDuplicateTitleException(), HttpStatus.CONFLICT, ERROR_CATEGORIES.CONFLICT],
+      [new TrainerWorkoutPlanInactiveException(), HttpStatus.CONFLICT, ERROR_CATEGORIES.CONFLICT],
+      [new TrainerWorkoutPlanInvalidLevelException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+      [new TrainerWorkoutPlanInvalidDateRangeException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+      [new TrainerWorkoutPlanExercisesRequiredException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+      [new TrainerWorkoutPlanMemberNotAssignedException(), HttpStatus.FORBIDDEN, ERROR_CATEGORIES.FORBIDDEN],
+    ] as const;
+
+    for (const [ex, status, category] of cases) {
+      expect(ex.getStatus()).toBe(status);
+      expect(ex.getResponse()).toMatchObject({ statusCode: status, error: category });
+    }
+  });
+
+  it('stores Devanagari Hindi locale strings for all error and message keys (Rule 107)', () => {
+    const devanagari = /[\u0900-\u097F]/;
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(devanagari);
+    }
   });
 });

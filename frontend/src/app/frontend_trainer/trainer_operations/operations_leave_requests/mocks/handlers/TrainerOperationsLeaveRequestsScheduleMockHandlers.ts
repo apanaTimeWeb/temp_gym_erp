@@ -21,6 +21,7 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : `MOCK_HTTP_${statusCode}`,
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
@@ -52,7 +53,22 @@ export const TrainerScheduleMockHandlers = [
     return replayTrainerMockMutation(request, async () => {
       await delay(MOCK_DELAY_MS);
       const parsedData = TrainerScheduleWeeklyAvailabilityArraySchema.safeParse(await request.json());
-      if (!parsedData.success) return trainerMockJson({ success: false, message: 'Invalid availability payload.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+      if (!parsedData.success) {
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Invalid availability payload.',
+            data: null,
+            error: 'VALIDATION_ERROR',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors: parsedData.error.issues.map((issue) => ({
+              field: issue.path.join('.') || 'availability',
+              message: issue.message,
+            })),
+          },
+          { status: StatusCodes.BAD_REQUEST },
+        );
+      }
       currentAvailability = [...parsedData.data];
       return trainerMockJson({ success: true, message: 'Availability updated successfully', data: currentAvailability });
     });
@@ -62,7 +78,22 @@ export const TrainerScheduleMockHandlers = [
     return replayTrainerMockMutation(request, async () => {
       await delay(MOCK_DELAY_MS);
       const parsedData = TrainerScheduleCreateLeaveDtoSchema.safeParse(await request.json());
-      if (!parsedData.success) return trainerMockJson({ success: false, message: 'Invalid leave payload.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+      if (!parsedData.success) {
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Invalid leave payload.',
+            data: null,
+            error: 'VALIDATION_ERROR',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors: parsedData.error.issues.map((issue) => ({
+              field: issue.path.join('.') || 'leave',
+              message: issue.message,
+            })),
+          },
+          { status: StatusCodes.BAD_REQUEST },
+        );
+      }
       const newLeave = {
         ...parsedData.data,
         id: `LR-${Date.now()}-${++sequence}`,
@@ -71,7 +102,10 @@ export const TrainerScheduleMockHandlers = [
         createdAt: new Date().toISOString(),
       };
       currentLeaves = [newLeave, ...currentLeaves];
-      return trainerMockJson({ success: true, message: 'Leave request submitted successfully', data: newLeave });
+      return trainerMockJson(
+        { success: true, message: 'Leave request submitted successfully', data: newLeave },
+        { status: StatusCodes.CREATED },
+      );
     });
   }),
 
@@ -79,7 +113,18 @@ export const TrainerScheduleMockHandlers = [
     return replayTrainerMockMutation(request, async () => {
       await delay(MOCK_DELAY_MS);
       const exists = currentLeaves.some((leave) => leave.id === params.id);
-      if (!exists) return trainerMockJson({ success: false, message: 'Leave request not found.', data: null }, { status: StatusCodes.NOT_FOUND });
+      if (!exists) {
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Leave request not found.',
+            data: null,
+            error: 'NOT_FOUND',
+            errorCode: 'TRAINER_LEAVES.LEAVE.NOT_FOUND',
+          },
+          { status: StatusCodes.NOT_FOUND },
+        );
+      }
       currentLeaves = currentLeaves.filter((leave) => leave.id !== params.id);
       return trainerMockJson({ success: true, message: 'Leave request withdrawn successfully', data: null });
     });

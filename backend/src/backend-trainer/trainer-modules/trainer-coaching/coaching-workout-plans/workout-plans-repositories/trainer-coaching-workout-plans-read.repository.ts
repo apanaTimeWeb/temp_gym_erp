@@ -24,6 +24,10 @@ SELECT wp."id", wp."title", wp."goal", wp."level"::text AS "level",
        wp."days_count", wp."exercises_count", wp."duration", wp."tags",
        wp."is_active", wp."plan_json", wp."created_at", wp."updated_at"`;
 
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
 /** Read-only repository enforcing gym_id, branch_id, and deleted_at IS NULL on all workout plan queries. */
 @Injectable()
 export class TrainerWorkoutPlanReadRepository {
@@ -53,9 +57,9 @@ export class TrainerWorkoutPlanReadRepository {
       predicates.push(`(wp."branch_id" = $${values.length}::uuid OR wp."branch_id" IS NULL)`);
     }
     if (params.search.length > 0) {
-      values.push(`%${params.search}%`);
+      values.push(`%${escapeLikePattern(params.search)}%`);
       const p = `$${values.length}`;
-      predicates.push(`(wp."title" ILIKE ${p} OR COALESCE(wp."goal", '') ILIKE ${p})`);
+      predicates.push(`(wp."title" ILIKE ${p} ESCAPE '\\' OR COALESCE(wp."goal", '') ILIKE ${p} ESCAPE '\\')`);
     }
     if (params.category.length > 0 && params.category.toLowerCase() !== 'all') {
       values.push(params.category);

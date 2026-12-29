@@ -1,6 +1,7 @@
 "use client";
 // RESPONSIBILITY: Owns React Hook Form state and session-edit submission orchestration; the modal remains a view layer.
 // DATA FLOW: Session edit form input → React Hook Form + Zod → Sessions mutation → updated server response → parent UI.
+import { useCallback, useRef, type BaseSyntheticEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useForm, type Resolver } from 'react-hook-form';
@@ -63,6 +64,7 @@ function normalizeDurationOption(value?: string): string {
 export function useTrainerSessionsEditForm(session: TrainerSessionsTrainerSession, onSuccess: (updated: TrainerSessionsTrainerSession, message: string) => void) {
   const { updateSession, updateSessionPending } = useTrainerSessionsMutations();
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
+  const lastPayloadSignatureRef = useRef<Record<string, string>>({});
   const form = useForm<TrainerSessionsEditFormValues>({
     resolver: zodResolver(TrainerSessionsEditFormSchema) as unknown as Resolver<TrainerSessionsEditFormValues>,
     defaultValues: {
@@ -73,7 +75,26 @@ export function useTrainerSessionsEditForm(session: TrainerSessionsTrainerSessio
     },
     mode: 'onTouched',
   });
-  const submit = form.handleSubmit(async (values) => { const actionId = `update-session-${session.id}`; const idempotencyKey = actionKeys.begin(actionId); try { const response = await updateSession({ id: session.id, dto: values, idempotencyKey }); onSuccess(response.data, response.message); form.clearErrors('root.serverError'); actionKeys.clear(actionId); } catch { form.setError('root.serverError', { type: 'server', message: 'TEXT_UNABLE_TO_UPDATE_SESSION' }); } });
+  const submit = useCallback(
+    (event?: BaseSyntheticEvent) =>
+      form.handleSubmit(async (values) => {
+        const actionId = `update-session-${session.id}`;
+        const signature = JSON.stringify(values);
+        if (lastPayloadSignatureRef.current[actionId] && lastPayloadSignatureRef.current[actionId] !== signature) actionKeys.clear(actionId);
+        lastPayloadSignatureRef.current[actionId] = signature;
+        const idempotencyKey = actionKeys.begin(actionId);
+        try {
+          const response = await updateSession({ id: session.id, dto: values, idempotencyKey });
+          onSuccess(response.data, response.message);
+          form.clearErrors('root.serverError');
+          actionKeys.clear(actionId);
+          delete lastPayloadSignatureRef.current[actionId];
+        } catch {
+          form.setError('root.serverError', { type: 'server', message: 'TEXT_UNABLE_TO_UPDATE_SESSION' });
+        }
+      })(event),
+    [actionKeys, form, onSuccess, session.id, updateSession],
+  );
   return { ...form, submit, isSubmitting: updateSessionPending };
 }
 

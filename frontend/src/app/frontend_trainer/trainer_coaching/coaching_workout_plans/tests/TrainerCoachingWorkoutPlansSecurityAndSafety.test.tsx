@@ -3,6 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,7 +51,12 @@ vi.mock('@/components/trainer/navigation/TrainerDirtyFormGuard', () => ({
   },
 }));
 
-const server = setupServer(...TrainerWorkoutMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerWorkoutMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 describe('coaching_workout_plans security and safety regressions', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -61,7 +67,7 @@ describe('coaching_workout_plans security and safety regressions', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 
@@ -80,20 +86,21 @@ describe('coaching_workout_plans security and safety regressions', () => {
     });
   });
 
-  it('enforces ERR_WP_NAME_MAX and ERR_INSTRUCTIONS_MAX schema bounds', () => {
+  it('enforces ERR_WP_NAME_MAX, ERR_INSTRUCTIONS_MAX, and duration <= 40 schema bounds', () => {
     const result = TrainerWorkoutCreateWorkoutPlanSchema.safeParse({
       name: 'a'.repeat(121),
       level: 'Beginner',
       days: 3,
       exercises: 1,
       focus: 'Strength',
-      duration: '45 mins',
+      duration: 'd'.repeat(41),
       instructions: 'b'.repeat(1001),
     });
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues.some((issue) => issue.message === 'ERR_WP_NAME_MAX')).toBe(true);
       expect(result.error.issues.some((issue) => issue.message === 'ERR_INSTRUCTIONS_MAX')).toBe(true);
+      expect(result.error.issues.some((issue) => issue.path.includes('duration'))).toBe(true);
     }
   });
 

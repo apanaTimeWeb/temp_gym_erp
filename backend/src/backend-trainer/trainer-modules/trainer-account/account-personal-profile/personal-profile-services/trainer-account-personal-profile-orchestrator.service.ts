@@ -190,10 +190,11 @@ export class TrainerAccountPersonalProfileOrchestratorService {
     if (submitted === undefined || isMaskedPayoutEcho(submitted)) {
       return { ciphertext: existingCiphertext, changed: false };
     }
-    if (submitted.length === 0) {
+    const trimmed = submitted.trim();
+    if (trimmed.length === 0) {
       return { ciphertext: null, changed: existingCiphertext !== null };
     }
-    return { ciphertext: this.encryption.encrypt(submitted), changed: true };
+    return { ciphertext: this.encryption.encrypt(trimmed), changed: true };
   }
 
   private resolveIfsc(submitted: string | undefined, existing: string | null): string | null {

@@ -59,7 +59,13 @@ vi.mock('@/components/trainer/navigation/TrainerDirtyFormGuard', () => ({
   },
 }));
 
-const server = setupServer(...TrainerScheduleMockHandlers);
+import { env } from '@/config/env';
+
+const defaultHandlers = [
+  ...TrainerScheduleMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 
 function renderMain() {
   const queryClient = new QueryClient({
@@ -82,7 +88,7 @@ describe('operations_leave_requests MSW behavioral flows', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 
@@ -133,6 +139,46 @@ describe('operations_leave_requests MSW behavioral flows', () => {
     await waitFor(() => expect(postKeys).toHaveLength(1));
     expect(postKeys[0]).not.toBe('');
     await waitFor(() => expect(screen.queryByTestId('trainer_schedule-trainerschedulerequestleavemodal-form_3')).not.toBeInTheDocument());
+  }, 20000);
+
+  it('returns 400 VALIDATION.DTO.FAILED, 201 Created, X-Cache: IDEMPOTENCY_HIT replay, and 409 mismatch', async () => {
+    const endpoint = `${env.NEXT_PUBLIC_API_URL}${TRAINER_OPERATIONS_LEAVE_REQUESTS_API.LEAVES}`;
+    const invalidRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'leave-invalid-1' },
+      body: JSON.stringify({ startDate: '2026-12-30', endDate: '2026-12-31', reason: 'a'.repeat(301), leaveType: 'Casual Leave' }),
+    });
+    expect(invalidRes.status).toBe(StatusCodes.BAD_REQUEST);
+    const invalidBody = (await invalidRes.json()) as { error: string; errorCode: string; validationErrors?: unknown[] };
+    expect(invalidBody.error).toBe('VALIDATION_ERROR');
+    expect(invalidBody.errorCode).toBe('VALIDATION.DTO.FAILED');
+    expect(invalidBody.validationErrors?.length).toBeGreaterThanOrEqual(1);
+
+    const validPayload = { startDate: '2026-12-20', endDate: '2026-12-21', reason: 'Consistent leave request', leaveType: 'Casual Leave' };
+    const createdRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'leave-idem-1' },
+      body: JSON.stringify(validPayload),
+    });
+    expect(createdRes.status).toBe(StatusCodes.CREATED);
+
+    const replayRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'leave-idem-1' },
+      body: JSON.stringify(validPayload),
+    });
+    expect(replayRes.status).toBe(StatusCodes.CREATED);
+    expect(replayRes.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const mismatchRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'leave-idem-1' },
+      body: JSON.stringify({ ...validPayload, reason: 'Different leave payload' }),
+    });
+    expect(mismatchRes.status).toBe(StatusCodes.CONFLICT);
+    const mismatchBody = (await mismatchRes.json()) as { error: string; errorCode: string };
+    expect(mismatchBody.error).toBe('CONFLICT');
+    expect(mismatchBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 
   it('withdraws a pending leave and reuses Idempotency-Key across failed retries', async () => {

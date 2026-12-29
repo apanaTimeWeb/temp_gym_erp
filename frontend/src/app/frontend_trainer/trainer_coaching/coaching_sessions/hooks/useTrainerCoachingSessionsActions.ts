@@ -1,5 +1,6 @@
 "use client";
 // DATA FLOW: Session UI events → action hook → Sessions API client → TanStack Query invalidation → Sessions screen.
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useTrainerInfrastructureConfirm } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/TrainerCoachingSessionsuseTrainerInfrastructureConfirm';
@@ -26,12 +27,21 @@ export function useTrainerSessionsActions({ setShowScheduleModal, setAttendanceS
   const { confirm } = useTrainerInfrastructureConfirm();
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
+  const lastPayloadSignatureRef = useRef<Record<string, string>>({});
+
+  const beginForPayload = (actionId: string, signature: string): string => {
+    if (lastPayloadSignatureRef.current[actionId] && lastPayloadSignatureRef.current[actionId] !== signature) actionKeys.clear(actionId);
+    lastPayloadSignatureRef.current[actionId] = signature;
+    return actionKeys.begin(actionId);
+  };
 
   const handleAttendanceSubmit = async (sessionId: string, attendedMemberIds: string[]) => {
     const actionId = `session-attendance-${sessionId}`;
+    const idempotencyKey = beginForPayload(actionId, JSON.stringify([...attendedMemberIds].sort()));
     try {
-      const response = await markAttendance({ id: sessionId, memberIds: attendedMemberIds, idempotencyKey: actionKeys.begin(actionId) });
+      const response = await markAttendance({ id: sessionId, memberIds: attendedMemberIds, idempotencyKey });
       actionKeys.clear(actionId);
+      delete lastPayloadSignatureRef.current[actionId];
       setAttendanceSession(null);
       showSuccess(response.message, actionId);
     } catch (error) {
@@ -67,9 +77,11 @@ export function useTrainerSessionsActions({ setShowScheduleModal, setAttendanceS
 
   const handleScheduleSubmit = async (dto: TrainerSessionsCreateSessionDto): Promise<boolean> => {
     const actionId = 'session-schedule-create';
+    const idempotencyKey = beginForPayload(actionId, JSON.stringify(dto));
     try {
-      const response = await createSession({ dto, idempotencyKey: actionKeys.begin(actionId) });
+      const response = await createSession({ dto, idempotencyKey });
       actionKeys.clear(actionId);
+      delete lastPayloadSignatureRef.current[actionId];
       setShowScheduleModal(false);
 
       // WhatsApp handoff for personal training session

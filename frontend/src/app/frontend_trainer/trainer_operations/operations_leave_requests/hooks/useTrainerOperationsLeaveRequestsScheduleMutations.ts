@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { TrainerScheduleApi } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/api/TrainerOperationsLeaveRequestsScheduleApi';
-import { resolveLeaveRequestsQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsQueryScope';
+import { useLeaveRequestsQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsQueryScope';
 import { TRAINER_SCHEDULE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsScheduleQueryKeys';
 import type {
   TrainerScheduleUpdateAvailabilityMutationVariables,
@@ -15,7 +15,7 @@ import type {
 /** Encapsulates Schedule/Leave mutations so presentation components never access TanStack mutation objects directly. */
 export function useTrainerScheduleMutations() {
   const queryClient = useQueryClient();
-  const scope = resolveLeaveRequestsQueryScope();
+  const scope = useLeaveRequestsQueryScope();
   const invalidateSchedule = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TRAINER_SCHEDULE_QUERY_KEYS.schedule(scope) });
   }, [queryClient, scope]);

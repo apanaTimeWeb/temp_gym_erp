@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Resolves deterministic tenant/branch/user scope for Weekly Availability TanStack Query keys.
-import { getUser } from '@/lib/api';
+import { useMemo } from 'react';
+import { usePermissions } from '@/lib/usePermissions';
 
 export interface TrainerScheduleQueryTenantScope {
   tenantId: string;
@@ -39,8 +40,8 @@ export function normalizeWeeklyAvailabilityQueryScope(
   return { tenantId, branchId, userId };
 }
 
-/** Returns deterministic `{ tenantId, branchId, userId }` scope from host identity accessor. */
-export function resolveWeeklyAvailabilityQueryScope(): TrainerScheduleQueryTenantScope {
-  const user = typeof getUser === 'function' ? (getUser() as SessionIdentityLike | null) : null;
-  return normalizeWeeklyAvailabilityQueryScope(user);
+/** Reactive hook deriving deterministic `{ tenantId, branchId, userId }` scope from verified session identity. */
+export function useWeeklyAvailabilityQueryScope(): TrainerScheduleQueryTenantScope {
+  const { user } = usePermissions();
+  return useMemo(() => normalizeWeeklyAvailabilityQueryScope(user as SessionIdentityLike | null), [user]);
 }

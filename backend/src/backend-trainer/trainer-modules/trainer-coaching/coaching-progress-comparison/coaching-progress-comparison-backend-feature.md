@@ -16,7 +16,7 @@ core_slots_budget: 7
 Read-only cross-member progress comparison workspace returning eligible trainer-assigned members and side-by-side trend snapshots (`improving|plateau|declining|insufficient`) without reading or exposing encrypted medical notes.
 
 ## 2. 1:1 Frontend Mapping & Route Prefix
-Exposes collision-free `/api/v1/trainer/trainer_progress_comparison/{members,snapshots}` so Unit 10's `/api/v1/trainer/trainer_progress_tracking/*` remains untouched (FE `coaching_progress_comparison/config/trainer_coaching_progress_comparison.url_config.ts` currently shares those Unit 10 paths; see §20 `SOURCE_CONFLICT` / `FRONTEND_CHANGE_REQUIRED`).
+Maps 1:1 to `frontend/src/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/` at `/api/v1/trainer/trainer_progress_comparison/{members,snapshots}` (active comparison screen switched from sibling N+1 fan-out to single server aggregation on 2026-12-29).
 
 ## 3. Rule 0I Five-Gate Evaluation
 - (a) Route/tab: Dedicated progress comparison screen.
@@ -76,10 +76,12 @@ All files strictly under Rule 75 ceilings.
 8-state canonical catalog + standalone NestJS harness & seed fixture.
 
 ## 20. Known Contract Gaps & Conflicts
-- `SOURCE_CONFLICT`: FE `coaching_progress_comparison/config/trainer_coaching_progress_comparison.url_config.ts` currently duplicates Unit 10's `/trainer/trainer_progress_tracking/*` paths. Unit 10 serves those routes without collision; comparison-dedicated server aggregation lives on `/api/v1/trainer/trainer_progress_comparison/{members,snapshots}` (`FRONTEND_CHANGE_REQUIRED` if switching FE from client-side fan-out to single server call).
+- RESOLVED (2026-12-29): FE `url_config.ts` and active comparison screen (`useTrainerCoachingProgressComparisonComparisonScreen`) now call `/api/v1/trainer/trainer_progress_comparison/{members,snapshots}` 1:1 (eliminating sibling `/trainer/trainer_progress_tracking/*` calls and N+1 fan-out).
+- NOTE: Dormant legacy helper functions retained in FE under Zero Feature Eviction are marked `@deprecated` and excluded from `url_config.ts`.
 
 ## 21. Portability & Host Requirements
 Requires only `2/7` `@Global()` core contracts listed in `contracts/required-core-contracts.json`.
 
 ## 22. Verification Summary
-Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; live PG runtime remains `DEFERRED_TO_HOST_RUNTIME`.
+- Updated `2026-12-29` (`1.0.1`): Attached `ERROR_CATEGORIES` on typed exceptions (Rule 64), converted HI locales to Devanagari Hindi (Rule 107), and added contract regression tests.
+- Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; both local DBs match all 13 `member_progress_logs` columns and constraints; live PG runtime remains `DEFERRED_TO_HOST_RUNTIME`.

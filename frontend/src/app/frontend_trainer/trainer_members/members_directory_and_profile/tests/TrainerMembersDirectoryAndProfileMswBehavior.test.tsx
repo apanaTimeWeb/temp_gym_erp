@@ -55,11 +55,16 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerMembersMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerMembersMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   replaceTrainerMembersMockMembers([...TRAINER_MEMBERS_MOCK_MEMBERS]);
   navigationState.search = '';
   navigationState.push.mockClear();
@@ -159,6 +164,7 @@ describe('Trainer members_directory_and_profile MSW behavior', () => {
     fireEvent.click(screen.getByTestId('trainer_members-broadcast-submit-button'));
     expect(await screen.findByRole('status')).toHaveTextContent('Broadcast delivered to 10 trainees.');
     expect(capturedKeys).toHaveLength(2);
+    expect(capturedKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(capturedKeys[1]).toBe(capturedKeys[0]);
   });
 
@@ -181,7 +187,7 @@ describe('Trainer members_directory_and_profile MSW behavior', () => {
     renderMembersScreen();
     expect(await screen.findByTestId('trainer_members-members-table_error')).toBeInTheDocument();
 
-    server.resetHandlers(...TrainerMembersMockHandlers);
+    server.resetHandlers(...defaultHandlers);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('trainer_members-members-table-row-MEM-001')).toBeInTheDocument();
   });

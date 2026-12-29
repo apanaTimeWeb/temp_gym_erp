@@ -7,9 +7,9 @@ export const TRAINER_MEMBERS_TRAINER_NOTES_ROUTES = {
 } as const;
 
 export const TRAINER_MEMBERS_TRAINER_NOTES_API = {
-  MEMBERS_SELECTOR: '/trainer/trainer_members/notes-members',
-  MEMBER: (id: string) => `/trainer/trainer_members/${encodeURIComponent(id)}`,
-  NOTES: (id: string) => `/trainer/trainer_members/${encodeURIComponent(id)}/notes`,
+  MEMBERS_SELECTOR: '/api/v1/trainer/trainer_members/notes-members',
+  MEMBER: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}`,
+  NOTES: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}/notes`,
   NOTE_ITEM: (memberId: string, noteId: string) =>
-    `/trainer/trainer_members/${encodeURIComponent(memberId)}/notes/${encodeURIComponent(noteId)}`,
+    `/api/v1/trainer/trainer_members/${encodeURIComponent(memberId)}/notes/${encodeURIComponent(noteId)}`,
 } as const;

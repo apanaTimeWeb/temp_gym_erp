@@ -85,3 +85,4 @@ Requires only `4/7` `@Global()` core contracts listed in `contracts/required-cor
 
 ## 22. Verification Summary
 Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; live PG/Redis runtime remains `DEFERRED_TO_HOST_RUNTIME`.
+- `1.0.1` (`2026-12-29`): Unit 17 (FINAL 17/17) combined FE+BE audit fixes — added `ERROR_CATEGORIES.*` on all 4 typed exceptions (Rule 64), translated HI locale bundles to Devanagari Hindi (Rule 107) with contract tests, verified `trainer_availability` (11 cols, `CHK_tr_avail_dow`, `CHK_tr_avail_time_range`, 2 FKs) read-only on both `smart_gym_tenant_audit_disposable` and `smart_gym_tenant_demo`, and aligned FE `url_config.ts` (`/api/v1`), reactive `usePermissions()`, `@/lib/toast`, and MSW `400`/fingerprint `X-Cache: IDEMPOTENCY_HIT`/`409`.

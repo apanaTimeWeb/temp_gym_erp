@@ -3,6 +3,8 @@
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import {
   TRAINER_MEMBERS_ERROR_CODES,
   TRAINER_MEMBERS_MESSAGES,
@@ -43,7 +45,7 @@ export class TrainerMembersUnauthenticatedException extends TrainerMembersBaseEx
       TRAINER_MEMBERS_ERROR_CODES.UNAUTHENTICATED,
       TRAINER_MEMBERS_MESSAGE_KEY_MAP.UNAUTHENTICATED,
       HttpStatus.UNAUTHORIZED,
-      'UNAUTHORIZED',
+      ERROR_CATEGORIES.UNAUTHORIZED,
     );
   }
 }
@@ -56,7 +58,7 @@ export class TrainerMembersTrainerNotFoundException extends TrainerMembersBaseEx
       TRAINER_MEMBERS_ERROR_CODES.TRAINER_PROFILE_NOT_FOUND,
       TRAINER_MEMBERS_MESSAGE_KEY_MAP.TRAINER_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -69,7 +71,7 @@ export class TrainerMembersMemberNotFoundException extends TrainerMembersBaseExc
       TRAINER_MEMBERS_ERROR_CODES.MEMBER_NOT_FOUND,
       TRAINER_MEMBERS_MESSAGE_KEY_MAP.MEMBER_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -82,7 +84,7 @@ export class TrainerMembersPlanNotFoundException extends TrainerMembersBaseExcep
       TRAINER_MEMBERS_ERROR_CODES.PLAN_NOT_FOUND,
       TRAINER_MEMBERS_MESSAGE_KEY_MAP.PLAN_NOT_FOUND,
       HttpStatus.NOT_FOUND,
-      'NOT_FOUND',
+      ERROR_CATEGORIES.NOT_FOUND,
     );
   }
 }
@@ -95,7 +97,7 @@ export class TrainerMembersInvalidNoteException extends TrainerMembersBaseExcept
       TRAINER_MEMBERS_ERROR_CODES.INVALID_NOTE,
       TRAINER_MEMBERS_MESSAGE_KEY_MAP.INVALID_NOTE,
       HttpStatus.BAD_REQUEST,
-      'BAD_REQUEST',
+      ERROR_CATEGORIES.VALIDATION_ERROR,
     );
   }
 }
@@ -108,7 +110,7 @@ export class TrainerMembersInvalidBroadcastException extends TrainerMembersBaseE
       TRAINER_MEMBERS_ERROR_CODES.INVALID_BROADCAST,
       TRAINER_MEMBERS_MESSAGE_KEY_MAP.INVALID_BROADCAST,
       HttpStatus.BAD_REQUEST,
-      'BAD_REQUEST',
+      ERROR_CATEGORIES.VALIDATION_ERROR,
     );
   }
 }

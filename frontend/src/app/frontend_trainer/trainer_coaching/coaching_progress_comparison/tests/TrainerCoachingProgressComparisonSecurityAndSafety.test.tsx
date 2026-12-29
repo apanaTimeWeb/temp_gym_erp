@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -40,7 +41,14 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerProgressTrackingBrowseMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...TrainerProgressTrackingBrowseMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 describe('coaching_progress_comparison security and safety regressions', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -55,7 +63,7 @@ describe('coaching_progress_comparison security and safety regressions', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 

@@ -3,8 +3,10 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+
+import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
 
 import {
   TRAINER_NOTIFICATION_READ_FILTERS,
@@ -17,27 +19,8 @@ import type {
   TrainerNotificationTypeFilter,
 } from '@/backend-trainer/trainer-modules/trainer-account/account-notifications/notifications-types/trainer-account-notifications.types';
 
-/** Query DTO matching FE pagination, filter, type, search, and RAG parameters 1:1. */
-export class TrainerAccountNotificationsQueryDto {
-  @ApiPropertyOptional({ default: TRAINER_NOTIFICATIONS_BOUNDS.DEFAULT_PAGE, minimum: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page: number = TRAINER_NOTIFICATIONS_BOUNDS.DEFAULT_PAGE;
-
-  @ApiPropertyOptional({
-    default: TRAINER_NOTIFICATIONS_BOUNDS.DEFAULT_LIMIT,
-    minimum: TRAINER_NOTIFICATIONS_BOUNDS.MIN_LIMIT,
-    maximum: TRAINER_NOTIFICATIONS_BOUNDS.MAX_LIMIT,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(TRAINER_NOTIFICATIONS_BOUNDS.MIN_LIMIT)
-  @Max(TRAINER_NOTIFICATIONS_BOUNDS.MAX_LIMIT)
-  limit: number = TRAINER_NOTIFICATIONS_BOUNDS.DEFAULT_LIMIT;
-
+/** Query DTO extending canonical PaginationQueryDto (Rule 94) with FE-aligned notification filters. */
+export class TrainerAccountNotificationsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: TRAINER_NOTIFICATION_READ_FILTERS, default: 'all' })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
@@ -59,9 +42,4 @@ export class TrainerAccountNotificationsQueryDto {
   @IsString()
   @MaxLength(TRAINER_NOTIFICATIONS_BOUNDS.MAX_SEARCH_LENGTH)
   search?: string;
-
-  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json' })
-  @IsOptional()
-  @IsIn(['json', 'rag'])
-  format?: 'json' | 'rag' = 'json';
 }

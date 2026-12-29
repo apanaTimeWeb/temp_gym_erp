@@ -17,10 +17,10 @@ const useQueryClient = vi.fn(() => ({ invalidateQueries }));
 const createTrainerAttendanceRecord = vi.fn();
 const selfCheckInTrainerAttendance = vi.fn();
 const checkOutTrainerAttendance = vi.fn();
-const getUser = vi.fn(() => ({ id: 'trainer-1' }));
+const usePermissions = vi.fn(() => ({ can: () => false, user: { id: 'trainer-1' } }));
 
 vi.mock('@tanstack/react-query', () => ({ useMutation, useQueryClient }));
-vi.mock('@/lib/api', () => ({ getUser }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions }));
 vi.mock('@/app/frontend_trainer/trainer_operations/operations_member_attendance/api/TrainerOperationsMemberAttendanceAttendanceApi', () => ({ createTrainerAttendanceRecord, selfCheckInTrainerAttendance, checkOutTrainerAttendance }));
 
 describe('useTrainerAttendanceMutations', () => {

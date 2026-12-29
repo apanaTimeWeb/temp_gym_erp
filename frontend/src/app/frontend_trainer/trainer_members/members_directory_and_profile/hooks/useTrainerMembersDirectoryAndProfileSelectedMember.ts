@@ -2,10 +2,9 @@
 // RESPONSIBILITY: Reads the selected member entity from TanStack Query using the URL-synchronized record identity.
 // DATA FLOW: URL `id` -> Zustand identity mirror -> TrainerMembersApi.fetchMemberById -> TanStack Query -> profile UI.
 import { useQuery } from '@tanstack/react-query';
-import { getUser } from '@/lib/api';
 import { TrainerMembersApi } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
 import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
-import { getTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
+import { useTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
 import { useTrainerMembersStore } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/state/useTrainerMembersDirectoryAndProfileStore';
 
 /**
@@ -14,7 +13,7 @@ import { useTrainerMembersStore } from '@/app/frontend_trainer/trainer_members/m
  */
 export function useTrainerMembersSelectedMember() {
   const memberId = useTrainerMembersStore((state) => state.selectedMemberId);
-  const scope = getTrainerMembersQueryScope(typeof getUser === 'function' ? getUser() : null);
+  const scope = useTrainerMembersQueryScope();
   const query = useQuery({
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(memberId ?? '', scope),
     queryFn: async () => {

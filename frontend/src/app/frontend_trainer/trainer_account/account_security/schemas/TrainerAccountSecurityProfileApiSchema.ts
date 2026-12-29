@@ -11,6 +11,16 @@ function isSafeHttpPhotoUrl(raw: string): boolean {
   }
 }
 
+/** 1:1 Zod schema matching backend GET /api/v1/trainer/trainer_profile/security posture response. */
+export const TrainerAccountSecurityPostureSchema = z.object({
+  id: z.string().min(1),
+  email: z.string().email(),
+  mfaEnabled: z.boolean(),
+  accountActive: z.boolean(),
+  activeSessionCount: z.number().int().nonnegative(),
+  passwordLastUpdatedAt: z.string().min(1),
+});
+
 export const TrainerAccountSecurityDataSchema = z.object({
   id: z.string(),
   name: z.string(),

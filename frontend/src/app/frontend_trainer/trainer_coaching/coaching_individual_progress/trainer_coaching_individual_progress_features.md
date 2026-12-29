@@ -22,7 +22,7 @@ Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coachin
 - (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }` + local Zustand UI state).
 - (c) Counted executable business files: 54 non-infra files (plus 28 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
 - (d) Independently testable: Yes (22 Vitest files + isolated MSW scenario harness).
-- (e) Backend entity lifecycle & 1:1 API contract: Yes (`/trainer/trainer_progress_tracking/*`; backend controller verification `CONTRACT_MISSING`).
+- (e) Backend entity lifecycle & 1:1 API contract: Yes (`/api/v1/trainer/trainer_progress_tracking/*`; 1:1 BE owner `coaching-individual-progress` verified).
 - **Split decision:** Keep cohesive — the active route (`Main.tsx`) passes `enableComparison: false` and renders only the single-member progress workflow. Retained comparison helper components (`ComparisonChart`, `ComparisonDelta`, `ComparisonTable`, `ComparisonView`, `MemberSelector`, `ComparisonSnapshotBuilder`, `ProgressTrackingMain`) are preserved under Zero Feature Eviction (not deleted), while comparison remains owned by sibling `coaching_progress_comparison`.
 
 ## 3. User Stories
@@ -37,16 +37,16 @@ Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_individual_prog
 `TrainerProgressTrackingProgressEntry`, `TrainerProgressTrackingProgressSummary`, `TrainerProgressTrackingProgressMemberBasic`, `TrainerProgressTrackingCreateProgressEntryDto`, `TrainerProgressQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-Backend RBAC/tenant enforcement is `CONTRACT_MISSING` (frontend-only repo). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
+Backend RBAC (`@Roles(UserRole.TRAINER)`) and dual-layer tenant isolation (`gym_id`, `branch_id`, `pt_assignments` ownership, `deleted_at IS NULL`) are enforced in `coaching-individual-progress`. Frontend query keys use reactive `useIndividualProgressQueryScope()` (via `@/lib/usePermissions`) returning deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when unauthenticated).
 
 ## 7. API Contracts
 Owned by `config/trainer_coaching_individual_progress.url_config.ts` (`TRAINER_COACHING_INDIVIDUAL_PROGRESS_API`):
-- `GET /trainer/trainer_progress_tracking/members`
-- `GET /trainer/trainer_progress_tracking/:memberId/entries`
-- `POST /trainer/trainer_progress_tracking/:memberId/entries`
-- `PATCH /trainer/trainer_progress_tracking/:memberId/entries/:entryId`
-- `DELETE /trainer/trainer_progress_tracking/:memberId/entries/:entryId`
-- `GET /trainer/trainer_progress_tracking/:memberId/summary`
+- `GET /api/v1/trainer/trainer_progress_tracking/members`
+- `GET /api/v1/trainer/trainer_progress_tracking/:memberId/entries`
+- `POST /api/v1/trainer/trainer_progress_tracking/:memberId/entries`
+- `PATCH /api/v1/trainer/trainer_progress_tracking/:memberId/entries/:entryId`
+- `DELETE /api/v1/trainer/trainer_progress_tracking/:memberId/entries/:entryId`
+- `GET /api/v1/trainer/trainer_progress_tracking/:memberId/summary`
 
 All calls invoke `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerProgressTrackingApiError` on failure envelopes.
 
@@ -103,3 +103,11 @@ Copy `coaching_individual_progress/` with `contracts/`, `config/`, `locales/`, `
 - Fixed `TS2339` (`activeTenantId`/`gymId` missing on host `UserProfile`) in `utils/TrainerCoachingIndividualProgressQueryScope.ts` while preserving deterministic `{ tenantId, branchId, userId }` slots.
 - Removed `dark:[color-scheme:dark]` overrides from `FilterBar.tsx` and `Modal.tsx`.
 - Replaced magic HTTP status codes with `StatusCodes` in `MswBehavior.test.tsx`, `ApiBehavior.test.ts`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.
+
+### Combined FE+BE Audit Repair Addendum — 2026-12-29
+- Added canonical `/api/v1` prefix to `TRAINER_COACHING_INDIVIDUAL_PROGRESS_API`, MSW browse/mutation handlers, and MSW tests.
+- Replaced raw `sonner` import in `useTrainerInfrastructureFeedback.ts` with canonical `@/lib/toast` wrapper (plus `host-stubs.d.ts` declarations for `@/lib/usePermissions` and `@/lib/toast`).
+- Added reactive `useIndividualProgressQueryScope()` hook using `@/lib/usePermissions` and wired it across Query, Mutations, and ComparisonQueries hooks (fixing missing scope in `ComparisonQueries`).
+- Aligned Zod schema & modal HTML bounds for `chestCm`/`waistCm`/`hipCm` (`10..300`) with BE DTO.
+- Added `Idempotency-Key` payload-signature rotation on edited failed retry in `useTrainerProgressTrackingMain`.
+- Fixed MSW parity: `totalPages: 0` on empty results, `201 Created` on POST, `400 VALIDATION.DTO.FAILED` instead of `422`, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on divergent payload.

@@ -11,18 +11,23 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   const response = body as Record<string, unknown>;
   const success = response.success === true;
   const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
+  const defaultError = statusCode === StatusCodes.CONFLICT ? 'Conflict' : 'Bad Request';
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : defaultError,
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
-  }, { ...init, status: success ? init?.status : statusCode });
+  }, { ...init, status: success ? (init?.status ?? StatusCodes.OK) : statusCode });
 };
 
-const replayedAdvanceKeys = new Map<string, string>();
+const toValidationErrors = (issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>) =>
+  issues.map((issue) => ({ field: issue.path.map(String).join('.') || 'payload', message: issue.message }));
+
+const replayedAdvanceKeys = new Map<string, { fingerprint: string; message: string }>();
 
 export const TrainerEarningsMockHandlers = [
   http.get(`*${TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API.DATA}`, async ({ request }) => {
@@ -73,7 +78,7 @@ export const TrainerEarningsMockHandlers = [
         historyTotal: filteredHistory.length,
         historyPage: page,
         historyLimit: limit,
-        totalPages: Math.max(1, Math.ceil(filteredHistory.length / limit)),
+        totalPages: filteredHistory.length === 0 ? 0 : Math.ceil(filteredHistory.length / limit),
       },
     });
   }),
@@ -81,16 +86,29 @@ export const TrainerEarningsMockHandlers = [
   http.post(`*${TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API.ADVANCE_REQUEST}`, async ({ request }) => {
     await delay(50);
     const key = request.headers.get('Idempotency-Key')?.trim() ?? '';
-    const raw = await request.json();
+    const rawText = await request.text();
+    let raw: unknown;
+    try {
+      raw = JSON.parse(rawText);
+    } catch {
+      return trainerMockJson({ success: false, message: 'Invalid advance request JSON.', error: 'Bad Request', errorCode: 'VALIDATION.DTO.FAILED', validationErrors: [{ field: 'body', message: 'Invalid JSON payload' }], data: null }, { status: StatusCodes.BAD_REQUEST });
+    }
     const parsed = TrainerEarningsAdvanceRequestSchema.safeParse(raw);
     if (!parsed.success) {
-      return trainerMockJson({ success: false, message: 'Invalid advance request fields.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+      return trainerMockJson({ success: false, message: 'Invalid advance request fields.', error: 'Bad Request', errorCode: 'VALIDATION.DTO.FAILED', validationErrors: toValidationErrors(parsed.error.issues), data: null }, { status: StatusCodes.BAD_REQUEST });
     }
     if (key && replayedAdvanceKeys.has(key)) {
-      return trainerMockJson({ success: true, message: replayedAdvanceKeys.get(key)!, data: null });
+      const entry = replayedAdvanceKeys.get(key)!;
+      if (entry.fingerprint !== rawText) {
+        return trainerMockJson(
+          { success: false, message: 'Idempotency-Key was already used with a different request payload.', error: 'Conflict', errorCode: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH', data: null },
+          { status: StatusCodes.CONFLICT },
+        );
+      }
+      return trainerMockJson({ success: true, message: entry.message, data: null }, { status: StatusCodes.CREATED, headers: { 'X-Cache': 'IDEMPOTENCY_HIT' } });
     }
     const message = 'Advance payout request submitted.';
-    if (key) replayedAdvanceKeys.set(key, message);
-    return trainerMockJson({ success: true, message, data: null });
+    if (key) replayedAdvanceKeys.set(key, { fingerprint: rawText, message });
+    return trainerMockJson({ success: true, message, data: null }, { status: StatusCodes.CREATED });
   }),
 ];

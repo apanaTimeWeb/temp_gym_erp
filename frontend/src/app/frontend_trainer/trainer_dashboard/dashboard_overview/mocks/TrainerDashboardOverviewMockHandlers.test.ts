@@ -25,7 +25,7 @@ describe('TrainerDashboardMockHandlers', () => {
     expect(currentMonth.requestId).toEqual(expect.any(String));
     expect(currentMonth.data).toEqual(TRAINER_DASHBOARD_MOCK_DASHBOARD_STATS);
     expect(oldResponse.status).toBe(501);
-    expect(lastMonth).toMatchObject({ success: false, data: null, errorCode: 'MOCK_RANGE_NOT_AVAILABLE', statusCode: 501 });
+    expect(lastMonth).toMatchObject({ success: false, data: null, error: 'Not Implemented', errorCode: 'MOCK_RANGE_NOT_AVAILABLE', statusCode: 501 });
     expect(lastMonth.requestId).toEqual(expect.any(String));
   });
 });

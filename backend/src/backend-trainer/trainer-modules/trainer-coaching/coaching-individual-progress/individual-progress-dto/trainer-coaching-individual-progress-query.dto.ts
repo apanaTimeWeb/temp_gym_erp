@@ -6,6 +6,8 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 
+import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
+
 import {
   TRAINER_PROGRESS_BOUNDS,
   TRAINER_PROGRESS_SORT_DIRECTIONS,
@@ -17,15 +19,11 @@ import type {
   TrainerProgressSortField,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-types/trainer-coaching-individual-progress.types';
 
-/** Query DTO supporting pagination, allowlisted sorting, and ?format=rag. */
-export class ProgressEntriesQueryDto {
-  @ApiPropertyOptional({ default: TRAINER_PROGRESS_BOUNDS.DEFAULT_PAGE, minimum: 1 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
-  page: number = TRAINER_PROGRESS_BOUNDS.DEFAULT_PAGE;
-
+/** Query DTO extending canonical PaginationQueryDto with allowlisted sorting and ?format=rag (Rule 94). */
+export class ProgressEntriesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ default: TRAINER_PROGRESS_BOUNDS.DEFAULT_LIMIT, minimum: 1, maximum: 100 })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(TRAINER_PROGRESS_BOUNDS.MAX_LIMIT)
-  limit: number = TRAINER_PROGRESS_BOUNDS.DEFAULT_LIMIT;
+  override limit: number = TRAINER_PROGRESS_BOUNDS.DEFAULT_LIMIT;
 
   @ApiPropertyOptional({ enum: TRAINER_PROGRESS_SORT_FIELDS, default: 'date' })
   @IsOptional() @IsIn(TRAINER_PROGRESS_SORT_FIELDS)
@@ -34,8 +32,4 @@ export class ProgressEntriesQueryDto {
   @ApiPropertyOptional({ enum: TRAINER_PROGRESS_SORT_DIRECTIONS, default: 'desc' })
   @IsOptional() @IsIn(TRAINER_PROGRESS_SORT_DIRECTIONS)
   sortDirection: TrainerProgressSortDirection = 'desc';
-
-  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json' })
-  @IsOptional() @IsIn(['json', 'rag'])
-  format?: 'json' | 'rag' = 'json';
 }

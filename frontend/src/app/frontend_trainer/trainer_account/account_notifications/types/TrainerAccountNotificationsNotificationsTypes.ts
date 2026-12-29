@@ -7,6 +7,12 @@ export type TrainerNotificationsTrainerNotificationType = (typeof TRAINER_NOTIFI
 export type TrainerNotificationsReadFilter = 'all' | 'unread';
 export type TrainerNotificationsCategoryFilter = 'ALL' | TrainerNotificationsTrainerNotificationType;
 
+export interface TrainerNotificationsListQueryFilters {
+  readonly filter?: TrainerNotificationsReadFilter;
+  readonly type?: TrainerNotificationsCategoryFilter;
+  readonly search?: string;
+}
+
 export interface TrainerNotificationsQueryTenantScope {
   readonly tenantId: string | null;
   readonly branchId?: string | null;

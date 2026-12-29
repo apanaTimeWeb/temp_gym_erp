@@ -24,6 +24,9 @@ const FORM_ERROR_KEY_SET = new Set([
   'ERR_PLAN_NAME_MIN',
   'ERR_PLAN_NAME_MAX',
   'ERR_GOAL_REQUIRED',
+  'ERR_GOAL_MIN',
+  'ERR_GOAL_MAX',
+  'ERR_WHOLE_NUMBER',
   'ERR_CALORIES_MIN',
   'ERR_CALORIES_MAX',
   'ERR_PROTEIN_MIN',
@@ -34,6 +37,7 @@ const FORM_ERROR_KEY_SET = new Set([
   'ERR_FATS_MAX',
   'ERR_DESCRIPTION_MAX',
   'ERR_MEALS_MIN',
+  'ERR_MEALS_MAX',
 ]);
 
 /** Validated create/edit/duplicate Diet Plan dialog with retry-safe idempotency and dirty close guard. */
@@ -50,6 +54,7 @@ export default function TrainerLibraryDietFormModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const isEdit = Boolean(plan);
   const { begin, clear } = useTrainerInfrastructureIdempotencyKey();
+  const lastPayloadSignatureRef = useRef<Record<string, string>>({});
 
   const resolveFieldError = (message?: string): string => {
     if (!message) return t('TEXT_GENERIC_REQUEST_ERROR');
@@ -81,6 +86,7 @@ export default function TrainerLibraryDietFormModal({
   const handleGuardedClose = () => {
     void guardNavigation(() => {
       clear(actionScope);
+      delete lastPayloadSignatureRef.current[actionScope];
       onClose();
     });
   };
@@ -91,12 +97,19 @@ export default function TrainerLibraryDietFormModal({
 
   const handleFormSubmit = async (values: TrainerLibraryDietPlanFormValues) => {
     if (isSaving) return;
+    const signature = JSON.stringify(values);
+    const prevSignature = lastPayloadSignatureRef.current[actionScope];
+    if (prevSignature !== undefined && prevSignature !== signature) {
+      clear(actionScope);
+    }
+    lastPayloadSignatureRef.current[actionScope] = signature;
     const idempotencyKey = begin(actionScope);
     try {
       await onSubmit(values, idempotencyKey);
       clear(actionScope);
+      delete lastPayloadSignatureRef.current[actionScope];
     } catch {
-      // Keep idempotency key and entered values for safe retry.
+      // Keep idempotency key and entered values for identical retry; rotate automatically if edited.
     }
   };
 
@@ -200,7 +213,7 @@ export default function TrainerLibraryDietFormModal({
             <textarea
               id="diet-description"
               rows={2}
-              maxLength={1000}
+              maxLength={300}
               aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? 'diet-description-error' : undefined}
               {...register('description')}
@@ -218,22 +231,22 @@ export default function TrainerLibraryDietFormModal({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-input p-3.5 rounded-xl border border-border">
               <div>
                 <label htmlFor="macro-calories" className="block text-xs text-text-secondary mb-1">{t('TEXT_CALORIES_KCAL_LABEL')}</label>
-                <input id="macro-calories" type="number" min={100} max={15000} aria-invalid={Boolean(errors.calories)} aria-describedby={errors.calories ? 'macro-calories-error' : undefined} {...register('calories', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+                <input id="macro-calories" type="number" step={1} min={100} max={15000} aria-invalid={Boolean(errors.calories)} aria-describedby={errors.calories ? 'macro-calories-error' : undefined} {...register('calories', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
                 {errors.calories && <p id="macro-calories-error" role="alert" className="text-xs text-danger-text mt-0.5">{resolveFieldError(errors.calories.message)}</p>}
               </div>
               <div>
                 <label htmlFor="macro-protein" className="block text-xs text-text-secondary mb-1">{t('TEXT_PROTEIN_G_LABEL')}</label>
-                <input id="macro-protein" type="number" min={0} max={1000} aria-invalid={Boolean(errors.protein)} aria-describedby={errors.protein ? 'macro-protein-error' : undefined} {...register('protein', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+                <input id="macro-protein" type="number" step={1} min={0} max={1000} aria-invalid={Boolean(errors.protein)} aria-describedby={errors.protein ? 'macro-protein-error' : undefined} {...register('protein', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
                 {errors.protein && <p id="macro-protein-error" role="alert" className="text-xs text-danger-text mt-0.5">{resolveFieldError(errors.protein.message)}</p>}
               </div>
               <div>
                 <label htmlFor="macro-carbs" className="block text-xs text-text-secondary mb-1">{t('TEXT_CARBS_G_LABEL')}</label>
-                <input id="macro-carbs" type="number" min={0} max={2000} aria-invalid={Boolean(errors.carbs)} aria-describedby={errors.carbs ? 'macro-carbs-error' : undefined} {...register('carbs', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+                <input id="macro-carbs" type="number" step={1} min={0} max={2000} aria-invalid={Boolean(errors.carbs)} aria-describedby={errors.carbs ? 'macro-carbs-error' : undefined} {...register('carbs', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
                 {errors.carbs && <p id="macro-carbs-error" role="alert" className="text-xs text-danger-text mt-0.5">{resolveFieldError(errors.carbs.message)}</p>}
               </div>
               <div>
                 <label htmlFor="macro-fats" className="block text-xs text-text-secondary mb-1">{t('TEXT_FATS_G_LABEL')}</label>
-                <input id="macro-fats" type="number" min={0} max={1000} aria-invalid={Boolean(errors.fats)} aria-describedby={errors.fats ? 'macro-fats-error' : undefined} {...register('fats', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+                <input id="macro-fats" type="number" step={1} min={0} max={1000} aria-invalid={Boolean(errors.fats)} aria-describedby={errors.fats ? 'macro-fats-error' : undefined} {...register('fats', { valueAsNumber: true })} className="w-full min-h-11 px-2.5 py-1.5 bg-card border border-border-input rounded-lg text-sm text-text-primary font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
                 {errors.fats && <p id="macro-fats-error" role="alert" className="text-xs text-danger-text mt-0.5">{resolveFieldError(errors.fats.message)}</p>}
               </div>
             </div>

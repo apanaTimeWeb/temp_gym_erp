@@ -19,12 +19,14 @@ import {
 export default function TrainerNotificationsContent() {
   const t = useTranslations('TRAINER_NOTIFICATIONS');
   const {
-    notifications, unreadCount, isPending, isError, hasMore, loadingMore, loadMore,
+    notifications, totalCount, unreadCount, isPending, isError, hasMore, loadingMore, loadMore,
     retry, retryPending, markAllAsRead, markAsRead, isOnline, offlineMessage,
     markAsReadPendingId, markAllAsReadPending,
     readFilter, setReadFilter, typeFilter, setTypeFilter,
     searchQuery, debouncedSearchQuery, setSearchQuery, clearFilters,
   } = useTrainerNotificationsLogic();
+
+  const resolvedTotalCount = totalCount ?? notifications.length;
 
   const activeSearch = debouncedSearchQuery ?? searchQuery ?? '';
   const activeReadFilter = readFilter ?? 'all';
@@ -148,9 +150,9 @@ export default function TrainerNotificationsContent() {
             onTypeFilterChange={setTypeFilter}
             readFilter={activeReadFilter}
             onReadFilterChange={setReadFilter}
-            totalCount={notifications.length}
+            totalCount={resolvedTotalCount}
             unreadCount={unreadCount}
-            hasActiveFilters={hasActiveFilters && notifications.length > 0}
+            hasActiveFilters={hasActiveFilters}
             onClearFilters={clearFilters}
           />
 
@@ -166,14 +168,14 @@ export default function TrainerNotificationsContent() {
             >
               <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
                 <div aria-live="polite" className="px-4 sm:px-6 py-3 border-b border-border bg-surface-highlight flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-text-secondary">
-                  <span>{t('TEXT_SHOWING_COUNT', { shown: displayedNotifications.length, total: notifications.length })}</span>
+                  <span>{t('TEXT_SHOWING_COUNT', { shown: displayedNotifications.length, total: resolvedTotalCount })}</span>
                   <span>{unreadCount > 0 ? t('TEXT_UNREAD_REMAINING', { count: unreadCount }) : t('TEXT_ALL_CAUGHT_UP')}</span>
                 </div>
                 <TrainerNotificationsList
                   notifications={displayedNotifications}
                   onMarkAsRead={markAsRead}
                   pendingNotificationId={markAsReadPendingId}
-                  hasActiveFilters={hasActiveFilters && notifications.length > 0}
+                  hasActiveFilters={hasActiveFilters}
                   onClearFilters={clearFilters}
                 />
               </div>

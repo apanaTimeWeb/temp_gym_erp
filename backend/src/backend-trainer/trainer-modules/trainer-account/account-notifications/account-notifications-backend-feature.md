@@ -3,7 +3,7 @@ feature: trainer-account-notifications
 owner_role: trainer
 module_version: "1.0.0"
 api_contract_source: frontend/src/app/frontend_trainer/trainer_account/account_notifications/config/trainer_account_notifications.url_config.ts
-last_verified_date: "2026-12-28"
+last_verified_date: "2026-12-29"
 last_verified_commit: working-tree
 documentation_status: VERIFIED_SOURCE_RUNTIME_DEFERRED
 portability_score: "13/14 (live PG/Redis deferred)"
@@ -70,7 +70,7 @@ See [account-notifications-backend-contract.md](./account-notifications-backend-
 
 ## 9. Repository Layer & Query Methods
 Concern-split (Rule 7):
-- `TrainerAccountNotificationsReadRepository`: `findNotifications`.
+- `TrainerAccountNotificationsReadRepository`: `findNotifications` (escapes PostgreSQL `LIKE`/`ILIKE` wildcards `\`, `%`, `_` with `ESCAPE '\\'`).
 - `TrainerAccountNotificationsWriteRepository`: `lockByIdForRecipient`, `markReadIfUnread`, `markAllUnreadRead`, `recordEventAndAudit`.
 All SQL parameterized (`$1`..`$n`), quoted identifiers, `extractReturningRows()` normalized (Rule 70).
 
@@ -111,9 +111,9 @@ All files strictly under Rule 75 ceilings (no `ARCHITECTURE-EXCEPTION` required)
 
 ## 18. ADR & Known Contract Gaps
 1. **No `type`, `action_url`, `related_entity_*`, or `metadata` columns on `TENANT_DB.notifications` (`CONTRACT_MISSING`):** Mapper emits `type: 'SYSTEM'` and `metadata: { severity }`. Filtering by `MEMBER|WORKOUT|ATTENDANCE` returns empty `{ notifications: [], total: 0 }` honestly.
-2. **Mixed FE route prefixes (`VERIFIED`):** FE `url_config.ts` uses `/trainer/notifications` for `GET` and `/trainer/trainer_notifications/*` for `PATCH`; BE matches both paths verbatim 1:1.
+2. **Mixed FE route prefixes (`VERIFIED`):** FE `url_config.ts` uses `/api/v1/trainer/notifications` for `GET` and `/api/v1/trainer/trainer_notifications/*` for `PATCH`; BE matches both paths verbatim 1:1.
 3. **WS path (`NOT_HTTP`):** `/trainer/trainer_notifications/ws` is a Socket.IO client registry key attaching to the host shared Socket.IO adapter (`Rule 104`/`111`), not a REST controller route.
-4. **FE `url_config.ts` prefix:** FE omits `/api/v1` prefix (Rule 26).
+4. **Canonical `/api/v1` parity (`VERIFIED`):** FE `url_config.ts` REST paths now carry `/api/v1` matching `backend/src/main.ts` and `frontend/next.config.ts` rewrites (Rule 26).
 
 ## 19. Rule Compliance Checklist
 Complies with Rules `0A.1`, `0A.2`, `0E`, `0F`, `0G`, `0G-B`, `0H`, `0I`, `1–7`, `8A.1`, `8B`, `8C`, `9`, `10`, `12`, `14`, `15`, `17`, `18`, `19`, `26`, `28`, `29`, `30`, `36`, `37`, `38`, `39A`, `39B`, `41`, `44`, `46`, `48`, `49`, `50`, `56`, `57`, `62`, `64`, `69`, `70`, `71`, `75`, `76`, `78`, `79`, `80`, `82`, `82A`, `83`, `84`, `85`, `86`, `87`, `88`, `89`, `92`, `94`, `95`, `101`, `103`, `107`, `111`, `115`, `116`, `117`. Live PG/Redis runtime checks `DEFERRED_TO_HOST_RUNTIME`.
@@ -131,4 +131,5 @@ Complies with Rules `0A.1`, `0A.2`, `0E`, `0F`, `0G`, `0G-B`, `0H`, `0I`, `1–7
 4. Import `AccountNotificationsModule` in `TrainerAccountModule`.
 
 ## 22. Deliverables & Version History
-- `1.0.0` (`2026-12-28`): Initial full implementation & verification (Unit 3/17 of `backend-trainer`). Completes all **3/3** submodules inside `trainer-account`! No Selenium/E2E artifacts (`EXPLICITLY_SKIPPED_BY_USER`). Live PG/Redis runtime `DEFERRED_TO_HOST_RUNTIME`.
+- `1.0.1` (`2026-12-29`): Extended `PaginationQueryDto` (Rule 94), escaped `ILIKE` wildcards (`ESCAPE '\\'`, Rule 92), converted HI locale bundles to Devanagari (Rule 107), and aligned FE `/api/v1` + server-side filter integration (`Rule 26`/`67`). No Selenium/E2E edits; live PG/Redis runtime `DEFERRED_TO_HOST_RUNTIME`.
+- `1.0.0` (`2026-12-28`): Initial full implementation & verification.

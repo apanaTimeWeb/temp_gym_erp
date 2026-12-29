@@ -36,7 +36,18 @@ vi.mock('@/lib/api', async (importOriginal) => {
   };
 });
 
-const server = setupServer(...TrainerScheduleMockHandlers);
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'trainer-1', tenantId: 'gym-alpha', role: 'TRAINER', name: 'Coach Alex' },
+  }),
+}));
+
+const defaultHandlers = [
+  ...TrainerScheduleMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 const apiBase = env.NEXT_PUBLIC_API_URL;
 
 function createWrapper() {
@@ -59,7 +70,7 @@ afterAll(() => server.close());
 beforeEach(() => {
   vi.clearAllMocks();
   resetTrainerScheduleMockData();
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
 });
 
 describe('OperationsWeeklyAvailability MSW end-to-end flows', () => {
@@ -125,6 +136,47 @@ describe('OperationsWeeklyAvailability MSW end-to-end flows', () => {
     expect(seenKeys).toHaveLength(2);
     expect(seenKeys[0]).toBeTruthy();
     expect(seenKeys[1]).toBe(seenKeys[0]);
+  }, 20000);
+
+  it('returns 400 VALIDATION.DTO.FAILED, replays with X-Cache: IDEMPOTENCY_HIT, and 409 on payload mismatch', async () => {
+    const endpoint = `${apiBase}${TRAINER_OPERATIONS_WEEKLY_AVAILABILITY_API.AVAILABILITY}`;
+    const invalidRes = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'wa-invalid-1' },
+      body: JSON.stringify([{ day: 'Monday', isAvailable: true, startTime: '18:00', endTime: '06:00' }]),
+    });
+    expect(invalidRes.status).toBe(StatusCodes.BAD_REQUEST);
+    const invalidBody = (await invalidRes.json()) as { error: string; errorCode: string; validationErrors?: unknown[] };
+    expect(invalidBody.error).toBe('VALIDATION_ERROR');
+    expect(invalidBody.errorCode).toBe('VALIDATION.DTO.FAILED');
+    expect(invalidBody.validationErrors?.length).toBeGreaterThanOrEqual(1);
+
+    const payload = TRAINER_SCHEDULE_MOCK_AVAILABILITY;
+    const okRes = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'wa-idem-1' },
+      body: JSON.stringify(payload),
+    });
+    expect(okRes.status).toBe(StatusCodes.OK);
+
+    const replayRes = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'wa-idem-1' },
+      body: JSON.stringify(payload),
+    });
+    expect(replayRes.status).toBe(StatusCodes.OK);
+    expect(replayRes.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const mutated = payload.map((slot, idx) => (idx === 0 ? { ...slot, isAvailable: !slot.isAvailable } : slot));
+    const conflictRes = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'wa-idem-1' },
+      body: JSON.stringify(mutated),
+    });
+    expect(conflictRes.status).toBe(StatusCodes.CONFLICT);
+    const conflictBody = (await conflictRes.json()) as { error: string; errorCode: string };
+    expect(conflictBody.error).toBe('CONFLICT');
+    expect(conflictBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 
   it('asks for confirmation before discarding unsaved availability edits', async () => {

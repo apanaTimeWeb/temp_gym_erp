@@ -111,11 +111,20 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 
 The Security leaf owns profile context read and password update only. The unused profile PATCH API method, profile-update mock handler, and Security-local profile-update payload type have been removed. The active password API, password validation, password form, and profile GET behavior remain unchanged.
 
-## Known Contract & Host Gaps (Verified 2026-12-22)
-- Backend source code is absent in this repository (`CONTRACT_MISSING`): verify whether `/trainer/profile` and `/trainer/trainer_profile/password` match real backend controllers and confirm server-side RBAC/password policy.
-- Host `src/lib/session_identity.ts` returns `null` from synchronous `getUser()`; query keys now always emit `['trainer_profile', tenantId, branchId, userId, 'profile']`.
-- Host `src/lib/toast.ts` is absent; `TrainerAccountSecurityuseTrainerInfrastructureFeedback.ts` imports `sonner` directly with deterministic `{ id }`.
+## Known Contract & Host Gaps (Updated 2026-12-29)
+- Backend owner exists at `backend/src/backend-trainer/trainer-modules/trainer-account/account-security/` serving `GET /api/v1/trainer/trainer_profile/security` and `PATCH /api/v1/trainer/trainer_profile/password`.
+- `url_config.ts` now uses 1:1 owned `/api/v1/trainer/trainer_profile/security` (removed sibling `account-personal-profile` `/trainer/profile` read) and `/api/v1/trainer/trainer_profile/password`.
+- `useTrainerAccountSecurityProfileLogic.ts` and `useTrainerAccountSecurityProfileMutations.ts` now consume `usePermissions()` (`@/lib/usePermissions`, backed by `getVerifiedSessionUser()` + `subscribeSessionInvalidated()`). Host `UserProfile` omits `branchId` (`CONTRACT_MISSING`), defaulting safely to `null` (`all` scope bucket).
+- `TrainerAccountSecurityuseTrainerInfrastructureFeedback.ts` now imports `@/lib/toast` (wrapping `sonner` with deterministic `{ id }`).
 - Host `src/config/env.ts` lacks Zod validation (out of Unit 3 scope).
+
+## Unit 3 Integrated FE+BE Repair Addendum — 2026-12-29
+- Resolved P0 1:1 ownership: replaced sibling `GET /trainer/profile` read with owning `GET /api/v1/trainer/trainer_profile/security` and rendered live MFA, active session count, and account active posture telemetry.
+- Aligned both API paths in `url_config.ts` to `/api/v1/trainer/trainer_profile/{security,password}` and isolated query key namespace to `trainer_account_security`.
+- Migrated legacy `getUser()` to `usePermissions()` and raw `sonner` to `@/lib/toast`; added matching stubs in `contracts/host-stubs.d.ts`.
+- Added in-memory password attempt signature comparison to rotate `Idempotency-Key` when user edits password fields after a failed save (reuses key on identical retry; zero plaintext persistence).
+- Aligned `TrainerAccountSecurityTrainerPasswordFormSchema` with backend `@MaxLength(128)` (`ERR_PASSWORD_TOO_LONG` in EN+HI) and upgraded MSW handlers/idempotency replay helper to emit `400 VALIDATION.DTO.FAILED` + `validationErrors[]`, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+- Live browser/Playwright/Redis runtime verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## Unit 3 Source Repair Addendum — 2026-12-22
 - Aligned `contracts/host-stubs.d.ts` 1:1 with host `src/lib/api.ts`, `src/lib/socket.ts`, and added missing `@/config/env` stub (`STANDALONE_TSC_EXIT=0`).

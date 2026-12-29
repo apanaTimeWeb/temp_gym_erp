@@ -4,13 +4,13 @@
 import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import {
   createTrainerAttendanceRecord,
   checkOutTrainerAttendance,
   selfCheckInTrainerAttendance,
 } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/api/TrainerOperationsMemberAttendanceAttendanceApi';
-import { resolveMemberAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceQueryScope';
+import { useMemberAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceQueryScope';
 import { TRAINER_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceQueryKeys';
 import type {
   TrainerAttendanceCheckOutMutationVariables,
@@ -21,7 +21,8 @@ import type {
 /** Encapsulates all Attendance write operations with tenant/user-scoped invalidation. */
 export function useTrainerAttendanceMutations() {
   const queryClient = useQueryClient();
-  const scope = resolveMemberAttendanceQueryScope();
+  const { user } = usePermissions();
+  const scope = useMemberAttendanceQueryScope();
   const invalidateAttendance = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.recordsAll(scope) });
     void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.stats(scope) });
@@ -39,7 +40,6 @@ export function useTrainerAttendanceMutations() {
   });
   const selfCheckInMutation = useMutation({
     mutationFn: ({ idempotencyKey }: TrainerAttendanceSelfMutationVariables) => {
-      const user = getUser();
       if (!user?.id) throw new Error('Trainer ID not found');
       return selfCheckInTrainerAttendance(String(user.id), idempotencyKey);
     },
@@ -47,7 +47,6 @@ export function useTrainerAttendanceMutations() {
   });
   const selfCheckOutMutation = useMutation({
     mutationFn: ({ idempotencyKey }: TrainerAttendanceSelfMutationVariables) => {
-      const user = getUser();
       if (!user?.id) throw new Error('Trainer ID not found');
       return checkOutTrainerAttendance(String(user.id), new Date().toISOString(), idempotencyKey);
     },

@@ -13,7 +13,7 @@ import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, CheckCircle2, XCir
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { TRAINER_ATTENDANCE_CALENDAR_STATUS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
 
@@ -48,7 +48,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
   const locale = useLocale();
   const dateFnsLocale = locale === 'hi' ? hi : enUS;
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => format(new Date(2023, 0, index + 1), 'EEE', { locale: dateFnsLocale })), [dateFnsLocale]);
-  const user = getUser();
+  const { user } = usePermissions();
 
   const [currentDate, setCurrentDate] = useState(() => new Date());
 

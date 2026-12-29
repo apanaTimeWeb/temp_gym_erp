@@ -138,3 +138,11 @@ Idempotency key is scoped to the selected member ID and exact draft text. Retryi
 - Replaced short `text-info` with `text-info-text` (line 114) and `text-primary` with `text-primary-text` (line 140) in `components/TrainerMembersTrainerNotesList.tsx`.
 - Replaced `text-primary` with `text-primary-text` (line 42) in `components/TrainerMembersTrainerNotesHeader.tsx`.
 - Verified `utils/TrainerMembersTrainerNotesQueryScope.ts` uses a safe local structural interface (`TrainerMembersTrainerNotesSessionInput`) and `contracts/host-stubs.d.ts` aligns 1:1 with host `src/lib/api.ts` / `src/lib/session_identity.ts` (no invalid `UserProfile` cast).
+
+## Unit 13 Combined FE+BE Audit & Repair Addendum — 2026-12-29
+
+- Added `/api/v1` prefix on all 4 routes in `config/trainer_members_trainer_notes.url_config.ts` (`MEMBERS_SELECTOR`, `MEMBER`, `NOTES`, `NOTE_ITEM`) and updated `tests/TrainerMembersTrainerNotesApi.test.ts` + MSW handlers.
+- Noted documented cross-controller ownership inside `trainer_members`: `GET /api/v1/trainer/trainer_members/notes-members`, `PATCH` and `DELETE /:memberId/notes/:noteId` are owned by BE `members-trainer-notes`, while `GET /:id` and `POST /:id/notes` stay on sibling BE `members-directory-and-profile` (`@HttpCode(HttpStatus.OK)`) to avoid NestJS route collision (`MembersTrainerNotesModule` mounted first).
+- Replaced direct `getUser()` call in `hooks/useTrainerMembersTrainerNotes.ts` with reactive `useTrainerMembersTrainerNotesQueryScope()` backed by `usePermissions()` from `@/lib/usePermissions`, and added `@/lib/usePermissions` stub to `contracts/host-stubs.d.ts`.
+- Upgraded `mocks/TrainerMembersTrainerNotesHandlers.ts` to canonical BE parity: `400 VALIDATION.DTO.FAILED` with `validationErrors[]` (replacing `422`), `error` field on all failure envelopes, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on fingerprint mismatch.
+- Added optional `error` and `validationErrors` fields to failure arms of `schemas/TrainerMembersTrainerNotesSchemas.ts` and `*/frontend_auth/auth/token` handler in MSW test suites.

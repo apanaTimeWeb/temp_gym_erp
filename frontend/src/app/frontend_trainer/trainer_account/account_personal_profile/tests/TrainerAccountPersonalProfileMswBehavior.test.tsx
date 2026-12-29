@@ -18,7 +18,7 @@ import enMessages from '@/app/frontend_trainer/trainer_account/account_personal_
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const routerMock = vi.hoisted(() => ({ push: vi.fn() }));
 
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/lib/toast', () => ({ toast: toastMock }));
 vi.mock('next/navigation', () => ({ useRouter: () => routerMock }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode } & Record<string, unknown>) => (
@@ -41,7 +41,19 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerProfileMockHandlers);
+const defaultHandlers = [
+  ...TrainerProfileMockHandlers,
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({
+      success: true,
+      requestId: crypto.randomUUID(),
+      message: 'Session verified.',
+      data: { user: { id: 'trainer-001', tenantId: 'gym-001', role: 'TRAINER' } },
+    }),
+  ),
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
@@ -179,7 +191,7 @@ describe('Trainer account_personal_profile MSW behavior', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Unable to load your profile.');
 
-    server.resetHandlers(...TrainerProfileMockHandlers);
+    server.resetHandlers(...defaultHandlers);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('trainer_profile-trainerprofilemain-input_4')).toHaveValue(
       TRAINER_PROFILE_MOCK_TRAINER_PROFILE.name,
@@ -214,5 +226,52 @@ describe('Trainer account_personal_profile MSW behavior', () => {
       'Invalid phone number format',
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Validation failed on profile update.');
+  });
+
+  it('rotates Idempotency-Key when user modifies payload after a failed save attempt', async () => {
+    const sentKeys: string[] = [];
+    let attempt = 0;
+    server.use(
+      http.patch(`*${TRAINER_ACCOUNT_PERSONAL_PROFILE_API.PROFILE}`, async ({ request }) => {
+        attempt += 1;
+        sentKeys.push(request.headers.get('Idempotency-Key') ?? '');
+        if (attempt === 1) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              message: 'Phone rejected.',
+              data: null,
+              error: 'Bad Request',
+              errorCode: 'VALIDATION.DTO.FAILED',
+              statusCode: StatusCodes.BAD_REQUEST,
+              validationErrors: [{ field: 'phone', message: 'Invalid phone number' }],
+            },
+            { status: StatusCodes.BAD_REQUEST },
+          );
+        }
+        const body = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Profile updated.',
+          data: { ...TRAINER_PROFILE_MOCK_TRAINER_PROFILE, ...body },
+        });
+      }),
+    );
+
+    renderProfileScreen();
+    const phoneInput = await screen.findByTestId('trainer_profile-trainerprofilemain-input_6');
+    fireEvent.change(phoneInput, { target: { value: '9876543210' } });
+    fireEvent.click(screen.getByTestId('trainer_profile-trainerprofilemain-button_8'));
+    await waitFor(() => expect(sentKeys).toHaveLength(1));
+
+    fireEvent.change(phoneInput, { target: { value: '+91 98765 00000' } });
+    fireEvent.click(screen.getByTestId('trainer_profile-trainerprofilemain-button_8'));
+    await waitFor(() => expect(sentKeys).toHaveLength(2));
+
+    expect(sentKeys[0]).not.toBe('');
+    expect(sentKeys[1]).not.toBe('');
+    expect(sentKeys[1]).not.toBe(sentKeys[0]);
   });
 });

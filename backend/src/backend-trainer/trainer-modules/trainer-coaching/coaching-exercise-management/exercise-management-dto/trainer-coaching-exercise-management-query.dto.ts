@@ -3,8 +3,11 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+
+import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import {
   TRAINER_EXERCISE_BOUNDS,
@@ -17,22 +20,21 @@ import type {
   TrainerExerciseSortField,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-types/trainer-coaching-exercise-management.types';
 
-/** Query DTO matching FE exercise browse search, category, sort, pagination, and RAG params 1:1. */
-export class TrainerExerciseListQueryDto {
-  @ApiPropertyOptional({ default: TRAINER_EXERCISE_BOUNDS.DEFAULT_PAGE, minimum: 1 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
-  page: number = TRAINER_EXERCISE_BOUNDS.DEFAULT_PAGE;
+const trimPlain = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
+/** Query DTO extending canonical PaginationQueryDto with search, category filter, and allowlisted sort (Rule 94). */
+export class TrainerExerciseListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ default: TRAINER_EXERCISE_BOUNDS.DEFAULT_LIMIT, minimum: 1, maximum: 100 })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(TRAINER_EXERCISE_BOUNDS.MAX_LIMIT)
-  limit: number = TRAINER_EXERCISE_BOUNDS.DEFAULT_LIMIT;
+  override limit: number = TRAINER_EXERCISE_BOUNDS.DEFAULT_LIMIT;
 
   @ApiPropertyOptional({ maxLength: TRAINER_EXERCISE_BOUNDS.MAX_SEARCH_LENGTH })
-  @IsOptional() @IsString() @MaxLength(TRAINER_EXERCISE_BOUNDS.MAX_SEARCH_LENGTH)
+  @IsOptional() @Transform(trimPlain) @IsString() @MaxLength(TRAINER_EXERCISE_BOUNDS.MAX_SEARCH_LENGTH)
   search?: string;
 
   @ApiPropertyOptional({ default: 'All', maxLength: TRAINER_EXERCISE_BOUNDS.CATEGORY_MAX })
-  @IsOptional() @IsString() @MaxLength(TRAINER_EXERCISE_BOUNDS.CATEGORY_MAX)
+  @IsOptional() @Transform(trimPlain) @IsString() @MaxLength(TRAINER_EXERCISE_BOUNDS.CATEGORY_MAX)
   category: string = 'All';
 
   @ApiPropertyOptional({ enum: TRAINER_EXERCISE_SORT_FIELDS, default: 'name' })
@@ -42,8 +44,4 @@ export class TrainerExerciseListQueryDto {
   @ApiPropertyOptional({ enum: TRAINER_EXERCISE_SORT_DIRECTIONS, default: 'asc' })
   @IsOptional() @IsIn(TRAINER_EXERCISE_SORT_DIRECTIONS)
   sortDirection: TrainerExerciseSortDirection = 'asc';
-
-  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json' })
-  @IsOptional() @IsIn(['json', 'rag'])
-  format?: 'json' | 'rag' = 'json';
 }

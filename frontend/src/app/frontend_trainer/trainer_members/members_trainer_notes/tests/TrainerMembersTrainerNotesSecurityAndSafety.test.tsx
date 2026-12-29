@@ -2,6 +2,8 @@ import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import TrainerMembersTrainerNotesMain from '@/app/frontend_trainer/trainer_members/members_trainer_notes/components/TrainerMembersTrainerNotesMain';
@@ -39,11 +41,15 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...trainerNotesMockHandlers);
+const defaultHandlers = [
+  ...trainerNotesMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   resetTrainerNotesMocks();
 });
 afterAll(() => server.close());

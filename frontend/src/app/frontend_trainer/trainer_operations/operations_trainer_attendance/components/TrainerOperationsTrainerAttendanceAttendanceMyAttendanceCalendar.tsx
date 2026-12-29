@@ -9,7 +9,7 @@ import { enUS, hi } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, ShieldCheck, UserCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import { buildTrainerAttendanceCalendarDays, buildTrainerAttendanceCalendarRecordMap, getTrainerAttendanceCalendarSummary } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceCalendarUtils';
 import type { TrainerAttendanceMyAttendanceCalendarProps } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceMyAttendanceCalendarTypes';
 import { TrainerOperationsTrainerAttendanceCalendarMonthGrid } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/components/TrainerOperationsTrainerAttendanceCalendarMonthGrid';
@@ -20,7 +20,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
   const locale = useLocale();
   const dateFnsLocale = locale === 'hi' ? hi : enUS;
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => format(new Date(2023, 0, index + 1), 'EEE', { locale: dateFnsLocale })), [dateFnsLocale]);
-  const user = getUser();
+  const { user } = usePermissions();
   const searchParams = useSearchParams();
   const range = searchParams.get('range') || 'this_month';
   const startDate = searchParams.get('startDate') || '';

@@ -1,28 +1,47 @@
 import '@testing-library/jest-dom/vitest';
+import { StatusCodes } from 'http-status-codes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import TrainerAccountSecurityMain from '@/app/frontend_trainer/trainer_account/account_security/components/TrainerAccountSecurityMain';
 import TrainerAccountSecuritySectionErrorBoundary from '@/app/frontend_trainer/trainer_account/account_security/components/TrainerAccountSecuritySectionErrorBoundary';
+import { TRAINER_ACCOUNT_SECURITY_API } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
 import hiMessages from '@/app/frontend_trainer/trainer_account/account_security/locales/trainer_account_security_hi.json';
-import { TrainerAccountSecurityProfileMockHandlers } from '@/app/frontend_trainer/trainer_account/account_security/mocks/handlers/TrainerAccountSecurityProfileMockHandlers';
-import { resetTrainerMockMutationReplays } from '@/app/frontend_trainer/trainer_account/account_security/mocks/utils/TrainerAccountSecurityIdempotentMockResponse';
+import {
+  resetTrainerAccountSecurityMockState,
+  TrainerAccountSecurityProfileMockHandlers,
+} from '@/app/frontend_trainer/trainer_account/account_security/mocks/handlers/TrainerAccountSecurityProfileMockHandlers';
+import { replayTrainerMockMutation } from '@/app/frontend_trainer/trainer_account/account_security/mocks/utils/TrainerAccountSecurityIdempotentMockResponse';
 import { TrainerAccountSecurityDataSchema } from '@/app/frontend_trainer/trainer_account/account_security/schemas/TrainerAccountSecurityProfileApiSchema';
+import { TrainerAccountSecurityTrainerPasswordFormSchema } from '@/app/frontend_trainer/trainer_account/account_security/schemas/TrainerAccountSecurityProfileSchema';
 import { TRAINER_ACCOUNT_SECURITY_QUERY_KEYS } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileQueryKeys';
 import {
   TrainerInfrastructureUserSafeError,
   TrainerSecurityDomainError,
 } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityTrainerInfrastructureUserSafeError';
 
-const server = setupServer(...TrainerAccountSecurityProfileMockHandlers);
+const defaultHandlers = [
+  ...TrainerAccountSecurityProfileMockHandlers,
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({
+      success: true,
+      requestId: crypto.randomUUID(),
+      message: 'Session verified.',
+      data: { user: { id: '22222222-2222-4222-8222-222222222222', tenantId: 'gym-001', role: 'TRAINER' } },
+    }),
+  ),
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
-  resetTrainerMockMutationReplays();
+  server.resetHandlers(...defaultHandlers);
+  resetTrainerAccountSecurityMockState();
 });
 afterAll(() => server.close());
 
@@ -57,17 +76,56 @@ describe('account_security safety, error hygiene, and regression guards', () => 
     ).toBe(true);
   });
 
-  it('includes tenant, branch, and user slots in every security query key', () => {
+  it('uses isolated trainer_account_security query namespace with tenant, branch, and user slots', () => {
     expect(
-      TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.profile({ tenantId: 't1', branchId: 'b2', userId: 'u3' }),
-    ).toEqual(['trainer_profile', 't1', 'b2', 'u3', 'profile']);
-    expect(TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.profile()).toEqual([
-      'trainer_profile',
+      TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.posture({ tenantId: 't1', branchId: 'b2', userId: 'u3' }),
+    ).toEqual(['trainer_account_security', 't1', 'b2', 'u3', 'security_posture']);
+    expect(TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.posture()).toEqual([
+      'trainer_account_security',
       'no-tenant',
       'all',
       'anon',
-      'profile',
+      'security_posture',
     ]);
+  });
+
+  it('enforces max 128-char password parity with backend DTO and uses canonical /api/v1 endpoints', () => {
+    expect(TRAINER_ACCOUNT_SECURITY_API.SECURITY).toBe('/api/v1/trainer/trainer_profile/security');
+    expect(TRAINER_ACCOUNT_SECURITY_API.PASSWORD).toBe('/api/v1/trainer/trainer_profile/password');
+    expect(
+      TrainerAccountSecurityTrainerPasswordFormSchema.safeParse({
+        currentPassword: 'old',
+        newPassword: 'a'.repeat(129),
+        confirmPassword: 'a'.repeat(129),
+      }).success,
+    ).toBe(false);
+  });
+
+  it('replays matching idempotent mutations with X-Cache: IDEMPOTENCY_HIT and returns 409 on payload mismatch', async () => {
+    const makeReq = (body: Record<string, unknown>) =>
+      new Request('http://localhost/api/v1/trainer/trainer_profile/password', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'sec-key-1' },
+        body: JSON.stringify(body),
+      });
+
+    const first = await replayTrainerMockMutation(makeReq({ currentPassword: 'a', newPassword: 'newpassword1' }), async () =>
+      HttpResponse.json({ success: true, message: 'Password updated.', data: null, requestId: 'r1' }),
+    );
+    expect(first.status).toBe(StatusCodes.OK);
+
+    const replay = await replayTrainerMockMutation(makeReq({ currentPassword: 'a', newPassword: 'newpassword1' }), async () =>
+      HttpResponse.json({ success: true, message: 'Should not run', data: null, requestId: 'r2' }),
+    );
+    expect(replay.status).toBe(StatusCodes.OK);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const mismatch = await replayTrainerMockMutation(makeReq({ currentPassword: 'a', newPassword: 'differentpass' }), async () =>
+      HttpResponse.json({ success: true, message: 'Should not run', data: null, requestId: 'r3' }),
+    );
+    expect(mismatch.status).toBe(StatusCodes.CONFLICT);
+    const mismatchJson = (await mismatch.json()) as { errorCode: string };
+    expect(mismatchJson.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 
   it('isolates section render crashes and recovers via Retry without exposing raw error text', () => {
@@ -109,6 +167,8 @@ describe('account_security safety, error hygiene, and regression guards', () => 
     const currentInput = await screen.findByTestId('trainer_profile-profile-password-current');
     expect(screen.getByRole('heading', { name: 'सुरक्षा' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'पासवर्ड अपडेट करें' })).toBeInTheDocument();
+    expect(screen.getByText('MFA स्थिति')).toBeInTheDocument();
+    expect(screen.getByText('सक्रिय सत्र')).toBeInTheDocument();
 
     fireEvent.change(currentInput, { target: { value: 'OldPass123!' } });
     const profileLink = screen.getByRole('link', { name: 'व्यक्तिगत जानकारी' });
@@ -116,14 +176,12 @@ describe('account_security safety, error hygiene, and regression guards', () => 
     const dialog = await screen.findByTestId('trainer_account_security-unsaved-dialog');
     expect(dialog).toBeInTheDocument();
 
-    // Stay button receives focus and Escape dismisses dialog without clearing draft.
     const stayBtn = screen.getByRole('button', { name: 'यहीं रहें' });
     expect(stayBtn).toHaveFocus();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByTestId('trainer_account_security-unsaved-dialog')).not.toBeInTheDocument();
     expect(currentInput).toHaveValue('OldPass123!');
 
-    // Backdrop click also dismisses dialog cleanly.
     fireEvent.click(profileLink);
     const reopened = await screen.findByTestId('trainer_account_security-unsaved-dialog');
     fireEvent.click(reopened);

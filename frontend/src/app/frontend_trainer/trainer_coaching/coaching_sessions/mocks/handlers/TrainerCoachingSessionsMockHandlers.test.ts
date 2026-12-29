@@ -35,7 +35,11 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'PT', memberId: 'm1', date: '2030-02-30', time: '10:30', duration: '60m' }),
     });
-    expect(response.status).toBe(422);
+    expect(response.status).toBe(400);
+    const body = (await response.json()) as { error: string; errorCode: string; validationErrors?: unknown[] };
+    expect(body.error).toBe('Bad Request');
+    expect(body.errorCode).toBe('VALIDATION.DTO.FAILED');
+    expect(Array.isArray(body.validationErrors)).toBe(true);
     expect((await readSessions()).data).toHaveLength(TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS.length);
   });
 
@@ -45,7 +49,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'PT', memberId: 'm1', date: '2030-02-28', time: '10:30', duration: '60m', location: 'Studio C' }),
     });
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     const created = (await response.json()) as { data: { id: string; sessionDate: string; member?: string; enrolledMembers?: Array<{ id: string }> } };
     expect(created.data.sessionDate).toBe('2030-02-28');
     expect(created.data.member).toBe('m1');
@@ -54,13 +58,17 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
     expect(read.data.map((session) => session.id)).toContain(created.data.id);
   });
 
-  it('deduplicates retried create requests with the same idempotency key', async () => {
+  it('deduplicates retried create requests with X-Cache header and rejects mismatched payloads with 409', async () => {
     const dto = { type: 'PT', memberId: 'm1', date: '2030-02-28', time: '10:30', duration: '60m', location: 'Studio C' };
     const headers = { 'Content-Type': 'application/json', 'Idempotency-Key': '00000000-0000-4000-8000-000000000001' };
     const first = await fetch(sessionsUrl, { method: 'POST', headers, body: JSON.stringify(dto) });
     const second = await fetch(sessionsUrl, { method: 'POST', headers, body: JSON.stringify(dto) });
-    expect(first.status).toBe(200);
-    expect(second.status).toBe(200);
+    const mismatch = await fetch(sessionsUrl, { method: 'POST', headers, body: JSON.stringify({ ...dto, location: 'Studio D' }) });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(second.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+    expect(mismatch.status).toBe(409);
+    expect(((await mismatch.json()) as { errorCode: string }).errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
     const one = (await first.json()) as { data: { id: string } };
     const two = (await second.json()) as { data: { id: string } };
     expect(one.data.id).toBe(two.data.id);
@@ -74,7 +82,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ time: '29:90' }),
     });
-    expect(response.status).toBe(422);
+    expect(response.status).toBe(400);
     const after = (await readSessions()).data.find((session) => session.id === 's1');
     expect(after).toMatchObject({ time: before?.time, duration: before?.duration });
   });
@@ -86,7 +94,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ memberIds: ['m1', 7] }),
     });
-    expect(response.status).toBe(422);
+    expect(response.status).toBe(400);
     const after = (await readSessions()).data.find((session) => session.id === 's1');
     expect(after?.attendees).toBe(before?.attendees);
   });

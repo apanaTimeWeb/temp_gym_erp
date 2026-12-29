@@ -88,6 +88,10 @@ const ASSIGNED_PREDICATE = `
     WHERE pax."member_id" = m."id" AND pax."gym_id" = $1::uuid AND pax."trainer_staff_id" = $3::uuid AND pax."deleted_at" IS NULL
   )`;
 
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
 /** Read-only repository scoping member visibility strictly to trainer-assigned PT members. */
 @Injectable()
 export class TrainerMembersReadRepository {
@@ -110,9 +114,9 @@ export class TrainerMembersReadRepository {
     const values: unknown[] = [params.gymId, params.branchId, params.trainerStaffId];
     const predicates = [ASSIGNED_PREDICATE];
     if (params.search.length > 0) {
-      values.push(`%${params.search}%`);
+      values.push(`%${escapeLikePattern(params.search)}%`);
       const p = `$${values.length}`;
-      predicates.push(`(m."full_name" ILIKE ${p} OR m."phone" ILIKE ${p} OR m."email" ILIKE ${p})`);
+      predicates.push(`(m."full_name" ILIKE ${p} ESCAPE '\\' OR m."phone" ILIKE ${p} ESCAPE '\\' OR m."email" ILIKE ${p} ESCAPE '\\')`);
     }
     this.appendStatusPredicate(params.status, predicates);
     const whereClause = predicates.join(' AND ');

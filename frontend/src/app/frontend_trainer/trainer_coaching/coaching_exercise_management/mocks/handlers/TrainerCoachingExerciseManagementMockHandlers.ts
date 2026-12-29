@@ -57,7 +57,7 @@ export function mapTrainerWorkoutExerciseUpdate(
   return TrainerWorkoutExerciseSchema.parse({
     ...existing,
     ...domainFields,
-    ...(muscle ? { category: muscle, muscleGroup: [muscle] } : {}),
+    ...(muscle ? { category: domainFields.category ?? muscle, muscleGroup: [muscle] } : {}),
   });
 }
 
@@ -82,7 +82,7 @@ export const trainerCoachingExerciseManagementMockHandlers = [
       (a, b) => String(a[sortBy as keyof typeof a] ?? a.name).localeCompare(String(b[sortBy as keyof typeof b] ?? b.name)) * direction,
     );
     const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
     return trainerMockJson({
       success: true,
       message: 'Exercises fetched successfully',
@@ -92,8 +92,8 @@ export const trainerCoachingExerciseManagementMockHandlers = [
         page,
         limit,
         totalPages,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1,
+        hasNextPage: totalPages > 0 && page < totalPages,
+        hasPrevPage: totalPages > 0 && page > 1,
       },
     });
   }),
@@ -102,33 +102,61 @@ export const trainerCoachingExerciseManagementMockHandlers = [
     return replayTrainerMockMutation(request, async () => {
       const parsed = TrainerWorkoutCreateExerciseSchema.safeParse(await request.json());
       if (!parsed.success) {
-        return trainerMockJson({ success: false, message: 'Invalid exercise payload.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Validation failed.',
+            data: null,
+            error: 'Bad Request',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors: parsed.error.issues.map((issue) => ({
+              field: issue.path.join('.') || 'body',
+              message: issue.message,
+            })),
+          },
+          { status: StatusCodes.BAD_REQUEST },
+        );
       }
       const next = TrainerWorkoutExerciseSchema.parse({
         ...parsed.data,
         id: `exercise-${++nextId}`,
-        category: parsed.data.muscle,
+        category: parsed.data.category || parsed.data.muscle,
         muscleGroup: [parsed.data.muscle],
         isActive: true,
       });
       records = [next, ...records];
-      return trainerMockJson({ success: true, message: 'TrainerWorkoutExercise created.', data: next });
+      return trainerMockJson({ success: true, message: 'TrainerWorkoutExercise created.', data: next }, { status: StatusCodes.CREATED });
     });
   }),
 
-  http.patch('*/trainer/trainer_workout/exercises/:id', async ({ params, request }) => {
+  http.patch('*/api/v1/trainer/trainer_workout/exercises/:id', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       const idx = records.findIndex((r) => r.id === params.id);
       if (idx < 0) return trainerMockJson({ success: false, message: 'Exercise not found', data: null }, { status: StatusCodes.NOT_FOUND });
       const parsed = TrainerWorkoutUpdateExerciseSchema.safeParse(await request.json());
-      if (!parsed.success) return trainerMockJson({ success: false, message: 'Invalid exercise payload', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+      if (!parsed.success) {
+        return trainerMockJson(
+          {
+            success: false,
+            message: 'Validation failed.',
+            data: null,
+            error: 'Bad Request',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors: parsed.error.issues.map((issue) => ({
+              field: issue.path.join('.') || 'body',
+              message: issue.message,
+            })),
+          },
+          { status: StatusCodes.BAD_REQUEST },
+        );
+      }
       const next = mapTrainerWorkoutExerciseUpdate(records[idx]!, parsed.data);
       records = records.map((r, i) => (i === idx ? next : r));
       return trainerMockJson({ success: true, message: 'TrainerWorkoutExercise updated.', data: next });
     });
   }),
 
-  http.delete('*/trainer/trainer_workout/exercises/:id', async ({ params, request }) => {
+  http.delete('*/api/v1/trainer/trainer_workout/exercises/:id', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       if (!records.some((r) => r.id === params.id)) {
         return trainerMockJson({ success: false, message: 'Exercise not found', data: null }, { status: StatusCodes.NOT_FOUND });

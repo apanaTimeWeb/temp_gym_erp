@@ -1,7 +1,7 @@
 {
-  "unauthenticated": "Trainer account security access karne ke liye login zaroori hai.",
-  "accountNotFound": "Is workspace mein active trainer security account nahi mila.",
-  "currentPasswordInvalid": "Maujooda password galat hai.",
-  "passwordMismatch": "Naya password aur confirm password same hone chahiye.",
-  "passwordUnchanged": "Naya password maujooda password se alag hona chahiye."
+  "unauthenticated": "ट्रेनर खाता सुरक्षा तक पहुँचने के लिए लॉगिन आवश्यक है।",
+  "accountNotFound": "इस कार्यक्षेत्र में सक्रिय ट्रेनर सुरक्षा खाता नहीं मिला।",
+  "currentPasswordInvalid": "वर्तमान पासवर्ड गलत है।",
+  "passwordMismatch": "नया पासवर्ड और पुष्टि पासवर्ड समान होने चाहिए।",
+  "passwordUnchanged": "नया पासवर्ड आपके वर्तमान पासवर्ड से अलग होना चाहिए।"
 }

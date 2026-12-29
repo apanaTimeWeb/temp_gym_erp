@@ -6,6 +6,8 @@ import { HttpStatus } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
+
 import { TrainerAccountNotificationsQueryDto } from '@/backend-trainer/trainer-modules/trainer-account/account-notifications/notifications-dto/trainer-account-notifications-query.dto';
 import enErrors from '@/backend-trainer/trainer-modules/trainer-account/account-notifications/notifications-locales/en/trainer-account-notifications-errors.json';
 import enMessages from '@/backend-trainer/trainer-modules/trainer-account/account-notifications/notifications-locales/en/trainer-account-notifications-messages.json';
@@ -26,6 +28,7 @@ describe('TrainerAccountNotifications — Contract, Validation, RAG & Locales', 
       type: 'workout',
       format: 'rag',
     });
+    expect(valid).toBeInstanceOf(PaginationQueryDto);
     expect(await validate(valid)).toHaveLength(0);
     expect(valid.page).toBe(2);
     expect(valid.limit).toBe(20);
@@ -77,8 +80,11 @@ describe('TrainerAccountNotifications — Contract, Validation, RAG & Locales', 
     expect(empty).toContain('No notifications found');
   });
 
-  it('maintains 1:1 EN/HI locale key parity', () => {
+  it('maintains 1:1 EN/HI locale key parity with Devanagari Hindi copy', () => {
     expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
     expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(/[\u0900-\u097F]/);
+    }
   });
 });

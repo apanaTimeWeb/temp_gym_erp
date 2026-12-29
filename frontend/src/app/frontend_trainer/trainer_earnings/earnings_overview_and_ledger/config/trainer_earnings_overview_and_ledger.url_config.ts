@@ -4,11 +4,11 @@
 const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_PAGE_DASHBOARD = '/frontend_trainer/trainer_dashboard/dashboard_overview';
 const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_PAGE_LIST = '/frontend_trainer/trainer_earnings/earnings_overview_and_ledger';
 
-const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_DATA = '/trainer/earnings';
-const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_KPIS = '/trainer/trainer_earnings/kpis';
-const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_PENDING = '/trainer/trainer_earnings/pending';
-const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_HISTORY = '/trainer/trainer_earnings/history';
-const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_ADVANCE_REQUEST = '/trainer/trainer_earnings/advance-request';
+const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_DATA = '/api/v1/trainer/earnings';
+const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_KPIS = '/api/v1/trainer/trainer_earnings/kpis';
+const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_PENDING = '/api/v1/trainer/trainer_earnings/pending';
+const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_HISTORY = '/api/v1/trainer/trainer_earnings/history';
+const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_API_ADVANCE_REQUEST = '/api/v1/trainer/trainer_earnings/advance-request';
 
 export const TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_ROUTES = {
   DASHBOARD: TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_PAGE_DASHBOARD,

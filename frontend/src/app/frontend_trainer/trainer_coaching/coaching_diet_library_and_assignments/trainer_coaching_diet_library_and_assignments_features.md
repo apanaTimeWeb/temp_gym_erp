@@ -24,7 +24,7 @@ Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coachin
 - (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }` + local modal/filter UI state).
 - (c) Counted executable business files: 37 non-infra files (plus 29 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
 - (d) Independently testable: Yes (16 Vitest files + isolated MSW scenario harness).
-- (e) Backend entity lifecycle & 1:1 API contract: Yes (diet plans + trainer-visible assigned members under `/trainer/trainer_library/*`; backend controller verification `CONTRACT_MISSING`).
+- (e) Backend entity lifecycle & 1:1 API contract: Yes (diet plans + trainer-visible assigned members under `/api/v1/trainer/trainer_library/*`; 1:1 BE owner `coaching-diet-library-and-assignments` verified).
 - **Split decision:** Keep cohesive — although raw business file count exceeds 25 (driven by type-only prop files and dialogs), all actions (`create`, `edit`, `duplicate`, `request-deletion`, `assign`, `copy`) operate on the single `DietPlan` entity lifecycle inside one route. Under the Anti-Action Ban, modal actions must stay in `components/` rather than becoming nano/action sub-modules.
 
 ## 3. User Stories
@@ -40,16 +40,16 @@ Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_diet_library_an
 Entities and DTO schemas live in `types/` and `schemas/`: `TrainerLibraryDietPlan`, `TrainerLibraryAssignedMember`, `TrainerLibraryDietPlanFormValues`, `TrainerDietAssignmentValues`, `TrainerLibraryQueryParams`, and `TrainerLibraryQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-Backend RBAC and tenant enforcement are `CONTRACT_MISSING` (frontend-only repository). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
+Backend RBAC (`@Roles(UserRole.TRAINER)`) and dual-layer tenant isolation (`TenantDataSourceManagerService` + `gym_id` / optional `branch_id` / `deleted_at IS NULL` + `pt_assignments` ownership) are enforced in `coaching-diet-library-and-assignments`. Frontend query keys use reactive `useDietLibraryQueryScope()` (via `@/lib/usePermissions`) returning deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when unauthenticated).
 
 ## 7. API Contracts
 Owned strictly by `config/trainer_coaching_diet_library_and_assignments.url_config.ts` (`TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API`):
-- `GET /trainer/trainer_library/diet-plans`
-- `POST /trainer/trainer_library/diet-plans`
-- `PATCH /trainer/trainer_library/diet-plans/:id`
-- `POST /trainer/trainer_library/diet-plans/:id/request-deletion`
-- `GET /trainer/trainer_library/assigned-members`
-- `PATCH /trainer/trainer_library/assigned-members/:memberId/diet`
+- `GET /api/v1/trainer/trainer_library/diet-plans`
+- `POST /api/v1/trainer/trainer_library/diet-plans`
+- `PATCH /api/v1/trainer/trainer_library/diet-plans/:id`
+- `POST /api/v1/trainer/trainer_library/diet-plans/:id/request-deletion`
+- `GET /api/v1/trainer/trainer_library/assigned-members`
+- `PATCH /api/v1/trainer/trainer_library/assigned-members/:memberId/diet`
 
 All API calls in `api/TrainerCoachingDietLibraryAndAssignmentsApi.ts` invoke `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), validate envelopes via `TrainerInfrastructureApiResponseSchema`, and throw typed `TrainerLibraryApiError` on failure envelopes.
 
@@ -71,7 +71,7 @@ TanStack Query v5 owns server data. `resolveDietLibraryQueryScope()` resolves `{
 - `DeleteRequestModal`: Reason textarea (`maxLength={500}`), manager-approval warning, dirty close guard, retry-safe `Idempotency-Key`.
 
 ## 13. Actions and Mutations
-All mutating requests (`POST`/`PATCH`) send UUIDv4 `Idempotency-Key` generated once per intent via `useTrainerInfrastructureIdempotencyKey` and retained across retries until success or explicit cancellation. Batch assignment derives per-member keys (`${idempotencyKey}-${idx}`).
+All mutating requests (`POST`/`PATCH`) send RFC-4122 UUIDv4 `Idempotency-Key` generated once per intent and retained across identical retries. `DietFormModal` and `DeleteRequestModal` rotate the key automatically when the payload is edited after a failed attempt (preventing `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`). Batch assignment in `TrainerLibraryMain` issues an independent UUIDv4 per `(batchIntent, memberId)` via an in-memory `Map` ref (never `${idempotencyKey}-${idx}`).
 
 ## 14. Loading Empty Error and Not Found
 Route files `loading.tsx`, `error.tsx`, and `not-found.tsx` exist alongside section-level `TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary` (logging via `@/lib/logger` with no PII/raw messages) and `TrainerLibraryEmptyState`.
@@ -106,3 +106,12 @@ Copy `coaching_diet_library_and_assignments/` (with `contracts/`, `config/`, `lo
 - Fixed `TS2339` (`activeTenantId`/`gymId` missing on host `UserProfile`) in `utils/TrainerCoachingDietLibraryAndAssignmentsQueryScope.ts` using deterministic `{ tenantId, branchId, userId }` normalization against the real host `UserProfile` contract.
 - Replaced `text-info` with `text-info-text` in `TrainerCoachingDietLibraryAndAssignmentsTabs.tsx`.
 - Replaced magic HTTP status codes with `StatusCodes` in `ApiBehavior.test.ts`, `MswBehavior.test.tsx`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.
+
+### Combined FE+BE Audit Repair Addendum — 2026-12-29
+- Added canonical `/api/v1` prefix to all `TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API` URLs and MSW handlers matching BE controller prefix.
+- Replaced non-UUIDv4 `${idempotencyKey}-${idx}` batch assignment keys in `Main.tsx` with per-member RFC-4122 UUIDv4 generation via `useRef<Map<string, string>>()`.
+- Added reactive `useDietLibraryQueryScope()` hook using `@/lib/usePermissions` (with `host-stubs.d.ts` declarations for `@/lib/usePermissions` and `@/lib/toast`) and wired it in Logic, Assignment, and Mutations hooks.
+- Aligned Zod schema, `maxLength`, `step={1}`, inline meal error rendering, and EN/HI Devanagari locale keys with BE DTO/DB bounds (`description` 300, `goal` 2..60, integer macros, `meals` max 30, meal `name` 100, meal `items`/`description` 200, `ERR_DELETION_REASON_MIN`).
+- Added `Idempotency-Key` payload-signature rotation on edited failed retries in `DietFormModal` and `DeleteRequestModal`.
+- Fixed MSW parity: `totalPages: 0` on empty results, `201 Created` on POST, `404` / `400 VALIDATION.DTO.FAILED` instead of `422` on assignment, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` on divergent payload.
+- Preserved `TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS` and `TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS` exports consumed by host `src/lib/trainerMockHandlers.ts`.

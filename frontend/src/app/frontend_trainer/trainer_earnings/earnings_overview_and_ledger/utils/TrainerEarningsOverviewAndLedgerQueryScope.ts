@@ -1,4 +1,7 @@
 // RESPONSIBILITY: Derives a deterministic TanStack Query tenant/branch/user scope for Trainer Earnings Overview and Ledger.
+import { useMemo } from 'react';
+import { usePermissions } from '@/lib/usePermissions';
+
 export interface TrainerEarningsSessionIdentityInput {
   id?: string | null;
   tenantId?: string | null;
@@ -32,4 +35,15 @@ export function getTrainerEarningsQueryScope(
     branchId,
     userId,
   };
+}
+
+/** Reactive hook deriving deterministic `{ tenantId, branchId, userId }` slots from verified session identity. */
+export function useTrainerEarningsQueryScope(): TrainerEarningsQueryTenantScope {
+  const { user } = usePermissions();
+  const identity = user as TrainerEarningsSessionIdentityInput | null;
+  const id = identity?.id ?? null;
+  const tenantId = identity?.tenantId ?? null;
+  const gymId = identity?.gymId ?? null;
+  const branchId = identity?.branchId ?? null;
+  return useMemo(() => getTrainerEarningsQueryScope({ id, tenantId, gymId, branchId }), [id, tenantId, gymId, branchId]);
 }

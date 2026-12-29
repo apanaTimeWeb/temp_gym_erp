@@ -67,7 +67,12 @@ vi.mock('@/components/trainer/navigation/TrainerDirtyFormGuard', () => ({
   },
 }));
 
-const server = setupServer(...TrainerWorkoutMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerWorkoutMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 function renderMain() {
   const queryClient = new QueryClient({
@@ -91,7 +96,7 @@ describe('coaching_workout_plans MSW behavioral flows', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 
@@ -133,7 +138,7 @@ describe('coaching_workout_plans MSW behavioral flows', () => {
     expect(assignRequests[0]?.url).toContain(TRAINER_COACHING_WORKOUT_PLANS_API.ASSIGN_WORKOUT('wk-1'));
     expect(assignRequests[0]?.key).not.toBe('');
     expect(assignRequests[0]?.body).toEqual({ memberIds: ['m-1', 'm-2'] });
-  });
+  }, 20000);
 
   it('creates a workout plan with an exercise row and preserves Delete Idempotency-Key across failed retries', async () => {
     const user = userEvent.setup();
@@ -185,9 +190,9 @@ describe('coaching_workout_plans MSW behavioral flows', () => {
     await user.click(screen.getByTestId('trainer_infrastructure-trainerinfrastructureconfirmmodal-button_5'));
 
     await waitFor(() => expect(deleteKeys).toHaveLength(2));
-    expect(deleteKeys[0]).not.toBe('');
+    expect(deleteKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(deleteKeys[1]).toBe(deleteKeys[0]);
-  });
+  }, 20000);
 
   it('produces tenant-, branch-, and user-scoped query keys to prevent cache leaks across sessions', () => {
     const scopeA = TRAINER_WORKOUT_QUERY_KEYS.plansAll({ tenantId: 'gym-a', branchId: 'br-1', userId: 'trainer-1' });

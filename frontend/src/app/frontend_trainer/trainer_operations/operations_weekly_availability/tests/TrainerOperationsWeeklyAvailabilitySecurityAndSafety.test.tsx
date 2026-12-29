@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,14 +45,25 @@ vi.mock('@/lib/logger', () => ({
   },
 }));
 
-const server = setupServer(...TrainerScheduleMockHandlers);
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'trainer-1', tenantId: 'gym-alpha', role: 'TRAINER', name: 'Trainer One' },
+  }),
+}));
+
+const defaultHandlers = [
+  ...TrainerScheduleMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
 beforeEach(() => {
   vi.clearAllMocks();
   resetTrainerScheduleMockData();
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
 });
 
 function withQueryClient(children: ReactNode) {

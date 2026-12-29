@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsArray, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 import { TRAINER_EXERCISE_BOUNDS } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-constants/trainer-coaching-exercise-management.constants';
 
@@ -22,7 +22,7 @@ export class CreateTrainerExerciseDto {
   category?: string;
 
   @ApiPropertyOptional({ type: [String] })
-  @IsOptional() @IsArray() @IsString({ each: true })
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(TRAINER_EXERCISE_BOUNDS.MUSCLE_MAX, { each: true })
   muscleGroup?: string[];
 
   @ApiPropertyOptional({ maxLength: TRAINER_EXERCISE_BOUNDS.EQUIPMENT_MAX })
@@ -53,7 +53,7 @@ export class UpdateTrainerExerciseDto {
   category?: string;
 
   @ApiPropertyOptional({ type: [String] })
-  @IsOptional() @IsArray() @IsString({ each: true })
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(TRAINER_EXERCISE_BOUNDS.MUSCLE_MAX, { each: true })
   muscleGroup?: string[];
 
   @ApiPropertyOptional({ maxLength: TRAINER_EXERCISE_BOUNDS.EQUIPMENT_MAX })

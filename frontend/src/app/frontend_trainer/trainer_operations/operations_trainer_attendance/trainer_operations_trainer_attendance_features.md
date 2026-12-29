@@ -132,3 +132,11 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
   - Added `tests/TrainerOperationsTrainerAttendanceSecurityAndSafety.test.tsx`.
   - Normalized Tailwind v4 semantic tokens, z-index (`z-10`/`z-30`/`z-40`), 44×44px touch targets, `motion-reduce:hidden` spinners, removed `dark:[color-scheme:dark]`, and deduplicated `trainer_operations_trainer_attendance_theme_contract.md`.
 - **Host Runtime Deferred:** Live backend DTOs/403/CSRF, 7-width responsive layout, dark/light contrast, `axe-core`, `next build` CWV, and Playwright E2E execution remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 16 Combined FE+BE Audit & Repair Addendum — 2026-12-29
+
+- Added `/api/v1` prefix on all 5 routes in `config/trainer_operations_trainer_attendance.url_config.ts` (matching BE `/api/v1/trainer/attendance` & `/api/v1/trainer/trainer_attendance/*` 1:1; Unit 15 collision resolved on Unit 15's own prefix).
+- Switched raw `sonner` import in `TrainerOperationsTrainerAttendanceuseTrainerInfrastructureFeedback.ts` to `@/lib/toast`.
+- Replaced direct `getUser()` calls across `QueryScope.ts`, `AttendanceQuery.ts`, `AttendanceMutations.ts`, `MyAttendanceCalendar.tsx`, and `SummaryCard.tsx` with reactive `useTrainerAttendanceQueryScope()` / `usePermissions()`, and added `@/lib/usePermissions` + `@/lib/toast` stubs to `contracts/host-stubs.d.ts`.
+- Added `CREATED: StatusCodes.CREATED` to `AttendanceHttpStatusCodes.ts`; upgraded `IdempotentMockResponse.ts` and `AttendanceMockHandlers.ts` to canonical Rule 103/98 parity (`400 VALIDATION.DTO.FAILED` with `validationErrors[]`, `201 Created`, `totalPages: 0`, `X-Cache: IDEMPOTENCY_HIT`, `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`).
+- Added `*/frontend_auth/auth/token` handler and `@/lib/usePermissions` mocks across MSW test suites.

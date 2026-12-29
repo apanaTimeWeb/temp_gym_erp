@@ -34,11 +34,26 @@ const MOCK_DELAY_MS = 300;
 const response = <T,>(data: T, message: string) => trainerMockJson({ success: true, message, data });
 
 export const TrainerProgressTrackingMutationMockHandlers = [
-  http.post('*/trainer/trainer_progress_tracking/:memberId/entries', async ({ params, request }) => {
+  http.post('*/api/v1/trainer/trainer_progress_tracking/:memberId/entries', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const parsedBody = TrainerProgressTrackingCreateProgressEntrySchema.safeParse(await request.json());
-    if (!parsedBody.success) return trainerMockJson({ success: false, message: 'Invalid progress payload.', data: null }, { status: TRAINER_PROGRESS_TRACKING_HTTP_STATUS_CODES.UNPROCESSABLE_ENTITY });
+    if (!parsedBody.success) {
+      return trainerMockJson(
+        {
+          success: false,
+          message: 'Validation failed.',
+          data: null,
+          error: 'Bad Request',
+          errorCode: 'VALIDATION.DTO.FAILED',
+          validationErrors: parsedBody.error.issues.map((issue) => ({
+            field: issue.path.join('.') || 'body',
+            message: issue.message,
+          })),
+        },
+        { status: StatusCodes.BAD_REQUEST },
+      );
+    }
     const body = parsedBody.data;
     const newEntry: TrainerProgressTrackingProgressEntry = {
       id: `prog_${Date.now()}`,
@@ -48,16 +63,31 @@ export const TrainerProgressTrackingMutationMockHandlers = [
       recordedBy: TRAINER_PROGRESS_TRACKING_MOCK_CURRENT_TRAINER,
     };
     replaceTrainerProgressTrackingMockProgress([...getTrainerProgressTrackingMockProgress(), newEntry]);
-    return response(newEntry, 'Progress entry created.');
+    return trainerMockJson({ success: true, message: 'Progress entry created.', data: newEntry }, { status: StatusCodes.CREATED });
   
     });
   }),
 
-  http.patch('*/trainer/trainer_progress_tracking/:memberId/entries/:entryId', async ({ params, request }) => {
+  http.patch('*/api/v1/trainer/trainer_progress_tracking/:memberId/entries/:entryId', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const parsedBody = TrainerProgressTrackingCreateProgressEntrySchema.partial().safeParse(await request.json());
-    if (!parsedBody.success) return trainerMockJson({ success: false, message: 'Invalid progress update payload.', data: null }, { status: TRAINER_PROGRESS_TRACKING_HTTP_STATUS_CODES.UNPROCESSABLE_ENTITY });
+    if (!parsedBody.success) {
+      return trainerMockJson(
+        {
+          success: false,
+          message: 'Validation failed.',
+          data: null,
+          error: 'Bad Request',
+          errorCode: 'VALIDATION.DTO.FAILED',
+          validationErrors: parsedBody.error.issues.map((issue) => ({
+            field: issue.path.join('.') || 'body',
+            message: issue.message,
+          })),
+        },
+        { status: StatusCodes.BAD_REQUEST },
+      );
+    }
     const currentEntries = getTrainerProgressTrackingMockProgress();
     const entryIndex = currentEntries.findIndex((entry) => entry.id === params.entryId && entry.memberId === params.memberId);
     if (entryIndex === -1) return trainerMockJson({ success: false, message: 'Progress entry not found.', data: null }, { status: TRAINER_PROGRESS_TRACKING_HTTP_STATUS_CODES.NOT_FOUND });
@@ -74,7 +104,7 @@ export const TrainerProgressTrackingMutationMockHandlers = [
     });
   }),
 
-  http.delete('*/trainer/trainer_progress_tracking/:memberId/entries/:entryId', async ({ params, request }) => {
+  http.delete('*/api/v1/trainer/trainer_progress_tracking/:memberId/entries/:entryId', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const currentEntries = getTrainerProgressTrackingMockProgress();

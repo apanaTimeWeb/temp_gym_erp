@@ -5,7 +5,7 @@ const TRAINER_ACCOUNT_PERSONAL_PROFILE_PAGE_DASHBOARD = '/frontend_trainer/train
 const TRAINER_ACCOUNT_PERSONAL_PROFILE_PAGE_LIST = '/frontend_trainer/trainer_account/account_personal_profile';
 const TRAINER_ACCOUNT_PERSONAL_PROFILE_PAGE_SECURITY = '/frontend_trainer/trainer_account/account_security';
 
-const TRAINER_ACCOUNT_PERSONAL_PROFILE_API_PROFILE = '/trainer/profile';
+const TRAINER_ACCOUNT_PERSONAL_PROFILE_API_PROFILE = '/api/v1/trainer/profile';
 
 export const TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES = {
   DASHBOARD: TRAINER_ACCOUNT_PERSONAL_PROFILE_PAGE_DASHBOARD,

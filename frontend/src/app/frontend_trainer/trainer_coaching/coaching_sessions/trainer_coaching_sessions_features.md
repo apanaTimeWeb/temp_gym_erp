@@ -22,7 +22,7 @@ Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coachin
 - (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }`).
 - (c) Counted executable business files: 62 non-infra files (plus 25 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
 - (d) Independently testable: Yes (22 Vitest files + isolated MSW scenario harness).
-- (e) Backend entity lifecycle & 1:1 API contract: **Contract gap flagged** — `url_config.ts` mixes `/trainer/sessions` (`LIST`/`CREATE`) and `/trainer/trainer_sessions/*` (`UPDATE`/`CANCEL`/`MARK_ATTENDANCE`/`MARK_NO_SHOW`/`MEMBERS`/`BOOKING_REQUESTS`); backend controller verification is `CONTRACT_MISSING`.
+- (e) Backend entity lifecycle & 1:1 API contract: Verified 1:1 against `backend/src/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/` (`@Controller('trainer')`). All 10 routes match exact method+path with canonical `/api/v1` prefix (mixed `/api/v1/trainer/sessions` and `/api/v1/trainer/trainer_sessions/*` preserved intentionally).
 - **Split decision:** Keep cohesive — sessions list, KPIs, booking requests, attendance, edit/schedule, and live workout all mutate/read the same session lifecycle. Splitting into sibling sub-modules is deferred until backend contracts confirm separate lifecycles.
 
 ## 3. User Stories
@@ -38,19 +38,19 @@ Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_sessions`.
 `TrainerSessionsTrainerSession`, `TrainerSessionsTrainerSessionMember`, `TrainerSessionsCreateSessionDto`, `TrainerSessionsBookingRequestItem`, `LiveWorkoutExercise`, `LiveWorkoutSet`, `TrainerSessionsQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-Backend RBAC/tenant enforcement is `CONTRACT_MISSING` (frontend-only repo). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
+Backend RBAC/tenant enforcement uses global JWT guard + `@Roles(UserRole.TRAINER)` with `gym_id`, `branch_id`, and `trainer_staff_id` predicates. Frontend query keys use reactive `useSessionsQueryScope()` backed by `usePermissions()` (with deterministic `'no-tenant'`, `'all'`, `'anon'` fallbacks and `resolveSessionsQueryScope()` retained for pure utility/test helpers).
 
 ## 7. API Contracts
 Owned by `config/trainer_coaching_sessions.url_config.ts` (`TRAINER_COACHING_SESSIONS_API`):
-- `GET /trainer/sessions` (`LIST`) — *prefix note: differs from `/trainer/trainer_sessions/*`; `CONTRACT_MISSING`*
-- `POST /trainer/sessions` (`CREATE`) — *prefix note: differs from `/trainer/trainer_sessions/*`; `CONTRACT_MISSING`*
-- `PATCH /trainer/trainer_sessions/:id` (`UPDATE`)
-- `DELETE /trainer/trainer_sessions/:id` (`CANCEL`)
-- `POST /trainer/trainer_sessions/:id/attendance` (`MARK_ATTENDANCE` & `MARK_NO_SHOW`)
-- `GET /trainer/trainer_sessions/members` (`MEMBERS`)
-- `GET /trainer/trainer_sessions/booking-requests` (`BOOKING_REQUESTS`)
-- `POST /trainer/trainer_sessions/booking-requests/:id/accept` (`ACCEPT_BOOKING_REQUEST`)
-- `POST /trainer/trainer_sessions/booking-requests/:id/decline` (`DECLINE_BOOKING_REQUEST`)
+- `GET /api/v1/trainer/sessions` (`LIST`)
+- `POST /api/v1/trainer/sessions` (`CREATE`)
+- `PATCH /api/v1/trainer/trainer_sessions/:id` (`UPDATE`)
+- `DELETE /api/v1/trainer/trainer_sessions/:id` (`CANCEL`)
+- `POST /api/v1/trainer/trainer_sessions/:id/attendance` (`MARK_ATTENDANCE` & `MARK_NO_SHOW`)
+- `GET /api/v1/trainer/trainer_sessions/members` (`MEMBERS`)
+- `GET /api/v1/trainer/trainer_sessions/booking-requests` (`BOOKING_REQUESTS`)
+- `POST /api/v1/trainer/trainer_sessions/booking-requests/:id/accept` (`ACCEPT_BOOKING_REQUEST`)
+- `POST /api/v1/trainer/trainer_sessions/booking-requests/:id/decline` (`DECLINE_BOOKING_REQUEST`)
 
 All calls invoke `apiFetch<unknown>(...)` (zero double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerSessionsApiError` on failure envelopes.
 
@@ -93,7 +93,7 @@ Locales live in `locales/coaching_sessions_{en,hi}.json` (`TRAINER_SESSIONS`, `T
 22 Vitest + RTL + MSW test files cover API envelopes, KPI window derivation, forms, mutable idempotent mock handlers, booking requests, focus traps, route states, MSW CRUD + retry reuse + CSV flows, and security/safety/CSV/Hindi regressions. Playwright smoke spec lives in mirrored `playwright_E2E/`.
 
 ## 19. Dependency Manifest and Boundary
-Zero cross-role or sibling business module imports. WET-local copies hold shared trainer primitives. Host `src/lib/trainerMockHandlers.ts` imports `TRAINER_SESSIONS_SESSION_STATUS` and fixtures from `mocks/fixtures/TrainerCoachingSessionsMockData.ts` (exports preserved). Host `src/lib/toast.ts` wrapper is absent (`useTrainerInfrastructureFeedback` uses `sonner` with `{ id }`).
+Zero cross-role or sibling business module imports. WET-local copies hold shared trainer primitives. Host `src/lib/trainerMockHandlers.ts` imports `TRAINER_SESSIONS_SESSION_STATUS` and fixtures from `mocks/fixtures/TrainerCoachingSessionsMockData.ts` (exports preserved). `useTrainerInfrastructureFeedback` uses `@/lib/toast` wrapper with `{ id }` deduplication.
 
 ## 20. Standalone Run and Mock Harness
 Canonical MSW scenario registry: `mocks/scenarios/trainer_coaching_coaching_sessions.scenarios.ts` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`) using `StatusCodes` and canonical `ApiFailure.error`.
@@ -111,3 +111,12 @@ Copy `coaching_sessions/` with `contracts/`, `config/`, `locales/`, `mocks/`, an
 - Normalized bare `text-secondary`, `hover:text-primary`, and `hover:text-danger` to `text-text-secondary`, `hover:text-primary-text`, and `hover:text-danger-text` across `LiveWorkoutExerciseCard`, `LiveWorkoutFooter`, `LiveWorkoutHeader`, `LiveWorkoutModal`, and `SearchableDropdown` (added `aria-hidden="true"` on `ChevronDown`).
 - Removed `dark:[color-scheme:dark]` overrides from `EditModal`, `FilterToolbar`, and `ScheduleModal`.
 - Replaced magic HTTP status codes with `StatusCodes` in `ApiBehavior.test.ts`, `useTrainerCoachingSessionsMutations.test.ts`, `MswBehavior.test.tsx`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.
+
+### Unit 8 Combined FE+BE Parity Repair Addendum — 2026-12-29
+- Prefixed all 10 `TRAINER_COACHING_SESSIONS_API` endpoints with `/api/v1` matching BE `@Controller('trainer')` 1:1.
+- Replaced raw `sonner` import in `TrainerCoachingSessionsuseTrainerInfrastructureFeedback.ts` with `@/lib/toast` and added `@/lib/toast` & `@/lib/usePermissions` to `contracts/host-stubs.d.ts`.
+- Added reactive `useSessionsQueryScope()` using `usePermissions()` across query, KPI, booking-request, and mutation hooks.
+- Added payload-signature `Idempotency-Key` rotation on edited failed retries in `useTrainerCoachingSessionsActions.ts` and `useTrainerCoachingSessionsEditForm.ts`.
+- Aligned `TrainerSessionsEditFormSchema` `location`/`room` bounds (`120`/`80`) with `CreateSessionDtoSchema` and BE `UpdateTrainerSessionDto`, and surfaced `errors.root.serverError.message` in `EditModal.tsx`.
+- Upgraded MSW handlers & `replayTrainerMockMutation` to `/api/v1`, `201` on create, `400 VALIDATION.DTO.FAILED` with `error` + `validationErrors[]`, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+- Remaining honest runtime/contract gaps: no `booking_requests` table (`GET` returns `[]`, `accept`/`decline` `404`), no group/online/recurrence columns (`filter=Group` `[]`), Redis/browser/live E2E checks `DEFERRED_TO_HOST_RUNTIME`.

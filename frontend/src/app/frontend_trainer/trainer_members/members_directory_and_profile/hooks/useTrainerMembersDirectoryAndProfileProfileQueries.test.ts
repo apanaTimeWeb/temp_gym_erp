@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 const { useQuery, fetchMemberProgressEntries, fetchMemberAttendance, fetchDietPlans, fetchWorkoutPlans } = vi.hoisted(() => ({
@@ -9,6 +10,9 @@ const { useQuery, fetchMemberProgressEntries, fetchMemberAttendance, fetchDietPl
 }));
 
 vi.mock('@tanstack/react-query', () => ({ useQuery }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: null }),
+}));
 vi.mock('@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi', () => ({
   TrainerMembersApi: { fetchMemberProgressEntries, fetchMemberAttendance, fetchDietPlans, fetchWorkoutPlans },
 }));
@@ -20,8 +24,8 @@ describe('useTrainerMembersProfileQueries', () => {
 
   it('includes member identity in attendance/progress query keys', async () => {
     const { useTrainerMembersMemberAttendanceQuery, useTrainerMembersMemberProgressEntriesQuery } = await import('@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileProfileQueries');
-    useTrainerMembersMemberAttendanceQuery('member-1');
-    useTrainerMembersMemberProgressEntriesQuery('member-1');
+    renderHook(() => useTrainerMembersMemberAttendanceQuery('member-1'));
+    renderHook(() => useTrainerMembersMemberProgressEntriesQuery('member-1'));
     expect(useQuery.mock.calls[0]?.[0].queryKey).toEqual([
       'trainer_members',
       'attendance',
@@ -38,8 +42,8 @@ describe('useTrainerMembersProfileQueries', () => {
 
   it('keeps relationship queries disabled until the owning surface enables them', async () => {
     const { useTrainerMembersMemberDietPlansQuery, useTrainerMembersMemberWorkoutPlansQuery } = await import('@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileProfileQueries');
-    useTrainerMembersMemberDietPlansQuery(false);
-    useTrainerMembersMemberWorkoutPlansQuery(false);
+    renderHook(() => useTrainerMembersMemberDietPlansQuery(false));
+    renderHook(() => useTrainerMembersMemberWorkoutPlansQuery(false));
     expect(useQuery.mock.calls[0]?.[0].enabled).toBe(false);
     expect(useQuery.mock.calls[1]?.[0].enabled).toBe(false);
   });

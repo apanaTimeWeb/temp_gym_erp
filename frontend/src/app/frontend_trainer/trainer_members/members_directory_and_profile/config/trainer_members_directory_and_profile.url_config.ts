@@ -10,14 +10,14 @@ export const TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES = {
 } as const;
 
 export const TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API = {
-  BASE: '/trainer/members',
-  STATS: '/trainer/trainer_members/stats',
-  GET_ONE: (id: string) => `/trainer/trainer_members/${id}`,
-  UPDATE: (id: string) => `/trainer/trainer_members/${id}`,
-  NOTES: (id: string) => `/trainer/trainer_members/${id}/notes`,
-  ATTENDANCE: (id: string) => `/trainer/trainer_members/${id}/attendance`,
-  BROADCAST: '/trainer/trainer_members/broadcast',
-  DIET_PLANS: '/trainer/trainer_members/diet-plans',
-  WORKOUT_PLANS: '/trainer/trainer_members/workout-plans',
-  PROGRESS_ENTRIES: (id: string) => `/trainer/trainer_members/${id}/progress`,
+  BASE: '/api/v1/trainer/members',
+  STATS: '/api/v1/trainer/trainer_members/stats',
+  GET_ONE: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}`,
+  UPDATE: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}`,
+  NOTES: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}/notes`,
+  ATTENDANCE: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}/attendance`,
+  BROADCAST: '/api/v1/trainer/trainer_members/broadcast',
+  DIET_PLANS: '/api/v1/trainer/trainer_members/diet-plans',
+  WORKOUT_PLANS: '/api/v1/trainer/trainer_members/workout-plans',
+  PROGRESS_ENTRIES: (id: string) => `/api/v1/trainer/trainer_members/${encodeURIComponent(id)}/progress`,
 } as const;

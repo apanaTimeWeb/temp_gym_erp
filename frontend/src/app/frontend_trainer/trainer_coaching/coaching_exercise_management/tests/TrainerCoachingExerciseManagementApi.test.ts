@@ -13,7 +13,7 @@ describe('Exercise-only API and mutation contract', () => {
  it('DELETE keeps source endpoint and idempotency header', async () => {
   vi.mocked(apiFetch).mockResolvedValue({success:true,requestId:'exercise-delete-test-request',message:'Deleted',data:null});
   await TrainerWorkoutApi.deleteExercise('ex-1','uuid-v4-test');
-  expect(apiFetch).toHaveBeenCalledWith('/trainer/trainer_workout/exercises/ex-1', {method:'DELETE',headers:{'Idempotency-Key':'uuid-v4-test'}});
+  expect(apiFetch).toHaveBeenCalledWith('/api/v1/trainer/trainer_workout/exercises/ex-1', {method:'DELETE',headers:{'Idempotency-Key':'uuid-v4-test'}});
  });
 
  it.each([
@@ -32,10 +32,13 @@ describe('Exercise-only API and mutation contract', () => {
   vi.mocked(apiFetch).mockResolvedValueOnce(failure);
   await expect(TrainerWorkoutApi.updateExercise('ex-1',dto,'update-key')).rejects.toMatchObject({message:'Exercise update rejected',errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:StatusCodes.UNPROCESSABLE_ENTITY});
  });
- it('maps the primary muscle DTO to the persisted mock domain fields on PATCH', () => {
+ it('maps the primary muscle DTO to the persisted mock domain fields on PATCH and preserves explicit category', () => {
   const existing = TRAINER_EXERCISE_MOCK_FIXTURE[0]!;
   const updated = mapTrainerWorkoutExerciseUpdate(existing, {muscle:'Chest'});
   expect(updated.category).toBe('Chest');
   expect(updated.muscleGroup).toEqual(['Chest']);
+  const withCategory = mapTrainerWorkoutExerciseUpdate(existing, {muscle:'Chest', category:'Strength'});
+  expect(withCategory.category).toBe('Strength');
+  expect(withCategory.muscleGroup).toEqual(['Chest']);
  });
 });

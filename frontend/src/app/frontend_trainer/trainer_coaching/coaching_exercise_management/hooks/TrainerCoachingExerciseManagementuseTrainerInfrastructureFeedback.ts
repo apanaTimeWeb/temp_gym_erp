@@ -4,7 +4,7 @@
 // DATA FLOW: Feature mutation result/error → useTrainerInfrastructureFeedback → sonner → Trainer-wide Toaster host.
 import { useCallback } from 'react';
 
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { useTranslations } from 'next-intl';
 

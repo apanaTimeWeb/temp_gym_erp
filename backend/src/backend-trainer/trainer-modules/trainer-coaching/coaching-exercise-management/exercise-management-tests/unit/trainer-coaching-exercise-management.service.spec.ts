@@ -127,4 +127,14 @@ describe('TrainerCoachingExerciseManagement — Service & Orchestrator', () => {
     const ctx = await buildHarness();
     await expect(ctx.queryController.listExercises(undefined, { page: 1, limit: 10, category: 'All', sortBy: 'name', sortDirection: 'asc', format: 'json' })).rejects.toThrow(TrainerExerciseUnauthenticatedException);
   });
+
+  it('escapes PostgreSQL LIKE wildcards in exercise search queries (Rule 92)', async () => {
+    const ctx = await buildHarness();
+    ctx.readQueryMock.mockResolvedValueOnce([{ total: 0 }]);
+    await ctx.queryService.listExercises({ page: 1, limit: 10, search: '50%_leg\\press', category: 'All', sortBy: 'name', sortDirection: 'asc', format: 'json' });
+    const countSql = String(ctx.readQueryMock.mock.calls[0]?.[0] ?? '');
+    const countParams = ctx.readQueryMock.mock.calls[0]?.[1] as unknown[];
+    expect(countSql).toContain("ESCAPE '\\'");
+    expect(countParams[1]).toBe('%50\\%\\_leg\\\\press%');
+  });
 });

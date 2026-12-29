@@ -7,14 +7,20 @@ import { useTrainerNotificationsMutations } from '@/app/frontend_trainer/trainer
 
 
 
-const { invalidateQueries, api } = vi.hoisted(() => ({
+const { invalidateQueries, api, mockSession } = vi.hoisted(() => ({
   invalidateQueries: vi.fn().mockResolvedValue(undefined),
   api: {
     markRead: vi.fn().mockResolvedValue({ success: true }),
     markAll: vi.fn().mockResolvedValue({ success: true }),
   },
+  mockSession: {
+    user: null as { id: string; tenantId: string; role: string } | null,
+  },
 }));
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: mockSession.user }),
+}));
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries }),
   useMutation: (options: { mutationFn: (variables: never) => Promise<unknown>; onSuccess?: () => unknown }) => ({
@@ -34,7 +40,8 @@ vi.mock('@/app/frontend_trainer/trainer_account/account_notifications/api/Traine
 
 
 describe('useTrainerNotificationsMutations', () => {
-  it('marks one notification read and invalidates the notification list', async () => {
+  it('marks one notification read and invalidates the tenant-scoped notification list', async () => {
+    mockSession.user = { id: 'u-1', tenantId: 't-1', role: 'TRAINER' };
     const { result } = renderHook(() => useTrainerNotificationsMutations());
 
     await act(async () => {
@@ -43,11 +50,12 @@ describe('useTrainerNotificationsMutations', () => {
 
     expect(api.markRead).toHaveBeenCalledWith('n1', 'read-1');
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['trainer_notifications', 'no-tenant', 'all', 'anon', 'list'],
+      queryKey: ['trainer_notifications', 't-1', 'all', 'u-1', 'list'],
     });
   });
 
-  it('marks all notifications read with the supplied idempotency key', async () => {
+  it('marks all notifications read with anon fallback when session is absent', async () => {
+    mockSession.user = null;
     const { result } = renderHook(() => useTrainerNotificationsMutations());
 
     await act(async () => {

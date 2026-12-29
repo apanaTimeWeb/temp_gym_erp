@@ -136,7 +136,7 @@ export default function TrainerCoachingWorkoutPlansModalForm({
           <input
             id="trainer-workout-duration"
             type="text"
-            maxLength={60}
+            maxLength={40}
             placeholder={t('TEXT_E_G_60_MIN')}
             {...register('duration')}
             aria-invalid={Boolean(errors.duration)}

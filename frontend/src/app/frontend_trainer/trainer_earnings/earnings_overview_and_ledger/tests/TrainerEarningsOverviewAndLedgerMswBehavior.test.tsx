@@ -50,11 +50,16 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerEarningsMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerEarningsMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   navigationState.search = '';
   navigationState.replace.mockClear();
 });
@@ -182,6 +187,7 @@ describe('Trainer earnings_overview_and_ledger MSW behavior', () => {
     fireEvent.click(screen.getByTestId('trainer_earnings-advance-submit-button'));
     expect(await screen.findByRole('status')).toHaveTextContent('Advance request received cleanly.');
     expect(capturedKeys).toHaveLength(2);
+    expect(capturedKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(capturedKeys[1]).toBe(capturedKeys[0]);
 
     // Subsequent distinct submission must rotate to a new Idempotency-Key
@@ -205,7 +211,7 @@ describe('Trainer earnings_overview_and_ledger MSW behavior', () => {
     renderEarningsScreen();
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load earnings right now. Please retry.');
 
-    server.resetHandlers(...TrainerEarningsMockHandlers);
+    server.resetHandlers(...defaultHandlers);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('trainer_earnings-earnings-history-row-INV-001')).toBeInTheDocument();
   });

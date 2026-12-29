@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { TrainerScheduleApi } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/api/TrainerOperationsWeeklyAvailabilityScheduleApi';
 
 import { TRAINER_SCHEDULE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityScheduleQueryKeys';
-import { resolveWeeklyAvailabilityQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityQueryScope';
+import { useWeeklyAvailabilityQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityQueryScope';
 
 
 
@@ -23,7 +23,7 @@ import { resolveWeeklyAvailabilityQueryScope } from '@/app/frontend_trainer/trai
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerScheduleQuery() {
-  const scope = resolveWeeklyAvailabilityQueryScope();
+  const scope = useWeeklyAvailabilityQueryScope();
   return useQuery({
     queryKey: TRAINER_SCHEDULE_QUERY_KEYS.schedule(scope),
     queryFn: TrainerScheduleApi.fetchSchedule,

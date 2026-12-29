@@ -55,9 +55,9 @@ export const TrainerProgressTrackingCreateProgressEntrySchema = z.object({
   heightCm: z.number().min(100, 'ERR_HEIGHT_MIN').max(300, 'ERR_HEIGHT_MAX'),
   bodyFatPercent: z.union([z.number().min(3, 'ERR_BODY_FAT_MIN').max(60, 'ERR_BODY_FAT_MAX'), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
   muscleMassKg: z.union([z.number().min(10).max(150), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
-  chestCm: z.union([z.number(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
-  waistCm: z.union([z.number(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
-  hipCm: z.union([z.number(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
+  chestCm: z.union([z.number().min(10).max(300), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
+  waistCm: z.union([z.number().min(10).max(300), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
+  hipCm: z.union([z.number().min(10).max(300), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
   notes: z.string().trim().max(1000, 'ERR_NOTES_MAX').optional(),
 });
 

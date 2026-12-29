@@ -3,6 +3,7 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { EVENT_REGISTRY, isValidEventName } from '@/core/event-registry.constants';
 
 import { MEMBER_ATTENDANCE_EVENTS } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-constants/trainer-operations-member-attendance.constants';
@@ -13,10 +14,27 @@ import {
   toWireSessionType,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-domain/trainer-operations-member-attendance.domain';
 import {
+  MemberAttendanceAlreadyCheckedOutException,
+  MemberAttendanceAlreadyRecordedException,
+  MemberAttendanceForbiddenRecordException,
+  MemberAttendanceInvalidPayloadException,
+  MemberAttendanceInvalidTimeRangeException,
+  MemberAttendanceMemberNotAssignedException,
+  MemberAttendanceMemberNotFoundException,
+  MemberAttendanceRecordNotFoundException,
+  MemberAttendanceStaffMissingException,
+  MemberAttendanceUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-exceptions/trainer-operations-member-attendance.exceptions';
+import enErrors from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-locales/en/trainer-operations-member-attendance-errors.json';
+import enMessages from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-locales/en/trainer-operations-member-attendance-messages.json';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-locales/hi/trainer-operations-member-attendance-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-locales/hi/trainer-operations-member-attendance-messages.json';
+import {
   mapMemberAttendanceBasicsToRag,
   mapMemberAttendanceListToRag,
   mapMemberAttendanceStatsToRag,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-mappers/trainer-operations-member-attendance-rag.mapper';
+import { escapeLikePattern } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-repositories/trainer-operations-member-attendance-read.repository';
 import {
   MEMBER_ATTEND_ACTIVE_DATA,
   MEMBER_ATTEND_ACTIVE_STATS,
@@ -59,5 +77,31 @@ describe('MemberAttendance Contracts', () => {
     expect(mapMemberAttendanceBasicsToRag([{ id: 'm1', name: 'Rahul Sharma', phone: '******3210' }])).not.toContain('3210');
     expect(resolveMemberAttendanceDateBounds('TODAY', new Date('2026-12-28T20:00:00.000Z'), 'Asia/Kolkata').today).toBe('2026-12-29');
     expect(maskMemberPhone('9876543210')).toBe('******3210');
+  });
+
+  it('maintains 1:1 EN/HI locale key parity and Devanagari Hindi script', () => {
+    const devanagariRegex = /[\u0900-\u097F]/;
+    expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
+    expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(devanagariRegex);
+    }
+  });
+
+  it('uses canonical ERROR_CATEGORIES on every typed exception', () => {
+    expect(new MemberAttendanceUnauthenticatedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.UNAUTHORIZED, statusCode: HttpStatus.UNAUTHORIZED });
+    expect(new MemberAttendanceStaffMissingException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND, statusCode: HttpStatus.NOT_FOUND });
+    expect(new MemberAttendanceMemberNotFoundException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND, statusCode: HttpStatus.NOT_FOUND });
+    expect(new MemberAttendanceMemberNotAssignedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.FORBIDDEN, statusCode: HttpStatus.FORBIDDEN });
+    expect(new MemberAttendanceRecordNotFoundException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND, statusCode: HttpStatus.NOT_FOUND });
+    expect(new MemberAttendanceForbiddenRecordException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.FORBIDDEN, statusCode: HttpStatus.FORBIDDEN });
+    expect(new MemberAttendanceInvalidPayloadException('Bad payload').getResponse()).toMatchObject({ error: ERROR_CATEGORIES.VALIDATION_ERROR, statusCode: HttpStatus.BAD_REQUEST });
+    expect(new MemberAttendanceInvalidTimeRangeException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.VALIDATION_ERROR, statusCode: HttpStatus.BAD_REQUEST });
+    expect(new MemberAttendanceAlreadyRecordedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.CONFLICT, statusCode: HttpStatus.CONFLICT });
+    expect(new MemberAttendanceAlreadyCheckedOutException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.CONFLICT, statusCode: HttpStatus.CONFLICT });
+  });
+
+  it('escapes SQL LIKE/ILIKE wildcard metacharacters safely', () => {
+    expect(escapeLikePattern('100%_test\\name')).toBe('100\\%\\_test\\\\name');
   });
 });

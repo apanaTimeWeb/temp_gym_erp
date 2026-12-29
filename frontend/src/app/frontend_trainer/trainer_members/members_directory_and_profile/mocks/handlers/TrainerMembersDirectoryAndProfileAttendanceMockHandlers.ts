@@ -1,7 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 import { StatusCodes } from 'http-status-codes';
 import { TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
-import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/trainer_members_directory_and_profile.url_config';
 
 /** Canonical mock transport envelope; keep feature DTO shape and verified status codes. */
 const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.json>[1]) => {
@@ -14,16 +13,17 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : 'Bad Request',
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
-  }, { ...init, status: success ? init?.status : statusCode });
+  }, { ...init, status: success ? (init?.status ?? StatusCodes.OK) : statusCode });
 };
 
 const MOCK_FAST_DELAY_MS = 30;
 
 export const TrainerMembersAttendanceMockHandlers = [
-  http.get(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.ATTENDANCE(':id')}`, async ({ params }) => {
+  http.get('*/api/v1/trainer/trainer_members/:id/attendance', async ({ params }) => {
     await delay(MOCK_FAST_DELAY_MS);
     const memberId = String(params.id ?? '');
     const memberSeed = Array.from(memberId).reduce((total, character) => total + character.charCodeAt(0), 0);

@@ -74,8 +74,8 @@ All files strictly under Rule 75 ceilings (no `ARCHITECTURE-EXCEPTION`).
 1. **No `progress_status` column (`CONTRACT_MISSING`):** Filtering by `Good|Average|Needs Attention` returns `[]` honestly; `broadcast.attentionCount` returns `0`.
 2. **No general non-PT trainer roster table (`VERIFIED`):** Roster scopes strictly via `pt_assignments` (`trainer_staff_id = staff.id`) per Rule 83 least privilege.
 3. **No PAR-Q/assessment columns on `members` (`CONTRACT_MISSING`):** Only `assessment.medicalHistory` maps to `members.medical_history`.
-4. **Mixed FE URL prefixes:** `/trainer/members` (list) vs `/trainer/trainer_members/*` (all others) matched verbatim 1:1; FE omits `/api/v1` prefix.
-5. **FE MSW `422` vs BE `400` (`CONTRACT_CONFLICT`):** Rule 98 canonical `400 VALIDATION.DTO.FAILED`.
+4. **Mixed FE URL prefixes:** `/api/v1/trainer/members` (list) vs `/api/v1/trainer/trainer_members/*` (all others) matched verbatim 1:1 with `encodeURIComponent(id)` (resolved v1.0.1).
+5. **FE MSW `400` parity (resolved v1.0.1):** Updated MSW validation failures from `422` to canonical `400 VALIDATION.DTO.FAILED` with `error` + `validationErrors[]`, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
 6. **Broadcast delivery:** Queues durable `TRAINER_MEMBERS.BROADCAST.REQUESTED` outbox event; external WhatsApp/Email/Push dispatch handled downstream by host worker.
 
 ## 19. Rule Compliance Checklist
@@ -89,3 +89,4 @@ Copy folder, ensure 4 global core providers, register 5 `TRAINER_MEMBERS.*` even
 
 ## 22. Deliverables & Version History
 - `1.0.0` (`2026-12-28`): Initial full implementation & verification (Unit 4/17 of `backend-trainer`). No Selenium/E2E (`EXPLICITLY_SKIPPED_BY_USER`). Live PG/Redis `DEFERRED_TO_HOST_RUNTIME`.
+- `1.0.1` (`2026-12-29`): Added `escapeLikePattern()` + `ESCAPE '\\'` on `ILIKE` search (Rule 92), `ERROR_CATEGORIES.*` on all 6 exceptions (Rule 64), Devanagari HI locales (Rule 107), and contract unit assertions. Read-only PG probe confirmed all 15 referenced tables, 4 enums, and 9 key `members` columns present on `smart_gym_tenant_audit_disposable`.

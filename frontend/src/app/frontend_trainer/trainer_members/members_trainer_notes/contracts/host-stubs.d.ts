@@ -96,6 +96,16 @@ declare module '@/config/env' {
   export default env;
 }
 
+declare module '@/lib/usePermissions' {
+  import type { UserProfile } from '@/lib/api';
+  export type UserSessionData = UserProfile;
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
+}
+
 declare module '@/components/ui/*' {
   import type React from 'react';
   export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;

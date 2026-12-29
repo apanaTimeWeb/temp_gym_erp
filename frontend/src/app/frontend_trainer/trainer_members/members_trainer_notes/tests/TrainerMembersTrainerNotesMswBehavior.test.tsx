@@ -50,11 +50,15 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...trainerNotesMockHandlers);
+const defaultHandlers = [
+  ...trainerNotesMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   resetTrainerNotesMocks();
   navigationState.search = 'id=MEM-001';
   navigationState.push.mockClear();
@@ -124,6 +128,44 @@ describe('Trainer members_trainer_notes MSW behavior', () => {
       expect(screen.queryByText('Increase pause duration at bottom')).not.toBeInTheDocument();
     });
     expect(capturedKeys.some((entry) => entry.method === 'DELETE' && entry.key.length > 0)).toBe(true);
+  }, 20000);
+
+  it('returns 400 VALIDATION.DTO.FAILED, replays with X-Cache: IDEMPOTENCY_HIT, and 409 on payload mismatch', async () => {
+    const invalidRes = await fetch('http://localhost/api/v1/trainer/trainer_members/MEM-001/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'key-invalid-1' },
+      body: JSON.stringify({ text: '   ' }),
+    });
+    expect(invalidRes.status).toBe(StatusCodes.BAD_REQUEST);
+    const invalidBody = (await invalidRes.json()) as { errorCode: string; error: string; validationErrors?: unknown[] };
+    expect(invalidBody.error).toBe('VALIDATION_ERROR');
+    expect(invalidBody.errorCode).toBe('VALIDATION.DTO.FAILED');
+    expect(invalidBody.validationErrors?.length).toBe(1);
+
+    const firstRes = await fetch('http://localhost/api/v1/trainer/trainer_members/MEM-001/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'key-replay-1' },
+      body: JSON.stringify({ text: 'Consistent cue' }),
+    });
+    expect(firstRes.status).toBe(StatusCodes.OK);
+
+    const replayRes = await fetch('http://localhost/api/v1/trainer/trainer_members/MEM-001/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'key-replay-1' },
+      body: JSON.stringify({ text: 'Consistent cue' }),
+    });
+    expect(replayRes.status).toBe(StatusCodes.OK);
+    expect(replayRes.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const conflictRes = await fetch('http://localhost/api/v1/trainer/trainer_members/MEM-001/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'key-replay-1' },
+      body: JSON.stringify({ text: 'Mutated cue' }),
+    });
+    expect(conflictRes.status).toBe(StatusCodes.CONFLICT);
+    const conflictBody = (await conflictRes.json()) as { error: string; errorCode: string };
+    expect(conflictBody.error).toBe('CONFLICT');
+    expect(conflictBody.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 
   it('retains identical Idempotency-Key when POST note creation fails and is retried', async () => {
@@ -132,7 +174,7 @@ describe('Trainer members_trainer_notes MSW behavior', () => {
     const persistedNotes: { id: string; text: string; date: string }[] = [];
 
     server.use(
-      http.get('*/trainer/trainer_members/:id', () =>
+      http.get('*/api/v1/trainer/trainer_members/:id', () =>
         HttpResponse.json({
           success: true,
           requestId: crypto.randomUUID(),
@@ -144,7 +186,7 @@ describe('Trainer members_trainer_notes MSW behavior', () => {
           },
         }),
       ),
-      http.post('*/trainer/trainer_members/:id/notes', async ({ request }) => {
+      http.post('*/api/v1/trainer/trainer_members/:id/notes', async ({ request }) => {
         attempt += 1;
         postKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {

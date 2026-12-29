@@ -80,12 +80,14 @@ No raw SQL leaks, no hardcoded credentials, no sibling imports, no raw PII in RA
 8-state canonical catalog (`ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT`) + standalone NestJS harness & seed fixture.
 
 ## 20. Known Contract Gaps & Conflicts
-- `CONFIG_DRIFT`: `duration` DB `varchar(40)` vs FE Zod `max(60)` (BE enforces `40`); `goal` DB `varchar(80)` holds truncated `focus` while exact `focus`/`goal` live in `plan_json`.
+- `CONFIG_DRIFT`: `goal` DB `varchar(80)` holds truncated `focus` while exact `focus`/`goal` live in `plan_json`.
 - `CONTRACT_CONFLICT`: DB `workout_plans_level_enum` lacks `'ALL_LEVELS'` (persisted as `'BEGINNER'` + `plan_json.levelLabel: 'All Levels'`).
-- `FE url_config.ts` omits `/api/v1` prefix; FE MSW returns `422` vs BE canonical `400 VALIDATION.DTO.FAILED` (Rule 98).
+- Resolved in v1.0.1: FE `url_config.ts` now owns strictly `/api/v1/trainer/trainer_workout/{workouts,assigned-members}` (sibling `EXERCISES`/`EXERCISE` & unused `BASE` removed from `url_config.ts`); FE `duration` aligned to DB `varchar(40)` (`max(40)` & `maxLength={40}`); FE MSW returns canonical `201`/`400 VALIDATION.DTO.FAILED` with `error` + `validationErrors[]`, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
 
 ## 21. Portability & Host Requirements
 Requires only `4/7` `@Global()` core contracts listed in `contracts/required-core-contracts.json`.
 
 ## 22. Verification Summary
-Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding checks executed locally; live PG/Redis execution remains `DEFERRED_TO_HOST_RUNTIME`.
+- v1.0.1 (2026-12-29): Added `escapeLikePattern()` + `ESCAPE '\\'` on `ILIKE` search (Rule 92), `ERROR_CATEGORIES.*` on all 9 exceptions (Rule 64), Devanagari HI locales (Rule 107), and contract unit assertions.
+- Read-only PostgreSQL probe confirmed `smart_gym_tenant_audit_disposable.workout_plans` (17/17 cols + `workout_plans_level_enum`) and `assigned_workout_plans` (10/10 cols) match all constraints; `smart_gym_tenant_demo.workout_plans` has 9 cols (missing drift migration `1766483280000`, untouched).
+- Static type-check, ESLint, Jest unit/contract tests, SQL parity, encoding, and build verified locally; live Redis/browser runtime remains `DEFERRED_TO_HOST_RUNTIME`.

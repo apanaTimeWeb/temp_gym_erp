@@ -3,7 +3,7 @@
 // DATA FLOW: Attendance URL state → useTrainerAttendanceRecordsQuery params → attendanceApi → TanStack Query → UI
 import { useQuery } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import {
   fetchAllTrainerAttendanceRecords,
   fetchTrainerAttendanceRecords,
@@ -12,13 +12,13 @@ import {
 } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/api/TrainerOperationsMemberAttendanceAttendanceApi';
 import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
 import { TRAINER_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceQueryKeys';
-import { resolveMemberAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceQueryScope';
+import { useMemberAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceQueryScope';
 import { useTrainerInfrastructureDebounce } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/TrainerOperationsMemberAttendanceuseTrainerInfrastructureDebounce';
 import type { TrainerAttendanceFetchParams, TrainerAttendanceRecordsQueryParams } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceInteractionTypes';
 
 export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, currentPage, sortBy, sortDirection }: TrainerAttendanceRecordsQueryParams) {
-  const user = getUser();
-  const scope = resolveMemberAttendanceQueryScope();
+  const { user } = usePermissions();
+  const scope = useMemberAttendanceQueryScope();
   const debouncedSearch = useTrainerInfrastructureDebounce(search, 300);
   const params: TrainerAttendanceFetchParams = {
     page: currentPage,
@@ -45,8 +45,8 @@ export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, curr
 
 /** Loads the complete attendance history for the authenticated trainer, independently of pagination and filters. */
 export function useTrainerAttendanceMyHistoryQuery(enabled: boolean) {
-  const user = getUser();
-  const scope = resolveMemberAttendanceQueryScope();
+  const { user } = usePermissions();
+  const scope = useMemberAttendanceQueryScope();
   const staffId = user?.id == null ? '' : String(user.id);
 
   return useQuery({
@@ -61,7 +61,7 @@ export function useTrainerAttendanceMyHistoryQuery(enabled: boolean) {
 }
 
 export function useTrainerAttendanceStatsQuery(date?: string) {
-  const scope = resolveMemberAttendanceQueryScope();
+  const scope = useMemberAttendanceQueryScope();
   const baseKey = TRAINER_ATTENDANCE_QUERY_KEYS.stats(scope);
   return useQuery({
     queryKey: date ? [...baseKey, date] : baseKey,
@@ -71,7 +71,7 @@ export function useTrainerAttendanceStatsQuery(date?: string) {
 }
 
 export function useTrainerAttendanceMembersQuery() {
-  const scope = resolveMemberAttendanceQueryScope();
+  const scope = useMemberAttendanceQueryScope();
   return useQuery({
     queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.members(scope),
     queryFn: fetchTrainerAttendanceMembersBasic,

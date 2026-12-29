@@ -48,6 +48,7 @@ export default function TrainerWorkoutExerciseModal() {
   });
 
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
+  const lastPayloadSignatureRef = useRef<Record<string, string>>({});
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
 
   // Effect contract: initialize exercise form fields from the selected exercise when the modal opens.
@@ -71,6 +72,9 @@ export default function TrainerWorkoutExerciseModal() {
   const isSaving = createExercisePending || updateExercisePending;
   const guardNavigation = useTrainerInfrastructureUnsavedChangesGuard(isDirty && !isSaving);
   const closeModal = () => {
+    const activeActionId = editExercise ? `update-exercise-${editExercise.id}` : 'create-exercise';
+    actionKeys.clear(activeActionId);
+    delete lastPayloadSignatureRef.current[activeActionId];
     setEditExerciseId(null);
     setShowExModal(false);
   };
@@ -84,6 +88,12 @@ export default function TrainerWorkoutExerciseModal() {
   const handleSubmit = async (data: TrainerWorkoutCreateExerciseFormValues) => {
     const dto = TrainerWorkoutCreateExerciseSchema.parse(data);
     const actionId = editExercise ? `update-exercise-${editExercise.id}` : 'create-exercise';
+    const signature = JSON.stringify(dto);
+    const prevSignature = lastPayloadSignatureRef.current[actionId];
+    if (prevSignature !== undefined && prevSignature !== signature) {
+      actionKeys.clear(actionId);
+    }
+    lastPayloadSignatureRef.current[actionId] = signature;
     const key = actionKeys.begin(actionId);
     try {
       const response = editExercise
@@ -92,6 +102,7 @@ export default function TrainerWorkoutExerciseModal() {
       showSuccess(response.message, actionId);
       reset(dto);
       actionKeys.clear(actionId);
+      delete lastPayloadSignatureRef.current[actionId];
       closeModal();
     } catch (error) {
       showError(error, actionId);
@@ -153,7 +164,7 @@ export default function TrainerWorkoutExerciseModal() {
               <input
                 id="trainer-workout-exercise-muscle"
                 type="text"
-                maxLength={80}
+                maxLength={64}
                 placeholder={t('TEXT_E_G_CHEST_QUADRICEPS')}
                 {...register('muscle')}
                 aria-invalid={Boolean(errors.muscle)}

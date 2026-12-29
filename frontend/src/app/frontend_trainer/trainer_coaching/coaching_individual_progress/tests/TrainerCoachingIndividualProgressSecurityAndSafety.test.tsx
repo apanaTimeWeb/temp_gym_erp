@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TrainerProgressTrackingApiError } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/api/TrainerCoachingIndividualProgressProgressTrackingApi';
@@ -45,10 +46,17 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerProgressTrackingBrowseMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
+  ...TrainerProgressTrackingBrowseMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   localeState.current = 'en';
   localeState.search = 'view=individual';
 });
@@ -94,6 +102,16 @@ describe('coaching_individual_progress security and safety regressions', () => {
     if (!result.success) {
       expect(result.error.issues.map((i) => i.message)).toContain('ERR_NOTES_MAX');
     }
+    const badCircumference = TrainerProgressTrackingCreateProgressEntrySchema.safeParse({
+      date: '2026-12-10',
+      weightKg: 75,
+      heightCm: 175,
+      chestCm: 5,
+      waistCm: 350,
+      hipCm: 4,
+    });
+    expect(badCircumference.success).toBe(false);
+    expect(badCircumference.error?.issues.map((i) => i.path[0]).sort()).toEqual(['chestCm', 'hipCm', 'waistCm']);
   });
 
   it('isolates render errors in SectionErrorBoundary and recovers via Retry', () => {

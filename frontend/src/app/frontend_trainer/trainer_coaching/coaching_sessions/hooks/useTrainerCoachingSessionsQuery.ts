@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchTrainerSessions, fetchTrainerSessionsTrainerSessionMembers } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/api/TrainerCoachingSessionsApi';
 
 import { TRAINER_SESSIONS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsQueryKeys';
-import { resolveSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
+import { useSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
 
 import type { TrainerSessionsSessionFilter } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingSessionsTypes';
 
@@ -26,7 +26,7 @@ import type { TrainerSessionsSessionFilter } from '@/app/frontend_trainer/traine
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerSessionsQuery(date: string, filter: TrainerSessionsSessionFilter) {
-  const scope = resolveSessionsQueryScope();
+  const scope = useSessionsQueryScope();
   return useQuery({
     queryKey: TRAINER_SESSIONS_QUERY_KEYS.list({ date, filter }, scope),
     queryFn: () => fetchTrainerSessions(date, filter),
@@ -45,7 +45,7 @@ export function useTrainerSessionsQuery(date: string, filter: TrainerSessionsSes
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerSessionsSessionMembersQuery() {
-  const scope = resolveSessionsQueryScope();
+  const scope = useSessionsQueryScope();
   return useQuery({
     queryKey: TRAINER_SESSIONS_QUERY_KEYS.members(scope),
     queryFn: fetchTrainerSessionsTrainerSessionMembers,

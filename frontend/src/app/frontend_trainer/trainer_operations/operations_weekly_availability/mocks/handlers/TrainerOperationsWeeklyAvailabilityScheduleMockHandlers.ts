@@ -24,6 +24,7 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
       ...(!success
         ? {
             data: null,
+            error: typeof response.error === 'string' ? response.error : `MOCK_HTTP_${statusCode}`,
             errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
             statusCode,
           }
@@ -61,8 +62,18 @@ export const TrainerScheduleMockHandlers = [
       const parsedData = TrainerScheduleWeeklyAvailabilityArraySchema.safeParse(await request.json());
       if (!parsedData.success) {
         return trainerMockJson(
-          { success: false, message: 'Invalid availability payload.', data: null },
-          { status: StatusCodes.UNPROCESSABLE_ENTITY },
+          {
+            success: false,
+            message: 'Invalid availability payload.',
+            data: null,
+            error: 'VALIDATION_ERROR',
+            errorCode: 'VALIDATION.DTO.FAILED',
+            validationErrors: parsedData.error.issues.map((issue) => ({
+              field: issue.path.join('.') || 'availability',
+              message: issue.message,
+            })),
+          },
+          { status: StatusCodes.BAD_REQUEST },
         );
       }
       currentAvailability = [...parsedData.data];

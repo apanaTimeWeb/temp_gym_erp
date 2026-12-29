@@ -1,11 +1,11 @@
 {
-  "TRAINER_WORKOUT_PLANS.AUTH.REQUIRED": "Workout plans manage karne ke liye authentication zaroori hai.",
-  "TRAINER_WORKOUT_PLANS.AUTH.STAFF_PROFILE_MISSING": "Is account se koi active trainer staff profile linked nahi hai.",
-  "TRAINER_WORKOUT_PLANS.ITEM.NOT_FOUND": "Workout plan nahi mila.",
-  "TRAINER_WORKOUT_PLANS.ITEM.DUPLICATE_TITLE": "Is naam ka active workout plan pehle se maujood hai.",
-  "TRAINER_WORKOUT_PLANS.ITEM.INACTIVE": "Inactive workout plan members ko assign nahi kiya ja sakta.",
-  "TRAINER_WORKOUT_PLANS.FIELD.INVALID_LEVEL": "Level Beginner, Intermediate, Advanced, ya All Levels hona chahiye.",
-  "TRAINER_WORKOUT_PLANS.FIELD.INVALID_DATE_RANGE": "Start aur end date valid YYYY-MM-DD honi chahiye aur endDate >= startDate.",
-  "TRAINER_WORKOUT_PLANS.FIELD.EXERCISES_REQUIRED": "Workout plan mein kam se kam ek exercise zaroori hai.",
-  "TRAINER_WORKOUT_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED": "Chune gaye kuch members is trainer ko assigned nahi hain."
+  "TRAINER_WORKOUT_PLANS.AUTH.REQUIRED": "वर्कआउट प्लान प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+  "TRAINER_WORKOUT_PLANS.AUTH.STAFF_PROFILE_MISSING": "इस खाते से कोई सक्रिय ट्रेनर स्टाफ़ प्रोफ़ाइल लिंक नहीं है।",
+  "TRAINER_WORKOUT_PLANS.ITEM.NOT_FOUND": "वर्कआउट प्लान नहीं मिला।",
+  "TRAINER_WORKOUT_PLANS.ITEM.DUPLICATE_TITLE": "इस नाम का सक्रिय वर्कआउट प्लान पहले से मौजूद है।",
+  "TRAINER_WORKOUT_PLANS.ITEM.INACTIVE": "निष्क्रिय वर्कआउट प्लान सदस्यों को आवंटित नहीं किया जा सकता।",
+  "TRAINER_WORKOUT_PLANS.FIELD.INVALID_LEVEL": "स्तर Beginner, Intermediate, Advanced, या All Levels होना चाहिए।",
+  "TRAINER_WORKOUT_PLANS.FIELD.INVALID_DATE_RANGE": "प्रारंभ और समाप्ति तिथि मान्य YYYY-MM-DD होनी चाहिए और endDate >= startDate होना चाहिए।",
+  "TRAINER_WORKOUT_PLANS.FIELD.EXERCISES_REQUIRED": "वर्कआउट प्लान में कम से कम एक एक्सरसाइज़ आवश्यक है।",
+  "TRAINER_WORKOUT_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED": "चुने गए कुछ सदस्य इस ट्रेनर को आवंटित नहीं हैं।"
 }

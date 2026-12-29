@@ -3,6 +3,7 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { EVENT_REGISTRY, isValidEventName } from '@/core/event-registry.constants';
 
 import { TRAINER_SESSION_EVENTS } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-constants/trainer-coaching-sessions.constants';
@@ -11,7 +12,19 @@ import {
   parseDurationMinutes,
   toWireSessionStatus,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
-import { TrainerSessionInvalidDatetimeException } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-exceptions/trainer-coaching-sessions.exceptions';
+import {
+  TrainerBookingRequestNotFoundException,
+  TrainerSessionInvalidDatetimeException,
+  TrainerSessionInvalidStateException,
+  TrainerSessionMemberNotAssignedException,
+  TrainerSessionMemberRequiredException,
+  TrainerSessionNotFoundException,
+  TrainerSessionSlotConflictException,
+  TrainerSessionStaffMissingException,
+  TrainerSessionUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-exceptions/trainer-coaching-sessions.exceptions';
+import hiErrors from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-locales/hi/trainer-coaching-sessions-errors.json';
+import hiMessages from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-locales/hi/trainer-coaching-sessions-messages.json';
 import {
   mapSessionMembersToRag,
   mapSessionsListToRag,
@@ -63,5 +76,31 @@ describe('TrainerCoachingSessions Contracts', () => {
     expect(membersMd).toContain('Rahul Sharma');
     expect(membersMd).not.toContain('9876543210');
     expect(membersMd).not.toContain('m-1');
+  });
+
+  it('includes canonical ERROR_CATEGORIES on every typed exception (Rule 64)', () => {
+    const cases = [
+      [new TrainerSessionUnauthenticatedException(), HttpStatus.UNAUTHORIZED, ERROR_CATEGORIES.UNAUTHORIZED],
+      [new TrainerSessionStaffMissingException(), HttpStatus.FORBIDDEN, ERROR_CATEGORIES.FORBIDDEN],
+      [new TrainerSessionNotFoundException(), HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND],
+      [new TrainerBookingRequestNotFoundException(), HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND],
+      [new TrainerSessionSlotConflictException(), HttpStatus.CONFLICT, ERROR_CATEGORIES.CONFLICT],
+      [new TrainerSessionInvalidStateException(), HttpStatus.CONFLICT, ERROR_CATEGORIES.CONFLICT],
+      [new TrainerSessionInvalidDatetimeException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+      [new TrainerSessionMemberRequiredException(), HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR],
+      [new TrainerSessionMemberNotAssignedException(), HttpStatus.FORBIDDEN, ERROR_CATEGORIES.FORBIDDEN],
+    ] as const;
+
+    for (const [ex, status, category] of cases) {
+      expect(ex.getStatus()).toBe(status);
+      expect(ex.getResponse()).toMatchObject({ statusCode: status, error: category });
+    }
+  });
+
+  it('stores Devanagari Hindi locale strings for all error and message keys (Rule 107)', () => {
+    const devanagari = /[\u0900-\u097F]/;
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(value).toMatch(devanagari);
+    }
   });
 });

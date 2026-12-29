@@ -81,12 +81,14 @@ AES-256-GCM encryption via `AesEncryptionService` on `medical_notes_encrypted`; 
 8-state canonical catalog + standalone NestJS harness & seed fixture.
 
 ## 20. Known Contract Gaps & Conflicts
-- FE `url_config.ts` omits `/api/v1` prefix (Rule 26).
-- FE MSW returns `422` vs BE canonical `400 VALIDATION.DTO.FAILED` (Rule 98).
+- RESOLVED (2026-12-29): FE `url_config.ts` and MSW handlers now use canonical `/api/v1/trainer/trainer_progress_tracking/*` prefix (Rule 26).
+- RESOLVED (2026-12-29): FE MSW returns `400 VALIDATION.DTO.FAILED` (`validationErrors[]`) instead of `422`, `201 Created` on POST, `totalPages: 0` on empty results, `X-Cache: IDEMPOTENCY_HIT` replay header, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH` (Rules 98/103).
+- RESOLVED (2026-12-29): FE Zod schema & modal HTML bounds aligned for `chestCm`/`waistCm`/`hipCm` (`10..300`).
 - Optional summary goal fields (`targetWeightKg`, `targetBodyFatPercent`, `targetDate`, `goalStatus`) are not stored in `member_progress_logs` (omitted cleanly; optional in FE Zod).
 
 ## 21. Portability & Host Requirements
 Requires only `5/7` `@Global()` core contracts listed in `contracts/required-core-contracts.json`.
 
 ## 22. Verification Summary
-Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; live PG/Redis & AES key runtime remains `DEFERRED_TO_HOST_RUNTIME`.
+- Updated `2026-12-29` (`1.0.1`): Extended `PaginationQueryDto` (Rule 94), attached `ERROR_CATEGORIES` on typed exceptions (Rule 64), converted HI locales to Devanagari Hindi (Rule 107), and added contract regression tests.
+- Static type-check, ESLint, Jest unit/contract tests, SQL parity, and encoding verified locally; both `smart_gym_tenant_audit_disposable` and `smart_gym_tenant_demo` match all 13 `member_progress_logs` columns and constraints; live PG/Redis & AES key runtime remains `DEFERRED_TO_HOST_RUNTIME`.

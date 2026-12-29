@@ -8,16 +8,16 @@ export const TRAINER_COACHING_SESSIONS_ROUTES = {
 } as const;
 
 export const TRAINER_COACHING_SESSIONS_API = {
-  LIST: '/trainer/sessions',
-  CREATE: '/trainer/sessions',
-  UPDATE: (id: string) => `/trainer/trainer_sessions/${encodeURIComponent(id)}`,
-  CANCEL: (id: string) => `/trainer/trainer_sessions/${encodeURIComponent(id)}`,
-  MARK_ATTENDANCE: (id: string) => `/trainer/trainer_sessions/${encodeURIComponent(id)}/attendance`,
-  MARK_NO_SHOW: (id: string) => `/trainer/trainer_sessions/${encodeURIComponent(id)}/attendance`,
-  MEMBERS: '/trainer/trainer_sessions/members',
-  BOOKING_REQUESTS: '/trainer/trainer_sessions/booking-requests',
+  LIST: '/api/v1/trainer/sessions',
+  CREATE: '/api/v1/trainer/sessions',
+  UPDATE: (id: string) => `/api/v1/trainer/trainer_sessions/${encodeURIComponent(id)}`,
+  CANCEL: (id: string) => `/api/v1/trainer/trainer_sessions/${encodeURIComponent(id)}`,
+  MARK_ATTENDANCE: (id: string) => `/api/v1/trainer/trainer_sessions/${encodeURIComponent(id)}/attendance`,
+  MARK_NO_SHOW: (id: string) => `/api/v1/trainer/trainer_sessions/${encodeURIComponent(id)}/attendance`,
+  MEMBERS: '/api/v1/trainer/trainer_sessions/members',
+  BOOKING_REQUESTS: '/api/v1/trainer/trainer_sessions/booking-requests',
   ACCEPT_BOOKING_REQUEST: (id: string) =>
-    `/trainer/trainer_sessions/booking-requests/${encodeURIComponent(id)}/accept`,
+    `/api/v1/trainer/trainer_sessions/booking-requests/${encodeURIComponent(id)}/accept`,
   DECLINE_BOOKING_REQUEST: (id: string) =>
-    `/trainer/trainer_sessions/booking-requests/${encodeURIComponent(id)}/decline`,
+    `/api/v1/trainer/trainer_sessions/booking-requests/${encodeURIComponent(id)}/decline`,
 } as const;

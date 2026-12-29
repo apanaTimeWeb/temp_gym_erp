@@ -88,14 +88,15 @@ Serves trainer remuneration KPIs, pending payouts, paginated ledger history (clo
 - Standalone `TestingModule` harness + idempotent `WHERE NOT EXISTS` payroll seed helper.
 
 ## 20. Verification Matrix & Runtime Status
-- Static/unit: `type-check`, `eslint`, `jest`, `test:sql-parity`, `test:encoding` verified.
-- Live PG SQL execution, `information_schema`/`pg_catalog` diff, and Redis `SETNX` / PG `idempotency_keys` replay: `DEFERRED_TO_HOST_RUNTIME`.
-- API E2E / Selenium: `EXPLICITLY_SKIPPED_BY_USER`.
+- Static/unit: `type-check`, `eslint`, `jest`, `test:sql-parity`, `test:encoding`, `build` verified.
+- Read-only PG probe on `smart_gym_tenant_audit_disposable`: `payrolls` (17/17 cols + `payrolls_status_enum`), `salary_advances` (16/16 cols + `salary_advances_status_enum`), and `staff` (`bank_account_encrypted`, `currency`, etc.) verified present.
+- Live API→PG / Redis / browser runtime: `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Known Source Conflicts & Contract Gaps
 - `CONTRACT_MISSING`: `payrolls` lacks `tds_minor` column (`taxDeduction`/`tdsDeducted` honestly emit `0`); `staff` lacks `commission_rate`/`commission_tier` columns (`commissionRate` honestly emits `0`, `commissionTier` omitted); `salary_advances` lacks `need_by_date` column (stored safely in `notes` as `Need by: YYYY-MM-DD`).
-- `CONFIG_DRIFT`: FE Zod allows advance `reason max(500)` vs DB `salary_advances.reason varchar(300)` (BE enforces `max(300)`); FE `AdvanceModal` hints ₹30,000 while form allows ₹1,000–₹50,000 (BE validates `100000..5000000` paise matching form schema).
-- `CONTRACT_CONFLICT`: Mixed FE prefixes (`/trainer/earnings` vs `/trainer/trainer_earnings/*`) preserved verbatim; FE `url_config.ts` omits `/api/v1`; FE MSW `422` vs BE canonical `400` (Rule 98).
+- `CONFIG_DRIFT`: FE `AdvanceModal` hints ₹30,000 while form allows ₹1,000–₹50,000 (BE validates `100000..5000000` paise matching form schema).
+- Resolved in v1.0.1 (2026-12-29): FE `url_config.ts` now uses canonical `/api/v1` prefix on all 5 routes (mixed `/api/v1/trainer/earnings` & `/api/v1/trainer/trainer_earnings/*` preserved 1:1); FE `reason` aligned to DB `varchar(300)`; FE MSW returns `201`/`400 VALIDATION.DTO.FAILED` with `error` + `validationErrors[]`, `totalPages: 0` when empty, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`; BE adds `escapeLikePattern()` + `ESCAPE '\\'` and Devanagari HI locales.
 
 ## 22. Portability & Integration Notes
 - Mount `TrainerEarningsModule` inside `BackendTrainerModule`; register event in `EVENT_REGISTRY.TRAINER`. Zero feature `forRoot()` bootstraps.
+- Re-open cross-unit parity fix: replaced raw `throw new Error(...)` in `overview-and-ledger-repositories/trainer-earnings-overview-and-ledger-write.repository.ts` with central `extractReturningRows()` + `InternalServerErrorException`, and added unit test coverage for flat, tuple, and empty `RETURNING` shapes.

@@ -1,9 +1,9 @@
 ---
 feature: trainer-account-security
 owner_role: trainer
-module_version: "1.0.0"
+module_version: "1.0.1"
 api_contract_source: frontend/src/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config.ts
-last_verified_date: "2026-12-28"
+last_verified_date: "2026-12-29"
 last_verified_commit: working-tree
 documentation_status: VERIFIED_SOURCE_RUNTIME_DEFERRED
 portability_score: "13/14 (live PG/Redis deferred)"
@@ -120,10 +120,11 @@ All files strictly within Rule 75 line ceilings (no `ARCHITECTURE-EXCEPTION` req
 - Controllers: `<=200` lines; Services: `<=300` lines; Repositories: `<=200` lines; DTOs: `<=150` lines; Module: `<=100` lines; Mappers: `<=120` lines.
 
 ## 18. ADR & Known Contract Gaps
-1. **Shared `GET /trainer/profile` route (`CONTRACT_CONFLICT` / resolved cleanly):** FE `account_security` fetches `GET /trainer/profile` (owned by `account-personal-profile`). `account-security` avoids duplicate route registration and exposes `GET /api/v1/trainer/trainer_profile/security` for security posture + RAG (`FRONTEND_CHANGE_REQUIRED` optional future alignment).
-2. **FE MSW `422` vs BE `400` (`CONTRACT_CONFLICT`):** FE MSW returns `422` on invalid password payload vs canonical BE `400 VALIDATION.DTO.FAILED` (Rule 98).
-3. **FE `url_config.ts` prefix:** FE omits `/api/v1` prefix (assumed injected by `apiFetch` baseURL).
-4. **Password complexity:** FE strength meter displays uppercase/number/symbol as advisory UI checks; FE Zod enforces `min(8)` / `maxLength={128}` only. BE matches `min(8)` / `max(128)` 1:1.
+1. **RESOLVED (2026-12-29) — 1:1 `GET /api/v1/trainer/trainer_profile/security` Ownership:** Frontend `account_security` now calls `GET /api/v1/trainer/trainer_profile/security` (zero sibling calls to `account-personal-profile`'s `/api/v1/trainer/profile`) and renders `mfaEnabled`, `activeSessionCount`, and `accountActive`.
+2. **RESOLVED (2026-12-29) — FE MSW `400 VALIDATION.DTO.FAILED`:** Aligned from `422` to canonical `400` with `validationErrors[]`, `X-Cache: IDEMPOTENCY_HIT`, and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+3. **RESOLVED (2026-12-29) — FE `url_config.ts` `/api/v1` Prefix:** Both `SECURITY` and `PASSWORD` now include `/api/v1`.
+4. **Password complexity:** FE strength meter displays uppercase/number/symbol as advisory UI checks; FE Zod enforces `min(8)` / `max(128)` (`ERR_PASSWORD_TOO_LONG`). BE matches `min(8)` / `max(128)` 1:1.
+5. **Host Runtime Note (`2026-12-29`):** Read-only PG `information_schema` verified all 8 `MASTER_DB` tables (`users`, `auth_user_tenant_memberships`, `auth_device_sessions`, `auth_refresh_tokens`, `auth_push_devices`, `events_outbox`, `audit_logs`, `idempotency_keys`) exist in `smart_gym_master`. Redis `6379` is down locally (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 19. Rule Compliance Checklist
 Complies with Rules `0A.1`, `0A.2`, `0E`, `0F`, `0G`, `0G-B`, `0H`, `0I`, `1–7`, `8A.1`, `8B`, `8C`, `9`, `10`, `12`, `14`, `15`, `18`, `19`, `26`, `28`, `30`, `35`, `36`, `37`, `38`, `39A`, `39B`, `44`, `48`, `49`, `50`, `52`, `56`, `57`, `62`, `64`, `69`, `70`, `71`, `75`, `76`, `78`, `79`, `80`, `82`, `82A`, `83`, `84`, `85`, `86`, `87`, `88`, `89`, `92`, `98`, `101`, `103`, `107`, `115`, `116`, `117`, `123`. Live PG/Redis runtime checks remain `DEFERRED_TO_HOST_RUNTIME`.
@@ -142,3 +143,4 @@ Complies with Rules `0A.1`, `0A.2`, `0E`, `0F`, `0G`, `0G-B`, `0H`, `0I`, `1–7
 
 ## 22. Deliverables & Version History
 - `1.0.0` (`2026-12-28`): Initial full implementation & verification (Unit 2/17 of `backend-trainer`). No Selenium/E2E artifacts (`EXPLICITLY_SKIPPED_BY_USER`). Live PG/Redis runtime checks `DEFERRED_TO_HOST_RUNTIME`.
+- `1.0.1` (`2026-12-29`): Added explicit `::auth_user_role_enum` casts (Rule 95), switched exception `error` categories to `ERROR_CATEGORIES`, converted `hi/*.json` locales to Hindi Devanagari (Rule 107), expanded contract/service regression specs, and resolved FE 1:1 `/api/v1` + `GET /security` + `400` + `max(128)` parity.

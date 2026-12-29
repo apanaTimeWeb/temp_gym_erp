@@ -176,7 +176,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
             <textarea
               id="advance-reason"
               rows={3}
-              maxLength={500}
+              maxLength={300}
               {...form.register('reason')}
               aria-invalid={Boolean(errors.reason)}
               aria-describedby={errors.reason ? 'advance-reason-error' : undefined}
@@ -240,7 +240,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
             >
               {isPending ? (
                 <>
-                  <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                  <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
                   <span>{t('TEXT_SUBMITTING')}</span>
                 </>
               ) : (

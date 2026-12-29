@@ -2,6 +2,8 @@ import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
+import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import TrainerDashboardMain from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewMain';
@@ -50,11 +52,16 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-const server = setupServer(...TrainerDashboardMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerDashboardMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
   navigationState.search = '';
   navigationState.replace.mockClear();
 });
@@ -116,7 +123,7 @@ describe('Trainer dashboard_overview MSW behavior', () => {
     renderDashboardScreen();
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load dashboard data. Please retry.');
 
-    server.resetHandlers(...TrainerDashboardMockHandlers);
+    server.resetHandlers(...defaultHandlers);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();

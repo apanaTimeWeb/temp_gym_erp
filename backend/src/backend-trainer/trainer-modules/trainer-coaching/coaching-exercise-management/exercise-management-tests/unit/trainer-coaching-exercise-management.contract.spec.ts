@@ -6,8 +6,17 @@ import { HttpStatus } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
+
 import { TrainerExerciseListQueryDto } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-dto/trainer-coaching-exercise-management-query.dto';
 import { CreateTrainerExerciseDto } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-dto/trainer-coaching-exercise-management-write.dto';
+import {
+  TrainerExerciseDuplicateNameException,
+  TrainerExerciseInvalidDifficultyException,
+  TrainerExerciseNotFoundException,
+  TrainerExerciseUnauthenticatedException,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-exceptions/trainer-coaching-exercise-management.exceptions';
 import enErrors from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-locales/en/trainer-coaching-exercise-management-errors.json';
 import enMessages from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-locales/en/trainer-coaching-exercise-management-messages.json';
 import hiErrors from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-exercise-management/exercise-management-locales/hi/trainer-coaching-exercise-management-errors.json';
@@ -43,8 +52,27 @@ describe('TrainerCoachingExerciseManagement — Contract, Validation, RAG & Loca
     expect(md).toContain('**Barbell Squat** (Intermediate)');
   });
 
-  it('maintains 1:1 EN/HI locale key parity', () => {
+  it('maintains 1:1 EN/HI locale key parity and uses Devanagari Hindi script (Rule 107)', () => {
     expect(Object.keys(hiErrors).sort()).toEqual(Object.keys(enErrors).sort());
     expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
+    const devanagari = /[\u0900-\u097F]/;
+    for (const value of [...Object.values(hiErrors), ...Object.values(hiMessages)]) {
+      expect(devanagari.test(value)).toBe(true);
+    }
+  });
+
+  it('extends canonical PaginationQueryDto with default limit 10 (Rule 94)', () => {
+    const dto = new TrainerExerciseListQueryDto();
+    expect(dto).toBeInstanceOf(PaginationQueryDto);
+    expect(dto.page).toBe(1);
+    expect(dto.limit).toBe(10);
+    expect(dto.format).toBe('json');
+  });
+
+  it('uses ERROR_CATEGORIES constants on typed exceptions (Rule 64)', () => {
+    expect(new TrainerExerciseUnauthenticatedException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.UNAUTHORIZED });
+    expect(new TrainerExerciseNotFoundException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.NOT_FOUND });
+    expect(new TrainerExerciseDuplicateNameException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.CONFLICT });
+    expect(new TrainerExerciseInvalidDifficultyException().getResponse()).toMatchObject({ error: ERROR_CATEGORIES.VALIDATION_ERROR });
   });
 });

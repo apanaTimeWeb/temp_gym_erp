@@ -163,7 +163,7 @@ export default function TrainerScheduleRequestLeaveModal() {
             <label htmlFor="trainer-leave-reason" className="block text-sm font-bold text-text-primary mb-1.5">{t('TEXT_REASON_FOR_LEAVE')}</label>
             <textarea
               id="trainer-leave-reason"
-              maxLength={500}
+              maxLength={300}
               aria-invalid={Boolean(errors.reason)}
               aria-describedby={errors.reason ? 'trainer-leave-reason-error' : undefined}
               rows={4}

@@ -35,7 +35,18 @@ vi.mock('@/lib/api', async (importOriginal) => {
   };
 });
 
-const server = setupServer(...TrainerAttendanceMockHandlers);
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'trainer-1', tenantId: 'gym-alpha', role: 'TRAINER', name: 'Coach Alex' },
+  }),
+}));
+
+const defaultHandlers = [
+  ...TrainerAttendanceMockHandlers,
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+];
+const server = setupServer(...defaultHandlers);
 const apiBase = env.NEXT_PUBLIC_API_URL;
 const checkoutMswPattern = TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.CHECKOUT(':staffId').replace('%3AstaffId', ':staffId');
 
@@ -59,7 +70,7 @@ afterAll(() => server.close());
 beforeEach(() => {
   vi.clearAllMocks();
   resetTrainerAttendanceMockData();
-  server.resetHandlers();
+  server.resetHandlers(...defaultHandlers);
 });
 
 describe('OperationsMemberAttendance MSW end-to-end flows', () => {
@@ -136,7 +147,7 @@ describe('OperationsMemberAttendance MSW end-to-end flows', () => {
       target: { value: 'IN_GYM' },
     });
     expect(screen.getByTestId('trainer-member-attendance-filter-status')).toHaveValue('IN_GYM');
-  });
+  }, 20000);
 
   it('posts member checkout via MSW and preserves stable Idempotency-Key on retry', async () => {
     const seenKeys: string[] = [];

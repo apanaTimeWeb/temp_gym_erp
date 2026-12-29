@@ -65,10 +65,15 @@ vi.mock('@/components/trainer/navigation/TrainerDirtyFormGuard', () => ({
   },
 }));
 
-const server = setupServer(
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({ authenticated: false, user: null }, { status: StatusCodes.UNAUTHORIZED }),
+  ),
   ...TrainerProgressTrackingBrowseMockHandlers,
   ...TrainerProgressTrackingMutationMockHandlers,
-);
+];
+
+const server = setupServer(...defaultHandlers);
 
 function renderMain() {
   const queryClient = new QueryClient({
@@ -95,7 +100,7 @@ describe('coaching_individual_progress MSW behavioral flows', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
   });
 
   it('loads members and entries, inspects QuickView, creates an entry, and deletes via Type-to-Confirm', async () => {
@@ -141,40 +146,43 @@ describe('coaching_individual_progress MSW behavioral flows', () => {
     });
   }, 15000);
 
-  it('reuses the same Idempotency-Key across retry after a failed POST and exposes query keys', async () => {
+  it('reuses identical UUIDv4 Idempotency-Key on retry and rotates when payload is edited after failure', async () => {
     const user = userEvent.setup();
     const seenKeys: string[] = [];
     let attempt = 0;
 
     server.use(
-      http.post('*/trainer/trainer_progress_tracking/:memberId/entries', async ({ request, params }) => {
+      http.post('*/api/v1/trainer/trainer_progress_tracking/:memberId/entries', async ({ request, params }) => {
         attempt += 1;
         seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
-        if (attempt === 1) {
+        if (attempt <= 2) {
           return HttpResponse.json(
             { success: false, requestId: 'err-1', error: 'Internal Server Error', errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, message: 'Temporary failure', data: null },
             { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = await request.json() as { date: string; weightKg: number; heightCm: number };
-        return HttpResponse.json({
-          success: true,
-          requestId: 'ok-2',
-          message: 'Progress entry created.',
-          data: {
-            id: 'prog_retry_1',
-            memberId: String(params.memberId),
-            date: body.date,
-            weightKg: body.weightKg,
-            heightCm: body.heightCm,
-            bmi: 25.1,
-            recordedBy: 'Trainer John',
+        return HttpResponse.json(
+          {
+            success: true,
+            requestId: 'ok-2',
+            message: 'Progress entry created.',
+            data: {
+              id: 'prog_retry_1',
+              memberId: String(params.memberId),
+              date: body.date,
+              weightKg: body.weightKg,
+              heightCm: body.heightCm,
+              bmi: 25.1,
+              recordedBy: 'Trainer John',
+            },
           },
-        });
+          { status: StatusCodes.CREATED },
+        );
       }),
     );
 
-    expect(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.MEMBERS).toBe('/trainer/trainer_progress_tracking/members');
+    expect(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.MEMBERS).toBe('/api/v1/trainer/trainer_progress_tracking/members');
     expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.members()).toEqual([
       'trainer_progress_tracking',
       { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
@@ -202,9 +210,53 @@ describe('coaching_individual_progress MSW behavioral flows', () => {
     await waitFor(() => expect(seenKeys).toHaveLength(1));
     expect(screen.getByTestId('trainer-individual-progress-modal')).toBeInTheDocument();
 
+    // Identical retry -> exact same UUIDv4 key
     await user.click(within(modal).getByTestId('trainer_progress_tracking-trainerprogresstrackingmodal-button_13'));
     await waitFor(() => expect(seenKeys).toHaveLength(2));
-    expect(seenKeys[0]).not.toBe('');
+    expect(seenKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(seenKeys[1]).toBe(seenKeys[0]);
+
+    // Edited retry -> rotated UUIDv4 key
+    await user.clear(weightInput);
+    await user.type(weightInput, '76.2');
+    await user.click(within(modal).getByTestId('trainer_progress_tracking-trainerprogresstrackingmodal-button_13'));
+    await waitFor(() => expect(seenKeys).toHaveLength(3));
+    expect(seenKeys[2]).not.toBe(seenKeys[1]);
+    expect(seenKeys[2]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   }, 15000);
+
+  it('returns 201 on create, X-Cache replay hit on identical retry, 409 on mismatch, and 400 on invalid DTO', async () => {
+    const bad = await fetch('http://localhost/api/v1/trainer/trainer_progress_tracking/1/entries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ date: '2026-12-11', weightKg: 10, heightCm: 175 }),
+    });
+    expect(bad.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(((await bad.json()) as { errorCode: string }).errorCode).toBe('VALIDATION.DTO.FAILED');
+
+    const key = crypto.randomUUID();
+    const payload = { date: '2026-12-12', weightKg: 74.5, heightCm: 175 };
+    const first = await fetch('http://localhost/api/v1/trainer/trainer_progress_tracking/1/entries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify(payload),
+    });
+    expect(first.status).toBe(StatusCodes.CREATED);
+
+    const replay = await fetch('http://localhost/api/v1/trainer/trainer_progress_tracking/1/entries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify(payload),
+    });
+    expect(replay.status).toBe(StatusCodes.CREATED);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const conflict = await fetch('http://localhost/api/v1/trainer/trainer_progress_tracking/1/entries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify({ ...payload, weightKg: 80.1 }),
+    });
+    expect(conflict.status).toBe(StatusCodes.CONFLICT);
+    expect(((await conflict.json()) as { errorCode: string }).errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
+  });
 });

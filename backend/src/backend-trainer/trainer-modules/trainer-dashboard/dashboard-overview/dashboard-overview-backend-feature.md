@@ -78,14 +78,14 @@ Read-only trainer operational overview aggregating live session KPIs, assigned m
 - Standalone `TestingModule` harness.
 
 ## 20. Verification Matrix & Runtime Status
-- Static/unit: `type-check`, `eslint`, `jest`, `test:sql-parity`, `test:encoding` verified.
-- Live PG SQL execution & `information_schema`/`pg_catalog` diff: `DEFERRED_TO_HOST_RUNTIME`.
-- API E2E / Selenium: `EXPLICITLY_SKIPPED_BY_USER`.
+- Static/unit: `type-check`, `eslint`, `jest`, `test:sql-parity`, `test:encoding`, `build` verified.
+- Read-only PG probe on `smart_gym_tenant_audit_disposable`: all 11 referenced tables (`staff`, `branches`, `trainer_availability`, `coaching_sessions`, `pt_assignments`, `assigned_workout_plans`, `attendance_records`, `member_progress_logs`, `members`, `member_subscriptions`, `membership_plans`), 4 enums, and 8 key columns verified present.
+- Live API→PG / Redis / browser runtime: `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Known Source Conflicts & Contract Gaps
 - `CONTRACT_MISSING`: No historical monthly goal-target table exists (`goalCompletionTrend` honestly returns `[]`); `memberGoalCompletionRate` is honestly computed as `completed / (completed + pending) * 100` (`0` when denominator is `0`).
 - `CONTRACT_MISSING`: `coaching_sessions` models 1:1 PT sessions only (upcoming sessions emit `type: 'PT'`).
-- FE `url_config.ts` omits `/api/v1` prefix (Rule 26).
+- Resolved in v1.0.1 (2026-12-29): FE `url_config.ts` now uses canonical `/api/v1/trainer/trainer_dashboard/stats` prefix; BE HI locales converted to Devanagari (Rule 107); contract tests assert `ERROR_CATEGORIES` & Devanagari HI.
 
 ## 22. Portability & Integration Notes
-- Mount `TrainerDashboardModule` inside `BackendTrainerModule` (**completes 17/17 `backend-trainer`!**). Zero feature `forRoot()` bootstraps.
+- Mount `TrainerDashboardModule` inside `BackendTrainerModule`. Zero feature `forRoot()` bootstraps.

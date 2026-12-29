@@ -164,5 +164,44 @@ describe('TrainerAccountPersonalProfile Services', () => {
         '123e4567-e89b-42d3-a456-426614174000',
       ),
     ).rejects.toBeInstanceOf(TrainerAccountPersonalProfileInvalidIfscException);
+
+    await expect(
+      harness.orchestrator.updateProfile(
+        TRAINER_ACTOR,
+        { phone: '+91 98765432109876543210' },
+        '123e4567-e89b-42d3-a456-426614174000',
+      ),
+    ).rejects.toBeInstanceOf(TrainerAccountPersonalProfileInvalidPhoneException);
+  });
+
+  it('clears stored payout ciphertexts when empty or whitespace payout values are submitted', async () => {
+    const harness = await createTrainerPersonalProfileTestHarness();
+    const { masterIdentity, profileRow } = seedTrainerPersonalProfileHarnessData();
+    harness.readRepo.findActiveMasterIdentity.mockResolvedValue(masterIdentity);
+    harness.readRepo.findByUserIdOrThrow.mockResolvedValue(profileRow);
+    harness.writeRepo.lockStaffRowOrThrow.mockResolvedValue({
+      id: profileRow.staff_id,
+      primary_branch_id: profileRow.primary_branch_id,
+      branch_id: profileRow.branch_id,
+      full_name: profileRow.full_name,
+      phone: profileRow.phone,
+      bank_name: profileRow.bank_name,
+      ifsc_code: profileRow.ifsc_code,
+      bank_account_encrypted: profileRow.bank_account_encrypted,
+      upi_id_encrypted: profileRow.upi_id_encrypted,
+    });
+
+    await harness.orchestrator.updateProfile(
+      TRAINER_ACTOR,
+      { accountNumber: '   ', upiId: '' },
+      '123e4567-e89b-42d3-a456-426614174000',
+    );
+
+    expect(harness.encryption.encrypt).not.toHaveBeenCalled();
+    const writeCall = harness.writeRepo.applyProfileUpdate.mock.calls[0]?.[3];
+    expect(writeCall?.bankAccountEncrypted).toBeNull();
+    expect(writeCall?.upiIdEncrypted).toBeNull();
+    expect(writeCall?.bankAccountUpdated).toBe(true);
+    expect(writeCall?.upiIdUpdated).toBe(true);
   });
 });

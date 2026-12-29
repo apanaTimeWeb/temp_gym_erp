@@ -1,9 +1,9 @@
 ---
 feature: "trainer-account-personal-profile"
 owner_role: "trainer"
-module_version: "1.0.0"
+module_version: "1.0.1"
 api_contract_source: "account-personal-profile-backend-contract.md"
-last_verified_date: "2026-12-28"
+last_verified_date: "2026-12-29"
 last_verified_commit: "HEAD"
 documentation_status: "COMPLETE"
 portability_score: "10/10"
@@ -129,11 +129,12 @@ Mirrors `frontend/src/app/frontend_trainer/trainer_account/account_personal_prof
 - **ADR-002 (Masked Payout Echo Preservation):** Returning raw bank/UPI on `GET` violates Rule 35/53; returning masked values while preserving stored ciphertext when the caller echoes `*` protects PII without overwriting payout data on unrelated profile saves.
 - **ADR-003 (Single-DB TX Boundary):** `PATCH` commits strictly in `TENANT_DB` and emits `TRAINER_PROFILE.ACCOUNT.UPDATED` to `events_outbox` rather than attempting a cross-DB transaction with `MASTER_DB.users`.
 - **Contract Notes:**
-  1. `SOURCE_CONFLICT`: Frontend `url_config.ts` declares `/trainer/profile` without `/api/v1`; backend serves `/api/v1/trainer/profile` per Rule 26 (`NEXT_PUBLIC_API_URL` handles prefix or FE alignment needed).
-  2. `SOURCE_CONFLICT`: Frontend MSW returns `422` on schema errors; backend returns canonical `400 VALIDATION.DTO.FAILED` with `validationErrors[]` per Rule 98.
-  3. `SOURCE_CONFLICT`: Frontend `phone` schema accepts 30 chars; DB `staff.phone` is `varchar(20)` so backend normalizes and rejects `<7` digits or `>20` stored chars with `400 TRAINER_PROFILE.ACCOUNT.INVALID_PHONE`.
+  1. `RESOLVED (2026-12-29)`: Frontend `url_config.ts` aligned to `/api/v1/trainer/profile` matching backend `@Controller('trainer/profile')` + global prefix `api` + URI version `1` and `next.config.ts` rewrite.
+  2. `RESOLVED (2026-12-29)`: Frontend MSW validation handler aligned from `422` to canonical `400 VALIDATION.DTO.FAILED` with `validationErrors[]` per Rule 98, plus `X-Cache: IDEMPOTENCY_HIT` replay and `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`.
+  3. `RESOLVED (2026-12-29)`: Frontend Zod schema now mirrors backend normalized phone bounds (`>= 7` digits and `<= 20` stored chars), `ifscCode` alphanumeric `4..20`, and integer `experienceYears` (`0..50`).
   4. `CONTRACT_MISSING`: Password change remains owned by sibling `account-security`. No cross-DB consumer syncing `MASTER_DB.users` from `TRAINER_PROFILE.ACCOUNT.UPDATED` is wired in `backend-auth` yet.
-  5. **Edge Cases / AI Warnings:** (a) Never accept `email`/`role`/`gymId`/`password` in `UpdateTrainerAccountPersonalProfileDto` (Rule 37); (b) Never pass raw `accountNumber`/`upiId` to `IdempotencyService` or `events_outbox` (Rule 35/53/103); (c) Never return raw `bank_account_encrypted` or plaintext account numbers in JSON or RAG markdown (Rule 35/117).
+  5. **Host Runtime Note (Gate 0.04/0.06, 2026-12-29):** Live PG `smart_gym_tenant_audit_disposable` has `trainer_profiles` with all columns/constraints matching `TrainerProfileEntity`; `smart_gym_tenant_demo` does not yet have `trainer_profiles` migrated (left untouched per safety policy).
+  6. **Edge Cases / AI Warnings:** (a) Never accept `email`/`role`/`gymId`/`password` in `UpdateTrainerAccountPersonalProfileDto` (Rule 37); (b) Never pass raw `accountNumber`/`upiId` to `IdempotencyService` or `events_outbox` (Rule 35/53/103); (c) Never return raw `bank_account_encrypted` or plaintext account numbers in JSON or RAG markdown (Rule 35/117).
 
 ## 19. Rule Compliance Checklist
 - [x] Rule 0A.2: Universal 4-tier sub-module tree, Domain Quarantine, zero parent shared folders
@@ -171,3 +172,4 @@ Mirrors `frontend/src/app/frontend_trainer/trainer_account/account_personal_prof
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | `1.0.0` | `2026-12-28` | Antigravity | Initial complete implementation of `trainer-account/account-personal-profile` with `TENANT_DB.trainer_profiles` migration, masked payout echo safety, hashed idempotency, EN/HI locales, RAG mapper, harness, and unit/contract tests |
+| `1.0.1` | `2026-12-29` | Antigravity | Added explicit `::auth_user_role_enum` cast (Rule 95), trimmed whitespace payout clear safety, expanded contract/service regression specs (enum cast, Devanagari parity, phone >20, payout clear), and aligned §18 with FE 1:1 `/api/v1` + `400` + Zod parity fixes |

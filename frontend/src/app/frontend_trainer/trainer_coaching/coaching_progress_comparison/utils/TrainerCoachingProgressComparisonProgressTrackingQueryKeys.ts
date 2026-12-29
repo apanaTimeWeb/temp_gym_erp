@@ -17,12 +17,14 @@ const normalizeScope = (scope?: Partial<TrainerProgressQueryTenantScope>): Train
 });
 
 const scopedPrefix = (scope?: Partial<TrainerProgressQueryTenantScope>) =>
-  ['trainer_progress_tracking', normalizeScope(scope)] as const;
+  ['trainer_progress_comparison', normalizeScope(scope)] as const;
 
 export const TRAINER_PROGRESS_TRACKING_QUERY_KEYS = {
-  all: ['trainer_progress_tracking'] as const,
+  all: ['trainer_progress_comparison'] as const,
   members: (scope?: Partial<TrainerProgressQueryTenantScope>) =>
     [...scopedPrefix(scope), 'members'] as const,
+  snapshots: (memberIds: string[], scope?: Partial<TrainerProgressQueryTenantScope>) =>
+    [...scopedPrefix(scope), 'snapshots', [...memberIds].sort()] as const,
   entriesAll: (scope?: Partial<TrainerProgressQueryTenantScope>) =>
     [...scopedPrefix(scope), 'entries'] as const,
   entries: (

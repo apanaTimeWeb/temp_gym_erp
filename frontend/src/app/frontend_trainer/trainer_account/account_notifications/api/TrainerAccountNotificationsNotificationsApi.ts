@@ -8,15 +8,24 @@ import {
 } from '@/app/frontend_trainer/trainer_account/account_notifications/schemas/TrainerAccountNotificationsNotificationsApiSchema';
 import { TRAINER_ACCOUNT_NOTIFICATIONS_API } from '@/app/frontend_trainer/trainer_account/account_notifications/config/trainer_account_notifications.url_config';
 import { TrainerNotificationsDomainError } from '@/app/frontend_trainer/trainer_account/account_notifications/utils/TrainerAccountNotificationsTrainerInfrastructureUserSafeError';
-import type { TrainerNotificationsApiResponse } from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
+import type {
+  TrainerNotificationsApiResponse,
+  TrainerNotificationsListQueryFilters,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
 
 /**
  * @description Fetches paginated trainer notifications through the canonical @/lib/api envelope.
  * @dependencies HTTP response -> Zod schema -> notification Query -> UI.
  * @edge-case Rejects non-success envelopes with a typed domain error rather than falling back to mock data.
  */
-export async function fetchTrainerNotifications(page = 1, limit = 20): Promise<TrainerNotificationsApiResponse> {
-  const raw = await apiFetch<unknown>(TRAINER_ACCOUNT_NOTIFICATIONS_API.LIST_PAGINATED(page, limit));
+export async function fetchTrainerNotifications(
+  page = 1,
+  limit = 20,
+  filters?: TrainerNotificationsListQueryFilters,
+): Promise<TrainerNotificationsApiResponse> {
+  const raw = await apiFetch<unknown>(
+    TRAINER_ACCOUNT_NOTIFICATIONS_API.LIST_PAGINATED(page, limit, filters),
+  );
   const response = TrainerNotificationsResponseSchema.parse(raw);
   if (!response.success) {
     throw new TrainerNotificationsDomainError(response.message, response.errorCode, response.statusCode);

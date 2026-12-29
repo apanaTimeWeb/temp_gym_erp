@@ -64,7 +64,12 @@ vi.mock('@/components/trainer/navigation/TrainerDirtyFormGuard', () => ({
   },
 }));
 
-const server = setupServer(...TrainerSessionsMockHandlers);
+const defaultHandlers = [
+  http.get('*/frontend_auth/auth/token', () => HttpResponse.json({ token: null }, { status: StatusCodes.OK })),
+  ...TrainerSessionsMockHandlers,
+];
+
+const server = setupServer(...defaultHandlers);
 
 function renderMain() {
   const queryClient = new QueryClient({
@@ -88,7 +93,7 @@ describe('coaching_sessions MSW behavioral flows', () => {
   });
 
   afterEach(() => {
-    server.resetHandlers();
+    server.resetHandlers(...defaultHandlers);
     vi.restoreAllMocks();
   });
 
@@ -134,7 +139,7 @@ describe('coaching_sessions MSW behavioral flows', () => {
     let attempt = 0;
 
     server.use(
-      http.delete('*/trainer/trainer_sessions/:id', ({ request }) => {
+      http.delete('*/api/v1/trainer/trainer_sessions/:id', ({ request }) => {
         attempt += 1;
         seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
@@ -152,7 +157,7 @@ describe('coaching_sessions MSW behavioral flows', () => {
       }),
     );
 
-    expect(TRAINER_COACHING_SESSIONS_API.BOOKING_REQUESTS).toBe('/trainer/trainer_sessions/booking-requests');
+    expect(TRAINER_COACHING_SESSIONS_API.BOOKING_REQUESTS).toBe('/api/v1/trainer/trainer_sessions/booking-requests');
     expect(TRAINER_SESSIONS_QUERY_KEYS.bookingRequests({ tenantId: 'gym-1', branchId: 'all', userId: 'tr-1' })).toEqual([
       'trainer_sessions',
       { tenantId: 'gym-1', branchId: 'all', userId: 'tr-1' },
@@ -181,7 +186,7 @@ describe('coaching_sessions MSW behavioral flows', () => {
     await user.click(within(retryDialog).getByTestId('trainer_infrastructure-trainerinfrastructureconfirmmodal-button_5'));
 
     await waitFor(() => expect(seenKeys).toHaveLength(2));
-    expect(seenKeys[0]).not.toBe('');
+    expect(seenKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(seenKeys[1]).toBe(seenKeys[0]);
   }, 20000);
 });

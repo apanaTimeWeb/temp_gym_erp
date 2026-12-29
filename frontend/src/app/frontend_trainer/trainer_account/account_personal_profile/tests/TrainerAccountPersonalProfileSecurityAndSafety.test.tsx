@@ -2,17 +2,25 @@ import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
+import { StatusCodes } from 'http-status-codes';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import TrainerAccountPersonalProfileDetailsMain from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileDetailsMain';
 import TrainerAccountPersonalProfileSectionErrorBoundary from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileSectionErrorBoundary';
+import TrainerAccountPersonalProfileSidebarSnapshot from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileSidebarSnapshot';
 import { TrainerInfrastructureConfirmProvider } from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileTrainerInfrastructureConfirmProvider';
+import { TRAINER_ACCOUNT_PERSONAL_PROFILE_API } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
 import hiMessages from '@/app/frontend_trainer/trainer_account/account_personal_profile/locales/trainer_account_personal_profile_hi.json';
 import {
   resetTrainerProfileMockDB,
   TrainerProfileMockHandlers,
 } from '@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/handlers/TrainerAccountPersonalProfileProfileMockHandlers';
+import {
+  replayTrainerMockMutation,
+  resetTrainerMockMutationReplays,
+} from '@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/utils/TrainerAccountPersonalProfileIdempotentMockResponse';
 import { TrainerProfileDataSchema } from '@/app/frontend_trainer/trainer_account/account_personal_profile/schemas/TrainerAccountPersonalProfileProfileApiSchema';
 import { TrainerProfileFormSchema } from '@/app/frontend_trainer/trainer_account/account_personal_profile/schemas/TrainerAccountPersonalProfileProfileSchema';
 import { TRAINER_PROFILE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileQueryKeys';
@@ -21,12 +29,23 @@ import {
   TrainerProfileDomainError,
 } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileTrainerInfrastructureUserSafeError';
 
-const server = setupServer(...TrainerProfileMockHandlers);
+const server = setupServer(
+  ...TrainerProfileMockHandlers,
+  http.get('*/frontend_auth/auth/token', () =>
+    HttpResponse.json({
+      success: true,
+      requestId: crypto.randomUUID(),
+      message: 'Session verified.',
+      data: { user: { id: 'trainer-001', tenantId: 'gym-001', role: 'TRAINER' } },
+    }),
+  ),
+);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   resetTrainerProfileMockDB();
+  resetTrainerMockMutationReplays();
 });
 afterAll(() => server.close());
 
@@ -131,5 +150,85 @@ describe('account_personal_profile security, validation, and regression guards',
 
     fireEvent.change(phoneInput, { target: { value: '+91 abc 98765-43210' } });
     expect(phoneInput).toHaveValue('+91  98765-43210');
+  });
+
+  it('uses canonical /api/v1/trainer/profile prefix and enforces phone, IFSC, and integer experience parity', () => {
+    expect(TRAINER_ACCOUNT_PERSONAL_PROFILE_API.PROFILE).toBe('/api/v1/trainer/profile');
+    expect(
+      TrainerProfileFormSchema.safeParse({ name: 'Trainer', phone: '123', specialization: [] }).success,
+    ).toBe(false);
+    expect(
+      TrainerProfileFormSchema.safeParse({
+        name: 'Trainer',
+        phone: '+91 98765432109876543210',
+        specialization: [],
+      }).success,
+    ).toBe(false);
+    expect(
+      TrainerProfileFormSchema.safeParse({ name: 'Trainer', phone: '', specialization: [], ifscCode: '!!' }).success,
+    ).toBe(false);
+    expect(
+      TrainerProfileFormSchema.safeParse({ name: 'Trainer', phone: '', specialization: [], ifscCode: 'HDFC0001234' }).success,
+    ).toBe(true);
+    expect(
+      TrainerProfileFormSchema.safeParse({ name: 'Trainer', phone: '', specialization: [], experienceYears: 2.5 }).success,
+    ).toBe(false);
+  });
+
+  it('does not render a stray 0 when certifications and languagesSpoken are empty arrays', () => {
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={hiMessages}>
+        <TrainerAccountPersonalProfileSidebarSnapshot
+          user={{
+            id: 't-1',
+            name: 'Trainer',
+            email: 'trainer@example.com',
+            phone: '+919876543210',
+            role: 'TRAINER',
+            specialization: [],
+            joinedAt: '2026-01-01',
+            avatarInitial: 'T',
+            certifications: [],
+            languagesSpoken: [],
+          }}
+          watchedSpecs={[]}
+          hasBasicInfo={true}
+          hasSpecs={false}
+          hasBio={false}
+          hasPayoutReady={false}
+          completedSteps={1}
+          completionPct={25}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(container.textContent).not.toMatch(/0$/);
+    expect(container.querySelectorAll('section')).toHaveLength(2);
+  });
+
+  it('replays matching idempotent mutations with X-Cache: IDEMPOTENCY_HIT and returns 409 on payload mismatch', async () => {
+    const makeReq = (body: Record<string, unknown>) =>
+      new Request('http://localhost/api/v1/trainer/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'key-123' },
+        body: JSON.stringify(body),
+      });
+
+    const first = await replayTrainerMockMutation(makeReq({ name: 'Coach A' }), async () =>
+      HttpResponse.json({ success: true, message: 'Updated', data: { name: 'Coach A' }, requestId: 'r1' }),
+    );
+    expect(first.status).toBe(StatusCodes.OK);
+
+    const replay = await replayTrainerMockMutation(makeReq({ name: 'Coach A' }), async () =>
+      HttpResponse.json({ success: true, message: 'Should not run', data: null, requestId: 'r2' }),
+    );
+    expect(replay.status).toBe(StatusCodes.OK);
+    expect(replay.headers.get('X-Cache')).toBe('IDEMPOTENCY_HIT');
+
+    const mismatch = await replayTrainerMockMutation(makeReq({ name: 'Coach B' }), async () =>
+      HttpResponse.json({ success: true, message: 'Should not run', data: null, requestId: 'r3' }),
+    );
+    expect(mismatch.status).toBe(StatusCodes.CONFLICT);
+    const mismatchJson = (await mismatch.json()) as { errorCode: string };
+    expect(mismatchJson.errorCode).toBe('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
   });
 });

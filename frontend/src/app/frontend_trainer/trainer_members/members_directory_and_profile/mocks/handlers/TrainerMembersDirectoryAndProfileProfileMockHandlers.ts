@@ -13,16 +13,21 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   const response = body as Record<string, unknown>;
   const success = response.success === true;
   const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
+  const defaultError = statusCode === StatusCodes.NOT_FOUND ? 'Not Found' : 'Bad Request';
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : defaultError,
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
-  }, { ...init, status: success ? init?.status : statusCode });
+  }, { ...init, status: success ? (init?.status ?? StatusCodes.OK) : statusCode });
 };
+
+const toValidationErrors = (issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>) =>
+  issues.map((issue) => ({ field: issue.path.map(String).join('.') || 'payload', message: issue.message }));
 
 const MOCK_DELAY_MS = 50;
 
@@ -47,8 +52,8 @@ export const TrainerMembersProfileMockHandlers = [
       const parsed = TrainerMembersBroadcastRequestSchema.safeParse(await request.json());
       if (!parsed.success) {
         return trainerMockJson(
-          { success: false, message: 'Invalid broadcast payload.', data: null },
-          { status: StatusCodes.UNPROCESSABLE_ENTITY },
+          { success: false, message: 'Invalid broadcast payload.', error: 'Bad Request', errorCode: 'VALIDATION.DTO.FAILED', validationErrors: toValidationErrors(parsed.error.issues), data: null },
+          { status: StatusCodes.BAD_REQUEST },
         );
       }
       const members = getTrainerMembersMockMembers();
@@ -99,7 +104,7 @@ export const TrainerMembersProfileMockHandlers = [
     });
   }),
 
-  http.get(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.PROGRESS_ENTRIES(':id')}`, async ({ params }) => {
+  http.get('*/api/v1/trainer/trainer_members/:id/progress', async ({ params }) => {
     await delay(MOCK_DELAY_MS);
     const memberId = String(params.id ?? '');
     const member = getTrainerMembersMockMembers().find((candidate) => candidate.id === memberId);
@@ -135,7 +140,7 @@ export const TrainerMembersProfileMockHandlers = [
     return trainerMockJson({ success: true, message: 'Member progress fetched successfully', data: entries });
   }),
 
-  http.post(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.NOTES(':id')}`, async ({ params, request }) => {
+  http.post('*/api/v1/trainer/trainer_members/:id/notes', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       await delay(MOCK_DELAY_MS);
       const members = getTrainerMembersMockMembers();
@@ -143,7 +148,7 @@ export const TrainerMembersProfileMockHandlers = [
       if (memberIndex === -1) return trainerMockJson({ success: false, message: 'TrainerMembersMember not found.' }, { status: StatusCodes.NOT_FOUND });
       const body = await request.json() as { text?: unknown };
       if (typeof body.text !== 'string' || body.text.trim().length === 0) {
-        return trainerMockJson({ success: false, message: 'Note is required.' }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+        return trainerMockJson({ success: false, message: 'Note is required.', error: 'Bad Request', errorCode: 'VALIDATION.DTO.FAILED', validationErrors: [{ field: 'text', message: 'Note is required.' }] }, { status: StatusCodes.BAD_REQUEST });
       }
       const note = { id: `note-${Date.now()}`, text: body.text.trim(), date: new Date().toISOString() };
       const member = members[memberIndex]!;
@@ -154,18 +159,18 @@ export const TrainerMembersProfileMockHandlers = [
     });
   }),
 
-  http.get(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.GET_ONE(':id')}`, async ({ params }) => {
+  http.get('*/api/v1/trainer/trainer_members/:id', async ({ params }) => {
     await delay(MOCK_DELAY_MS);
     const member = getTrainerMembersMockMembers().find((candidate) => candidate.id === params.id);
     if (!member) return trainerMockJson({ success: false, message: 'TrainerMembersMember not found' }, { status: StatusCodes.NOT_FOUND });
     return trainerMockJson({ success: true, message: 'TrainerMembersMember fetched successfully', data: member });
   }),
 
-  http.patch(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.UPDATE(':id')}`, async ({ params, request }) => {
+  http.patch('*/api/v1/trainer/trainer_members/:id', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
       await delay(MOCK_DELAY_MS);
       const parsedBody = TrainerMembersMemberSchema.partial().safeParse(await request.json());
-      if (!parsedBody.success) return trainerMockJson({ success: false, message: 'Invalid member payload.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
+      if (!parsedBody.success) return trainerMockJson({ success: false, message: 'Invalid member payload.', error: 'Bad Request', errorCode: 'VALIDATION.DTO.FAILED', validationErrors: toValidationErrors(parsedBody.error.issues), data: null }, { status: StatusCodes.BAD_REQUEST });
       const body = parsedBody.data;
       const members = getTrainerMembersMockMembers();
       const index = members.findIndex((member) => member.id === params.id);
