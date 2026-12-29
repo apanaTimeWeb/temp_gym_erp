@@ -67,6 +67,7 @@
     "COPY_ABSENT_2": "Absent",
     "COPY_LATE": "Late",
     "COPY_TODAY_S_CHECK_INS": "Today's Check-ins",
+    "COPY_CHECK_INS_THIS_MONTH": "This Month Check-ins",
     "COPY_MEMBER_CHECK_INS": "Member Check-ins",
     "COPY_STAFF_CHECK_INS": "Staff Check-ins",
     "TEXT_THIS_MONTH": "This Month",

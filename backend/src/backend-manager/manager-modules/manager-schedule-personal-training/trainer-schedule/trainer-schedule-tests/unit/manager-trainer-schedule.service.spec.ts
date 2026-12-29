@@ -31,13 +31,14 @@ describe('ManagerTrainerSchedule', () => {
   it('fetches scoped trainer schedule overview + weekly hours and surfaces DB failures as 500', async () => {
     const h = await createTrainerScheduleHarness();
     h.readRepo.findBranchTrainers.mockResolvedValueOnce([buildSeededTrainerRow()]);
-    h.readRepo.findShifts.mockResolvedValueOnce([buildSeededShiftRow()]);
-    h.readRepo.fetchWeeklySessionMetrics.mockResolvedValueOnce({ totalClassesThisWeek: 3, totalEnrolledMembers: 3 });
+    h.readRepo.findShifts.mockResolvedValueOnce([buildSeededShiftRow({ day_of_week: 1, status: buildSeededShiftEntity().status })]);
+    h.readRepo.fetchWeeklySessionMetrics.mockResolvedValueOnce({ totalClassesThisWeek: 3, totalEnrolledMembers: 3, todayDow: 1 });
 
     const res = await h.queryService.fetchSchedule({ format: 'json' });
     expect(h.readRepo.findBranchTrainers).toHaveBeenCalledWith(HARNESS_GYM_ID, HARNESS_BRANCH_ID, undefined);
     expect(res.trainers[0]?.totalHoursPerWeek).toBe(8);
     expect(res.kpis.totalClassesThisWeek).toBe(3);
+    expect(res.kpis.trainersOnDutyToday).toBe(1);
 
     h.readRepo.findBranchTrainers.mockRejectedValueOnce(new Error('PG down'));
     await expect(h.queryService.fetchSchedule({ format: 'json' })).rejects.toThrow(ShiftQueryFailedException);

@@ -54,9 +54,10 @@ export const managerReportsHandlers = [
       });
     }
     const range = url.searchParams.get('range') ?? 'this_month';
+    const baseSummary = structuredClone(MOCK_REPORT_SUMMARY);
     const summary = selectedScenario?.kind === 'empty'
-      ? { ...MOCK_REPORT_SUMMARY, revenueData: [], attendanceData: [], memberChurnData: [], expenseBreakdown: [] }
-      : MOCK_REPORT_SUMMARY;
+      ? { ...baseSummary, revenueData: [], attendanceData: [], memberChurnData: [], expenseBreakdown: [] }
+      : baseSummary;
     const currentMonth = new Date().getMonth();
     const monthly = summary.revenueData.filter((point) => {
       const monthIndex = new Date(`${point.month} 1, ${new Date().getFullYear()}`).getMonth();
@@ -85,7 +86,20 @@ export const managerReportsHandlers = [
         { status: StatusCodes.BAD_REQUEST },
       );
     }
-    await request.json();
+    try {
+      const parsed = await request.json() as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return HttpResponse.json(
+          { success: false, message: 'Request body must be a valid JSON object', data: null, errorCode: 'REPORTS.EXPORT.INVALID_JSON', statusCode: StatusCodes.BAD_REQUEST, requestId },
+          { status: StatusCodes.BAD_REQUEST },
+        );
+      }
+    } catch {
+      return HttpResponse.json(
+        { success: false, message: 'Request body must be a valid JSON object', data: null, errorCode: 'REPORTS.EXPORT.INVALID_JSON', statusCode: StatusCodes.BAD_REQUEST, requestId },
+        { status: StatusCodes.BAD_REQUEST },
+      );
+    }
     return HttpResponse.json(
       { success: true, message: 'Report export queued cleanly.', data: { jobId: `exp-${requestId.slice(0, 8)}`, status: 'QUEUED' }, requestId },
       { status: StatusCodes.ACCEPTED },

@@ -264,4 +264,26 @@ describe('ManagerGrievanceResolutionMain behavior', () => {
     await user.click(screen.getByTestId('manager_grievance-manager-grievance-log-complaint-modal-button-submit'));
     expect(await screen.findByText('सदस्य का नाम आवश्यक है')).toBeInTheDocument();
   });
+
+  it('accepts backend INVESTIGATING and RESOLVED statuses cleanly and hides Resolve button on terminal RESOLVED tickets', async () => {
+    grievanceServer.use(
+      http.get(MANAGER_GRIEVANCE_RESOLUTION_API.BASE, () =>
+        HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Loaded',
+          data: [
+            { id: 'gt-inv', memberName: 'Investigating Member', category: 'EQUIPMENT', issue: 'Cable frayed', status: 'INVESTIGATING', loggedAt: '2026-09-20T08:00:00Z' },
+            { id: 'gt-res', memberName: 'Resolved Member', category: 'HYGIENE', issue: 'Mirror cracked', status: 'RESOLVED', loggedAt: '2026-09-18T08:00:00Z', resolutionNote: 'Replaced mirror' },
+          ],
+        }),
+      ),
+    );
+
+    render(<ManagerGrievanceResolutionHarness><ManagerGrievanceResolutionMain /></ManagerGrievanceResolutionHarness>);
+    expect(await screen.findByText('Investigating Member')).toBeInTheDocument();
+    expect(screen.getByText('Resolved Member')).toBeInTheDocument();
+    expect(screen.getByTestId('manager_grievance-grievance-managergrievancecontent-button-resolve-gt-inv')).toBeInTheDocument();
+    expect(screen.queryByTestId('manager_grievance-grievance-managergrievancecontent-button-resolve-gt-res')).not.toBeInTheDocument();
+  });
 });

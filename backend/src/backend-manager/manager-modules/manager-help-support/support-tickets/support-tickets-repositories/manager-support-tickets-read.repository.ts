@@ -19,12 +19,30 @@ import type {
   RawSupportTicketStatsRow,
   SupportTicketListFilterInput,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-types/manager-support-tickets.types';
-import type { EntityManager } from 'typeorm';
+import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+function escapeIlikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
 
 /** Read-only repository enforcing dual-layer gym_id + branch_id isolation and statement_timeout reset. */
 @Injectable()
 export class ManagerSupportTicketsReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
+
+  private async withRunner<T>(work: (runner: QueryRunner, ds: DataSource) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner, ds);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
 
   /** Queries paginated, filtered, and allowlist-sorted support tickets scoped to (gymId, branchId). */
   async findPaginated(input: SupportTicketListFilterInput): Promise<{ entities: SupportTicketEntity[]; total: number }> {
@@ -32,9 +50,9 @@ export class ManagerSupportTicketsReadRepository {
     const where: string[] = ['s."gym_id" = $1::uuid', 's."branch_id" = $2::uuid', 's."deleted_at" IS NULL'];
 
     if (input.search) {
-      params.push(`%${input.search}%`);
+      params.push(`%${escapeIlikePattern(input.search)}%`);
       const idx = params.length;
-      where.push(`(s."ticket_number" ILIKE $${idx} OR s."subject" ILIKE $${idx} OR COALESCE(s."body", '') ILIKE $${idx} OR s."category" ILIKE $${idx})`);
+      where.push(`(s."ticket_number" ILIKE $${idx} ESCAPE '\\' OR s."subject" ILIKE $${idx} ESCAPE '\\' OR COALESCE(s."body", '') ILIKE $${idx} ESCAPE '\\' OR s."category" ILIKE $${idx} ESCAPE '\\')`);
     }
     if (input.status && input.status !== SupportTicketStatusFilter.ALL) {
       params.push(input.status);
@@ -53,11 +71,7 @@ export class ManagerSupportTicketsReadRepository {
     const orderCol = SUPPORT_TICKET_SORT_COLUMN_MAP[input.sortKey] ?? 's."updated_at"';
     const orderDir = input.sortDir === 'asc' ? 'ASC' : 'DESC';
 
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner, ds) => {
       const countRows = extractReturningRows<{ total: number }>(
         await runner.query(`SELECT COUNT(*)::int AS "total" FROM "support_tickets" s WHERE ${whereSql}`, params),
       );
@@ -85,10 +99,7 @@ export class ManagerSupportTicketsReadRepository {
       const orderMap = new Map(ids.map((id, pos) => [id, pos]));
       entities.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
       return { entities, total };
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Fetches one non-deleted support ticket strictly scoped to (gymId, branchId). */
@@ -98,10 +109,10 @@ export class ManagerSupportTicketsReadRepository {
     id: string,
     manager?: EntityManager,
   ): Promise<SupportTicketEntity | null> {
-    const repo = manager
-      ? manager.getRepository(SupportTicketEntity)
-      : (await this.tenantDbManager.getCurrentTenantDataSource()).getRepository(SupportTicketEntity);
-    return repo.findOne({ where: { id, gymId, branchId } });
+    if (manager) return manager.getRepository(SupportTicketEntity).findOne({ where: { id, gymId, branchId } });
+    return this.withRunner(async (runner) =>
+      runner.manager.getRepository(SupportTicketEntity).findOne({ where: { id, gymId, branchId } }),
+    );
   }
 
   /** Aggregates queue KPI counts scoped strictly to (gymId, branchId). */
@@ -115,16 +126,9 @@ export class ManagerSupportTicketsReadRepository {
       FROM "support_tickets"
       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "deleted_at" IS NULL`;
 
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner) => {
       const rows = extractReturningRows<RawSupportTicketStatsRow>(await runner.query(sql, [gymId, branchId]));
       return rows[0] ?? { total_tickets: 0, open_tickets: 0, in_progress_tickets: 0, resolved_tickets: 0 };
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 }

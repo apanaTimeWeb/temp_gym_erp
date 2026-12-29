@@ -5,20 +5,29 @@ import { displayValue } from '@/lib/display_value';
 const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP']);
 const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD', 'OMR', 'TND']);
 
-/**
- * @description Formats minor-unit monetary values using ISO currency decimals and the active locale.
- */
+function getCurrencyPrecision(currencyCode: string): { divisor: number; decimals: number } {
+  const currency = currencyCode.toUpperCase();
+  if (ZERO_DECIMAL_CURRENCIES.has(currency)) return { divisor: 1, decimals: 0 };
+  if (THREE_DECIMAL_CURRENCIES.has(currency)) return { divisor: 1000, decimals: 3 };
+  return { divisor: 100, decimals: 2 };
+}
+
+/** @description Converts integer minor-unit amount to major-unit numeric value for charts. */
+export function ManagerSalesOverviewMinorToMajor(amountMinor: number, currencyCode: string): number {
+  const { divisor } = getCurrencyPrecision(currencyCode);
+  return amountMinor / divisor;
+}
+
+/** @description Formats integer minor-unit amount as a plain major-unit decimal string for CSV exports. */
+export function ManagerSalesOverviewFormatMinorDecimal(amountMinor: number, currencyCode: string): string {
+  const { divisor, decimals } = getCurrencyPrecision(currencyCode);
+  return (amountMinor / divisor).toFixed(decimals);
+}
+
+/** @description Formats minor-unit monetary values using ISO currency decimals and the active locale. */
 export function ManagerSalesOverviewFormatCurrency(amountMinor: number, currencyCode: string, locale: string): string {
   const currency = currencyCode.toUpperCase();
-  let divisor = 100;
-  let decimals = 2;
-  if (ZERO_DECIMAL_CURRENCIES.has(currency)) {
-    divisor = 1;
-    decimals = 0;
-  } else if (THREE_DECIMAL_CURRENCIES.has(currency)) {
-    divisor = 1000;
-    decimals = 3;
-  }
+  const { divisor, decimals } = getCurrencyPrecision(currency);
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
@@ -27,29 +36,17 @@ export function ManagerSalesOverviewFormatCurrency(amountMinor: number, currency
   }).format(amountMinor / divisor);
 }
 
-/**
- * @description Formats or transforms data for manager sales presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** @description Formats integer metrics without decimals using the active locale. */
 export function ManagerSalesOverviewFormatNumber(value: number, locale = 'en-IN'): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 }
 
-/**
- * @description Formats or transforms data for manager sales presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** @description Formats percentage values using the active locale. */
 export function ManagerSalesOverviewFormatPercent(value: number, locale = 'en-IN'): string {
   return new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 100);
 }
 
-/**
- * @description Formats or transforms data for manager sales presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** @description Formats compact KPI values using the active locale. */
 export function ManagerSalesOverviewFormatKpi(value: number, locale = 'en-IN'): string {
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
@@ -59,11 +56,7 @@ export function ManagerSalesOverviewDisplayValue(value: string | number | boolea
   return displayValue(value);
 }
 
-/**
- * @description Formats or transforms data for manager sales presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** @description Masks sensitive phone/email/identifier strings before display or logging. */
 export function ManagerSalesOverviewMaskSensitiveData(value: string | null | undefined, type: 'phone' | 'email' | 'identifier' = 'identifier'): string {
   if (!value) return '—';
   if (type === 'phone') return value.length <= 4 ? '****' : `${value.slice(0, 2)}****${value.slice(-4)}`;

@@ -4,7 +4,7 @@ import type { Product, Order, StoreSummary } from '@/app/frontend_manager/manage
 
 /**
  * @description Provides the ManagerStoreProductsCatalogMockData implementation for the store module.
- * @dependencies @/app/frontend_manager/manager_store/manager_store_types/ManagerStoreProductsTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const MOCK_PRODUCTS: Product[] = [
@@ -51,7 +51,7 @@ export const MOCK_ORDERS: Order[] = [
     id: 'ord1',
     total: 450000,
     method: 'UPI',
-    status: MANAGER_STORE_PRODUCTS_STATUS_VALUES.COMPLETED,
+    status: MANAGER_STORE_PRODUCTS_STATUS_VALUES.PAID,
     createdAt: '2024-05-01T10:00:00Z',
     returnStatus: STORE_RETURN_NONE_STATUS,
     items: [
@@ -61,8 +61,8 @@ export const MOCK_ORDERS: Order[] = [
   {
     id: 'ord2',
     total: 120000,
-    method: 'Cash',
-    status: MANAGER_STORE_PRODUCTS_STATUS_VALUES.COMPLETED,
+    method: 'CASH',
+    status: MANAGER_STORE_PRODUCTS_STATUS_VALUES.PAID,
     createdAt: '2024-05-10T14:30:00Z',
     returnStatus: STORE_RETURN_NONE_STATUS,
     items: [

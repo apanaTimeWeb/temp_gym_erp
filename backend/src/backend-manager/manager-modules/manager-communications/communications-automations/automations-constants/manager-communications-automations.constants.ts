@@ -1,5 +1,17 @@
-// RESPONSIBILITY: Defines constants, limits, regex patterns, cache config, error codes, and messages for communications-automations (Rules 5, 46, 95).
-// FLOW: automations DTOs, services, repos, and exceptions -> single source of module constants.
+// RESPONSIBILITY: Defines enums, constants, limits, regex patterns, cache config, error codes, and messages for communications-automations (Rules 5, 46, 89, 95).
+// FLOW: automations entities, domain, DTOs, services, repos, and exceptions -> single framework-free source of module constants.
+
+/** Delivery channel enum aligned 1:1 with frontend commChannelSchema (zero ORM imports, Rule 89). */
+export enum CommAutomationChannel {
+  WHATSAPP = 'whatsapp',
+  EMAIL = 'email',
+}
+
+/** Supported trigger types aligned 1:1 with frontend commAutomationTypeSchema (zero ORM imports, Rule 89). */
+export enum CommAutomationType {
+  BIRTHDAY = 'birthday',
+  ANNIVERSARY = 'anniversary',
+}
 
 /** Input bounds mirroring frontend commAutomationSchema 1:1. */
 export const AUTOMATION_LIMITS = {

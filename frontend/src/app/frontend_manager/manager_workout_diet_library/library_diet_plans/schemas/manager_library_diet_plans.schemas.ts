@@ -23,7 +23,10 @@ export const dietPlanSchema = z.object({
   fats: z.number().optional(),
   description: z.string().optional(),
   meals: z.array(z.union([z.string(), dietMealSchema])),
-  isActive: z.boolean() });
+  isActive: z.boolean(),
+  deletionRequested: z.boolean().optional(),
+  deletionReason: z.string().optional(),
+  createdBy: z.string().optional() });
 
 export const exerciseSchema = z.object({
   id: z.string(),

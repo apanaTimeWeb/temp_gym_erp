@@ -3,6 +3,9 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import { WIN_BACK_CAMPAIGN_LABELS } from '@/backend-manager/manager-modules/manager-communications/communications-churn-recovery/churn-recovery-constants/manager-communications-churn-recovery.constants';
@@ -76,17 +79,30 @@ export class ManagerCommChurnRecoveryReadRepository {
     return ds.manager;
   }
 
+  private async withRunner<T>(work: (q: (sql: string, p?: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, p) => runner.query(sql, p));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Fetches paginated churned members matching optional search and reason filters. */
   async findChurnedMembers(
     params: ChurnedMembersFilterParams,
   ): Promise<{ rows: ChurnedMemberDbRow[]; total: number }> {
-    const manager = await this.getManager();
     const values: unknown[] = [params.gymId, params.branchId];
     const predicates: string[] = [];
 
     if (params.search) {
-      values.push(`%${params.search}%`);
-      predicates.push(`c."name" ILIKE $${values.length}`);
+      const escaped = params.search.replace(/[\\%_]/g, '\\$&');
+      values.push(`%${escaped}%`);
+      predicates.push(`c."name" ILIKE $${values.length} ESCAPE '\\'`);
     }
     if (params.reason) {
       values.push(params.reason);
@@ -94,33 +110,35 @@ export class ManagerCommChurnRecoveryReadRepository {
     }
 
     const whereClause = predicates.length > 0 ? `WHERE ${predicates.join(' AND ')}` : '';
-    const countRows: unknown = await manager.query(
-      `${CHURN_CTE_SQL} SELECT COUNT(*)::int AS "total" FROM churn_candidates c ${whereClause}`,
-      values,
-    );
-    const total = Number((countRows as Array<{ total?: number | string }>)[0]?.total ?? 0);
-    if (total === 0) return { rows: [], total: 0 };
+    return this.withRunner(async (q) => {
+      const countRows = extractReturningRows<{ total?: number | string }>(
+        await q(`${CHURN_CTE_SQL} SELECT COUNT(*)::int AS "total" FROM churn_candidates c ${whereClause}`, values),
+      );
+      const total = Number(countRows[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
 
-    const offset = (params.page - 1) * params.limit;
-    const pageValues = [...values, params.limit, offset];
-    const rows: unknown = await manager.query(
-      `${CHURN_CTE_SQL}
-       SELECT c.* FROM churn_candidates c ${whereClause}
-       ORDER BY c."exit_date" DESC, c."member_id" ASC
-       LIMIT $${pageValues.length - 1}::int OFFSET $${pageValues.length}::int`,
-      pageValues,
-    );
-    return { rows: rows as ChurnedMemberDbRow[], total };
+      const offset = (params.page - 1) * params.limit;
+      const pageValues = [...values, params.limit, offset];
+      const rows = extractReturningRows<ChurnedMemberDbRow>(
+        await q(
+          `${CHURN_CTE_SQL}
+           SELECT c.* FROM churn_candidates c ${whereClause}
+           ORDER BY c."exit_date" DESC, c."member_id" ASC
+           LIMIT $${pageValues.length - 1}::int OFFSET $${pageValues.length}::int`,
+          pageValues,
+        ),
+      );
+      return { rows, total };
+    });
   }
 
   /** Fetches all churned-member summary rows strictly inside (gymId, branchId) for exact KPI computation. */
   async findAllForKpis(gymId: string, branchId: string): Promise<ChurnedMemberDbRow[]> {
-    const manager = await this.getManager();
-    const rows: unknown = await manager.query(
-      `${CHURN_CTE_SQL} SELECT c.* FROM churn_candidates c`,
-      [gymId, branchId],
+    return this.withRunner(async (q) =>
+      extractReturningRows<ChurnedMemberDbRow>(
+        await q(`${CHURN_CTE_SQL} SELECT c.* FROM churn_candidates c`, [gymId, branchId]),
+      ),
     );
-    return rows as ChurnedMemberDbRow[];
   }
 
   /** Looks up the authoritative member row inside (gymId, branchId) for win-back validation inside TX. */
@@ -157,16 +175,19 @@ export class ManagerCommChurnRecoveryReadRepository {
 
   /** Reads tenant IANA business_timezone from tenant_settings with Asia/Kolkata fallback (Rule 71). */
   async findTenantTimezone(gymId: string): Promise<string> {
-    const manager = await this.getManager();
-    const rows: unknown = await manager.query(
-      `SELECT ts."business_timezone"
-       FROM "tenant_settings" ts
-       WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL
-       ORDER BY ts."updated_at" DESC
-       LIMIT 1`,
-      [gymId],
-    );
-    const tz = (rows as Array<{ business_timezone?: string }>)[0]?.business_timezone;
-    return tz && tz.trim().length > 0 ? tz.trim() : WIN_BACK_CAMPAIGN_LABELS.DEFAULT_TIMEZONE;
+    return this.withRunner(async (q) => {
+      const rows = extractReturningRows<{ business_timezone?: string }>(
+        await q(
+          `SELECT ts."business_timezone"
+           FROM "tenant_settings" ts
+           WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL
+           ORDER BY ts."updated_at" DESC
+           LIMIT 1`,
+          [gymId],
+        ),
+      );
+      const tz = rows[0]?.business_timezone;
+      return tz && tz.trim().length > 0 ? tz.trim() : WIN_BACK_CAMPAIGN_LABELS.DEFAULT_TIMEZONE;
+    });
   }
 }

@@ -104,7 +104,12 @@ export const managerFinanceHandlers = [
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: { payments: filtered.slice(start, start + limit), total: filtered.length } });
   }),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), async ({ request }) => {
-    const body = await request.json() as Partial<Payment>;
+    let body: Partial<Payment>;
+    try {
+      body = (await request.json()) as Partial<Payment>;
+    } catch {
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.BAD_REQUEST, data: null, errorCode: 'VALIDATION_ERROR', message: 'Request body must be valid JSON.' }, { status: StatusCodes.BAD_REQUEST });
+    }
     const key = request.headers.get('Idempotency-Key');
     const fingerprint = JSON.stringify(body);
     if (key) {
@@ -112,14 +117,17 @@ export const managerFinanceHandlers = [
       if (existing && existing.fingerprint !== fingerprint) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' }, { status: StatusCodes.CONFLICT });
       if (existing) return HttpResponse.json(existing.response);
     }
-    const newPayment = { ...mockPayments[0], ...body, id: `pay-${mockPaymentIdCounter++}` } as Payment;
+    if (body.amount !== undefined && (!Number.isInteger(body.amount) || body.amount < 1)) {
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.BAD_REQUEST, data: null, errorCode: 'VALIDATION_ERROR', message: 'Amount must be a positive integer in minor units.' }, { status: StatusCodes.BAD_REQUEST });
+    }
+    const newPayment = { ...structuredClone(mockPayments[0]), ...body, id: `pay-${mockPaymentIdCounter++}` } as Payment;
     mockPayments = [newPayment, ...mockPayments];
     paymentSummaryWith(newPayment);
-    const response = { success: true, requestId: crypto.randomUUID(), message: 'Success', data: newPayment };
+    const response = { success: true, requestId: crypto.randomUUID(), message: 'Success', data: structuredClone(newPayment) };
     if (key) idempotencyRecords.set(key, { fingerprint, response });
     return HttpResponse.json(response);
   }),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.SUMMARY), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: mockFinanceSummary })),
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.SUMMARY), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: structuredClone(mockFinanceSummary) })),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BY_MEMBER(':memberId')), ({ params }) => {
     const filtered = mockPayments.filter((payment) => payment.memberId === params.memberId);
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: filtered });

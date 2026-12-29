@@ -63,7 +63,13 @@ export function useManagerMembershipLifecycleLogic(): ManagerMembershipLifecycle
     if (key !== "page") params.delete("page");
     router.replace(params.size ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
-  const queryParams = useMemo(() => ({ search: debouncedSearch, tier: tierFilter, status: statusFilter, page: String(currentPage), limit: '10' }), [currentPage, debouncedSearch, statusFilter, tierFilter]);
+  const queryParams = useMemo(() => ({
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+    ...(tierFilter && tierFilter !== MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ALL ? { tier: tierFilter } : {}),
+    ...(statusFilter && statusFilter !== MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ALL ? { status: statusFilter } : {}),
+    page: String(currentPage),
+    limit: '10',
+  }), [currentPage, debouncedSearch, statusFilter, tierFilter]);
   const plansQuery = useFetchPlans(queryParams); const mutations = useManagerMembershipLifecycleMutations();
   const intentKeysRef = useRef(new Map<string, string>()); const plans = plansQuery.data?.plans ?? []; const { confirm } = useConfirm();
   const openRequestModal = useCallback((plan: Plan) => setRequestModalPlan(plan), [setRequestModalPlan]);

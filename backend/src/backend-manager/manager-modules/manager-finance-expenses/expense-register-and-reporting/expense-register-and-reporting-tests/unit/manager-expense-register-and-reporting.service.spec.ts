@@ -6,6 +6,10 @@ import { HttpStatus } from '@nestjs/common';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
+  isValidExpenseCivilDate,
+  resolveExpenseDateRange,
+} from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-domain/manager-expense-register-and-reporting.domain';
+import {
   ManagerExpenseDuplicateReferenceException,
   ManagerExpenseEmptyUpdateException,
   ManagerExpenseInvalidDateRangeException,
@@ -14,6 +18,8 @@ import {
   ManagerExpenseNotFoundException,
   ManagerExpenseQueryFailedException,
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-exceptions/manager-expense-register-and-reporting.exceptions';
+import { mapExpenseRowToWire } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-mappers/manager-expense-register-and-reporting.mapper';
+import { ManagerExpenseRegisterAndReportingReadRepository } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-repositories/manager-expense-register-and-reporting-read.repository';
 import { EXPENSE_REGISTER_SEED_IDS } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-tests/fixtures/manager-expense-register-and-reporting-mock-scenarios';
 import {
   createExpenseRegisterTestHarness,
@@ -21,6 +27,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-tests/harness/expense-register-and-reporting.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import type { TransactionSession } from '@/infrastructure/database/unit-of-work.service';
 import type { DataSource, EntityManager } from 'typeorm';
 
@@ -175,5 +182,36 @@ describe('ManagerExpenseRegisterAndReporting — Service & Controller Unit Tests
       EXPENSE_REGISTER_SEED_IDS.IDEMPOTENCY_KEY,
     );
     expect(deleted.body.data).toEqual({ id: EXPENSE_REGISTER_SEED_IDS.EXPENSE_ID });
+  });
+
+  it('rejects impossible calendar dates like 2026-02-31 and guards invalid timestamps in mapper', () => {
+    expect(isValidExpenseCivilDate('2026-02-31')).toBe(false);
+    expect(isValidExpenseCivilDate('2026-02-28')).toBe(true);
+    expect(resolveExpenseDateRange('custom', 'Asia/Kolkata', '2026-02-31', '2026-03-01').invalid).toBe(true);
+
+    const mapped = mapExpenseRowToWire({ ...RAW_ROW, created_at: 'not-a-date', updated_at: 'not-a-date' });
+    expect(mapped.createdAt).toBe('');
+    expect(mapped.updatedAt).toBe('');
+  });
+
+  it('applies statement_timeout, orders timezone lookup by updated_at DESC, and releases QueryRunner', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => {
+      if (sql.includes('business_timezone')) return [{ business_timezone: 'UTC' }];
+      return [];
+    });
+    const connect = jest.fn(async () => undefined);
+    const release = jest.fn(async () => undefined);
+    const repo = new ManagerExpenseRegisterAndReportingReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({
+        createQueryRunner: () => ({ connect, query, release }),
+      })),
+    } as unknown as TenantDataSourceManagerService);
+
+    const tz = await repo.findBusinessTimezone(EXPENSE_REGISTER_SEED_IDS.GYM_ID);
+    expect(tz).toBe('UTC');
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout');
+    expect(query.mock.calls[1]?.[0]).toContain('ORDER BY ts."updated_at" DESC');
+    expect(query.mock.calls[query.mock.calls.length - 1]?.[0]).toBe('RESET statement_timeout');
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

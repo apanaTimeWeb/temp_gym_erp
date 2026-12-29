@@ -83,8 +83,31 @@ function idempotencyReplay(request: Request, fingerprint: string) {
   return { key, replay: HttpResponse.json(existing.response) };
 }
 
-function storeIdempotentResponse(key: string | null, fingerprint: string, response: Record<string, unknown>) {
-  if (key) idempotencyRecords.set(key, { fingerprint, response });
+function badExpenseRequest(errorCode: string, message: string) {
+  return HttpResponse.json(
+    { success: false, message, data: null, errorCode, statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID() },
+    { status: StatusCodes.BAD_REQUEST },
+  );
+}
+
+function validateExpenseMutationBody(body: Partial<Expense>, isCreate: boolean): Response | null {
+  if (body.receiptUrl && !/^https?:\/\//i.test(body.receiptUrl.trim())) {
+    return badExpenseRequest('EXPENSES.EXPENSE.INVALID_RECEIPT_URL', 'Receipt URL must use http:// or https://.');
+  }
+  if (body.paymentMode === 'Other') {
+    return badExpenseRequest('EXPENSES.EXPENSE.INVALID_PAYMENT_MODE', 'Unsupported payment mode.');
+  }
+  if (body.amount !== undefined && (!Number.isInteger(body.amount) || body.amount < 1)) {
+    return badExpenseRequest('VALIDATION_ERROR', 'Amount must be a positive integer in minor units.');
+  }
+  if (isCreate && (!body.title || body.title.trim().length < 2 || !body.category || !body.amount || !body.date)) {
+    return badExpenseRequest('VALIDATION_ERROR', 'Title, category, amount, and date are required.');
+  }
+  return null;
+}
+
+function storeIdempotentResponse(key: string | null, fingerprint: string, response: Record<string, unknown>, status = 200) {
+  if (key) idempotencyRecords.set(key, { fingerprint, response: { ...response, statusCode: status } });
 }
 
 /** Resets mutable mock state between tests. */
@@ -145,25 +168,43 @@ export const managerExpensesHandlers = [
     return HttpResponse.json({ success: true, message: 'Fetched expense', data: expense, requestId: crypto.randomUUID() });
   }),
   http.post(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), async ({ request }) => {
-    const body = (await request.json()) as Partial<Expense>;
+    let body: Partial<Expense>;
+    try {
+      body = (await request.json()) as Partial<Expense>;
+    } catch {
+      return badExpenseRequest('VALIDATION_ERROR', 'Request body must be valid JSON.');
+    }
     const fingerprint = `POST:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
     const { key, replay } = idempotencyReplay(request, fingerprint);
     if (replay) return replay;
+    const validationError = validateExpenseMutationBody(body, true);
+    if (validationError) return validationError;
     const newExpense = {
       ...body,
       id: `expense-mock-${mockExpenseIdCounter++}`,
       createdAt: new Date().toISOString(),
+      isRecurring: body.isRecurring ?? false,
     } as Expense;
     mockExpenses = [newExpense, ...mockExpenses];
-    const response = { success: true, message: 'Created expense', data: newExpense, requestId: crypto.randomUUID() };
-    storeIdempotentResponse(key, fingerprint, response);
-    return HttpResponse.json(response);
+    const response = { success: true, statusCode: StatusCodes.CREATED, message: 'Created expense', data: structuredClone(newExpense), requestId: crypto.randomUUID() };
+    storeIdempotentResponse(key, fingerprint, response, StatusCodes.CREATED);
+    return HttpResponse.json(response, { status: StatusCodes.CREATED });
   }),
   http.patch(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), async ({ request, params }) => {
-    const body = (await request.json()) as Partial<Expense>;
+    let body: Partial<Expense>;
+    try {
+      body = (await request.json()) as Partial<Expense>;
+    } catch {
+      return badExpenseRequest('VALIDATION_ERROR', 'Request body must be valid JSON.');
+    }
     const fingerprint = `PATCH:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
     const { key, replay } = idempotencyReplay(request, fingerprint);
     if (replay) return replay;
+    if (Object.keys(body).length === 0) {
+      return badExpenseRequest('EXPENSES.EXPENSE.EMPTY_UPDATE', 'At least one field must be provided.');
+    }
+    const validationError = validateExpenseMutationBody(body, false);
+    if (validationError) return validationError;
     const idx = mockExpenses.findIndex((item) => item.id === params.id);
     if (idx === -1) {
       return HttpResponse.json(
@@ -179,7 +220,7 @@ export const managerExpensesHandlers = [
       );
     }
     mockExpenses[idx] = { ...mockExpenses[idx], ...body } as Expense;
-    const response = { success: true, message: 'Updated expense', data: mockExpenses[idx], requestId: crypto.randomUUID() };
+    const response = { success: true, message: 'Updated expense', data: structuredClone(mockExpenses[idx]), requestId: crypto.randomUUID() };
     storeIdempotentResponse(key, fingerprint, response);
     return HttpResponse.json(response);
   }),

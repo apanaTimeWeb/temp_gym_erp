@@ -70,3 +70,8 @@ export function computeShiftHours(startTime: string, endTime: string): number {
   const mins = eh * 60 + em - (sh * 60 + sm);
   return mins > 0 ? Math.round((mins / 60) * 100) / 100 : 0;
 }
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`) so searches match literally. */
+export function escapeShiftLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}

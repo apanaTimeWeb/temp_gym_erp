@@ -301,4 +301,14 @@ describe('Manager Finance user-visible behavior', () => {
     expect(await screen.findByRole('heading', { name: 'शाखा वित्त' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'भुगतान दर्ज करें' })).toBeInTheDocument();
   });
+
+  it('rejects malformed or non-integer amount POST payloads with 400 in module MSW', async () => {
+    const res = await fetch(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ memberId: 'mem-1', amount: 12.5, method: 'UPI' }),
+    });
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await res.json()).errorCode).toBe('VALIDATION_ERROR');
+  });
 });

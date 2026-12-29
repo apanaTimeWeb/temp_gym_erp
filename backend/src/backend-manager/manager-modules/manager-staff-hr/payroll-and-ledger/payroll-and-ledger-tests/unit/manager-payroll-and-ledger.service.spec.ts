@@ -132,4 +132,13 @@ describe('ManagerPayrollAndLedger services & controllers', () => {
       orchestrator.createPayroll(SEED_MANAGER_ACTOR, { staffId: SEED_STAFF_ID, month: '2026-12', amount: 100000, paidAmount: 200000 }, SEED_IDEMPOTENCY_KEY),
     ).rejects.toThrow(PayrollInvalidAmountException);
   });
+
+  it('reverses ledger journal cleanly when payroll payment decreases (PAID -> PENDING)', async () => {
+    const { orchestrator, ledgerWriteRepo } = buildHarness();
+    await orchestrator.updatePayrollStatus(SEED_MANAGER_ACTOR, SEED_PAYROLL_ID, { status: 'PENDING' }, SEED_IDEMPOTENCY_KEY);
+    expect(ledgerWriteRepo.postBalancedJournal).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ entryType: 'SALARY_PAID', referenceType: 'PAYROLL_REVERSAL', amountMinor: 1000000 }),
+    );
+  });
 });

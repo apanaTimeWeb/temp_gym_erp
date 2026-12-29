@@ -11,46 +11,23 @@ import type {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-types/manager-expense-register-and-reporting.types';
 
 const DB_TO_FE_MODE: Record<DbExpensePaymentMode, ManagerExpenseFePaymentMode> = {
-  CASH: 'Cash',
-  UPI: 'UPI',
-  CARD: 'Card',
-  BANK_TRANSFER: 'Bank Transfer',
-  CHEQUE: 'Cheque',
-  ONLINE_GATEWAY: 'NetBanking',
+  CASH: 'Cash', UPI: 'UPI', CARD: 'Card', BANK_TRANSFER: 'Bank Transfer', CHEQUE: 'Cheque', ONLINE_GATEWAY: 'NetBanking',
 };
-
 const FE_TO_DB_MODE: Partial<Record<ManagerExpenseFePaymentMode, DbExpensePaymentMode>> = {
-  Cash: 'CASH',
-  UPI: 'UPI',
-  Card: 'CARD',
-  'Bank Transfer': 'BANK_TRANSFER',
-  Cheque: 'CHEQUE',
-  NetBanking: 'ONLINE_GATEWAY',
+  Cash: 'CASH', UPI: 'UPI', Card: 'CARD', 'Bank Transfer': 'BANK_TRANSFER', Cheque: 'CHEQUE', NetBanking: 'ONLINE_GATEWAY',
 };
 
 /** Maps authoritative DB status enum to FE wire enum (`APPROVED` -> `PAID`; `PENDING|DRAFT` -> `PENDING`). */
-export function mapDbStatusToWire(status: DbExpenseStatus): WireExpenseStatus {
-  return status === 'APPROVED' ? 'PAID' : 'PENDING';
-}
+export function mapDbStatusToWire(status: DbExpenseStatus): WireExpenseStatus { return status === 'APPROVED' ? 'PAID' : 'PENDING'; }
 
 /** Maps FE wire status to authoritative DB enum (`PAID` -> `APPROVED` per Rule 118). */
-export function mapWireStatusToDb(status: WireExpenseStatus): DbExpenseStatus {
-  return status === 'PAID' ? 'APPROVED' : 'PENDING';
-}
+export function mapWireStatusToDb(status: WireExpenseStatus): DbExpenseStatus { return status === 'PAID' ? 'APPROVED' : 'PENDING'; }
 
 /** Maps DB payment mode to FE display label. */
-export function mapDbPaymentModeToWire(
-  mode: DbExpensePaymentMode | null,
-): ManagerExpenseFePaymentMode | undefined {
-  return mode ? DB_TO_FE_MODE[mode] : undefined;
-}
+export function mapDbPaymentModeToWire(mode: DbExpensePaymentMode | null): ManagerExpenseFePaymentMode | undefined { return mode ? DB_TO_FE_MODE[mode] : undefined; }
 
 /** Maps FE payment mode to DB CHECK enum (returns null when unsupported, e.g. `'Other'`). */
-export function mapWirePaymentModeToDb(
-  mode: ManagerExpenseFePaymentMode,
-): DbExpensePaymentMode | null {
-  return FE_TO_DB_MODE[mode] ?? null;
-}
+export function mapWirePaymentModeToDb(mode: ManagerExpenseFePaymentMode): DbExpensePaymentMode | null { return FE_TO_DB_MODE[mode] ?? null; }
 
 /** Accepts strictly http:// or https:// URLs blocking javascript:/data:/ftp: schemes. */
 export function isSafeHttpReceiptUrl(value: string): boolean {
@@ -89,6 +66,15 @@ export function resolveCurrentMonthBounds(timezone: string, now: Date = new Date
   return { from: `${year}-${pad2(month)}-01`, to: lastDayOfMonth(year, month) };
 }
 
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Validates YYYY-MM-DD format and real Gregorian calendar existence (rejects 2026-02-31). */
+export function isValidExpenseCivilDate(value: string): boolean {
+  if (!ISO_DATE_PATTERN.test(value)) return false;
+  const ms = Date.parse(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+
 /** Resolves optional inclusive civil-date bounds for supported range presets in tenant timezone. */
 export function resolveExpenseDateRange(
   range: ManagerExpenseRangePreset,
@@ -99,7 +85,9 @@ export function resolveExpenseDateRange(
 ): { from?: string; to?: string; invalid?: boolean } {
   if (range === 'all') return {};
   if (range === 'custom') {
-    if (!startDate || !endDate || startDate > endDate) return { invalid: true };
+    if (!startDate || !endDate || !isValidExpenseCivilDate(startDate) || !isValidExpenseCivilDate(endDate) || startDate > endDate) {
+      return { invalid: true };
+    }
     return { from: startDate, to: endDate };
   }
   const todayStr = formatDateInTimezone(now, timezone);

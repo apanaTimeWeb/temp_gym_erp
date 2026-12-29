@@ -16,12 +16,14 @@ import type {
 
 function toDateStr(val: Date | string | null | undefined): string {
   if (!val) return '';
-  return val instanceof Date ? val.toISOString().slice(0, 10) : String(val).slice(0, 10);
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? '' : val.toISOString().slice(0, 10);
+  return String(val).slice(0, 10);
 }
 
 function toIsoTime(val: Date | string | null | undefined): string | undefined {
   if (!val) return undefined;
-  return val instanceof Date ? val.toISOString() : new Date(val).toISOString();
+  const d = val instanceof Date ? val : new Date(val);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
 function toNonNegInt(val: number | string | null | undefined): number {

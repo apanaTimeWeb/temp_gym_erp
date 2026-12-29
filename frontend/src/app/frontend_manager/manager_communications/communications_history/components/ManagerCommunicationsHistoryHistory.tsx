@@ -22,6 +22,7 @@ const STATUS_LABEL_KEY_BY_VALUE: Record<string, string> = {
   sent: 'COPY_HISTORY_STATUS_SENT',
   partial: 'COPY_HISTORY_STATUS_PARTIAL',
   failed: 'COPY_HISTORY_STATUS_FAILED',
+  scheduled: 'COPY_HISTORY_STATUS_SCHEDULED',
 };
 
 /** @description Renders the searchable, channel-filtered, paginated campaign history table with solid semantic tokens and accessible Clear Filters recovery. */

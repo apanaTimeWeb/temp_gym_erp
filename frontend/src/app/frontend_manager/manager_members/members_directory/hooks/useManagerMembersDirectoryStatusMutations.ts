@@ -24,7 +24,8 @@ export function useManagerMembersDirectoryStatusMutations(
 
   const assignDietMutation = useMutation({
     mutationFn: async ({ memberId, diet, idempotencyKey }: { memberId: string; diet: DietPlanSnapshot | null; idempotencyKey: string }) => {
-      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { assignedDietId: diet?.id || '', assignedDiet: diet || undefined }, idempotencyKey);
+      if (!diet?.id) throw new ManagerInfrastructureDomainError(t('TEXT_GENERIC_ERROR'));
+      const res = await ManagerMembersDirectoryApi.assignDietPlan(memberId, diet.id, idempotencyKey);
       if (!res.success) throw new ManagerInfrastructureDomainError(res.message || t('TEXT_GENERIC_ERROR'));
       return res;
     },
@@ -37,7 +38,8 @@ export function useManagerMembersDirectoryStatusMutations(
 
   const assignWorkoutMutation = useMutation({
     mutationFn: async ({ memberId, workout, idempotencyKey }: { memberId: string; workout: WorkoutSnapshot | null; idempotencyKey: string }) => {
-      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { assignedWorkoutId: workout?.id || '', assignedWorkout: workout || undefined }, idempotencyKey);
+      if (!workout?.id) throw new ManagerInfrastructureDomainError(t('TEXT_GENERIC_ERROR'));
+      const res = await ManagerMembersDirectoryApi.assignWorkout(memberId, workout.id, idempotencyKey);
       if (!res.success) throw new ManagerInfrastructureDomainError(res.message || t('TEXT_GENERIC_ERROR'));
       return res;
     },

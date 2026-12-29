@@ -8,6 +8,13 @@ import type {
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Validates both YYYY-MM-DD syntax and real Gregorian calendar existence (rejects 2026-02-31). */
+export function isValidCivilDate(value: string): boolean {
+  if (!ISO_DATE_PATTERN.test(value)) return false;
+  const ms = Date.parse(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+
 /** Converts SQL numeric/bigint strings into safe finite integers. */
 export function toSafeInt(value: number | string | null | undefined): number {
   const num = Number(value ?? 0);
@@ -67,7 +74,7 @@ export function resolveDateWindow(
   if (range === 'custom') {
     const start = customStart?.trim() ?? `${monthPrefix}-01`;
     const end = customEnd?.trim() ?? todayDate;
-    if (!ISO_DATE_PATTERN.test(start) || !ISO_DATE_PATTERN.test(end) || start > end) {
+    if (!isValidCivilDate(start) || !isValidCivilDate(end) || start > end) {
       return null;
     }
     return { range, startDate: start, endDate: end, todayDate, timezone, monthPrefix, prevMonthPrefix };

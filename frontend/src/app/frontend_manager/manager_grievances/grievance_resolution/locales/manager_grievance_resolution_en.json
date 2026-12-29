@@ -43,6 +43,8 @@
     "COPY_STATUS_ALL": "All Statuses",
     "COPY_STATUS_OPEN": "Open",
     "COPY_STATUS_RESOLVING": "Resolving",
+    "COPY_STATUS_INVESTIGATING": "Investigating",
+    "COPY_STATUS_RESOLVED": "Resolved",
     "COPY_STATUS_CLOSED": "Closed",
     "COPY_CATEGORY_PLACEHOLDER": "Category",
     "COPY_CATEGORY_FILTER_LABEL": "Grievance Category Filter",

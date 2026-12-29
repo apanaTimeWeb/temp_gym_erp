@@ -3,6 +3,9 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import {
@@ -60,47 +63,65 @@ export class ManagerCommComposeReadRepository {
     return ds.manager;
   }
 
+  private async withRunner<T>(work: (q: (sql: string, p?: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, p) => runner.query(sql, p));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Lists paginated recipients for the requested segment strictly inside (gymId, branchId). */
   async findSegmentRecipients(
     params: SegmentRecipientsFilterParams,
   ): Promise<{ rows: SegmentRecipientDbRow[]; total: number }> {
     if (params.segment === 'custom') return { rows: [], total: 0 };
-    const manager = await this.getManager();
     const values: unknown[] = [params.gymId, params.branchId];
     const predicate = buildSegmentPredicate(params.segment, params.todayDate, values);
 
-    const countRows: unknown = await manager.query(
-      `${BASE_SEGMENT_CTE}
-       SELECT COUNT(*)::int AS "total"
-       FROM "members" m
-       LEFT JOIN latest_sub ls ON ls."member_id" = m."id"
-       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL AND ${predicate}`,
-      values,
-    );
-    const total = Number((countRows as Array<{ total?: number | string }>)[0]?.total ?? 0);
-    if (total === 0) return { rows: [], total: 0 };
+    return this.withRunner(async (q) => {
+      const countRows = extractReturningRows<{ total?: number | string }>(
+        await q(
+          `${BASE_SEGMENT_CTE}
+           SELECT COUNT(*)::int AS "total"
+           FROM "members" m
+           LEFT JOIN latest_sub ls ON ls."member_id" = m."id"
+           WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL AND ${predicate}`,
+          values,
+        ),
+      );
+      const total = Number(countRows[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
 
-    const offset = (params.page - 1) * params.limit;
-    const pageValues = [...values, params.limit, offset];
-    const rows: unknown = await manager.query(
-      `${BASE_SEGMENT_CTE}
-       SELECT
-         m."id" AS "member_id",
-         m."full_name" AS "name",
-         m."phone" AS "phone",
-         COALESCE(m."email", '') AS "email",
-         m."status"::text AS "status",
-         COALESCE(ls."end_date"::text, '') AS "expiry_date",
-         GREATEST(0, COALESCE(m."cached_due_minor", 0))::int AS "pending_amount_minor",
-         m."currency" AS "currency"
-       FROM "members" m
-       LEFT JOIN latest_sub ls ON ls."member_id" = m."id"
-       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL AND ${predicate}
-       ORDER BY m."full_name" ASC, m."id" ASC
-       LIMIT $${pageValues.length - 1}::int OFFSET $${pageValues.length}::int`,
-      pageValues,
-    );
-    return { rows: rows as SegmentRecipientDbRow[], total };
+      const offset = (params.page - 1) * params.limit;
+      const pageValues = [...values, params.limit, offset];
+      const rows = extractReturningRows<SegmentRecipientDbRow>(
+        await q(
+          `${BASE_SEGMENT_CTE}
+           SELECT
+             m."id" AS "member_id",
+             m."full_name" AS "name",
+             m."phone" AS "phone",
+             COALESCE(m."email", '') AS "email",
+             m."status"::text AS "status",
+             COALESCE(ls."end_date"::text, '') AS "expiry_date",
+             GREATEST(0, COALESCE(m."cached_due_minor", 0))::int AS "pending_amount_minor",
+             m."currency" AS "currency"
+           FROM "members" m
+           LEFT JOIN latest_sub ls ON ls."member_id" = m."id"
+           WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL AND ${predicate}
+           ORDER BY m."full_name" ASC, m."id" ASC
+           LIMIT $${pageValues.length - 1}::int OFFSET $${pageValues.length}::int`,
+          pageValues,
+        ),
+      );
+      return { rows, total };
+    });
   }
 
   /** Computes authoritative DB recipient count for non-custom segments inside an active TX. */
@@ -140,16 +161,18 @@ export class ManagerCommComposeReadRepository {
 
   /** Reads tenant IANA business_timezone from tenant_settings with Asia/Kolkata fallback (Rule 71). */
   async findTenantTimezone(gymId: string, txManager?: EntityManager): Promise<string> {
-    const manager = await this.getManager(txManager);
-    const rows: unknown = await manager.query(
-      `SELECT ts."business_timezone"
+    const sql = `SELECT ts."business_timezone"
        FROM "tenant_settings" ts
        WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL
        ORDER BY ts."updated_at" DESC
-       LIMIT 1`,
-      [gymId],
-    );
-    const tz = (rows as Array<{ business_timezone?: string }>)[0]?.business_timezone;
-    return tz && tz.trim().length > 0 ? tz.trim() : COMPOSE_DEFAULTS.TIMEZONE;
+       LIMIT 1`;
+    if (txManager) {
+      const tz = extractReturningRows<{ business_timezone?: string }>(await txManager.query(sql, [gymId]))[0]?.business_timezone;
+      return tz && tz.trim().length > 0 ? tz.trim() : COMPOSE_DEFAULTS.TIMEZONE;
+    }
+    return this.withRunner(async (q) => {
+      const tz = extractReturningRows<{ business_timezone?: string }>(await q(sql, [gymId]))[0]?.business_timezone;
+      return tz && tz.trim().length > 0 ? tz.trim() : COMPOSE_DEFAULTS.TIMEZONE;
+    });
   }
 }

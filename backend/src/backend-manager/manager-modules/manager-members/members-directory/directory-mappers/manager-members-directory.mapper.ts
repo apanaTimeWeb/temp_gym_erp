@@ -22,11 +22,17 @@ import type {
   WorkoutSnapshotWire,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types';
 
-const toDateOnly = (val: Date | string | null | undefined, fb: string): string =>
-  !val ? fb : val instanceof Date ? val.toISOString().slice(0, 10) : String(val).slice(0, 10);
+const toDateOnly = (val: Date | string | null | undefined, fb: string): string => {
+  if (!val) return fb;
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? fb : val.toISOString().slice(0, 10);
+  return String(val).slice(0, 10);
+};
 
-const toIso = (val: Date | string | null | undefined): string =>
-  !val ? new Date(0).toISOString() : val instanceof Date ? val.toISOString() : new Date(val).toISOString();
+const toIso = (val: Date | string | null | undefined): string => {
+  if (!val) return '';
+  const dt = val instanceof Date ? val : new Date(val);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+};
 
 /** Maps membership_plans row to FE PlanSnapshot (integer minor units). */
 export function mapPlanRowToWire(row: RawPlanRow): PlanSnapshotWire {

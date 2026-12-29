@@ -7,6 +7,8 @@ import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
+import { ATTENDANCE_PATTERNS } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-constants/manager-attendance-tracking.constants';
+
 import type {
   RawMemberSnapshotRow,
   RawStaffSnapshotRow,
@@ -42,9 +44,17 @@ export class ManagerAttendanceTrackingLookupRepository {
       }
     }
     if (search && search.trim().length > 0) {
-      const esc = search.trim().replace(/[\\%_]/g, '\\$&');
-      params.push(`%${esc}%`);
-      where.push(`(m."full_name" ILIKE $${params.length} ESCAPE '\\' OR m."phone" ILIKE $${params.length} ESCAPE '\\' OR m."member_code" ILIKE $${params.length} ESCAPE '\\')`);
+      const trimmed = search.trim();
+      const esc = trimmed.replace(/[\\%_]/g, '\\$&');
+      if (ATTENDANCE_PATTERNS.UUID.test(trimmed)) {
+        params.push(trimmed);
+        const uuidIdx = params.length;
+        params.push(`%${esc}%`);
+        where.push(`(m."id" = $${uuidIdx}::uuid OR m."member_code" ILIKE $${params.length} ESCAPE '\\')`);
+      } else {
+        params.push(`%${esc}%`);
+        where.push(`(m."full_name" ILIKE $${params.length} ESCAPE '\\' OR m."phone" ILIKE $${params.length} ESCAPE '\\' OR m."member_code" ILIKE $${params.length} ESCAPE '\\')`);
+      }
     }
     params.push(limit);
     const sql = `

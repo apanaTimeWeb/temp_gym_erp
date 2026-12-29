@@ -73,7 +73,7 @@ export function usePendingPaymentsQuery(params?: Record<string, string>) {
     queryKey: ManagerSalesOverviewQueryKeys.pendingPayments(params, scope),
     queryFn: async () => {
       const data = requireSalesData(await ManagerSalesOverviewApi.fetchPendingPayments(params), t('TEXT_GENERIC_ERROR'));
-      return { members: data.members, total: data.total };
+      return { members: data.members, total: data.total, totalCount: data.totalCount ?? data.members.length };
     },
     staleTime: SALES_STALE_TIME_MS,
     gcTime: SALES_GC_TIME_MS,

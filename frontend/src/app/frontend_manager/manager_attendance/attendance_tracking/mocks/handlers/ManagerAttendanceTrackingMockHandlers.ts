@@ -163,7 +163,9 @@ export const managerAttendanceHandlers = [
       date: string;
       checkIn?: string;
       type: 'MEMBER' | 'STAFF';
-      status?: 'PRESENT' | 'LEAVE' | 'ABSENT';
+      status?: 'PRESENT' | 'LATE' | 'LEAVE' | 'ABSENT';
+      sessionType?: 'General' | 'PT' | 'Class';
+      checkInMethod?: 'QR' | 'Manual' | 'Biometric';
     };
     const duplicate = mockRecords.some(
       (record) =>
@@ -187,8 +189,6 @@ export const managerAttendanceHandlers = [
       );
     }
 
-    const numericMemberId = body.memberId && /^\d+$/.test(body.memberId) ? Number(body.memberId) : undefined;
-    const numericStaffId = body.staffId && /^\d+$/.test(body.staffId) ? Number(body.staffId) : undefined;
     const memberSnap = body.memberId
       ? MANAGER_ATTENDANCE_TRACKING_MEMBER_SNAPSHOTS.find((m) => m.id === body.memberId)
       : undefined;
@@ -198,12 +198,14 @@ export const managerAttendanceHandlers = [
 
     const newRecord: Attendance = {
       id: `att-${mockAttendanceIdCounter++}`,
-      memberId: numericMemberId,
-      staffId: numericStaffId,
+      ...(body.memberId ? { memberId: body.memberId } : {}),
+      ...(body.staffId ? { staffId: body.staffId } : {}),
       date: body.date,
-      checkIn: body.checkIn || '09:00',
+      ...(body.checkIn ? { checkIn: body.checkIn } : {}),
       type: body.type,
       status: body.status ?? MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT,
+      ...(body.sessionType ? { sessionType: body.sessionType } : {}),
+      ...(body.checkInMethod ? { checkInMethod: body.checkInMethod } : {}),
       ...(memberSnap ? { member: { name: memberSnap.name } } : {}),
       ...(staffSnap ? { staff: { name: staffSnap.name } } : {}),
     };

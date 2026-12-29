@@ -4,11 +4,17 @@
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
+  isValidFinanceCivilDate,
+  resolveFinanceDateRange,
+} from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-domain/manager-finance-payments-and-summary.domain';
+import {
   ManagerFinanceInvalidDateRangeException,
   ManagerFinancePaymentCollectionConflictException,
   ManagerFinancePdfExportUnavailableException,
   ManagerFinanceQueryFailedException,
 } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-exceptions/manager-finance-payments-and-summary.exceptions';
+import { mapPaymentRowToWire } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-mappers/manager-finance-payments-and-summary.mapper';
+import { ManagerFinancePaymentsAndSummarySummaryRepository } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-repositories/manager-finance-payments-and-summary-summary.repository';
 import { FINANCE_PAYMENTS_SEED_IDS } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-tests/fixtures/manager-finance-payments-and-summary-mock-scenarios';
 import {
   createFinancePaymentsTestHarness,
@@ -16,6 +22,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-tests/harness/finance-payments-and-summary.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 const ACTOR: AuthenticatedActor = {
   userId: FINANCE_PAYMENTS_SEED_IDS.USER_ID,
@@ -137,5 +144,51 @@ describe('ManagerFinancePaymentsAndSummary — Service & Controller Unit Tests',
         method: 'UPI',
       }),
     ).toThrow(ManagerFinancePaymentCollectionConflictException);
+  });
+
+  it('rejects impossible calendar date 2026-02-31 and guards invalid timestamps in mapper', () => {
+    expect(isValidFinanceCivilDate('2026-02-31')).toBe(false);
+    expect(isValidFinanceCivilDate('2026-02-28')).toBe(true);
+    expect(resolveFinanceDateRange('custom', 'Asia/Kolkata', '2026-02-31', '2026-03-01').invalid).toBe(true);
+
+    const mapped = mapPaymentRowToWire({
+      id: FINANCE_PAYMENTS_SEED_IDS.PAYMENT_ID,
+      member_id: FINANCE_PAYMENTS_SEED_IDS.MEMBER_ID,
+      amount_minor: 1000,
+      gst_amount_minor: 0,
+      discount_minor: 0,
+      method: 'UPI',
+      status: 'PAID',
+      invoice_number: 'INV-BAD-DATE',
+      receipt_number: null,
+      coupon_code: null,
+      notes: null,
+      paid_at: 'not-a-date',
+      created_at: 'not-a-date',
+      member_name: 'Aarav',
+      member_email: 'a@b.com',
+      member_phone: '+919999999999',
+      plan_name: 'Gold',
+    });
+    expect(mapped.paidAt).toBe('');
+  });
+
+  it('applies statement_timeout, orders timezone lookup by updated_at DESC, and releases QueryRunner', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => {
+      if (sql.includes('business_timezone')) return [{ business_timezone: 'UTC' }];
+      return [];
+    });
+    const release = jest.fn(async () => undefined);
+    const repo = new ManagerFinancePaymentsAndSummarySummaryRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({
+        createQueryRunner: () => ({ connect: jest.fn(async () => undefined), query, release }),
+      })),
+    } as unknown as TenantDataSourceManagerService);
+
+    expect(await repo.findBusinessTimezone(FINANCE_PAYMENTS_SEED_IDS.GYM_ID)).toBe('UTC');
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout');
+    expect(query.mock.calls[1]?.[0]).toContain('ORDER BY ts."updated_at" DESC');
+    expect(query.mock.calls[query.mock.calls.length - 1]?.[0]).toBe('RESET statement_timeout');
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

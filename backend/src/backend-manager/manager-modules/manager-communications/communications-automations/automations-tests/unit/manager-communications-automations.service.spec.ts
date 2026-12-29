@@ -154,4 +154,33 @@ describe('ManagerCommAutomations', () => {
     );
     expect(h.redisCache.set).toHaveBeenCalled();
   });
+
+  it('returns 404 when updating or deleting a missing rule and 409 on duplicate update trigger', async () => {
+    const h = await createCommAutomationsHarness();
+    const [seeded] = buildSeededAutomations();
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(null);
+    await expect(
+      h.orchestrator.updateAutomation(ACTOR, HARNESS_AUTOMATION_ID, { enabled: false }, IDEM_KEY),
+    ).rejects.toThrow(CommAutomationNotFoundException);
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(seeded!);
+    h.writeRepo.updateAutomationById.mockRejectedValueOnce({ driverError: { code: '23505' } });
+    await expect(
+      h.orchestrator.updateAutomation(ACTOR, HARNESS_AUTOMATION_ID, { type: CommAutomationType.ANNIVERSARY }, IDEM_KEY),
+    ).rejects.toThrow(CommAutomationDuplicateTriggerException);
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(null);
+    await expect(
+      h.orchestrator.deleteAutomation(ACTOR, HARNESS_AUTOMATION_ID, IDEM_KEY),
+    ).rejects.toThrow(CommAutomationNotFoundException);
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(seeded!);
+    h.writeRepo.softDeleteById.mockResolvedValueOnce(1);
+    const delRes = await h.orchestrator.deleteAutomation(ACTOR, HARNESS_AUTOMATION_ID, IDEM_KEY);
+    expect(delRes.statusCode).toBe(HttpStatus.OK);
+    expect(delRes.body.data).toEqual({ id: HARNESS_AUTOMATION_ID });
+    expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalled();
+    expect(h.redisCache.set).toHaveBeenCalled();
+  });
 });

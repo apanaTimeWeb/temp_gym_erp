@@ -9,6 +9,7 @@ import { buildPaginationMeta } from '@/core/utils/pagination.utils';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 
 import { MANAGER_MEMBERS_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants';
+import { isValidMemberCivilDate } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain';
 import {
   MembersDirectoryInvalidDateRangeException,
   MembersDirectoryNotFoundException,
@@ -50,6 +51,12 @@ export class ManagerMembersDirectoryQueryService {
 
   /** Returns filtered, sorted, paginated members list + PaginationMeta. */
   async listMembers(query: MembersListQueryDto): Promise<MemberListQueryResult> {
+    if (query.expiryFrom && !isValidMemberCivilDate(query.expiryFrom)) {
+      throw new MembersDirectoryInvalidDateRangeException();
+    }
+    if (query.expiryTo && !isValidMemberCivilDate(query.expiryTo)) {
+      throw new MembersDirectoryInvalidDateRangeException();
+    }
     if (query.expiryFrom && query.expiryTo && query.expiryFrom > query.expiryTo) {
       throw new MembersDirectoryInvalidDateRangeException();
     }
@@ -68,7 +75,7 @@ export class ManagerMembersDirectoryQueryService {
       });
       return {
         data: { members: rows.map((r) => mapMemberRowToWire(r, today)), total, page, limit },
-        meta: buildPaginationMeta(page, limit, total),
+        meta: buildPaginationMeta(total, page, limit),
       };
     });
   }

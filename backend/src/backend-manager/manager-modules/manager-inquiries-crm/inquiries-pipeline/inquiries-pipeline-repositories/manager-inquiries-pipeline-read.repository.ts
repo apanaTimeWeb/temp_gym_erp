@@ -21,22 +21,42 @@ import type {
   RawInquiryStatsRow,
   RawMembershipPlanRow,
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-types/manager-inquiries-pipeline.types';
-import type { EntityManager } from 'typeorm';
+import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+function escapeIlikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
+const PLAN_SNAPSHOT_COLS = `"id", "name", "price_minor", "price_1_month_minor", "price_3_month_minor", "price_6_month_minor", "price_12_month_minor", "price_custom_minor", "currency"`;
 
 /** Read-only repository enforcing dual-layer gym_id + branch_id isolation and statement_timeout reset. */
 @Injectable()
 export class ManagerInquiriesPipelineReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(work: (runner: QueryRunner, ds: DataSource) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner, ds);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Queries paginated, filtered, and allowlist-sorted inquiries scoped to caller (gymId, branchId). */
   async findPaginated(input: InquiryListFilterInput): Promise<{ entities: InquiryEntity[]; total: number }> {
-    const params: unknown[] = [input.gymId, input.branchId];
+    const params: unknown[] = [input.gymId, input.branchId, input.timezone ?? INQUIRY_LIMITS.DEFAULT_TIMEZONE];
     const where: string[] = ['i."gym_id" = $1::uuid', 'i."branch_id" = $2::uuid', 'i."deleted_at" IS NULL'];
 
     if (input.search) {
-      params.push(`%${input.search}%`);
+      params.push(`%${escapeIlikePattern(input.search)}%`);
       const idx = params.length;
-      where.push(`(i."full_name" ILIKE $${idx} OR i."phone" ILIKE $${idx} OR COALESCE(i."email", '') ILIKE $${idx} OR i."interest" ILIKE $${idx})`);
+      where.push(`(i."full_name" ILIKE $${idx} ESCAPE '\\' OR i."phone" ILIKE $${idx} ESCAPE '\\' OR COALESCE(i."email", '') ILIKE $${idx} ESCAPE '\\' OR i."interest" ILIKE $${idx} ESCAPE '\\')`);
     }
     if (input.status && input.status !== InquiryStatusFilter.ALL && input.status !== InquiryStatusFilter.ALL_TITLE) {
       if (input.status === InquiryStatusFilter.FOLLOW_UP) {
@@ -49,22 +69,18 @@ export class ManagerInquiriesPipelineReadRepository {
     }
     if (input.startDate) {
       params.push(input.startDate);
-      where.push(`(i."created_at" AT TIME ZONE 'UTC')::date >= $${params.length}::date`);
+      where.push(`(i."created_at" AT TIME ZONE $3)::date >= $${params.length}::date`);
     }
     if (input.endDate) {
       params.push(input.endDate);
-      where.push(`(i."created_at" AT TIME ZONE 'UTC')::date <= $${params.length}::date`);
+      where.push(`(i."created_at" AT TIME ZONE $3)::date <= $${params.length}::date`);
     }
 
     const whereSql = where.join(' AND ');
     const orderCol = INQUIRY_SORT_COLUMN_MAP[input.sortKey];
     const orderDir = input.sortDir === 'asc' ? 'ASC' : 'DESC';
 
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner, ds) => {
       const countRows = extractReturningRows<{ total: number }>(
         await runner.query(`SELECT COUNT(*)::int AS "total" FROM "inquiries" i WHERE ${whereSql}`, params),
       );
@@ -92,18 +108,15 @@ export class ManagerInquiriesPipelineReadRepository {
       const orderMap = new Map(ids.map((id, pos) => [id, pos]));
       entities.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
       return { entities, total };
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Fetches one non-deleted inquiry scoped strictly to (gymId, branchId). */
   async findById(gymId: string, branchId: string, id: string, manager?: EntityManager): Promise<InquiryEntity | null> {
-    const repo = manager
-      ? manager.getRepository(InquiryEntity)
-      : (await this.tenantDbManager.getCurrentTenantDataSource()).getRepository(InquiryEntity);
-    return repo.findOne({ where: { id, gymId, branchId } });
+    if (manager) return manager.getRepository(InquiryEntity).findOne({ where: { id, gymId, branchId } });
+    return this.withRunner(async (runner) =>
+      runner.manager.getRepository(InquiryEntity).findOne({ where: { id, gymId, branchId } }),
+    );
   }
 
   /** Aggregates pipeline KPI counts scoped to (gymId, branchId) and optional tenant-TZ date bounds. */
@@ -133,27 +146,15 @@ export class ManagerInquiriesPipelineReadRepository {
         COUNT(*) FILTER (WHERE "status" = 'LOST'::"inquiries_status_enum")::int AS "lost_count"
       FROM "inquiries"
       WHERE ${where.join(' AND ')}`;
-
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner) => {
       const rows = extractReturningRows<RawInquiryStatsRow>(await runner.query(sql, params));
       return rows[0] ?? { total: 0, new_count: 0, follow_up_count: 0, converted_count: 0, lost_count: 0 };
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Reads tenant business_timezone from tenant_settings (read-only). */
   async getTenantTimezone(gymId: string): Promise<string> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner) => {
       const rows = extractReturningRows<{ business_timezone: string }>(
         await runner.query(
           `SELECT "business_timezone" FROM "tenant_settings" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "updated_at" DESC LIMIT 1`,
@@ -161,40 +162,24 @@ export class ManagerInquiriesPipelineReadRepository {
         ),
       );
       return rows[0]?.business_timezone || INQUIRY_LIMITS.DEFAULT_TIMEZONE;
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Lists active membership plans for the caller's gym (read-only lookup). */
   async findActivePlans(gymId: string): Promise<RawMembershipPlanRow[]> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner) => {
       const raw: unknown = await runner.query(
-        `SELECT "id", "name", "price_minor", "price_1_month_minor", "price_3_month_minor", "price_6_month_minor", "price_12_month_minor", "price_custom_minor", "currency"
-         FROM "membership_plans"
-         WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true
-         ORDER BY "name" ASC`,
+        `SELECT ${PLAN_SNAPSHOT_COLS} FROM "membership_plans" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true ORDER BY "name" ASC`,
         [gymId],
       );
       return extractReturningRows<RawMembershipPlanRow>(raw);
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Looks up one active membership plan scoped to gymId inside an active transaction. */
   async findActivePlanById(manager: EntityManager, gymId: string, planId: string): Promise<RawMembershipPlanRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "name", "price_minor", "price_1_month_minor", "price_3_month_minor", "price_6_month_minor", "price_12_month_minor", "price_custom_minor", "currency"
-       FROM "membership_plans"
-       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL AND "is_active" = true
-       LIMIT 1`,
+      `SELECT ${PLAN_SNAPSHOT_COLS} FROM "membership_plans" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL AND "is_active" = true LIMIT 1`,
       [gymId, planId],
     );
     return extractReturningRows<RawMembershipPlanRow>(raw)[0] ?? null;

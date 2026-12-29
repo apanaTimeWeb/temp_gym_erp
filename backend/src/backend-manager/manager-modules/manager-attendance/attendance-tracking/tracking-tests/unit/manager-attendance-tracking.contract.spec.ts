@@ -44,12 +44,20 @@ describe('ManagerAttendanceTracking Contracts', () => {
     expect(istUtc.toISOString()).toBe('2026-12-26T03:30:00.000Z');
   });
 
-  it('maps wire DTO safely for FE Zod parity, masks phone PII & renders RAG markdown', () => {
-    const wire = toAttendanceWire(buildSeededAttendanceRow({ status: 'ON_LEAVE', check_in_at: null }));
-    expect(wire.status).toBe('LEAVE');
-    expect(wire).not.toHaveProperty('memberId');
-    expect(wire).not.toHaveProperty('staffId');
-    expect(mapAttendanceListToRag({ attendances: [wire], total: 1 })).toContain('Amit Sharma');
+  it('maps wire DTO safely with UUID subject IDs & LATE parity, masks phone PII & renders RAG markdown', () => {
+    const leaveWire = toAttendanceWire(buildSeededAttendanceRow({ status: 'ON_LEAVE', check_in_at: null }));
+    expect(leaveWire.status).toBe('LEAVE');
+    expect(leaveWire.memberId).toBe(buildSeededAttendanceRow().subject_id);
+    expect(leaveWire.staffId).toBeUndefined();
+    expect(mapAttendanceListToRag({ attendances: [leaveWire], total: 1 })).toContain('Amit Sharma');
+
+    const lateWire = toAttendanceWire(buildSeededAttendanceRow({ status: 'LATE' }));
+    expect(lateWire.status).toBe('LATE');
+
+    const staffRow = buildSeededAttendanceRow({ subject_type: 'STAFF', member_name: null, staff_name: 'Karan Mehta' });
+    const staffWire = toAttendanceWire(staffRow);
+    expect(staffWire.staffId).toBe(staffRow.subject_id);
+    expect(staffWire.memberId).toBeUndefined();
 
     const mem = toMemberSnapshotWire(buildSeededMemberRow());
     expect(mem.phone).toBe('••••••3210');

@@ -54,5 +54,8 @@ describe('StaffDirectory contract & domain', () => {
     expect(listMd).not.toContain('9876543210');
     expect(listMd).toContain('v***@example.com');
     expect(mapStaffDetailToRag(wire)).toContain('******3210');
+
+    const badDateWire = toStaffWire({ ...SEED_STAFF_ROW, joined_date: new Date('invalid') as unknown as string, created_at: new Date('invalid') as unknown as string });
+    expect(badDateWire.joinDate).toBe('');
   });
 });

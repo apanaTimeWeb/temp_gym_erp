@@ -35,11 +35,11 @@ export default function ManagerMembersDirectoryTable() {
     search: debouncedSearch,
     status: statusFilter, 
     gender: genderFilter, 
-    plan: planFilter, 
+    ...(planFilter && planFilter !== 'All' ? { planId: planFilter } : {}),
     expiryFrom, 
     expiryTo, 
-    sort: sortColumn, 
-    dir: sortDirection, 
+    sortBy: sortColumn, 
+    sortOrder: sortDirection, 
     page: currentPage.toString(),
     limit: MANAGER_ITEMS_PER_PAGE.toString() });
   const members = membersRes?.members || [];

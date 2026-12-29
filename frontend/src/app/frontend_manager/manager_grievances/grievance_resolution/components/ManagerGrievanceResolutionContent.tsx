@@ -4,7 +4,15 @@ import { AlertCircle, CheckCircle2, Clock, Loader2, RefreshCw, X } from 'lucide-
 import { useLocale, useTranslations } from 'next-intl';
 import ManagerGrievanceResolutionEmptyState from '@/app/frontend_manager/manager_grievances/grievance_resolution/components/ManagerGrievanceResolutionEmptyState';
 
-import { GRIEVANCE_CATEGORY_LABEL_KEYS, MANAGER_GRIEVANCE_RESOLUTION_STATUS_CLOSED, MANAGER_GRIEVANCE_RESOLUTION_STATUS_RESOLVING } from '@/app/frontend_manager/manager_grievances/grievance_resolution/constants/manager_grievance_resolution.constants';
+import {
+  GRIEVANCE_CATEGORY_LABEL_KEYS,
+  GRIEVANCE_TERMINAL_STATUSES,
+  MANAGER_GRIEVANCE_RESOLUTION_STATUS_CLOSED,
+  MANAGER_GRIEVANCE_RESOLUTION_STATUS_INVESTIGATING,
+  MANAGER_GRIEVANCE_RESOLUTION_STATUS_RESOLVED,
+  MANAGER_GRIEVANCE_RESOLUTION_STATUS_RESOLVING,
+} from '@/app/frontend_manager/manager_grievances/grievance_resolution/constants/manager_grievance_resolution.constants';
+import { GRIEVANCE_RESOLUTION_NOTE_MAX_LENGTH } from '@/app/frontend_manager/manager_grievances/grievance_resolution/schemas/manager_grievance_resolution.schemas';
 import { getManagerGrievanceResolutionErrorMessage } from '@/app/frontend_manager/manager_grievances/grievance_resolution/utils/ManagerGrievanceResolutionDomainError';
 import { ManagerGrievanceResolutionFormatDateTime } from '@/app/frontend_manager/manager_grievances/grievance_resolution/utils/ManagerGrievanceResolutionFormatters';
 import type { ManagerGrievanceResolutionContentProps } from '@/app/frontend_manager/manager_grievances/grievance_resolution/types/manager_grievance_resolution_content.types';
@@ -13,7 +21,10 @@ import type { GrievanceStatus } from '@/app/frontend_manager/manager_grievances/
 function getGrievanceStatusMeta(status: GrievanceStatus) {
   switch (status) {
     case MANAGER_GRIEVANCE_RESOLUTION_STATUS_CLOSED:
+    case MANAGER_GRIEVANCE_RESOLUTION_STATUS_RESOLVED:
       return { className: 'bg-success-bg text-success-text', Icon: CheckCircle2 };
+    case MANAGER_GRIEVANCE_RESOLUTION_STATUS_INVESTIGATING:
+      return { className: 'bg-info-bg text-info-text', Icon: Clock };
     case MANAGER_GRIEVANCE_RESOLUTION_STATUS_RESOLVING:
       return { className: 'bg-warning-bg text-warning-text', Icon: Clock };
     default:
@@ -102,7 +113,7 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
                 <StatusIcon size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{ticket.status}</span>
               </span>
-              {ticket.status !== MANAGER_GRIEVANCE_RESOLUTION_STATUS_CLOSED && resolvingTicketId !== ticket.id && (
+              {!GRIEVANCE_TERMINAL_STATUSES.includes(ticket.status) && resolvingTicketId !== ticket.id && (
                 <button
                   className="w-full min-h-11 min-w-11 px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
                   data-testid={`manager_grievance-grievance-managergrievancecontent-button-resolve-${ticket.id}`}
@@ -140,6 +151,7 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
                 </button>
               </div>
               <textarea
+                maxLength={GRIEVANCE_RESOLUTION_NOTE_MAX_LENGTH}
                 className="w-full min-h-28 resize-none bg-card border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page mb-3"
                 data-testid={`manager_grievance-grievance-managergrievancecontent-textarea-resolution-${ticket.id}`}
                 id={`manager-grievance-resolution-${ticket.id}`}

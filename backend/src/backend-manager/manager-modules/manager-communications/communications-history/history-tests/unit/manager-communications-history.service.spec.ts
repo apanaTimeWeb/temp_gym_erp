@@ -11,6 +11,7 @@ import {
   toHistoryCampaignWire,
   toHistoryKpiWire,
 } from '@/backend-manager/manager-modules/manager-communications/communications-history/history-mappers/manager-communications-history.mapper';
+import { ManagerCommHistoryReadRepository } from '@/backend-manager/manager-modules/manager-communications/communications-history/history-repositories/manager-communications-history-read.repository';
 import { HISTORY_SEED_IDS } from '@/backend-manager/manager-modules/manager-communications/communications-history/history-tests/fixtures/manager-communications-history-mock-scenarios';
 import {
   createHistoryTestHarness,
@@ -129,5 +130,28 @@ describe('ManagerCommHistory — Unit & Read-Service Tests', () => {
     const result = await queryService.getKpis();
     expect(result.totalSent).toBe(10);
     expect(deps.readRepo.aggregateKpis).not.toHaveBeenCalled();
+  });
+
+  it('escapes ILIKE wildcards with ESCAPE clause and enforces statement_timeout/release on history reads', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => (sql.includes('COUNT(*)') ? [{ total: 0 }] : []));
+    const runner = { connect: jest.fn(async () => undefined), query, release: jest.fn(async () => undefined) };
+    const repo = new ManagerCommHistoryReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({ createQueryRunner: () => runner })),
+    } as never);
+
+    const res = await repo.findCampaigns({
+      gymId: HISTORY_SEED_IDS.GYM_ID,
+      branchId: HISTORY_SEED_IDS.BRANCH_ID,
+      search: '50%_off\\vip',
+      page: 1,
+      limit: 10,
+    });
+    expect(res).toEqual({ rows: [], total: 0 });
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout =');
+    const countCall = query.mock.calls[1];
+    expect(countCall?.[0]).toContain(`ESCAPE '\\'`);
+    expect(countCall?.[1]?.[2]).toBe('%50\\%\\_off\\\\vip%');
+    expect(query.mock.calls[2]?.[0]).toBe('RESET statement_timeout');
+    expect(runner.release).toHaveBeenCalledTimes(1);
   });
 });

@@ -12,6 +12,7 @@ import {
   PLAN_SORT_COLUMN_MAP,
   PlanStatusFilter,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-constants/manager-membership-lifecycle.constants';
+import { escapeIlikePattern } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
 
 import type {
   PlanListFilterInput,
@@ -35,8 +36,8 @@ export class ManagerMembershipPlansRepository {
       'p."deleted_at" IS NULL',
     ];
     if (input.search) {
-      params.push(`%${input.search}%`);
-      where.push(`(p."name" ILIKE $${params.length} OR p."tier"::text ILIKE $${params.length})`);
+      params.push(`%${escapeIlikePattern(input.search)}%`);
+      where.push(`(p."name" ILIKE $${params.length} ESCAPE '\\' OR p."tier"::text ILIKE $${params.length} ESCAPE '\\')`);
     }
     if (input.tier) {
       params.push(input.tier);

@@ -3,6 +3,7 @@
 
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -208,7 +209,11 @@ export class ManagerReferralsRewardsOrchestratorService {
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const todayUtcDate = new Date().toISOString().slice(0, 10);
+    const tz =
+      typeof this.readRepo.getTenantTimezone === 'function'
+        ? await this.readRepo.getTenantTimezone(gymId)
+        : 'Asia/Kolkata';
+    const todayTenantDate = formatDateInTimezone(new Date(), tz);
 
     return this.idempotency.executeOnce(
       {
@@ -228,7 +233,7 @@ export class ManagerReferralsRewardsOrchestratorService {
               locked.status,
               locked.rewardStatus,
               locked.rewardExpiryDate,
-              todayUtcDate,
+              todayTenantDate,
             );
             const affected = await this.writeRepo.claimRewardConditionally(
               session.manager,

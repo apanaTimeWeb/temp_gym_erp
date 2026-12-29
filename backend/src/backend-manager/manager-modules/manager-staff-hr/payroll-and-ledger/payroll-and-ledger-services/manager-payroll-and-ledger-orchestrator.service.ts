@@ -148,13 +148,13 @@ export class ManagerPayrollAndLedgerOrchestratorService {
     );
   }
 
-  async updatePayroll(actor: AuthenticatedActor, id: string, dto: UpdatePayrollDto, idempotencyKey?: string): Promise<IdempotencyResult<ApiBody<PayrollWire>>> {
+  async updatePayroll(actor: AuthenticatedActor, id: string, dto: UpdatePayrollDto, idempotencyKey?: string, endpointOverride?: string): Promise<IdempotencyResult<ApiBody<PayrollWire>>> {
     if (!PAYROLL_LEDGER_PATTERNS.UUID.test(id)) throw new PayrollInvalidIdException('Invalid payroll ID.');
     const mode = dto.paymentMode ? this.parseMode(dto.paymentMode) : undefined;
     const { gymId, branchId, requestId } = this.ctx();
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: `PATCH /api/v1/manager/hr/payrolls/${id}`, idempotencyKey, payload: { id, ...dto } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: endpointOverride ?? `PATCH /api/v1/manager/hr/payrolls/${id}`, idempotencyKey, payload: { id, ...dto } },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
@@ -165,17 +165,19 @@ export class ManagerPayrollAndLedgerOrchestratorService {
             const amounts = computePayrollAmounts(dto.netPayable ?? dto.amount ?? prevTotal, dto.paidAmount ?? prevPaid);
             if (!amounts) throw new PayrollInvalidAmountException();
             const nextMode = mode !== undefined ? mode : locked.payment_mode;
+            const parsedPaidAt = dto.paidAt ? new Date(dto.paidAt) : (locked.paid_at ? new Date(locked.paid_at) : new Date());
             const ok = await this.payrollWriteRepo.updatePayroll(session.manager, gymId, branchId, id, {
               totalMinor: amounts.totalMinor, paidMinor: amounts.paidMinor, pendingMinor: amounts.pendingMinor,
-              status: amounts.status, paidAt: amounts.paidMinor > 0 ? (dto.paidAt ? new Date(dto.paidAt) : (locked.paid_at ? new Date(locked.paid_at) : new Date())) : null,
+              status: amounts.status, paidAt: amounts.paidMinor > 0 ? (Number.isNaN(parsedPaidAt.getTime()) ? new Date() : parsedPaidAt) : null,
               paymentMode: nextMode, notes: dto.notes ?? locked.notes,
             });
             if (!ok) throw new PayrollRecordNotFoundException();
             const deltaPaid = amounts.paidMinor - prevPaid;
-            if (deltaPaid > 0) {
+            if (deltaPaid !== 0) {
               const payAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.STAFF_PAYABLE);
               const cashAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.CASH_BANK);
-              await this.postPair(session.manager, gymId, branchId, payAcc, cashAcc, locked.staff_id, null, deltaPaid, locked.currency, LEDGER_ENTRY_TYPES.SALARY_PAID, 'PAYROLL', id, nextMode, `Payroll payment update (${locked.period_month})`);
+              if (deltaPaid > 0) await this.postPair(session.manager, gymId, branchId, payAcc, cashAcc, locked.staff_id, null, deltaPaid, locked.currency, LEDGER_ENTRY_TYPES.SALARY_PAID, 'PAYROLL', id, nextMode, `Payroll payment update (${locked.period_month})`);
+              else await this.postPair(session.manager, gymId, branchId, cashAcc, payAcc, null, locked.staff_id, -deltaPaid, locked.currency, LEDGER_ENTRY_TYPES.SALARY_PAID, 'PAYROLL_REVERSAL', id, nextMode, `Payroll payment reversal (${locked.period_month})`);
             }
             await this.emitAudit(session.manager, actor, gymId, branchId, requestId, MANAGER_PAYROLL_LEDGER_EVENTS.PAYROLL_UPDATED, 'payrolls', id, { totalMinor: prevTotal, paidMinor: prevPaid, status: locked.status }, { totalMinor: amounts.totalMinor, paidMinor: amounts.paidMinor, status: amounts.status });
             const row = await this.readRepo.findPayrollById(gymId, branchId, id, session.manager);
@@ -198,7 +200,7 @@ export class ManagerPayrollAndLedgerOrchestratorService {
     const row = await this.readRepo.findPayrollById(gymId, branchId, id);
     if (!row) throw new PayrollRecordNotFoundException();
     const paidAmount = status === 'PAID' ? toNonNegInt(row.total_minor) : (status === 'PENDING' ? 0 : toNonNegInt(row.paid_minor));
-    return this.updatePayroll(actor, id, { paidAmount }, idempotencyKey);
+    return this.updatePayroll(actor, id, { paidAmount }, idempotencyKey, `PATCH /api/v1/manager/hr/payrolls/${id}/status`);
   }
 
   async giveAdvance(actor: AuthenticatedActor, dto: RecordStaffLedgerPaymentDto, idempotencyKey?: string): Promise<IdempotencyResult<ApiBody<{ advanceAmount: number }>>> {

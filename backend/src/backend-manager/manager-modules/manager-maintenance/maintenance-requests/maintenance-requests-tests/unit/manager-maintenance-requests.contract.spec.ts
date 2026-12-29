@@ -6,6 +6,7 @@ import { EVENT_NAME_PATTERN } from '@/core/event-registry.constants';
 import { MANAGER_MAINTENANCE_REQUESTS_EVENTS } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-constants/manager-maintenance-requests-events.constants';
 import {
   canResolveMaintenanceStatus,
+  isValidMaintenanceCivilDate,
   resolveEstimatedCostMinor,
 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-domain/manager-maintenance-requests.domain';
 import {
@@ -90,5 +91,22 @@ describe('ManagerMaintenanceRequests Contracts', () => {
         currency: 'INR',
       }),
     ).toContain('350000 INR (minor)');
+  });
+
+  it('validates civil dates strictly and guards invalid Date objects in wire mapping', () => {
+    expect(isValidMaintenanceCivilDate('2026-02-28')).toBe(true);
+    expect(isValidMaintenanceCivilDate('2024-02-29')).toBe(true);
+    expect(isValidMaintenanceCivilDate('2026-02-31')).toBe(false);
+    expect(isValidMaintenanceCivilDate('2026-13-01')).toBe(false);
+
+    const invalidDate = new Date('invalid');
+    const [entity] = buildSeededMaintenanceRequests();
+    const wire = toMaintenanceWire({
+      ...toMaintenanceDomain(entity!),
+      createdAt: invalidDate,
+      resolvedAt: invalidDate,
+    });
+    expect(wire.reportedAt).toBe('');
+    expect(wire.resolvedAt).toBeUndefined();
   });
 });

@@ -25,7 +25,7 @@ function toValidDate(value: string | Date | null): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** Maps joined attendance_records row to FE-contracted AttendanceWire (omits numeric IDs & null optionals). */
+/** Maps joined attendance_records row to FE-contracted AttendanceWire including UUID subject IDs & omitting null optionals. */
 export function toAttendanceWire(row: RawAttendanceRow): AttendanceWire {
   const checkInDate = toValidDate(row.check_in_at);
   const checkOutDate = toValidDate(row.check_out_at);
@@ -35,6 +35,8 @@ export function toAttendanceWire(row: RawAttendanceRow): AttendanceWire {
   const subjectName = row.subject_type === 'MEMBER' ? row.member_name : row.staff_name;
   return {
     id: row.id,
+    ...(row.subject_type === 'MEMBER' ? { memberId: row.subject_id } : {}),
+    ...(row.subject_type === 'STAFF' ? { staffId: row.subject_id } : {}),
     date: formatCivilDate(row.attendance_date),
     type: row.subject_type,
     status: toWireStatus(row.status),

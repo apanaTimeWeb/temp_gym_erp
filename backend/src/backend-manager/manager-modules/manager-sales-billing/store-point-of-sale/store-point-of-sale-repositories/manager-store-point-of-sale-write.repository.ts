@@ -115,17 +115,12 @@ export class ManagerStorePointOfSaleWriteRepository {
     }>(raw)[0];
     if (!row) throw new Error('store_orders INSERT returned no row');
     return {
-      id: row.id,
-      orderNumber: row.order_number,
-      totalMinor: Number(row.total_minor),
-      gstAmountMinor: Number(row.gst_amount_minor),
-      currency: row.currency,
-      method: row.method,
-      notes: row.notes,
-      memberId: row.member_id,
-      status: row.status,
-      returnStatus: row.return_status,
-      createdAt: row.created_at instanceof Date ? row.created_at : new Date(row.created_at),
+      id: row.id, orderNumber: row.order_number, totalMinor: Number(row.total_minor), gstAmountMinor: Number(row.gst_amount_minor),
+      currency: row.currency, method: row.method, notes: row.notes, memberId: row.member_id, status: row.status, returnStatus: row.return_status,
+      createdAt: (() => {
+        const dt = row.created_at instanceof Date ? row.created_at : new Date(row.created_at);
+        return Number.isNaN(dt.getTime()) ? new Date(0) : dt;
+      })(),
     };
   }
 

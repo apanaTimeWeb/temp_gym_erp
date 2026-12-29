@@ -10,8 +10,8 @@ import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/
 import ManagerMaintenanceRequestsEmptyState from '@/app/frontend_manager/manager_maintenance/maintenance_requests/components/ManagerMaintenanceRequestsEmptyState';
 import {
   MAINTENANCE_PRIORITIES,
+  MAINTENANCE_TERMINAL_STATUSES,
   MANAGER_MAINTENANCE_REQUESTS_DEFAULT_PRIORITY,
-  MANAGER_MAINTENANCE_REQUESTS_RESOLVED_STATUS,
   MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES,
 } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/constants/manager_maintenance_requests.constants';
 import type { MaintenancePriority, MaintenanceStatus, MaintenanceTicket } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/types/manager_maintenance_requests.types';
@@ -30,6 +30,7 @@ const CONTENT_SKELETON_KEYS = [
 
 function getMaintenancePriorityClass(priority: MaintenancePriority): string {
   switch (priority) {
+    case MAINTENANCE_PRIORITIES[3]?.value:
     case MAINTENANCE_PRIORITIES[2]?.value: return 'text-danger-text bg-danger-bg border-danger';
     case MANAGER_MAINTENANCE_REQUESTS_DEFAULT_PRIORITY: return 'text-warning-text bg-warning-bg border-warning';
     default: return 'text-success-text bg-success-bg border-success';
@@ -38,7 +39,9 @@ function getMaintenancePriorityClass(priority: MaintenancePriority): string {
 
 function getMaintenanceStatusIcon(status: MaintenanceStatus) {
   switch (status) {
-    case MANAGER_MAINTENANCE_REQUESTS_RESOLVED_STATUS: return <CheckCircle size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />;
+    case MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES.RESOLVED:
+    case MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES.COMPLETED: return <CheckCircle size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />;
+    case MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES.CANCELLED: return <AlertCircle size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />;
     case MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES.IN_PROGRESS: return <Clock size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" />;
     default: return <AlertCircle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />;
   }
@@ -112,7 +115,7 @@ export default function ManagerMaintenanceRequestsContent({ tickets, isPending, 
               {t('COPY_FLOOR_VERIFICATION_NOTICE')}
             </p>
           </div>
-          {ticket.status !== MANAGER_MAINTENANCE_REQUESTS_RESOLVED_STATUS && (
+          {!MAINTENANCE_TERMINAL_STATUSES.includes(ticket.status) && (
             <button
               className="w-full min-h-11 mt-3 rounded-lg bg-success hover:opacity-90 text-on-success font-semibold text-sm motion-safe:transition-[opacity,transform] disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid={`manager_maintenance-manager-maintenance-content-button-resolve-${ticket.id}`}

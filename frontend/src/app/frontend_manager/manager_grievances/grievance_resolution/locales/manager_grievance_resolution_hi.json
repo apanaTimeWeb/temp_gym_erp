@@ -43,6 +43,8 @@
     "COPY_STATUS_ALL": "सभी स्थितियाँ",
     "COPY_STATUS_OPEN": "खुला",
     "COPY_STATUS_RESOLVING": "समाधान प्रक्रिया में",
+    "COPY_STATUS_INVESTIGATING": "जांच जारी",
+    "COPY_STATUS_RESOLVED": "हल हो गया",
     "COPY_STATUS_CLOSED": "बंद",
     "COPY_CATEGORY_PLACEHOLDER": "श्रेणी",
     "COPY_CATEGORY_FILTER_LABEL": "शिकायत श्रेणी फ़िल्टर",

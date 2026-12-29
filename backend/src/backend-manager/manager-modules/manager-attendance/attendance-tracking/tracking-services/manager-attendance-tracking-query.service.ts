@@ -62,16 +62,17 @@ export class ManagerAttendanceTrackingQueryService {
     try {
       const tz = await this.readRepo.getTenantTimezone(gymId);
       const date = query.date ? parseCivilDate(query.date) : undefined;
-      let startDate = query.startDate ? parseCivilDate(query.startDate) : undefined;
-      let endDate = query.endDate ? parseCivilDate(query.endDate) : undefined;
-      if (!date && !query.month && !startDate && !endDate && query.range && query.range !== 'custom') {
+      let startDate = !date && query.startDate ? parseCivilDate(query.startDate) : undefined;
+      let endDate = !date && query.endDate ? parseCivilDate(query.endDate) : undefined;
+      const month = date ? undefined : query.month;
+      if (!date && !month && !startDate && !endDate && query.range && query.range !== 'custom') {
         const win = resolveRangeWindow(new Date(), tz, query.range);
         startDate = win.startDate;
         endDate = win.endDate;
       }
       if (startDate && endDate && startDate > endDate) throw new AttendanceInvalidDateException();
       const { rows, total } = await this.readRepo.findPaginated({
-        gymId, page, limit, search: query.search, date, startDate, endDate, month: query.month,
+        gymId, page, limit, search: query.search, date, startDate, endDate, month,
         status: normalizeStatusToDb(query.status), type: query.type,
       });
       return { data: { attendances: rows.map(toAttendanceWire), total }, meta: buildPaginationMeta(total, page, limit) };

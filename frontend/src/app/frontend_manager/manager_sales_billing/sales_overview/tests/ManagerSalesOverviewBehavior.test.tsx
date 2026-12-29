@@ -49,15 +49,23 @@ describe('Manager Sales user-visible behavior', () => {
     expect(response.data.limit).toBe(2);
   });
 
-  it('applies search and pagination metadata consistently across membership and payment endpoints', async () => {
-    const pending = await ManagerSalesOverviewApi.fetchPendingPayments({ search: 'Amit', page: '2', limit: '1' });
-    expect(pending.success).toBe(true);
-    if (pending.success) {
-      expect(pending.data.members.map((member) => member.name)).toEqual(['Amit Kumar']);
-      expect(pending.data.total).toBe(200000);
-      expect(pending.data.totalCount).toBe(1);
-      expect(pending.data.page).toBe(2);
-      expect(pending.data.limit).toBe(1);
+  it('applies search and server-exact pagination metadata consistently across membership and payment endpoints', async () => {
+    const pendingPage1 = await ManagerSalesOverviewApi.fetchPendingPayments({ search: 'Amit', page: '1', limit: '1' });
+    expect(pendingPage1.success).toBe(true);
+    if (pendingPage1.success) {
+      expect(pendingPage1.data.members.map((member) => member.name)).toEqual(['Amit Kumar']);
+      expect(pendingPage1.data.total).toBe(200000);
+      expect(pendingPage1.data.totalCount).toBe(1);
+      expect(pendingPage1.data.page).toBe(1);
+      expect(pendingPage1.data.limit).toBe(1);
+    }
+
+    const pendingPage2 = await ManagerSalesOverviewApi.fetchPendingPayments({ search: 'Amit', page: '2', limit: '1' });
+    expect(pendingPage2.success).toBe(true);
+    if (pendingPage2.success) {
+      expect(pendingPage2.data.members).toEqual([]);
+      expect(pendingPage2.data.total).toBe(200000);
+      expect(pendingPage2.data.totalCount).toBe(1);
     }
 
     const allMemberships = await ManagerSalesOverviewApi.fetchAllMemberships({ search: 'priya', page: '1', limit: '10' });

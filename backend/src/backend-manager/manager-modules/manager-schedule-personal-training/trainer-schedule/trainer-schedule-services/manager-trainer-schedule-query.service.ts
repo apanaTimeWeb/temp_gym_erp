@@ -45,11 +45,10 @@ export class ManagerTrainerScheduleQueryService {
     const todayDow = new Date().getUTCDay();
 
     try {
-      const [trainers, allShifts, metrics] = await Promise.all([
-        this.readRepo.findBranchTrainers(gymId, branchId, query.search),
-        this.readRepo.findShifts(gymId, branchId, undefined),
-        this.readRepo.fetchWeeklySessionMetrics(gymId, branchId),
-      ]);
+      const trainers = await this.readRepo.findBranchTrainers(gymId, branchId, query.search);
+      const allShifts = await this.readRepo.findShifts(gymId, branchId, undefined);
+      const metrics = await this.readRepo.fetchWeeklySessionMetrics(gymId, branchId);
+      const effectiveTodayDow = metrics.todayDow ?? todayDow;
 
       const onDutySet = new Set<string>();
       const onLeaveSet = new Set<string>();
@@ -57,7 +56,7 @@ export class ManagerTrainerScheduleQueryService {
       const hoursByTrainer = new Map<string, number>();
 
       for (const row of allShifts) {
-        if (Number(row.day_of_week) === todayDow) {
+        if (Number(row.day_of_week) === effectiveTodayDow) {
           if (row.status === TrainerShiftStatus.ACTIVE) onDutySet.add(row.staff_id);
           else if (row.status === TrainerShiftStatus.LEAVE) onLeaveSet.add(row.staff_id);
         }

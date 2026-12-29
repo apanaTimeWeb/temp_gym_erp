@@ -43,6 +43,8 @@
     "COPY_EXPIRES": "समाप्ति तिथि",
     "COPY_SEARCH_PLANS": "प्लान खोजें...",
     "COPY_ALL_TIERS": "सभी स्तर",
+    "COPY_BRONZE": "ब्रॉन्ज़",
+    "COPY_SILVER": "सिल्वर",
     "COPY_BASIC_1": "बेसिक",
     "COPY_GOLD_2": "गोल्ड",
     "COPY_PREMIUM_2": "प्रीमियम",

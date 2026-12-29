@@ -109,6 +109,8 @@ export interface Product {
 // ─── Order ────────────────────────────────────────────────────────────────────
 export interface Order {
   id: string;
+  orderNumber?: string;
+  currency?: string;
   total: number;
   method: string;
   status: string;

@@ -47,33 +47,35 @@ export function buildMonthSeries(from: string, to: string): string[] {
   return months;
 }
 
+/** Validates a strict YYYY-MM-DD calendar date (rejects impossible dates like 2026-02-31). */
+export function isValidSalesCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (!y || !m || !d) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 /** Resolves inclusive civil-date bounds anchored to tenant IANA timezone (Rule 71). */
 export function resolveSalesDateRange(
-  range: SalesRangePreset,
-  timezone: string,
-  startDate?: string,
-  endDate?: string,
-  now: Date = new Date(),
-  defaultMonthsWindow?: number,
+  range: SalesRangePreset, timezone: string, startDate?: string, endDate?: string,
+  now: Date = new Date(), defaultMonthsWindow?: number,
 ): SalesResolvedDateRange {
   const todayDate = formatDateInTimezone(now, timezone);
   if (range === 'custom') {
-    if (!startDate || !endDate || startDate > endDate) return { from: todayDate, to: todayDate, todayDate, invalid: true };
+    if (!startDate || !endDate || !isValidSalesCivilDate(startDate) || !isValidSalesCivilDate(endDate) || startDate > endDate) {
+      return { from: todayDate, to: todayDate, todayDate, invalid: true };
+    }
     return { from: startDate, to: endDate, todayDate };
   }
   const ym = todayDate.slice(0, 7);
   const lastDay = (p: string): string =>
     `${p}-${String(new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 0)).getUTCDate()).padStart(2, '0')}`;
-  if (range === 'last_month') {
-    const prev = shiftMonthPrefix(todayDate, -1);
-    return { from: `${prev}-01`, to: lastDay(prev), todayDate };
-  }
+  if (range === 'last_month') { const prev = shiftMonthPrefix(todayDate, -1); return { from: `${prev}-01`, to: lastDay(prev), todayDate }; }
   if (range === 'last_3_months') return { from: `${shiftMonthPrefix(todayDate, -2)}-01`, to: lastDay(ym), todayDate };
   if (range === 'last_6_months') return { from: `${shiftMonthPrefix(todayDate, -5)}-01`, to: lastDay(ym), todayDate };
   if (range === 'this_year') return { from: `${todayDate.slice(0, 4)}-01-01`, to: `${todayDate.slice(0, 4)}-12-31`, todayDate };
-  if (defaultMonthsWindow && defaultMonthsWindow > 1) {
-    return { from: `${shiftMonthPrefix(todayDate, -(defaultMonthsWindow - 1))}-01`, to: lastDay(ym), todayDate };
-  }
+  if (defaultMonthsWindow && defaultMonthsWindow > 1) return { from: `${shiftMonthPrefix(todayDate, -(defaultMonthsWindow - 1))}-01`, to: lastDay(ym), todayDate };
   return { from: `${ym}-01`, to: lastDay(ym), todayDate };
 }
 
@@ -97,7 +99,6 @@ export function toIsoDate(val: string | Date | null | undefined): string {
   if (val instanceof Date) return Number.isNaN(val.getTime()) ? '' : val.toISOString().slice(0, 10);
   return String(val).slice(0, 10);
 }
-
 /** Formats Date/string timestamp safely to ISO-8601 string. */
 export function toIsoTimestamp(val: string | Date | null | undefined): string {
   if (!val) return new Date(0).toISOString();
@@ -105,13 +106,11 @@ export function toIsoTimestamp(val: string | Date | null | undefined): string {
   const parsed = Date.parse(val);
   return Number.isNaN(parsed) ? new Date(0).toISOString() : new Date(parsed).toISOString();
 }
-
 /** Masks member phone numbers for RAG/AI Markdown output (Rule 53). */
 export function maskPhoneForRag(phone: string | null | undefined): string {
   const digits = (phone ?? '').replace(/\D/g, '');
   return digits.length < 4 ? (digits ? '****' : '—') : `******${digits.slice(-4)}`;
 }
-
 /** Masks member email addresses for RAG/AI Markdown output (Rule 53). */
 export function maskEmailForRag(email: string | null | undefined): string {
   if (!email || !email.includes('@')) return email ? '***' : '—';

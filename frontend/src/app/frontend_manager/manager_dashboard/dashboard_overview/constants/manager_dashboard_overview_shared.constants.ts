@@ -5,9 +5,13 @@
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const DASHBOARD_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
- ACTIVE: { bg: 'bg-success-bg', text: 'text-success-text' },
- PENDING: { bg: 'bg-warning-bg', text: 'text-warning-text' },
- EXPIRED: { bg: 'bg-danger-bg', text: 'text-danger-text' } };
+  ACTIVE: { bg: 'bg-success-bg', text: 'text-success-text' },
+  PENDING: { bg: 'bg-warning-bg', text: 'text-warning-text' },
+  FROZEN: { bg: 'bg-info-bg', text: 'text-info-text' },
+  EXPIRED: { bg: 'bg-danger-bg', text: 'text-danger-text' },
+  INACTIVE: { bg: 'bg-input', text: 'text-text-secondary' },
+  BLACKLISTED: { bg: 'bg-danger-bg', text: 'text-danger-text' },
+};
 
 export const DASHBOARD_PLAN_BG_COLORS: Record<string, string> = {
  BASIC: 'bg-info',

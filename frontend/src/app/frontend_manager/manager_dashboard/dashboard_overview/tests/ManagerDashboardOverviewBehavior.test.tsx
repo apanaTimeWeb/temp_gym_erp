@@ -164,4 +164,18 @@ describe('Manager Dashboard user-visible behavior', () => {
     expect(screen.getByRole('heading', { name: 'राजस्व के रुझान', level: 2 })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'हाल के सदस्य', level: 2 })).toBeInTheDocument();
   });
+
+  it('rejects impossible custom date ranges with 400 and safely parses non-numeric page query params', async () => {
+    const badDateRes = await fetch(
+      `http://localhost${MANAGER_DASHBOARD_OVERVIEW_API.STATS}?range=custom&startDate=2026-02-31&endDate=2026-03-01`,
+    );
+    expect(badDateRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await badDateRes.json()).errorCode).toBe('DASHBOARD.OVERVIEW.INVALID_DATE_RANGE');
+
+    const badPageRes = await fetch(
+      `http://localhost${MANAGER_DASHBOARD_OVERVIEW_API.STATS}?recentMembersPage=abc&recentMembersLimit=0`,
+    );
+    expect(badPageRes.status).toBe(StatusCodes.OK);
+    expect((await badPageRes.json()).data.recentMembers.length).toBeGreaterThan(0);
+  });
 });

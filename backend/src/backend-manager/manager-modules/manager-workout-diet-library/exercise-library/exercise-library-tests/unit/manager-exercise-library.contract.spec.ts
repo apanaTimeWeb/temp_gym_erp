@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Contract tests for 8-state scenarios, muscle normalization, fallback mapper & RAG markdown (Rules 95, 117).
-import { normalizeMuscleGroups } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-domain/manager-exercise-library.domain';
+import {
+  escapeExerciseLikePattern,
+  normalizeMuscleGroups,
+} from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-domain/manager-exercise-library.domain';
 import {
   mapExerciseDetailToRag,
   mapExercisesListToRag,
@@ -17,6 +20,7 @@ describe('ManagerExerciseLibrary Contracts', () => {
 
   it('deduplicates muscle groups and falls back cleanly to legacy muscleGroup column', () => {
     expect(normalizeMuscleGroups([' Quads ', 'quads', 'Glutes', ''])).toEqual(['Quads', 'Glutes']);
+    expect(escapeExerciseLikePattern('100%_curl\\a')).toBe('100\\%\\_curl\\\\a');
     const legacy = toExerciseWire(buildSeededExerciseEntity({ muscleGroups: [] }));
     expect(legacy.muscleGroup).toEqual(['Quads']);
   });

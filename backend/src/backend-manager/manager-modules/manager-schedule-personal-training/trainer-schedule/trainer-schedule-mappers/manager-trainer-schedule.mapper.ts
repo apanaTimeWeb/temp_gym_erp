@@ -22,8 +22,8 @@ export function toTrainerShiftWire(row: TrainerShiftJoinedRow): TrainerShiftWire
     startTime: row.start_time,
     endTime: row.end_time,
     status: statusDbToWire(row.status),
-    ...(row.notes !== null ? { notes: row.notes } : {}),
-    ...(row.location !== null ? { location: row.location } : {}),
-    ...(row.substitute_staff_id !== null ? { substituteTrainerId: row.substitute_staff_id } : {}),
+    ...(row.notes != null ? { notes: row.notes } : {}),
+    ...(row.location != null ? { location: row.location } : {}),
+    ...(row.substitute_staff_id != null ? { substituteTrainerId: row.substitute_staff_id } : {}),
   };
 }

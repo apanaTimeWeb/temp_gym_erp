@@ -6,8 +6,8 @@ import { EXPENSE_STATUS_VALUES } from '@/app/frontend_manager/manager_finance_ex
 export const EXPENSE_TITLE_MAX = 160;
 export const EXPENSE_REFERENCE_MAX = 80;
 export const EXPENSE_VENDOR_MAX = 120;
-export const EXPENSE_RECEIPT_URL_MAX = 512;
-export const EXPENSE_NOTES_MAX = 1000;
+export const EXPENSE_RECEIPT_URL_MAX = 500;
+export const EXPENSE_NOTES_MAX = 500;
 
 function isSafeHttpUrl(value: string): boolean {
   try {

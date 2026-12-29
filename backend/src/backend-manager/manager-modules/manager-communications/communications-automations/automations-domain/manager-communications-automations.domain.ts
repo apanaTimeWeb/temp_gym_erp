@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Pure framework-free domain model and PG error helpers for communications-automations (Rule 89).
 // FLOW: Repositories/Services -> pure domain rules (zero TypeORM/NestJS imports).
 
-import { CommAutomationType } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-repositories/communication-automation.entity';
+import { CommAutomationType } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-constants/manager-communications-automations.constants';
 
-import type { CommAutomationChannel } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-repositories/communication-automation.entity';
+import type { CommAutomationChannel } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-constants/manager-communications-automations.constants';
 
 /** Pure domain model decoupled from ORM entity decorators (Rule 89). */
 export interface CommAutomationDomainModel {

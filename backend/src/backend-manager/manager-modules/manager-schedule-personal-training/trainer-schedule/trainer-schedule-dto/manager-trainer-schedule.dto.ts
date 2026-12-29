@@ -89,7 +89,11 @@ export class CreateTrainerShiftDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed.length === 0 ? undefined : trimmed;
+  })
   @IsUUID()
   substituteTrainerId?: string;
 }

@@ -19,6 +19,7 @@ import {
   ManagerCampaignStatus,
   type ManagerCampaignEntity,
 } from '@/backend-manager/manager-modules/manager-communications/communications-compose/compose-repositories/manager-campaign.entity';
+import { ManagerCommComposeReadRepository } from '@/backend-manager/manager-modules/manager-communications/communications-compose/compose-repositories/manager-communications-compose-read.repository';
 import { COMPOSE_SEED_IDS } from '@/backend-manager/manager-modules/manager-communications/communications-compose/compose-tests/fixtures/manager-communications-compose-mock-scenarios';
 import {
   createComposeTestHarness,
@@ -194,5 +195,26 @@ describe('ManagerCommCompose — Unit & Orchestrator Tests', () => {
     const outboxArg = deps.writeRepo.recordEventAndAudit.mock.calls[0]?.[1];
     expect(outboxArg?.eventName).toBe(MANAGER_COMM_COMPOSE_EVENTS.CAMPAIGN_QUEUED);
     expect(JSON.stringify(outboxArg?.eventPayload)).not.toContain('Private body text');
+  });
+
+  it('enforces statement_timeout and runner release on non-transactional segment reads', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => (sql.includes('COUNT(*)') ? [{ total: 0 }] : []));
+    const runner = { connect: jest.fn(async () => undefined), query, release: jest.fn(async () => undefined) };
+    const repo = new ManagerCommComposeReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({ createQueryRunner: () => runner })),
+    } as never);
+
+    const res = await repo.findSegmentRecipients({
+      gymId: COMPOSE_SEED_IDS.GYM_ID,
+      branchId: COMPOSE_SEED_IDS.BRANCH_ID,
+      segment: 'all_active',
+      todayDate: '2026-12-28',
+      page: 1,
+      limit: 50,
+    });
+    expect(res).toEqual({ rows: [], total: 0 });
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout =');
+    expect(query.mock.calls[2]?.[0]).toBe('RESET statement_timeout');
+    expect(runner.release).toHaveBeenCalledTimes(1);
   });
 });

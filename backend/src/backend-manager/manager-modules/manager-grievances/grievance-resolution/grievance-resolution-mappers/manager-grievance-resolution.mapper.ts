@@ -29,8 +29,15 @@ export function toGrievanceDomain(entity: GrievanceEntity): GrievanceDomainModel
   };
 }
 
+function toSafeIso(value: Date | string | null | undefined): string {
+  if (!value) return '';
+  const dt = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+}
+
 /** Projects GrievanceDomainModel into public wire JSON shape matching frontend Zod contract 1:1. */
 export function toGrievanceWire(domain: GrievanceDomainModel): GrievanceTicketWire {
+  const resolvedIso = toSafeIso(domain.resolvedAt);
   return {
     id: domain.id,
     ...(domain.memberId ? { memberId: domain.memberId } : {}),
@@ -39,8 +46,8 @@ export function toGrievanceWire(domain: GrievanceDomainModel): GrievanceTicketWi
     subject: domain.subject,
     issue: domain.description,
     status: domain.status,
-    loggedAt: domain.createdAt.toISOString(),
-    ...(domain.resolvedAt ? { resolvedAt: domain.resolvedAt.toISOString() } : {}),
+    loggedAt: toSafeIso(domain.createdAt),
+    ...(resolvedIso ? { resolvedAt: resolvedIso } : {}),
     ...(domain.resolutionNote ? { resolutionNote: domain.resolutionNote } : {}),
   };
 }

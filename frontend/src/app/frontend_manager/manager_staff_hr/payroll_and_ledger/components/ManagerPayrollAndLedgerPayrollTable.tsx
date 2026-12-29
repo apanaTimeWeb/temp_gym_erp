@@ -191,7 +191,7 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
                           id: p.id,
                           month: p.month,
                           amount: p.amount,
-                          netPayable: p.amount,
+                          netPayable: p.netPayable ?? p.amount,
                           paidAmount: p.paidAmount || 0,
                           pendingAmount: p.pendingAmount || 0,
                           status: p.status,

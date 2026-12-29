@@ -21,10 +21,14 @@ import {
   MEMBERSHIP_MESSAGES,
   MEMBERSHIP_PATTERNS,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-constants/manager-membership-lifecycle.constants';
-import { taxPercentToBps } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
+import {
+  isPgUniqueViolation,
+  taxPercentToBps,
+} from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
 import {
   MembershipInvalidIdException,
   MembershipMutationFailedException,
+  MembershipPlanDuplicateException,
   MembershipPlanInUseException,
   MembershipPlanNotFoundException,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-exceptions/manager-membership-lifecycle.exceptions';
@@ -79,9 +83,13 @@ export class ManagerMembershipLifecyclePlansService {
     if (
       error instanceof MembershipInvalidIdException ||
       error instanceof MembershipPlanNotFoundException ||
+      error instanceof MembershipPlanDuplicateException ||
       error instanceof MembershipPlanInUseException
     ) {
       throw error;
+    }
+    if (isPgUniqueViolation(error)) {
+      throw new MembershipPlanDuplicateException();
     }
     this.logger.error(`Plan ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
     throw new MembershipMutationFailedException();

@@ -19,3 +19,8 @@ export function isPgUniqueViolation(error: unknown): boolean {
   const record = error as { code?: unknown; driverError?: { code?: unknown } };
   return record.code === '23505' || record.driverError?.code === '23505';
 }
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+export function escapeExerciseLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}

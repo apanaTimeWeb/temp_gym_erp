@@ -3,9 +3,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 class AttendanceItemDto {
   @ApiProperty() id!: string;
+  @ApiPropertyOptional({ format: 'uuid' }) memberId?: string;
+  @ApiPropertyOptional({ format: 'uuid' }) staffId?: string;
   @ApiProperty({ example: '2026-12-26' }) date!: string;
   @ApiProperty({ enum: ['MEMBER', 'STAFF'] }) type!: string;
-  @ApiProperty({ enum: ['PRESENT', 'LEAVE', 'ABSENT'] }) status!: string;
+  @ApiProperty({ enum: ['PRESENT', 'LATE', 'LEAVE', 'ABSENT'] }) status!: string;
   @ApiPropertyOptional() checkIn?: string;
   @ApiPropertyOptional() checkOut?: string;
   @ApiPropertyOptional() sessionType?: string;

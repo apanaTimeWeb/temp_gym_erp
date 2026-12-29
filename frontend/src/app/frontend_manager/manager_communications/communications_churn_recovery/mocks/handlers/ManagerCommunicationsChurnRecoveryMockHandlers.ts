@@ -4,7 +4,6 @@ import { StatusCodes } from 'http-status-codes';
 
 import { winBackMessageRequestSchema } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/api/manager_communications_communications_churn_recovery.api';
 import { MANAGER_COMMUNICATIONS_CAMPAIGNS_API } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/config/manager_communications_communications_churn_recovery.url_config';
-import { MANAGER_COMMUNICATIONS_CAMPAIGNS_STATUS_VALUES } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/constants/manager_communications_campaigns.constants';
 import { MOCK_CANCELLED_MEMBERS, MOCK_CANCELLATIONS_KPI } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/mocks/fixtures/ManagerCommunicationsChurnRecoveryMockData';
 import type { ChurnedMember, CommCampaign } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/types/manager_communications_communications_churn_recovery.types';
 
@@ -58,27 +57,39 @@ export const managerCommunicationsHandlers = [
         requestId: crypto.randomUUID(),
         message: 'Invalid win-back payload',
         data: null,
-        errorCode: 'VALIDATION_ERROR',
+        errorCode: 'COMM.CHURN_RECOVERY.VALIDATION_FAILED',
         statusCode: StatusCodes.BAD_REQUEST,
       }, { status: StatusCodes.BAD_REQUEST });
     }
     const payload = parsed.data;
+    const targetMember = mockCancelledMembers.find((member) => member.memberId === payload.memberId);
+    if (!targetMember) {
+      return HttpResponse.json({
+        success: false,
+        requestId: crypto.randomUUID(),
+        message: 'Target member not found',
+        data: null,
+        errorCode: 'COMM.CHURN_RECOVERY.MEMBER_NOT_FOUND',
+        statusCode: StatusCodes.NOT_FOUND,
+      }, { status: StatusCodes.NOT_FOUND });
+    }
     const nowIso = new Date().toISOString();
     const campaign: CommCampaign = {
       id: `wb-${mockWinBackIdCounter++}`,
-      title: `Win-Back: ${payload.memberName}`,
+      title: `Win-Back: ${targetMember.name}`,
       channel: payload.channel,
       segment: 'expired',
       segmentLabel: 'Win-Back (Lost)',
       message: payload.message,
-      subject: payload.subject,
+      ...(payload.subject.trim() ? { subject: payload.subject.trim() } : {}),
       recipientCount: 1,
-      sentCount: 1,
+      sentCount: 0,
       failedCount: 0,
-      deliveredCount: 1,
-      status: MANAGER_COMMUNICATIONS_CAMPAIGNS_STATUS_VALUES.SENT,
+      deliveredCount: 0,
+      status: 'scheduled',
       sentAt: nowIso,
       sentBy: 'Manager',
+      scheduledAt: nowIso,
     };
     mockCancelledMembers = mockCancelledMembers.map((member) =>
       member.memberId === payload.memberId ? { ...member, lastContactedAt: nowIso } : member,
@@ -86,8 +97,8 @@ export const managerCommunicationsHandlers = [
     return HttpResponse.json({
       success: true,
       requestId: crypto.randomUUID(),
-      message: 'Win-back message sent',
+      message: 'Win-back outreach queued for delivery.',
       data: campaign,
-    }, { status: StatusCodes.OK });
+    }, { status: StatusCodes.CREATED });
   }),
 ];

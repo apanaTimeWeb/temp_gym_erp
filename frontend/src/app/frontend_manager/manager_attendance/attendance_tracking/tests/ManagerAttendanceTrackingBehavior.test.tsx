@@ -155,7 +155,7 @@ describe('Manager Attendance user-visible behavior', () => {
           message: 'Attendance marked',
           data: {
             id: 'att-uuid-test',
-            memberId: 99,
+            memberId: '99',
             date: '2026-12-22',
             checkIn: '2026-12-22T06:00:00.000Z',
             type: 'MEMBER',
@@ -173,5 +173,65 @@ describe('Manager Attendance user-visible behavior', () => {
     await waitFor(() => {
       expect(capturedKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     });
+  });
+
+  it('passes memberId UUID (not attendance record id) when opening calendar history from a row', async () => {
+    const user = userEvent.setup();
+    const memberUuid = '33333333-3333-4333-8333-333333333333';
+    const recordUuid = '44444444-4444-4444-8444-444444444444';
+    let requestedUserId = '';
+
+    attendanceServer.use(
+      http.get(buildAttendanceMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.BASE), () =>
+        HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'ok',
+          data: {
+            attendances: [{
+              id: recordUuid,
+              memberId: memberUuid,
+              date: '2026-12-26',
+              checkIn: '2026-12-26T03:30:00.000Z',
+              type: 'MEMBER',
+              status: 'LATE',
+              member: { name: 'Amit Sharma' },
+              checkInMethod: 'QR',
+            }],
+            total: 1,
+          },
+          meta: { total: 1, page: 1, limit: 10, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+        }),
+      ),
+      http.get(buildAttendanceMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.HISTORY), ({ request }) => {
+        requestedUserId = new URL(request.url).searchParams.get('userId') ?? '';
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'ok',
+          data: [{
+            id: recordUuid,
+            memberId: memberUuid,
+            date: '2026-12-26',
+            type: 'MEMBER',
+            status: 'ABSENT',
+            member: { name: 'Amit Sharma' },
+          }],
+        });
+      }),
+    );
+
+    render(
+      <ManagerAttendanceTrackingHarness locale="en">
+        <ManagerAttendanceTrackingMain />
+      </ManagerAttendanceTrackingHarness>,
+    );
+
+    const row = await screen.findByTestId(`manager_attendance-attendance-attendancetable-row-${recordUuid}`);
+    await user.click(row);
+    await waitFor(() => {
+      expect(requestedUserId).toBe(memberUuid);
+    });
+    expect(await screen.findByLabelText('Day 26: Absent')).toBeInTheDocument();
   });
 });

@@ -19,6 +19,7 @@ import {
   InquiryPlanPriceMissingException,
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-exceptions/manager-inquiries-pipeline.exceptions';
 import { InquiryStatus } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/inquiry.entity';
+import { ManagerInquiriesPipelineReadRepository } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/manager-inquiries-pipeline-read.repository';
 import { createInquiriesPipelineHarness } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-tests/harness/inquiries-pipeline.harness';
 import {
   buildSeededInquiries,
@@ -29,6 +30,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-tests/harness/inquiries-pipeline.seed';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 const ACTOR: AuthenticatedActor = {
   userId: '77777777-7777-4777-8777-777777777777',
@@ -206,5 +208,55 @@ describe('ManagerInquiriesPipeline', () => {
         IDEM_KEY,
       ),
     ).rejects.toThrow(InquiryInvalidConversionException);
+  });
+
+  it('rejects impossible civil dates in list/stats queries and escapes ILIKE + applies tenant TZ in read repo', async () => {
+    const h = await createInquiriesPipelineHarness();
+    await expect(
+      h.queryService.findAllInquiries({ page: 1, limit: 10, format: 'json', startDate: '2026-02-31' }),
+    ).rejects.toThrow(InquiryInvalidDateRangeException);
+    await expect(
+      h.queryService.fetchStats({ format: 'json', endDate: '2026-02-31' }),
+    ).rejects.toThrow(InquiryInvalidDateRangeException);
+
+    const executedSql: Array<{ sql: string; params?: unknown[] }> = [];
+    const findOne = jest.fn().mockResolvedValue(null);
+    const runner = {
+      connect: jest.fn().mockResolvedValue(undefined),
+      query: jest.fn(async (sql: string, params?: unknown[]) => {
+        executedSql.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      }),
+      manager: { getRepository: () => ({ findOne }) },
+      release: jest.fn().mockResolvedValue(undefined),
+    };
+    const dbManager = {
+      getCurrentTenantDataSource: jest.fn().mockResolvedValue({ createQueryRunner: () => runner }),
+    } as unknown as TenantDataSourceManagerService;
+
+    const repo = new ManagerInquiriesPipelineReadRepository(dbManager);
+    const listRes = await repo.findPaginated({
+      gymId: HARNESS_GYM_ID,
+      branchId: HARNESS_BRANCH_ID,
+      search: '100%_lead\\x',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      sortKey: 'createdAt',
+      sortDir: 'desc',
+      page: 1,
+      limit: 10,
+      timezone: 'Asia/Kolkata',
+    });
+    expect(listRes).toEqual({ entities: [], total: 0 });
+    const countCall = executedSql.find((entry) => entry.sql.includes('COUNT(*)'));
+    expect(countCall?.sql).toContain(`ESCAPE '\\'`);
+    expect(countCall?.sql).toContain('AT TIME ZONE $3');
+    expect(countCall?.sql).not.toContain(`AT TIME ZONE 'UTC'`);
+    expect(countCall?.params).toContain('%100\\%\\_lead\\\\x%');
+    expect(countCall?.params).toContain('Asia/Kolkata');
+
+    expect(await repo.findById(HARNESS_GYM_ID, HARNESS_BRANCH_ID, HARNESS_INQUIRY_ID)).toBeNull();
+    expect(runner.release).toHaveBeenCalledTimes(2);
   });
 });

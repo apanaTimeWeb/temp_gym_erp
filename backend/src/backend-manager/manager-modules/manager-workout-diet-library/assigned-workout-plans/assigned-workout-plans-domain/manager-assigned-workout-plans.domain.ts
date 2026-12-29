@@ -29,3 +29,8 @@ export function formatCivilDateOnly(value: string | Date): string {
   if (Number.isNaN(value.getTime())) return '';
   return value.toISOString().slice(0, 10);
 }
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+export function escapeAssignmentLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}

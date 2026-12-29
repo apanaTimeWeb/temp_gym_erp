@@ -3,6 +3,8 @@
 
 import {
   assertValidOrderDateRange,
+  escapeOrderLikePattern,
+  isValidOrderCivilDate,
   resolveOrderSortSql,
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-domain/manager-store-order-management.domain';
 import { StoreOrderInvalidDateRangeException } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-exceptions/manager-store-order-management.exceptions';
@@ -34,13 +36,26 @@ describe('ManagerStoreOrderManagement Contracts', () => {
     ]);
   });
 
-  it('validates date-range bounds and allowlists sort direction', () => {
+  it('validates civil dates, date-range bounds, ILIKE escaping, and allowlists sort direction', () => {
+    expect(isValidOrderCivilDate('2026-02-31')).toBe(false);
+    expect(isValidOrderCivilDate('2024-02-29')).toBe(true);
+    expect(() => assertValidOrderDateRange('2026-02-31', '2026-03-01')).toThrow(
+      StoreOrderInvalidDateRangeException,
+    );
     expect(() => assertValidOrderDateRange('2026-12-01', '2026-12-31')).not.toThrow();
     expect(() => assertValidOrderDateRange('2026-12-15', '2026-12-01')).toThrow(
       StoreOrderInvalidDateRangeException,
     );
+    expect(escapeOrderLikePattern('100%_off\\x')).toBe('100\\%\\_off\\\\x');
     expect(resolveOrderSortSql('ASC')).toBe('ASC');
     expect(resolveOrderSortSql('DESC')).toBe('DESC');
+  });
+
+  it('guards invalid timestamps in mapper without throwing RangeError', () => {
+    const wire = toStoreOrderWire(
+      toStoreOrderDomain(buildSeededOrderHeader({ created_at: 'not-a-date' }), []),
+    );
+    expect(wire.createdAt).toBe('1970-01-01T00:00:00.000Z');
   });
 
   it('projects minor-unit rows to FE wire contract and renders RAG markdown', () => {

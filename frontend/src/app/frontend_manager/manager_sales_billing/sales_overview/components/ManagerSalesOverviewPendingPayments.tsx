@@ -25,10 +25,10 @@ export default function ManagerSalesOverviewPendingPayments() {
   const t = useTranslations('MANAGER_SALES_OVERVIEW');
   const locale = useLocale();
 
-  const { currentPage, setCurrentPage, pendingPayments, pendingTotal, isPending, isError, errorMessage, showToast } = useManagerSalesOverviewLogic();
+  const { currentPage, setCurrentPage, pendingPayments, pendingTotal, pendingTotalCount, isPending, isError, errorMessage, showToast } = useManagerSalesOverviewLogic();
 
-  const totalPages = Math.ceil(pendingPayments.length / MANAGER_ITEMS_PER_PAGE) || 1;
-  const visiblePendingPayments = pendingPayments.slice((currentPage - 1) * MANAGER_ITEMS_PER_PAGE, currentPage * MANAGER_ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(pendingTotalCount / MANAGER_ITEMS_PER_PAGE));
+  const visiblePendingPayments = pendingPayments;
 
   if (isPending) {
     return (
@@ -67,7 +67,7 @@ export default function ManagerSalesOverviewPendingPayments() {
   return (
     <div>
       <p className="text-sm text-text-secondary mb-4">
-        {pendingPayments.length} {t("COPY_MEMBERS_PENDING_PAYMENTS")} · {t("COPY_TOTAL")}: {ManagerSalesOverviewFormatCurrency(pendingTotal, ManagerEnvConfig.currencyCode, locale)}</p>
+        {pendingTotalCount} {t("COPY_MEMBERS_PENDING_PAYMENTS")} · {t("COPY_TOTAL")}: {ManagerSalesOverviewFormatCurrency(pendingTotal, ManagerEnvConfig.currencyCode, locale)}</p>
       <div className="space-y-3">
         {visiblePendingPayments.map((p: PendingPaymentMember, mapIndex) => (
           <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-border rounded-xl hover:border-warning motion-safe:transition-shadow motion-safe:hover:-translate-y-1 hover:shadow-card bg-card">

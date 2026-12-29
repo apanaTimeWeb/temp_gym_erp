@@ -39,8 +39,13 @@ function nextRequestId(): string {
 }
 
 /** Matches the leaf host stub's ApiResponse<T> success contract exactly. */
-function successEnvelope<T>(data: T, message = 'Success') {
-  return { success: true as const, message, data, requestId: nextRequestId() };
+function successEnvelope<T>(data: T, message = 'Success', meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean }) {
+  return { success: true as const, message, data: structuredClone(data), ...(meta ? { meta } : {}), requestId: nextRequestId() };
+}
+
+function buildMeta(total: number, page: number, limit: number) {
+  const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+  return { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 };
 }
 
 /** Matches the leaf host stub's ApiResponse<T> failure contract exactly. */
@@ -48,8 +53,8 @@ function failureEnvelope(message: string, errorCode: string, statusCode: number)
   return { success: false as const, message, data: null, errorCode, statusCode, requestId: nextRequestId() };
 }
 
-function success(data: unknown, message = 'Success', status: number = StatusCodes.OK): Response {
-  return HttpResponse.json(successEnvelope(data, message), { status });
+function success(data: unknown, message = 'Success', status: number = StatusCodes.OK, meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean }): Response {
+  return HttpResponse.json(successEnvelope(data, message, meta), { status });
 }
 
 function failure(message: string, errorCode: string, statusCode: number): Response {
@@ -101,7 +106,10 @@ async function idempotentMutation(request: Request, payload: unknown, operation:
     if (previous.fingerprint !== fingerprint) {
       return failure('The idempotency key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', StatusCodes.CONFLICT);
     }
-    return HttpResponse.json(previous.body as Record<string, unknown>, { status: previous.status });
+    return HttpResponse.json(structuredClone(previous.body) as Record<string, unknown>, {
+      status: previous.status,
+      headers: { 'X-Cache': 'IDEMPOTENCY_HIT' },
+    });
   }
   const response = operation();
   if (response.ok) {
@@ -170,7 +178,7 @@ export const managerHrHandlers = [
       return matchesSearch && matchesRole;
     });
     const start = (page - 1) * limit;
-    return success({ staff: filtered.slice(start, start + limit), total: filtered.length, page, limit });
+    return success({ staff: filtered.slice(start, start + limit), total: filtered.length, page, limit }, 'Success', StatusCodes.OK, buildMeta(filtered.length, page, limit));
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE), async ({ request }) => {
@@ -182,21 +190,28 @@ export const managerHrHandlers = [
     if (scenario) return scenario;
     const search = (url.searchParams.get('search') || '').trim().toLocaleLowerCase();
     const month = url.searchParams.get('month') || '';
+    const statusFilter = (url.searchParams.get('status') || '').trim().toUpperCase();
     const filtered = mockPayrolls.filter((payroll) => {
       const searchText = [payroll.staff?.name, payroll.staff?.role, payroll.id, payroll.staffId].filter(Boolean).join(' ').toLocaleLowerCase();
-      return (!search || searchText.includes(search)) && (!month || payroll.month === month);
+      const matchesStatus = !statusFilter || statusFilter === 'ALL' || payroll.status.toUpperCase() === statusFilter;
+      return (!search || searchText.includes(search)) && (!month || payroll.month === month) && matchesStatus;
     });
     const start = (page - 1) * limit;
-    return success({ payrolls: filtered.slice(start, start + limit), total: filtered.length, page, limit });
+    return success({ payrolls: filtered.slice(start, start + limit), total: filtered.length, page, limit }, 'Success', StatusCodes.OK, buildMeta(filtered.length, page, limit));
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLL_GENERATE), async ({ request }) => {
     const scenario = await scenarioResponse(request, { payrolls: [] });
     if (scenario) return scenario;
-    const body = await request.json() as { month: string };
+    let body: { month: string };
+    try {
+      body = (await request.json()) as { month: string };
+    } catch {
+      return failure('Malformed JSON payload', 'INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
+    }
     return idempotentMutation(request, body, () => {
       const month = String(body.month || '').trim();
-      if (!/^\d{4}-\d{2}$/.test(month)) return failure('A valid payroll month is required', 'INVALID_MONTH', StatusCodes.BAD_REQUEST);
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return failure('A valid payroll month is required', 'INVALID_MONTH', StatusCodes.BAD_REQUEST);
       const existingForMonth = new Set(mockPayrolls.filter((item) => item.month === month).map((item) => item.staffId));
       const generated = mockStaff.filter((item) => item.isActive && !existingForMonth.has(item.id)).map((item) => ({
         id: `pay-${mockPayrollIdCounter++}`,
@@ -206,56 +221,87 @@ export const managerHrHandlers = [
         netPayable: item.salary,
         paidAmount: 0,
         pendingAmount: item.salary,
+        currency: 'INR',
         status: MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES.PENDING,
         deductions: { tds: 0, pf: 0, esi: 0, other: 0 },
         staff: { name: item.name, role: item.role },
       } as Payroll));
       mockPayrolls = [...generated, ...mockPayrolls];
       refreshStaffBalances();
-      return success({ payrolls: generated }, 'Payroll generated.');
+      return success({ payrolls: generated }, 'Payroll generated.', StatusCodes.CREATED);
     });
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE), async ({ request }) => {
     const scenario = await scenarioResponse(request, null);
     if (scenario) return scenario;
-    const body = await request.json() as Partial<Payroll>;
+    let body: Partial<Payroll>;
+    try {
+      body = (await request.json()) as Partial<Payroll>;
+    } catch {
+      return failure('Malformed JSON payload', 'INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
+    }
     return idempotentMutation(request, body, () => {
-      const selectedStaff = mockStaff.find((staff) => staff.id === body.staffId) ?? mockStaff.find((staff) => staff.isActive);
-      if (!selectedStaff) return failure('No active staff record is available', 'STAFF_NOT_FOUND', StatusCodes.NOT_FOUND);
+      const selectedStaff = mockStaff.find((staff) => staff.id === body.staffId);
+      if (!selectedStaff) return failure('Staff record was not found', 'STAFF_NOT_FOUND', StatusCodes.NOT_FOUND);
       const amount = Number(body.amount ?? selectedStaff.salary);
       const netPayable = Number(body.netPayable ?? amount);
       const paidAmount = Number(body.paidAmount ?? 0);
-      const pendingAmount = Number(body.pendingAmount ?? Math.max(0, netPayable - paidAmount));
+      if (!Number.isSafeInteger(netPayable) || netPayable < 0 || !Number.isSafeInteger(paidAmount) || paidAmount < 0 || paidAmount > netPayable) {
+        return failure('Invalid payroll minor-unit amounts', 'INVALID_AMOUNT', StatusCodes.BAD_REQUEST);
+      }
+      const pendingAmount = netPayable - paidAmount;
+      const derivedStatus = paidAmount <= 0 ? 'PENDING' : paidAmount >= netPayable ? 'PAID' : 'PARTIAL';
       const newPayroll: Payroll = {
         id: `pay-${mockPayrollIdCounter++}`,
         staffId: selectedStaff.id,
         month: body.month ?? MOCK_PAYROLL_AND_LEDGER_MONTH,
-        amount,
+        amount: netPayable,
         netPayable,
         paidAmount,
         pendingAmount,
-        status: body.status ?? (pendingAmount === 0 ? MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES.PAID : MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES.PENDING),
-        paidAt: body.paidAt,
+        status: derivedStatus,
+        paidAt: paidAmount > 0 ? (body.paidAt ?? new Date().toISOString()) : undefined,
         notes: body.notes,
         deductions: body.deductions ?? { tds: 0, pf: 0, esi: 0, other: 0 },
         staff: { name: selectedStaff.name, role: selectedStaff.role },
       };
       mockPayrolls = [newPayroll, ...mockPayrolls];
       refreshStaffBalances();
-      return success(newPayroll, 'Created');
+      return success(newPayroll, 'Created', StatusCodes.CREATED);
     });
   }),
 
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE}/:id`), async ({ request, params }) => {
     const scenario = await scenarioResponse(request, null);
     if (scenario) return scenario;
-    const body = await request.json() as Partial<Payroll>;
+    let body: Partial<Payroll>;
+    try {
+      body = (await request.json()) as Partial<Payroll>;
+    } catch {
+      return failure('Malformed JSON payload', 'INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
+    }
     return idempotentMutation(request, body, () => {
       const idx = mockPayrolls.findIndex((payroll) => payroll.id === String(params.id));
       const current = mockPayrolls[idx];
       if (!current) return failure('Payroll record was not found', 'PAYROLL_NOT_FOUND', StatusCodes.NOT_FOUND);
-      mockPayrolls[idx] = { ...current, ...body, deductions: body.deductions ?? current.deductions };
+      const nextNet = Number(body.netPayable ?? body.amount ?? current.netPayable);
+      const nextPaid = Number(body.paidAmount ?? current.paidAmount);
+      if (!Number.isSafeInteger(nextNet) || nextNet < 0 || !Number.isSafeInteger(nextPaid) || nextPaid < 0 || nextPaid > nextNet) {
+        return failure('Invalid payroll minor-unit amounts', 'INVALID_AMOUNT', StatusCodes.BAD_REQUEST);
+      }
+      const nextPending = nextNet - nextPaid;
+      const nextStatus = nextPaid <= 0 ? 'PENDING' : nextPaid >= nextNet ? 'PAID' : 'PARTIAL';
+      mockPayrolls[idx] = {
+        ...current,
+        ...body,
+        amount: nextNet,
+        netPayable: nextNet,
+        paidAmount: nextPaid,
+        pendingAmount: nextPending,
+        status: nextStatus,
+        deductions: body.deductions ?? current.deductions,
+      };
       refreshStaffBalances();
       return success(mockPayrolls[idx], 'Updated');
     });
@@ -264,13 +310,24 @@ export const managerHrHandlers = [
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE}/:id/status`), async ({ request, params }) => {
     const scenario = await scenarioResponse(request, null);
     if (scenario) return scenario;
-    const body = await request.json() as { status: string };
+    let body: { status: string };
+    try {
+      body = (await request.json()) as { status: string };
+    } catch {
+      return failure('Malformed JSON payload', 'INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
+    }
     return idempotentMutation(request, body, () => {
+      const normalized = String(body.status || '').trim().toUpperCase();
+      if (normalized !== 'PENDING' && normalized !== 'PARTIAL' && normalized !== 'PAID') {
+        return failure('Invalid payroll status', 'INVALID_STATUS', StatusCodes.BAD_REQUEST);
+      }
       const idx = mockPayrolls.findIndex((payroll) => payroll.id === String(params.id));
       const current = mockPayrolls[idx];
       if (!current) return failure('Payroll record was not found', 'PAYROLL_NOT_FOUND', StatusCodes.NOT_FOUND);
-      const paid = body.status === MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES.PAID;
-      mockPayrolls[idx] = { ...current, status: body.status, paidAmount: paid ? current.netPayable : current.paidAmount, pendingAmount: paid ? 0 : current.pendingAmount };
+      const paidAmount = normalized === 'PAID' ? current.netPayable : normalized === 'PENDING' ? 0 : current.paidAmount;
+      const pendingAmount = current.netPayable - paidAmount;
+      const derivedStatus = paidAmount <= 0 ? 'PENDING' : paidAmount >= current.netPayable ? 'PAID' : 'PARTIAL';
+      mockPayrolls[idx] = { ...current, status: derivedStatus, paidAmount, pendingAmount };
       refreshStaffBalances();
       return success(mockPayrolls[idx], 'Updated');
     });
@@ -293,7 +350,12 @@ export const managerHrHandlers = [
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.LEDGER_ADVANCE), async ({ request }) => {
     const scenario = await scenarioResponse(request, { advanceAmount: 0 });
     if (scenario) return scenario;
-    const body = await request.json() as Record<string, unknown>;
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return failure('Malformed JSON payload', 'INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
+    }
     return idempotentMutation(request, body, () => {
       const amount = Number(body.amount ?? 0);
       const staffId = String(body.staffId ?? '');
@@ -303,14 +365,19 @@ export const managerHrHandlers = [
       const currentBalance = mockLedger.filter((entry) => entry.staffId === staffId).reduce((balance, entry) => balance + entry.credit - entry.debit, 0);
       mockLedger = [{ id: `ledger-advance-${mockLedgerIdCounter++}`, staffId, date: new Date().toISOString(), type: 'Advance Given', credit: 0, debit: amount, balance: currentBalance - amount, notes: String(body.notes ?? ''), paymentMode: String(body.paymentMode ?? '') }, ...mockLedger];
       refreshStaffBalances();
-      return success({ advanceAmount: amount }, 'Advance recorded');
+      return success({ advanceAmount: amount }, 'Advance recorded', StatusCodes.CREATED);
     });
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.LEDGER_PAY_DUE), async ({ request }) => {
     const scenario = await scenarioResponse(request, { paidAmount: 0 });
     if (scenario) return scenario;
-    const body = await request.json() as Record<string, unknown>;
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return failure('Malformed JSON payload', 'INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
+    }
     return idempotentMutation(request, body, () => {
       const amount = Number(body.amount ?? 0);
       const staffId = String(body.staffId ?? '');

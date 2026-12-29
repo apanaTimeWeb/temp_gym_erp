@@ -8,7 +8,7 @@ import { usePermissions } from '@/lib/usePermissions';
 
 import { ManagerStoreProductsApi } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/api/manager_sales_billing_store_point_of_sale.api';
 import { ManagerStoreProductsQueryKeys } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/api/manager_sales_billing_store_point_of_sale.query_keys';
-import { STORE_COMPLETED_ORDER_STATUS } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/constants/manager_store_products_shared.constants';
+import { MANAGER_STORE_PRODUCTS_STATUS_VALUES } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/constants/manager_store_products.constants';
 import type { OrderItem } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/types/manager_sales_billing_store_point_of_sale.types';
 import { ManagerStorePointOfSaleDomainError } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/utils/ManagerStorePointOfSaleDomainError';
 import { showManagerStorePointOfSaleErrorToast } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/utils/ManagerStorePointOfSaleErrorToast';
@@ -39,7 +39,7 @@ export function useManagerStoreProductsOrderMutations(
         notes: sendViaWhatsapp && customerPhone ? `WhatsApp: ${customerPhone}` : undefined,
         customerName: customerPhone || t('TEXT_WALK_IN'),
         total: orderTotal,
-        status: STORE_COMPLETED_ORDER_STATUS,
+        status: MANAGER_STORE_PRODUCTS_STATUS_VALUES.PAID,
       };
       const fingerprint = JSON.stringify({
         items: orderPayload.items,

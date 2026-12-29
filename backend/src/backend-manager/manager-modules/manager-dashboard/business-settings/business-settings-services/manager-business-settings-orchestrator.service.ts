@@ -123,10 +123,13 @@ export class ManagerBusinessSettingsOrchestratorService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const keys = updates.map(([key]) => key);
             const locked = await this.writeRepo.lockSections(session.manager, gymId, keys);
-            const currentTz =
-              locked.find((row) => row.business_timezone?.trim())?.business_timezone?.trim() ??
-              BUSINESS_SETTINGS_DEFAULT_TIMEZONE;
-            const nextTz = dto.preferences?.timezone?.trim() || currentTz;
+            const requestedTz = dto.preferences?.timezone?.trim();
+            const currentTz = requestedTz
+              ? requestedTz
+              : (await this.readRepo.findGymTimezone(gymId, session.manager)) ??
+                locked.find((row) => row.business_timezone?.trim())?.business_timezone?.trim() ??
+                BUSINESS_SETTINGS_DEFAULT_TIMEZONE;
+            const nextTz = requestedTz || currentTz;
 
             for (const [key, payload] of updates) {
               await this.writeRepo.upsertSection(session.manager, gymId, key, payload, nextTz);

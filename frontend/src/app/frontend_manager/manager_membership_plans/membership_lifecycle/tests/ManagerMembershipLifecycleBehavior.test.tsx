@@ -79,7 +79,7 @@ it('renders the plans empty state from an MSW response', async () => {
 
   it('persists create, update, and delete mutations in the module-owned MSW plan state', async () => {
     const createdResponse = await ManagerMembershipLifecycleApi.createPlan({
-      name: 'V14 Static CRUD Plan', tier: 'BASIC', price1Month: 10000, price3Month: 27000,
+      name: 'V14 Static CRUD Plan', tier: 'BRONZE', price1Month: 10000, price3Month: 27000,
       price6Month: 50000, price12Month: 90000, features: ['E2E-safe mock feature'], isActive: true,
     }, 'plans-static-crud-create-key');
     expect(createdResponse.success).toBe(true);
@@ -102,9 +102,9 @@ it('renders the plans empty state from an MSW response', async () => {
   });
 
   it('matches canonical tier filter values against fixture values without case drift', async () => {
-    const response = await ManagerMembershipLifecycleApi.fetchPlans({ tier: 'BASIC' });
+    const response = await ManagerMembershipLifecycleApi.fetchPlans({ tier: 'BRONZE' });
     expect(response.success).toBe(true);
-    expect(response.data?.plans.some((plan) => plan.tier.toUpperCase() === 'BASIC')).toBe(true);
+    expect(response.data?.plans.some((plan) => plan.tier.toUpperCase() === 'BRONZE')).toBe(true);
   });
 
   it('recovers from a 500 error when the Retry button is clicked', async () => {
@@ -133,7 +133,7 @@ it('renders the plans empty state from an MSW response', async () => {
               {
                 id: 'plan-recovered',
                 name: 'Recovered Plan',
-                tier: 'BASIC',
+                tier: 'BRONZE',
                 price1Month: 150000,
                 price3Month: 400000,
                 price6Month: 750000,
@@ -197,7 +197,7 @@ it('renders the plans empty state from an MSW response', async () => {
           data: {
             id: 'plan-created-retry',
             name: String(body.name ?? 'Enterprise Plan'),
-            tier: String(body.tier ?? 'BASIC'),
+            tier: String(body.tier ?? 'BRONZE'),
             price1Month: Number(body.price1Month ?? 100000),
             price3Month: Number(body.price3Month ?? 270000),
             price6Month: Number(body.price6Month ?? 500000),

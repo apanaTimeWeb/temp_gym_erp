@@ -1,10 +1,13 @@
-// RESPONSIBILITY: Branch-scoped read SQL repository for pt_packages, pt_assignments & member/trainer lookups (Rules 7, 39A, 56, 75, 89).
-// FLOW: QueryService / Orchestrator -> ReadRepo -> TenantDataSourceManagerService -> TENANT_DB.
+// RESPONSIBILITY: Branch-scoped read SQL repository for pt_packages, pt_assignments & member/trainer lookups (Rules 7, 39A, 56, 63, 75, 89).
+// FLOW: QueryService / Orchestrator -> ReadRepo -> single bounded QueryRunner -> TENANT_DB.
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
+import { escapePtLikePattern } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-domain/manager-pt-assignments.domain';
 import { PtPackageEntity } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-repositories/pt-package.entity';
 
 import type {
@@ -13,7 +16,7 @@ import type {
   PtMemberLookup,
   PtTrainerLookup,
 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-types/manager-pt-assignments.types';
-import type { EntityManager } from 'typeorm';
+import type { EntityManager, QueryRunner } from 'typeorm';
 
 const SELECT_ASSIGNMENT_COLUMNS = `
   a."id", a."gym_id", a."branch_id",
@@ -26,10 +29,23 @@ const SELECT_ASSIGNMENT_COLUMNS = `
   a."currency", a."status", a."created_at"
 `;
 
-/** Parameterized read repository enforcing gymId + branchId + soft-delete predicates on every query. */
+/** Parameterized read repository enforcing gymId + branchId + soft-delete predicates on one bounded runner. */
 @Injectable()
 export class ManagerPtAssignmentsReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
+
+  private async withRunner<T>(work: (runner: QueryRunner) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
 
   /** Lists active PT packages scoped strictly to caller branch. */
   async findPackages(gymId: string, branchId: string): Promise<PtPackageEntity[]> {
@@ -41,27 +57,13 @@ export class ManagerPtAssignmentsReadRepository {
   }
 
   /** Finds a single PT package inside caller branch scope (used inside TX on assignment create). */
-  async findPackageById(
-    manager: EntityManager,
-    gymId: string,
-    branchId: string,
-    packageId: string,
-  ): Promise<PtPackageEntity | null> {
-    return manager.getRepository(PtPackageEntity).findOne({
-      where: { id: packageId, gymId, branchId },
-    });
+  async findPackageById(manager: EntityManager, gymId: string, branchId: string, packageId: string): Promise<PtPackageEntity | null> {
+    return manager.getRepository(PtPackageEntity).findOne({ where: { id: packageId, gymId, branchId } });
   }
 
-  /** Fetches paginated PT assignments joined read-only with members, staff & pt_packages. */
-  async findPaginatedAssignments(
-    filter: PtAssignmentListFilter,
-  ): Promise<{ rows: PtAssignmentJoinedRow[]; total: number }> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const clauses: string[] = [
-      'a."gym_id" = $1::uuid',
-      'a."branch_id" = $2::uuid',
-      'a."deleted_at" IS NULL',
-    ];
+  /** Fetches paginated PT assignments joined read-only with members, staff & pt_packages (short-circuits when total === 0). */
+  async findPaginatedAssignments(filter: PtAssignmentListFilter): Promise<{ rows: PtAssignmentJoinedRow[]; total: number }> {
+    const clauses: string[] = ['a."gym_id" = $1::uuid', 'a."branch_id" = $2::uuid', 'a."deleted_at" IS NULL'];
     const params: unknown[] = [filter.gymId, filter.branchId];
 
     if (filter.status) {
@@ -73,72 +75,67 @@ export class ManagerPtAssignmentsReadRepository {
       clauses.push(`a."trainer_staff_id" = $${params.length}::uuid`);
     }
     if (filter.search && filter.search.trim().length > 0) {
-      params.push(`%${filter.search.trim()}%`);
+      params.push(`%${escapePtLikePattern(filter.search.trim())}%`);
       const idx = params.length;
       clauses.push(
-        `(COALESCE(m."full_name", '') ILIKE $${idx} OR COALESCE(s."full_name", '') ILIKE $${idx} OR COALESCE(p."name", '') ILIKE $${idx})`,
+        `(COALESCE(m."full_name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(s."full_name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(p."name", '') ILIKE $${idx} ESCAPE '\\')`,
       );
     }
 
     const whereSql = clauses.join(' AND ');
-    const countRows: Array<{ total: string }> = await ds.query(
-      `SELECT COUNT(*)::text AS "total"
-       FROM "pt_assignments" a
-       LEFT JOIN "members" m ON m."id" = a."member_id" AND m."gym_id" = a."gym_id"
-       LEFT JOIN "staff" s ON s."id" = a."trainer_staff_id" AND s."gym_id" = a."gym_id"
-       LEFT JOIN "pt_packages" p ON p."id" = a."package_id" AND p."gym_id" = a."gym_id"
-       WHERE ${whereSql}`,
-      params,
-    );
-    const total = Number(countRows[0]?.total ?? 0);
-
     const offset = (filter.page - 1) * filter.limit;
-    const rows: PtAssignmentJoinedRow[] = await ds.query(
-      `SELECT ${SELECT_ASSIGNMENT_COLUMNS}
-       FROM "pt_assignments" a
-       LEFT JOIN "members" m ON m."id" = a."member_id" AND m."gym_id" = a."gym_id"
-       LEFT JOIN "staff" s ON s."id" = a."trainer_staff_id" AND s."gym_id" = a."gym_id"
-       LEFT JOIN "pt_packages" p ON p."id" = a."package_id" AND p."gym_id" = a."gym_id"
-       WHERE ${whereSql}
-       ORDER BY a."created_at" DESC, a."id" DESC
-       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, filter.limit, offset],
-    );
-    return { rows, total };
+    return this.withRunner(async (runner) => {
+      const countRows: Array<{ total: string }> = await runner.query(
+        `SELECT COUNT(*)::text AS "total"
+         FROM "pt_assignments" a
+         LEFT JOIN "members" m ON m."id" = a."member_id" AND m."gym_id" = a."gym_id"
+         LEFT JOIN "staff" s ON s."id" = a."trainer_staff_id" AND s."gym_id" = a."gym_id"
+         LEFT JOIN "pt_packages" p ON p."id" = a."package_id" AND p."gym_id" = a."gym_id"
+         WHERE ${whereSql}`,
+        params,
+      );
+      const total = Number(countRows[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
+
+      const rows: PtAssignmentJoinedRow[] = await runner.query(
+        `SELECT ${SELECT_ASSIGNMENT_COLUMNS}
+         FROM "pt_assignments" a
+         LEFT JOIN "members" m ON m."id" = a."member_id" AND m."gym_id" = a."gym_id"
+         LEFT JOIN "staff" s ON s."id" = a."trainer_staff_id" AND s."gym_id" = a."gym_id"
+         LEFT JOIN "pt_packages" p ON p."id" = a."package_id" AND p."gym_id" = a."gym_id"
+         WHERE ${whereSql}
+         ORDER BY a."created_at" DESC, a."id" DESC
+         LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+        [...params, filter.limit, offset],
+      );
+      return { rows, total };
+    });
   }
 
   /** Fetches a single joined PT assignment strictly scoped to caller branch. */
-  async findAssignmentById(
-    gymId: string,
-    branchId: string,
-    id: string,
-    manager?: EntityManager,
-  ): Promise<PtAssignmentJoinedRow | null> {
-    const runner = manager ?? (await this.tenantDbManager.getCurrentTenantDataSource());
-    const rows: PtAssignmentJoinedRow[] = await runner.query(
-      `SELECT ${SELECT_ASSIGNMENT_COLUMNS}
+  async findAssignmentById(gymId: string, branchId: string, id: string, manager?: EntityManager): Promise<PtAssignmentJoinedRow | null> {
+    const sql = `SELECT ${SELECT_ASSIGNMENT_COLUMNS}
        FROM "pt_assignments" a
        LEFT JOIN "members" m ON m."id" = a."member_id" AND m."gym_id" = a."gym_id"
        LEFT JOIN "staff" s ON s."id" = a."trainer_staff_id" AND s."gym_id" = a."gym_id"
        LEFT JOIN "pt_packages" p ON p."id" = a."package_id" AND p."gym_id" = a."gym_id"
        WHERE a."gym_id" = $1::uuid AND a."branch_id" = $2::uuid AND a."id" = $3::uuid AND a."deleted_at" IS NULL
-       LIMIT 1`,
-      [gymId, branchId, id],
-    );
-    return rows[0] ?? null;
+       LIMIT 1`;
+    if (manager) {
+      const rows: PtAssignmentJoinedRow[] = await manager.query(sql, [gymId, branchId, id]);
+      return rows[0] ?? null;
+    }
+    return this.withRunner(async (runner) => {
+      const rows: PtAssignmentJoinedRow[] = await runner.query(sql, [gymId, branchId, id]);
+      return rows[0] ?? null;
+    });
   }
 
   /** Read-only branch member lookup validating member exists and checking status. */
-  async findMemberInBranch(
-    manager: EntityManager,
-    gymId: string,
-    branchId: string,
-    memberId: string,
-  ): Promise<PtMemberLookup | null> {
+  async findMemberInBranch(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<PtMemberLookup | null> {
     const rows: Array<{ id: string; full_name: string; status: string }> = await manager.query(
       `SELECT "id", "full_name", "status" FROM "members"
-       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL
-       LIMIT 1`,
+       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
       [gymId, branchId, memberId],
     );
     const row = rows[0];
@@ -146,18 +143,12 @@ export class ManagerPtAssignmentsReadRepository {
   }
 
   /** Read-only branch trainer lookup validating staff is assigned to branch. */
-  async findTrainerInBranch(
-    manager: EntityManager,
-    gymId: string,
-    branchId: string,
-    trainerId: string,
-  ): Promise<PtTrainerLookup | null> {
+  async findTrainerInBranch(manager: EntityManager, gymId: string, branchId: string, trainerId: string): Promise<PtTrainerLookup | null> {
     const rows: Array<{ id: string; full_name: string; status: string }> = await manager.query(
       `SELECT s."id", s."full_name", s."status"
        FROM "branch_staff" bs
        INNER JOIN "staff" s ON s."id" = bs."staff_id" AND s."gym_id" = bs."gym_id" AND s."deleted_at" IS NULL
-       WHERE bs."gym_id" = $1::uuid AND bs."branch_id" = $2::uuid AND s."id" = $3::uuid AND bs."deleted_at" IS NULL
-       LIMIT 1`,
+       WHERE bs."gym_id" = $1::uuid AND bs."branch_id" = $2::uuid AND s."id" = $3::uuid AND bs."deleted_at" IS NULL LIMIT 1`,
       [gymId, branchId, trainerId],
     );
     const row = rows[0];

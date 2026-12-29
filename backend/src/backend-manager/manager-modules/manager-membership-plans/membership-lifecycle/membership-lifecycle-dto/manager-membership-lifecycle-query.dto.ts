@@ -22,6 +22,12 @@ const trimOptional = ({ value }: { value: unknown }): unknown => {
 const upperOptional = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' && value.trim().length > 0 ? value.trim().toUpperCase() : undefined;
 
+const normalizeTierFilter = ({ value }: { value: unknown }): unknown => {
+  if (typeof value !== 'string') return value;
+  const upper = value.trim().toUpperCase();
+  return upper === '' || upper === 'ALL' ? undefined : upper;
+};
+
 /** Common format query DTO supporting ?format=json|rag. */
 export class ManagerPlansFormatQueryDto {
   @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json' })
@@ -40,7 +46,7 @@ export class ManagerPlansListQueryDto extends PaginationQueryDto {
   search?: string;
 
   @ApiPropertyOptional({ enum: MembershipPlanTier })
-  @Transform(upperOptional)
+  @Transform(normalizeTierFilter)
   @IsOptional()
   @IsEnum(MembershipPlanTier)
   tier?: MembershipPlanTier;

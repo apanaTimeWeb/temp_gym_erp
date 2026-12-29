@@ -49,6 +49,7 @@
     "COPY_CANCEL_2": "Cancel",
     "COPY_SEND_TIME_1": "Send Time",
     "COPY_WHATSAPP_TEMPLATE_1": "WhatsApp Template",
+    "COPY_EMAIL_TEMPLATE": "Email Template",
     "COPY_EDIT_CONFIGURATION": "Edit Configuration",
     "COPY_BULK": "Bulk",
     "COPY_MESSAGE_1": "Message",

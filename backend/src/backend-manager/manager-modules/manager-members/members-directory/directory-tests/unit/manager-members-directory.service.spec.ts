@@ -139,4 +139,52 @@ describe('ManagerMembersDirectory — Service & Controller Unit Tests', () => {
     deps.readRepo.fetchStats.mockRejectedValue(new Error('PG down'));
     await expect(harness.queryService.getStats()).rejects.toThrow(MembersDirectoryQueryFailedException);
   });
+
+  it('builds canonical PaginationMeta(total, page, limit) without swapped arguments and rejects impossible civil dates', async () => {
+    const { deps, harness } = buildHarness();
+    deps.readRepo.findPaginated.mockResolvedValue({ rows: [RAW_MEMBER], total: 42 });
+
+    const res = await harness.queryService.listMembers({ page: 2, limit: 10 });
+    expect(res.meta).toEqual({
+      total: 42,
+      page: 2,
+      limit: 10,
+      totalPages: 5,
+      hasNextPage: true,
+      hasPrevPage: true,
+    });
+
+    await expect(harness.queryService.listMembers({ expiryFrom: '2026-02-31' })).rejects.toThrow(MembersDirectoryInvalidDateRangeException);
+    await expect(harness.queryService.listMembers({ expiryTo: '2026-04-31' })).rejects.toThrow(MembersDirectoryInvalidDateRangeException);
+    await expect(
+      harness.orchestrator.createMember(
+        ACTOR,
+        { name: 'Bad Date', phone: '+919876543210', dateOfBirth: '2026-02-30' },
+        MEMBERS_DIR_SEED_IDS.IDEMPOTENCY_KEY,
+      ),
+    ).rejects.toThrow(MembersDirectoryInvalidDateRangeException);
+    await expect(
+      harness.orchestrator.renewMember(
+        ACTOR,
+        MEMBERS_DIR_SEED_IDS.MEMBER_ID,
+        { planId: MEMBERS_DIR_SEED_IDS.PLAN_ID, billingCycle: 'MONTHLY', amountPaid: 0, paymentMethod: 'CASH', newExpiryDate: '2026-02-31' },
+        MEMBERS_DIR_SEED_IDS.IDEMPOTENCY_KEY,
+      ),
+    ).rejects.toThrow(MembersDirectoryInvalidDateRangeException);
+  });
+
+  it('scopes idempotency keys to gymId:branchId for member mutations', async () => {
+    const { deps, harness } = buildHarness();
+    deps.writeRepo.createMember.mockResolvedValue(MEMBERS_DIR_SEED_IDS.MEMBER_ID);
+    deps.readRepo.findById.mockResolvedValue(RAW_MEMBER);
+
+    await harness.orchestrator.createMember(
+      ACTOR,
+      { name: 'Branch Scoped', phone: '+919876543210' },
+      MEMBERS_DIR_SEED_IDS.IDEMPOTENCY_KEY,
+    );
+    expect((deps.idempotency.executeOnce.mock.calls[0]?.[0] as { tenantScope: string }).tenantScope).toBe(
+      `${MEMBERS_DIR_SEED_IDS.GYM_ID}:${MEMBERS_DIR_SEED_IDS.BRANCH_ID}`,
+    );
+  });
 });

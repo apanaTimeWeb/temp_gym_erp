@@ -4,16 +4,19 @@
 import { EVENT_NAME_PATTERN } from '@/core/event-registry.constants';
 
 import { MANAGER_COMM_AUTOMATIONS_EVENTS } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-constants/manager-communications-automations-events.constants';
-import { AUTOMATION_PATTERNS } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-constants/manager-communications-automations.constants';
-import { normalizeAutomationType } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-domain/manager-communications-automations.domain';
+import {
+  AUTOMATION_PATTERNS,
+  CommAutomationChannel,
+  CommAutomationType,
+} from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-constants/manager-communications-automations.constants';
+import {
+  isPgUniqueViolation,
+  normalizeAutomationType,
+} from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-domain/manager-communications-automations.domain';
 import {
   mapCommAutomationDetailToRag,
   mapCommAutomationsListToRag,
 } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-mappers/manager-communications-automations-rag.mapper';
-import {
-  CommAutomationChannel,
-  CommAutomationType,
-} from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-repositories/communication-automation.entity';
 import { COMM_AUTOMATION_MOCK_SCENARIOS } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-tests/fixtures/manager-communications-automations-mock-scenarios';
 
 describe('ManagerCommAutomations Contracts', () => {
@@ -43,6 +46,9 @@ describe('ManagerCommAutomations Contracts', () => {
     expect(AUTOMATION_PATTERNS.SEND_TIME_HHMM.test('9:00')).toBe(false);
     expect(normalizeAutomationType('anniversary')).toBe(CommAutomationType.ANNIVERSARY);
     expect(normalizeAutomationType('birthday')).toBe(CommAutomationType.BIRTHDAY);
+    expect(isPgUniqueViolation({ code: '23505' })).toBe(true);
+    expect(isPgUniqueViolation({ driverError: { code: '23505' } })).toBe(true);
+    expect(isPgUniqueViolation({ code: '22P02' })).toBe(false);
   });
 
   it('formats RAG Markdown projections cleanly without internal UUIDs (Rule 117)', () => {

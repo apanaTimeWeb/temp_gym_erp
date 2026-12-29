@@ -2,6 +2,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
+import { format } from 'date-fns';
 import { X, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -53,20 +54,27 @@ export default function ManagerAttendanceTrackingCalendar() {
   const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
   const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
 
+  const todayCivil = format(new Date(), 'yyyy-MM-dd');
   const getStatusForDay = (day: number) => {
     const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const record = history.find((r) => r.date === dateStr || r.date.startsWith(dateStr));
     if (record) {
-      return record.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE
-        ? MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE
-        : MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT;
+      const normalized = (record.status ?? '').trim().toUpperCase();
+      if (normalized === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE || normalized === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ON_LEAVE) {
+        return MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE;
+      }
+      if (normalized === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT) {
+        return MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT;
+      }
+      if (normalized === 'LATE') return 'LATE';
+      return MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT;
     }
-    const isFuture = new Date(dateStr) > new Date();
-    return isFuture ? MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.NONE : MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT;
+    return dateStr > todayCivil ? MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.NONE : MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT;
   };
 
   const getStatusLabel = (status: string) => {
     if (status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT) return t('COPY_PRESENT_3');
+    if (status === 'LATE') return t('COPY_LATE');
     if (status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE) return t('COPY_LEAVE_1');
     if (status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT) return t('COPY_ABSENT_2');
     return t('COPY_NO_RECORD');
@@ -80,7 +88,7 @@ export default function ManagerAttendanceTrackingCalendar() {
   let totalL = 0;
   days.forEach((day) => {
     const st = getStatusForDay(day);
-    if (st === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT) totalP++;
+    if (st === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT || st === 'LATE') totalP++;
     else if (st === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT) totalA++;
     else if (st === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE) totalL++;
   });
@@ -223,6 +231,7 @@ export default function ManagerAttendanceTrackingCalendar() {
                     {days.map((day) => {
                       const status = getStatusForDay(day);
                       const isPresent = status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT;
+                      const isLate = status === 'LATE';
                       const isAbsent = status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT;
                       const isLeave = status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE;
                       const statusLabel = getStatusLabel(status);
@@ -234,8 +243,9 @@ export default function ManagerAttendanceTrackingCalendar() {
                           title={t('TEXT_DAY_STATUS', { day, status: statusLabel })}
                           className={`aspect-square flex items-center justify-center rounded-md border-none text-xs font-bold motion-safe:transition-transform motion-safe:duration-base ease-in-out ${
                             isPresent ? 'bg-success text-on-success motion-safe:hover:scale-110' : ''
-                          } ${isAbsent ? 'bg-danger text-on-danger motion-safe:hover:scale-110' : ''} ${
-                            isLeave ? 'bg-primary text-on-primary motion-safe:hover:scale-110' : ''
+                          } ${isLate ? 'bg-warning-bg text-warning-text border border-warning motion-safe:hover:scale-110' : ''} ${
+                            isAbsent ? 'bg-danger text-on-danger motion-safe:hover:scale-110' : ''
+                          } ${isLeave ? 'bg-primary text-on-primary motion-safe:hover:scale-110' : ''
                           } ${status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.NONE ? 'bg-page border border-border text-text-secondary' : ''}`}
                         >
                           {day}

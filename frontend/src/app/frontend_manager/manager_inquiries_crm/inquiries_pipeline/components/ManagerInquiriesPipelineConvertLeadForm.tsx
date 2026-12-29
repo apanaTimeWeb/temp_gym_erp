@@ -178,7 +178,7 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
                 { label: t('COPY_PAYMENT_UPI'), value: 'UPI' },
                 { label: t('COPY_PAYMENT_CASH'), value: 'CASH' },
                 { label: t('COPY_PAYMENT_CARD'), value: 'CARD' },
-                { label: t('COPY_PAYMENT_NETBANKING'), value: 'NET_BANKING' },
+                { label: t('COPY_PAYMENT_NETBANKING'), value: 'BANK_TRANSFER' },
               ]}
               value={field.value || 'UPI'}
               onChange={field.onChange}
@@ -193,7 +193,7 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
           id="manager-convert-lead-medical-history"
           data-testid="manager_inquiries-convert-lead-modal-textarea-medical-history"
           rows={2}
-          maxLength={4000}
+          maxLength={1000}
           placeholder={t("COPY_E_G_ASTHMA_KNEE_INJURY_HIGH_BP")}
           {...register('medicalHistory')}
           className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base border-border-input focus-visible:ring-focus-ring resize-none"

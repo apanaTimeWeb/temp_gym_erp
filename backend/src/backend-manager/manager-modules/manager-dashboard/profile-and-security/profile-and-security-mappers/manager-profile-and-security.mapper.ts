@@ -14,10 +14,8 @@ export function mapProfileRowToDomain(
   row: RawManagerProfileRow,
   branchName: string,
 ): ManagerProfileDomain {
-  const joinedAtIso =
-    row.created_at instanceof Date
-      ? row.created_at.toISOString()
-      : new Date(row.created_at).toISOString();
+  const parsedDate = row.created_at instanceof Date ? row.created_at : new Date(row.created_at);
+  const joinedAtIso = Number.isNaN(parsedDate.getTime()) ? '' : parsedDate.toISOString();
 
   return {
     id: row.id,

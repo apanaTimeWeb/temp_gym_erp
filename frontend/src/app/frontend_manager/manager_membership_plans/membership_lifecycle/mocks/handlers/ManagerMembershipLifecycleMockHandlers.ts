@@ -14,29 +14,54 @@ import { MOCK_PLANS } from '@/app/frontend_manager/manager_membership_plans/memb
 import type { Plan } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle.types';
 
 
-let mockPlans = [...MOCK_PLANS];
+let mockPlans = structuredClone(MOCK_PLANS);
 let mockMembershipOverview = structuredClone(MOCK_PLANS_MEMBERSHIP_OVERVIEW);
 
 let mockChangeRequestIdCounter = 1000;
 let mockPlanIdCounter = 1000;
 const idempotencyLedger = new Map<string, { fingerprint: string; body: Record<string, unknown>; status: number }>();
+
+async function safeParseJsonObject(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const parsed = await request.json() as unknown;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
+}
+
+function invalidJsonResponse() {
+  return HttpResponse.json(
+    { success: false, message: 'Request body must be a valid JSON object', data: null, errorCode: 'MEMBERSHIP.PAYLOAD.INVALID_JSON', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID() },
+    { status: StatusCodes.BAD_REQUEST },
+  );
+}
+
+function buildMockPaginationMeta(total: number, page: number, limit: number) {
+  const safeTotal = Math.max(0, Math.trunc(total));
+  const safePage = Math.max(1, Math.trunc(page));
+  const safeLimit = Math.max(1, Math.trunc(limit));
+  const totalPages = safeTotal === 0 ? 0 : Math.ceil(safeTotal / safeLimit);
+  return { total: safeTotal, page: safePage, limit: safeLimit, totalPages, hasNextPage: totalPages > 0 && safePage < totalPages, hasPrevPage: totalPages > 0 && safePage > 1 };
+}
+
 function beginIdempotency(request: Request, payload: unknown) {
   const key = request.headers.get('Idempotency-Key');
   if (!key) return { scope: '', fingerprint: '', response: HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID() }, { status: StatusCodes.BAD_REQUEST }) };
   const scope = `${request.method}:${new URL(request.url).pathname}:${key}`;
   const fingerprint = JSON.stringify(payload);
   const prior = idempotencyLedger.get(scope);
-  if (prior) return { scope, fingerprint, response: prior.fingerprint === fingerprint ? HttpResponse.json(prior.body, { status: prior.status }) : HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different payload', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID() }, { status: StatusCodes.CONFLICT }) };
+  if (prior) return { scope, fingerprint, response: prior.fingerprint === fingerprint ? HttpResponse.json(prior.body, { status: prior.status, headers: { 'X-Cache': 'IDEMPOTENCY_HIT' } }) : HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different payload', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID() }, { status: StatusCodes.CONFLICT }) };
   return { scope, fingerprint, response: null };
 }
 function rememberIdempotency(scope: string, fingerprint: string, body: Record<string, unknown>, status = 200) { idempotencyLedger.set(scope, { fingerprint, body, status }); }
 /**
  * @description Provides the ManagerMembershipLifecycleMockHandlers implementation for the plans module.
- * @dependencies @/app/frontend_manager/manager_infrastructure/manager_infrastructure_constants/ManagerHttpStatus; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_utils/ManagerMockApiUrl; @/app/frontend_manager/manager_membership_plans/manager_plans_mocks/manager_plans_mocks_fixtures/ManagerMembershipLifecycleMembershipMockData; @/app/frontend_manager/manager_membership_plans/manager_plans_mocks/manager_plans_mocks_fixtures/ManagerMembershipLifecycleMockData; @/app/frontend_manager/manager_membership_plans/manager_plans_url_config
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export function resetManagerMembershipLifecycleMockState(): void {
-  mockPlans = [...MOCK_PLANS];
+  mockPlans = structuredClone(MOCK_PLANS);
   mockMembershipOverview = structuredClone(MOCK_PLANS_MEMBERSHIP_OVERVIEW);
   mockChangeRequestIdCounter = 1000;
   mockPlanIdCounter = 1000;
@@ -48,29 +73,39 @@ export const managerPlansHandlers = [
     HttpResponse.json({ success: true, message: 'Membership overview fetched', data: mockMembershipOverview, requestId: crypto.randomUUID() })
   ),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_ACTIVATE), async ({ request }) => {
-    const body = await request.json() as { memberId: string; planId: string; startDate: string };
+    const rawBody = await safeParseJsonObject(request);
+    if (!rawBody) return invalidJsonResponse();
+    const body = rawBody as { memberId: string; planId: string; startDate: string };
     const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
     if (!mockMembershipOverview.memberOptions.some((member) => member.id === body.memberId) || !mockPlans.some((plan) => plan.id === body.planId)) return HttpResponse.json({ success: false, message: 'Membership or plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     mockMembershipOverview = { ...mockMembershipOverview, memberOptions: mockMembershipOverview.memberOptions.map((member) => member.id === body.memberId ? { ...member, planId: body.planId, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ACTIVE, expiryDate: body.startDate } : member) };
     const result = { success: true, message: 'Membership activated successfully', data: {}, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_RENEW), async ({ request }) => {
-    const body = await request.json() as { memberId: string; planId: string; newExpiryDate: string };
+    const rawBody = await safeParseJsonObject(request);
+    if (!rawBody) return invalidJsonResponse();
+    const body = rawBody as { memberId: string; planId: string; newExpiryDate: string };
     const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
     const update = (member: typeof mockMembershipOverview.memberOptions[number]) => member.id === body.memberId ? { ...member, planId: body.planId, expiryDate: body.newExpiryDate, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ACTIVE } : member;
     mockMembershipOverview = { memberOptions: mockMembershipOverview.memberOptions.map(update), renewalCandidates: mockMembershipOverview.renewalCandidates.map(update) };
     const result = { success: true, message: 'Membership renewed successfully', data: {}, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_FREEZE), async ({ request }) => {
-    const body = await request.json() as { memberId: string; freezeFrom: string; freezeUntil: string };
+    const rawBody = await safeParseJsonObject(request);
+    if (!rawBody) return invalidJsonResponse();
+    const body = rawBody as { memberId: string; freezeFrom: string; freezeUntil: string };
     const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
     if (!mockMembershipOverview.memberOptions.some((member) => member.id === body.memberId) || !Number.isFinite(Date.parse(body.freezeFrom)) || !Number.isFinite(Date.parse(body.freezeUntil)) || body.freezeUntil < body.freezeFrom) return HttpResponse.json({ success: false, message: 'Invalid membership freeze request', data: null, errorCode: 'INVALID_FREEZE', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID() }, { status: StatusCodes.BAD_REQUEST });
     mockMembershipOverview = { ...mockMembershipOverview, memberOptions: mockMembershipOverview.memberOptions.map((member) => member.id === body.memberId ? { ...member, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.FROZEN, expiryDate: body.freezeUntil } : member) };
     const result = { success: true, message: 'Membership freeze applied successfully', data: {}, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.CHANGE_REQUESTS), async ({ request }) => {
-    const body = await request.json(); const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
-    const result = { success: true, message: 'Plan change request submitted', data: { requestId: `change-${mockChangeRequestIdCounter++}`, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.PENDING }, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
+    const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
+    const result = { success: true, message: 'Plan change request submitted', data: { requestId: `change-${mockChangeRequestIdCounter++}`, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.PENDING }, requestId: crypto.randomUUID() };
+    rememberIdempotency(idem.scope, idem.fingerprint, result, StatusCodes.CREATED);
+    return HttpResponse.json(result, { status: StatusCodes.CREATED });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE), ({ request }) => {
@@ -89,7 +124,13 @@ export const managerPlansHandlers = [
     const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const limit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0 && requestedLimit <= 100 ? requestedLimit : 10;
     const start = (page - 1) * limit;
-    return HttpResponse.json({ success: true, message: 'Success', data: { plans: filtered.slice(start, start + limit), total: filtered.length }, requestId: crypto.randomUUID() });
+    return HttpResponse.json({
+      success: true,
+      message: 'Success',
+      data: { plans: filtered.slice(start, start + limit), total: filtered.length },
+      meta: buildMockPaginationMeta(filtered.length, page, limit),
+      requestId: crypto.randomUUID(),
+    });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(`${MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE}/:id`), ({ params }) => {
@@ -99,15 +140,21 @@ export const managerPlansHandlers = [
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE), async ({ request }) => {
-    const body = await request.json() as Partial<Plan>;
+    const rawBody = await safeParseJsonObject(request);
+    if (!rawBody) return invalidJsonResponse();
+    const body = rawBody as Partial<Plan>;
     const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
-    const newPlan = { ...mockPlans[0], ...body, id: `plan-${mockPlanIdCounter++}` } as Plan;
+    const newPlan = { ...structuredClone(mockPlans[0] ?? MOCK_PLANS[0]), ...body, id: `plan-${mockPlanIdCounter++}` } as Plan;
     mockPlans = [newPlan, ...mockPlans];
-    const result = { success: true, message: 'Created', data: newPlan, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
+    const result = { success: true, message: 'Created', data: newPlan, requestId: crypto.randomUUID() };
+    rememberIdempotency(idem.scope, idem.fingerprint, result, StatusCodes.CREATED);
+    return HttpResponse.json(result, { status: StatusCodes.CREATED });
   }),
 
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE}/:id`), async ({ request, params }) => {
-    const body = await request.json() as Partial<Plan>;
+    const rawBody = await safeParseJsonObject(request);
+    if (!rawBody) return invalidJsonResponse();
+    const body = rawBody as Partial<Plan>;
     const idem = beginIdempotency(request, { id: params.id, body }); if (idem.response) return idem.response;
     const idx = mockPlans.findIndex(p => p.id === params.id);
     if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });

@@ -5,7 +5,7 @@ import { MANAGER_MEMBERSHIP_LIFECYCLE_MESSAGES, TIERS } from '@/app/frontend_man
 
 describe('ManagerMembershipLifecycleSharedConstants', () => {
   it('keeps plan tiers and documented request messages stable', () => {
-    expect(TIERS).toEqual(['BASIC', 'GOLD', 'PREMIUM']);
+    expect(TIERS).toEqual(['BRONZE', 'SILVER', 'GOLD']);
     expect(MANAGER_MEMBERSHIP_LIFECYCLE_MESSAGES.CHANGE_REQUEST_SUCCESS).toContain('admin');
     expect(MANAGER_MEMBERSHIP_LIFECYCLE_MESSAGES.CHANGE_REQUEST_ERROR).toContain('Try again');
   });

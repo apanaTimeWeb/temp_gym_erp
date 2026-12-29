@@ -2,6 +2,7 @@
 // FLOW: Jest -> asserts offline invariants without requiring live PostgreSQL or Redis.
 
 import {
+  escapeProductLikePattern,
   isSafeProductImageUrl,
   resolveProductSku,
   resolveSafeSortColumn,
@@ -35,6 +36,7 @@ describe('ManagerStoreProductsCatalog Contracts', () => {
 
   it('normalizes SKU, enforces HTTPS URLs, and maps allowlisted SQL sort columns', () => {
     expect(resolveProductSku(' sup whey 01 ')).toBe('SUP-WHEY-01');
+    expect(escapeProductLikePattern('100%_off\\x')).toBe('100\\%\\_off\\\\x');
     expect(resolveProductSku(undefined)).toMatch(/^SKU-[A-F0-9]{8}$/);
     expect(isSafeProductImageUrl('https://cdn.example.com/item.webp')).toBe(true);
     expect(isSafeProductImageUrl('http://cdn.example.com/item.webp')).toBe(false);

@@ -3,11 +3,11 @@ import type { PlanSnapshot } from '@/app/frontend_manager/manager_inquiries_crm/
 
 /**
  * @description Provides the ManagerInquiriesPipelineConvertConstants implementation for the inquiries module.
- * @dependencies @/app/frontend_manager/manager_inquiries_crm/manager_inquiries_types/ManagerInquiriesPipelinePlanSnapshotTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const MANAGER_INQUIRY_MAX_AMOUNT_MAJOR_UNITS = Number.MAX_SAFE_INTEGER / 100;
-export const MANAGER_INQUIRY_MAX_CUSTOM_DAYS = 3650;
+export const MANAGER_INQUIRY_MAX_CUSTOM_DAYS = 1095;
 
 export const INQUIRIES_CYCLE_LABELS: Record<string, string> = { ONE_MONTH: '1 Month', THREE_MONTHS: '3 Months', SIX_MONTHS: '6 Months', TWELVE_MONTHS: '12 Months', CUSTOM: 'Custom (Days)' };
 export const INQUIRIES_GENDER_OPTIONS = [{ label: 'Male', value: 'MALE' }, { label: 'Female', value: 'FEMALE' }, { label: 'Other', value: 'OTHER' }];

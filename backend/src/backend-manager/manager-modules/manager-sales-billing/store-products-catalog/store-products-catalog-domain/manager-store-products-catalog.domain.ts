@@ -50,6 +50,11 @@ export function isSafeProductImageUrl(url: string | undefined): boolean {
   return STORE_PRODUCT_PATTERNS.SAFE_IMAGE_URL.test(url.trim());
 }
 
+/** Escapes PostgreSQL LIKE/ILIKE wildcards (\\, %, _) to prevent wildcard injection. */
+export function escapeProductLikePattern(raw: string): string {
+  return raw.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+}
+
 /** Returns true when a driver error wraps PostgreSQL unique_violation (23505). */
 export function isPgUniqueViolation(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;

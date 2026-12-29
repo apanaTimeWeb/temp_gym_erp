@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -14,7 +15,7 @@ import type {
   StaffAttendanceRawRow,
   StaffRawRow,
 } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-types/manager-staff-directory.types';
-import type { EntityManager } from 'typeorm';
+import type { EntityManager, QueryRunner } from 'typeorm';
 
 const SAFE_STAFF_SELECT = `
   s."id", s."full_name", s."email", s."phone", s."role_code", s."salary_minor",
@@ -48,13 +49,25 @@ const SAFE_STAFF_JOINS = `
 export class ManagerStaffDirectoryReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
-  /** Fetches paginated branch staff joined with branch label, currentDue, and advanceSalary. */
+  private async withRunner<T>(work: (runner: QueryRunner) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
+  /** Fetches paginated branch staff joined with branch label, currentDue, and advanceSalary (short-circuits when total === 0). */
   async findStaffList(
     gymId: string,
     branchId: string,
     filters: { search?: string; role?: string; page: number; limit: number },
   ): Promise<{ rows: StaffRawRow[]; total: number }> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const params: unknown[] = [gymId, branchId];
     let clauses = '';
     if (filters.role && filters.role.trim().toUpperCase() !== 'ALL') {
@@ -67,34 +80,32 @@ export class ManagerStaffDirectoryReadRepository {
       clauses += ` AND (s."full_name" ILIKE $${i} ESCAPE '\\' OR s."email" ILIKE $${i} ESCAPE '\\' OR s."phone" ILIKE $${i} ESCAPE '\\')`;
     }
     const baseWhere = `FROM "staff" s WHERE s."gym_id" = $1::uuid AND s."primary_branch_id" = $2::uuid AND s."deleted_at" IS NULL${clauses}`;
-    const pageParams = [...params, filters.limit, (filters.page - 1) * filters.limit];
-    const [countRaw, rowsRaw] = await Promise.all([
-      ds.query(`SELECT COUNT(*)::int AS "total" ${baseWhere}`, params),
-      ds.query(
+    return this.withRunner(async (runner) => {
+      const countRaw: unknown = await runner.query(`SELECT COUNT(*)::int AS "total" ${baseWhere}`, params);
+      const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
+      const pageParams = [...params, filters.limit, (filters.page - 1) * filters.limit];
+      const rowsRaw: unknown = await runner.query(
         `SELECT ${SAFE_STAFF_SELECT}
          FROM "staff" s ${SAFE_STAFF_JOINS}
          WHERE s."gym_id" = $1::uuid AND s."primary_branch_id" = $2::uuid AND s."deleted_at" IS NULL${clauses}
          ORDER BY s."created_at" DESC, s."full_name" ASC
          LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
         pageParams,
-      ),
-    ]);
-    return {
-      rows: extractReturningRows<StaffRawRow>(rowsRaw),
-      total: Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0),
-    };
+      );
+      return { rows: extractReturningRows<StaffRawRow>(rowsRaw), total };
+    });
   }
 
   /** Fetches one safe staff profile strictly inside caller branch (optional TX EntityManager). */
   async findStaffById(gymId: string, branchId: string, id: string, manager?: EntityManager): Promise<StaffRawRow | null> {
-    const exec = manager ?? (await this.tenantDbManager.getCurrentTenantDataSource());
-    const raw: unknown = await exec.query(
-      `SELECT ${SAFE_STAFF_SELECT}
+    const sql = `SELECT ${SAFE_STAFF_SELECT}
        FROM "staff" s ${SAFE_STAFF_JOINS}
        WHERE s."gym_id" = $1::uuid AND s."primary_branch_id" = $2::uuid AND s."id" = $3::uuid AND s."deleted_at" IS NULL
-       LIMIT 1`,
-      [gymId, branchId, id],
-    );
+       LIMIT 1`;
+    const raw: unknown = manager
+      ? await manager.query(sql, [gymId, branchId, id])
+      : await this.withRunner((runner) => runner.query(sql, [gymId, branchId, id]));
     return extractReturningRows<StaffRawRow>(raw)[0] ?? null;
   }
 
@@ -105,22 +116,23 @@ export class ManagerStaffDirectoryReadRepository {
     staffId: string,
     month: string,
   ): Promise<{ exists: boolean; rows: StaffAttendanceRawRow[] }> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const okRaw: unknown = await ds.query(
-      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
-      [gymId, branchId, staffId],
-    );
-    if (extractReturningRows<{ id: string }>(okRaw).length === 0) return { exists: false, rows: [] };
-    const rowsRaw: unknown = await ds.query(
-      `SELECT "attendance_date", "check_in_at", "check_out_at", "status"
-       FROM "attendance_records"
-       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid
-         AND "subject_type" = 'STAFF' AND "subject_id" = $3::uuid
-         AND "deleted_at" IS NULL AND to_char("attendance_date", 'YYYY-MM') = $4
-       ORDER BY "attendance_date" ASC
-       LIMIT $5::int`,
-      [gymId, branchId, staffId, month, STAFF_DIR_LIMITS.MAX_ATTENDANCE_ROWS],
-    );
-    return { exists: true, rows: extractReturningRows<StaffAttendanceRawRow>(rowsRaw) };
+    return this.withRunner(async (runner) => {
+      const okRaw: unknown = await runner.query(
+        `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
+        [gymId, branchId, staffId],
+      );
+      if (extractReturningRows<{ id: string }>(okRaw).length === 0) return { exists: false, rows: [] };
+      const rowsRaw: unknown = await runner.query(
+        `SELECT "attendance_date", "check_in_at", "check_out_at", "status"
+         FROM "attendance_records"
+         WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid
+           AND "subject_type" = 'STAFF' AND "subject_id" = $3::uuid
+           AND "deleted_at" IS NULL AND to_char("attendance_date", 'YYYY-MM') = $4
+         ORDER BY "attendance_date" ASC
+         LIMIT $5::int`,
+        [gymId, branchId, staffId, month, STAFF_DIR_LIMITS.MAX_ATTENDANCE_ROWS],
+      );
+      return { exists: true, rows: extractReturningRows<StaffAttendanceRawRow>(rowsRaw) };
+    });
   }
 }

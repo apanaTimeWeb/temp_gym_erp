@@ -46,6 +46,7 @@ export interface SalesInitialData {
   membershipTotals?: MembershipTotals;
   pendingPayments?: PendingPaymentMember[];
   pendingTotal?: number;
+  pendingTotalCount?: number;
   allMemberships?: SalesMemberSnapshot[];
   allMembershipsTotal?: number;
 }
@@ -70,6 +71,7 @@ export interface ManagerSalesOverviewViewModel {
   membershipTotals: MembershipTotals;
   pendingPayments: PendingPaymentMember[];
   pendingTotal: number;
+  pendingTotalCount: number;
   allMemberships: SalesMemberSnapshot[];
   allMembershipsTotal: number;
   

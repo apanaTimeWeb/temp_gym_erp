@@ -39,7 +39,7 @@ export function useManagerMembershipLifecycleCrudForm(plan: Plan | null, open: b
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const form = useForm<ManagerMembershipLifecycleCrudFormInput, unknown, ManagerMembershipLifecycleCrudFormOutput>({
     resolver: zodResolver(managerPlansCrudFormSchema),
-    defaultValues: { name: '', tier: 'BASIC', price1Month: 0, price3Month: 0, price6Month: 0, price12Month: 0, priceCustom: 0, joiningFee: 0, taxRate: 0, ptSessionsIncluded: 0, freezeAllowed: true, featuresText: '', isActive: true },
+    defaultValues: { name: '', tier: 'BRONZE', price1Month: 0, price3Month: 0, price6Month: 0, price12Month: 0, priceCustom: 0, joiningFee: 0, taxRate: 0, ptSessionsIncluded: 0, freezeAllowed: true, featuresText: '', isActive: true },
     mode: 'onSubmit'
   });
   const previousPlanId = useRef<string | null>(null);
@@ -68,7 +68,7 @@ export function useManagerMembershipLifecycleCrudForm(plan: Plan | null, open: b
       isActive: plan.isActive
     } : {
       name: '',
-      tier: 'BASIC',
+      tier: 'BRONZE',
       price1Month: 0,
       price3Month: 0,
       price6Month: 0,

@@ -315,4 +315,31 @@ describe('ManagerSupportTicketsBehavior', () => {
     await user.click(screen.getByTestId('manager_support-button-submit-ticket'));
     expect(await screen.findByText('विषय कम से कम 5 अक्षरों का होना चाहिए')).toBeInTheDocument();
   });
+
+  it('shows closed notice and disables reply input when viewing a CLOSED ticket', async () => {
+    const user = userEvent.setup();
+    supportServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SUPPORT_TICKETS_API.TICKETS), () =>
+        HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Loaded',
+          data: [
+            {
+              ...MOCK_SUPPORT_TICKETS[0]!,
+              id: 't-closed-1',
+              ticketNumber: 'TICK-8888',
+              status: 'CLOSED',
+            },
+          ],
+        }),
+      ),
+    );
+
+    render(<ManagerSupportTicketsHarness><ManagerSupportTicketsMain /></ManagerSupportTicketsHarness>);
+    expect(await screen.findByText('TICK-8888')).toBeInTheDocument();
+    await user.click(screen.getByTestId('manager_support-ticket-row-t-closed-1'));
+    expect(await screen.findByTestId('manager_support-drawer-closed-notice')).toHaveTextContent('closed');
+    expect(screen.queryByTestId('manager_support-input-reply')).not.toBeInTheDocument();
+  });
 });

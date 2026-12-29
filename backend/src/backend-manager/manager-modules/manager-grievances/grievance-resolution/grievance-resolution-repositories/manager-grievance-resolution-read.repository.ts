@@ -20,12 +20,30 @@ import type {
   GrievanceListFilterInput,
   RawGrievanceStatsRow,
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-types/manager-grievance-resolution.types';
-import type { EntityManager } from 'typeorm';
+import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+function escapeIlikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
 
 /** Read-only repository enforcing dual-layer gym_id + branch_id isolation and statement_timeout reset. */
 @Injectable()
 export class ManagerGrievanceResolutionReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
+
+  private async withRunner<T>(work: (runner: QueryRunner, ds: DataSource) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner, ds);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
 
   /** Queries paginated, filtered, and allowlist-sorted grievances scoped to (gymId, branchId). */
   async findPaginated(input: GrievanceListFilterInput): Promise<{ entities: GrievanceEntity[]; total: number }> {
@@ -33,9 +51,9 @@ export class ManagerGrievanceResolutionReadRepository {
     const where: string[] = ['g."gym_id" = $1::uuid', 'g."branch_id" = $2::uuid', 'g."deleted_at" IS NULL'];
 
     if (input.search) {
-      params.push(`%${input.search}%`);
+      params.push(`%${escapeIlikePattern(input.search)}%`);
       const idx = params.length;
-      where.push(`(g."member_name" ILIKE $${idx} OR g."subject" ILIKE $${idx} OR COALESCE(g."description", '') ILIKE $${idx})`);
+      where.push(`(g."member_name" ILIKE $${idx} ESCAPE '\\' OR g."subject" ILIKE $${idx} ESCAPE '\\' OR COALESCE(g."description", '') ILIKE $${idx} ESCAPE '\\')`);
     }
     if (input.status && input.status !== GrievanceStatusFilter.ALL) {
       params.push(input.status);
@@ -58,11 +76,7 @@ export class ManagerGrievanceResolutionReadRepository {
     const orderCol = GRIEVANCE_SORT_COLUMN_MAP[input.sortKey] ?? 'g."created_at"';
     const orderDir = input.sortDir === 'asc' ? 'ASC' : 'DESC';
 
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner, ds) => {
       const countRows = extractReturningRows<{ total: number }>(
         await runner.query(`SELECT COUNT(*)::int AS "total" FROM "grievances" g WHERE ${whereSql}`, params),
       );
@@ -90,18 +104,15 @@ export class ManagerGrievanceResolutionReadRepository {
       const orderMap = new Map(ids.map((id, pos) => [id, pos]));
       entities.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
       return { entities, total };
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Fetches one non-deleted grievance strictly scoped to (gymId, branchId). */
   async findById(gymId: string, branchId: string, id: string, manager?: EntityManager): Promise<GrievanceEntity | null> {
-    const repo = manager
-      ? manager.getRepository(GrievanceEntity)
-      : (await this.tenantDbManager.getCurrentTenantDataSource()).getRepository(GrievanceEntity);
-    return repo.findOne({ where: { id, gymId, branchId } });
+    if (manager) return manager.getRepository(GrievanceEntity).findOne({ where: { id, gymId, branchId } });
+    return this.withRunner(async (runner) =>
+      runner.manager.getRepository(GrievanceEntity).findOne({ where: { id, gymId, branchId } }),
+    );
   }
 
   /** Aggregates queue KPI counts scoped to (gymId, branchId) and optional tenant-TZ date bounds. */
@@ -133,35 +144,15 @@ export class ManagerGrievanceResolutionReadRepository {
       FROM "grievances"
       WHERE ${where.join(' AND ')}`;
 
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner) => {
       const rows = extractReturningRows<RawGrievanceStatsRow>(await runner.query(sql, params));
-      return (
-        rows[0] ?? {
-          total: 0,
-          open_count: 0,
-          resolving_count: 0,
-          investigating_count: 0,
-          resolved_count: 0,
-          closed_count: 0,
-        }
-      );
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+      return rows[0] ?? { total: 0, open_count: 0, resolving_count: 0, investigating_count: 0, resolved_count: 0, closed_count: 0 };
+    });
   }
 
   /** Reads tenant business_timezone from tenant_settings (read-only). */
   async getTenantTimezone(gymId: string): Promise<string> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const runner = ds.createQueryRunner();
-    await runner.connect();
-    try {
-      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+    return this.withRunner(async (runner) => {
       const rows = extractReturningRows<{ business_timezone: string }>(
         await runner.query(
           `SELECT "business_timezone" FROM "tenant_settings" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "updated_at" DESC LIMIT 1`,
@@ -169,10 +160,7 @@ export class ManagerGrievanceResolutionReadRepository {
         ),
       );
       return rows[0]?.business_timezone || GRIEVANCE_LIMITS.DEFAULT_TIMEZONE;
-    } finally {
-      await runner.query('RESET statement_timeout').catch(() => undefined);
-      await runner.release();
-    }
+    });
   }
 
   /** Verifies an optional memberId belongs to the caller's (gymId, branchId) inside an active transaction. */

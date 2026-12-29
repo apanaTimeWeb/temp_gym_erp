@@ -18,6 +18,7 @@ import {
   MaintenancePriority,
   MaintenanceStatus,
 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-repositories/maintenance-request.entity';
+import { ManagerMaintenanceRequestsReadRepository } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-repositories/manager-maintenance-requests-read.repository';
 import { createMaintenanceRequestsHarness } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-tests/harness/maintenance-requests.harness';
 import {
   buildSeededMaintenanceRequests,
@@ -27,6 +28,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-tests/harness/maintenance-requests.seed';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 const ACTOR: AuthenticatedActor = {
   userId: '77777777-7777-4777-8777-777777777777',
@@ -139,5 +141,49 @@ describe('ManagerMaintenanceRequests', () => {
     await expect(
       h.orchestrator.updateMaintenanceRequest(ACTOR, HARNESS_TICKET_ID, { status: MaintenanceStatus.RESOLVED }, IDEM_KEY),
     ).rejects.toThrow(MaintenanceInvalidStatusTransitionException);
+  });
+
+  it('rejects impossible civil dates and escapes ILIKE wildcards with statement_timeout runner in read repo', async () => {
+    const h = await createMaintenanceRequestsHarness();
+    await expect(
+      h.queryService.findAllMaintenanceRequests({ page: 1, limit: 10, format: 'json', startDate: '2026-02-31' }),
+    ).rejects.toThrow(MaintenanceInvalidDateRangeException);
+    await expect(
+      h.queryService.fetchStats({ format: 'json', endDate: '2026-02-31' }),
+    ).rejects.toThrow(MaintenanceInvalidDateRangeException);
+
+    const executedSql: Array<{ sql: string; params?: unknown[] }> = [];
+    const findOne = jest.fn().mockResolvedValue(null);
+    const runner = {
+      connect: jest.fn().mockResolvedValue(undefined),
+      query: jest.fn(async (sql: string, params?: unknown[]) => {
+        executedSql.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      }),
+      manager: { getRepository: () => ({ findOne }) },
+      release: jest.fn().mockResolvedValue(undefined),
+    };
+    const dbManager = {
+      getCurrentTenantDataSource: jest.fn().mockResolvedValue({ createQueryRunner: () => runner }),
+    } as unknown as TenantDataSourceManagerService;
+
+    const repo = new ManagerMaintenanceRequestsReadRepository(dbManager);
+    const listRes = await repo.findPaginated({
+      gymId: HARNESS_GYM_ID,
+      branchId: HARNESS_BRANCH_ID,
+      search: '100%_belt\\x',
+      sortKey: 'reportedAt',
+      sortDir: 'desc',
+      page: 1,
+      limit: 10,
+      timezone: 'Asia/Kolkata',
+    });
+    expect(listRes).toEqual({ entities: [], total: 0 });
+    const countCall = executedSql.find((entry) => entry.sql.includes('COUNT(*)'));
+    expect(countCall?.sql).toContain(`ESCAPE '\\'`);
+    expect(countCall?.params).toContain('%100\\%\\_belt\\\\x%');
+    expect(await repo.findById(HARNESS_GYM_ID, HARNESS_BRANCH_ID, HARNESS_TICKET_ID)).toBeNull();
+    expect(runner.release).toHaveBeenCalledTimes(2);
   });
 });

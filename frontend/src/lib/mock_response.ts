@@ -31,10 +31,10 @@ export function buildMockSuccess<T>(data: T, message = 'Success', pagination?: M
 }
 
 /** Failure envelope for development fixtures; never return an unrelated record as success. */
-export function buildMockFailure(message: string, statusCode: 400 | 404): ApiResponse<never> {
+export function buildMockFailure(message: string, statusCode: 400 | 404 | 409): ApiResponse<never> {
   const payload: ApiFailure = {
     success: false, message, data: null, requestId: mockRequestId(), statusCode,
-    errorCode: statusCode === 404 ? 'NOT_FOUND' : 'INVALID_REQUEST',
+    errorCode: statusCode === 404 ? 'NOT_FOUND' : statusCode === 409 ? 'CONFLICT' : 'INVALID_REQUEST',
   };
   return { ...payload, status: statusCode, ok: false, json: async () => payload, text: async () => JSON.stringify(payload) };
 }

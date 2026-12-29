@@ -26,7 +26,7 @@ import { STORE_PENDING_ORDER_STATUS } from '@/app/frontend_manager/manager_sales
 
 /**
  * @description Renders/orchestrates the ManagerStoreProductsOrderTable user interface for the store module without owning sibling business logic.
- * @dependencies @/app/frontend_manager/manager_sales_billing/manager_store_utils/ManagerStoreProductsFormatters; @/components/ui/manager_pagination/ManagerPagination; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_constants/ManagerEnvConfig; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_utils/ManagerGymIdentity; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_constants/ManagerPaginationDefaults
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 const STORE_ORDER_COLUMN_COUNT = 6;
@@ -169,7 +169,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                         {o.method}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span data-testid={`manager_store-store-managerstoreordertable-status-primary-${mapIndex}`} className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.COMPLETED ? 'bg-success text-on-success' : o.status === STORE_PENDING_ORDER_STATUS ? 'bg-warning-bg text-warning-text' : 'bg-input text-text-secondary'}`}>
+                        <span data-testid={`manager_store-store-managerstoreordertable-status-primary-${mapIndex}`} className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.PAID || o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.COMPLETED ? 'bg-success text-on-success' : o.status === STORE_PENDING_ORDER_STATUS ? 'bg-warning-bg text-warning-text' : o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.CANCELLED || o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.REFUNDED ? 'bg-danger-bg text-danger-text' : 'bg-input text-text-secondary'}`}>
                           {o.status}
                         </span>
                       </td>

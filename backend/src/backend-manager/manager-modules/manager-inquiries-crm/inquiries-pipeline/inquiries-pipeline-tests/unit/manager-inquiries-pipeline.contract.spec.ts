@@ -7,13 +7,17 @@ import { MANAGER_INQUIRIES_PIPELINE_EVENTS } from '@/backend-manager/manager-mod
 import { InquiryBillingCycle } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-constants/manager-inquiries-pipeline.constants';
 import {
   calculateSubscriptionExpiryDate,
+  isValidInquiryCivilDate,
   resolvePlanCyclePriceMinor,
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-domain/manager-inquiries-pipeline.domain';
 import {
   mapInquiriesListToRag,
   mapInquiryStatsToRag,
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-mappers/manager-inquiries-pipeline-rag.mapper';
-import { toPlanSnapshotWire } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-mappers/manager-inquiries-pipeline.mapper';
+import {
+  toInquiryWire,
+  toPlanSnapshotWire,
+} from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-mappers/manager-inquiries-pipeline.mapper';
 import { InquiryStatus } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/inquiry.entity';
 import { INQUIRY_MOCK_SCENARIOS } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-tests/fixtures/manager-inquiries-pipeline-mock-scenarios';
 
@@ -77,5 +81,33 @@ describe('ManagerInquiriesPipeline Contracts', () => {
     expect(md).not.toContain('+919876543210');
     expect(md).toContain('+9****3210');
     expect(mapInquiryStatsToRag({ total: 10, new: 4, followUp: 3, converted: 2, lost: 1 })).toContain('- Total: 10');
+  });
+
+  it('validates civil dates strictly and guards invalid Date objects in wire mapping', () => {
+    expect(isValidInquiryCivilDate('2026-02-28')).toBe(true);
+    expect(isValidInquiryCivilDate('2024-02-29')).toBe(true);
+    expect(isValidInquiryCivilDate('2026-02-31')).toBe(false);
+    expect(isValidInquiryCivilDate('2026-13-01')).toBe(false);
+
+    const invalidDate = new Date('invalid');
+    const wire = toInquiryWire({
+      id: '22222222-2222-4222-8222-222222222222',
+      gymId: '11111111-1111-4111-8111-111111111111',
+      branchId: '33333333-3333-4333-8333-333333333333',
+      planId: null,
+      convertedMemberId: null,
+      fullName: 'Rahul Sharma',
+      phone: '+919876543210',
+      email: null,
+      interest: 'CrossFit',
+      source: null,
+      notes: null,
+      followUpDate: null,
+      followUpLogs: [],
+      status: InquiryStatus.NEW,
+      createdAt: invalidDate,
+      updatedAt: invalidDate,
+    });
+    expect(wire.createdAt).toBe('');
   });
 });

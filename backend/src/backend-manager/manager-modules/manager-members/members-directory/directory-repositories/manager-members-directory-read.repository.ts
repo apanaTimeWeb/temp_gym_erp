@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
@@ -19,6 +20,7 @@ import type {
   MemberStatsWireData,
   RawMemberRow,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types';
+import type { QueryRunner } from 'typeorm';
 
 const MEMBER_FROM_SQL = `
   FROM "members" m
@@ -54,71 +56,88 @@ const MEMBER_SELECT_COLS = `
 export class ManagerMembersDirectoryReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(work: (runner: QueryRunner) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Reads tenant IANA business_timezone from tenant_settings with Asia/Kolkata fallback (Rule 71). */
   async findBusinessTimezone(gymId: string): Promise<string> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const raw: unknown = await ds.query(
-      `SELECT ts."business_timezone" FROM "tenant_settings" ts WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL LIMIT 1`,
-      [gymId],
-    );
-    const tz = extractReturningRows<{ business_timezone?: string }>(raw)[0]?.business_timezone;
-    return tz && isValidIanaTimezone(tz) ? tz : 'Asia/Kolkata';
+    return this.withRunner(async (runner) => {
+      const raw: unknown = await runner.query(
+        `SELECT ts."business_timezone" FROM "tenant_settings" ts WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL LIMIT 1`,
+        [gymId],
+      );
+      const tz = extractReturningRows<{ business_timezone?: string }>(raw)[0]?.business_timezone;
+      return tz && isValidIanaTimezone(tz) ? tz : 'Asia/Kolkata';
+    });
   }
 
   /** Fetches filtered, sorted, paginated member rows plus exact total count. */
   async findPaginated(input: MemberFilterCriteria): Promise<{ rows: RawMemberRow[]; total: number }> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const { whereSql, params } = this.buildWhereClause(input);
     const orderCol = MANAGER_MEMBERS_SORT_COLUMNS[input.sortBy] ?? 'm."full_name"';
     const orderDir = input.sortOrder === 'desc' ? 'DESC' : 'ASC';
 
-    const countRaw: unknown = await ds.query(`SELECT COUNT(*)::int AS "total" ${MEMBER_FROM_SQL} WHERE ${whereSql}`, params);
-    const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
-    if (total === 0) return { rows: [], total: 0 };
+    return this.withRunner(async (runner) => {
+      const countRaw: unknown = await runner.query(`SELECT COUNT(*)::int AS "total" ${MEMBER_FROM_SQL} WHERE ${whereSql}`, params);
+      const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
 
-    const listParams = [...params, input.limit, (input.page - 1) * input.limit];
-    const rowsRaw: unknown = await ds.query(
-      `SELECT ${MEMBER_SELECT_COLS} ${MEMBER_FROM_SQL} WHERE ${whereSql}
-       ORDER BY ${orderCol} ${orderDir} NULLS LAST, m."id" ASC
-       LIMIT $${listParams.length - 1}::int OFFSET $${listParams.length}::int`,
-      listParams,
-    );
-    return { rows: extractReturningRows<RawMemberRow>(rowsRaw), total };
+      const listParams = [...params, input.limit, (input.page - 1) * input.limit];
+      const rowsRaw: unknown = await runner.query(
+        `SELECT ${MEMBER_SELECT_COLS} ${MEMBER_FROM_SQL} WHERE ${whereSql}
+         ORDER BY ${orderCol} ${orderDir} NULLS LAST, m."id" ASC
+         LIMIT $${listParams.length - 1}::int OFFSET $${listParams.length}::int`,
+        listParams,
+      );
+      return { rows: extractReturningRows<RawMemberRow>(rowsRaw), total };
+    });
   }
 
   /** Fetches one active member record strictly within caller gym+branch scope. */
   async findById(gymId: string, branchId: string, id: string): Promise<RawMemberRow | null> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const raw: unknown = await ds.query(
-      `SELECT ${MEMBER_SELECT_COLS} ${MEMBER_FROM_SQL}
-       WHERE m."id" = $1::uuid AND m."gym_id" = $2::uuid AND m."branch_id" = $3::uuid AND m."deleted_at" IS NULL
-       LIMIT 1`,
-      [id, gymId, branchId],
-    );
-    return extractReturningRows<RawMemberRow>(raw)[0] ?? null;
+    return this.withRunner(async (runner) => {
+      const raw: unknown = await runner.query(
+        `SELECT ${MEMBER_SELECT_COLS} ${MEMBER_FROM_SQL}
+         WHERE m."id" = $1::uuid AND m."gym_id" = $2::uuid AND m."branch_id" = $3::uuid AND m."deleted_at" IS NULL
+         LIMIT 1`,
+        [id, gymId, branchId],
+      );
+      return extractReturningRows<RawMemberRow>(raw)[0] ?? null;
+    });
   }
 
   /** Aggregates exact branch member KPI counts. */
   async fetchStats(gymId: string, branchId: string): Promise<MemberStatsWireData> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const raw: unknown = await ds.query(
-      `SELECT COUNT(*)::int AS "total",
-              COUNT(*) FILTER (WHERE m."status" = 'ACTIVE' AND m."cached_due_minor" = 0)::int AS "active",
-              COUNT(*) FILTER (WHERE m."status" = 'ACTIVE' AND m."cached_due_minor" > 0)::int AS "pending",
-              COUNT(*) FILTER (WHERE m."status" = 'EXPIRED')::int AS "expired",
-              COUNT(*) FILTER (WHERE m."status" = 'BLACKLISTED')::int AS "blacklisted"
-       FROM "members" m
-       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL`,
-      [gymId, branchId],
-    );
-    const row = extractReturningRows<MemberStatsWireData>(raw)[0];
-    return {
-      total: Number(row?.total ?? 0),
-      active: Number(row?.active ?? 0),
-      pending: Number(row?.pending ?? 0),
-      expired: Number(row?.expired ?? 0),
-      blacklisted: Number(row?.blacklisted ?? 0),
-    };
+    return this.withRunner(async (runner) => {
+      const raw: unknown = await runner.query(
+        `SELECT COUNT(*)::int AS "total",
+                COUNT(*) FILTER (WHERE m."status" = 'ACTIVE' AND m."cached_due_minor" = 0)::int AS "active",
+                COUNT(*) FILTER (WHERE m."status" = 'ACTIVE' AND m."cached_due_minor" > 0)::int AS "pending",
+                COUNT(*) FILTER (WHERE m."status" = 'EXPIRED')::int AS "expired",
+                COUNT(*) FILTER (WHERE m."status" = 'BLACKLISTED')::int AS "blacklisted"
+         FROM "members" m
+         WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL`,
+        [gymId, branchId],
+      );
+      const row = extractReturningRows<MemberStatsWireData>(raw)[0];
+      return {
+        total: Number(row?.total ?? 0),
+        active: Number(row?.active ?? 0),
+        pending: Number(row?.pending ?? 0),
+        expired: Number(row?.expired ?? 0),
+        blacklisted: Number(row?.blacklisted ?? 0),
+      };
+    });
   }
 
   private buildWhereClause(input: MemberFilterCriteria): { whereSql: string; params: unknown[] } {

@@ -51,21 +51,43 @@ export function normalizePaymentMethod(raw?: string): DbPaymentMethod {
   return 'CASH';
 }
 
+/** Validates that a YYYY-MM-DD string represents a real civil calendar date (rejects e.g. 2026-02-31). */
+export function isValidMemberCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y = 0, m = 0, d = 0] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return !Number.isNaN(dt.getTime()) && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/** Normalizes FE and legacy billing-cycle tokens into canonical BE billing-cycle literals. */
+export function normalizeBillingCycle(cycle: string): ManagerBillingCycle {
+  const normalized = cycle.trim().toUpperCase().replace(/[\s-]+/g, '_');
+  if (normalized === 'QUARTERLY' || normalized === 'THREE_MONTHS' || normalized === '3_MONTH') return 'QUARTERLY';
+  if (normalized === 'HALF_YEARLY' || normalized === 'SIX_MONTHS' || normalized === 'SEMIANNUAL' || normalized === '6_MONTH') {
+    return 'HALF_YEARLY';
+  }
+  if (normalized === 'YEARLY' || normalized === 'TWELVE_MONTHS' || normalized === 'ANNUAL' || normalized === '12_MONTH') {
+    return 'YEARLY';
+  }
+  if (normalized === 'CUSTOM') return 'CUSTOM';
+  return 'MONTHLY';
+}
+
 /** Computes authoritative plan total minor units strictly from DB pricing catalog (Rule 109). */
 export function computePlanChargeMinor(
   plan: RawPlanRow,
   cycle: ManagerBillingCycle | string,
   customDays?: number,
 ): { totalMinor: number; durationDays: number } {
-  const normalized = cycle.toUpperCase();
+  const normalized = normalizeBillingCycle(cycle);
   const base1 = toNonNegativeInt(plan.price_1_month_minor) || toNonNegativeInt(plan.price_minor);
-  if (normalized === 'QUARTERLY' || normalized === '3_MONTH') {
+  if (normalized === 'QUARTERLY') {
     return { totalMinor: toNonNegativeInt(plan.price_3_month_minor) || base1 * 3, durationDays: 90 };
   }
-  if (normalized === 'HALF_YEARLY' || normalized === '6_MONTH') {
+  if (normalized === 'HALF_YEARLY') {
     return { totalMinor: toNonNegativeInt(plan.price_6_month_minor) || base1 * 6, durationDays: 180 };
   }
-  if (normalized === 'YEARLY' || normalized === '12_MONTH') {
+  if (normalized === 'YEARLY') {
     return { totalMinor: toNonNegativeInt(plan.price_12_month_minor) || base1 * 12, durationDays: 365 };
   }
   if (normalized === 'CUSTOM' && customDays && customDays > 0) {

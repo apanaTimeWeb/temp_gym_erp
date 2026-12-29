@@ -43,6 +43,8 @@
     "COPY_EXPIRES": "Expires On",
     "COPY_SEARCH_PLANS": "Search plans...",
     "COPY_ALL_TIERS": "All Tiers",
+    "COPY_BRONZE": "Bronze",
+    "COPY_SILVER": "Silver",
     "COPY_BASIC_1": "Basic",
     "COPY_GOLD_2": "Gold",
     "COPY_PREMIUM_2": "Premium",

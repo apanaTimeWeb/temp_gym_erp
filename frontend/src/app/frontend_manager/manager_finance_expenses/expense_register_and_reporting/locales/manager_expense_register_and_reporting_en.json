@@ -126,8 +126,8 @@
     "VAL_AMOUNT_MAX": "Amount is too large",
     "VAL_DATE_REQ": "Date is required",
     "VAL_REFERENCE_MAX": "Reference number must be 80 characters or fewer",
-    "VAL_NOTES_MAX": "Notes must be 1000 characters or fewer",
-    "VAL_RECEIPT_URL_MAX": "Receipt URL must be 512 characters or fewer",
+    "VAL_NOTES_MAX": "Notes must be 500 characters or fewer",
+    "VAL_RECEIPT_URL_MAX": "Receipt URL must be 500 characters or fewer",
     "VAL_RECEIPT_URL_INVALID": "Must be a valid http(s) URL",
     "VAL_VENDOR_MAX": "Vendor name must be 120 characters or fewer"
   }

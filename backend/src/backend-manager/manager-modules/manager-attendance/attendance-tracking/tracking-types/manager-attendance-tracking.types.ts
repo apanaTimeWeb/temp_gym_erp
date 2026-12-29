@@ -36,6 +36,8 @@ export interface RawAttendanceRow {
 
 export interface AttendanceWire {
   readonly id: string;
+  readonly memberId?: string;
+  readonly staffId?: string;
   readonly date: string;
   readonly type: DbSubjectType;
   readonly status: WireAttendanceStatus;

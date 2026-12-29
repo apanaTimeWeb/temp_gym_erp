@@ -21,6 +21,7 @@ import {
 import {
   addCivilDays,
   computePlanChargeMinor,
+  isValidMemberCivilDate,
   mapFeMemberStatusToDb,
   normalizePaymentMethod,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain';
@@ -28,6 +29,7 @@ import {
   MembersDirectoryConstraintException,
   MembersDirectoryDuplicateException,
   MembersDirectoryEmptyUpdateException,
+  MembersDirectoryInvalidDateRangeException,
   MembersDirectoryPlanNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions';
 import { mapPaymentRowToWire } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory.mapper';
@@ -76,12 +78,21 @@ export class ManagerMembersDirectoryOrchestratorService {
     private readonly queryService: ManagerMembersDirectoryQueryService,
   ) {}
 
+  private assertCivilDatesValid(dates: Array<string | undefined>): void {
+    for (const dateVal of dates) {
+      if (dateVal && !isValidMemberCivilDate(dateVal)) {
+        throw new MembersDirectoryInvalidDateRangeException();
+      }
+    }
+  }
+
   async createMember(actor: AuthenticatedActor, dto: CreateManagerMemberDto, key?: string): Promise<MemberCommandResult<MemberWireData>> {
+    this.assertCivilDatesValid([dto.joinDate, dto.dateOfBirth, dto.freezeUntil]);
     const scope = this.buildScope(actor);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const safePayload = { ...dto, ...(dto.aadhaar ? { aadhaar: '[REDACTED]' } : {}) };
     const outcome = await this.idempotency.executeOnce<{ memberId: string }>(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.CREATE, idempotencyKey: key, payload: safePayload },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.CREATE, idempotencyKey: key, payload: safePayload },
       async () => {
         const tz = await this.readRepo.findBusinessTimezone(scope.gymId);
         const startDate = dto.joinDate ?? formatDateInTimezone(new Date(), tz);
@@ -120,13 +131,14 @@ export class ManagerMembersDirectoryOrchestratorService {
   }
 
   async updateMember(actor: AuthenticatedActor, id: string, dto: UpdateManagerMemberDto, key?: string): Promise<MemberCommandResult<MemberWireData>> {
+    this.assertCivilDatesValid([dto.joinDate, dto.dateOfBirth, dto.freezeUntil]);
     const scope = this.buildScope(actor);
     const fields = this.buildUpdateFields(dto);
     if (Object.keys(fields).length === 0) throw new MembersDirectoryEmptyUpdateException();
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const safePayload = { id, ...dto, ...(dto.aadhaar ? { aadhaar: '[REDACTED]' } : {}) };
     const outcome = await this.idempotency.executeOnce<{ memberId: string }>(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.UPDATE, idempotencyKey: key, payload: safePayload },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.UPDATE, idempotencyKey: key, payload: safePayload },
       async () => {
         await this.runWithPgMapping(() => this.unitOfWork.execute(ds, (s) => this.writeRepo.updateMember(s.manager, scope, id, fields)));
         return { statusCode: HttpStatus.OK, body: { memberId: id } };
@@ -140,7 +152,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     const scope = this.buildScope(actor);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.DELETE, idempotencyKey: key, payload: { id } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.DELETE, idempotencyKey: key, payload: { id } },
       async () => {
         await this.unitOfWork.execute(ds, (s) => this.writeRepo.softDeleteMember(s.manager, scope, id));
         return { statusCode: HttpStatus.OK, body: { success: true as const, message: MANAGER_MEMBERS_MESSAGES.DELETED, data: { id }, requestId: scope.correlationId } };
@@ -149,10 +161,11 @@ export class ManagerMembersDirectoryOrchestratorService {
   }
 
   async renewMember(actor: AuthenticatedActor, id: string, dto: RenewMemberDto, key?: string): Promise<MemberCommandResult<MemberWireData>> {
+    this.assertCivilDatesValid([dto.newExpiryDate]);
     const scope = this.buildScope(actor);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const outcome = await this.idempotency.executeOnce<{ memberId: string }>(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.RENEW, idempotencyKey: key, payload: { id, ...dto } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.RENEW, idempotencyKey: key, payload: { id, ...dto } },
       async () => {
         const plan = await this.lookupsRepo.findPlanById(scope.gymId, dto.planId);
         if (!plan) throw new MembersDirectoryPlanNotFoundException();
@@ -175,7 +188,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     const scope = this.buildScope(actor);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.PAYMENT, idempotencyKey: key, payload: { id, ...dto } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.PAYMENT, idempotencyKey: key, payload: { id, ...dto } },
       async () => {
         const row = await this.unitOfWork.execute(ds, (s) => this.assignRepo.recordPayment(s.manager, scope, {
           memberId: id, amountMinor: dto.amount, method: normalizePaymentMethod(dto.method),
@@ -190,7 +203,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     const scope = this.buildScope(actor);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.DIET, idempotencyKey: key, payload: { id, ...dto } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.DIET, idempotencyKey: key, payload: { id, ...dto } },
       async () => {
         const startDate = formatDateInTimezone(new Date(), await this.readRepo.findBusinessTimezone(scope.gymId));
         await this.unitOfWork.execute(ds, (s) => this.assignRepo.assignDietPlan(s.manager, scope, id, dto.dietPlanId, startDate));
@@ -203,7 +216,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     const scope = this.buildScope(actor);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: scope.gymId, endpoint: MANAGER_MEMBERS_ENDPOINTS.WORKOUT, idempotencyKey: key, payload: { id, ...dto } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.WORKOUT, idempotencyKey: key, payload: { id, ...dto } },
       async () => {
         const startDate = formatDateInTimezone(new Date(), await this.readRepo.findBusinessTimezone(scope.gymId));
         await this.unitOfWork.execute(ds, (s) => this.assignRepo.assignWorkoutPlan(s.manager, scope, id, dto.workoutId, startDate));

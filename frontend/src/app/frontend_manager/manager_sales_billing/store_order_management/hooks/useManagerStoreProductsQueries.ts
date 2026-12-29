@@ -39,10 +39,17 @@ export function useManagerStoreProductsQueries(
   const t = useTranslations('MANAGER_STORE_PRODUCTS');
   const { user } = usePermissions();
   const scope = { tenantId: user?.tenantId ?? null, branchId: null, userId: user?.id ?? null };
-  const orderParams = useMemo(
-    () => ({ page: String(currentPage), limit: '10', search: debouncedSearch, startDate, endDate, sortOrder }),
-    [currentPage, debouncedSearch, startDate, endDate, sortOrder],
-  );
+  const orderParams = useMemo(() => {
+    const params: Record<string, string> = {
+      page: String(currentPage),
+      limit: '10',
+      sortOrder,
+    };
+    if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+    if (startDate) params.startDate = startDate;
+    if (endDate) params.endDate = endDate;
+    return params;
+  }, [currentPage, debouncedSearch, startDate, endDate, sortOrder]);
   const ordersQuery = useQuery({
     queryKey: ManagerStoreProductsQueryKeys.orders(orderParams, scope),
     queryFn: async () => {

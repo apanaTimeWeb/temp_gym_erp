@@ -14,8 +14,8 @@ export type CheckInMethod = 'QR' | 'Manual' | 'Biometric';
 
 export interface Attendance {
   id: string;
-  memberId?: number;
-  staffId?: number;
+  memberId?: string;
+  staffId?: string;
   date: string;
   checkIn?: string;
   checkOut?: string;

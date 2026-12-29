@@ -29,6 +29,12 @@ export function toSupportTicketDomain(entity: SupportTicketEntity): SupportTicke
   };
 }
 
+function toSafeIso(value: Date | string | null | undefined): string {
+  if (!value) return '';
+  const dt = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+}
+
 /** Projects SupportTicketDomainModel into wire JSON matching frontend supportTicketSchema 1:1. */
 export function toSupportTicketWire(domain: SupportTicketDomainModel): SupportTicketWire {
   return {
@@ -38,8 +44,8 @@ export function toSupportTicketWire(domain: SupportTicketDomainModel): SupportTi
     category: domain.category,
     priority: domain.priority,
     status: domain.status,
-    createdAt: domain.createdAt.toISOString(),
-    updatedAt: domain.updatedAt.toISOString(),
+    createdAt: toSafeIso(domain.createdAt),
+    updatedAt: toSafeIso(domain.updatedAt),
     description: domain.description,
     messages: domain.messages,
   };

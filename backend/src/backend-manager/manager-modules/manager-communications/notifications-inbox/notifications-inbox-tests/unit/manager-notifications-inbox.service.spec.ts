@@ -23,6 +23,7 @@ import {
   toNotifInboxKpiWire,
   toNotifInboxWire,
 } from '@/backend-manager/manager-modules/manager-communications/notifications-inbox/notifications-inbox-mappers/manager-notifications-inbox.mapper';
+import { ManagerNotifsInboxReadRepository } from '@/backend-manager/manager-modules/manager-communications/notifications-inbox/notifications-inbox-repositories/manager-notifications-inbox-read.repository';
 import { NOTIFS_INBOX_SEED_IDS } from '@/backend-manager/manager-modules/manager-communications/notifications-inbox/notifications-inbox-tests/fixtures/manager-notifications-inbox-mock-scenarios';
 import {
   createNotifsInboxTestHarness,
@@ -192,5 +193,30 @@ describe('ManagerNotifsInbox — Unit & Orchestrator Tests', () => {
     expect(delRes.statusCode).toBe(HttpStatus.OK);
     expect(deps.writeRepo.softDeleteById).toHaveBeenCalledTimes(1);
     expect(deps.redisCache.set).toHaveBeenCalledTimes(3);
+  });
+
+  it('escapes ILIKE wildcards with ESCAPE clause and enforces statement_timeout/release on inbox reads', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => (sql.includes('COUNT(*)') ? [{ total: 0 }] : []));
+    const runner = { connect: jest.fn(async () => undefined), query, release: jest.fn(async () => undefined) };
+    const repo = new ManagerNotifsInboxReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({ createQueryRunner: () => runner })),
+    } as never);
+
+    const res = await repo.findNotifications({
+      gymId: NOTIFS_INBOX_SEED_IDS.GYM_ID,
+      branchId: NOTIFS_INBOX_SEED_IDS.BRANCH_ID,
+      recipientUserId: NOTIFS_INBOX_SEED_IDS.ACTOR_ID,
+      search: '100%_due\\now',
+      page: 1,
+      limit: 20,
+    });
+    expect(res).toEqual({ rows: [], total: 0 });
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout =');
+    const countCall = query.mock.calls[1];
+    expect(countCall?.[0]).toContain(`n."title" ILIKE $4 ESCAPE '\\'`);
+    expect(countCall?.[0]).toContain(`n."body" ILIKE $4 ESCAPE '\\'`);
+    expect(countCall?.[1]?.[3]).toBe('%100\\%\\_due\\\\now%');
+    expect(query.mock.calls[2]?.[0]).toBe('RESET statement_timeout');
+    expect(runner.release).toHaveBeenCalledTimes(1);
   });
 });

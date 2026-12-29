@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MANAGER_WORKOUT_PLANS_LEVEL_VALUES } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/constants/manager_workout_plans.constants';
+
 /**
  * @description Provides the ManagerWorkoutPlansSchema implementation for the workout module.
  * @dependencies Only local module configuration and approved framework primitives.
@@ -27,7 +29,7 @@ export const workoutDaySchema = z.object({
 export const workoutSchema = z.object({
   id: z.string(),
   name: z.string(),
-  level: z.string(),
+  level: z.enum(MANAGER_WORKOUT_PLANS_LEVEL_VALUES),
   days: z.union([z.number(), z.array(workoutDaySchema)]),
   exercises: z.number(),
   focus: z.string(),

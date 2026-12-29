@@ -14,6 +14,7 @@ import {
   mapSupportTicketStatsToRag,
   mapSupportTicketsListToRag,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-mappers/manager-support-tickets-rag.mapper';
+import { toSupportTicketWire } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-mappers/manager-support-tickets.mapper';
 import {
   BranchSupportPriority,
   BranchSupportStatus,
@@ -83,5 +84,27 @@ describe('ManagerSupportTickets Contracts', () => {
         resolvedTickets: 1,
       }),
     ).toContain('- Total: 3');
+  });
+
+  it('guards invalid Date values safely in wire mapper without throwing RangeError', () => {
+    const invalidDate = new Date('invalid');
+    const wire = toSupportTicketWire({
+      id: '33333333-3333-4333-8333-333333333333',
+      gymId: '11111111-1111-4111-8111-111111111111',
+      branchId: '22222222-2222-4222-8222-222222222222',
+      ticketNumber: 'TICK-9999',
+      category: 'Technical Issue',
+      subject: 'Bad date test',
+      description: 'Valid description for mapper guard.',
+      priority: BranchSupportPriority.LOW,
+      status: BranchSupportStatus.OPEN,
+      messages: [],
+      createdById: null,
+      createdAt: invalidDate,
+      updatedAt: invalidDate,
+      resolvedAt: null,
+    });
+    expect(wire.createdAt).toBe('');
+    expect(wire.updatedAt).toBe('');
   });
 });

@@ -5,7 +5,10 @@ import { validate } from 'class-validator';
 import { EVENT_REGISTRY } from '@/core/event-registry.constants';
 
 import { MANAGER_WORKOUT_PLAN_MANAGEMENT_EVENTS } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-constants/manager-workout-plan-management-events.constants';
-import { isValidWorkoutDaysValue } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-domain/manager-workout-plan-management.domain';
+import {
+  escapeWorkoutPlanLikePattern,
+  isValidWorkoutDaysValue,
+} from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-domain/manager-workout-plan-management.domain';
 import {
   CreateWorkoutPlanDto,
   ManagerWorkoutPlanListQueryDto,
@@ -65,7 +68,8 @@ describe('ManagerWorkoutPlanManagement Contracts', () => {
     expect((await validate(invalidPartial)).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('maps wire DTO without internal tenant IDs and renders RAG markdown', () => {
+  it('maps wire DTO without internal tenant IDs, escapes ILIKE wildcards, and renders RAG markdown', () => {
+    expect(escapeWorkoutPlanLikePattern('100%_a\\b')).toBe('100\\%\\_a\\\\b');
     const wire = toWorkoutWire(buildSeededWorkoutPlanEntity());
     expect(wire).not.toHaveProperty('gymId');
     expect(wire).not.toHaveProperty('branchId');

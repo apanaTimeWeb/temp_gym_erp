@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Read-only parameterized SQL for pending-payments and all-memberships directories (Rules 7, 21, 53, 71, 109).
-// FLOW: QueryService -> MembershipsRepository -> TENANT_DB (members, member_subscriptions, membership_plans).
+// RESPONSIBILITY: Read-only parameterized SQL for pending-payments and all-memberships directories (Rules 7, 21, 53, 63, 71, 109).
+// FLOW: QueryService -> MembershipsRepository -> single bounded QueryRunner -> TENANT_DB.
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -26,26 +27,39 @@ import type {
   SalesPendingPaymentMemberWire,
   SalesPendingPaymentsWireData,
 } from '@/backend-manager/manager-modules/manager-sales-billing/sales-overview/sales-overview-types/manager-sales-overview.types';
+import type { QueryRunner } from 'typeorm';
 
 interface MemberRow {
   id: string; full_name: string; email: string | null; phone: string; gender: string | null; status: string;
-  joined_date: string | Date | null; created_at: string | Date;
+  effective_join_date: string | Date | null; created_at: string | Date;
   cached_paid_minor: string | number; cached_due_minor: string | number;
   plan_id: string | null; plan_name: string | null; plan_tier: string | null;
   sub_end_date: string | Date | null; days_overdue?: number | string;
 }
 
-/** Concern-split repository serving pending-payments and all-memberships scoped queries. */
+/** Concern-split repository serving pending-payments and all-memberships scoped queries on one bounded runner. */
 @Injectable()
 export class ManagerSalesOverviewMembershipsRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(work: (runner: QueryRunner) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Queries members with cached_due_minor > 0; returns monetary sum as `total` and row count as `totalCount`. */
   async fetchPendingPayments(
-    gymId: string, branchId: string, todayDate: string, search: string, page: number, limit: number,
+    gymId: string, branchId: string, timezone: string, todayDate: string, search: string, page: number, limit: number,
   ): Promise<SalesPendingPaymentsWireData> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const params: unknown[] = [gymId, branchId, todayDate];
+    const params: unknown[] = [gymId, branchId, todayDate, timezone];
     let searchClause = '';
     if (search.trim()) {
       params.push(`%${escapeLikePattern(search.trim())}%`);
@@ -64,38 +78,44 @@ export class ManagerSalesOverviewMembershipsRepository {
       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL AND m."cached_due_minor" > 0${searchClause}`;
 
     const pageParams = [...params, limit, (page - 1) * limit];
-    const [aggRaw, rowsRaw] = await Promise.all([
-      ds.query(`SELECT COALESCE(SUM(m."cached_due_minor"), 0)::bigint AS "total_due_minor", COUNT(*)::int AS "total_count" ${baseFrom}`, params),
-      ds.query(
+    return this.withRunner(async (runner) => {
+      const aggRaw: unknown = await runner.query(
+        `SELECT COALESCE(SUM(m."cached_due_minor"), 0)::bigint AS "total_due_minor", COUNT(*)::int AS "total_count" ${baseFrom}`,
+        params,
+      );
+      const agg = extractReturningRows<{ total_due_minor: string | number; total_count: number }>(aggRaw)[0];
+      const total = toNonNegInt(agg?.total_due_minor);
+      const totalCount = toNonNegInt(agg?.total_count);
+      if (totalCount === 0) return { members: [], total, totalCount, page, limit };
+
+      const rowsRaw: unknown = await runner.query(
         `SELECT m."id", m."full_name", m."email", m."phone", m."gender", m."status",
-                m."joined_date", m."created_at", m."cached_paid_minor", m."cached_due_minor",
+                to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $4)::date), 'YYYY-MM-DD') AS "effective_join_date",
+                m."created_at", m."cached_paid_minor", m."cached_due_minor",
                 sub."plan_id", mp."name" AS "plan_name", mp."tier" AS "plan_tier", sub."end_date" AS "sub_end_date",
-                GREATEST(0, ($3::date - COALESCE(sub."start_date", m."joined_date", m."created_at"::date))::int) AS "days_overdue"
+                GREATEST(0, ($3::date - COALESCE(sub."start_date", m."joined_date", (m."created_at" AT TIME ZONE $4)::date))::int) AS "days_overdue"
          ${baseFrom}
          ORDER BY m."cached_due_minor" DESC, m."created_at" DESC
          LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
         pageParams,
-      ),
-    ]);
-
-    const agg = extractReturningRows<{ total_due_minor: string | number; total_count: number }>(aggRaw)[0];
-    const members: SalesPendingPaymentMemberWire[] = extractReturningRows<MemberRow>(rowsRaw).map((r) => ({
-      id: r.id, name: r.full_name, email: r.email ?? '', phone: r.phone, gender: r.gender ?? '',
-      planId: r.plan_id ?? '', plan: r.plan_name ?? SALES_UNASSIGNED_PLAN_LABEL, status: r.status,
-      joinDate: toIsoDate(r.joined_date ?? r.created_at), expiryDate: toIsoDate(r.sub_end_date),
-      paidAmount: toNonNegInt(r.cached_paid_minor), pendingAmount: toNonNegInt(r.cached_due_minor),
-      daysOverdue: toNonNegInt(r.days_overdue), createdAt: toIsoTimestamp(r.created_at),
-    }));
-    return { members, total: toNonNegInt(agg?.total_due_minor), totalCount: toNonNegInt(agg?.total_count), page, limit };
+      );
+      const members: SalesPendingPaymentMemberWire[] = extractReturningRows<MemberRow>(rowsRaw).map((r) => ({
+        id: r.id, name: r.full_name, email: r.email ?? '', phone: r.phone, gender: r.gender ?? '',
+        planId: r.plan_id ?? '', plan: r.plan_name ?? SALES_UNASSIGNED_PLAN_LABEL, status: r.status,
+        joinDate: toIsoDate(r.effective_join_date ?? r.created_at), expiryDate: toIsoDate(r.sub_end_date),
+        paidAmount: toNonNegInt(r.cached_paid_minor), pendingAmount: toNonNegInt(r.cached_due_minor),
+        daysOverdue: toNonNegInt(r.days_overdue), createdAt: toIsoTimestamp(r.created_at),
+      }));
+      return { members, total, totalCount, page, limit };
+    });
   }
 
   /** Queries member snapshots joined with latest subscription & plan; applies filter/date/search server-side. */
   async fetchAllMemberships(
-    gymId: string, branchId: string, todayDate: string, filter: SalesMembershipFilterCanonical,
+    gymId: string, branchId: string, timezone: string, todayDate: string, filter: SalesMembershipFilterCanonical,
     search: string, page: number, limit: number, dateFrom?: string, dateTo?: string,
   ): Promise<SalesAllMembershipsWireData> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const params: unknown[] = [gymId, branchId];
+    const params: unknown[] = [gymId, branchId, timezone];
     let clauses = '';
     if (filter === 'ACTIVE') {
       params.push(todayDate);
@@ -109,7 +129,7 @@ export class ManagerSalesOverviewMembershipsRepository {
     }
     if (dateFrom && dateTo) {
       params.push(dateFrom, dateTo);
-      clauses += ` AND COALESCE(m."joined_date", m."created_at"::date) BETWEEN $${params.length - 1}::date AND $${params.length}::date`;
+      clauses += ` AND COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date) BETWEEN $${params.length - 1}::date AND $${params.length}::date`;
     }
     if (search.trim()) {
       params.push(`%${escapeLikePattern(search.trim())}%`);
@@ -129,28 +149,30 @@ export class ManagerSalesOverviewMembershipsRepository {
       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL${clauses}`;
 
     const pageParams = [...params, limit, (page - 1) * limit];
-    const [countRaw, rowsRaw] = await Promise.all([
-      ds.query(`SELECT COUNT(*)::int AS "total" ${baseFrom}`, params),
-      ds.query(
+    return this.withRunner(async (runner) => {
+      const countRaw: unknown = await runner.query(`SELECT COUNT(*)::int AS "total" ${baseFrom}`, params);
+      const total = toNonNegInt(extractReturningRows<{ total: number }>(countRaw)[0]?.total);
+      if (total === 0) return { members: [], total: 0, page, limit };
+
+      const rowsRaw: unknown = await runner.query(
         `SELECT m."id", m."full_name", m."email", m."phone", m."gender", m."status",
-                m."joined_date", m."created_at", m."cached_paid_minor", m."cached_due_minor",
+                to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date), 'YYYY-MM-DD') AS "effective_join_date",
+                m."created_at", m."cached_paid_minor", m."cached_due_minor",
                 sub."plan_id", mp."name" AS "plan_name", mp."tier" AS "plan_tier", sub."end_date" AS "sub_end_date"
          ${baseFrom}
          ORDER BY m."created_at" DESC, m."full_name" ASC
          LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
         pageParams,
-      ),
-    ]);
-
-    const total = toNonNegInt(extractReturningRows<{ total: number }>(countRaw)[0]?.total);
-    const members: SalesMemberSnapshotWire[] = extractReturningRows<MemberRow>(rowsRaw).map((r) => ({
-      id: r.id, name: r.full_name, email: r.email ?? '', phone: r.phone, gender: r.gender ?? '',
-      planId: r.plan_id ?? '',
-      ...(r.plan_id && r.plan_name ? { plan: { id: r.plan_id, name: r.plan_name, tier: r.plan_tier ?? 'BRONZE' } } : {}),
-      status: r.status, joinDate: toIsoDate(r.joined_date ?? r.created_at), expiryDate: toIsoDate(r.sub_end_date),
-      paidAmount: toNonNegInt(r.cached_paid_minor), pendingAmount: toNonNegInt(r.cached_due_minor),
-      createdAt: toIsoTimestamp(r.created_at),
-    }));
-    return { members, total, page, limit };
+      );
+      const members: SalesMemberSnapshotWire[] = extractReturningRows<MemberRow>(rowsRaw).map((r) => ({
+        id: r.id, name: r.full_name, email: r.email ?? '', phone: r.phone, gender: r.gender ?? '',
+        planId: r.plan_id ?? '',
+        ...(r.plan_id && r.plan_name ? { plan: { id: r.plan_id, name: r.plan_name, tier: r.plan_tier ?? 'BRONZE' } } : {}),
+        status: r.status, joinDate: toIsoDate(r.effective_join_date ?? r.created_at), expiryDate: toIsoDate(r.sub_end_date),
+        paidAmount: toNonNegInt(r.cached_paid_minor), pendingAmount: toNonNegInt(r.cached_due_minor),
+        createdAt: toIsoTimestamp(r.created_at),
+      }));
+      return { members, total, page, limit };
+    });
   }
 }

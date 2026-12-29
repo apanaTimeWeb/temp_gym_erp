@@ -46,16 +46,36 @@ export function useManagerStaffPayrollAndAttendanceStaffMutations(
 
   const saveStaffMutation = useMutation({
     mutationFn: async (data: Omit<Partial<Staff>, 'joinDate'> & { joinDate?: string | Date; salary?: string | number; idempotencyKey: string }) => {
-      const payload: Omit<Partial<Staff>, 'joinDate'> & { joinDate?: string | Date } = {
-        ...data,
+      const pickTrimmed = (value: string | undefined) => {
+        const trimmed = value?.trim();
+        return trimmed ? trimmed : undefined;
+      };
+      const cleanPayload: Omit<Partial<Staff>, 'joinDate'> & { joinDate?: string | Date } = {
+        ...(pickTrimmed(data.name) ? { name: pickTrimmed(data.name) } : {}),
+        ...(pickTrimmed(data.email) ? { email: pickTrimmed(data.email) } : {}),
+        ...(pickTrimmed(data.phone) ? { phone: pickTrimmed(data.phone) } : {}),
+        ...(pickTrimmed(data.role) ? { role: pickTrimmed(data.role) } : {}),
         salary: ManagerInfrastructureToManagerMinorUnits(Number(data.salary || 0)),
-        advanceSalary: ManagerInfrastructureToManagerMinorUnits(Number(data.advanceSalary || 0)),
+        ...(data.gender ? { gender: data.gender } : {}),
+        ...(pickTrimmed(data.address) ? { address: pickTrimmed(data.address) } : {}),
+        ...(pickTrimmed(data.department) ? { department: pickTrimmed(data.department) } : {}),
+        ...(data.salaryType ? { salaryType: data.salaryType } : {}),
+        ...(data.paymentCycle ? { paymentCycle: data.paymentCycle } : {}),
         joinDate: data.joinDate ? new Date(data.joinDate) : new Date(),
         isActive: data.isActive ?? true,
+        ...(pickTrimmed(data.aadhaar) ? { aadhaar: pickTrimmed(data.aadhaar) } : {}),
+        ...(pickTrimmed(data.panNumber) ? { panNumber: pickTrimmed(data.panNumber) } : {}),
+        ...(pickTrimmed(data.bankAccountNumber) ? { bankAccountNumber: pickTrimmed(data.bankAccountNumber) } : {}),
+        ...(pickTrimmed(data.bankName) ? { bankName: pickTrimmed(data.bankName) } : {}),
+        ...(pickTrimmed(data.ifscCode) ? { ifscCode: pickTrimmed(data.ifscCode) } : {}),
+        ...(pickTrimmed(data.upiId) ? { upiId: pickTrimmed(data.upiId) } : {}),
+        ...(pickTrimmed(data.emergencyContactName) ? { emergencyContactName: pickTrimmed(data.emergencyContactName) } : {}),
+        ...(pickTrimmed(data.emergencyContactPhone) ? { emergencyContactPhone: pickTrimmed(data.emergencyContactPhone) } : {}),
+        ...(Array.isArray(data.certifications) ? { certifications: data.certifications } : {}),
       };
       const response = editId
-        ? await ManagerStaffPayrollAndAttendanceApi.updateStaff(editId, payload, data.idempotencyKey)
-        : await ManagerStaffPayrollAndAttendanceApi.createStaff(payload, data.idempotencyKey);
+        ? await ManagerStaffPayrollAndAttendanceApi.updateStaff(editId, cleanPayload, data.idempotencyKey)
+        : await ManagerStaffPayrollAndAttendanceApi.createStaff(cleanPayload, data.idempotencyKey);
       return requireSuccess(response, t('TEXT_GENERIC_ERROR'));
     },
     onMutate: () => setSaving(true),
@@ -99,22 +119,12 @@ export function useManagerStaffPayrollAndAttendanceStaffMutations(
 
   const saveStaff = async (data: Omit<Partial<Staff>, 'joinDate'> & { joinDate?: string | Date; salary?: string | number }) => {
     const fingerprint = JSON.stringify({
-      editId: editId ?? 'create',
-      name: data.name ?? '',
-      email: data.email ?? '',
-      phone: data.phone ?? '',
-      role: data.role ?? '',
-      salary: Number(data.salary || 0),
-      advanceSalary: Number(data.advanceSalary || 0),
-      isActive: data.isActive ?? true,
+      editId: editId ?? 'create', name: data.name ?? '', email: data.email ?? '', phone: data.phone ?? '', role: data.role ?? '',
+      salary: Number(data.salary || 0), advanceSalary: Number(data.advanceSalary || 0), isActive: data.isActive ?? true,
       joinDate: data.joinDate instanceof Date ? data.joinDate.toISOString() : (data.joinDate ?? ''),
-      aadhaar: data.aadhaar ?? '',
-      upiId: data.upiId ?? '',
-      bankAccountNumber: data.bankAccountNumber ?? '',
+      aadhaar: data.aadhaar ?? '', upiId: data.upiId ?? '', bankAccountNumber: data.bankAccountNumber ?? '',
     });
-    const idempotencyKey = saveIntentKeyRef.current?.fingerprint === fingerprint
-      ? saveIntentKeyRef.current.key
-      : ManagerInfrastructureIdempotency();
+    const idempotencyKey = saveIntentKeyRef.current?.fingerprint === fingerprint ? saveIntentKeyRef.current.key : ManagerInfrastructureIdempotency();
     saveIntentKeyRef.current = { fingerprint, key: idempotencyKey };
     return saveStaffMutation.mutateAsync({ ...data, idempotencyKey });
   };

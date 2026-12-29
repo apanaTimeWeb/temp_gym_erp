@@ -56,6 +56,7 @@
     "DRAWER_SEND_REPLY": "भेजें",
     "DRAWER_REPLY_PLACEHOLDER": "एडमिन को अपना उत्तर लिखें...",
     "DRAWER_ADMIN_ROLE_SUFFIX": "(एडमिन)",
+    "DRAWER_TICKET_CLOSED_NOTICE": "यह टिकट बंद हो चुका है और अब इस पर उत्तर नहीं भेजा जा सकता।",
     "ERROR_LOAD_TITLE": "सहायता टिकट लोड करने में विफल",
     "ERROR_LOAD_RETRY": "पुनः प्रयास करें",
     "TEXT_404_TITLE": "सहायता टिकट नहीं मिला",

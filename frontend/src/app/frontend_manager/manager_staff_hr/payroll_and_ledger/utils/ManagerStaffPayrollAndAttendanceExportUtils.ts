@@ -14,10 +14,16 @@ function escapeManagerCsv(value: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-/** Utility-only CSV formatter retained for its isolated unit contract; no payroll mutation/view-model action exposes it. */
-export function downloadManagerStaffPayrollAndAttendanceStaffCsv(staff: Staff[]): void {
-  const columns = ['Name', 'Email', 'Phone', 'Role', 'Salary', 'Branch', 'Join Date'];
-  const rows = staff.map((member) => [member.name, member.email, member.phone, member.role, member.salary, member.branch, member.joinDate]);
+import { ManagerStaffPayrollAndAttendanceFormatCurrency } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/utils/ManagerStaffPayrollAndAttendanceFormatters';
+
+function formatMajorDecimal(amountMinor: number): string {
+  return Number.isFinite(amountMinor) ? (amountMinor / 100).toFixed(2) : '0.00';
+}
+
+/** Utility-only CSV formatter retained for its isolated unit contract; exports major decimals with explicit currency label. */
+export function downloadManagerStaffPayrollAndAttendanceStaffCsv(staff: Staff[], currencyCode = 'INR'): void {
+  const columns = ['Name', 'Email', 'Phone', 'Role', `Salary (${currencyCode})`, 'Branch', 'Join Date'];
+  const rows = staff.map((member) => [member.name, member.email, member.phone, member.role, formatMajorDecimal(member.salary), member.branch, member.joinDate]);
   const csv = [columns, ...rows].map((row) => row.map(escapeManagerCsv).join(',')).join('\r\n');
   const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -28,17 +34,17 @@ export function downloadManagerStaffPayrollAndAttendanceStaffCsv(staff: Staff[])
   URL.revokeObjectURL(url);
 }
 
-/** Opens a printable payslip from query-backed payroll data. */
-/**
- * @description Transforms or formats hr data without owning server state or cross-feature business behavior.
- * @dependencies Uses feature-local utilities/constants and approved platform APIs only.
- * @edge-case Preserves documented nullish, invalid, masked, and timezone-safe fallback behavior.
- */
-export function printManagerStaffPayrollAndAttendancePayslip(payroll: { id: string; month: string; amount: number; netPayable: number; paidAmount: number; pendingAmount: number; status: string; deductions: { tds: number; pf: number; esi: number; other: number }; staff?: { name: string; role: string } }): void {
+/** Opens a printable payslip from query-backed payroll data (converts minor units to formatted major currency once). */
+export function printManagerStaffPayrollAndAttendancePayslip(
+  payroll: { id: string; month: string; amount: number; netPayable: number; paidAmount: number; pendingAmount: number; status: string; deductions: { tds: number; pf: number; esi: number; other: number }; staff?: { name: string; role: string } },
+  currencyCode = 'INR',
+  locale = 'en-IN',
+): void {
+  const fmt = (minor: number) => escapeHtml(ManagerStaffPayrollAndAttendanceFormatCurrency(minor, currencyCode, locale));
   const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
   const windowRef = window.open('', '_blank', 'width=800,height=900');
   if (!windowRef) return;
   windowRef.opener = null;
-  windowRef.document.write(`<!doctype html><html><head><title>Payslip ${escapeHtml(payroll.id)}</title></head><body><h1>GymSmart Payslip</h1><p><strong>Employee:</strong> ${escapeHtml(payroll.staff?.name ?? payroll.staff?.role ?? payroll.id)}</p><p><strong>Month:</strong> ${escapeHtml(payroll.month)}</p><table><tr><td>Gross</td><td>${payroll.amount}</td></tr><tr><td>TDS</td><td>${payroll.deductions.tds}</td></tr><tr><td>PF</td><td>${payroll.deductions.pf}</td></tr><tr><td>ESI</td><td>${payroll.deductions.esi}</td></tr><tr><td>Other</td><td>${payroll.deductions.other}</td></tr><tr><td>Net Payable</td><td>${payroll.netPayable}</td></tr><tr><td>Paid</td><td>${payroll.paidAmount}</td></tr><tr><td>Pending</td><td>${payroll.pendingAmount}</td></tr><tr><td>Status</td><td>${escapeHtml(payroll.status)}</td></tr></table><script>window.print();</script></body></html>`);
+  windowRef.document.write(`<!doctype html><html><head><title>Payslip ${escapeHtml(payroll.id)}</title></head><body><h1>GymSmart Payslip</h1><p><strong>Employee:</strong> ${escapeHtml(payroll.staff?.name ?? payroll.staff?.role ?? payroll.id)}</p><p><strong>Month:</strong> ${escapeHtml(payroll.month)}</p><table><tr><td>Gross</td><td>${fmt(payroll.amount)}</td></tr><tr><td>TDS</td><td>${fmt(payroll.deductions.tds)}</td></tr><tr><td>PF</td><td>${fmt(payroll.deductions.pf)}</td></tr><tr><td>ESI</td><td>${fmt(payroll.deductions.esi)}</td></tr><tr><td>Other</td><td>${fmt(payroll.deductions.other)}</td></tr><tr><td>Net Payable</td><td>${fmt(payroll.netPayable)}</td></tr><tr><td>Paid</td><td>${fmt(payroll.paidAmount)}</td></tr><tr><td>Pending</td><td>${fmt(payroll.pendingAmount)}</td></tr><tr><td>Status</td><td>${escapeHtml(payroll.status)}</td></tr></table><script>window.print();</script></body></html>`);
   windowRef.document.close();
 }

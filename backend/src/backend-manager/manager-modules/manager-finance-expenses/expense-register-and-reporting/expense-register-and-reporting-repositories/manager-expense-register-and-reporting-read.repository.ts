@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
@@ -31,13 +32,31 @@ const SELECT_EXPENSE_COLS = `
 export class ManagerExpenseRegisterAndReportingReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(
+    work: (query: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>,
+  ): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, params) => runner.query(sql, params));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Reads tenant IANA business_timezone from tenant_settings with Asia/Kolkata fallback (Rule 71). */
   async findBusinessTimezone(gymId: string): Promise<string> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows: unknown = await ds.query(
-      `SELECT ts."business_timezone" FROM "tenant_settings" ts
-       WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL LIMIT 1`,
-      [gymId],
+    const rows = await this.withRunner((query) =>
+      query(
+        `SELECT ts."business_timezone" FROM "tenant_settings" ts
+         WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL
+         ORDER BY ts."updated_at" DESC
+         LIMIT 1`,
+        [gymId],
+      ),
     );
     const tz = extractReturningRows<{ business_timezone?: string }>(rows)[0]?.business_timezone;
     return tz && isValidIanaTimezone(tz) ? tz : 'Asia/Kolkata';
@@ -45,41 +64,43 @@ export class ManagerExpenseRegisterAndReportingReadRepository {
 
   /** Fetches paginated non-rejected expense rows matching filters and total count. */
   async findPaginated(input: ExpenseListFilterCriteria): Promise<{ rows: RawManagerExpenseRow[]; total: number }> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const { whereSql, params } = this.buildWhereClause(input);
     const orderCol = MANAGER_EXPENSE_SORT_COLUMNS[input.sortBy] ?? 'e."expense_date"';
     const orderDir = input.sortOrder === 'asc' ? 'ASC' : 'DESC';
 
-    const countRaw: unknown = await ds.query(
-      `SELECT COUNT(*)::int AS "total" FROM "expenses" e WHERE ${whereSql}`,
-      params,
-    );
-    const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
-    if (total === 0) return { rows: [], total: 0 };
+    return this.withRunner(async (query) => {
+      const countRaw = await query(
+        `SELECT COUNT(*)::int AS "total" FROM "expenses" e WHERE ${whereSql}`,
+        params,
+      );
+      const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
 
-    const offset = (input.page - 1) * input.limit;
-    const listParams = [...params, input.limit, offset];
-    const rowsRaw: unknown = await ds.query(
-      `SELECT ${SELECT_EXPENSE_COLS}
-       FROM "expenses" e
-       WHERE ${whereSql}
-       ORDER BY ${orderCol} ${orderDir} NULLS LAST, e."id" ASC
-       LIMIT $${listParams.length - 1}::int OFFSET $${listParams.length}::int`,
-      listParams,
-    );
-    return { rows: extractReturningRows<RawManagerExpenseRow>(rowsRaw), total };
+      const offset = (input.page - 1) * input.limit;
+      const listParams = [...params, input.limit, offset];
+      const rowsRaw = await query(
+        `SELECT ${SELECT_EXPENSE_COLS}
+         FROM "expenses" e
+         WHERE ${whereSql}
+         ORDER BY ${orderCol} ${orderDir} NULLS LAST, e."id" ASC
+         LIMIT $${listParams.length - 1}::int OFFSET $${listParams.length}::int`,
+        listParams,
+      );
+      return { rows: extractReturningRows<RawManagerExpenseRow>(rowsRaw), total };
+    });
   }
 
   /** Fetches one active expense record strictly within caller gym_id + branch_id scope. */
   async findById(gymId: string, branchId: string, id: string): Promise<RawManagerExpenseRow | null> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rowsRaw: unknown = await ds.query(
-      `SELECT ${SELECT_EXPENSE_COLS}
-       FROM "expenses" e
-       WHERE e."id" = $1::uuid AND e."gym_id" = $2::uuid AND e."branch_id" = $3::uuid
-         AND e."status" IN ('DRAFT', 'PENDING', 'APPROVED') AND e."deleted_at" IS NULL
-       LIMIT 1`,
-      [id, gymId, branchId],
+    const rowsRaw = await this.withRunner((query) =>
+      query(
+        `SELECT ${SELECT_EXPENSE_COLS}
+         FROM "expenses" e
+         WHERE e."id" = $1::uuid AND e."gym_id" = $2::uuid AND e."branch_id" = $3::uuid
+           AND e."status" IN ('DRAFT', 'PENDING', 'APPROVED') AND e."deleted_at" IS NULL
+         LIMIT 1`,
+        [id, gymId, branchId],
+      ),
     );
     return extractReturningRows<RawManagerExpenseRow>(rowsRaw)[0] ?? null;
   }
@@ -90,19 +111,20 @@ export class ManagerExpenseRegisterAndReportingReadRepository {
     monthFrom: string,
     monthTo: string,
   ): Promise<RawManagerExpenseStatsRow | undefined> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const { whereSql, params } = this.buildWhereClause(input);
     const mFromIdx = params.length + 1;
     const mToIdx = params.length + 2;
-    const statsRaw: unknown = await ds.query(
-      `SELECT
-         COALESCE(SUM(e."amount_minor"), 0)::bigint::text AS "total_amount_minor",
-         COALESCE(SUM(CASE WHEN e."status" = 'APPROVED' THEN e."amount_minor" ELSE 0 END), 0)::bigint::text AS "paid_amount_minor",
-         COALESCE(SUM(CASE WHEN e."status" IN ('PENDING', 'DRAFT') THEN e."amount_minor" ELSE 0 END), 0)::bigint::text AS "pending_amount_minor",
-         COALESCE(SUM(CASE WHEN e."expense_date" BETWEEN $${mFromIdx}::date AND $${mToIdx}::date THEN e."amount_minor" ELSE 0 END), 0)::bigint::text AS "this_month_amount_minor"
-       FROM "expenses" e
-       WHERE ${whereSql}`,
-      [...params, monthFrom, monthTo],
+    const statsRaw = await this.withRunner((query) =>
+      query(
+        `SELECT
+           COALESCE(SUM(e."amount_minor"), 0)::bigint::text AS "total_amount_minor",
+           COALESCE(SUM(CASE WHEN e."status" = 'APPROVED' THEN e."amount_minor" ELSE 0 END), 0)::bigint::text AS "paid_amount_minor",
+           COALESCE(SUM(CASE WHEN e."status" IN ('PENDING', 'DRAFT') THEN e."amount_minor" ELSE 0 END), 0)::bigint::text AS "pending_amount_minor",
+           COALESCE(SUM(CASE WHEN e."expense_date" BETWEEN $${mFromIdx}::date AND $${mToIdx}::date THEN e."amount_minor" ELSE 0 END), 0)::bigint::text AS "this_month_amount_minor"
+         FROM "expenses" e
+         WHERE ${whereSql}`,
+        [...params, monthFrom, monthTo],
+      ),
     );
     return extractReturningRows<RawManagerExpenseStatsRow>(statsRaw)[0];
   }

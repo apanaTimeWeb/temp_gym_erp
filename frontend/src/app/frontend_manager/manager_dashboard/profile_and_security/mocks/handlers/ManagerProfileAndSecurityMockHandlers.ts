@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Module-isolated MSW handlers for profile_and_security with ApiResponse symmetry, StatusCodes, and Idempotency-Key checks.
+// RESPONSIBILITY: Module-isolated MSW handlers for profile_and_security with ApiResponse symmetry, validation, StatusCodes, and Idempotency-Key checks.
 import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
@@ -15,14 +15,14 @@ function buildProfileMockApiUrl(path: string): string {
   return `*${path}`;
 }
 
-function missingIdempotencyKeyResponse() {
+function badRequest(errorCode: string, message: string) {
   return HttpResponse.json(
     {
       success: false,
       requestId: crypto.randomUUID(),
       statusCode: StatusCodes.BAD_REQUEST,
-      errorCode: 'IDEMPOTENCY_KEY_REQUIRED',
-      message: 'Idempotency-Key header is required',
+      errorCode,
+      message,
       data: null,
     },
     { status: StatusCodes.BAD_REQUEST },
@@ -41,34 +41,38 @@ export const managerProfileHandlers = [
       requestId: crypto.randomUUID(),
       statusCode: StatusCodes.OK,
       message: 'Profile fetched',
-      data: profileDb,
+      data: structuredClone(profileDb),
     }),
   ),
 
   http.patch(buildProfileMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), async ({ request }) => {
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    if (!idempotencyKey || !idempotencyKey.trim()) return missingIdempotencyKeyResponse();
+    if (!idempotencyKey || !idempotencyKey.trim()) {
+      return badRequest('IDEMPOTENCY_KEY_REQUIRED', 'Idempotency-Key header is required');
+    }
 
-    const body = (await request.json()) as Partial<UpdateManagerProfileAndSecurityPayload>;
-    if (!body?.name?.trim() || body.name.trim().length < 2) {
-      return HttpResponse.json(
-        {
-          success: false,
-          requestId: crypto.randomUUID(),
-          statusCode: StatusCodes.BAD_REQUEST,
-          errorCode: 'BAD_REQUEST',
-          message: 'Full name must be at least 2 characters',
-          data: null,
-        },
-        { status: StatusCodes.BAD_REQUEST },
-      );
+    let body: Partial<UpdateManagerProfileAndSecurityPayload>;
+    try {
+      body = (await request.json()) as Partial<UpdateManagerProfileAndSecurityPayload>;
+    } catch {
+      return badRequest('VALIDATION_ERROR', 'Request body must be valid JSON.');
+    }
+
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    if (name.length < 2 || name.length > 120) {
+      return badRequest('PROFILE.ACCOUNT.INVALID_NAME', 'Full name must be between 2 and 120 characters.');
+    }
+    const phone = typeof body?.phone === 'string' ? body.phone.trim() : '';
+    const digits = phone.replace(/\D/g, '').length;
+    if (body?.phone !== undefined && (digits < 7 || phone.length > 32)) {
+      return badRequest('PROFILE.ACCOUNT.INVALID_PHONE', 'Phone number must be between 7 and 32 characters.');
     }
 
     profileDb = {
       ...profileDb,
-      name: body.name.trim(),
-      phone: body.phone?.trim() ?? profileDb.phone,
-      avatarInitial: body.name.trim().charAt(0).toUpperCase(),
+      name,
+      phone: phone || profileDb.phone,
+      avatarInitial: name.charAt(0).toUpperCase(),
     };
 
     return HttpResponse.json({
@@ -76,27 +80,34 @@ export const managerProfileHandlers = [
       requestId: crypto.randomUUID(),
       statusCode: StatusCodes.OK,
       message: 'Profile updated successfully',
-      data: profileDb,
+      data: structuredClone(profileDb),
     });
   }),
 
   http.patch(buildProfileMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.PASSWORD), async ({ request }) => {
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    if (!idempotencyKey || !idempotencyKey.trim()) return missingIdempotencyKeyResponse();
+    if (!idempotencyKey || !idempotencyKey.trim()) {
+      return badRequest('IDEMPOTENCY_KEY_REQUIRED', 'Idempotency-Key header is required');
+    }
 
-    const body = (await request.json()) as Partial<UpdateManagerPasswordPayload>;
-    if (!body?.currentPassword || !body?.newPassword || body.newPassword.length < 8) {
-      return HttpResponse.json(
-        {
-          success: false,
-          requestId: crypto.randomUUID(),
-          statusCode: StatusCodes.BAD_REQUEST,
-          errorCode: 'BAD_REQUEST',
-          message: 'Valid current and new passwords are required',
-          data: null,
-        },
-        { status: StatusCodes.BAD_REQUEST },
-      );
+    let body: Partial<UpdateManagerPasswordPayload>;
+    try {
+      body = (await request.json()) as Partial<UpdateManagerPasswordPayload>;
+    } catch {
+      return badRequest('VALIDATION_ERROR', 'Request body must be valid JSON.');
+    }
+
+    const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
+    const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
+    const confirmPassword = typeof body?.confirmPassword === 'string' ? body.confirmPassword : '';
+    if (!currentPassword || newPassword.length < 8 || newPassword.length > 128) {
+      return badRequest('BAD_REQUEST', 'Valid current and new passwords are required');
+    }
+    if (confirmPassword && confirmPassword !== newPassword) {
+      return badRequest('PROFILE.PASSWORD.MISMATCH', 'New password and confirmation do not match.');
+    }
+    if (newPassword === currentPassword) {
+      return badRequest('PROFILE.PASSWORD.UNCHANGED', 'New password must be different from the current password.');
     }
 
     return HttpResponse.json({

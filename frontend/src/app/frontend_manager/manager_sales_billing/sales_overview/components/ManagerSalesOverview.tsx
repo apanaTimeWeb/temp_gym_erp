@@ -8,13 +8,13 @@ import { ManagerEnvConfig } from '@/app/frontend_manager/manager_sales_billing/s
 
 import ManagerSalesOverviewEmptyState from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewEmptyState';
 import { useManagerSalesOverviewLogic } from '@/app/frontend_manager/manager_sales_billing/sales_overview/hooks/useManagerSalesOverviewLogic';
-import { ManagerSalesOverviewFormatCurrency, ManagerSalesOverviewFormatKpi } from '@/app/frontend_manager/manager_sales_billing/sales_overview/utils/ManagerSalesOverviewFormatters';
+import { ManagerSalesOverviewFormatCurrency, ManagerSalesOverviewFormatKpi, ManagerSalesOverviewMinorToMajor } from '@/app/frontend_manager/manager_sales_billing/sales_overview/utils/ManagerSalesOverviewFormatters';
 import type { OverviewDataPoint } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview.types';
 
 
 /**
  * @description Renders/orchestrates the ManagerSalesOverview user interface for the sales module without owning sibling business logic.
- * @dependencies @/app/frontend_manager/manager_sales_billing/manager_sales_utils/ManagerSalesOverviewFormatters; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_constants/ManagerEnvConfig; @/app/frontend_manager/manager_sales_billing/manager_sales_hooks/useManagerSalesOverviewLogic; @/app/frontend_manager/manager_sales_billing/manager_sales_types/ManagerSalesOverviewTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 const Chart = dynamic(() => import('react-apexcharts'), {
@@ -57,7 +57,7 @@ export default function ManagerSalesOverview() {
       categories: overviewData.map((d: OverviewDataPoint) => d.month),
       labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } },
       axisBorder: { show: false }, axisTicks: { show: false } },
-    yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' }, formatter: (v: number) => ManagerSalesOverviewFormatKpi(v, locale) } },
+    yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' }, formatter: (v: number) => ManagerSalesOverviewFormatKpi(ManagerSalesOverviewMinorToMajor(v, ManagerEnvConfig.currencyCode), locale) } },
     legend: { labels: { colors: 'var(--text-secondary)' }, position: 'top' as const },
     dataLabels: { enabled: false },
     plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } } };

@@ -28,15 +28,25 @@ function serializeOptionalDate(value: string | Date | undefined): string | undef
   return value instanceof Date ? value.toISOString() : value;
 }
 
+function buildCleanQuery(params?: Record<string, string>): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params ?? {})) {
+    const trimmed = typeof v === 'string' ? v.trim() : '';
+    if (trimmed.length > 0 && !((k === 'status' || k === 'role') && trimmed.toUpperCase() === 'ALL')) {
+      qs.set(k, trimmed);
+    }
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
 export const ManagerStaffPayrollAndAttendanceApi = {
   fetchStaff: async (params?: Record<string, string>): Promise<ApiResponse<{ staff: Staff[]; total: number }>> => {
-    const query = new URLSearchParams(params || {}).toString();
-    return apiFetch(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}${query ? `?${query}` : ''}`, { dataSchema: z.object({ staff: z.array(payrollStaffProjectionSchema), total: z.number() }) });
+    return apiFetch(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}${buildCleanQuery(params)}`, { dataSchema: z.object({ staff: z.array(payrollStaffProjectionSchema), total: z.number() }) });
   },
 
   fetchPayrolls: async (params?: Record<string, string>): Promise<ApiResponse<{ payrolls: Payroll[]; total: number }>> => {
-    const query = new URLSearchParams(params || {}).toString();
-    return apiFetch(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE}${query ? `?${query}` : ''}`, { dataSchema: z.object({ payrolls: z.array(payrollSchema), total: z.number() }) });
+    return apiFetch(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE}${buildCleanQuery(params)}`, { dataSchema: z.object({ payrolls: z.array(payrollSchema), total: z.number() }) });
   },
 
   generatePayrolls: async (month: string, idempotencyKey: string): Promise<ApiResponse<{ payrolls: Payroll[] }>> => {

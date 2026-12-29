@@ -8,6 +8,7 @@ import { UserRole } from '@/core/constants/auth.roles.constants';
 import {
   MembershipInvalidDateRangeException,
   MembershipMemberBlacklistedException,
+  MembershipPlanDuplicateException,
   MembershipPlanFreezeDisallowedException,
   MembershipPlanInUseException,
   MembershipQueryFailedException,
@@ -125,5 +126,30 @@ describe('ManagerMembershipLifecycle', () => {
     const res = await h.plansService.createChangeRequest(ACTOR, { planId: HARNESS_PLAN_ID, note: 'Corporate discount' }, IDEM_KEY);
     expect(res.statusCode).toBe(HttpStatus.CREATED);
     expect(res.body.data).toEqual({ requestId: '99999999-9999-4999-8999-999999999999', status: 'PENDING' });
+  });
+
+  it('rejects impossible civil dates on activate/renew/freeze and maps PG 23505 to 409', async () => {
+    const h = await createMembershipLifecycleHarness();
+    await expect(
+      h.orchestrator.activateMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, planId: HARNESS_PLAN_ID, startDate: '2026-02-31' }, IDEM_KEY),
+    ).rejects.toThrow(MembershipInvalidDateRangeException);
+    await expect(
+      h.orchestrator.renewMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, planId: HARNESS_PLAN_ID, newExpiryDate: '2026-04-31' }, IDEM_KEY),
+    ).rejects.toThrow(MembershipInvalidDateRangeException);
+    await expect(
+      h.orchestrator.freezeMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, freezeFrom: '2026-02-30', freezeUntil: '2026-03-05' }, IDEM_KEY),
+    ).rejects.toThrow(MembershipInvalidDateRangeException);
+
+    h.plansRepo.insertPlan.mockRejectedValueOnce({ driverError: { code: '23505' } });
+    await expect(
+      h.plansService.createPlan(
+        ACTOR,
+        {
+          name: 'Dup Plan', tier: 'GOLD' as never, price1Month: 100000, price3Month: 270000,
+          price6Month: 500000, price12Month: 900000, isActive: true,
+        },
+        IDEM_KEY,
+      ),
+    ).rejects.toThrow(MembershipPlanDuplicateException);
   });
 });

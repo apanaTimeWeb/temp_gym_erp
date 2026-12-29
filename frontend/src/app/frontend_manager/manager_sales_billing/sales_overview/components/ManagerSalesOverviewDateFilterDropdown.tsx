@@ -44,12 +44,12 @@ function resolvePresetDates(range: ManagerSalesOverviewDateRange): { startDate: 
       };
     case 'last_3_months':
       return {
-        startDate: toDateInputValue(new Date(now.getFullYear(), now.getMonth() - 3, 1)),
+        startDate: toDateInputValue(new Date(now.getFullYear(), now.getMonth() - 2, 1)),
         endDate: toDateInputValue(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
       };
     case 'last_6_months':
       return {
-        startDate: toDateInputValue(new Date(now.getFullYear(), now.getMonth() - 6, 1)),
+        startDate: toDateInputValue(new Date(now.getFullYear(), now.getMonth() - 5, 1)),
         endDate: toDateInputValue(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
       };
     case 'this_year':

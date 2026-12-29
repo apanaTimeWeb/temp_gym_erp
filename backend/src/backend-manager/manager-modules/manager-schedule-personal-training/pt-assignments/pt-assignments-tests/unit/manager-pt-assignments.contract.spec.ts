@@ -3,6 +3,8 @@
 
 import {
   computePackageEndDate,
+  escapePtLikePattern,
+  isValidPtCivilDate,
   resolveTrainerAvailability,
 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-domain/manager-pt-assignments.domain';
 import {
@@ -22,10 +24,19 @@ describe('ManagerPtAssignments Contracts', () => {
     ]);
   });
 
-  it('computes package endDate in UTC and classifies trainer availability', () => {
+  it('computes package endDate in UTC, validates civil dates, escapes ILIKE, and classifies trainer availability', () => {
+    expect(isValidPtCivilDate('2026-02-31')).toBe(false);
+    expect(isValidPtCivilDate('2024-02-29')).toBe(true);
+    expect(() => computePackageEndDate('2026-02-31', 30)).toThrow();
+    expect(escapePtLikePattern('100%_off\\x')).toBe('100\\%\\_off\\\\x');
     expect(computePackageEndDate('2026-12-01', 30)).toBe('2026-12-31');
     expect(resolveTrainerAvailability(14)).toBe('Available');
     expect(resolveTrainerAvailability(15)).toBe('Fully Booked');
+  });
+
+  it('guards invalid created_at Date instances in toPtAssignmentWire', () => {
+    const wire = toPtAssignmentWire({ ...buildSeededPtAssignmentRow(), created_at: new Date('invalid'), start_date: null, end_date: null });
+    expect(wire.startDate).toBe('1970-01-01');
   });
 
   it('renders RAG markdown projections cleanly across PT views', () => {

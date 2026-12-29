@@ -15,6 +15,8 @@ import {
   MinLength,
 } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import {
   AUTOMATION_LIMITS,
   AUTOMATION_PATTERNS,
@@ -25,7 +27,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-repositories/communication-automation.entity';
 
 const sanitizeText = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim() : value;
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 /** Request payload for POST /api/v1/manager/communications/automations. */
 export class CreateCommAutomationDto {

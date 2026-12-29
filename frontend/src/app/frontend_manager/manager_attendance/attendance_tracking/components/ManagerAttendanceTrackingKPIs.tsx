@@ -23,6 +23,7 @@ export default function ManagerAttendanceTrackingKPIs() {
       if (range === 'last_3_months') return t('COPY_CHECK_INS_LAST_3_MONTHS');
       if (range === 'this_year') return t('COPY_CHECK_INS_THIS_YEAR');
       if (range === 'custom') return t('COPY_CHECK_INS_PERIOD');
+      if (range === 'this_month') return t('COPY_CHECK_INS_THIS_MONTH');
       return t('COPY_TODAY_S_CHECK_INS');
     }
     if (key === 'member') return t('COPY_MEMBER_CHECK_INS');

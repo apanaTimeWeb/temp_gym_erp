@@ -137,6 +137,7 @@ export default function ManagerTrainerScheduleShiftModal() {
                   />
                 )}
               />
+              {errors.substituteTrainerId && <p id="managerscheduleshiftmodal-substituteTrainerId-error" role="alert" className="text-xs text-danger-text mt-1">{errors.substituteTrainerId.message}</p>}
             </div>
           )}
           <div>

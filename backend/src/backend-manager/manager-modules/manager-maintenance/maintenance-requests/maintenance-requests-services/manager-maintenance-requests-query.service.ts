@@ -13,6 +13,7 @@ import {
   MAINTENANCE_LIMITS,
   MAINTENANCE_PATTERNS,
 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-constants/manager-maintenance-requests.constants';
+import { isValidMaintenanceCivilDate } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-domain/manager-maintenance-requests.domain';
 import {
   MaintenanceInvalidDateRangeException,
   MaintenanceInvalidIdException,
@@ -48,6 +49,12 @@ export class ManagerMaintenanceRequestsQueryService {
   ) {}
 
   private assertValidBounds(startDate?: string, endDate?: string): void {
+    if (startDate && !isValidMaintenanceCivilDate(startDate)) {
+      throw new MaintenanceInvalidDateRangeException();
+    }
+    if (endDate && !isValidMaintenanceCivilDate(endDate)) {
+      throw new MaintenanceInvalidDateRangeException();
+    }
     if (startDate && endDate && startDate > endDate) {
       throw new MaintenanceInvalidDateRangeException();
     }

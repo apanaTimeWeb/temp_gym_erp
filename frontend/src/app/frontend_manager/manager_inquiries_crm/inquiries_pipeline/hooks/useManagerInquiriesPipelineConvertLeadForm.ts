@@ -11,7 +11,7 @@ import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_mana
 import { getManagerInquiriesPipelineErrorMessage, ManagerInquiriesPipelineDomainError } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineDomainError';
 import { showManagerInquiriesPipelineErrorToast } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineErrorToast';
 
-import { MANAGER_INQUIRY_ACTIVE_STATUS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline.constants';
+import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { INQUIRIES_CYCLE_LABELS, INQUIRIES_GENDER_OPTIONS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_convert.constants';
 import { ManagerInquiriesPipelineCalculatePriceForCycle as getPriceForCycleSnapshot } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineCalculatePriceForCycle';
 import { EMPTY_CONVERT_FORM } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_form_defaults.constants';
@@ -68,7 +68,7 @@ const CONVERT_FORM_FIELDS = new Set<keyof ConvertLeadFormValues>(['name', 'email
 /** @description Owns lead conversion form lifecycle, backend 400 validationError mapping, and unsaved-change protection. */
 export function useManagerInquiriesPipelineConvertLeadForm() {
   const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
-  const { convertLead: activeLead, closeConvert, updateStatus, convertLeadMutation } = useManagerInquiriesPipelineLogic();
+  const { convertLead: activeLead, closeConvert, convertLeadMutation } = useManagerInquiriesPipelineLogic();
   const { data: plansData, isPending: plansLoading, isError: plansError, refetch: refetchPlans } = useInquiryPlansSnapshotQuery();
   const plans = useMemo(() => (plansData || []) as PlanSnapshot[], [plansData]);
   const form = useForm<ConvertLeadFormValues>({ resolver: zodResolver(managerConvertLeadFormSchema), defaultValues: EMPTY_CONVERT_FORM });
@@ -114,8 +114,17 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
     setSaving(true);
     try {
       const total = data.totalAmount || 0; const paid = data.paidAmount || 0; const pendingAmount = Math.max(0, total - paid);
-      const res = await convertLeadMutation({ id: activeLead.id, data: { ...data, pendingAmount, status: MANAGER_INQUIRY_ACTIVE_STATUS } });
-      await updateStatus(activeLead.id, 'CONVERTED');
+      const payload: Record<string, unknown> = {
+        name: data.name, ...(data.email ? { email: data.email } : {}), phone: data.phone,
+        ...(data.address ? { address: data.address } : {}), ...(data.aadhaar ? { aadhaar: data.aadhaar } : {}),
+        gender: data.gender, billingCycle: data.billingCycle,
+        ...(data.billingCycle === 'CUSTOM' && data.customDays ? { customDays: data.customDays } : {}),
+        planId: data.planId, joinDate: data.joinDate, ...(data.expiryDate ? { expiryDate: data.expiryDate } : {}),
+        paidAmountMinor: Math.trunc(paid), currency: ManagerEnvConfig.currencyCode,
+        ...(data.paymentMethod ? { paymentMethod: data.paymentMethod } : {}),
+        ...(data.medicalHistory ? { medicalHistory: data.medicalHistory } : {}),
+      };
+      const res = await convertLeadMutation({ id: activeLead.id, data: payload });
       const planName = plans.find((plan) => String(plan.id) === String(data.planId))?.name || 'Membership';
       setSuccessData({ gymId: res?.data?.memberId || '—', name: data.name, phone: data.phone, planName, joinDate: data.joinDate || '', expiryDate: data.expiryDate || '', paidAmount: paid, pendingAmount, aadhaar: data.aadhaar });
       reset(data);

@@ -34,6 +34,19 @@ export interface GrievanceDomainModel {
   readonly updatedAt: Date;
 }
 
+/** Validates that a YYYY-MM-DD string represents a real calendar date (rejects e.g. 2026-02-31). */
+export function isValidGrievanceCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y = 0, m = 0, d = 0] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    !Number.isNaN(dt.getTime()) &&
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
 /** Shifts a YYYY-MM-DD calendar date by signed delta days without local timezone drift. */
 function shiftIsoDate(isoDate: string, deltaDays: number): string {
   const [y = 1970, m = 1, d = 1] = isoDate.split('-').map(Number);

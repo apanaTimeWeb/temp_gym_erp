@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -35,6 +36,21 @@ const PAYMENT_JOINS = `
 export class ManagerFinancePaymentsAndSummaryPaymentsRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(
+    work: (query: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>,
+  ): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, params) => runner.query(sql, params));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Returns filtered, paginated payment rows plus exact total count. */
   async findPaginated(
     input: FinancePaymentsFilterInput,
@@ -42,25 +58,26 @@ export class ManagerFinancePaymentsAndSummaryPaymentsRepository {
     const built = this.buildWhereClause(input);
     if (!built) return { rows: [], total: 0 };
 
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const countRaw: unknown = await ds.query(
-      `SELECT COUNT(*)::int AS "total" FROM "payments" p ${PAYMENT_JOINS} WHERE ${built.whereSql}`,
-      built.params,
-    );
-    const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
-    if (total === 0) return { rows: [], total: 0 };
+    return this.withRunner(async (query) => {
+      const countRaw = await query(
+        `SELECT COUNT(*)::int AS "total" FROM "payments" p ${PAYMENT_JOINS} WHERE ${built.whereSql}`,
+        built.params,
+      );
+      const total = Number(extractReturningRows<{ total: number }>(countRaw)[0]?.total ?? 0);
+      if (total === 0) return { rows: [], total: 0 };
 
-    const offset = (input.page - 1) * input.limit;
-    const listParams = [...built.params, input.limit, offset];
-    const rowsRaw: unknown = await ds.query(
-      `SELECT ${SELECT_PAYMENT_COLS}
-       FROM "payments" p ${PAYMENT_JOINS}
-       WHERE ${built.whereSql}
-       ORDER BY COALESCE(p."paid_at", p."created_at") DESC, p."id" ASC
-       LIMIT $${listParams.length - 1}::int OFFSET $${listParams.length}::int`,
-      listParams,
-    );
-    return { rows: extractReturningRows<RawFinancePaymentRow>(rowsRaw), total };
+      const offset = (input.page - 1) * input.limit;
+      const listParams = [...built.params, input.limit, offset];
+      const rowsRaw = await query(
+        `SELECT ${SELECT_PAYMENT_COLS}
+         FROM "payments" p ${PAYMENT_JOINS}
+         WHERE ${built.whereSql}
+         ORDER BY COALESCE(p."paid_at", p."created_at") DESC, p."id" ASC
+         LIMIT $${listParams.length - 1}::int OFFSET $${listParams.length}::int`,
+        listParams,
+      );
+      return { rows: extractReturningRows<RawFinancePaymentRow>(rowsRaw), total };
+    });
   }
 
   /** Returns payment history for a single member strictly inside caller gym+branch scope. */
@@ -69,29 +86,31 @@ export class ManagerFinancePaymentsAndSummaryPaymentsRepository {
     branchId: string,
     memberId: string,
   ): Promise<RawFinancePaymentRow[]> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rowsRaw: unknown = await ds.query(
-      `SELECT ${SELECT_PAYMENT_COLS}
-       FROM "payments" p ${PAYMENT_JOINS}
-       WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid
-         AND p."member_id" = $3::uuid AND p."deleted_at" IS NULL
-       ORDER BY COALESCE(p."paid_at", p."created_at") DESC, p."id" ASC
-       LIMIT ${MANAGER_FINANCE_LIMITS.EXPORT_MAX_ROWS}`,
-      [gymId, branchId, memberId],
+    const rowsRaw = await this.withRunner((query) =>
+      query(
+        `SELECT ${SELECT_PAYMENT_COLS}
+         FROM "payments" p ${PAYMENT_JOINS}
+         WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid
+           AND p."member_id" = $3::uuid AND p."deleted_at" IS NULL
+         ORDER BY COALESCE(p."paid_at", p."created_at") DESC, p."id" ASC
+         LIMIT ${MANAGER_FINANCE_LIMITS.EXPORT_MAX_ROWS}`,
+        [gymId, branchId, memberId],
+      ),
     );
     return extractReturningRows<RawFinancePaymentRow>(rowsRaw);
   }
 
   /** Returns up to 1000 recent branch payments for safe server-generated CSV export. */
   async findForCsvExport(gymId: string, branchId: string): Promise<RawFinancePaymentRow[]> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rowsRaw: unknown = await ds.query(
-      `SELECT ${SELECT_PAYMENT_COLS}
-       FROM "payments" p ${PAYMENT_JOINS}
-       WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
-       ORDER BY COALESCE(p."paid_at", p."created_at") DESC, p."id" ASC
-       LIMIT ${MANAGER_FINANCE_LIMITS.EXPORT_MAX_ROWS}`,
-      [gymId, branchId],
+    const rowsRaw = await this.withRunner((query) =>
+      query(
+        `SELECT ${SELECT_PAYMENT_COLS}
+         FROM "payments" p ${PAYMENT_JOINS}
+         WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
+         ORDER BY COALESCE(p."paid_at", p."created_at") DESC, p."id" ASC
+         LIMIT ${MANAGER_FINANCE_LIMITS.EXPORT_MAX_ROWS}`,
+        [gymId, branchId],
+      ),
     );
     return extractReturningRows<RawFinancePaymentRow>(rowsRaw);
   }

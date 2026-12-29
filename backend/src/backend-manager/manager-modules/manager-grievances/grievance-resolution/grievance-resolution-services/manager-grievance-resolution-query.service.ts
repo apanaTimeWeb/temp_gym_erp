@@ -13,7 +13,10 @@ import {
   GRIEVANCE_LIMITS,
   GRIEVANCE_PATTERNS,
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-constants/manager-grievance-resolution.constants';
-import { resolveGrievanceDateBounds } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-domain/manager-grievance-resolution.domain';
+import {
+  isValidGrievanceCivilDate,
+  resolveGrievanceDateBounds,
+} from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-domain/manager-grievance-resolution.domain';
 import {
   GrievanceInvalidDateRangeException,
   GrievanceInvalidIdException,
@@ -49,6 +52,12 @@ export class ManagerGrievanceResolutionQueryService {
   ) {}
 
   private assertValidBounds(startDate?: string, endDate?: string): void {
+    if (startDate && !isValidGrievanceCivilDate(startDate)) {
+      throw new GrievanceInvalidDateRangeException();
+    }
+    if (endDate && !isValidGrievanceCivilDate(endDate)) {
+      throw new GrievanceInvalidDateRangeException();
+    }
     if (startDate && endDate && startDate > endDate) {
       throw new GrievanceInvalidDateRangeException();
     }

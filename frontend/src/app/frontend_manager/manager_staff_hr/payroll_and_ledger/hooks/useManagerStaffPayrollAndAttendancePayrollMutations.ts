@@ -61,14 +61,13 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
       if (!staffMember) throw new ManagerPayrollAndLedgerDomainError(t('TEXT_GENERIC_ERROR'));
       const amount = ManagerInfrastructureToManagerMinorUnits(Number(data.amount || 0));
       const paidAmount = ManagerInfrastructureToManagerMinorUnits(Number(data.paidAmount || 0));
+      const pendingAmount = Math.max(0, amount - paidAmount);
+      const notes = typeof data.notes === 'string' && data.notes.trim() ? data.notes.trim() : undefined;
       const payload = {
-        ...data,
-        amount,
-        paidAmount,
-        pendingAmount: Math.max(0, amount - paidAmount),
-        status: Math.max(0, amount - paidAmount) === 0 ? 'Paid' : HR_PENDING_STATUS,
-        paidAt: paidAmount > 0 ? new Date() : undefined,
-        staff: { name: staffMember.name, role: staffMember.role },
+        staffId: String(data.staffId), month: String(data.month ?? ''), amount, paidAmount, pendingAmount,
+        ...(data.netPayable !== undefined ? { netPayable: Number(data.netPayable) } : {}),
+        status: pendingAmount === 0 ? 'PAID' : HR_PENDING_STATUS,
+        ...(paidAmount > 0 ? { paidAt: new Date().toISOString() } : {}), ...(notes ? { notes } : {}),
       };
       return requireSuccess(await ManagerStaffPayrollAndAttendanceApi.createPayroll(payload, data.idempotencyKey), t('TEXT_GENERIC_ERROR'));
     },
@@ -92,7 +91,7 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
       return requireSuccess(
         await ManagerStaffPayrollAndAttendanceApi.updatePayroll(
           id,
-          { paidAmount, pendingAmount, status: pendingAmount === 0 ? 'Paid' : HR_PENDING_STATUS },
+          { paidAmount, pendingAmount, status: pendingAmount === 0 ? 'PAID' : HR_PENDING_STATUS },
           idempotencyKey,
         ),
         t('TEXT_GENERIC_ERROR'),

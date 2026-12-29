@@ -5,7 +5,10 @@ import { validate } from 'class-validator';
 import { EVENT_REGISTRY } from '@/core/event-registry.constants';
 
 import { MANAGER_LIBRARY_DIET_PLANS_EVENTS } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-constants/manager-library-diet-plans-events.constants';
-import { isValidMealsValue } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-domain/manager-library-diet-plans.domain';
+import {
+  escapeDietLikePattern,
+  isValidMealsValue,
+} from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-domain/manager-library-diet-plans.domain';
 import {
   CreateDietPlanDto,
   ManagerDietPlanListQueryDto,
@@ -46,6 +49,7 @@ describe('ManagerLibraryDietPlans Contracts', () => {
     expect(isValidMealsValue(['   '])).toBe(false);
     expect(isValidMealsValue([{ unknownField: true }])).toBe(false);
     expect(isValidMealsValue([{ calories: -10 }])).toBe(false);
+    expect(escapeDietLikePattern('100%_lean\\a')).toBe('100\\%\\_lean\\\\a');
 
     const bad = plainToInstance(CreateDietPlanDto, { name: 'X', goal: '', calories: 0, protein: -1, meals: [''] });
     expect((await validate(bad)).length).toBeGreaterThanOrEqual(4);

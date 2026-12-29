@@ -43,6 +43,12 @@ export function toInquiryDomain(entity: InquiryEntity): InquiryDomainModel {
   };
 }
 
+function toSafeIso(value: Date | string | null | undefined): string {
+  if (!value) return '';
+  const dt = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+}
+
 /** Converts a pure InquiryDomainModel into the frontend-contracted InquiryWire shape. */
 export function toInquiryWire(domain: InquiryDomainModel): InquiryWire {
   return {
@@ -55,7 +61,7 @@ export function toInquiryWire(domain: InquiryDomainModel): InquiryWire {
     ...(domain.source ? { source: domain.source } : {}),
     ...(domain.notes ? { notes: domain.notes } : {}),
     ...(domain.followUpDate ? { followUpDate: domain.followUpDate } : {}),
-    createdAt: domain.createdAt.toISOString(),
+    createdAt: toSafeIso(domain.createdAt),
     followUpLogs: domain.followUpLogs,
     ...(domain.convertedMemberId ? { convertedMemberId: domain.convertedMemberId } : {}),
   };

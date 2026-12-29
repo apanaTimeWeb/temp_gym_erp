@@ -71,6 +71,13 @@ export function computeDaysOverdue(dueDate: string, todayDate: string): number {
   return Math.floor((todayMs - dueMs) / 86_400_000);
 }
 
+/** Validates YYYY-MM-DD syntax and real Gregorian calendar date existence (rejects 2026-02-31). */
+export function isValidFinanceCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const ms = Date.parse(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+
 /** Resolves optional inclusive civil-date range bounds in tenant IANA timezone. */
 export function resolveFinanceDateRange(
   range: FinanceRangePreset,
@@ -80,7 +87,11 @@ export function resolveFinanceDateRange(
   now: Date = new Date(),
 ): { from?: string; to?: string; invalid?: boolean } {
   if (range === 'all') return {};
-  if (range === 'custom') return !startDate || !endDate || startDate > endDate ? { invalid: true } : { from: startDate, to: endDate };
+  if (range === 'custom') {
+    return !startDate || !endDate || !isValidFinanceCivilDate(startDate) || !isValidFinanceCivilDate(endDate) || startDate > endDate
+      ? { invalid: true }
+      : { from: startDate, to: endDate };
+  }
   const today = formatDateInTimezone(now, timezone);
   const ym = today.slice(0, 7);
   const lastDay = (p: string): string => `${p}-${String(new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 0)).getUTCDate()).padStart(2, '0')}`;

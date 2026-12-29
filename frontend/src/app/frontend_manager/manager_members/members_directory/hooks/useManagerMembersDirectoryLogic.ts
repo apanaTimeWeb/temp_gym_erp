@@ -67,8 +67,9 @@ export function useManagerMembersDirectoryLogic(): ManagerMembersDirectoryViewMo
   const exportMembers = useCallback(async (format: ExportFormat) => {
     try {
       const response = await ManagerMembersDirectoryApi.exportMembersReport({
-        search: urlState.debouncedSearch, status: urlState.statusFilter, gender: urlState.genderFilter, plan: urlState.planFilter,
-        expiryFrom: urlState.expiryFrom, expiryTo: urlState.expiryTo, sort: urlState.sortColumn, dir: urlState.sortDirection,
+        search: urlState.debouncedSearch, status: urlState.statusFilter, gender: urlState.genderFilter,
+        ...(urlState.planFilter && urlState.planFilter !== 'All' ? { planId: urlState.planFilter } : {}),
+        expiryFrom: urlState.expiryFrom, expiryTo: urlState.expiryTo, sortBy: urlState.sortColumn, sortOrder: urlState.sortDirection,
       });
       if (!response.success || !response.data) {
         showToast(ManagerInfrastructureGetErrorMessage(new ManagerInfrastructureDomainError(response.message), t('COPY_EXPORT_FAILED')), 'error');

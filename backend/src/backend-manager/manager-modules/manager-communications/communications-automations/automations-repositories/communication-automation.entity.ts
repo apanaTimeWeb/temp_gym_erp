@@ -5,17 +5,12 @@ import { Column, Entity } from 'typeorm';
 
 import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
-/** Delivery channel enum aligned 1:1 with frontend commChannelSchema. */
-export enum CommAutomationChannel {
-  WHATSAPP = 'whatsapp',
-  EMAIL = 'email',
-}
+import {
+  CommAutomationChannel,
+  CommAutomationType,
+} from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-constants/manager-communications-automations.constants';
 
-/** Supported trigger types aligned 1:1 with frontend commAutomationTypeSchema. */
-export enum CommAutomationType {
-  BIRTHDAY = 'birthday',
-  ANNIVERSARY = 'anniversary',
-}
+export { CommAutomationChannel, CommAutomationType };
 
 /** Branch-scoped automated message trigger rules linked to optional campaign_templates. */
 @Entity({ name: 'communication_automations' })

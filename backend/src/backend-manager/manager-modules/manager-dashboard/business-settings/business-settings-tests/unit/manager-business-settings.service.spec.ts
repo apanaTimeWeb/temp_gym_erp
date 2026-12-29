@@ -15,6 +15,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-exceptions/manager-business-settings.exceptions';
 import { mapBusinessSettingsToRag } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-mappers/manager-business-settings-rag.mapper';
 import { mapRowsToBusinessSettings } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-mappers/manager-business-settings.mapper';
+import { ManagerBusinessSettingsReadRepository } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-repositories/manager-business-settings-read.repository';
 import {
   BUSINESS_SETTINGS_SEED_IDS,
   SAMPLE_BUSINESS_SETTINGS,
@@ -25,6 +26,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-tests/harness/business-settings.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 const ACTOR: AuthenticatedActor = {
   userId: BUSINESS_SETTINGS_SEED_IDS.ACTOR_ID,
@@ -69,6 +71,7 @@ function buildDeps(): BusinessSettingsHarnessDeps {
     },
     readRepo: {
       findAllSections: jest.fn(async () => []),
+      findGymTimezone: jest.fn(async () => null),
     },
     writeRepo: {
       lockSections: jest.fn(async () => []),
@@ -157,5 +160,82 @@ describe('ManagerBusinessSettings — Unit & Orchestrator Tests', () => {
     expect(deps.writeRepo.syncBusinessTimezone).toHaveBeenCalledWith(expect.anything(), BUSINESS_SETTINGS_SEED_IDS.GYM_ID, 'UTC');
     expect(deps.writeRepo.recordEventAndAudit).toHaveBeenCalledTimes(1);
     expect(deps.redisCache.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves existing gym business_timezone when updating a different section without preferences', async () => {
+    const deps = buildDeps();
+    deps.writeRepo.lockSections.mockResolvedValueOnce([]);
+    deps.readRepo.findGymTimezone.mockResolvedValueOnce('America/New_York');
+    deps.readRepo.findAllSections.mockResolvedValueOnce([
+      {
+        setting_key: BUSINESS_SETTINGS_SECTION_KEYS.PREFERENCES,
+        setting_value_json: { language: 'en-US', timezone: 'America/New_York', pushNotificationsEnabled: true, emailDailyReports: false },
+        business_timezone: 'America/New_York',
+        updated_at: new Date('2026-12-26T08:00:00.000Z'),
+      },
+      {
+        setting_key: BUSINESS_SETTINGS_SECTION_KEYS.GYM_PROFILE,
+        setting_value_json: SAMPLE_BUSINESS_SETTINGS.gymProfile as unknown as Record<string, unknown>,
+        business_timezone: 'America/New_York',
+        updated_at: new Date('2026-12-27T08:00:00.000Z'),
+      },
+    ]);
+    const { orchestrator } = createBusinessSettingsTestHarness(deps);
+
+    const res = await orchestrator.updateSettings(
+      ACTOR,
+      { gymProfile: SAMPLE_BUSINESS_SETTINGS.gymProfile },
+      BUSINESS_SETTINGS_SEED_IDS.IDEMPOTENCY_KEY,
+    );
+    expect(res.statusCode).toBe(HttpStatus.OK);
+    expect(deps.writeRepo.upsertSection).toHaveBeenCalledWith(
+      expect.anything(),
+      BUSINESS_SETTINGS_SEED_IDS.GYM_ID,
+      BUSINESS_SETTINGS_SECTION_KEYS.GYM_PROFILE,
+      expect.anything(),
+      'America/New_York',
+    );
+    expect(deps.writeRepo.syncBusinessTimezone).not.toHaveBeenCalled();
+    expect(res.body.data.preferences.timezone).toBe('America/New_York');
+  });
+
+  it('prefers manager_preferences timezone over newer unrelated section rows in mapper', () => {
+    const mapped = mapRowsToBusinessSettings([
+      {
+        setting_key: BUSINESS_SETTINGS_SECTION_KEYS.OPERATING_HOURS,
+        setting_value_json: { items: SAMPLE_BUSINESS_SETTINGS.operatingHours },
+        business_timezone: 'Asia/Kolkata',
+        updated_at: new Date('2026-12-28T08:00:00.000Z'),
+      },
+      {
+        setting_key: BUSINESS_SETTINGS_SECTION_KEYS.PREFERENCES,
+        setting_value_json: { language: 'en-US', timezone: 'Europe/London', pushNotificationsEnabled: true, emailDailyReports: false },
+        business_timezone: 'Europe/London',
+        updated_at: new Date('2026-12-26T08:00:00.000Z'),
+      },
+    ]);
+    expect(mapped.preferences.timezone).toBe('Europe/London');
+  });
+
+  it('applies statement_timeout and always releases QueryRunner in read repository', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => {
+      if (sql.includes('SELECT ts."business_timezone"')) return [{ business_timezone: 'UTC' }];
+      return [];
+    });
+    const connect = jest.fn(async () => undefined);
+    const release = jest.fn(async () => undefined);
+    const dsManager = {
+      getCurrentTenantDataSource: jest.fn(async () => ({
+        createQueryRunner: () => ({ connect, query, release }),
+      })),
+    } as unknown as TenantDataSourceManagerService;
+
+    const repo = new ManagerBusinessSettingsReadRepository(dsManager);
+    const tz = await repo.findGymTimezone(BUSINESS_SETTINGS_SEED_IDS.GYM_ID);
+    expect(tz).toBe('UTC');
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout');
+    expect(query.mock.calls[query.mock.calls.length - 1]?.[0]).toBe('RESET statement_timeout');
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

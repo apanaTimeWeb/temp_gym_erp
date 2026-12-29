@@ -4,7 +4,7 @@
  * @dependencies Only local module configuration and approved framework primitives.
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
-export const TIERS = ['BASIC', 'GOLD', 'PREMIUM'];
+export const TIERS = ['BRONZE', 'SILVER', 'GOLD'];
 
 
 export const MANAGER_MEMBERSHIP_LIFECYCLE_MESSAGES = {

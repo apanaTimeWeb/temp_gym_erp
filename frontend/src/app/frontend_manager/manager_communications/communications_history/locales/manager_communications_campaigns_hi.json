@@ -138,6 +138,7 @@
     "COPY_HISTORY_STATUS_SENT": "भेजा गया",
     "COPY_HISTORY_STATUS_PARTIAL": "आंशिक",
     "COPY_HISTORY_STATUS_FAILED": "विफल",
+    "COPY_HISTORY_STATUS_SCHEDULED": "निर्धारित",
     "COPY_HISTORY_BACK_HOME": "इतिहास पर लौटें",
     "COPY_HISTORY_CLEAR_SEARCH": "खोज साफ़ करें",
     "COPY_HISTORY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",

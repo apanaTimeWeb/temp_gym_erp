@@ -21,7 +21,8 @@ export const productSchema = z.object({
   sku: z.string().optional(),
   barcode: z.string().optional(),
   costPrice: z.number().int().nonnegative().optional(),
-  reorderThreshold: z.number().int().nonnegative().optional() });
+  reorderThreshold: z.number().int().nonnegative().optional(),
+  currency: z.string().length(3).optional() });
 
 export const orderItemSchema = z.object({
   productId: z.string(),
@@ -54,4 +55,5 @@ export const storeSummarySchema = z.object({
   totalProducts: z.number(),
   totalOrders: z.number(),
   totalRevenue: z.number().int(),
-  lowStockProducts: z.array(productSchema) });
+  lowStockProducts: z.array(productSchema),
+  currency: z.string().length(3).optional() });

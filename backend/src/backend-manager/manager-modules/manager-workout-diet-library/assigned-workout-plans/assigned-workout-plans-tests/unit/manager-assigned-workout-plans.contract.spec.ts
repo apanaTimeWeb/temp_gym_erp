@@ -2,7 +2,10 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
-import { formatCivilDateOnly } from '@/backend-manager/manager-modules/manager-workout-diet-library/assigned-workout-plans/assigned-workout-plans-domain/manager-assigned-workout-plans.domain';
+import {
+  escapeAssignmentLikePattern,
+  formatCivilDateOnly,
+} from '@/backend-manager/manager-modules/manager-workout-diet-library/assigned-workout-plans/assigned-workout-plans-domain/manager-assigned-workout-plans.domain';
 import { ManagerAssignedWorkoutPlansListQueryDto } from '@/backend-manager/manager-modules/manager-workout-diet-library/assigned-workout-plans/assigned-workout-plans-dto/manager-assigned-workout-plans.dto';
 import { mapAssignedWorkoutPlansToRag } from '@/backend-manager/manager-modules/manager-workout-diet-library/assigned-workout-plans/assigned-workout-plans-mappers/manager-assigned-workout-plans-rag.mapper';
 import { toAssignedWorkoutPlanWire } from '@/backend-manager/manager-modules/manager-workout-diet-library/assigned-workout-plans/assigned-workout-plans-mappers/manager-assigned-workout-plans.mapper';
@@ -28,6 +31,7 @@ describe('ManagerAssignedWorkoutPlans Contracts', () => {
   it('formats civil YYYY-MM-DD dates, omits tenant/PII IDs & renders RAG markdown', () => {
     expect(formatCivilDateOnly('2026-09-01T00:00:00Z')).toBe('2026-09-01');
     expect(formatCivilDateOnly('2026-09-01')).toBe('2026-09-01');
+    expect(escapeAssignmentLikePattern('100%_split\\a')).toBe('100\\%\\_split\\\\a');
     const wire = toAssignedWorkoutPlanWire(buildSeededAssignmentRow());
     expect(wire).not.toHaveProperty('gymId');
     expect(wire).not.toHaveProperty('branchId');

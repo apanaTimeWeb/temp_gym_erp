@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import { DASHBOARD_OVERVIEW_DEFAULTS } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants';
@@ -18,16 +20,32 @@ import type {
 export class ManagerDashboardOverviewMetricsRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(
+    work: (query: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>,
+  ): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, params) => runner.query(sql, params));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Reads tenant IANA business_timezone from tenant_settings with Asia/Kolkata fallback (Rule 71). */
   async findTenantTimezone(gymId: string): Promise<string> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows: unknown = await ds.manager.query(
-      `SELECT ts."business_timezone"
-       FROM "tenant_settings" ts
-       WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL
-       ORDER BY ts."updated_at" DESC
-       LIMIT 1`,
-      [gymId],
+    const rows = await this.withRunner((query) =>
+      query(
+        `SELECT ts."business_timezone"
+         FROM "tenant_settings" ts
+         WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL
+         ORDER BY ts."updated_at" DESC
+         LIMIT 1`,
+        [gymId],
+      ),
     );
     const tz = (rows as Array<{ business_timezone?: string }>)[0]?.business_timezone;
     return tz && tz.trim().length > 0 ? tz.trim() : DASHBOARD_OVERVIEW_DEFAULTS.TIMEZONE;
@@ -39,20 +57,19 @@ export class ManagerDashboardOverviewMetricsRepository {
     branchId: string,
     win: ResolvedDateWindow,
   ): Promise<OverviewMetricsSnapshot> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const [memRes, staffRes, prodRes, inqRes, attRes, ptRes] = await Promise.all([
-      ds.manager.query(
+    const [memRes, staffRes, prodRes, inqRes, attRes, ptRes] = await this.withRunner(async (query) => {
+      const mRes = await query(
         `SELECT
            COUNT(*)::int AS "total_members",
            COUNT(*) FILTER (WHERE m."status" = 'ACTIVE')::int AS "active_members",
-           COUNT(*) FILTER (WHERE to_char(COALESCE(m."joined_date"::timestamptz, m."created_at") AT TIME ZONE $3, 'YYYY-MM') = $4)::int AS "new_this_month",
+           COUNT(*) FILTER (WHERE to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date), 'YYYY-MM') = $4)::int AS "new_this_month",
            COUNT(*) FILTER (WHERE m."status" = 'FROZEN')::int AS "frozen_count",
            COUNT(*) FILTER (WHERE m."status" IN ('EXPIRED', 'INACTIVE'))::int AS "churned_count"
          FROM "members" m
          WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL`,
         [gymId, branchId, win.timezone, win.monthPrefix],
-      ),
-      ds.manager.query(
+      );
+      const sRes = await query(
         `SELECT
            COUNT(*)::int AS "total_staff",
            COUNT(*) FILTER (WHERE s."status" = 'ACTIVE')::int AS "active_staff",
@@ -60,24 +77,24 @@ export class ManagerDashboardOverviewMetricsRepository {
          FROM "staff" s
          WHERE s."gym_id" = $1::uuid AND s."primary_branch_id" = $2::uuid AND s."deleted_at" IS NULL`,
         [gymId, branchId],
-      ),
-      ds.manager.query(
+      );
+      const prRes = await query(
         `SELECT
            COUNT(*)::int AS "total_products",
            COUNT(*) FILTER (WHERE p."is_active" = true AND p."stock_qty" <= p."reorder_threshold")::int AS "low_stock_count"
          FROM "store_products" p
          WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL`,
         [gymId, branchId],
-      ),
-      ds.manager.query(
+      );
+      const iRes = await query(
         `SELECT
            COUNT(*)::int AS "total_inquiries",
            COUNT(*) FILTER (WHERE i."status" = 'NEW')::int AS "new_inquiries"
          FROM "inquiries" i
          WHERE i."gym_id" = $1::uuid AND i."branch_id" = $2::uuid AND i."deleted_at" IS NULL`,
         [gymId, branchId],
-      ),
-      ds.manager.query(
+      );
+      const aRes = await query(
         `SELECT
            COUNT(*) FILTER (WHERE a."subject_type" = 'MEMBER' AND a."status" IN ('PRESENT', 'LATE'))::int AS "today_attendance",
            COUNT(*) FILTER (WHERE a."subject_type" = 'STAFF' AND a."status" IN ('PRESENT', 'LATE'))::int AS "trainer_present"
@@ -85,15 +102,16 @@ export class ManagerDashboardOverviewMetricsRepository {
          WHERE a."gym_id" = $1::uuid AND a."branch_id" = $2::uuid
            AND a."attendance_date" = $3::date AND a."deleted_at" IS NULL`,
         [gymId, branchId, win.todayDate],
-      ),
-      ds.manager.query(
-        `SELECT COALESCE(SUM(pt."amount_paid_minor"), 0)::int AS "pt_revenue_minor"
+      );
+      const pRes = await query(
+        `SELECT COALESCE(SUM(pt."amount_paid_minor"), 0)::bigint AS "pt_revenue_minor"
          FROM "pt_assignments" pt
          WHERE pt."gym_id" = $1::uuid AND pt."branch_id" = $2::uuid
            AND pt."deleted_at" IS NULL AND pt."status" <> 'CANCELLED'`,
         [gymId, branchId],
-      ),
-    ]);
+      );
+      return [mRes, sRes, prRes, iRes, aRes, pRes] as const;
+    });
 
     const mem = (memRes as Array<Record<string, unknown>>)[0] ?? {};
     const st = (staffRes as Array<Record<string, unknown>>)[0] ?? {};

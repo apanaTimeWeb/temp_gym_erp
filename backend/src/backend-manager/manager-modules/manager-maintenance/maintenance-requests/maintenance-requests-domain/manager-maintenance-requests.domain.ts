@@ -29,6 +29,19 @@ export interface MaintenanceDomainModel {
   readonly updatedAt: Date;
 }
 
+/** Validates that a YYYY-MM-DD string represents a real civil calendar date (rejects e.g. 2026-02-31). */
+export function isValidMaintenanceCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y = 0, m = 0, d = 0] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    !Number.isNaN(dt.getTime()) &&
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
 /** Returns true strictly when ticket status can transition to RESOLVED. */
 export function canResolveMaintenanceStatus(status: MaintenanceStatus): boolean {
   return RESOLVABLE_MAINTENANCE_STATUSES.includes(status);

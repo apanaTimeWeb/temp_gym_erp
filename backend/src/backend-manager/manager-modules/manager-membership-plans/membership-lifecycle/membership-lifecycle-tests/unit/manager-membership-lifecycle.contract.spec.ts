@@ -1,14 +1,20 @@
 // RESPONSIBILITY: Contract verification for 8-state mocks, event names, anti-100x money fidelity, tax BPS, and RAG masking (Rules 50, 101, 109, 117).
 // FLOW: Jest -> pure contract assertions over mappers, domain helpers, and mock fixtures.
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { EVENT_NAME_PATTERN } from '@/core/event-registry.constants';
 
 import { MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-constants/manager-membership-lifecycle-events.constants';
 import {
   addCalendarDays,
+  escapeIlikePattern,
   isRenewalCandidate,
+  isValidMembershipCivilDate,
   taxPercentToBps,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
+import { ManagerPlansListQueryDto } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-dto/manager-membership-lifecycle-query.dto';
 import {
   mapMembershipOverviewToRag,
   mapPlansListToRag,
@@ -70,5 +76,15 @@ describe('ManagerMembershipLifecycle Contracts', () => {
     expect(overviewMd).not.toContain('+919876543210');
     expect(overviewMd).toContain('+9****3210');
     expect(mapPlansListToRag({ plans: [toPlanWire(buildSeededPlanRow())], total: 1 })).toContain('300000 INR (minor)');
+  });
+
+  it('normalizes ?tier=ALL, escapes ILIKE wildcards, and rejects impossible civil dates', async () => {
+    const query = plainToInstance(ManagerPlansListQueryDto, { tier: 'ALL', status: 'ALL' });
+    expect(await validate(query)).toHaveLength(0);
+    expect(query.tier).toBeUndefined();
+
+    expect(escapeIlikePattern('50%_off\\deal')).toBe('50\\%\\_off\\\\deal');
+    expect(isValidMembershipCivilDate('2026-12-31')).toBe(true);
+    expect(isValidMembershipCivilDate('2026-02-31')).toBe(false);
   });
 });

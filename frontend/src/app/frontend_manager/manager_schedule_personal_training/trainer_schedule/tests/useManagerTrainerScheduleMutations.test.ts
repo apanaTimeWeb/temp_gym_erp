@@ -56,6 +56,6 @@ describe('useManagerTrainerScheduleMutations contract', () => {
       }
     });
     expect(caughtError).toBeInstanceOf(ManagerTrainerScheduleDomainError);
-    expect((caughtError as Error).message).toBe('Trainer not found');
+    expect((caughtError as Error).message).toBe('Trainer not found in this branch.');
   });
 });

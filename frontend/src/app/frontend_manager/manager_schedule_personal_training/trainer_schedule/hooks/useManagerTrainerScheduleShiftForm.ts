@@ -77,7 +77,20 @@ export function useManagerTrainerScheduleShiftForm() {
   const submit = form.handleSubmit(
     async (data) => {
       try {
-        await saveShift(data as unknown as CreateShiftDto);
+        const trimmedSub = data.substituteTrainerId?.trim() ?? '';
+        const trimmedLocation = data.location?.trim() ?? '';
+        const trimmedNotes = data.notes?.trim() ?? '';
+        const payload: CreateShiftDto = {
+          trainerId: data.trainerId.trim(),
+          day: data.day as CreateShiftDto['day'],
+          startTime: data.startTime.trim(),
+          endTime: data.endTime.trim(),
+          status: data.status as CreateShiftDto['status'],
+          ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+          ...(trimmedLocation ? { location: trimmedLocation } : {}),
+          ...(data.status === 'Leave' && trimmedSub ? { substituteTrainerId: trimmedSub } : {}),
+        };
+        await saveShift(payload);
         form.reset(data);
       } catch (error) {
         form.setError('root', { message: getManagerTrainerScheduleErrorMessage(error, t('TEXT_GENERIC_ERROR')) });

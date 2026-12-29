@@ -12,12 +12,19 @@ import type { CreateShiftDto, ScheduleKPIData, TrainerScheduleSummary, TrainerSh
 
 /**
  * @description Provides the ManagerTrainerScheduleApi implementation for the schedule module.
- * @dependencies @/lib/api; @/app/frontend_manager/manager_schedule_personal_training/manager_schedule_schemas/ManagerTrainerScheduleSchema; @/app/frontend_manager/manager_schedule_personal_training/manager_schedule_url_config; @/app/frontend_manager/manager_schedule_personal_training/manager_schedule_types/ManagerTrainerScheduleTypes; @/lib/api
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const ManagerTrainerScheduleApi = {
   fetchSchedule: async (params?: Record<string, string>): Promise<ApiResponse<{ trainers: TrainerScheduleSummary[]; kpis: ScheduleKPIData }>> => {
-    const query = new URLSearchParams(params || {}).toString();
+    const cleanParams = new URLSearchParams();
+    for (const [key, value] of Object.entries(params ?? {})) {
+      const trimmed = typeof value === 'string' ? value.trim() : '';
+      if (trimmed.length > 0 && !(key === 'day' && trimmed.toLowerCase() === 'all')) {
+        cleanParams.set(key, trimmed);
+      }
+    }
+    const query = cleanParams.toString();
     return apiFetch(`${MANAGER_TRAINER_SCHEDULE_API.BASE}${query ? `?${query}` : ''}`, {
       dataSchema: z.object({ trainers: z.array(managerScheduleTrainerSchema), kpis: managerScheduleKpiSchema }) });
   },

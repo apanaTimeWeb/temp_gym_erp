@@ -38,7 +38,7 @@ export const managerCommunicationsHandlers = [
           requestId: crypto.randomUUID(),
           statusCode: StatusCodes.NOT_FOUND,
           error: 'NOT_FOUND',
-          errorCode: 'AUTOMATION_NOT_FOUND',
+          errorCode: 'COMM.AUTOMATION.NOT_FOUND',
           message: 'Automation not found',
           data: null,
         },

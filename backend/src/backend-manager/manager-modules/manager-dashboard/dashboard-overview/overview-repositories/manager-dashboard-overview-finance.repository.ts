@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import {
@@ -26,17 +28,31 @@ import type {
 export class ManagerDashboardOverviewFinanceRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(
+    work: (query: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>,
+  ): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, params) => runner.query(sql, params));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Computes settled gross payments minus processed/disbursed refunds across totals, today, and monthly series. */
   async fetchFinance(
     gymId: string,
     branchId: string,
     win: ResolvedDateWindow,
   ): Promise<OverviewFinanceSnapshot> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const earliestMonth = shiftMonthPrefix(win.todayDate, -(DASHBOARD_OVERVIEW_LIMITS.CHART_MONTHS_WINDOW - 1));
 
-    const [payRes, refRes, dueRes, paySeriesRes, refSeriesRes] = await Promise.all([
-      ds.manager.query(
+    const [payRes, refRes, dueRes, paySeriesRes, refSeriesRes] = await this.withRunner(async (query) => {
+      const pRes = await query(
         `SELECT
            COALESCE(SUM(p."amount_minor"), 0)::bigint AS "total_gross",
            COALESCE(SUM(p."amount_minor") FILTER (WHERE to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') = $4), 0)::bigint AS "month_gross",
@@ -46,8 +62,8 @@ export class ManagerDashboardOverviewFinanceRepository {
          WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
            AND p."status"::text = ANY($7::text[])`,
         [gymId, branchId, win.timezone, win.monthPrefix, win.prevMonthPrefix, win.todayDate, [...DASHBOARD_SETTLED_PAYMENT_STATUSES]],
-      ),
-      ds.manager.query(
+      );
+      const rRes = await query(
         `SELECT
            COALESCE(SUM(r."amount_minor"), 0)::bigint AS "total_ref",
            COALESCE(SUM(r."amount_minor") FILTER (WHERE to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') = $4), 0)::bigint AS "month_ref",
@@ -57,14 +73,14 @@ export class ManagerDashboardOverviewFinanceRepository {
          WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL
            AND r."status"::text = ANY($7::text[])`,
         [gymId, branchId, win.timezone, win.monthPrefix, win.prevMonthPrefix, win.todayDate, [...DASHBOARD_SETTLED_REFUND_STATUSES]],
-      ),
-      ds.manager.query(
+      );
+      const dRes = await query(
         `SELECT COALESCE(SUM(GREATEST(0, m."cached_due_minor")), 0)::bigint AS "pending_minor"
          FROM "members" m
          WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL`,
         [gymId, branchId],
-      ),
-      ds.manager.query(
+      );
+      const psRes = await query(
         `SELECT to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym",
                 COALESCE(SUM(p."amount_minor"), 0)::bigint AS "gross"
          FROM "payments" p
@@ -73,8 +89,8 @@ export class ManagerDashboardOverviewFinanceRepository {
            AND to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') >= $5
          GROUP BY "ym"`,
         [gymId, branchId, win.timezone, [...DASHBOARD_SETTLED_PAYMENT_STATUSES], earliestMonth],
-      ),
-      ds.manager.query(
+      );
+      const rsRes = await query(
         `SELECT to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym",
                 COALESCE(SUM(r."amount_minor"), 0)::bigint AS "refund"
          FROM "payment_refunds" r
@@ -83,8 +99,9 @@ export class ManagerDashboardOverviewFinanceRepository {
            AND to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') >= $5
          GROUP BY "ym"`,
         [gymId, branchId, win.timezone, [...DASHBOARD_SETTLED_REFUND_STATUSES], earliestMonth],
-      ),
-    ]);
+      );
+      return [pRes, rRes, dRes, psRes, rsRes] as const;
+    });
 
     const pay = (payRes as Array<Record<string, unknown>>)[0] ?? {};
     const ref = (refRes as Array<Record<string, unknown>>)[0] ?? {};

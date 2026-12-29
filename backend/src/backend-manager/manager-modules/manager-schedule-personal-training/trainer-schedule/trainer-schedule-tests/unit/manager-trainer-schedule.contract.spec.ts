@@ -3,6 +3,7 @@ import {
   computeShiftHours,
   dayWireToDow,
   dowToDayWire,
+  escapeShiftLikePattern,
   statusDbToWire,
   statusWireToDb,
 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/trainer-schedule/trainer-schedule-domain/manager-trainer-schedule.domain';
@@ -29,6 +30,7 @@ describe('ManagerTrainerSchedule Contracts', () => {
     expect(statusWireToDb('Leave')).toBe(TrainerShiftStatus.LEAVE);
     expect(statusDbToWire(TrainerShiftStatus.OFF)).toBe('Off');
     expect(computeShiftHours('06:00', '14:30')).toBe(8.5);
+    expect(escapeShiftLikePattern('100%_coach\\a')).toBe('100\\%\\_coach\\\\a');
   });
 
   it('renders RAG markdown projections cleanly', () => {

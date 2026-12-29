@@ -4,6 +4,7 @@
 import {
   computeChurnRate,
   computePercentChange,
+  isValidCivilDate,
   resolveDateWindow,
   shiftMonthPrefix,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain';
@@ -13,6 +14,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-exceptions/manager-dashboard-overview.exceptions';
 import { mapDashboardOverviewToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper';
 import { assembleDashboardOverviewStats } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview.mapper';
+import { ManagerDashboardOverviewListsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview-lists.repository';
 import {
   DASHBOARD_OVERVIEW_SEED_IDS,
   SAMPLE_DASHBOARD_OVERVIEW,
@@ -21,6 +23,8 @@ import {
   createDashboardOverviewTestHarness,
   type DashboardOverviewHarnessDeps,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/harness/dashboard-overview.harness';
+
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 function buildDeps(): DashboardOverviewHarnessDeps {
   return {
@@ -116,5 +120,48 @@ describe('ManagerDashboardOverview — Unit & Query Service Tests', () => {
     const rag = mapDashboardOverviewToRag(SAMPLE_DASHBOARD_OVERVIEW);
     expect(rag).toContain('Manager Dashboard Overview');
     expect(rag).toContain('Total 300000');
+  });
+
+  it('rejects impossible calendar dates like 2026-02-31 in custom range validation', () => {
+    expect(isValidCivilDate('2026-02-31')).toBe(false);
+    expect(isValidCivilDate('2026-02-28')).toBe(true);
+    expect(resolveDateWindow('custom', '2026-12-26', 'Asia/Kolkata', '2026-02-31', '2026-03-01')).toBeNull();
+  });
+
+  it('escapes ILIKE wildcards, guards invalid paid_at, sets statement_timeout, and releases QueryRunner in lists repo', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => {
+      if (sql.includes('COUNT(*)::int AS "total"')) return [{ total: 1 }];
+      if (sql.includes('p."invoice_number"')) {
+        return [{ id: 'p1', invoice_number: 'INV-1', amount_minor: '5000', method: 'UPI', paid_at: 'not-a-date', member_name: 'A' }];
+      }
+      return [];
+    });
+    const connect = jest.fn(async () => undefined);
+    const release = jest.fn(async () => undefined);
+    const dsManager = {
+      getCurrentTenantDataSource: jest.fn(async () => ({
+        createQueryRunner: () => ({ connect, query, release }),
+      })),
+    } as unknown as TenantDataSourceManagerService;
+
+    const repo = new ManagerDashboardOverviewListsRepository(dsManager);
+    const win = resolveDateWindow('this_month', '2026-12-26', 'Asia/Kolkata')!;
+    const out = await repo.fetchLists(
+      DASHBOARD_OVERVIEW_SEED_IDS.GYM_ID,
+      DASHBOARD_OVERVIEW_SEED_IDS.BRANCH_ID,
+      win,
+      '100%_off\\x',
+      1,
+      5,
+    );
+
+    const searchCall = query.mock.calls.find(([sql]) => typeof sql === 'string' && sql.includes("ESCAPE '\\'"));
+    expect(searchCall).toBeDefined();
+    expect(searchCall?.[1]).toContain('%100\\%\\_off\\\\x%');
+    expect(out.recentPayments[0]?.paidAt).toBe('');
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout');
+    expect(query.mock.calls[query.mock.calls.length - 1]?.[0]).toBe('RESET statement_timeout');
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

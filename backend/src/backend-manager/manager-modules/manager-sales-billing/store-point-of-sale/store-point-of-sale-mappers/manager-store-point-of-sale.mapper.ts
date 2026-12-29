@@ -7,6 +7,10 @@ import type {
   StorePosOrderWire,
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-types/manager-store-point-of-sale.types';
 
+function toSafeIso(value: Date): string {
+  return Number.isNaN(value.getTime()) ? new Date(0).toISOString() : value.toISOString();
+}
+
 /** Maps inserted order header and line items into FE `orderSchema`-compatible wire response. */
 export function toStorePosOrderWire(
   order: StorePosInsertedOrder,
@@ -20,7 +24,7 @@ export function toStorePosOrderWire(
     method: order.method,
     status: order.status,
     returnStatus: order.returnStatus,
-    createdAt: order.createdAt.toISOString(),
+    createdAt: toSafeIso(order.createdAt),
     gstAmount: order.gstAmountMinor,
     ...(order.notes !== null ? { notes: order.notes } : {}),
     ...(order.memberId !== null ? { customerId: order.memberId } : {}),

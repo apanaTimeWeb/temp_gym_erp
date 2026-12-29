@@ -1,22 +1,40 @@
-// RESPONSIBILITY: Branch-scoped read repository for TENANT_DB.store_products and authorized read-only store_orders aggregate (Rules 7, 39A, 56, 89).
+// RESPONSIBILITY: Branch-scoped read repository for TENANT_DB.store_products and authorized read-only store_orders aggregate (Rules 7, 39A, 56, 63, 89).
 // FLOW: QueryService / Orchestrator -> ReadRepo -> TenantDataSourceManagerService -> TENANT_DB.
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
-import { resolveSafeSortProperty } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-domain/manager-store-products-catalog.domain';
+import {
+  escapeProductLikePattern,
+  resolveSafeSortProperty,
+} from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-domain/manager-store-products-catalog.domain';
 import { StoreProductEntity } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-repositories/store-product.entity';
 
 import type { StoreProductListFilter } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-types/manager-store-products-catalog.types';
-import type { EntityManager } from 'typeorm';
+import type { EntityManager, QueryRunner } from 'typeorm';
 
 /** Parameterized read repository enforcing gymId + branchId + soft-delete predicates on every query. */
 @Injectable()
 export class ManagerStoreProductsCatalogReadRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
-  /** Fetches paginated, filtered, and allowlist-sorted store products. */
+  private async withRunner<T>(work: (runner: QueryRunner) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work(runner);
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
+  /** Fetches paginated, filtered, and allowlist-sorted store products (short-circuits when total === 0). */
   async findPaginated(
     filter: StoreProductListFilter,
   ): Promise<{ entities: StoreProductEntity[]; total: number }> {
@@ -40,12 +58,14 @@ export class ManagerStoreProductsCatalogReadRepository {
     }
     if (filter.search && filter.search.trim().length > 0) {
       qb.andWhere(
-        '(p.name ILIKE :q OR p.category ILIKE :q OR p.sku ILIKE :q OR COALESCE(p.barcode, \'\') ILIKE :q)',
-        { q: `%${filter.search.trim()}%` },
+        `(p.name ILIKE :q ESCAPE '\\' OR p.category ILIKE :q ESCAPE '\\' OR p.sku ILIKE :q ESCAPE '\\' OR COALESCE(p.barcode, '') ILIKE :q ESCAPE '\\')`,
+        { q: `%${escapeProductLikePattern(filter.search.trim())}%` },
       );
     }
 
     const total = await qb.getCount();
+    if (total === 0) return { entities: [], total: 0 };
+
     const safeProp = resolveSafeSortProperty(filter.sortBy);
     const dir = filter.sortOrder === 'ASC' ? 'ASC' : 'DESC';
     const entities = await qb
@@ -98,19 +118,20 @@ export class ManagerStoreProductsCatalogReadRepository {
     gymId: string,
     branchId: string,
   ): Promise<{ totalOrders: number; totalRevenueMinor: number }> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows: Array<{ total_orders: string; total_revenue_minor: string }> = await ds.query(
-      `SELECT
-         COUNT(*) FILTER (WHERE "status" = 'PAID'::store_orders_status_enum)::text AS "total_orders",
-         COALESCE(SUM("total_minor") FILTER (WHERE "status" = 'PAID'::store_orders_status_enum), 0)::text AS "total_revenue_minor"
-       FROM "store_orders"
-       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "deleted_at" IS NULL`,
-      [gymId, branchId],
-    );
-    const row = rows[0];
-    return {
-      totalOrders: Number(row?.total_orders ?? 0),
-      totalRevenueMinor: Number(row?.total_revenue_minor ?? 0),
-    };
+    return this.withRunner(async (runner) => {
+      const rows: Array<{ total_orders: string; total_revenue_minor: string }> = await runner.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE "status" = 'PAID'::store_orders_status_enum)::text AS "total_orders",
+           COALESCE(SUM("total_minor") FILTER (WHERE "status" = 'PAID'::store_orders_status_enum), 0)::text AS "total_revenue_minor"
+         FROM "store_orders"
+         WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "deleted_at" IS NULL`,
+        [gymId, branchId],
+      );
+      const row = rows[0];
+      return {
+        totalOrders: Number(row?.total_orders ?? 0),
+        totalRevenueMinor: Number(row?.total_revenue_minor ?? 0),
+      };
+    });
   }
 }

@@ -10,7 +10,7 @@ import type { Staff } from '@/app/frontend_manager/manager_staff_hr/staff_direct
 
 /**
  * @description Provides the ManagerStaffPayrollAndAttendanceApi implementation for the hr module.
- * @dependencies @/lib/api; @/app/frontend_manager/manager_staff_hr/manager_hr_schemas/ManagerStaffPayrollAndAttendanceSchema; @/app/frontend_manager/manager_staff_hr/manager_hr_url_config; @/app/frontend_manager/manager_staff_hr/manager_hr_types/ManagerStaffPayrollAndAttendanceStaffAttendanceTypes; @/app/frontend_manager/manager_staff_hr/manager_hr_types/ManagerStaffPayrollAndAttendanceTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 function serializeOptionalDate(value: string | Date | undefined): string | undefined {
@@ -18,10 +18,21 @@ function serializeOptionalDate(value: string | Date | undefined): string | undef
   return value instanceof Date ? value.toISOString() : value;
 }
 
+function buildCleanQuery(params?: Record<string, string>): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params ?? {})) {
+    const trimmed = typeof v === 'string' ? v.trim() : '';
+    if (trimmed.length > 0 && !(k === 'role' && trimmed.toUpperCase() === 'ALL')) {
+      qs.set(k, trimmed);
+    }
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
 export const ManagerStaffPayrollAndAttendanceApi = {
   fetchStaff: async (params?: Record<string, string>): Promise<ApiResponse<{ staff: Staff[]; total: number }>> => {
-    const query = new URLSearchParams(params || {}).toString();
-    return apiFetch(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}${query ? `?${query}` : ''}`, { dataSchema: z.object({ staff: z.array(staffSchema), total: z.number() }) });
+    return apiFetch(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}${buildCleanQuery(params)}`, { dataSchema: z.object({ staff: z.array(staffSchema), total: z.number() }) });
   },
 
   fetchStaffById: async (id: string): Promise<ApiResponse<Staff>> => {

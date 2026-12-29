@@ -25,16 +25,25 @@ export function mapRowsToBusinessSettings(
   rows: readonly RawBusinessSettingRow[],
 ): ManagerAllSettingsWire {
   const byKey = new Map<string, RawBusinessSettingRow>();
-  let authoritativeTz: string = BUSINESS_SETTINGS_DEFAULT_TIMEZONE;
+  let latestTzRow: { tz: string; ts: number } | null = null;
   for (const row of rows) {
     byKey.set(row.setting_key, row);
-    if (row.business_timezone && row.business_timezone.trim().length > 0) {
-      authoritativeTz = row.business_timezone.trim();
+    const trimmed = row.business_timezone?.trim();
+    if (!trimmed) continue;
+    const parsedTs = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+    const ts = Number.isFinite(parsedTs) ? parsedTs : 0;
+    if (!latestTzRow || ts >= latestTzRow.ts) {
+      latestTzRow = { tz: trimmed, ts };
     }
   }
 
-  const base = buildDefaultBusinessSettings(authoritativeTz);
   const prefsRow = byKey.get(BUSINESS_SETTINGS_SECTION_KEYS.PREFERENCES);
+  const authoritativeTz =
+    prefsRow?.business_timezone?.trim() ||
+    latestTzRow?.tz ||
+    BUSINESS_SETTINGS_DEFAULT_TIMEZONE;
+
+  const base = buildDefaultBusinessSettings(authoritativeTz);
   const profileRow = byKey.get(BUSINESS_SETTINGS_SECTION_KEYS.GYM_PROFILE);
   const hoursRow = byKey.get(BUSINESS_SETTINGS_SECTION_KEYS.OPERATING_HOURS);
   const membershipRow = byKey.get(BUSINESS_SETTINGS_SECTION_KEYS.MEMBERSHIP_SETTINGS);

@@ -8,6 +8,7 @@ import { ManagerSalesOverviewQueryController } from '@/backend-manager/manager-m
 import {
   buildMonthSeries,
   escapeLikePattern,
+  isValidSalesCivilDate,
   normalizeMembershipFilter,
   resolveSalesDateRange,
 } from '@/backend-manager/manager-modules/manager-sales-billing/sales-overview/sales-overview-domain/manager-sales-overview.domain';
@@ -43,9 +44,13 @@ describe('SalesOverview contract & domain', () => {
     expect(normalizeMembershipFilter('All')).toBe('ALL');
   });
 
-  it('flags invalid custom date ranges and builds bounded month series', () => {
+  it('flags invalid or impossible civil custom date ranges and builds bounded month series', () => {
     const invalid = resolveSalesDateRange('custom', 'Asia/Kolkata', '2026-07-01', '2026-06-01');
     expect(invalid.invalid).toBe(true);
+    expect(isValidSalesCivilDate('2026-02-31')).toBe(false);
+    expect(isValidSalesCivilDate('2024-02-29')).toBe(true);
+    const impossible = resolveSalesDateRange('custom', 'Asia/Kolkata', '2026-02-31', '2026-03-01');
+    expect(impossible.invalid).toBe(true);
     expect(buildMonthSeries('2026-04-01', '2026-06-30')).toEqual(['2026-04', '2026-05', '2026-06']);
     expect(escapeLikePattern('100%_off\\x')).toBe('100\\%\\_off\\\\x');
   });

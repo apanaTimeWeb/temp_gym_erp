@@ -256,4 +256,35 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
     expect(await screen.findByText(hiMessages.MANAGER_MAINTENANCE_REQUESTS.VALIDATION_TITLE_REQUIRED)).toBeInTheDocument();
     expect(document.activeElement?.id).toBe('manager-maintenance-title');
   });
+
+  it('supports CRITICAL priority and terminal COMPLETED/CANCELLED statuses without showing Resolve button', async () => {
+    server.use(
+      http.get(MANAGER_MAINTENANCE_REQUESTS_API.BASE, () =>
+        HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Loaded',
+          data: [
+            { id: 'mt-crit', title: 'Electrical spark on rack', equipment: 'Power Rack 1', status: 'OPEN', priority: 'CRITICAL', reportedAt: '2026-10-01T08:00:00.000Z' },
+            { id: 'mt-done', title: 'AC filter replaced', equipment: 'AC Unit 2', status: 'COMPLETED', priority: 'LOW', reportedAt: '2026-09-29T08:00:00.000Z' },
+            { id: 'mt-cancel', title: 'Duplicate report', equipment: 'Bench 4', status: 'CANCELLED', priority: 'MEDIUM', reportedAt: '2026-09-28T08:00:00.000Z' },
+          ],
+          meta: { total: 3, page: 1, limit: 50, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+        }),
+      ),
+    );
+
+    render(
+      <ManagerMaintenanceRequestsHarness locale="en" messages={enMessages}>
+        <ManagerMaintenanceRequestsMain />
+      </ManagerMaintenanceRequestsHarness>,
+    );
+
+    expect(await screen.findByText('Electrical spark on rack')).toBeInTheDocument();
+    expect(screen.getByText('Completed')).toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    expect(screen.getByTestId('manager_maintenance-manager-maintenance-content-button-resolve-mt-crit')).toBeInTheDocument();
+    expect(screen.queryByTestId('manager_maintenance-manager-maintenance-content-button-resolve-mt-done')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('manager_maintenance-manager-maintenance-content-button-resolve-mt-cancel')).not.toBeInTheDocument();
+  });
 });

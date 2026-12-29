@@ -2,7 +2,7 @@ import type { Workout } from '@/app/frontend_manager/manager_workout_diet_librar
 
 /**
  * @description Provides the ManagerWorkoutPlanManagementMockData implementation for the workout module.
- * @dependencies @/app/frontend_manager/manager_workout/manager_workout_types/ManagerWorkoutPlansTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const MOCK_MANAGER_WORKOUT_PLANSS: Workout[] = [
@@ -39,7 +39,7 @@ export const MOCK_MANAGER_WORKOUT_PLANSS: Workout[] = [
   {
     id: 'wk-104',
     name: 'Cardio Blast',
-    level: 'ALL',
+    level: 'BEGINNER',
     days: 2,
     exercises: 6,
     focus: 'Endurance',

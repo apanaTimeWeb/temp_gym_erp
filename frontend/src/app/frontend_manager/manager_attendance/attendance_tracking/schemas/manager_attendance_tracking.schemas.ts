@@ -9,8 +9,8 @@ import { MANAGER_ATTENDANCE_TRACKING_CHECK_IN_METHOD_VALUES, MANAGER_ATTENDANCE_
  */
 export const attendanceSchema = z.object({
   id: z.string(),
-  memberId: z.number().optional(),
-  staffId: z.number().optional(),
+  memberId: z.string().optional(),
+  staffId: z.string().optional(),
   date: z.string().date(),
   checkIn: z.string().optional(),
   checkOut: z.string().optional(),

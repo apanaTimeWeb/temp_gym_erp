@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { useTranslations } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/ManagerAttendanceTrackingLocalEnvConfig';
@@ -86,9 +87,11 @@ export function useManagerAttendanceTrackingQrScannerLogic() {
     setIsCheckingIn(true);
     try {
       checkInKeyRef.current ??= ManagerInfrastructureIdempotency();
-      const nowIso = new Date().toISOString();
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const localDate = format(now, 'yyyy-MM-dd');
       const response = await ManagerAttendanceTrackingApi.markAttendance(
-        { memberId: currentMember.id, date: nowIso.slice(0, 10), checkIn: nowIso, type: 'MEMBER' },
+        { memberId: currentMember.id, date: localDate, checkIn: nowIso, type: 'MEMBER', status: 'PRESENT', checkInMethod: 'QR' },
         checkInKeyRef.current,
       );
       if (!response.success) throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));

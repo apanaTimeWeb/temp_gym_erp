@@ -193,4 +193,39 @@ describe('ManagerCommunicationsAutomations behavior', () => {
     });
     expect(screen.getByText(/Happy Birthday \{name\}!/)).toBeInTheDocument();
   });
+
+  it('renders channel-aware Email badge and Email Template label for email automations', async () => {
+    automationsServer.use(
+      http.get(buildAutomationsMockApiUrl(MANAGER_COMMUNICATIONS_CAMPAIGNS_API.AUTOMATIONS), () =>
+        HttpResponse.json({
+          success: true,
+          message: 'Automations fetched',
+          requestId: crypto.randomUUID(),
+          data: [
+            {
+              id: 'auto-email-1',
+              type: 'anniversary',
+              title: 'Anniversary Email',
+              description: 'Sends an email on member anniversary.',
+              enabled: true,
+              channel: 'email',
+              messageTemplate: 'Happy Anniversary {name}!',
+              sendTime: '10:30',
+            },
+          ],
+        }),
+      ),
+    );
+
+    render(
+      <ManagerCommunicationsCampaignsHarness locale="en">
+        <CommunicationsAutomationsMain />
+      </ManagerCommunicationsCampaignsHarness>,
+    );
+
+    expect(await screen.findByText('Anniversary Email')).toBeInTheDocument();
+    expect(screen.getByText('Email')).toBeInTheDocument();
+    expect(screen.getByText('Email Template')).toBeInTheDocument();
+    expect(screen.queryByText('WhatsApp Template')).not.toBeInTheDocument();
+  });
 });

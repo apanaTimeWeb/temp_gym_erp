@@ -264,4 +264,32 @@ describe('Manager Profile user-visible behavior', () => {
     await user.click(screen.getByRole('button', { name: 'बदलाव सहेजें' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('पूरा नाम कम से कम 2 अक्षरों का होना चाहिए');
   });
+
+  it('rejects invalid phone, password mismatch, and unchanged password with canonical 400 ApiFailure', async () => {
+    const headers = { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() };
+
+    const phoneRes = await fetch(`http://localhost${MANAGER_PROFILE_AND_SECURITY_API.BASE}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ name: 'Vikram Singh', phone: '123' }),
+    });
+    expect(phoneRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await phoneRes.json()).errorCode).toBe('PROFILE.ACCOUNT.INVALID_PHONE');
+
+    const mismatchRes = await fetch(`http://localhost${MANAGER_PROFILE_AND_SECURITY_API.PASSWORD}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ currentPassword: 'OldPassword1!', newPassword: 'NewPassword1!', confirmPassword: 'OtherPassword1!' }),
+    });
+    expect(mismatchRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await mismatchRes.json()).errorCode).toBe('PROFILE.PASSWORD.MISMATCH');
+
+    const sameRes = await fetch(`http://localhost${MANAGER_PROFILE_AND_SECURITY_API.PASSWORD}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ currentPassword: 'OldPassword1!', newPassword: 'OldPassword1!', confirmPassword: 'OldPassword1!' }),
+    });
+    expect(sameRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await sameRes.json()).errorCode).toBe('PROFILE.PASSWORD.UNCHANGED');
+  });
 });

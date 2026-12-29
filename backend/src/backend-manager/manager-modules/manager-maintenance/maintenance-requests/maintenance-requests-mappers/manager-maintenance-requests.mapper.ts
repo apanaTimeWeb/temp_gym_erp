@@ -35,9 +35,16 @@ export function toMaintenanceDomain(entity: MaintenanceRequestEntity): Maintenan
   };
 }
 
+function toSafeIso(value: Date | string | null | undefined): string {
+  if (!value) return '';
+  const dt = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+}
+
 /** Projects MaintenanceDomainModel into wire JSON preserving integer 0 cost and minor-unit fidelity. */
 export function toMaintenanceWire(domain: MaintenanceDomainModel): MaintenanceTicketWire {
   const hasCost = domain.estimatedCostMinor !== null;
+  const resolvedIso = toSafeIso(domain.resolvedAt);
   return {
     id: domain.id,
     title: domain.issueSummary,
@@ -47,8 +54,8 @@ export function toMaintenanceWire(domain: MaintenanceDomainModel): MaintenanceTi
     ...(domain.assignedVendor ? { assignedVendor: domain.assignedVendor } : {}),
     ...(hasCost ? { estimatedCost: domain.estimatedCostMinor!, estimatedCostMinor: domain.estimatedCostMinor! } : {}),
     currency: domain.currency,
-    reportedAt: domain.createdAt.toISOString(),
-    ...(domain.resolvedAt ? { resolvedAt: domain.resolvedAt.toISOString() } : {}),
+    reportedAt: toSafeIso(domain.createdAt),
+    ...(resolvedIso ? { resolvedAt: resolvedIso } : {}),
   };
 }
 

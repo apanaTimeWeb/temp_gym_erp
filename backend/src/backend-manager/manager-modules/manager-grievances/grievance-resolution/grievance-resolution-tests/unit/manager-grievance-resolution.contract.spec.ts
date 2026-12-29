@@ -8,6 +8,7 @@ import { GrievanceDateFilter } from '@/backend-manager/manager-modules/manager-g
 import {
   canResolveGrievanceStatus,
   deriveGrievanceSubject,
+  isValidGrievanceCivilDate,
   resolveGrievanceDateBounds,
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-domain/manager-grievance-resolution.domain';
 import {
@@ -15,6 +16,7 @@ import {
   mapGrievanceListToRag,
   mapGrievanceStatsToRag,
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-mappers/manager-grievance-resolution-rag.mapper';
+import { toGrievanceWire } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-mappers/manager-grievance-resolution.mapper';
 import {
   GrievanceCategory,
   GrievanceStatus,
@@ -82,5 +84,32 @@ describe('ManagerGrievanceResolution Contracts', () => {
     expect(listMd).toContain('R*** S***');
     expect(detailMd).not.toContain('Rahul Sharma');
     expect(mapGrievanceStatsToRag({ total: 5, open: 2, resolving: 1, investigating: 0, resolved: 0, closed: 2 })).toContain('- Total: 5');
+  });
+
+  it('validates civil calendar dates strictly and guards invalid Date objects in wire mapping', () => {
+    expect(isValidGrievanceCivilDate('2026-02-28')).toBe(true);
+    expect(isValidGrievanceCivilDate('2024-02-29')).toBe(true);
+    expect(isValidGrievanceCivilDate('2026-02-31')).toBe(false);
+    expect(isValidGrievanceCivilDate('2026-13-01')).toBe(false);
+
+    const invalidDate = new Date('invalid');
+    const wire = toGrievanceWire({
+      id: '33333333-3333-4333-8333-333333333333',
+      gymId: '11111111-1111-4111-8111-111111111111',
+      branchId: '22222222-2222-4222-8222-222222222222',
+      memberId: null,
+      memberName: 'Rahul Sharma',
+      category: GrievanceCategory.HYGIENE,
+      subject: 'Washroom issue',
+      description: 'Washroom smells bad',
+      status: GrievanceStatus.CLOSED,
+      resolutionNote: 'Done',
+      resolvedById: null,
+      createdAt: invalidDate,
+      resolvedAt: invalidDate,
+      updatedAt: invalidDate,
+    });
+    expect(wire.loggedAt).toBe('');
+    expect(wire.resolvedAt).toBeUndefined();
   });
 });

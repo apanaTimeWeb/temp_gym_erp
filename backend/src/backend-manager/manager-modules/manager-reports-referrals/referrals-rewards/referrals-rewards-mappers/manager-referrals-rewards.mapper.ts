@@ -12,14 +12,15 @@ import type {
 
 function toDateOnlyString(value: Date | string | null | undefined): string | null {
   if (!value) return null;
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
   const str = String(value).trim();
   return str.length >= 10 ? str.slice(0, 10) : str;
 }
 
 function toDateObj(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
-  return value instanceof Date ? value : new Date(value);
+  const dt = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(dt.getTime()) ? null : dt;
 }
 
 /** Translates DB SCREAMING_SNAKE_CASE reward_status enum into frozen FE wire contract (`NOT_APPLICABLE` -> `'N/A'`). */

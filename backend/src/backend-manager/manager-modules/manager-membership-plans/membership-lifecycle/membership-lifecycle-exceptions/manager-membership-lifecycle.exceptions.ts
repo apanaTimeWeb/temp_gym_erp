@@ -41,6 +41,12 @@ export class MembershipPlanNotFoundException extends MembershipDomainException {
   }
 }
 
+export class MembershipPlanDuplicateException extends MembershipDomainException {
+  constructor() {
+    super(MEMBERSHIP_ERROR_CODES.PLAN_DUPLICATE, 'A membership plan with these details already exists.', HttpStatus.CONFLICT, 'errors.membership_lifecycle.plan_duplicate');
+  }
+}
+
 export class MembershipPlanInUseException extends MembershipDomainException {
   constructor() {
     super(MEMBERSHIP_ERROR_CODES.PLAN_IN_USE, 'Plan cannot be deleted while active subscriptions reference it.', HttpStatus.CONFLICT, 'errors.membership_lifecycle.plan_in_use');

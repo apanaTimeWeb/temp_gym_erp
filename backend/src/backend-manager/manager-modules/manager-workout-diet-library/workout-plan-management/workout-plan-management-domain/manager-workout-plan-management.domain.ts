@@ -69,6 +69,11 @@ export function resolveDaysStorage(days: number | WorkoutDayWire[]): { daysCount
   return { daysCount: days, planJson: {} };
 }
 
+/** Escapes PostgreSQL LIKE/ILIKE wildcard characters (%, _, \) in user search text. */
+export function escapeWorkoutPlanLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
 /** Extracts PostgreSQL unique-violation code (23505) safely without `any`. */
 export function isPgUniqueViolation(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;

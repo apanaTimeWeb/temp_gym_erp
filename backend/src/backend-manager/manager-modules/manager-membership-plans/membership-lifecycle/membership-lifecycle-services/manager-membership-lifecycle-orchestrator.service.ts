@@ -16,6 +16,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-constants/manager-membership-lifecycle.constants';
 import {
   addCalendarDays,
+  isValidMembershipCivilDate,
   resolveAuthoritativePlanPriceMinor,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
 import {
@@ -81,6 +82,9 @@ export class ManagerMembershipLifecycleOrchestratorService {
     dto: ActivateMembershipDto,
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<Record<string, never>>>> {
+    if (!isValidMembershipCivilDate(dto.startDate)) {
+      throw new MembershipInvalidDateRangeException('startDate must be a valid calendar date (YYYY-MM-DD).');
+    }
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -136,6 +140,9 @@ export class ManagerMembershipLifecycleOrchestratorService {
     dto: RenewMembershipDto,
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<Record<string, never>>>> {
+    if (!isValidMembershipCivilDate(dto.newExpiryDate)) {
+      throw new MembershipInvalidDateRangeException('newExpiryDate must be a valid calendar date (YYYY-MM-DD).');
+    }
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -193,6 +200,9 @@ export class ManagerMembershipLifecycleOrchestratorService {
     dto: FreezeMembershipDto,
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<Record<string, never>>>> {
+    if (!isValidMembershipCivilDate(dto.freezeFrom) || !isValidMembershipCivilDate(dto.freezeUntil)) {
+      throw new MembershipInvalidDateRangeException('Freeze dates must be valid calendar dates (YYYY-MM-DD).');
+    }
     if (dto.freezeUntil < dto.freezeFrom) {
       throw new MembershipInvalidDateRangeException('freezeUntil must be on or after freezeFrom.');
     }

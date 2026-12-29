@@ -213,4 +213,50 @@ describe('Manager Settings user-visible behavior', () => {
     expect(await screen.findByText('शाखा SaaS लाइसेंस और कोटा')).toBeInTheDocument();
     expect(screen.getByTestId('manager_settings-subscription-static-notice')).toHaveTextContent('केवल पढ़ने योग्य');
   });
+
+  it('rejects empty, invalid timezone, and unsafe URL PATCH payloads with canonical 400 ApiFailure', async () => {
+    const headers = { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() };
+
+    const emptyRes = await fetch(`http://localhost${MANAGER_BUSINESS_SETTINGS_API.BASE}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({}),
+    });
+    expect(emptyRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await emptyRes.json()).errorCode).toBe('SETTINGS.MANAGER.EMPTY_UPDATE');
+
+    const tzRes = await fetch(`http://localhost${MANAGER_BUSINESS_SETTINGS_API.BASE}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        preferences: {
+          language: 'en-US',
+          timezone: 'Mars/Phobos',
+          pushNotificationsEnabled: true,
+          emailDailyReports: false,
+        },
+      }),
+    });
+    expect(tzRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await tzRes.json()).errorCode).toBe('SETTINGS.MANAGER.INVALID_TIMEZONE');
+
+    const urlRes = await fetch(`http://localhost${MANAGER_BUSINESS_SETTINGS_API.BASE}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        gymProfile: {
+          gymName: 'Smart Gym',
+          address: '123 Main',
+          city: 'Mumbai',
+          state: 'MH',
+          pincode: '400001',
+          phone: '9876543210',
+          email: 'hello@smartgym.com',
+          website: 'javascript:alert(1)',
+        },
+      }),
+    });
+    expect(urlRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await urlRes.json()).errorCode).toBe('SETTINGS.MANAGER.INVALID_URL');
+  });
 });

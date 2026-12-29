@@ -67,6 +67,7 @@
     "COPY_ABSENT_2": "अनुपस्थित",
     "COPY_LATE": "देर से",
     "COPY_TODAY_S_CHECK_INS": "आज के चेक-इन",
+    "COPY_CHECK_INS_THIS_MONTH": "इस महीने के चेक-इन",
     "COPY_MEMBER_CHECK_INS": "सदस्य चेक-इन",
     "COPY_STAFF_CHECK_INS": "स्टाफ चेक-इन",
     "TEXT_THIS_MONTH": "इस महीने",

@@ -104,3 +104,8 @@ export const toOptionalBooleanQuery = ({ value }: { value: unknown }): unknown =
   const lower = typeof value === 'string' ? value.trim().toLowerCase() : '';
   return lower === 'true' || lower === '1' ? true : lower === 'false' || lower === '0' ? false : value;
 };
+
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+export function escapeDietLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}

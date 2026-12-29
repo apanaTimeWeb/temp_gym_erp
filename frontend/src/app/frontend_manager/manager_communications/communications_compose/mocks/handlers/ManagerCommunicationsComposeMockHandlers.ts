@@ -59,12 +59,22 @@ const SEGMENT_ROUTE_PREFIX = MANAGER_COMMUNICATIONS_CAMPAIGNS_API.SEGMENT('place
 
 export const managerCommunicationsHandlers = [
   http.get(buildComposeMockApiUrl(`${SEGMENT_ROUTE_PREFIX}/:segment`), ({ params }) => {
-    const { segment } = params;
+    const segment = String(params.segment ?? '');
+    if (!(segment in MOCK_SEGMENT_MEMBERS)) {
+      return HttpResponse.json({
+        success: false,
+        requestId: crypto.randomUUID(),
+        message: 'Unsupported audience segment.',
+        data: null,
+        errorCode: 'COMM.COMPOSE.INVALID_SEGMENT',
+        statusCode: StatusCodes.BAD_REQUEST,
+      }, { status: StatusCodes.BAD_REQUEST });
+    }
     return HttpResponse.json({
       success: true,
       requestId: crypto.randomUUID(),
       message: 'Segment fetched',
-      data: MOCK_SEGMENT_MEMBERS[segment as CommSegment] ?? [],
+      data: MOCK_SEGMENT_MEMBERS[segment as CommSegment],
     }, { status: StatusCodes.OK });
   }),
   http.post(buildComposeMockApiUrl(MANAGER_COMMUNICATIONS_CAMPAIGNS_API.CAMPAIGNS), async ({ request }) => {
@@ -87,11 +97,12 @@ export const managerCommunicationsHandlers = [
         requestId: crypto.randomUUID(),
         message: 'Invalid campaign payload',
         data: null,
-        errorCode: 'VALIDATION_ERROR',
+        errorCode: 'COMM.COMPOSE.VALIDATION_FAILED',
         statusCode: StatusCodes.BAD_REQUEST,
       }, { status: StatusCodes.BAD_REQUEST });
     }
     const payload = parsed.data;
+    const nowIso = new Date().toISOString();
     const campaign: CommCampaign = {
       id: `c${mockCommunicationIdCounter++}`,
       title: payload.title,
@@ -99,21 +110,22 @@ export const managerCommunicationsHandlers = [
       segment: payload.segment,
       segmentLabel: payload.segmentLabel,
       message: payload.message,
-      subject: payload.subject,
+      ...(payload.subject?.trim() ? { subject: payload.subject.trim() } : {}),
       recipientCount: payload.recipientCount,
-      sentCount: payload.recipientCount,
+      sentCount: 0,
       failedCount: 0,
-      deliveredCount: payload.recipientCount,
-      status: MANAGER_COMMUNICATIONS_CAMPAIGNS_STATUS_VALUES.SENT,
-      sentAt: new Date().toISOString(),
+      deliveredCount: 0,
+      status: 'scheduled',
+      sentAt: nowIso,
       sentBy: 'Manager',
+      scheduledAt: nowIso,
     };
     mockCampaigns = [campaign, ...mockCampaigns];
     return HttpResponse.json({
       success: true,
       requestId: crypto.randomUUID(),
-      message: 'Campaign created',
+      message: 'Campaign queued for delivery.',
       data: campaign,
-    }, { status: StatusCodes.OK });
+    }, { status: StatusCodes.CREATED });
   }),
 ];

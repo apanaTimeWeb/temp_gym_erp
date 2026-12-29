@@ -6,9 +6,9 @@ export const MANAGER_MEMBERSHIP_LIFECYCLE_PENDING_REQUEST_STATUS = 'PENDING' as 
 
 export const MANAGER_MEMBERSHIP_LIFECYCLE_TIER_FILTER_OPTIONS = [
   { value: 'ALL', labelKey: 'COPY_ALL_TIERS' },
-  { value: 'BASIC', labelKey: 'COPY_BASIC_1' },
+  { value: 'BRONZE', labelKey: 'COPY_BRONZE' },
+  { value: 'SILVER', labelKey: 'COPY_SILVER' },
   { value: 'GOLD', labelKey: 'COPY_GOLD_2' },
-  { value: 'PREMIUM', labelKey: 'COPY_PREMIUM_2' },
 ] as const;
 
 export const MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_FILTER_OPTIONS = [
@@ -26,7 +26,7 @@ export const MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES = {
 } as const;
 
 export const MANAGER_MEMBERSHIP_LIFECYCLE_TIER_STYLES: Record<string, { bg: string; text: string; labelKey: string }> = {
-  BASIC: { bg: 'bg-info-bg', text: 'text-info-text', labelKey: 'COPY_BASIC_2' },
+  BRONZE: { bg: 'bg-info-bg', text: 'text-info-text', labelKey: 'COPY_BRONZE' },
+  SILVER: { bg: 'bg-primary-subtle', text: 'text-primary-text', labelKey: 'COPY_SILVER' },
   GOLD: { bg: 'bg-warning-bg', text: 'text-warning-text', labelKey: 'COPY_GOLD_1' },
-  PREMIUM: { bg: 'bg-primary-subtle', text: 'text-primary', labelKey: 'COPY_PREMIUM_1' },
 };

@@ -7,6 +7,11 @@ import {
   ReferralRewardExpiredException,
 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-exceptions/manager-referrals-rewards.exceptions';
 
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+export function escapeIlikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
 /** Normalizes an Indian phone input by removing spaces/hyphens and keeping last 10 digits with optional +91 normalized cleanly. */
 export function normalizeRefereePhone(rawPhone: string): string {
   const digits = rawPhone.replace(/\D/g, '');

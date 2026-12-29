@@ -22,6 +22,7 @@ export const GrievanceTicketSchema = z.object({
 });
 export const GRIEVANCE_MEMBER_NAME_MAX_LENGTH = 120;
 export const GRIEVANCE_ISSUE_MAX_LENGTH = 2000;
+export const GRIEVANCE_RESOLUTION_NOTE_MAX_LENGTH = 2000;
 
 export interface GrievanceTicketValidationMessages {
   memberNameRequired: string;

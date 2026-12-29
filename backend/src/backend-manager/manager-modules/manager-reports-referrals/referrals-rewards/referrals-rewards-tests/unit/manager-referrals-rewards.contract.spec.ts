@@ -3,6 +3,7 @@
 
 import {
   computeConversionRate,
+  escapeIlikePattern,
   maskPhoneForSafeOutput,
   normalizeRefereePhone,
 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-domain/manager-referrals-rewards.domain';
@@ -70,5 +71,20 @@ describe('ManagerReferralsRewards Contracts', () => {
     expect(toRewardStatusWire(ReferralRewardStatus.NOT_APPLICABLE)).toBe('N/A');
     expect(toRewardStatusWire(ReferralRewardStatus.PENDING)).toBe('PENDING');
     expect(toRewardStatusWire(ReferralRewardStatus.CLAIMED)).toBe('CLAIMED');
+  });
+
+  it('escapes ILIKE wildcards and guards invalid Date objects inside referral mappers', () => {
+    expect(escapeIlikePattern('100%_bonus\\test')).toBe('100\\%\\_bonus\\\\test');
+    const domain = toReferralDomain(
+      buildSeededReferralRow({
+        reward_expiry_date: new Date('invalid') as unknown as string,
+        converted_at: new Date('invalid'),
+        created_at: new Date('invalid'),
+        updated_at: new Date('invalid'),
+      }),
+    );
+    expect(domain.rewardExpiryDate).toBeNull();
+    expect(domain.convertedAt).toBeNull();
+    expect(toReferralWire(domain).dateReferred).toBeDefined();
   });
 });

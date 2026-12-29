@@ -52,6 +52,12 @@ describe('ManagerAttendanceTracking', () => {
     h.lookupRepo.findStaffSnapshots.mockResolvedValueOnce([buildSeededStaffRow()]);
     expect((await h.queryService.findStaff({})).staff[0]?.phone).toBe('••••••2233');
 
+    h.readRepo.findPaginated.mockResolvedValueOnce({ rows: [buildSeededAttendanceRow()], total: 1 });
+    await h.queryService.findAllRecords({ page: 1, limit: 10, format: 'json', date: '2026-11-15', startDate: '2026-12-01', endDate: '2026-12-31', month: '2026-12' });
+    expect(h.readRepo.findPaginated).toHaveBeenCalledWith(expect.objectContaining({
+      gymId: HARNESS_GYM_ID, date: '2026-11-15', startDate: undefined, endDate: undefined, month: undefined,
+    }));
+
     h.readRepo.findPaginated.mockRejectedValueOnce(new Error('PG down'));
     await expect(h.queryService.findAllRecords({ page: 1, limit: 10, format: 'json' })).rejects.toThrow(AttendanceQueryFailedException);
   });

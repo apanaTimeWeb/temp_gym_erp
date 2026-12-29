@@ -55,7 +55,7 @@ describe('useManagerMembershipLifecycleCrudForm', () => {
 
   it('initializes a create form with the canonical tier and no side effects', () => {
     const { result } = renderHook(() => useManagerMembershipLifecycleCrudForm(null, true, vi.fn()));
-    expect(result.current.form.getValues()).toMatchObject({ name: '', tier: 'BASIC', price1Month: 0, isActive: true });
+    expect(result.current.form.getValues()).toMatchObject({ name: '', tier: 'BRONZE', price1Month: 0, isActive: true });
     expect(mocks.createPlan.mutateAsync).not.toHaveBeenCalled();
   });
 

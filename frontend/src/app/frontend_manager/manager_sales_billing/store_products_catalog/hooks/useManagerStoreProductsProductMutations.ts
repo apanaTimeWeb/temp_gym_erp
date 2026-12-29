@@ -34,15 +34,15 @@ export function useManagerStoreProductsProductMutations(
   const deleteKeyByIdRef = useRef(new Map<string, string>());
 
   const save = useMutation({
-    mutationFn: async (data: Partial<ProductFormValues> & { idempotencyKey: string }) => {
+    mutationFn: async ({ idempotencyKey, ...formFields }: Partial<ProductFormValues> & { idempotencyKey: string }) => {
       const payload: Partial<Product> = {
-        ...data,
-        price: data.price === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(data.price),
-        stock: data.stock,
+        ...formFields,
+        price: formFields.price === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(formFields.price),
+        stock: formFields.stock,
       };
       const response = editProductId
-        ? await ManagerStoreProductsApi.updateProduct(editProductId, payload, data.idempotencyKey)
-        : await ManagerStoreProductsApi.createProduct(payload, data.idempotencyKey);
+        ? await ManagerStoreProductsApi.updateProduct(editProductId, payload, idempotencyKey)
+        : await ManagerStoreProductsApi.createProduct(payload, idempotencyKey);
       if (!response.success) throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
       return response;
     },

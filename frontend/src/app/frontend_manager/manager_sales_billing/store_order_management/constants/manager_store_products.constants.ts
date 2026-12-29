@@ -1,2 +1,8 @@
-/** Order status values owned by the order-history route; product catalogue controls remain in the catalogue leaf. */
-export const MANAGER_STORE_PRODUCTS_STATUS_VALUES = { COMPLETED: 'COMPLETED' } as const;
+/** Canonical store order status values aligned 1:1 with TENANT_DB.store_orders_status_enum (Rule 95). */
+export const MANAGER_STORE_PRODUCTS_STATUS_VALUES = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED',
+  COMPLETED: 'COMPLETED',
+} as const;

@@ -74,10 +74,13 @@ Test files (13 Vitest specs) under `tests/`: `ManagerAttendanceTrackingBehavior.
 - **Standalone env & storage note:** `constants/ManagerAttendanceTrackingLocalEnvConfig.ts` reads `process.env.NEXT_PUBLIC_*` directly for local demo flag; host `@/config/env` remains authoritative for production.
 
 ## 19. Known Contract Gaps
-- Backend OpenAPI spec, controller authorization rules, DTO `@Max` pagination limits (`useActiveMembersQuery` uses `limit: '100'`), and tenant enforcement are not included in this workspace (`CONTRACT_MISSING` / `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`).
+- `lateMinutes` remains optional on FE (`attendanceSchema`) because `TENANT_DB.attendance_records` has no scheduled shift threshold column (`CONTRACT_MISSING`).
+- `memberId` / `staffId` are now aligned as string UUIDs across both FE (`z.string().optional()`) and BE (`AttendanceWire.memberId`/`staffId`), fixing calendar history lookup.
+- Status enum parity now includes `'LATE'` alongside `'PRESENT'`, `'LEAVE'`, and `'ABSENT'` across FE constants/schemas/toolbar and BE `toWireStatus` + Swagger.
+- QR scanner now sends `checkInMethod: 'QR'`, `status: 'PRESENT'`, and local civil date; BE `findMemberSnapshots` supports exact UUID matching for QR payloads.
 - `src/lib/managerMockHandlers.ts` imports fixtures directly from this leaf's `mocks/fixtures/`, so existing fixture file paths/exports are preserved.
 - Several non-component files (`constants/ManagerAttendanceTrackingLocal*.ts`, `schemas/ManagerAttendanceTrackingLocalEnvSchema.ts`, `types/ManagerAttendanceTrackingLocal*.ts`, `utils/ManagerAttendanceTracking*.ts`) still carry PascalCase filenames for backward-compatibility with existing imports; normalizing filenames is deferred to a dedicated rename pass.
-- Browser/Playwright/axe/200%-zoom visual runtime execution is deferred (`DEFERRED_TO_HOST_RUNTIME`).
+- Live PostgreSQL / Redis / browser / Playwright / axe runtime verification is deferred (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists (`attendance_tracking/`).
@@ -110,12 +113,13 @@ The following inventory and flow descriptions are retained from the source docum
 ## Feature Inventory
 | Feature | Route | What the User Can Do | Main API Calls | Status |
 |---|---|---|---|---|
-| markAttendance | `/manager/attendance` | Uses the markAttendance workflow with typed request/response handling. | `POST /manager/attendance` | ✅ Implemented |
-| fetchAttendanceRecords | `/manager/attendance` | Uses the fetchAttendanceRecords workflow with typed request/response handling. | `GET /manager/attendance` | ✅ Implemented |
-| fetchAttendanceStats | `/manager/attendance` | Uses the fetchAttendanceStats workflow with typed request/response handling. | `GET /manager/attendance/stats` | ✅ Implemented |
-| fetchAttendanceHistory | `/manager/attendance` | Uses the fetchAttendanceHistory workflow with typed request/response handling. | `GET /manager/attendance/history` | ✅ Implemented |
-| fetchAttendanceMembers | `/manager/attendance` | Uses the fetchAttendanceMembers workflow with typed request/response handling. | `GET /manager/attendance/members` | ✅ Implemented |
-| fetchAttendanceStaff | `/manager/attendance` | Uses the fetchAttendanceStaff workflow with typed request/response handling. | `GET /manager/attendance/staff` | ✅ Implemented |
+| markAttendance | `/frontend_manager/manager_attendance/attendance_tracking` | Record member/staff attendance (including `sessionType`, `checkInMethod`, and `checkIn` time) | `POST /api/v1/manager/attendance` | ✅ Implemented |
+| checkOutAttendance | `/frontend_manager/manager_attendance/attendance_tracking` | Check out active member/staff attendance record | `POST /api/v1/manager/attendance/checkout/:id` | ✅ Implemented |
+| fetchAttendanceRecords | `/frontend_manager/manager_attendance/attendance_tracking` | Paginated server-side list with search, date/range, status (`PRESENT`/`LATE`/`LEAVE`/`ABSENT`), and type filters | `GET /api/v1/manager/attendance` | ✅ Implemented |
+| fetchAttendanceStats | `/frontend_manager/manager_attendance/attendance_tracking` | Range-matched KPI counts (total/member/staff check-ins) | `GET /api/v1/manager/attendance/stats` | ✅ Implemented |
+| fetchAttendanceHistory | `/frontend_manager/manager_attendance/attendance_tracking` | Monthly/annual calendar history using subject UUID (`memberId`/`staffId`) | `GET /api/v1/manager/attendance/history` | ✅ Implemented |
+| fetchAttendanceMembers | `/frontend_manager/manager_attendance/attendance_tracking` | Masked member lookup & QR UUID scan resolution | `GET /api/v1/manager/attendance/members` | ✅ Implemented |
+| fetchAttendanceStaff | `/frontend_manager/manager_attendance/attendance_tracking` | Masked staff lookup for marking attendance | `GET /api/v1/manager/attendance/staff` | ✅ Implemented |
 
 ## User Flows & Interactions
 ### Flow 1: Record attendance

@@ -12,19 +12,33 @@ import type { Workout } from '@/app/frontend_manager/manager_workout_diet_librar
 
 /**
  * @description Provides the ManagerWorkoutPlansApi implementation for the workout module.
- * @dependencies @/lib/api; @/app/frontend_manager/manager_workout_diet_library/manager_workout_schemas/ManagerWorkoutPlansSchema; @/app/frontend_manager/manager_workout_diet_library/manager_workout_url_config; @/app/frontend_manager/manager_workout_diet_library/manager_workout_types/ManagerWorkoutPlansAssignmentTypes; @/app/frontend_manager/manager_workout_diet_library/manager_workout_types/ManagerWorkoutPlansSnapshotTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
+function buildCleanQuery(params?: Record<string, string>): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params ?? {})) {
+    const trimmed = typeof v === 'string' ? v.trim() : '';
+    if (trimmed.length > 0 && !(k === 'level' && trimmed.toUpperCase() === 'ALL')) {
+      qs.set(k, trimmed);
+    }
+  }
+  return qs.toString();
+}
+
 export const ManagerWorkoutPlansApi = {
   fetchWorkouts: async (params?: Record<string, string>): Promise<ApiResponse<{ workouts: Workout[], total: number }>> => {
-    const query = new URLSearchParams(params || {}).toString();
+    const query = buildCleanQuery(params);
     return apiFetch(`${MANAGER_WORKOUT_PLANS_API.WORKOUTS_BASE}${query ? `?${query}` : ''}`, { dataSchema: z.object({ workouts: z.array(workoutSchema), total: z.number() }) });
   },
 
   fetchExercises: async (params?: Record<string, string>): Promise<ApiResponse<{ exercises: ExerciseSnapshot[], total: number }>> => {
-    const query = new URLSearchParams(params || {}).toString();
+    const query = buildCleanQuery(params);
     return apiFetch(MANAGER_WORKOUT_PLANS_API.WORKOUT_EXERCISES(query), { dataSchema: z.object({ exercises: z.array(exerciseSnapshotSchema), total: z.number().default(0) }) });
   },
 
-  fetchAssignments: async (): Promise<ApiResponse<ManagerWorkoutPlansAssignment[]>> => apiFetch(MANAGER_WORKOUT_PLANS_API.ASSIGNMENTS, { dataSchema: z.array(workoutAssignmentSchema) })
+  fetchAssignments: async (params?: Record<string, string>): Promise<ApiResponse<ManagerWorkoutPlansAssignment[]>> => {
+    const query = buildCleanQuery(params);
+    return apiFetch(`${MANAGER_WORKOUT_PLANS_API.ASSIGNMENTS}${query ? `?${query}` : ''}`, { dataSchema: z.array(workoutAssignmentSchema) });
+  }
 };

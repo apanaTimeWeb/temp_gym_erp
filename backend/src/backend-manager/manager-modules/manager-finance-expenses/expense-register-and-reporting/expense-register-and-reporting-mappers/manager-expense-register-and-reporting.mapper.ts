@@ -14,11 +14,12 @@ import type {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-types/manager-expense-register-and-reporting.types';
 
 function toIsoString(val: Date | string): string {
-  return val instanceof Date ? val.toISOString() : new Date(val).toISOString();
+  const date = val instanceof Date ? val : new Date(val);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
 }
 
 function toDateOnlyString(val: Date | string): string {
-  if (val instanceof Date) return val.toISOString().slice(0, 10);
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? '' : val.toISOString().slice(0, 10);
   return String(val).slice(0, 10);
 }
 

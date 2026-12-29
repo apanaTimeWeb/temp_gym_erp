@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
@@ -26,17 +27,11 @@ import type {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-types/manager-finance-payments-and-summary.types';
 
 export interface SummaryAggregateResult {
-  totalGrossMinor: number;
-  monthlyGrossMinor: number;
-  gstCollectedMinor: number;
-  totalPayments: number;
-  totalRefundsMinor: number;
-  monthlyRefundsMinor: number;
-  pendingAmountMinor: number;
+  totalGrossMinor: number; monthlyGrossMinor: number; gstCollectedMinor: number; totalPayments: number;
+  totalRefundsMinor: number; monthlyRefundsMinor: number; pendingAmountMinor: number;
   revenueByMethod: Record<FinanceFePaymentMethod, number>;
   monthlyData: Array<{ month: string; revenue: number; expenses: number }>;
-  defaulters: RawFinanceDefaulterRow[];
-  todayDate: string;
+  defaulters: RawFinanceDefaulterRow[]; todayDate: string;
 }
 
 function appendDateBounds(expr: string, params: unknown[], from?: string, to?: string): string {
@@ -57,26 +52,33 @@ function mapSeries(raw: unknown): Map<string, number> {
 export class ManagerFinancePaymentsAndSummarySummaryRepository {
   constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
 
+  private async withRunner<T>(work: (q: (sql: string, p?: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await work((sql, p) => runner.query(sql, p));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
   /** Reads tenant IANA business_timezone from tenant_settings with Asia/Kolkata fallback (Rule 71). */
   async findBusinessTimezone(gymId: string): Promise<string> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows: unknown = await ds.query(
-      `SELECT ts."business_timezone" FROM "tenant_settings" ts WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL LIMIT 1`,
-      [gymId],
+    const rows = await this.withRunner((q) =>
+      q(
+        `SELECT ts."business_timezone" FROM "tenant_settings" ts WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL ORDER BY ts."updated_at" DESC LIMIT 1`,
+        [gymId],
+      ),
     );
     const tz = extractReturningRows<{ business_timezone?: string }>(rows)[0]?.business_timezone;
     return tz && isValidIanaTimezone(tz) ? tz : 'Asia/Kolkata';
   }
 
   /** Computes settled payments, refunds, approved expenses, method breakdown, 6-month series & overdue accounts. */
-  async fetchSummaryData(
-    gymId: string,
-    branchId: string,
-    timezone: string,
-    dateFrom?: string,
-    dateTo?: string,
-  ): Promise<SummaryAggregateResult> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+  async fetchSummaryData(gymId: string, branchId: string, timezone: string, dateFrom?: string, dateTo?: string): Promise<SummaryAggregateResult> {
     const todayDate = formatDateInTimezone(new Date(), timezone);
     const currentMonth = todayDate.slice(0, 7);
     const earliestMonth = shiftMonthPrefix(todayDate, -(MANAGER_FINANCE_LIMITS.MONTHLY_SERIES_WINDOW - 1));
@@ -91,55 +93,55 @@ export class ManagerFinancePaymentsAndSummarySummaryRepository {
     const refDateSql = appendDateBounds(refDateExpr, refParams, dateFrom, dateTo);
     const methodDateSql = appendDateBounds(payDateExpr, methodParams, dateFrom, dateTo);
 
-    const [payRaw, refRaw, dueRaw, methodRaw, paySeriesRaw, refSeriesRaw, expSeriesRaw, defRaw] = await Promise.all([
-      ds.query(
+    const [payRaw, refRaw, dueRaw, methodRaw, paySeriesRaw, refSeriesRaw, expSeriesRaw, defRaw] = await this.withRunner(async (q) => {
+      const pRaw = await q(
         `SELECT COALESCE(SUM(p."amount_minor"), 0)::bigint AS "gross",
                 COALESCE(SUM(p."amount_minor") FILTER (WHERE to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') = $4), 0)::bigint AS "month_gross",
                 COALESCE(SUM(p."gst_amount_minor"), 0)::bigint AS "gst", COUNT(*)::int AS "cnt"
          FROM "payments" p
          WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL AND p."status"::text = ANY($5::text[]) ${payDateSql}`,
         payParams,
-      ),
-      ds.query(
+      );
+      const rRaw = await q(
         `SELECT COALESCE(SUM(r."amount_minor"), 0)::bigint AS "total_ref",
                 COALESCE(SUM(r."amount_minor") FILTER (WHERE to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') = $4), 0)::bigint AS "month_ref"
          FROM "payment_refunds" r
          WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL AND r."status"::text = ANY($5::text[]) ${refDateSql}`,
         refParams,
-      ),
-      ds.query(
+      );
+      const dRaw = await q(
         `SELECT COALESCE(SUM(GREATEST(0, m."cached_due_minor")), 0)::bigint AS "pending_minor"
          FROM "members" m WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL`,
         [gymId, branchId],
-      ),
-      ds.query(
+      );
+      const mRaw = await q(
         `SELECT p."method", COALESCE(SUM(p."amount_minor"), 0)::bigint AS "gross" FROM "payments" p
          WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL AND p."status"::text = ANY($4::text[]) ${methodDateSql}
          GROUP BY p."method"`,
         methodParams,
-      ),
-      ds.query(
+      );
+      const psRaw = await q(
         `SELECT to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym", COALESCE(SUM(p."amount_minor"), 0)::bigint AS "amt"
          FROM "payments" p
          WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL AND p."status"::text = ANY($4::text[])
            AND to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') >= $5 GROUP BY "ym"`,
         [gymId, branchId, timezone, settledPay, earliestMonth],
-      ),
-      ds.query(
+      );
+      const rsRaw = await q(
         `SELECT to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym", COALESCE(SUM(r."amount_minor"), 0)::bigint AS "amt"
          FROM "payment_refunds" r
          WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL AND r."status"::text = ANY($4::text[])
            AND to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') >= $5 GROUP BY "ym"`,
         [gymId, branchId, timezone, settledRef, earliestMonth],
-      ),
-      ds.query(
+      );
+      const esRaw = await q(
         `SELECT to_char(e."expense_date", 'YYYY-MM') AS "ym", COALESCE(SUM(e."amount_minor"), 0)::bigint AS "amt"
          FROM "expenses" e
          WHERE e."gym_id" = $1::uuid AND e."branch_id" = $2::uuid AND e."deleted_at" IS NULL AND e."status" = 'APPROVED'
            AND to_char(e."expense_date", 'YYYY-MM') >= $3 GROUP BY "ym"`,
         [gymId, branchId, earliestMonth],
-      ),
-      ds.query(
+      );
+      const dfRaw = await q(
         `SELECT ms."id", ms."member_id", m."full_name" AS "member_name", COALESCE(m."phone", '') AS "member_phone",
                 COALESCE(mp."name", '') AS "plan_name", ms."due_minor", ms."end_date"
          FROM "member_subscriptions" ms
@@ -149,8 +151,9 @@ export class ManagerFinancePaymentsAndSummarySummaryRepository {
            AND ms."due_minor" > 0 AND ms."status" IN ('ACTIVE', 'EXPIRED', 'PENDING')
          ORDER BY ms."end_date" ASC, ms."id" ASC LIMIT ${MANAGER_FINANCE_LIMITS.DEFAULTERS_MAX_ROWS}`,
         [gymId, branchId],
-      ),
-    ]);
+      );
+      return [pRaw, rRaw, dRaw, mRaw, psRaw, rsRaw, esRaw, dfRaw] as const;
+    });
 
     const pay = extractReturningRows<Record<string, unknown>>(payRaw)[0] ?? {};
     const ref = extractReturningRows<Record<string, unknown>>(refRaw)[0] ?? {};

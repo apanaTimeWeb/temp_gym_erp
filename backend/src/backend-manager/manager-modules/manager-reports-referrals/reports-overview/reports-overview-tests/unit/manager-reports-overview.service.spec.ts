@@ -3,6 +3,7 @@
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { isValidReportCivilDate } from '@/backend-manager/manager-modules/manager-reports-referrals/reports-overview/reports-overview-domain/manager-reports-overview.domain';
 import {
   ReportsOverviewExportConflictException,
   ReportsOverviewInvalidDateRangeException,
@@ -77,6 +78,9 @@ describe('ManagerReportsOverview — Service & Controller Unit Tests', () => {
     const { deps, harness } = buildHarness();
     await expect(harness.queryController.fetchSummary(undefined, {})).rejects.toThrow(ReportsOverviewUnauthenticatedException);
     await expect(harness.queryService.getSummary({ range: 'custom', startDate: '2026-12-31', endDate: '2026-12-01' })).rejects.toThrow(ReportsOverviewInvalidDateRangeException);
+    await expect(harness.queryService.getSummary({ range: 'custom', startDate: '2026-02-31', endDate: '2026-03-10' })).rejects.toThrow(ReportsOverviewInvalidDateRangeException);
+    expect(isValidReportCivilDate('2026-02-31')).toBe(false);
+    expect(isValidReportCivilDate('2026-12-31')).toBe(true);
 
     deps.financeRepo.fetchFinance.mockRejectedValue(new Error('PG down'));
     await expect(harness.queryService.getSummary({ range: 'this_month' })).rejects.toThrow(ReportsOverviewQueryFailedException);

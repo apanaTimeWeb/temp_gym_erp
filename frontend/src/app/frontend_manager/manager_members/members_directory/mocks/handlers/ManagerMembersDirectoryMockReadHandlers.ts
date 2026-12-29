@@ -14,7 +14,7 @@ import type { Member, MemberStats } from '@/app/frontend_manager/manager_members
 
 /**
  * @description Provides the ManagerMembersDirectoryMockReadHandlers implementation for the members module.
- * @dependencies @/app/frontend_manager/manager_infrastructure/manager_infrastructure_constants/ManagerHttpStatus; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_utils/ManagerMockApiUrl; @/app/frontend_manager/manager_members/manager_members_mocks/manager_members_mocks_fixtures/ManagerMembersDirectoryMockData; @/app/frontend_manager/manager_members/manager_members_url_config; @/app/frontend_manager/manager_members/manager_members_mocks/manager_members_mocks_handlers/ManagerMembersDirectoryMockState
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 const MEMBER_DEFAULT_LIMIT = 10;
@@ -42,6 +42,21 @@ function sortMembers(items: Member[], column: string, direction: string): Member
   });
 }
 
+function buildMockPaginationMeta(total: number, page: number, limit: number) {
+  const safeTotal = Math.max(0, Math.trunc(total));
+  const safePage = Math.max(1, Math.trunc(page));
+  const safeLimit = Math.max(1, Math.trunc(limit));
+  const totalPages = safeTotal === 0 ? 0 : Math.ceil(safeTotal / safeLimit);
+  return {
+    total: safeTotal,
+    page: safePage,
+    limit: safeLimit,
+    totalPages,
+    hasNextPage: totalPages > 0 && safePage < totalPages,
+    hasPrevPage: totalPages > 0 && safePage > 1,
+  };
+}
+
 /** @description Provides deterministic list/detail/read-only member data and lookup scenarios through the feature-owned MSW transport. @dependencies Reads only Manager Members mock state and fixtures. @edge-case preserves distinct resource IDs so detail URLs cannot silently reuse another member. */
 export const managerMembersReadHandlers = [
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.EXPORT), ({ request }) => {
@@ -49,7 +64,7 @@ export const managerMembersReadHandlers = [
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const status = (url.searchParams.get('status') || '').trim().toUpperCase();
     const gender = (url.searchParams.get('gender') || '').trim().toUpperCase();
-    const plan = (url.searchParams.get('plan') || '').trim().toLowerCase();
+    const plan = (url.searchParams.get('planId') || url.searchParams.get('plan') || '').trim().toLowerCase();
     const filtered = managerMembersMockState.members.filter((member) => {
       const matchesSearch = !search || `${member.name} ${member.phone} ${member.email}`.toLowerCase().includes(search);
       const matchesStatus = !status || status === MANAGER_MEMBERS_DIRECTORY_STATUS_ALL || member.status.toUpperCase() === status;
@@ -58,7 +73,13 @@ export const managerMembersReadHandlers = [
       const matchesPlan = !plan || plan === 'all' || planName === plan || member.planId.toLowerCase() === plan;
       return matchesSearch && matchesStatus && matchesGender && matchesPlan;
     });
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Members export prepared', data: { members: filtered, total: filtered.length } });
+    return HttpResponse.json({
+      success: true,
+      requestId: crypto.randomUUID(),
+      message: 'Members export prepared',
+      data: { members: filtered, total: filtered.length },
+      meta: buildMockPaginationMeta(filtered.length, 1, Math.max(1, filtered.length)),
+    });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), ({ request }) => {
@@ -66,11 +87,11 @@ export const managerMembersReadHandlers = [
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const status = (url.searchParams.get('status') || '').trim().toLowerCase();
     const gender = (url.searchParams.get('gender') || '').trim().toLowerCase();
-    const plan = (url.searchParams.get('plan') || '').trim().toLowerCase();
+    const plan = (url.searchParams.get('planId') || url.searchParams.get('plan') || '').trim().toLowerCase();
     const expiryFrom = url.searchParams.get('expiryFrom') || '';
     const expiryTo = url.searchParams.get('expiryTo') || '';
-    const sort = url.searchParams.get('sort') || 'name';
-    const dir = url.searchParams.get('dir') || 'asc';
+    const sort = url.searchParams.get('sortBy') || url.searchParams.get('sort') || 'name';
+    const dir = url.searchParams.get('sortOrder') || url.searchParams.get('dir') || 'asc';
     const page = Math.max(Number(url.searchParams.get('page') || '1'), 1);
     const limit = Math.max(Number(url.searchParams.get('limit') || String(MEMBER_DEFAULT_LIMIT)), 1);
     const filtered = managerMembersMockState.members.filter((member) => {
@@ -87,7 +108,13 @@ export const managerMembersReadHandlers = [
     const sorted = sortMembers(filtered, sort, dir);
     const start = (page - 1) * limit;
     const members = sorted.slice(start, start + limit);
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: { members, total: filtered.length, page, limit } });
+    return HttpResponse.json({
+      success: true,
+      requestId: crypto.randomUUID(),
+      message: 'Success',
+      data: { members, total: filtered.length, page, limit },
+      meta: buildMockPaginationMeta(filtered.length, page, limit),
+    });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.STATS), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: getCurrentMemberStats() })),

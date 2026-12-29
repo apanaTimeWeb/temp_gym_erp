@@ -64,24 +64,20 @@ export function useManagerAttendanceTrackingMutations(
 
       let responseMessage = '';
       for (const dateStr of dates) {
-        let checkInTime = data.checkIn?.trim() || '';
-        if (data.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT && !checkInTime) {
-          checkInTime = format(new Date(), 'HH:mm');
-        }
-        const checkInDate =
-          data.type === 'MEMBER' && checkInTime
-            ? new Date(`${dateStr}T${checkInTime}:00`)
-            : undefined;
-        const validCheckIn =
-          checkInDate && !Number.isNaN(checkInDate.getTime()) ? checkInDate.toISOString() : undefined;
-
+        const isPresentLike =
+          data.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT ||
+          data.status === 'LATE';
+        const rawTime = data.checkIn?.trim() || '';
+        const checkIn = isPresentLike ? (rawTime || format(new Date(), 'HH:mm')) : undefined;
         const payload: ManagerMarkAttendanceRequest = {
           type: data.type,
           date: dateStr,
           status: data.status,
+          checkInMethod: 'Manual',
           ...(data.type === 'MEMBER' && data.memberId ? { memberId: data.memberId } : {}),
+          ...(data.type === 'MEMBER' && data.sessionType ? { sessionType: data.sessionType } : {}),
           ...(data.type === 'STAFF' && data.staffId ? { staffId: data.staffId } : {}),
-          ...(validCheckIn ? { checkIn: validCheckIn } : {}),
+          ...(checkIn ? { checkIn } : {}),
         };
 
         let idempotencyKey = markKeysByIntentRef.current.keys.get(dateStr);

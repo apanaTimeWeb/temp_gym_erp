@@ -86,6 +86,7 @@ describe('ManagerSalesOverviewQueryService & Controller', () => {
     expect(membershipsRepo.fetchAllMemberships).toHaveBeenCalledWith(
       SEED_GYM_ID,
       SEED_BRANCH_ID,
+      'Asia/Kolkata',
       expect.any(String),
       'EXPIRING_SOON',
       '',
@@ -96,11 +97,28 @@ describe('ManagerSalesOverviewQueryService & Controller', () => {
     );
   });
 
-  it('rejects unauthenticated requests and invalid custom date ranges', async () => {
+  it('passes tenant timezone to pending-payments queries for Rule 71 date boundaries', async () => {
+    const { queryController, membershipsRepo } = buildHarness();
+    await queryController.fetchPendingPayments(SEED_MANAGER_ACTOR, { search: 'amit', page: 2, limit: 5 });
+    expect(membershipsRepo.fetchPendingPayments).toHaveBeenCalledWith(
+      SEED_GYM_ID,
+      SEED_BRANCH_ID,
+      'Asia/Kolkata',
+      expect.any(String),
+      'amit',
+      2,
+      5,
+    );
+  });
+
+  it('rejects unauthenticated requests, impossible civil dates, and inverted custom date ranges', async () => {
     const { queryController } = buildHarness();
     await expect(queryController.fetchOverview(undefined, {})).rejects.toThrow(SalesOverviewUnauthenticatedException);
     await expect(
       queryController.fetchMembershipReport(SEED_MANAGER_ACTOR, { range: 'custom', startDate: '2026-07-02', endDate: '2026-07-01' }),
+    ).rejects.toThrow(SalesOverviewInvalidDateRangeException);
+    await expect(
+      queryController.fetchOverview(SEED_MANAGER_ACTOR, { range: 'custom', startDate: '2026-02-31', endDate: '2026-03-01' }),
     ).rejects.toThrow(SalesOverviewInvalidDateRangeException);
   });
 

@@ -4,7 +4,7 @@ import type { Notification, NotificationKPIData } from '@/app/frontend_manager/m
 
 /**
  * @description Provides the ManagerNotificationsInboxMockData implementation for the notifications module.
- * @dependencies @/app/frontend_manager/manager_communications/manager_notifications_types/ManagerNotificationsInboxTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const NOTIFICATION_TYPE_STYLES: Record<string, { bg: string; text: string; label: string }> = {
@@ -13,7 +13,7 @@ export const NOTIFICATION_TYPE_STYLES: Record<string, { bg: string; text: string
   EXPIRY:       { bg: 'bg-danger-bg',    text: 'text-danger-text',    label: 'Expiry'       },
   ATTENDANCE:   { bg: 'bg-info-bg',      text: 'text-info-text',      label: 'Attendance'   },
   INQUIRY:      { bg: 'bg-warning-bg',   text: 'text-warning-text',   label: 'Inquiry'      },
-  ANNOUNCEMENT: { bg: 'bg-primary-subtle',   text: 'text-primary',   label: 'Announcement' } };
+  ANNOUNCEMENT: { bg: 'bg-primary-subtle',   text: 'text-primary-text',   label: 'Announcement' } };
 
 export const NOTIFICATION_PRIORITY_STYLES: Record<string, { bg: string; text: string }> = {
   HIGH:   { bg: 'bg-danger-bg',  text: 'text-danger-text'  },

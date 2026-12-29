@@ -56,6 +56,7 @@
     "DRAWER_SEND_REPLY": "Send",
     "DRAWER_REPLY_PLACEHOLDER": "Type your response to Admin...",
     "DRAWER_ADMIN_ROLE_SUFFIX": "(Admin)",
+    "DRAWER_TICKET_CLOSED_NOTICE": "This ticket is closed and no longer accepts replies.",
     "ERROR_LOAD_TITLE": "Failed to load Support Tickets",
     "ERROR_LOAD_RETRY": "Retry",
     "TEXT_404_TITLE": "Support Ticket Not Found",

@@ -10,7 +10,7 @@ import type {
 
 function toDateOnly(value: Date | string | null | undefined, fallback: string): string {
   if (!value) return fallback;
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? fallback : value.toISOString().slice(0, 10);
   const str = String(value).trim();
   return str.length >= 10 ? str.slice(0, 10) : fallback;
 }

@@ -1,6 +1,8 @@
-import { renderHook } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { format } from 'date-fns';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+import { ManagerAttendanceTrackingApi } from '@/app/frontend_manager/manager_attendance/attendance_tracking/api/manager_attendance_tracking.api';
 import { useManagerAttendanceTrackingQrScannerLogic } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingQrScannerLogic';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
@@ -16,6 +18,10 @@ vi.mock('@tanstack/react-query', () => ({
 }));
 
 describe('useManagerAttendanceTrackingQrScannerLogic co-located hook contract', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('exports the expected callable hook', () => {
     expect(typeof useManagerAttendanceTrackingQrScannerLogic).toBe('function');
   });
@@ -25,5 +31,36 @@ describe('useManagerAttendanceTrackingQrScannerLogic co-located hook contract', 
     expect(result.current).toBeDefined();
     expect(typeof result.current.resolveMember).toBe('function');
     expect(result.current.demoMode).toBe(false);
+  });
+
+  it('sends checkInMethod=QR, status=PRESENT, and local civil date on QR check-in', async () => {
+    const uuid = '33333333-3333-4333-8333-333333333333';
+    vi.spyOn(ManagerAttendanceTrackingApi, 'fetchAttendanceMembers').mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: crypto.randomUUID(),
+      data: { members: [{ id: uuid, name: 'Amit Sharma', phone: '••••••3210', status: 'ACTIVE' }] },
+    });
+    const markSpy = vi.spyOn(ManagerAttendanceTrackingApi, 'markAttendance').mockResolvedValueOnce({
+      success: true,
+      message: 'Marked',
+      requestId: crypto.randomUUID(),
+      data: { id: 'att-qr-1', memberId: uuid, date: format(new Date(), 'yyyy-MM-dd'), type: 'MEMBER', status: 'PRESENT', checkInMethod: 'QR' },
+    });
+
+    const { result } = renderHook(() => useManagerAttendanceTrackingQrScannerLogic());
+    await act(() => result.current.resolveMember(uuid));
+    await act(() => result.current.handleCheckIn());
+
+    expect(markSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        memberId: uuid,
+        type: 'MEMBER',
+        status: 'PRESENT',
+        checkInMethod: 'QR',
+        date: format(new Date(), 'yyyy-MM-dd'),
+      }),
+      expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),
+    );
   });
 });

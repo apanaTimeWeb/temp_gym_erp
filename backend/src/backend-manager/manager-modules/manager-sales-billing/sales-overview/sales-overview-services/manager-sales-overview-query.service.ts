@@ -114,6 +114,7 @@ export class ManagerSalesOverviewQueryService {
       const data = await this.membershipsRepo.fetchPendingPayments(
         gymId,
         branchId,
+        tz,
         todayDate,
         query.search ?? '',
         page,
@@ -146,6 +147,7 @@ export class ManagerSalesOverviewQueryService {
       const data = await this.membershipsRepo.fetchAllMemberships(
         gymId,
         branchId,
+        tz,
         bounds.todayDate,
         normalizeMembershipFilter(query.membershipFilter),
         query.search ?? '',

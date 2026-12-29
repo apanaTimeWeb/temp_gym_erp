@@ -8,8 +8,10 @@ import { useTranslations } from 'next-intl';
 import { useManagerInfrastructureDebouncedValueCommit } from '@/app/frontend_manager/manager_sales_billing/sales_overview/hooks/useManagerSalesOverviewLocalDebouncedValueCommit';
 
 import ManagerSalesOverviewDateFilterDropdown from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewDateFilterDropdown';
+import { ManagerEnvConfig } from '@/app/frontend_manager/manager_sales_billing/sales_overview/constants/ManagerSalesOverviewLocalEnvConfig';
 import { SALES_VIEW_TO_TAB } from '@/app/frontend_manager/manager_sales_billing/sales_overview/constants/manager_sales_overview_shared.constants';
 import { useManagerSalesOverviewLogic } from '@/app/frontend_manager/manager_sales_billing/sales_overview/hooks/useManagerSalesOverviewLogic';
+import { ManagerSalesOverviewFormatMinorDecimal } from '@/app/frontend_manager/manager_sales_billing/sales_overview/utils/ManagerSalesOverviewFormatters';
 
 function sanitizeCsvCell(value: unknown): string {
   const raw = String(value ?? '');
@@ -23,7 +25,7 @@ export default function ManagerSalesOverviewToolbar() {
 
   const {
     view, search, setSearch, showToast, hasActiveFilters, clearFilters,
-    overviewData, membershipReport, pendingPayments, allMemberships
+    overviewData, membershipReport, pendingTotalCount, allMembershipsTotal
   } = useManagerSalesOverviewLogic();
   const tab = SALES_VIEW_TO_TAB[view];
   const [prevSearch, setPrevSearch] = useState(search);
@@ -62,19 +64,20 @@ export default function ManagerSalesOverviewToolbar() {
     onClick={() => {
       let csv = '';
       let filename = 'sales_report.csv';
+      const currency = ManagerEnvConfig.currencyCode.toUpperCase();
       if (tab === 'Revenue Overview' && overviewData.length > 0) {
-        csv = 'Month,Revenue\n' + overviewData.map(d => `${sanitizeCsvCell(d.month)},${sanitizeCsvCell(d.revenue)}`).join('\n');
+        csv = `Month,Revenue (${currency}),Store Revenue (${currency}),New Members\n` + overviewData.map(d => `${sanitizeCsvCell(d.month)},${sanitizeCsvCell(ManagerSalesOverviewFormatMinorDecimal(d.revenue, currency))},${sanitizeCsvCell(ManagerSalesOverviewFormatMinorDecimal(d.storeRevenue ?? 0, currency))},${sanitizeCsvCell(d.newMembers ?? 0)}`).join('\n');
         filename = 'revenue_overview.csv';
       } else if (tab === 'Membership Report' && membershipReport.length > 0) {
-        csv = 'Plan,Receivable,Received,Remaining,Refund\n' + membershipReport.map(r => `${sanitizeCsvCell(r.plan)},${sanitizeCsvCell(r.receivable)},${sanitizeCsvCell(r.received)},${sanitizeCsvCell(r.remaining)},${sanitizeCsvCell(r.refund)}`).join('\n');
+        csv = `Plan,Receivable (${currency}),Received (${currency}),Remaining (${currency}),Refund (${currency})\n` + membershipReport.map(r => `${sanitizeCsvCell(r.plan)},${sanitizeCsvCell(ManagerSalesOverviewFormatMinorDecimal(r.receivable ?? 0, currency))},${sanitizeCsvCell(ManagerSalesOverviewFormatMinorDecimal(r.received ?? 0, currency))},${sanitizeCsvCell(ManagerSalesOverviewFormatMinorDecimal(r.remaining ?? 0, currency))},${sanitizeCsvCell(ManagerSalesOverviewFormatMinorDecimal(r.refund ?? 0, currency))}`).join('\n');
         filename = 'membership_report.csv';
       } else if (tab === 'Pending Payments') {
         // Export aggregate totals only; member names and contact details are personal data.
-        csv = `Metric,Value\nPending Members,${pendingPayments.length}`;
+        csv = `Metric,Value\nPending Members,${sanitizeCsvCell(pendingTotalCount)}`;
         filename = 'pending_payment_summary.csv';
       } else if (tab === 'All Memberships') {
         // Do not export member-level identity/contact data from this synchronous client action.
-        csv = `Metric,Value\nMembership Records,${allMemberships.length}`;
+        csv = `Metric,Value\nMembership Records,${sanitizeCsvCell(allMembershipsTotal)}`;
         filename = 'membership_summary.csv';
       }
 

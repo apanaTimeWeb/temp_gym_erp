@@ -71,10 +71,13 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingEx
   const params = useMemo(() => {
     const next: Record<string, string> = { page: String(currentPage), limit: String(MANAGER_ITEMS_PER_PAGE) };
     if (search) next.search = search;
-    if (dateFilter) next.date = dateFilter;
-    if (range) next.range = range;
-    if (startDate) next.startDate = startDate;
-    if (endDate) next.endDate = endDate;
+    if (dateFilter) {
+      next.date = dateFilter;
+    } else {
+      if (range) next.range = range;
+      if (startDate) next.startDate = startDate;
+      if (endDate) next.endDate = endDate;
+    }
     if (statusFilter) next.status = statusFilter;
     if (tab !== 'Daily Attendance Report') next.type = tab === 'Member Attendance' ? 'MEMBER' : 'STAFF';
     return next;

@@ -85,9 +85,10 @@ export default function ManagerAttendanceTrackingToolbar() {
               onChange={(v) => setStatusFilter(String(v) === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ALL_FILTER ? '' : String(v))}
               options={[
                 { label: t('COPY_ALL_STATUS'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ALL_FILTER },
-                { label: t('COPY_PRESENT_2'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT_DISPLAY },
-                { label: t('COPY_ABSENT_2'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT_DISPLAY },
-                { label: t('COPY_LATE'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LATE },
+                { label: t('COPY_PRESENT_2'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT },
+                { label: t('COPY_ABSENT_2'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT },
+                { label: t('COPY_LATE'), value: 'LATE' },
+                { label: t('COPY_LEAVE_1'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE },
               ]}
               placeholder={t('COPY_STATUS_1')}
             />
@@ -130,7 +131,7 @@ export default function ManagerAttendanceTrackingToolbar() {
             className="min-h-11 min-w-11 flex justify-center items-center gap-2 px-3 py-2 text-sm border border-border bg-info-bg hover:bg-surface-hover rounded-xl text-info-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer disabled:opacity-60"
           >
             {isFetching ? (
-              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
             ) : (
               <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
             )}

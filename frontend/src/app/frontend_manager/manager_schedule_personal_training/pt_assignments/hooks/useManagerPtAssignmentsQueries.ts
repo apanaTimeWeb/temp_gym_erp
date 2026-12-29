@@ -28,10 +28,11 @@ export function useManagerPtAssignmentsQueries(currentPage: number, limit: numbe
   const tenantId = user?.tenantId ?? null;
   const userId = user?.id ?? null;
   const scope = useMemo(() => ({ tenantId, branchId: null, userId }), [tenantId, userId]);
-  const assignmentParams = useMemo(
-    () => ({ page: String(currentPage), limit: String(limit), search: debouncedSearch }),
-    [currentPage, limit, debouncedSearch],
-  );
+  const assignmentParams = useMemo(() => {
+    const params: Record<string, string> = { page: String(currentPage), limit: String(limit) };
+    if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+    return params;
+  }, [currentPage, limit, debouncedSearch]);
   const kpisQuery = useQuery({
     queryKey: ManagerPtAssignmentsQueryKeys.kpis(scope),
     queryFn: async () => {

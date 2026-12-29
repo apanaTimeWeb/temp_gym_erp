@@ -16,6 +16,29 @@ import { managerMembersMockState } from '@/app/frontend_manager/manager_members/
 import type { DietPlanSnapshot, WorkoutSnapshot } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory_snapshot.types';
 import type { Member } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory.types';
 
+async function safeParseJsonObject(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const parsed = await request.json() as unknown;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
+}
+
+function invalidJsonResponse() {
+  return HttpResponse.json(
+    {
+      success: false,
+      requestId: crypto.randomUUID(),
+      statusCode: StatusCodes.BAD_REQUEST,
+      errorCode: 'MEMBERS.PAYLOAD.INVALID_JSON',
+      message: 'Request body must be valid JSON object',
+      data: null,
+    },
+    { status: StatusCodes.BAD_REQUEST },
+  );
+}
+
 function checkMockIdempotency(idempotencyKey: string | null, fingerprint: string) {
   if (!idempotencyKey) return null;
   const existing = managerMembersMockState.idempotencyRecords.get(idempotencyKey);
@@ -33,12 +56,15 @@ function checkMockIdempotency(idempotencyKey: string | null, fingerprint: string
       { status: StatusCodes.CONFLICT },
     );
   }
-  return HttpResponse.json(existing.responseBody as Record<string, unknown>);
+  return HttpResponse.json(existing.responseBody as Record<string, unknown>, {
+    status: existing.statusCode,
+    headers: { 'X-Cache': 'IDEMPOTENCY_HIT' },
+  });
 }
 
-function recordMockIdempotency<T>(idempotencyKey: string | null, fingerprint: string, responseBody: T): T {
+function recordMockIdempotency<T>(idempotencyKey: string | null, fingerprint: string, statusCode: number, responseBody: T): T {
   if (idempotencyKey) {
-    managerMembersMockState.idempotencyRecords.set(idempotencyKey, { fingerprint, responseBody });
+    managerMembersMockState.idempotencyRecords.set(idempotencyKey, { fingerprint, statusCode, responseBody });
   }
   return responseBody;
 }
@@ -48,7 +74,8 @@ export const managerMembersMutationHandlers = [
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.PAYMENTS(':id')), async ({ params, request }) => {
     const memberId = String(params.id);
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    const body = await request.json() as Record<string, unknown>;
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const fingerprint = `payment:${memberId}:${JSON.stringify(body)}`;
     const replay = checkMockIdempotency(idempotencyKey, fingerprint);
     if (replay) return replay;
@@ -57,12 +84,16 @@ export const managerMembersMutationHandlers = [
     const paymentId = managerMembersMockState.paymentIdCounter++;
     const payment = { id: `pay-${paymentId}`, amount: Number(body.amount ?? 0), method: String(body.method ?? 'UPI'), paidAt: new Date().toISOString(), status: MANAGER_MEMBERS_DIRECTORY_STATUS_VALUES.PAID, invoiceNumber: `INV-${paymentId}` };
     managerMembersMockState.paymentByMemberId[memberId] = [payment, ...existing];
-    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Payment recorded', data: payment }));
+    return HttpResponse.json(
+      recordMockIdempotency(idempotencyKey, fingerprint, StatusCodes.CREATED, { success: true, requestId: crypto.randomUUID(), message: 'Payment recorded', data: payment }),
+      { status: StatusCodes.CREATED },
+    );
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.DIET_ASSIGN(':id')), async ({ params, request }) => {
     const memberId = String(params.id);
-    const body = await request.json() as { dietPlanId?: string };
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const memberIndex = managerMembersMockState.members.findIndex((member) => member.id === memberId);
     const dietPlanId = String(body.dietPlanId ?? '');
     if (memberIndex < 0 || !dietPlanId) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member or diet plan not found', data: null }, { status: StatusCodes.NOT_FOUND });
@@ -78,7 +109,8 @@ export const managerMembersMutationHandlers = [
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.WORKOUT_ASSIGN(':id')), async ({ params, request }) => {
     const memberId = String(params.id);
-    const body = await request.json() as { workoutId?: string };
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const memberIndex = managerMembersMockState.members.findIndex((member) => member.id === memberId);
     const workoutId = String(body.workoutId ?? '');
     if (memberIndex < 0 || !workoutId) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member or workout not found', data: null }, { status: StatusCodes.NOT_FOUND });
@@ -94,7 +126,8 @@ export const managerMembersMutationHandlers = [
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), async ({ request }) => {
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    const body = await request.json() as Partial<Member>;
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const fingerprint = `create:${JSON.stringify(body)}`;
     const replay = checkMockIdempotency(idempotencyKey, fingerprint);
     if (replay) return replay;
@@ -103,15 +136,19 @@ export const managerMembersMutationHandlers = [
     if (!template) {
       return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'No canonical member fixture is available', data: null }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     }
-    const newMember = { ...template, ...body, id: `mem-${managerMembersMockState.memberIdCounter++}` } as Member;
+    const newMember = { ...structuredClone(template), ...(body as Partial<Member>), id: `mem-${managerMembersMockState.memberIdCounter++}` } as Member;
     managerMembersMockState.members = [newMember, ...managerMembersMockState.members];
-    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Created', data: newMember }));
+    return HttpResponse.json(
+      recordMockIdempotency(idempotencyKey, fingerprint, StatusCodes.CREATED, { success: true, requestId: crypto.randomUUID(), message: 'Created', data: newMember }),
+      { status: StatusCodes.CREATED },
+    );
   }),
 
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.GET_ONE(':id')), async ({ request, params }) => {
     const id = String(params.id);
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    const body = await request.json() as Partial<Member>;
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const fingerprint = `patch:${id}:${JSON.stringify(body)}`;
     const replay = checkMockIdempotency(idempotencyKey, fingerprint);
     if (replay) return replay;
@@ -119,8 +156,8 @@ export const managerMembersMutationHandlers = [
     const idx = managerMembersMockState.members.findIndex((member) => member.id === id);
     if (idx === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const current = managerMembersMockState.members[idx];
-    managerMembersMockState.members[idx] = { ...current, ...body } as Member;
-    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Updated', data: managerMembersMockState.members[idx] }));
+    managerMembersMockState.members[idx] = { ...current, ...(body as Partial<Member>) } as Member;
+    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, StatusCodes.OK, { success: true, requestId: crypto.randomUUID(), message: 'Updated', data: managerMembersMockState.members[idx] }));
   }),
 
   http.delete(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.GET_ONE(':id')), ({ request, params }) => {
@@ -130,14 +167,18 @@ export const managerMembersMutationHandlers = [
     const replay = checkMockIdempotency(idempotencyKey, fingerprint);
     if (replay) return replay;
 
+    if (!managerMembersMockState.members.some((member) => member.id === id)) {
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
+    }
     managerMembersMockState.members = managerMembersMockState.members.filter((member) => member.id !== id);
-    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Removed', data: { id } }));
+    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, StatusCodes.OK, { success: true, requestId: crypto.randomUUID(), message: 'Removed', data: { id } }));
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.RENEW(':id')), async ({ request, params }) => {
     const id = String(params.id);
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    const body = await request.json() as Record<string, unknown>;
+    const body = await safeParseJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const fingerprint = `renew:${id}:${JSON.stringify(body)}`;
     const replay = checkMockIdempotency(idempotencyKey, fingerprint);
     if (replay) return replay;
@@ -148,6 +189,6 @@ export const managerMembersMutationHandlers = [
     if (!current) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const renewed = { ...current, expiryDate: String(body.newExpiryDate || current.expiryDate), planId: String(body.planId || current.planId), pendingAmount: 0 } as Member;
     managerMembersMockState.members[memberIndex] = renewed;
-    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Renewed', data: renewed }));
+    return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, StatusCodes.OK, { success: true, requestId: crypto.randomUUID(), message: 'Renewed', data: renewed }));
   }),
 ];

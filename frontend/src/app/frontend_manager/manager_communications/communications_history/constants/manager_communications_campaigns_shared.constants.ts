@@ -62,9 +62,11 @@ export const EMPTY_COMM_FORM = {
 export const COMM_ITEMS_PER_PAGE = 10;
 
 export const COMM_STATUS_STYLES: Record<string, { bg: string; text: string; label: string }> = {
-  sent:    { bg: 'bg-success-bg', text: 'text-success-text', label: 'Sent' },
-  partial: { bg: 'bg-warning-bg', text: 'text-warning-text', label: 'Partial' },
-  failed:  { bg: 'bg-danger-bg',  text: 'text-danger-text',  label: 'Failed' } };
+  sent:      { bg: 'bg-success-bg', text: 'text-success-text', label: 'Sent' },
+  partial:   { bg: 'bg-warning-bg', text: 'text-warning-text', label: 'Partial' },
+  failed:    { bg: 'bg-danger-bg',  text: 'text-danger-text',  label: 'Failed' },
+  scheduled: { bg: 'bg-info-bg',    text: 'text-info-text',    label: 'Scheduled' },
+};
 
 export const CANCELLATIONS_WIN_BACK_TEMPLATES: Record<(typeof WIN_BACK_TEMPLATE_TIER_VALUES)[number], { label: string; subject: string; message: string }> = {
   '7_days': {

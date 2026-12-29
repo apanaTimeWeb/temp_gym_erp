@@ -11,6 +11,7 @@ import {
   SupportTicketNotFoundException,
   SupportTicketQueryFailedException,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-exceptions/manager-support-tickets.exceptions';
+import { ManagerSupportTicketsReadRepository } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-repositories/manager-support-tickets-read.repository';
 import {
   BranchSupportPriority,
   BranchSupportStatus,
@@ -25,6 +26,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-tests/harness/support-tickets.seed';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 const ACTOR: AuthenticatedActor = {
   userId: HARNESS_ACTOR_ID,
@@ -125,5 +127,49 @@ describe('ManagerSupportTickets', () => {
     await expect(
       h.orchestrator.updateTicket(ACTOR, HARNESS_TICKET_ID, { priority: BranchSupportPriority.LOW }, IDEM_KEY),
     ).rejects.toThrow(SupportTicketClosedException);
+  });
+
+  it('escapes ILIKE wildcards with ESCAPE clause and wraps findById/findPaginated in statement_timeout runner', async () => {
+    const executedSql: Array<{ sql: string; params?: unknown[] }> = [];
+    const findOne = jest.fn().mockResolvedValue(null);
+    const runner = {
+      connect: jest.fn().mockResolvedValue(undefined),
+      query: jest.fn(async (sql: string, params?: unknown[]) => {
+        executedSql.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      }),
+      manager: { getRepository: () => ({ findOne }) },
+      release: jest.fn().mockResolvedValue(undefined),
+    };
+    const dbManager = {
+      getCurrentTenantDataSource: jest.fn().mockResolvedValue({
+        createQueryRunner: () => runner,
+      }),
+    } as unknown as TenantDataSourceManagerService;
+
+    const repo = new ManagerSupportTicketsReadRepository(dbManager);
+    const listRes = await repo.findPaginated({
+      gymId: HARNESS_GYM_ID,
+      branchId: HARNESS_BRANCH_ID,
+      search: '100%_test\\x',
+      sortKey: 'updatedAt',
+      sortDir: 'desc',
+      page: 1,
+      limit: 10,
+    });
+    expect(listRes).toEqual({ entities: [], total: 0 });
+    const countCall = executedSql.find((entry) => entry.sql.includes('COUNT(*)'));
+    expect(countCall?.sql).toContain(`ESCAPE '\\'`);
+    expect(countCall?.params).toContain('%100\\%\\_test\\\\x%');
+    expect(executedSql[0]?.sql).toContain('SET statement_timeout');
+    expect(executedSql[executedSql.length - 1]?.sql).toContain('RESET statement_timeout');
+
+    const detailRes = await repo.findById(HARNESS_GYM_ID, HARNESS_BRANCH_ID, HARNESS_TICKET_ID);
+    expect(detailRes).toBeNull();
+    expect(findOne).toHaveBeenCalledWith({
+      where: { id: HARNESS_TICKET_ID, gymId: HARNESS_GYM_ID, branchId: HARNESS_BRANCH_ID },
+    });
+    expect(runner.release).toHaveBeenCalledTimes(2);
   });
 });

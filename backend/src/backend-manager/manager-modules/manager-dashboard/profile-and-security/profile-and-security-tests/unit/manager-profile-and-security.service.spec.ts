@@ -15,6 +15,8 @@ import {
   ManagerProfileQueryFailedException,
   ManagerProfileUnauthenticatedException,
 } from '@/backend-manager/manager-modules/manager-dashboard/profile-and-security/profile-and-security-exceptions/manager-profile-and-security.exceptions';
+import { mapProfileRowToDomain } from '@/backend-manager/manager-modules/manager-dashboard/profile-and-security/profile-and-security-mappers/manager-profile-and-security.mapper';
+import { ManagerProfileAndSecurityReadRepository } from '@/backend-manager/manager-modules/manager-dashboard/profile-and-security/profile-and-security-repositories/manager-profile-and-security-read.repository';
 import { PROFILE_SECURITY_SEED_IDS } from '@/backend-manager/manager-modules/manager-dashboard/profile-and-security/profile-and-security-tests/fixtures/manager-profile-and-security-mock-scenarios';
 import {
   createProfileAndSecurityTestHarness,
@@ -22,6 +24,8 @@ import {
 } from '@/backend-manager/manager-modules/manager-dashboard/profile-and-security/profile-and-security-tests/harness/profile-and-security.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import type { TransactionSession } from '@/infrastructure/database/unit-of-work.service';
 import type { DataSource, EntityManager } from 'typeorm';
 
@@ -191,5 +195,41 @@ describe('ManagerProfileAndSecurity — Service & Controller Unit Tests', () => 
     const idempotencyArg = deps.idempotency.executeOnce.mock.calls.at(-1)?.[0] as { payload: Record<string, string> };
     expect(JSON.stringify(idempotencyArg.payload)).not.toContain('OldSecret1!');
     expect(JSON.stringify(idempotencyArg.payload)).not.toContain('NewSecret1!');
+  });
+
+  it('guards invalid created_at date in mapper without throwing RangeError', () => {
+    const domain = mapProfileRowToDomain(
+      {
+        id: PROFILE_SECURITY_SEED_IDS.USER_ID,
+        full_name: 'Vikram Singh',
+        email: 'vikram.manager@gym.com',
+        phone: '+919876543210',
+        role: UserRole.MANAGER,
+        created_at: 'invalid-date',
+      },
+      'Main Branch',
+    );
+    expect(domain.joinedAtIso).toBe('');
+  });
+
+  it('applies statement_timeout and always releases QueryRunner in profile read repository', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => {
+      if (sql.includes('FROM "branches"')) return [{ name: 'Main Branch' }];
+      return [];
+    });
+    const connect = jest.fn(async () => undefined);
+    const release = jest.fn(async () => undefined);
+    const fakeDs = { createQueryRunner: () => ({ connect, query, release }) };
+    const repo = new ManagerProfileAndSecurityReadRepository(
+      { getDataSource: jest.fn(async () => fakeDs) } as unknown as MasterDataSourceProvider,
+      { getCurrentTenantDataSource: jest.fn(async () => fakeDs) } as unknown as TenantDataSourceManagerService,
+    );
+
+    const branchName = await repo.findBranchNameById(PROFILE_SECURITY_SEED_IDS.GYM_ID, PROFILE_SECURITY_SEED_IDS.BRANCH_ID);
+    expect(branchName).toBe('Main Branch');
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout');
+    expect(query.mock.calls[query.mock.calls.length - 1]?.[0]).toBe('RESET statement_timeout');
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

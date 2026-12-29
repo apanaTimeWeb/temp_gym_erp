@@ -20,6 +20,14 @@ import { ManagerDashboardOverviewDisplayValue, ManagerDashboardOverviewFormatCur
 
 const TABLE_COLUMN_COUNT = 5;
 const SEARCH_DEBOUNCE_MS = 300;
+const STATUS_LABEL_KEYS = {
+  ACTIVE: 'COPY_STATUS_ACTIVE',
+  PENDING: 'COPY_STATUS_PENDING',
+  FROZEN: 'COPY_STATUS_FROZEN',
+  EXPIRED: 'COPY_STATUS_EXPIRED',
+  INACTIVE: 'COPY_STATUS_INACTIVE',
+  BLACKLISTED: 'COPY_STATUS_BLACKLISTED',
+} as const;
 
 /** @description Renders recent members across responsive mobile card-list and sticky-column desktop table with cancellable debounced search and pagination. @dependencies Dashboard query/URL hooks, ManagerPagination, CopyButton, and Intl formatters. @edge-case Preserves search clear recovery, empty search messaging, z-10 sticky cells, and semantic theme tokens. */
 export default function ManagerDashboardOverviewRecentMembers() {
@@ -32,7 +40,8 @@ export default function ManagerDashboardOverviewRecentMembers() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.get('recentMembersSearch') || '';
-  const currentPage = Number(searchParams.get('recentMembersPage') || '1');
+  const rawPage = Number.parseInt(searchParams.get('recentMembersPage') || '1', 10);
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
   const [localSearch, setLocalSearch] = useState(search);
   const [prevUrlSearch, setPrevUrlSearch] = useState(search);
   if (prevUrlSearch !== search) {
@@ -123,7 +132,7 @@ export default function ManagerDashboardOverviewRecentMembers() {
           <ul className="list-none space-y-3" aria-label={t('COPY_RECENT_MEMBERS_TABLE_LABEL')}>
             {paginated.map((m) => {
               const statusStyle = DASHBOARD_STATUS_STYLES[m.status] || { bg: 'bg-input', text: 'text-text-secondary' };
-              const statusKey = m.status === 'ACTIVE' ? 'COPY_STATUS_ACTIVE' : m.status === 'PENDING' ? 'COPY_STATUS_PENDING' : m.status === 'EXPIRED' ? 'COPY_STATUS_EXPIRED' : null;
+              const statusKey = m.status in STATUS_LABEL_KEYS ? STATUS_LABEL_KEYS[m.status as keyof typeof STATUS_LABEL_KEYS] : null;
               return (
                 <li key={m.id} className="min-w-0 rounded-lg border border-border bg-card p-3">
                   <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
@@ -214,7 +223,7 @@ export default function ManagerDashboardOverviewRecentMembers() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span data-testid={`manager_dashboard-dashboard-recent-members-mobile-status-${m.id}`} className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`}>
-                      {m.status === 'ACTIVE' ? t('COPY_STATUS_ACTIVE') : m.status === 'PENDING' ? t('COPY_STATUS_PENDING') : m.status === 'EXPIRED' ? t('COPY_STATUS_EXPIRED') : m.status}
+                      {m.status in STATUS_LABEL_KEYS ? t(STATUS_LABEL_KEYS[m.status as keyof typeof STATUS_LABEL_KEYS]) : m.status}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-sm text-text-secondary whitespace-nowrap">

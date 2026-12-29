@@ -28,7 +28,7 @@ JWT + `@Roles(UserRole.MANAGER)` + `@CurrentUser()` check.
 ## 9. Errors
 Canonical `ApiResponse<T>` + typed `ATTENDANCE.*` exceptions (`400`/`401`/`404`/`409`/`500`).
 ## 10. Four-Way Enum Parity (Rule 95)
-Maps FE `PRESENT|LEAVE|ABSENT` <-> DB `attend_status_enum` (`PRESENT|LATE|ABSENT|ON_LEAVE`); `General|PT|Class` <-> `attend_session_type_enum`; `QR|Manual|Biometric` <-> `attend_checkin_method_enum`.
+Maps FE `PRESENT|LATE|LEAVE|ABSENT` <-> DB `attend_status_enum` (`PRESENT|LATE|ABSENT|ON_LEAVE`); `General|PT|Class` <-> `attend_session_type_enum`; `QR|Manual|Biometric` <-> `attend_checkin_method_enum`. Emits UUID `memberId` / `staffId` matching FE `attendanceSchema` string fields.
 ## 11. Money & Precision
 N/A.
 ## 12. Business Invariants
@@ -51,7 +51,7 @@ All 5 `GET` routes support `?format=rag` (phone PII masked).
 None owned (`attendance_records` DDL owned by `admin-attendance/attendance-dashboard`).
 ## 21. Verification
 Unit + contract Jest suites + 8-state scenarios + harness/seed. Live PG/Redis `DEFERRED_TO_HOST_RUNTIME`.
-## 22. Known Gaps & `SOURCE_CONFLICT`
-- **`SOURCE_CONFLICT` (UUID vs number in FE Zod):** FE `attendanceSchema` declares `memberId: z.number().optional()`, `staffId: z.number().optional()`, and `status: z.enum(['PRESENT','LEAVE','ABSENT'])`. Backend omits numeric IDs (DB uses UUIDs), maps `ON_LEAVE` -> `'LEAVE'` and `LATE` -> `'PRESENT'` in wire DTO so FE Zod never crashes (while preserving `LATE` in DB).
+## 22. Known Gaps & `CONTRACT_MISSING`
+- **Aligned in Combined Unit 1 Integration:** FE `attendanceSchema` and BE `toAttendanceWire` now align on UUID string `memberId`/`staffId` (fixing calendar history) and `'PRESENT'|'LATE'|'LEAVE'|'ABSENT'` status parity; BE `findMemberSnapshots` supports exact UUID lookup for QR scans; explicit `date` overrides `startDate`/`endDate`/`month`.
 - **`CONTRACT_MISSING`:** `lateMinutes` omitted because `attendance_records` has no scheduled shift threshold column.
 - **Runtime Deferred:** Live PG SQL queries, `information_schema` diff & PG/Redis concurrency race tests (`DEFERRED_TO_HOST_RUNTIME`).

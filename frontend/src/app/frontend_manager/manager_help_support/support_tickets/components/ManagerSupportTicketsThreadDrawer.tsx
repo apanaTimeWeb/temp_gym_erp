@@ -65,9 +65,10 @@ export default function ManagerSupportTicketsThreadDrawer({ ticket, onClose, onS
   const statStyle = TICKET_STATUS_STYLES[ticket.status] || TICKET_STATUS_STYLES.OPEN;
   const visibleError = replyError || (backendReplyError ? getManagerSupportTicketsErrorMessage(backendReplyError, t('TEXT_GENERIC_ERROR')) : '');
 
+  const isClosed = ticket.status === 'CLOSED';
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isReplying) return;
+    if (isReplying || isClosed) return;
     const parsed = replySchema.safeParse({ message: replyText });
     if (!parsed.success) {
       setReplyError(parsed.error.issues[0]?.message ?? '');
@@ -165,31 +166,37 @@ export default function ManagerSupportTicketsThreadDrawer({ ticket, onClose, onS
 
         {/* Reply Box */}
         <form noValidate onSubmit={handleSend} className="shrink-0 p-4 border-t border-border bg-overlay space-y-2">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              maxLength={TICKET_REPLY_MAX_LENGTH}
-              value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
-              placeholder={t('DRAWER_REPLY_PLACEHOLDER')}
-              aria-label={t('DRAWER_REPLY_PLACEHOLDER')}
-              aria-invalid={visibleError ? 'true' : undefined}
-              aria-describedby={visibleError ? 'ticket-drawer-reply-error' : undefined}
-              data-testid="manager_support-input-reply"
-              className="min-h-11 flex-1 rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            />
-            <button
-              type="submit"
-              disabled={!replyText.trim() || isReplying}
-              aria-busy={isReplying}
-              data-testid="manager_support-button-send-reply"
-              className="min-h-11 min-w-24 flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-            >
-              {isReplying ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
-              {t('DRAWER_SEND_REPLY')}
-            </button>
-          </div>
-          {visibleError && (
+          {isClosed ? (
+            <p data-testid="manager_support-drawer-closed-notice" className="rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-secondary">
+              {t('DRAWER_TICKET_CLOSED_NOTICE')}
+            </p>
+          ) : (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                maxLength={TICKET_REPLY_MAX_LENGTH}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder={t('DRAWER_REPLY_PLACEHOLDER')}
+                aria-label={t('DRAWER_REPLY_PLACEHOLDER')}
+                aria-invalid={visibleError ? 'true' : undefined}
+                aria-describedby={visibleError ? 'ticket-drawer-reply-error' : undefined}
+                data-testid="manager_support-input-reply"
+                className="min-h-11 flex-1 rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+              <button
+                type="submit"
+                disabled={!replyText.trim() || isReplying}
+                aria-busy={isReplying}
+                data-testid="manager_support-button-send-reply"
+                className="min-h-11 min-w-24 flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              >
+                {isReplying ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
+                {t('DRAWER_SEND_REPLY')}
+              </button>
+            </div>
+          )}
+          {!isClosed && visibleError && (
             <p id="ticket-drawer-reply-error" role="alert" data-testid="manager_support-drawer-reply-error" className="text-xs text-danger-text">{visibleError}</p>
           )}
         </form>

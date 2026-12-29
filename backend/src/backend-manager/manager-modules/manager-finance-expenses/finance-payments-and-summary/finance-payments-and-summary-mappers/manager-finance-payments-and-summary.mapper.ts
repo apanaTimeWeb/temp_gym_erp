@@ -17,11 +17,13 @@ import type {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/finance-payments-and-summary/finance-payments-and-summary-types/manager-finance-payments-and-summary.types';
 
 function toIsoString(val: Date | string): string {
-  return val instanceof Date ? val.toISOString() : new Date(val).toISOString();
+  const d = val instanceof Date ? val : new Date(val);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString();
 }
 
 function toDateOnly(val: Date | string): string {
-  return val instanceof Date ? val.toISOString().slice(0, 10) : String(val).slice(0, 10);
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? '' : val.toISOString().slice(0, 10);
+  return String(val).slice(0, 10);
 }
 
 /** Maps joined payment row to FE Payment contract (integer minor units, zero floats). */

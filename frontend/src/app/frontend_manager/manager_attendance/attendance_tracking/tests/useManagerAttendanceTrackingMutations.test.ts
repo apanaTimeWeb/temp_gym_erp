@@ -69,4 +69,32 @@ describe('useManagerAttendanceTrackingMutations', () => {
     expect(keys[0]).toMatch(UUID_V4_PATTERN);
     expect(keys[1]).toBe(keys[0]);
   });
+
+  it('forwards sessionType, checkInMethod=Manual, and checkIn time for both MEMBER and STAFF', async () => {
+    const captured: Array<Record<string, unknown>> = [];
+    vi.spyOn(ManagerAttendanceTrackingApi, 'markAttendance').mockImplementation(async (body) => {
+      captured.push(body as unknown as Record<string, unknown>);
+      return {
+        success: true,
+        message: 'Attendance marked',
+        data: { id: 'att-2', date: '2026-12-22', type: body.type, status: 'PRESENT' },
+        requestId: crypto.randomUUID(),
+      };
+    });
+
+    const { result } = renderHook(
+      () => useManagerAttendanceTrackingMutations(vi.fn(), vi.fn(), vi.fn(), vi.fn()),
+      { wrapper: createWrapper() },
+    );
+
+    await act(() => result.current.markAttendance({
+      type: 'MEMBER', memberId: 'uuid-m-1', date: '2026-12-22', status: 'PRESENT', checkIn: '06:30', sessionType: 'PT',
+    }));
+    await act(() => result.current.markAttendance({
+      type: 'STAFF', staffId: 'uuid-s-1', date: '2026-12-22', status: 'PRESENT', checkIn: '09:15',
+    }));
+
+    expect(captured[0]).toMatchObject({ type: 'MEMBER', memberId: 'uuid-m-1', sessionType: 'PT', checkIn: '06:30', checkInMethod: 'Manual' });
+    expect(captured[1]).toMatchObject({ type: 'STAFF', staffId: 'uuid-s-1', checkIn: '09:15', checkInMethod: 'Manual' });
+  });
 });

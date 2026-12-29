@@ -18,6 +18,7 @@ import {
   GrievanceCategory,
   GrievanceStatus,
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-repositories/grievance.entity';
+import { ManagerGrievanceResolutionReadRepository } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-repositories/manager-grievance-resolution-read.repository';
 import { createGrievanceResolutionHarness } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-tests/harness/grievance-resolution.harness';
 import {
   buildSeededGrievances,
@@ -28,6 +29,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-tests/harness/grievance-resolution.seed';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 const ACTOR: AuthenticatedActor = {
   userId: '77777777-7777-4777-8777-777777777777',
@@ -157,5 +159,53 @@ describe('ManagerGrievanceResolution', () => {
     await expect(
       h.orchestrator.updateGrievance(ACTOR, HARNESS_GRIEVANCE_ID, { status: GrievanceStatus.CLOSED }, IDEM_KEY),
     ).rejects.toThrow(GrievanceInvalidStatusTransitionException);
+  });
+
+  it('rejects impossible civil calendar dates in list and stats queries', async () => {
+    const h = await createGrievanceResolutionHarness();
+    await expect(
+      h.queryService.findAllGrievances({ page: 1, limit: 10, format: 'json', startDate: '2026-02-31' }),
+    ).rejects.toThrow(GrievanceInvalidDateRangeException);
+    await expect(
+      h.queryService.fetchStats({ format: 'json', endDate: '2026-02-31' }),
+    ).rejects.toThrow(GrievanceInvalidDateRangeException);
+  });
+
+  it('escapes ILIKE wildcards with ESCAPE clause and resets statement_timeout in read repo', async () => {
+    const executedSql: Array<{ sql: string; params?: unknown[] }> = [];
+    const runner = {
+      connect: jest.fn().mockResolvedValue(undefined),
+      query: jest.fn(async (sql: string, params?: unknown[]) => {
+        executedSql.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      }),
+      release: jest.fn().mockResolvedValue(undefined),
+    };
+    const dbManager = {
+      getCurrentTenantDataSource: jest.fn().mockResolvedValue({
+        createQueryRunner: () => runner,
+      }),
+    } as unknown as TenantDataSourceManagerService;
+
+    const repo = new ManagerGrievanceResolutionReadRepository(dbManager);
+    const res = await repo.findPaginated({
+      gymId: HARNESS_GYM_ID,
+      branchId: HARNESS_BRANCH_ID,
+      search: '100%_test\\x',
+      sortKey: 'loggedAt',
+      sortDir: 'desc',
+      page: 1,
+      limit: 10,
+      timezone: 'Asia/Kolkata',
+    });
+
+    expect(res).toEqual({ entities: [], total: 0 });
+    const countCall = executedSql.find((entry) => entry.sql.includes('COUNT(*)'));
+    expect(countCall?.sql).toContain(`ESCAPE '\\'`);
+    expect(countCall?.params).toContain('%100\\%\\_test\\\\x%');
+    expect(executedSql[0]?.sql).toContain('SET statement_timeout');
+    expect(executedSql[executedSql.length - 1]?.sql).toContain('RESET statement_timeout');
+    expect(runner.release).toHaveBeenCalledTimes(1);
   });
 });

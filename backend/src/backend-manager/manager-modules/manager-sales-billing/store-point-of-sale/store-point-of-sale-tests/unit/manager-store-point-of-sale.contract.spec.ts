@@ -14,11 +14,13 @@ import {
   normalizePosPaymentMethod,
   priceLockedCart,
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-domain/manager-store-point-of-sale.domain';
+import { toStorePosOrderWire } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-mappers/manager-store-point-of-sale.mapper';
 import {
   STORE_POS_MOCK_SCENARIOS,
   STORE_POS_SCENARIO_NAMES,
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-tests/fixtures/manager-store-point-of-sale-mock-scenarios';
 import {
+  SEED_INSERTED_ORDER,
   SEED_LOCKED_PRODUCTS,
   SEED_PROD_A,
   SEED_PROD_B,
@@ -68,5 +70,10 @@ describe('StorePointOfSale contract & domain', () => {
     expect(priced.error).toBe('MIXED_CURRENCY');
     expect(composeOrderNotes('Gift wrap', 'Amit')?.startsWith('Customer: Amit | Gift wrap')).toBe(true);
     expect(generatePosOrderNumber('Asia/Kolkata', new Date('2026-12-26T00:00:00.000Z'))).toMatch(/^POS-20261226-[0-9A-F]{8}$/);
+  });
+
+  it('guards invalid timestamps in toStorePosOrderWire without throwing RangeError', () => {
+    const wire = toStorePosOrderWire({ ...SEED_INSERTED_ORDER, createdAt: new Date('invalid') }, []);
+    expect(wire.createdAt).toBe('1970-01-01T00:00:00.000Z');
   });
 });

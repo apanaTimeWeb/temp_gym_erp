@@ -361,4 +361,29 @@ describe('Manager Expenses user-visible behavior', () => {
     await user.click(await screen.findByTestId('manager_expenses-manager-expenses-modal-button-submit'));
     expect(await screen.findByText('शीर्षक आवश्यक है')).toBeInTheDocument();
   });
+
+  it('returns 201 on POST and rejects unsafe receiptUrl and unsupported paymentMode with 400', async () => {
+    const createRes = await fetch(`http://localhost${MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ title: 'Water Bill', category: 'Utilities', amount: 15000, date: '2026-12-26', status: 'PAID' }),
+    });
+    expect(createRes.status).toBe(StatusCodes.CREATED);
+
+    const badUrlRes = await fetch(`http://localhost${MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ title: 'Bad URL', category: 'Utilities', amount: 15000, date: '2026-12-26', status: 'PENDING', receiptUrl: 'javascript:alert(1)' }),
+    });
+    expect(badUrlRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await badUrlRes.json()).errorCode).toBe('EXPENSES.EXPENSE.INVALID_RECEIPT_URL');
+
+    const badModeRes = await fetch(`http://localhost${MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ title: 'Bad Mode', category: 'Utilities', amount: 15000, date: '2026-12-26', status: 'PENDING', paymentMode: 'Other' }),
+    });
+    expect(badModeRes.status).toBe(StatusCodes.BAD_REQUEST);
+    expect((await badModeRes.json()).errorCode).toBe('EXPENSES.EXPENSE.INVALID_PAYMENT_MODE');
+  });
 });

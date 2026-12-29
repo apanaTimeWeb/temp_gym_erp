@@ -43,10 +43,17 @@ export function useManagerStoreProductsQueries(
   const tenantId = user?.tenantId ?? null;
   const userId = user?.id ?? null;
   const scope = useMemo(() => ({ tenantId, branchId: null, userId }), [tenantId, userId]);
-  const params = useMemo(
-    () => ({ page: String(currentPage), limit: '12', search: debouncedSearch, category: categoryFilter, stock: stockFilter, startDate, endDate, sortOrder }),
-    [currentPage, debouncedSearch, categoryFilter, stockFilter, startDate, endDate, sortOrder],
-  );
+  const params = useMemo(() => {
+    const next: Record<string, string> = {
+      page: String(currentPage),
+      limit: '12',
+      category: categoryFilter,
+      stock: stockFilter,
+      sortOrder,
+    };
+    if (debouncedSearch.trim()) next.search = debouncedSearch.trim();
+    return next;
+  }, [currentPage, debouncedSearch, categoryFilter, stockFilter, sortOrder]);
   const productKey = useMemo(() => ManagerStoreProductsQueryKeys.products(params, scope), [params, scope]);
   const summaryKey = useMemo(() => ManagerStoreProductsQueryKeys.summary(scope), [scope]);
 

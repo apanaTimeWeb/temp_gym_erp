@@ -8,10 +8,15 @@ import { usePermissions } from '@/lib/usePermissions';
 
 import { ManagerMembersDirectoryApi } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { ManagerMembersDirectoryQueryKeys } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
-import { MEMBER_ACTIVE_STATUS, MEMBER_PAID_STATUS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory.constants';
+import { MEMBER_ACTIVE_STATUS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory.constants';
 import type { MemberFormValues } from '@/app/frontend_manager/manager_members/members_directory/schemas/manager_members_directory_form.schemas';
 import type { ManagerMembersDirectoryPaymentMethod, Member } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory.types';
 import type { ManagerToastType } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryLocalToastTypes';
+import {
+  buildCreateMemberApiPayload,
+  buildUpdateMemberApiPayload,
+  normalizeMemberBillingCycleForApi,
+} from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryBuildMemberPayload';
 import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalGetErrorMessage';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalToMinorUnits';
@@ -45,33 +50,18 @@ export function useManagerMembersDirectoryCoreMutations(
   const saveMutation = useMutation({
     mutationFn: async ({ data, idempotencyKey }: { data: MemberFormValues; idempotencyKey: string }) => {
       if (editId) {
-        const response = await ManagerMembersDirectoryApi.updateMember(editId, data, idempotencyKey);
+        const response = await ManagerMembersDirectoryApi.updateMember(editId, buildUpdateMemberApiPayload(data), idempotencyKey);
         if (!response.success) throw new ManagerMembersDirectoryValidationError(response.message || t('TEXT_GENERIC_ERROR'), response.validationErrors);
-        return { ...response, paymentPending: false };
+        return response;
       }
-      const payload = {
-        ...data,
-        status: MEMBER_ACTIVE_STATUS,
-        paidAmount: data.paidAmount === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(data.paidAmount),
-        pendingAmount: data.pendingAmount === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(data.pendingAmount),
-        advanceAmount: data.advanceAmount === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(data.advanceAmount),
-      };
-      const res = await ManagerMembersDirectoryApi.createMember(payload, idempotencyKey);
+      const paidMinor = data.paidAmount === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(data.paidAmount);
+      const payload = buildCreateMemberApiPayload(data, paidMinor, MEMBER_ACTIVE_STATUS);
+      const res = await ManagerMembersDirectoryApi.createMember(payload as Partial<Member>, idempotencyKey);
       if (!res.success) throw new ManagerMembersDirectoryValidationError(res.message || t('TEXT_GENERIC_ERROR'), res.validationErrors);
-      let paymentPending = false;
-      if (data.paidAmount && data.paidAmount > 0 && res.data.id) {
-        const payment = await ManagerMembersDirectoryApi.createMemberPayment(
-          res.data.id,
-          { amount: ManagerInfrastructureToManagerMinorUnits(data.paidAmount), method: 'UPI', status: MEMBER_PAID_STATUS, paidAt: new Date() },
-          `${idempotencyKey}:initial-payment`,
-        );
-        paymentPending = !payment.success;
-      }
-      return { ...res, paymentPending };
+      return res;
     },
     onSuccess: (res) => {
-      const paymentPending = 'paymentPending' in res && res.paymentPending;
-      showToast(paymentPending ? t('TEXT_MEMBER_CREATED_PAYMENT_PENDING') : res.message, paymentPending ? 'warning' : 'success');
+      showToast(res.message, 'success');
       setShowAddModal(false);
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.scopedAll(scope) });
     },
@@ -94,18 +84,21 @@ export function useManagerMembersDirectoryCoreMutations(
 
   const renewMutation = useMutation({
     mutationFn: async (data: { planId: string; newExpiryDate: string; amountPaid: number; paymentMethod: string; billingCycle: string; customDays?: number; memberId: string; idempotencyKey: string }) => {
-      const payload = { planId: data.planId, expiryDate: data.newExpiryDate, billingCycle: data.billingCycle, customDays: data.customDays, status: MEMBER_ACTIVE_STATUS };
-      const updateResponse = await ManagerMembersDirectoryApi.updateMember(data.memberId, payload, `${data.idempotencyKey}:renewal`);
-      if (!updateResponse.success) throw new ManagerMembersDirectoryValidationError(updateResponse.message || t('TEXT_GENERIC_ERROR'), updateResponse.validationErrors);
-      const paymentResponse = await ManagerMembersDirectoryApi.createMemberPayment(
-        data.memberId,
-        { amount: ManagerInfrastructureToManagerMinorUnits(data.amountPaid), method: data.paymentMethod as ManagerMembersDirectoryPaymentMethod, status: MEMBER_PAID_STATUS, paidAt: new Date() },
-        `${data.idempotencyKey}:renewal-payment`,
-      );
-      return { payload, res: paymentResponse, paymentPending: !paymentResponse.success };
+      const billingCycle = normalizeMemberBillingCycleForApi(data.billingCycle);
+      const payload = {
+        planId: data.planId,
+        billingCycle,
+        ...(billingCycle === 'CUSTOM' && data.customDays && data.customDays > 0 ? { customDays: data.customDays } : {}),
+        amountPaid: ManagerInfrastructureToManagerMinorUnits(data.amountPaid),
+        paymentMethod: data.paymentMethod,
+        ...(data.newExpiryDate ? { newExpiryDate: data.newExpiryDate } : {}),
+      };
+      const res = await ManagerMembersDirectoryApi.renewMember(data.memberId, payload, data.idempotencyKey);
+      if (!res.success) throw new ManagerMembersDirectoryValidationError(res.message || t('TEXT_GENERIC_ERROR'), res.validationErrors);
+      return res;
     },
-    onSuccess: (data) => {
-      showToast(data.paymentPending ? t('TEXT_MEMBER_CREATED_PAYMENT_PENDING') : data.res.message, data.paymentPending ? 'warning' : 'success');
+    onSuccess: (res) => {
+      showToast(res.message, 'success');
       setShowRenewModal(false);
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.scopedAll(scope) });
     },
@@ -116,7 +109,7 @@ export function useManagerMembersDirectoryCoreMutations(
     mutationFn: async (data: { amount: number; method: string; memberId: string; idempotencyKey: string }) => {
       const res = await ManagerMembersDirectoryApi.createMemberPayment(
         data.memberId,
-        { amount: ManagerInfrastructureToManagerMinorUnits(data.amount), method: data.method as ManagerMembersDirectoryPaymentMethod, status: MEMBER_PAID_STATUS, paidAt: new Date() },
+        { amount: ManagerInfrastructureToManagerMinorUnits(data.amount), method: data.method as ManagerMembersDirectoryPaymentMethod },
         data.idempotencyKey,
       );
       if (!res.success) throw new ManagerMembersDirectoryValidationError(res.message || t('TEXT_GENERIC_ERROR'), res.validationErrors);

@@ -48,6 +48,10 @@ export default function ManagerCommunicationsAutomationsCard({
   const sendTimeErrorId = `${sendTimeId}-error`;
   const templateId = `manager-automation-template-${auto.id}`;
   const templateErrorId = `${templateId}-error`;
+  const isEmailChannel = auto.channel === 'email';
+  const channelLabel = isEmailChannel ? t('TEXT_CHANNEL_EMAIL') : t('TEXT_CHANNEL_WHATSAPP');
+  const templateEditLabel = isEmailChannel ? t('COPY_EMAIL_TEMPLATE') : t('COPY_WHATSAPP_TEMPLATE_2');
+  const templateViewLabel = isEmailChannel ? t('COPY_EMAIL_TEMPLATE') : t('COPY_WHATSAPP_TEMPLATE_1');
 
   return (
     <div
@@ -61,7 +65,16 @@ export default function ManagerCommunicationsAutomationsCard({
             <Zap size={18} strokeWidth={2} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-text-primary truncate">{auto.title}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold text-text-primary truncate">{auto.title}</h3>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-badge font-semibold ${
+                  isEmailChannel ? 'bg-info-bg text-info-text' : 'bg-success-bg text-success-text'
+                }`}
+              >
+                {channelLabel}
+              </span>
+            </div>
             <p className="text-xs text-text-secondary mt-0.5">{auto.description}</p>
           </div>
         </div>
@@ -81,8 +94,10 @@ export default function ManagerCommunicationsAutomationsCard({
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 rounded-full bg-card shadow-card motion-safe:transition-transform motion-safe:duration-base ${
-                auto.enabled ? 'ltr:translate-x-6 rtl:-translate-x-6' : 'ltr:translate-x-1 rtl:-translate-x-1'
+              className={`inline-block h-4 w-4 rounded-full shadow-card motion-safe:transition-transform motion-safe:duration-base ${
+                auto.enabled
+                  ? 'bg-on-primary ltr:translate-x-6 rtl:-translate-x-6'
+                  : 'bg-text-secondary ltr:translate-x-1 rtl:-translate-x-1'
               }`}
             />
           </span>
@@ -118,7 +133,7 @@ export default function ManagerCommunicationsAutomationsCard({
             <div>
               <label htmlFor={templateId} className="flex items-center gap-2 text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
                 <MessageSquare size={18} strokeWidth={2} aria-hidden="true" />
-                {t('COPY_WHATSAPP_TEMPLATE_2')}
+                {templateEditLabel}
               </label>
               <textarea
                 id={templateId}
@@ -178,7 +193,7 @@ export default function ManagerCommunicationsAutomationsCard({
             <div>
               <span className="flex items-center gap-2 text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
                 <MessageSquare size={18} strokeWidth={2} aria-hidden="true" />
-                {t('COPY_WHATSAPP_TEMPLATE_1')}
+                {templateViewLabel}
               </span>
               <div className="bg-input border border-border rounded-lg p-3 text-sm text-text-secondary italic break-words">
                 &ldquo;{auto.messageTemplate}&rdquo;

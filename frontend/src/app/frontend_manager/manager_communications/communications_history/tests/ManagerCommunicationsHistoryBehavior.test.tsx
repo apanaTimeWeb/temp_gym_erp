@@ -219,4 +219,48 @@ describe('ManagerCommunicationsHistory behavior', () => {
     expect(await screen.findByText('कुल भेजे गए संदेश')).toBeInTheDocument();
     expect(await screen.findByText('June Renewal Reminder')).toBeInTheDocument();
   });
+
+  it('renders scheduled campaigns with localized Scheduled label and info styling instead of green Sent fallback', async () => {
+    historyServer.use(
+      http.get(buildHistoryMockApiUrl(MANAGER_COMMUNICATIONS_CAMPAIGNS_API.CAMPAIGNS), () =>
+        HttpResponse.json({
+          success: true,
+          message: 'Campaigns fetched',
+          data: {
+            campaigns: [
+              {
+                id: 'c-sched-1',
+                title: 'Queued Diwali Blast',
+                channel: 'whatsapp',
+                segment: 'all_active',
+                segmentLabel: 'All Active Members',
+                message: 'Happy Diwali!',
+                recipientCount: 15,
+                sentCount: 0,
+                failedCount: 0,
+                deliveredCount: 0,
+                status: 'scheduled',
+                sentAt: '2026-12-26T08:00:00.000Z',
+                sentBy: 'Manager',
+              },
+            ],
+            total: 1,
+          },
+          requestId: crypto.randomUUID(),
+        }),
+      ),
+    );
+
+    render(
+      <ManagerCommunicationsCampaignsHarness locale="en" messages={enMessages}>
+        <CommunicationsHistoryMain />
+      </ManagerCommunicationsCampaignsHarness>,
+    );
+
+    const badge = await screen.findByTestId('manager_communications-manager-communications-history-status-c-sched-1');
+    expect(badge).toHaveTextContent('Scheduled');
+    expect(badge.className).toContain('bg-info-bg');
+    expect(badge.className).toContain('text-info-text');
+    expect(badge.className).not.toContain('bg-success-bg');
+  });
 });

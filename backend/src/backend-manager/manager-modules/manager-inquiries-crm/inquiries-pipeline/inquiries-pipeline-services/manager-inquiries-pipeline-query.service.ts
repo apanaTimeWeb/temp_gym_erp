@@ -13,7 +13,10 @@ import {
   INQUIRY_LIMITS,
   INQUIRY_PATTERNS,
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-constants/manager-inquiries-pipeline.constants';
-import { resolveInquiryDateBounds } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-domain/manager-inquiries-pipeline.domain';
+import {
+  isValidInquiryCivilDate,
+  resolveInquiryDateBounds,
+} from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-domain/manager-inquiries-pipeline.domain';
 import {
   InquiryInvalidDateRangeException,
   InquiryInvalidIdException,
@@ -52,6 +55,12 @@ export class ManagerInquiriesPipelineQueryService {
   ) {}
 
   private assertValidBounds(startDate?: string, endDate?: string): void {
+    if (startDate && !isValidInquiryCivilDate(startDate)) {
+      throw new InquiryInvalidDateRangeException();
+    }
+    if (endDate && !isValidInquiryCivilDate(endDate)) {
+      throw new InquiryInvalidDateRangeException();
+    }
     if (startDate && endDate && startDate > endDate) {
       throw new InquiryInvalidDateRangeException();
     }
@@ -81,6 +90,7 @@ export class ManagerInquiriesPipelineQueryService {
         sortDir: query.sortOrder ?? 'desc',
         page,
         limit,
+        timezone,
       });
 
       const inquiries = entities.map((entity) => toInquiryWire(toInquiryDomain(entity)));

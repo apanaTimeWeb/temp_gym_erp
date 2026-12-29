@@ -7,6 +7,24 @@ import { MEMBERSHIP_LIMITS } from '@/backend-manager/manager-modules/manager-mem
 
 import type { RawMembershipPlanRow } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-types/manager-membership-lifecycle.types';
 
+/** Escapes PostgreSQL ILIKE wildcard metacharacters (`\`, `%`, `_`). */
+export function escapeIlikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
+/** Validates that a YYYY-MM-DD string represents a real civil calendar date (rejects e.g. 2026-02-31). */
+export function isValidMembershipCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y = 0, m = 0, d = 0] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    !Number.isNaN(dt.getTime()) &&
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
 /** Adds calendar days to a YYYY-MM-DD date string without local timezone drift. */
 export function addCalendarDays(isoDate: string, days: number): string {
   const [y = 1970, m = 1, d = 1] = isoDate.split('-').map(Number);

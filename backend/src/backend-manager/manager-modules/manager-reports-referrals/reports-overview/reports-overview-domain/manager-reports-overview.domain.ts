@@ -28,6 +28,19 @@ export function shiftMonthPrefix(dateStr: string, deltaMonths: number): string {
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+/** Validates that a YYYY-MM-DD string represents a real civil calendar date (rejects e.g. 2026-02-31). */
+export function isValidReportCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y = 0, m = 0, d = 0] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    !Number.isNaN(dt.getTime()) &&
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
 /** Resolves inclusive civil-date range bounds anchored to tenant IANA timezone (Rule 71). */
 export function resolveReportRange(
   range: ReportsRangePreset,
@@ -38,7 +51,13 @@ export function resolveReportRange(
 ): { from: string; to: string; todayDate: string; invalid?: boolean } {
   const todayDate = formatDateInTimezone(now, timezone);
   if (range === 'custom') {
-    if (!startDate || !endDate || startDate > endDate) {
+    if (
+      !startDate ||
+      !endDate ||
+      !isValidReportCivilDate(startDate) ||
+      !isValidReportCivilDate(endDate) ||
+      startDate > endDate
+    ) {
       return { from: todayDate, to: todayDate, todayDate, invalid: true };
     }
     return { from: startDate, to: endDate, todayDate };

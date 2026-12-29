@@ -97,6 +97,7 @@ export interface InquiryListFilterInput {
   readonly sortDir: InquirySortDirection;
   readonly page: number;
   readonly limit: number;
+  readonly timezone?: string;
 }
 
 /** Repository filter contract for inquiry KPI stats. */

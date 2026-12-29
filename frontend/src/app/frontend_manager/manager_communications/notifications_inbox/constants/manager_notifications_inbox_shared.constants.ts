@@ -10,7 +10,7 @@ export const NOTIFICATION_TYPE_STYLES: Record<string, { bg: string; text: string
   EXPIRY: { bg: 'bg-danger-bg', text: 'text-danger-text', label: 'Expiry' },
   ATTENDANCE: { bg: 'bg-info-bg', text: 'text-info-text', label: 'Attendance' },
   INQUIRY: { bg: 'bg-warning-bg', text: 'text-warning-text', label: 'Inquiry' },
-  ANNOUNCEMENT: { bg: 'bg-primary-subtle', text: 'text-primary', label: 'Announcement' } };
+  ANNOUNCEMENT: { bg: 'bg-primary-subtle', text: 'text-primary-text', label: 'Announcement' } };
 
 export const NOTIFICATION_PRIORITY_STYLES: Record<string, { bg: string; text: string }> = {
   HIGH: { bg: 'bg-danger-bg', text: 'text-danger-text' },

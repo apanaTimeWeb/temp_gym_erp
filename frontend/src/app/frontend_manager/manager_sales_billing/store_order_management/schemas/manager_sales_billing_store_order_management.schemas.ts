@@ -45,6 +45,8 @@ export const orderItemResponseSchema = z.object({
 
 export const orderSchema = z.object({
   id: z.string().min(1),
+  orderNumber: z.string().trim().min(1).optional(),
+  currency: z.string().length(3).optional(),
   total: nonNegativeInteger,
   method: z.string().trim().min(1),
   status: z.string().trim().min(1),

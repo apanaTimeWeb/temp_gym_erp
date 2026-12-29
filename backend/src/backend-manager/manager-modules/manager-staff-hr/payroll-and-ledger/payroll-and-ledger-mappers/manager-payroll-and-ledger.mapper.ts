@@ -16,7 +16,8 @@ import type {
 } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-types/manager-payroll-and-ledger.types';
 
 function toIso(val: Date | string): string {
-  return val instanceof Date ? val.toISOString() : new Date(val).toISOString();
+  const d = val instanceof Date ? val : new Date(val);
+  return Number.isNaN(d.getTime()) ? new Date(0).toISOString() : d.toISOString();
 }
 
 /** Projects a TENANT_DB.payrolls SQL row into FE payrollSchema shape (honest zero deductions). */

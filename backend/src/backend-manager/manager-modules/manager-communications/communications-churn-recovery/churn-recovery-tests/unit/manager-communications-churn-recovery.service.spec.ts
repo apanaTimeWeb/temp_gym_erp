@@ -20,6 +20,7 @@ import {
   toChurnedMemberWire,
   toChurnKpiWire,
 } from '@/backend-manager/manager-modules/manager-communications/communications-churn-recovery/churn-recovery-mappers/manager-communications-churn-recovery.mapper';
+import { ManagerCommChurnRecoveryReadRepository } from '@/backend-manager/manager-modules/manager-communications/communications-churn-recovery/churn-recovery-repositories/manager-communications-churn-recovery-read.repository';
 import {
   WinBackChannel,
   WinBackOutreachStatus,
@@ -252,5 +253,28 @@ describe('ManagerCommChurnRecovery — Unit & Orchestrator Tests', () => {
     expect(JSON.stringify(auditCall?.eventPayload)).not.toContain('9876543222');
     expect(JSON.stringify(auditCall?.eventPayload)).not.toContain('spoof@example.com');
     expect(deps.redisCache.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('escapes ILIKE wildcards with ESCAPE clause and enforces statement_timeout/release on read runner', async () => {
+    const query = jest.fn(async (sql: string, _params?: unknown[]) => (sql.includes('COUNT(*)') ? [{ total: 0 }] : []));
+    const runner = { connect: jest.fn(async () => undefined), query, release: jest.fn(async () => undefined) };
+    const repo = new ManagerCommChurnRecoveryReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({ createQueryRunner: () => runner })),
+    } as never);
+
+    const res = await repo.findChurnedMembers({
+      gymId: CHURN_RECOVERY_SEED_IDS.GYM_ID,
+      branchId: CHURN_RECOVERY_SEED_IDS.BRANCH_ID,
+      search: '100%_a\\b',
+      page: 1,
+      limit: 10,
+    });
+    expect(res).toEqual({ rows: [], total: 0 });
+    expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout =');
+    const countCall = query.mock.calls[1];
+    expect(countCall?.[0]).toContain(`ESCAPE '\\'`);
+    expect(countCall?.[1]?.[2]).toBe('%100\\%\\_a\\\\b%');
+    expect(query.mock.calls[2]?.[0]).toBe('RESET statement_timeout');
+    expect(runner.release).toHaveBeenCalledTimes(1);
   });
 });

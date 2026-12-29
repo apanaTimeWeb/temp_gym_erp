@@ -12,7 +12,12 @@ import type {
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-types/manager-store-order-management.types';
 
 function toDate(value: Date | string): Date {
-  return value instanceof Date ? value : new Date(value);
+  const parsed = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date(0) : parsed;
+}
+
+function toSafeIso(value: Date): string {
+  return Number.isNaN(value.getTime()) ? new Date(0).toISOString() : value.toISOString();
 }
 
 /** Converts a joined order line-item SQL row into a framework-free domain object. */
@@ -62,7 +67,7 @@ export function toStoreOrderWire(domain: StoreOrderDomain): StoreOrderWire {
     method: domain.method ?? STORE_ORDER_UNSPECIFIED_METHOD,
     status: domain.status,
     returnStatus: domain.returnStatus,
-    createdAt: domain.createdAt.toISOString(),
+    createdAt: toSafeIso(domain.createdAt),
     gstAmount: domain.gstAmountMinor,
     ...(domain.notes !== null ? { notes: domain.notes } : {}),
     ...(domain.memberId !== null ? { customerId: domain.memberId } : {}),

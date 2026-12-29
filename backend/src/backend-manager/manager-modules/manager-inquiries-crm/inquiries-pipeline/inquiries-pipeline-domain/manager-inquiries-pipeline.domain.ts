@@ -19,22 +19,20 @@ import type {
 
 /** Pure domain model decoupled from ORM entity annotations (Rule 89). */
 export interface InquiryDomainModel {
-  readonly id: string;
-  readonly gymId: string;
-  readonly branchId: string;
-  readonly planId: string | null;
-  readonly convertedMemberId: string | null;
-  readonly fullName: string;
-  readonly phone: string;
-  readonly email: string | null;
-  readonly interest: string;
-  readonly source: string | null;
-  readonly notes: string | null;
-  readonly followUpDate: string | null;
-  readonly followUpLogs: InquiryFollowUpLogEntry[];
-  readonly status: InquiryStatus;
-  readonly createdAt: Date;
-  readonly updatedAt: Date;
+  readonly id: string; readonly gymId: string; readonly branchId: string;
+  readonly planId: string | null; readonly convertedMemberId: string | null;
+  readonly fullName: string; readonly phone: string; readonly email: string | null;
+  readonly interest: string; readonly source: string | null; readonly notes: string | null;
+  readonly followUpDate: string | null; readonly followUpLogs: InquiryFollowUpLogEntry[];
+  readonly status: InquiryStatus; readonly createdAt: Date; readonly updatedAt: Date;
+}
+
+/** Validates that a YYYY-MM-DD string represents a real civil calendar date (rejects e.g. 2026-02-31). */
+export function isValidInquiryCivilDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y = 0, m = 0, d = 0] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return !Number.isNaN(dt.getTime()) && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
 /** Shifts a YYYY-MM-DD calendar date by signed delta days without local timezone drift. */
@@ -57,26 +55,16 @@ export function resolveInquiryDateBounds(
   if (!range || range === InquiryDateRangeFilter.ALL) return {};
 
   const today = formatDateInTimezone(now, timezone);
-  const [year = 1970, month = 1] = today.split('-').map(Number);
-
+  const [year = 1970] = today.split('-').map(Number);
   if (range === InquiryDateRangeFilter.TODAY) return { startDate: today, endDate: today };
-  if (range === InquiryDateRangeFilter.THIS_WEEK || range === InquiryDateRangeFilter.WEEKLY) {
-    return { startDate: shiftIsoDate(today, -6), endDate: today };
-  }
-  if (range === InquiryDateRangeFilter.THIS_MONTH) {
-    return { startDate: `${today.slice(0, 7)}-01`, endDate: today };
-  }
+  if (range === InquiryDateRangeFilter.THIS_WEEK || range === InquiryDateRangeFilter.WEEKLY) return { startDate: shiftIsoDate(today, -6), endDate: today };
+  if (range === InquiryDateRangeFilter.THIS_MONTH) return { startDate: `${today.slice(0, 7)}-01`, endDate: today };
   if (range === InquiryDateRangeFilter.LAST_MONTH) {
     const prevEnd = shiftIsoDate(`${today.slice(0, 7)}-01`, -1);
     return { startDate: `${prevEnd.slice(0, 7)}-01`, endDate: prevEnd };
   }
-  if (range === InquiryDateRangeFilter.LAST_3_MONTHS) {
-    return { startDate: shiftIsoDate(today, -89), endDate: today };
-  }
-  if (range === InquiryDateRangeFilter.THIS_YEAR) {
-    return { startDate: `${String(year).padStart(4, '0')}-01-01`, endDate: `${String(year).padStart(4, '0')}-12-31` };
-  }
-  void month;
+  if (range === InquiryDateRangeFilter.LAST_3_MONTHS) return { startDate: shiftIsoDate(today, -89), endDate: today };
+  if (range === InquiryDateRangeFilter.THIS_YEAR) return { startDate: `${String(year).padStart(4, '0')}-01-01`, endDate: `${String(year).padStart(4, '0')}-12-31` };
   return {};
 }
 

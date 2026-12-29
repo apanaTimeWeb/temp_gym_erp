@@ -2,14 +2,14 @@ import type { Plan } from '@/app/frontend_manager/manager_membership_plans/membe
 
 /**
  * @description Provides the ManagerMembershipLifecycleMockData implementation for the plans module.
- * @dependencies @/app/frontend_manager/manager_membership_plans/manager_plans_types/ManagerMembershipLifecycleTypes
+ * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const MOCK_PLANS: Plan[] = [
   {
     id: 'p1',
     name: 'Pro Access',
-    tier: 'Pro',
+    tier: 'GOLD',
     price1Month: 250000,
     price3Month: 700000,
     price6Month: 1300000,
@@ -19,7 +19,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'p2',
     name: 'Basic Access',
-    tier: 'Basic',
+    tier: 'BRONZE',
     price1Month: 150000,
     price3Month: 400000,
     price6Month: 750000,
@@ -29,7 +29,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'p3',
     name: 'Elite Training',
-    tier: 'Elite',
+    tier: 'GOLD',
     price1Month: 400000,
     price3Month: 1100000,
     price6Month: 2000000,
@@ -39,7 +39,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'p4',
     name: 'Annual VIP All-Access',
-    tier: 'VIP',
+    tier: 'GOLD',
     price1Month: 500000,
     price3Month: 1400000,
     price6Month: 2500000,
@@ -49,7 +49,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'p5',
     name: 'Quarterly Transformation',
-    tier: 'Transformation',
+    tier: 'SILVER',
     price1Month: 350000,
     price3Month: 950000,
     price6Month: 1800000,
@@ -59,7 +59,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'p6',
     name: 'Student Fitness Pass',
-    tier: 'Student',
+    tier: 'BRONZE',
     price1Month: 120000,
     price3Month: 320000,
     price6Month: 600000,
@@ -69,7 +69,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'p7',
     name: 'Weekend Warrior',
-    tier: 'Weekend',
+    tier: 'SILVER',
     price1Month: 150000,
     price3Month: 400000,
     price6Month: 750000,
