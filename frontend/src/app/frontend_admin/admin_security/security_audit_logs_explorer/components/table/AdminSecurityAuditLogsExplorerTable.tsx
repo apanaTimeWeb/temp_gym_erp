@@ -70,7 +70,7 @@ export default function AdminSecurityAuditLogsExplorerTable() {
             <thead className="sticky top-0 z-10 bg-input border-b border-border">
               <tr>
                 {['audit_logs.admin_audit_logs_table.auto_timestamp', 'audit_logs.admin_audit_logs_table.auto_action', 'audit_logs.admin_audit_logs_table.auto_actor', 'audit_logs.admin_audit_logs_table.auto_entity', 'audit_logs.admin_audit_logs_table.auto_details', 'audit_logs.admin_audit_logs_table.auto_severity'].map((heading, idx) => (
-                  <th key={heading} scope="col" className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-input border-e border-border' : ''}`}>{t(heading)}</th>
+                  <th key={heading} scope="col" className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-input border-e border-border' : ''}`}>{t(heading)}</th>
                 ))}
               </tr>
             </thead>
@@ -81,7 +81,7 @@ export default function AdminSecurityAuditLogsExplorerTable() {
                   className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group"
                   data-testid={`admin_audit_logs-admin_audit_logs-table-row-${log.id}`}
                 >
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_timestamp')} className="px-4 py-4 text-xs text-secondary whitespace-nowrap sticky start-0 z-10 bg-card border-e border-border">
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_timestamp')} className="px-4 py-4 text-xs text-secondary whitespace-nowrap sticky start-0 bg-card border-e border-border">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"

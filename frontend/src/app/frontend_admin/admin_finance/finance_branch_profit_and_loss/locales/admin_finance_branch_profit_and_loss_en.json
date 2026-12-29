@@ -70,7 +70,8 @@
       "viewInDirectory": "View {branch} in Branches Directory"
     },
     "AdminFinancePnlKPIs": {
-      "marginSuffix": "{pct}% margin"
+      "marginSuffix": "{pct}% margin",
+      "auto_filterBy": "Filter by {label}"
     },
     "admin_finance_revenue_summary": {
       "text_ad2e428a29": "Monthly Revenue (Last 6 Months)",
@@ -148,9 +149,6 @@
     },
     "AdminFinanceLogic": {
       "genericError": "Unable to load finance data. Please try again."
-    },
-    "AdminFinancePnlKPIs": {
-      "auto_filterBy": "Filter by {label}"
     },
     "metadata": {
       "title": "Branch P&L Comparison | Finance | Smart Gym 360",

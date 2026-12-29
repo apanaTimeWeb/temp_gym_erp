@@ -44,9 +44,9 @@ const ATTENDANCE_SORT_KEYS: AttendanceSortKey[] = [
 ];
 
 const STATUS_BADGE_CONFIG: Record<AttendanceStatus, { className: string; icon: typeof CheckCircle2 }> = {
-  present: { className: 'bg-success-bg text-success-text border border-success', icon: CheckCircle2 },
-  late: { className: 'bg-warning-bg text-warning-text border border-warning', icon: Clock },
-  absent: { className: 'bg-danger-bg text-danger-text border border-danger', icon: AlertCircle },
+  PRESENT: { className: 'bg-success-bg text-success-text border border-success', icon: CheckCircle2 },
+  LATE: { className: 'bg-warning-bg text-warning-text border border-warning', icon: Clock },
+  ABSENT: { className: 'bg-danger-bg text-danger-text border border-danger', icon: AlertCircle },
 };
 
 /**
@@ -58,7 +58,7 @@ export default function AdminAttendanceDashboardTable() {
   const t = useTranslations();
   const locale = useLocale();
   const { records, allFilteredCount, totalPages, status, error, retryRecords } = useAdminAttendanceLogic();
-  const { search, statusFilter, branchFilter, dateRange, currentPage, setCurrentPage, setSearch, setStatusFilter, setBranchFilter, setDateRange } = useAdminAttendanceStore();
+  const { search, statusFilter, branchFilter, dateRange, startDate, endDate, currentPage, setCurrentPage, setSearch, setStatusFilter, setBranchFilter, setDateRange, setStartDate, setEndDate } = useAdminAttendanceStore();
   const [sortKey, setSortKey] = useState<AttendanceSortKey>('checkInTime');
   const [sortDirection, setSortDirection] = useState<AttendanceSortDirection>('desc');
 
@@ -67,7 +67,7 @@ export default function AdminAttendanceDashboardTable() {
       [...records].sort((left, right) => {
         const value = (record: typeof left): string | number => {
           if (sortKey === 'duration') {
-            const start = Date.parse(record.checkInTime);
+            const start = record.checkInTime ? Date.parse(record.checkInTime) : Number.NaN;
             const end = record.checkOutTime ? Date.parse(record.checkOutTime) : Number.NaN;
             return Number.isFinite(start) && Number.isFinite(end) ? end - start : -1;
           }
@@ -88,7 +88,13 @@ export default function AdminAttendanceDashboardTable() {
     [records, sortKey, sortDirection, locale],
   );
 
-  const hasFilters = search !== '' || statusFilter !== 'all' || branchFilter !== 'all' || dateRange !== 'today';
+  const hasFilters =
+    search !== '' ||
+    statusFilter !== 'ALL' ||
+    branchFilter !== 'ALL' ||
+    dateRange !== 'TODAY' ||
+    startDate !== '' ||
+    endDate !== '';
 
   if (status === 'pending' && records.length === 0) {
     return <AdminNavigationLayoutTableSkeleton rows={6} cols={TABLE_COLUMN_COUNT} />;
@@ -113,9 +119,11 @@ export default function AdminAttendanceDashboardTable() {
 
   const handleClearFilters = () => {
     setSearch('');
-    setStatusFilter('all');
-    setBranchFilter('all');
-    setDateRange('today');
+    setStatusFilter('ALL');
+    setBranchFilter('ALL');
+    setDateRange('TODAY');
+    setStartDate('');
+    setEndDate('');
   };
 
   if (status === 'success' && records.length === 0) {
@@ -259,7 +267,7 @@ export default function AdminAttendanceDashboardTable() {
                       className={`inline-flex items-center gap-1.5 text-badge font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${badge.className}`}
                       data-testid={`admin_attendance-admin_attendance-table-status-${record.id}`}
                     >
-                      <BadgeIcon size={14} strokeWidth={2} aria-hidden="true" />
+                      <BadgeIcon size={18} strokeWidth={2} aria-hidden="true" />
                       <span>{t(ATTENDANCE_STATUS_LABEL_KEYS[record.status] ?? record.status)}</span>
                     </span>
                   </td>

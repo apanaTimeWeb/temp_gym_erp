@@ -12,7 +12,10 @@ import {
   type AdminDataExportTargetGym,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
 import { AdminDataExportApi } from '@/app/frontend_admin/admin_data_export/data_export_requests/api/admin_data_export_requests_api';
-import { adminDataExportRequestSchema } from '@/app/frontend_admin/admin_data_export/data_export_requests/schemas/AdminDataExportRequestsSchemas';
+import {
+  adminDataExportRequestSchema,
+  isValidExportDateRange,
+} from '@/app/frontend_admin/admin_data_export/data_export_requests/schemas/AdminDataExportRequestsSchemas';
 import { isSafeExportDownloadUrl, triggerDownload } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportDownloadUtils';
 import { resolveAdminDataExportSafeErrorMessage } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportRequestsSafeError';
 
@@ -41,7 +44,7 @@ export function useAdminDataExportRequestsLogic() {
   const intentRef = useRef<{ signature: string; key: string } | null>(null);
   const inFlightRef = useRef(false);
 
-  const isDateRangeValid = Boolean(fromDate && toDate && fromDate <= toDate);
+  const isDateRangeValid = isValidExportDateRange(fromDate, toDate);
   const isBusy = isExporting || downloadingPreset !== null;
 
   const getOrCreateIntentKey = useCallback((signature: string) => {

@@ -98,9 +98,14 @@ export function useAdminGymsComparisonLogic() {
     [effectiveSelectedIds],
   );
 
+  const activeCurrencyCode = useMemo(() => {
+    const codes = new Set(allBranches.map((b) => b.currencyCode).filter((c): c is string => Boolean(c)));
+    return codes.size === 1 ? ([...codes][0] ?? DEFAULT_COMPARISON_CURRENCY_CODE) : DEFAULT_COMPARISON_CURRENCY_CODE;
+  }, [allBranches]);
+
   const formatCurrency = useCallback(
-    (value: number) => formatComparisonCurrency(value, locale, DEFAULT_COMPARISON_CURRENCY_CODE),
-    [locale],
+    (value: number) => formatComparisonCurrency(value, locale, activeCurrencyCode),
+    [activeCurrencyCode, locale],
   );
 
   const handleExportCsv = useCallback(() => {

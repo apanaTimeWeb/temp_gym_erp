@@ -15,7 +15,7 @@ prod_ts_source_files: 11
 external_dependency_slots_used: 3
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Billing Subscription Invoices — Backend Feature Contract (22 Sections)
@@ -91,4 +91,5 @@ Unit + contract specs (`2/2` suites, `5/5` tests passed), 8-state catalog, 3-slo
 Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip host-deferred.
 
 ## 22. Version History
+- `2026-12-29` — Unit 5 combined FE+BE audit & repair: added `SUB_INVOICES_PAGINATION.MAX_PAGE = 10_000` + `@Max` on `ListSubscriptionInvoicesQueryDto.page` (OFFSET DoS guard) + `class-validator` regression test; replaced raw HTTP status literals with `HttpStatus.*` in `query.controller.ts` and `mock-scenarios.ts`; re-verified exact `read.repository.ts` SQL against disposable `smart_gym_master_audit_disposable` PG 19 inside `BEGIN ... ROLLBACK` (`enumLabels=["DRAFT","ISSUED","PAID","OVERDUE","VOID","FAILED"]`, `invoiceColumns=25`, `totalAllA=2`, `totalPaidA=1`, `crossTenantLeakCount=0`, `a1.total_minor="499900"`, `a1.currency="INR"`, `a1.plan_name="Growth Audit Plan"`, `a1.billing_cycle="MONTHLY"`, `a1.has_pdf=true`, `leaked_pdf_object_key=false`, `a2.currency="USD"`, `a2.has_pdf=false`).
 - `2026-12-24` — Unit 25 implemented and verified against disposable PostgreSQL `MASTER_DB` (`38` master migrations).

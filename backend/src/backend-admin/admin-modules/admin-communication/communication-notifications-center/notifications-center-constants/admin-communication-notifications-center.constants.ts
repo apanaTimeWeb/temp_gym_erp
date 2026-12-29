@@ -12,6 +12,7 @@ export const NOTIFICATIONS_EVENTS = {
 
 export const NOTIFICATIONS_LIMITS = {
   DEFAULT_PAGE: 1,
+  MAX_PAGE: 10_000,
   DEFAULT_LIMIT: 50,
   MAX_LIMIT: 100,
 } as const;

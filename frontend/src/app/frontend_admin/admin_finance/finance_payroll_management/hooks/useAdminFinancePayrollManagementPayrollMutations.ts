@@ -11,7 +11,6 @@ import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_fina
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementIdempotencyIntentStore';
 import type { Payroll, Staff } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementTypes';
 import type { AdminToastType } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementToastTypes';
-import { PAYROLL_STATUS } from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants';
 import { AdminFinancePayrollManagementToMinorUnits } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementCurrencyUnits';
 import { canAdminFinancePayrollManagementPay } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementPaymentBoundary';
 /** @description useAdminFinancePayrollManagementPayrollMutations: Owns Finance payroll/disbursement mutation orchestration and critical confirmation boundaries. @dependencies Consumes AdminFinancePayrollManagementQueryKeys, AdminFinancePayrollManagementApi, useAdminNavigationLayoutConfirm, AdminNavigationLayoutIdempotencyIntentStore, AdminFinancePayrollManagementTypes, AdminNavigationLayoutToastTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @param staff - Input consumed by this hook as declared by its TypeScript signature. @param payrolls - Input consumed by this hook as declared by its TypeScript signature. @param setShowPayrollModal - Input consumed by this hook as declared by its TypeScript signature. @param showToast - Input consumed by this hook as declared by its TypeScript signature. @returns The hook’s typed data, state, actions, and recovery handlers. */
@@ -38,8 +37,6 @@ export function useAdminFinancePayrollManagementPayrollMutations(
     const paidAmountMajor = Number(data.paidAmount ?? 0);
     const amount = AdminFinancePayrollManagementToMinorUnits(amountMajor);
     const paidAmount = AdminFinancePayrollManagementToMinorUnits(paidAmountMajor);
-    const pendingAmount = Math.max(0, amount - paidAmount);
-    const status = pendingAmount === 0 ? PAYROLL_STATUS.PAID : paidAmount > 0 ? PAYROLL_STATUS.PARTIAL : PAYROLL_STATUS.PENDING;
     const intentId = `create-payroll:${String(data.staffId)}:${String(data.month ?? '')}:${amount}:${paidAmount}`;
     const confirmed = await confirm({ title: t('hr.AdminHrMutations.auto_disburseTitle'), message: t('hr.AdminHrMutations.auto_disburseMessage', { amount: String(amountMajor), staffName: staffMember?.name ?? data.staffId ?? '' }), confirmText: t('hr.AdminHrMutations.auto_disburseConfirm'), type: 'warning' });
     if (!confirmed) { clearIntentKey(intentId); return false; }
@@ -57,8 +54,19 @@ export function useAdminFinancePayrollManagementPayrollMutations(
         });
         advanceDeducted = true;
       }
+      // Send only BE CreatePayrollDto allowlisted fields (server derives pendingMinor, status, paidAt, staff).
+      const createPayload: Partial<Payroll> = {
+        ...(data.staffId !== undefined ? { staffId: data.staffId } : {}),
+        ...(data.month !== undefined ? { month: data.month } : {}),
+        amount,
+        paidAmount,
+        ...(data.currency !== undefined ? { currency: data.currency } : {}),
+        ...(data.paymentMode !== undefined ? { paymentMode: data.paymentMode } : {}),
+        ...(data.notes !== undefined ? { notes: data.notes } : {}),
+        ...(data.referenceCode !== undefined ? { referenceCode: data.referenceCode } : {}),
+      };
       const response = await createPayrollMutation.mutateAsync({
-        payload: { ...data, amount, paidAmount, pendingAmount, status, paidAt: paidAmount > 0 ? new Date().toISOString() : undefined, staff: staffMember ? { name: staffMember.name, role: staffMember.role } : undefined },
+        payload: createPayload,
         idempotencyKey: getIntentKey(intentId),
       });
       clearIntentKey(intentId);
@@ -99,9 +107,9 @@ export function useAdminFinancePayrollManagementPayrollMutations(
       type: 'warning',
     });
     if (!confirmed) { clearIntentKey(intentId); return false; }
+    // Send only BE UpdatePayrollDto allowlisted fields (server derives pendingMinor, status, paidAt under FOR UPDATE lock).
     const paidAmount = payroll.paidAmount + amountMinor;
-    const pendingAmount = payroll.pendingAmount - amountMinor;
-    const response = await updatePayrollMutation.mutateAsync({ id, payload: { paidAmount, pendingAmount, status: pendingAmount === 0 ? PAYROLL_STATUS.PAID : paidAmount > 0 ? PAYROLL_STATUS.PARTIAL : PAYROLL_STATUS.PENDING }, idempotencyKey: getIntentKey(intentId) });
+    const response = await updatePayrollMutation.mutateAsync({ id, payload: { paidAmount }, idempotencyKey: getIntentKey(intentId) });
     idempotencyKeysRef.current.delete(intentId);
     showToast(response.message, 'success', 'hr-payroll-payment-success');
   }, [clearIntentKey, confirm, getIntentKey, payrolls, showToast, updatePayrollMutation, t]);

@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Unit tests for gyms-branches-directory query service, date-window math, mapper, and RAG PII masking (Rules 11, 101).
 // FLOW: Jest -> exercises real service/window/mapper/RAG functions against mocked repositories (zero logic mocked).
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import {
   BRANCH_DIRECTORY_ERROR_CODES,
   BranchMemberDirectoryStatus,
@@ -9,6 +12,7 @@ import {
   BranchStatusFilter,
   BranchTimeRange,
 } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-constants/admin-gyms-branches-directory.constants';
+import { AdminGymsBranchesDirectoryQueryDto } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-dto/admin-gyms-branches-directory-query.dto';
 import {
   AdminGymsBranchesDirectoryInvalidBranchIdException,
   AdminGymsBranchesDirectoryInvalidDateRangeException,
@@ -223,5 +227,30 @@ describe('AdminGymsBranchesDirectoryQueryService', () => {
     await expect(service.findAllBranches({})).rejects.toThrow(
       AdminGymsBranchesDirectoryQueryFailedException,
     );
+  });
+
+  it('validates AdminGymsBranchesDirectoryQueryDto and rejects unknown fields', async () => {
+    const valid = plainToInstance(AdminGymsBranchesDirectoryQueryDto, {
+      range: BranchTimeRange.CUSTOM,
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      search: 'Andheri',
+      status: 'active',
+      format: 'rag',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(AdminGymsBranchesDirectoryQueryDto, {
+      range: 'invalid',
+      startDate: '01-12-2026',
+      status: 'UNKNOWN',
+      format: 'csv',
+    });
+    expect((await validate(invalid)).map((e) => e.property)).toEqual(
+      expect.arrayContaining(['range', 'startDate', 'status', 'format']),
+    );
+
+    const extra = plainToInstance(AdminGymsBranchesDirectoryQueryDto, { gymId: 'override' });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

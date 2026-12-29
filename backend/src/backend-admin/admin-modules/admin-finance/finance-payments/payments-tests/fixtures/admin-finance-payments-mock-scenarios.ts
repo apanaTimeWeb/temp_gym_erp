@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Complete 8-state PII-masked mock scenario catalog for finance-payments tests (Rules 35, 109, 118).
 // FLOW: Unit/contract specs -> deterministic offline fixtures (zero production imports, zero raw PII).
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   PaymentMethod,
   PaymentStatus,
@@ -58,7 +60,7 @@ export const MOCK_RAW_REFUNDED_PAYMENT_ROW: RawPaymentRow = {
 
 export const PAYMENTS_MOCK_SCENARIOS = {
   ACTIVE: {
-    statusCode: 200,
+    statusCode: HttpStatus.OK,
     success: true,
     data: {
       payments: [
@@ -100,11 +102,11 @@ export const PAYMENTS_MOCK_SCENARIOS = {
       total: 1,
     } satisfies PaymentsListData,
   },
-  EMPTY: { statusCode: 200, success: true, data: { payments: [], total: 0 } satisfies PaymentsListData },
-  UNAUTHORIZED: { statusCode: 401, success: false, data: null, errorCode: 'PAYMENTS.AUTH.UNAUTHENTICATED' },
-  FORBIDDEN: { statusCode: 403, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
-  NOT_FOUND: { statusCode: 404, success: false, data: null, errorCode: 'PAYMENTS.MEMBER.NOT_FOUND' },
-  VALIDATION_ERROR: { statusCode: 400, success: false, data: null, errorCode: 'PAYMENTS.ID.INVALID' },
-  SERVER_500: { statusCode: 500, success: false, data: null, errorCode: 'PAYMENTS.QUERY.FAILED' },
-  TIMEOUT: { statusCode: 504, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
+  EMPTY: { statusCode: HttpStatus.OK, success: true, data: { payments: [], total: 0 } satisfies PaymentsListData },
+  UNAUTHORIZED: { statusCode: HttpStatus.UNAUTHORIZED, success: false, data: null, errorCode: 'PAYMENTS.AUTH.UNAUTHENTICATED' },
+  FORBIDDEN: { statusCode: HttpStatus.FORBIDDEN, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
+  NOT_FOUND: { statusCode: HttpStatus.NOT_FOUND, success: false, data: null, errorCode: 'PAYMENTS.MEMBER.NOT_FOUND' },
+  VALIDATION_ERROR: { statusCode: HttpStatus.BAD_REQUEST, success: false, data: null, errorCode: 'PAYMENTS.ID.INVALID' },
+  SERVER_500: { statusCode: HttpStatus.INTERNAL_SERVER_ERROR, success: false, data: null, errorCode: 'PAYMENTS.QUERY.FAILED' },
+  TIMEOUT: { statusCode: HttpStatus.GATEWAY_TIMEOUT, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
 } as const;

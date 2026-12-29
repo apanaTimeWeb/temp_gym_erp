@@ -3,6 +3,8 @@
 
 import { createHash } from 'node:crypto';
 
+import { HttpStatus } from '@nestjs/common';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -188,7 +190,7 @@ describe('AdminAttendanceDashboard Service & Domain', () => {
     const h = await createAttendanceHarness({
       tenantContext: { getGymId: () => GYM_ID, getRequestId: () => REQ_ID },
       tenantDbManager: { getCurrentTenantDataSource: jest.fn().mockResolvedValue({}) },
-      idempotency: { executeOnce: jest.fn().mockResolvedValue({ replayed: true, statusCode: 201, body: { success: true, message: 'ok', data: MOCK_STAFF_ATTENDANCE, requestId: REQ_ID } }) },
+      idempotency: { executeOnce: jest.fn().mockResolvedValue({ replayed: true, statusCode: HttpStatus.CREATED, body: { success: true, message: 'ok', data: MOCK_STAFF_ATTENDANCE, requestId: REQ_ID } }) },
     });
     await h.commandController.createStaffRecord(
       ACTOR,

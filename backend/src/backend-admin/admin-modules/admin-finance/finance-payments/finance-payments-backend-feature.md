@@ -13,7 +13,7 @@ prod_ts_source_files: 16
 external_dependency_slots_used: 3
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # Finance Payments — Backend Feature Contract (22 Sections)
@@ -98,3 +98,4 @@ Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth`
 
 ## 22. Version History
 - `2026-12-23` — Unit 12 implemented, wired, and verified against disposable PostgreSQL (`54` tenant migrations).
+- `2026-12-29` — Unit 17 combined parity pass: replaced raw HTTP status literals in `admin-finance-payments-mock-scenarios.ts` with `HttpStatus.*`, added `class-validator` DTO bounds/enum test in `admin-finance-payments.service.spec.ts`, and re-verified `payments` + `payment_refunds` schema, CHECKs, `LATERAL` refund/plan joins, `DUE` filter, and cross-tenant isolation on `smart_gym_tenant_audit_disposable`.

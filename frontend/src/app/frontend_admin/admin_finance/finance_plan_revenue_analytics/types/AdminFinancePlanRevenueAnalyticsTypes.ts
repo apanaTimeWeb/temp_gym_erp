@@ -7,7 +7,9 @@ export interface PlanRevenueRecord {
   id: string;
   planName: string;
   tier: string;
+  currency?: string;
   totalRevenue: number;
+  totalRevenueMinor?: string;
   activeSubscriptions: number;
   newSignups: number;
   renewalRate: number; // Percentage (e.g. 85.5)
@@ -17,7 +19,9 @@ export type RevenueSortKey = keyof PlanRevenueRecord;
 export type RevenueSortDirection = 'asc' | 'desc';
 
 export interface RevenueAggregates {
+  currency?: string;
   totalRevenue: number;
+  totalRevenueMinor?: string;
   totalSubscriptions: number;
   avgRenewalRate: number;
   topPerformingPlanName: string;

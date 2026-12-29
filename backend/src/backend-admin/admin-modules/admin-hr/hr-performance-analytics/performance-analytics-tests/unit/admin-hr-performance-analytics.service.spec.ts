@@ -7,9 +7,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import { buildHrPerfWindow } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-domain/admin-hr-performance-analytics.domain';
+import { HrPerformanceQueryDto } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-dto/admin-hr-performance-analytics.dto';
 import { buildHrPerfHarness } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-tests/harness/hr-performance-analytics.harness';
 
 import type { HrPerfHarness } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-tests/harness/hr-performance-analytics.harness';
@@ -127,5 +131,36 @@ describe('AdminHrPerformanceAnalyticsQueryService & Controller', () => {
   it('maps unexpected DB errors to safe 500 without leaking SQL details', async () => {
     harness.readRepo.fetchStaffPerformance.mockRejectedValueOnce(new Error('secret SQL leak'));
     await expect(harness.service.fetchStaffPerformance({})).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('validates HrPerformanceQueryDto with class-validator whitelist and forbidNonWhitelisted', async () => {
+    const opts = { whitelist: true, forbidNonWhitelisted: true };
+
+    const validAll = plainToInstance(HrPerformanceQueryDto, {
+      period: 'THIS_MONTH',
+      branchId: 'all',
+      search: ' Coach ',
+      sortKey: 'sessionsTaken',
+      sortDir: 'desc',
+      format: 'rag',
+    });
+    expect(validAll.search).toBe('Coach');
+    expect(await validate(validAll, opts)).toHaveLength(0);
+
+    const validUuid = plainToInstance(HrPerformanceQueryDto, {
+      branchId: '33333333-3333-4333-8333-333333333333',
+    });
+    expect(await validate(validUuid, opts)).toHaveLength(0);
+
+    const invalid = plainToInstance(HrPerformanceQueryDto, {
+      period: 'ALL_TIME',
+      branchId: 'not-a-uuid',
+      sortKey: 'salary',
+      sortDir: 'up',
+      format: 'csv',
+      extraProp: 'nope',
+    });
+    const errors = await validate(invalid, opts);
+    expect(errors.map((e) => e.property).sort()).toEqual(['branchId', 'extraProp', 'format', 'period', 'sortDir', 'sortKey']);
   });
 });

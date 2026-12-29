@@ -21,12 +21,13 @@ export default function AdminFinanceOverviewRevenueByMethod() {
   const { summary, summaryStatus } = useAdminFinanceLogic();
   if (!summary || summaryStatus === 'error') return null;
 
+  const summaryCurrency = summary.currency ?? ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {Object.entries(summary.revenueByMethod).map(([method, amount]) => (
         <div key={method} className="rounded-xl p-4 shadow-card border border-border bg-card">
           <p className="text-xs mb-1 text-secondary">{t(FINANCE_PAYMENT_METHOD_LABEL_KEYS[method] ?? 'finance.AdminAuditRepair.other')}</p>
-          <p className="text-lg font-bold text-text-primary tabular-nums">{AdminFinanceFormatCurrency(Number(amount) || 0, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale)}</p>
+          <p className="text-lg font-bold text-text-primary tabular-nums">{AdminFinanceFormatCurrency(Number(amount) || 0, summaryCurrency, locale)}</p>
         </div>
       ))}
     </div>

@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Provides a deduplicated non-React toast API wired to sonner and module toast store.
-// DATA FLOW: feature hook → adminToast → sonner host Toaster + useAdminAttendanceReportsToastStore.
+// RESPONSIBILITY: Provides a deduplicated non-React toast API wired to @/lib/toast wrapper (Rule 82) and module toast store.
+// DATA FLOW: feature hook → adminToast → @/lib/toast host Toaster + useAdminAttendanceReportsToastStore.
 
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAdminAttendanceReportsToastStore } from '@/app/frontend_admin/admin_attendance/attendance_reports/state/useAdminAttendanceReportsToastStore';
 import type { AdminToastType } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsToastTypes';
 

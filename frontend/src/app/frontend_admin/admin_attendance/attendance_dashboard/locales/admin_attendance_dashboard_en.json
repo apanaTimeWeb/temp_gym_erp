@@ -18,7 +18,11 @@
       "text_617d2d01c3": "Search attendance records",
       "text_24345a1437": "Today",
       "text_6b308de777": "All Status",
-      "text_0bf51d9a45": "All Branches"
+      "text_0bf51d9a45": "All Branches",
+      "customDateStartLabel": "Start date",
+      "customDateEndLabel": "End date",
+      "customDateRangeError": "End date must be on or after start date.",
+      "customDateIncomplete": "Select both start and end dates to load attendance records."
     },
     "admin_attendance_trend_chart": {
       "text_a70e43d730": "Weekly Attendance Trend",
@@ -55,31 +59,31 @@
       "weeklyTrendUnchanged": "No change vs last week",
       "loadingAttendance": "Loading attendance data…",
       "periodTotal": {
-        "today": "Today",
-        "yesterday": "Yesterday Total",
-        "this_week": "This Week Total",
-        "this_month": "This Month Total",
-        "last_month": "Last Month Total",
-        "this_year": "This Year Total",
-        "custom": "Selected Period Total"
+        "TODAY": "Today",
+        "YESTERDAY": "Yesterday Total",
+        "THIS_WEEK": "This Week Total",
+        "THIS_MONTH": "This Month Total",
+        "LAST_MONTH": "Last Month Total",
+        "THIS_YEAR": "This Year Total",
+        "CUSTOM": "Selected Period Total"
       },
       "periodPresent": {
-        "today": "Present Today",
-        "yesterday": "Present Yesterday",
-        "this_week": "Present This Week",
-        "this_month": "Present This Month",
-        "last_month": "Present Last Month",
-        "this_year": "Present This Year",
-        "custom": "Present in Period"
+        "TODAY": "Present Today",
+        "YESTERDAY": "Present Yesterday",
+        "THIS_WEEK": "Present This Week",
+        "THIS_MONTH": "Present This Month",
+        "LAST_MONTH": "Present Last Month",
+        "THIS_YEAR": "Present This Year",
+        "CUSTOM": "Present in Period"
       },
       "periodLate": {
-        "today": "Late Arrivals",
-        "yesterday": "Late Yesterday",
-        "this_week": "Late This Week",
-        "this_month": "Late This Month",
-        "last_month": "Late Last Month",
-        "this_year": "Late This Year",
-        "custom": "Late in Period"
+        "TODAY": "Late Arrivals",
+        "YESTERDAY": "Late Yesterday",
+        "THIS_WEEK": "Late This Week",
+        "THIS_MONTH": "Late This Month",
+        "LAST_MONTH": "Late Last Month",
+        "THIS_YEAR": "Late This Year",
+        "CUSTOM": "Late in Period"
       }
     },
     "metadata": {
@@ -92,7 +96,7 @@
       "this_week": "This Week",
       "this_month": "This Month",
       "last_month": "Last Month",
-      "this_year": "This Year (2026)",
+      "this_year": "This Year",
       "custom": "Custom Range",
       "all_status": "All Status",
       "present": "Present",

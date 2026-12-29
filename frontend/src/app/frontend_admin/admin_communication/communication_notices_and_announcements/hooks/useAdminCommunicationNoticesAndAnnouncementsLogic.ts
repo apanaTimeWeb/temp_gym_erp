@@ -50,7 +50,7 @@ export function useAdminAnnouncementsLogic() {
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
     ...(statusFilter !== 'all' ? { status: statusFilter as Announcement['status'] } : {}),
     ...(priorityFilter !== 'all' ? { priority: priorityFilter as Announcement['priority'] } : {}),
-    ...(gymFilter !== 'all' ? { gymId: gymFilter } : {}),
+    ...(gymFilter !== 'all' ? { branchId: gymFilter } : {}),
   };
   const announcementsQuery = useQuery({
     queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),

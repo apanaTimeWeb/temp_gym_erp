@@ -21,6 +21,7 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
   const t = useTranslations();
 
   const { paymentMethods, setDefaultPaymentMethod, handleRemovePaymentMethod, paymentMethodsStatus, paymentMethodsError, retryPaymentMethods, settingDefaultPaymentMethod, removingPaymentMethod } = useAdminSubscriptionsLogic();
+  const safeQueryError = extractSafePaymentMethodErrorMessage(paymentMethodsError, '');
 
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden">
@@ -32,13 +33,34 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
       </div>
       <div className="divide-y divide-border">
         {paymentMethodsStatus === 'pending' ? (
-          <div className="p-8 text-center text-sm text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-payment-method-status-region">{t('subscriptions.AdminSubscriptionsError.loadingPaymentMethods')}</div>
+          <div
+            className="divide-y divide-border"
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            data-testid="subscriptions-management-subscriptions-management-payment-method-status-region"
+          >
+            <span className="sr-only">{t('subscriptions.AdminSubscriptionsError.loadingPaymentMethods')}</span>
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div key={index} className="flex items-center justify-between gap-3 p-4 motion-safe:animate-pulse" aria-hidden="true">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-xl bg-skeleton-base shrink-0" />
+                  <div className="space-y-2 flex-1 max-w-xs">
+                    <div className="h-4 rounded bg-skeleton-base" />
+                    <div className="h-3 w-24 rounded bg-skeleton-base" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="h-11 w-24 rounded-lg bg-skeleton-base" />
+                  <div className="h-11 w-11 rounded-lg bg-skeleton-base" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : paymentMethodsStatus === 'error' ? (
           <div className="p-8 text-center" role="alert">
             <p className="text-danger-text text-sm font-medium">{t('subscriptions.AdminSubscriptionsError.paymentMethodsLoadFailed')}</p>
-            {extractSafePaymentMethodErrorMessage(paymentMethodsError, '') ? (
-              <p className="mt-1 text-xs text-secondary">{extractSafePaymentMethodErrorMessage(paymentMethodsError, '')}</p>
-            ) : null}
+            {safeQueryError ? <p className="mt-1 text-xs text-secondary">{safeQueryError}</p> : null}
             <button type="button" onClick={() => void retryPaymentMethods()} className="mt-3 min-h-11 min-w-11 rounded-lg border border-border px-4 text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="subscriptions-management-subscriptions-management-payment-method-retry-payment-methods">{t('subscriptions.AdminSubscriptionsError.retry')}</button>
           </div>
         ) : paymentMethods.length === 0 ? (

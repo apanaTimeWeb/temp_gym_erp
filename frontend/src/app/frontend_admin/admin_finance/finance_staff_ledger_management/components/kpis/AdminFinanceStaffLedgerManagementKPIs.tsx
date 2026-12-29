@@ -33,11 +33,12 @@ export default function AdminFinanceStaffLedgerManagementKPIs() {
     </div>;
   }
 
+  const summaryCurrency = summary.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE;
   const kpis = [
-    { label: t('hr.AdminAuditRepair.totalSalaryGenerated'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalSalaryThisMonth, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale), icon: DollarSign, colorClass: 'text-primary', bgClass: 'bg-primary-subtle', topBar: 'from-primary via-warning to-transparent' },
-    { label: t('hr.AdminAuditRepair.totalPaid'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalSalaryPaid, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale), icon: UserCheck, colorClass: 'text-success-text', bgClass: 'bg-success-bg', topBar: 'from-success via-primary to-transparent' },
-    { label: t('hr.AdminAuditRepair.outstandingDue'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalSalaryDue, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale), icon: FileText, colorClass: 'text-warning-text', bgClass: 'bg-warning-bg', topBar: 'from-warning via-primary to-transparent' },
-    { label: t('hr.AdminAuditRepair.advanceGiven'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalAdvanceGiven, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale), icon: DollarSign, colorClass: 'text-danger-text', bgClass: 'bg-danger-bg', topBar: 'from-danger via-warning to-transparent' },
+    { label: t('hr.AdminAuditRepair.totalSalaryGenerated'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalSalaryThisMonth, summaryCurrency, locale), icon: DollarSign, colorClass: 'text-primary', bgClass: 'bg-primary-subtle', topBar: 'from-primary via-warning to-transparent' },
+    { label: t('hr.AdminAuditRepair.totalPaid'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalSalaryPaid, summaryCurrency, locale), icon: UserCheck, colorClass: 'text-success-text', bgClass: 'bg-success-bg', topBar: 'from-success via-primary to-transparent' },
+    { label: t('hr.AdminAuditRepair.outstandingDue'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalSalaryDue, summaryCurrency, locale), icon: FileText, colorClass: 'text-warning-text', bgClass: 'bg-warning-bg', topBar: 'from-warning via-primary to-transparent' },
+    { label: t('hr.AdminAuditRepair.advanceGiven'), value: AdminFinanceStaffLedgerManagementFormatCurrency(summary.totalAdvanceGiven, summaryCurrency, locale), icon: DollarSign, colorClass: 'text-danger-text', bgClass: 'bg-danger-bg', topBar: 'from-danger via-warning to-transparent' },
   ];
 
   return (

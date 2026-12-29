@@ -12,7 +12,7 @@ prod_ts_source_files: 19
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Communication Notices & Announcements — Backend Feature Contract (22 Sections)
@@ -96,3 +96,4 @@ Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth`
 
 ## 22. Version History
 - `2026-12-24` — Unit 19 implemented, `AdminCommunicationModule` wired into `BackendAdminModule`, and verified against disposable PostgreSQL (`61` tenant migrations).
+- `2026-12-29` — Deep FE+BE Unit 10 parity audit: added `ANNOUNCEMENTS_LIMITS.MAX_PAGE` (`10_000`) + `@Max` on `AdminAnnouncementsQueryDto.page`, explicit `deletedAt: IsNull()` predicates in `AdminCommNoticesWriteRepository.updateAnnouncement` & `setPinned`, replaced raw numeric HTTP statuses in mock scenarios & unit spec with `HttpStatus.*`, added `MAX_PAGE` validation regression test.

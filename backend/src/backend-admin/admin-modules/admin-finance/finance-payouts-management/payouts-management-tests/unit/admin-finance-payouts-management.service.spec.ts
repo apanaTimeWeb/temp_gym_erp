@@ -1,15 +1,25 @@
 // RESPONSIBILITY: Unit tests for finance-payouts-management service, BigInt P&L/KPI math, tenant-alias safety, and error handling.
 // FLOW: Jest -> createFinancePayoutsHarness() -> controller/service/domain assertions (zero Selenium/E2E/HTTP API testing).
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES } from '@/core/constants/http-headers.constants';
 
-import { PayoutStatusFilter } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-constants/admin-finance-payouts-management.constants';
+import {
+  PAYOUTS_LIMITS,
+  PayoutStatusFilter,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-constants/admin-finance-payouts-management.constants';
 import {
   buildPnlEntry,
   computePayoutsKpis,
   sortPnlEntries,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-domain/admin-finance-payouts-management.domain';
+import {
+  AdminPayoutsListQueryDto,
+  AdminPayoutsPnlQueryDto,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-dto/admin-finance-payouts-management-query.dto';
 import {
   PayoutsBranchNotFoundException,
   PayoutsInvalidIdException,
@@ -114,5 +124,32 @@ describe('AdminFinancePayoutsManagementQueryService & Controller', () => {
     expect(mapPayoutDetailToRag(MOCK_PAYOUT_WIRE)).toContain(FIXTURE_PAYOUT_ID);
     expect(mapPnlToRag([MOCK_PNL_WIRE])).toContain('EBITDA: 250000');
     expect(mapPayoutKpisToRag(MOCK_KPI_WIRE)).toContain('Pending Payouts: 1');
+  });
+
+  it('validates AdminPayoutsListQueryDto and AdminPayoutsPnlQueryDto bounds/enums via class-validator', async () => {
+    const validList = plainToInstance(AdminPayoutsListQueryDto, {
+      page: PAYOUTS_LIMITS.MAX_PAGE,
+      limit: PAYOUTS_LIMITS.MAX_LIMIT,
+      status: PayoutStatusFilter.PAID,
+      sortKey: 'netProfit',
+      sortDir: 'asc',
+      format: 'rag',
+    });
+    expect(await validate(validList)).toHaveLength(0);
+
+    const invalidList = plainToInstance(AdminPayoutsListQueryDto, {
+      page: PAYOUTS_LIMITS.MAX_PAGE + 1,
+      limit: PAYOUTS_LIMITS.MAX_LIMIT + 1,
+      status: 'paid',
+      sortKey: 'secret',
+      sortDir: 'random',
+      format: 'xml',
+    });
+    expect((await validate(invalidList)).map((e) => e.property).sort()).toEqual([
+      'format', 'limit', 'page', 'sortDir', 'sortKey', 'status',
+    ]);
+
+    const invalidPnl = plainToInstance(AdminPayoutsPnlQueryDto, { sortKey: 'password', format: 'csv' });
+    expect((await validate(invalidPnl)).map((e) => e.property).sort()).toEqual(['format', 'sortKey']);
   });
 });

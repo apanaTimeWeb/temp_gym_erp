@@ -62,7 +62,9 @@ export function useAdminPlansRevenueLogic() {
       avgRenewalRate: acc.avgRenewalRate + row.renewalRate,
     }), { totalRevenue: 0, totalSubscriptions: 0, avgRenewalRate: 0 });
     const topPerformingPlan = source.reduce((top, row) => row.totalRevenue > top.totalRevenue ? row : top, source[0]!);
-    return { ...sums, topPerformingPlanName: topPerformingPlan.planName };
+    const distinctCurrencies = new Set(source.map((row) => row.currency).filter((c): c is string => Boolean(c)));
+    const currency = distinctCurrencies.size === 1 ? Array.from(distinctCurrencies)[0] : undefined;
+    return { ...sums, currency, topPerformingPlanName: topPerformingPlan.planName };
   }, [query.data?.data]);
   const avgRenewalRate = revenueData.length ? aggregates.avgRenewalRate / revenueData.length : 0;
   return { period, setPeriod, searchQuery, setSearchQuery, sortKey, sortDir, handleSort, sortedData: revenueData as PlanRevenueRecord[], aggregates: { ...aggregates, avgRenewalRate }, aggregatesComplete, isPending: query.isPending, isError: query.isError, retry: query.refetch, currentPage: effectivePage, setCurrentPage, totalPages: query.data?.meta?.totalPages ?? 1, totalItems: query.data?.meta?.total ?? 0 };

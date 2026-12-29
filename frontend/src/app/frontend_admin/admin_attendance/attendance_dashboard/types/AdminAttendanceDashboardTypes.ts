@@ -1,8 +1,8 @@
 // RESPONSIBILITY: TypeScript types and interfaces for Admin Attendance Dashboard.
 // DATA FLOW: URL/API schema and module state → typed contracts → feature API/hooks/components/tests (admin_attendance/attendance_dashboard/types/AdminAttendanceDashboardTypes.ts)
 
-export type AttendanceStatus = 'present' | 'absent' | 'late';
-export type AdminAttendanceStatusFilter = AttendanceStatus | 'all';
+export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE';
+export type AdminAttendanceStatusFilter = AttendanceStatus | 'ALL';
 export type AdminAttendanceSessionType = 'General' | 'PT' | 'Class';
 export type AdminAttendanceViewTab = 'members' | 'staff';
 export type AttendanceSortKey =
@@ -16,13 +16,13 @@ export type AttendanceSortKey =
   | 'status';
 export type AttendanceSortDirection = 'asc' | 'desc';
 export type DateRangeFilter =
-  | 'today'
-  | 'yesterday'
-  | 'this_week'
-  | 'this_month'
-  | 'last_month'
-  | 'this_year'
-  | 'custom';
+  | 'TODAY'
+  | 'YESTERDAY'
+  | 'THIS_WEEK'
+  | 'THIS_MONTH'
+  | 'LAST_MONTH'
+  | 'THIS_YEAR'
+  | 'CUSTOM';
 
 export interface AdminAttendanceRecord {
   id: string;
@@ -31,7 +31,7 @@ export interface AdminAttendanceRecord {
   memberPhone: string;
   branchId: string;
   branchName: string;
-  checkInTime: string;
+  checkInTime: string | null;
   checkOutTime: string | null;
   date: string;
   status: AttendanceStatus;

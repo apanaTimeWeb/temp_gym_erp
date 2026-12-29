@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Complete 8-state mock scenario catalog for finance-payroll-management tests (Rules 109, 118).
 // FLOW: Unit/contract specs -> deterministic offline fixtures (zero production imports, zero E2E/Selenium).
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   PayrollPaymentMode,
   PayrollStatus,
@@ -58,12 +60,12 @@ export const MOCK_PAYROLL_WIRE: PayrollWire = {
 };
 
 export const PAYROLL_MOCK_SCENARIOS = {
-  ACTIVE: { statusCode: 200, success: true, data: { payrolls: [MOCK_PAYROLL_WIRE], total: 1 } satisfies PayrollsListData },
-  EMPTY: { statusCode: 200, success: true, data: { payrolls: [], total: 0 } satisfies PayrollsListData },
-  UNAUTHORIZED: { statusCode: 401, success: false, data: null, errorCode: 'PAYROLL.AUTH.UNAUTHENTICATED' },
-  FORBIDDEN: { statusCode: 403, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
-  NOT_FOUND: { statusCode: 404, success: false, data: null, errorCode: 'PAYROLL.RECORD.NOT_FOUND' },
-  VALIDATION_ERROR: { statusCode: 400, success: false, data: null, errorCode: 'PAYROLL.AMOUNT.INVALID' },
-  SERVER_500: { statusCode: 500, success: false, data: null, errorCode: 'PAYROLL.QUERY.FAILED' },
-  TIMEOUT: { statusCode: 504, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
+  ACTIVE: { statusCode: HttpStatus.OK, success: true, data: { payrolls: [MOCK_PAYROLL_WIRE], total: 1 } satisfies PayrollsListData },
+  EMPTY: { statusCode: HttpStatus.OK, success: true, data: { payrolls: [], total: 0 } satisfies PayrollsListData },
+  UNAUTHORIZED: { statusCode: HttpStatus.UNAUTHORIZED, success: false, data: null, errorCode: 'PAYROLL.AUTH.UNAUTHENTICATED' },
+  FORBIDDEN: { statusCode: HttpStatus.FORBIDDEN, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
+  NOT_FOUND: { statusCode: HttpStatus.NOT_FOUND, success: false, data: null, errorCode: 'PAYROLL.RECORD.NOT_FOUND' },
+  VALIDATION_ERROR: { statusCode: HttpStatus.BAD_REQUEST, success: false, data: null, errorCode: 'PAYROLL.AMOUNT.INVALID' },
+  SERVER_500: { statusCode: HttpStatus.INTERNAL_SERVER_ERROR, success: false, data: null, errorCode: 'PAYROLL.QUERY.FAILED' },
+  TIMEOUT: { statusCode: HttpStatus.GATEWAY_TIMEOUT, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
 } as const;

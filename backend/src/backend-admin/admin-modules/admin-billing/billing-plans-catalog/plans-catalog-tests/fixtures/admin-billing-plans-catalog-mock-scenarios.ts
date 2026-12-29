@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Canonical 8-state mock scenario catalog for standalone testing of billing-plans-catalog (Rules 0G, 113).
 // FLOW: Unit tests & harness -> PLANS_MOCK_SCENARIOS -> deterministic envelope assertions.
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   PLANS_ERROR_CODES,
   PLANS_MESSAGES,
@@ -66,7 +68,7 @@ export const PLANS_MOCK_SCENARIOS: Readonly<
   },
   UNAUTHORIZED: {
     success: false,
-    statusCode: 401,
+    statusCode: HttpStatus.UNAUTHORIZED,
     errorCode: PLANS_ERROR_CODES.UNAUTHENTICATED,
     error: 'UNAUTHORIZED',
     message: PLANS_MESSAGES.ERR_UNAUTHENTICATED,
@@ -75,7 +77,7 @@ export const PLANS_MOCK_SCENARIOS: Readonly<
   },
   FORBIDDEN: {
     success: false,
-    statusCode: 403,
+    statusCode: HttpStatus.FORBIDDEN,
     errorCode: 'AUTH.ROLE.FORBIDDEN',
     error: 'FORBIDDEN',
     message: 'Insufficient role permissions.',
@@ -84,7 +86,7 @@ export const PLANS_MOCK_SCENARIOS: Readonly<
   },
   NOT_FOUND: {
     success: false,
-    statusCode: 404,
+    statusCode: HttpStatus.NOT_FOUND,
     errorCode: PLANS_ERROR_CODES.NOT_FOUND,
     error: 'NOT_FOUND',
     message: PLANS_MESSAGES.ERR_NOT_FOUND,
@@ -93,7 +95,7 @@ export const PLANS_MOCK_SCENARIOS: Readonly<
   },
   VALIDATION_ERROR: {
     success: false,
-    statusCode: 400,
+    statusCode: HttpStatus.BAD_REQUEST,
     errorCode: PLANS_ERROR_CODES.INVALID_CURRENCY,
     error: 'VALIDATION_ERROR',
     message: PLANS_MESSAGES.ERR_INVALID_CURRENCY,
@@ -103,7 +105,7 @@ export const PLANS_MOCK_SCENARIOS: Readonly<
   },
   SERVER_500: {
     success: false,
-    statusCode: 500,
+    statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
     errorCode: PLANS_ERROR_CODES.QUERY_FAILED,
     error: 'INTERNAL_SERVER_ERROR',
     message: PLANS_MESSAGES.ERR_QUERY_FAILED,
@@ -112,7 +114,7 @@ export const PLANS_MOCK_SCENARIOS: Readonly<
   },
   TIMEOUT: {
     success: false,
-    statusCode: 504,
+    statusCode: HttpStatus.GATEWAY_TIMEOUT,
     errorCode: 'INFRA.QUERY.TIMEOUT',
     error: 'TIMEOUT',
     message: 'Request timed out while querying membership plans.',

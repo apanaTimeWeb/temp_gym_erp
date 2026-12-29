@@ -6,6 +6,8 @@ import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@n
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
+import { Idempotent } from '@/core/decorators/idempotent.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
@@ -35,6 +37,7 @@ import type { Response } from 'express';
 export class AdminProfileOverviewCommandController {
   constructor(private readonly orchestrator: AdminProfileOverviewOrchestratorService) {}
 
+  @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
   @Post('updateProfile')
   @HttpCode(HttpStatus.OK)
@@ -44,15 +47,18 @@ export class AdminProfileOverviewCommandController {
   async updateProfile(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Body() body: UpdateAdminProfileDto,
-    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altIdempotencyKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AdminProfileResult> {
     if (!actor) throw new AdminProfileUnauthenticatedException();
-    const outcome = await this.orchestrator.updateProfile(actor, body, idempotencyKey);
+    const outcome = await this.orchestrator.updateProfile(actor, body, idempotencyKey ?? altIdempotencyKey);
     res.status(outcome.statusCode);
+    if (outcome.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return outcome.body;
   }
 
+  @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
   @Post('updatePassword')
   @HttpCode(HttpStatus.OK)
@@ -62,12 +68,14 @@ export class AdminProfileOverviewCommandController {
   async updatePassword(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Body() body: UpdateAdminPasswordDto,
-    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altIdempotencyKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AdminPasswordResult> {
     if (!actor) throw new AdminProfileUnauthenticatedException();
-    const outcome = await this.orchestrator.updatePassword(actor, body, idempotencyKey);
+    const outcome = await this.orchestrator.updatePassword(actor, body, idempotencyKey ?? altIdempotencyKey);
     res.status(outcome.statusCode);
+    if (outcome.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return outcome.body;
   }
 }

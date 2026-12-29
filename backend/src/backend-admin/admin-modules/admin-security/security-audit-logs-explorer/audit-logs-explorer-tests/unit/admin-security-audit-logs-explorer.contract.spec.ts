@@ -10,8 +10,10 @@ import {
   classifyAuditSeverity,
   escapeIlikePattern,
   redactAuditObject,
+  validateAuditDateBounds,
 } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-domain/admin-security-audit-logs-explorer.domain';
 import { AuditLogsQueryDto } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-dto/admin-security-audit-logs-explorer.dto';
+import { AuditLogsInvalidRangeException } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-exceptions/admin-security-audit-logs-explorer.exceptions';
 import { AUDIT_LOGS_MOCK_SCENARIOS } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-tests/fixtures/admin-security-audit-logs-explorer-mock-scenarios';
 
 describe('security-audit-logs-explorer contract', () => {
@@ -33,6 +35,15 @@ describe('security-audit-logs-explorer contract', () => {
       password: '[REDACTED]',
       safe: 1,
     });
+  });
+
+  it('rejects non-whitelisted query properties and invalid date bounds', async () => {
+    const spoofed = plainToInstance(AuditLogsQueryDto, { page: '1', limit: '10', gymId: 'spoofed' });
+    const errors = await validate(spoofed, { whitelist: true, forbidNonWhitelisted: true });
+    expect(errors.some((e) => e.property === 'gymId')).toBe(true);
+
+    expect(() => validateAuditDateBounds('2026-12-31', '2026-12-01')).toThrow(AuditLogsInvalidRangeException);
+    expect(() => validateAuditDateBounds('2025-01-01', '2026-12-31')).toThrow(AuditLogsInvalidRangeException);
   });
 
   it('covers all 8 required mock scenarios with exact HttpStatus enums', () => {

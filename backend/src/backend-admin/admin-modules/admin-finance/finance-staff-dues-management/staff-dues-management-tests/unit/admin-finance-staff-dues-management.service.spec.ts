@@ -1,6 +1,11 @@
 // RESPONSIBILITY: Unit tests for finance-staff-dues-management controller, FIFO allocator, overpayment guard, idempotency replay, outbox event, and error handling.
 // FLOW: Jest -> createFinanceStaffDuesHarness() (zero Selenium/E2E/HTTP API testing).
 
+import { HttpStatus } from '@nestjs/common';
+
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -11,6 +16,7 @@ import {
   parseDuePaymentDate,
   planFifoDueSettlement,
 } from '@/backend-admin/admin-modules/admin-finance/finance-staff-dues-management/staff-dues-management-domain/admin-finance-staff-dues-management.domain';
+import { PayStaffDueDto } from '@/backend-admin/admin-modules/admin-finance/finance-staff-dues-management/staff-dues-management-dto/admin-finance-staff-dues-management-write.dto';
 import {
   StaffDuesExceedsBalanceException,
   StaffDuesInvalidAmountException,
@@ -101,7 +107,7 @@ describe('AdminFinanceStaffDuesManagementCommandController & Orchestrator', () =
 
     expect(body.success).toBe(true);
     expect(body.data).toBeNull();
-    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
     expect(h.writeRepo.applyDueAllocations).toHaveBeenCalledTimes(1);
     expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalledTimes(1);
     expect(h.writeRepo.recordEventAndAudit.mock.calls[0]?.[1]?.eventName).toBe(STAFF_DUES_EVENTS.PAID);
@@ -129,7 +135,7 @@ describe('AdminFinanceStaffDuesManagementCommandController & Orchestrator', () =
       h.commandController.payDue(ACTOR, { staffId: FIXTURE_STAFF_ID, amount: 250 }, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes()),
     ).rejects.toThrow(StaffDuesExceedsBalanceException);
 
-    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: 200, body: { success: true, message: 'replay', data: null, requestId: 'r1' } });
+    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: HttpStatus.OK, body: { success: true, message: 'replay', data: null, requestId: 'r1' } });
     const replayRes = makeRes();
     await h.commandController.payDue(ACTOR, { staffId: FIXTURE_STAFF_ID, amount: 100 }, FIXTURE_IDEMPOTENCY_KEY, undefined, replayRes);
     expect(replayRes.setHeader).toHaveBeenCalledWith(HTTP_HEADERS.X_CACHE, 'IDEMPOTENCY_HIT');
@@ -139,5 +145,32 @@ describe('AdminFinanceStaffDuesManagementCommandController & Orchestrator', () =
     await expect(
       h.commandController.payDue(ACTOR, { staffId: FIXTURE_STAFF_ID, amount: 100 }, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes()),
     ).rejects.toThrow(StaffDuesMutationFailedException);
+  });
+
+  it('validates PayStaffDueDto enum casing and forbids unknown fields', async () => {
+    const valid = plainToInstance(PayStaffDueDto, {
+      staffId: FIXTURE_STAFF_ID,
+      amount: 50000,
+      currency: 'INR',
+      paymentMode: StaffDuePaymentMode.BANK_TRANSFER,
+      notes: 'Partial settlement',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(PayStaffDueDto, {
+      staffId: 'not-a-uuid',
+      amount: 0,
+      currency: 'in',
+      paymentMode: 'Bank Transfer',
+    });
+    const errors = await validate(invalid);
+    expect(errors.map((e) => e.property)).toEqual(expect.arrayContaining(['staffId', 'amount', 'currency', 'paymentMode']));
+
+    const extra = plainToInstance(PayStaffDueDto, {
+      staffId: FIXTURE_STAFF_ID,
+      amount: 50000,
+      status: 'SETTLED',
+    });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

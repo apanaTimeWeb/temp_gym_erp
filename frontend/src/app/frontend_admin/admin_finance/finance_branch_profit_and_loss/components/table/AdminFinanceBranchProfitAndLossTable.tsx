@@ -42,6 +42,11 @@ export default function AdminFinanceBranchProfitAndLossTable({
 }: AdminFinancePnlTableProps) {
   const locale = useLocale();
   const t = useTranslations();
+  const validCodes = data
+    .map((branch) => branch.currency)
+    .filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code));
+  const uniqueCodes = new Set(validCodes);
+  const footerCurrency = uniqueCodes.size === 1 && validCodes.length === data.length ? validCodes[0] : undefined;
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
@@ -53,7 +58,7 @@ export default function AdminFinanceBranchProfitAndLossTable({
                 <th
                   key={h.key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    __testIdIndex50 === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
+                    __testIdIndex50 === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                   }`}
                   aria-sort={h.sortable && sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                  data-testid={`admin_finance-admin_finance-pnl-table-header-map50-${__testIdIndex50}`}>
@@ -87,7 +92,7 @@ export default function AdminFinanceBranchProfitAndLossTable({
                      data-testid={`admin_finance-admin_finance-pnl-table-row-map77-${__testIdIndex77}`}>
 
                       {/* Branch Name */}
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">
+                      <td className="sticky start-0 bg-card border-e border-border px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary-text text-xs font-bold shrink-0">
                             {branch.branchName.charAt(0)}
@@ -110,17 +115,17 @@ export default function AdminFinanceBranchProfitAndLossTable({
 
                       {/* Revenue */}
                       <td className="px-4 py-3.5 text-sm font-medium text-success-text text-end tabular-nums">
-                        {AdminFinanceFormatCurrency(branch.revenue, undefined, locale)}
+                        {AdminFinanceFormatCurrency(branch.revenue, branch.currency, locale)}
                       </td>
 
                       {/* Expenses */}
                       <td className="px-4 py-3.5 text-sm font-medium text-danger-text text-end tabular-nums">
-                        {AdminFinanceFormatCurrency(branch.expenses, undefined, locale)}
+                        {AdminFinanceFormatCurrency(branch.expenses, branch.currency, locale)}
                       </td>
 
                       {/* Net Profit */}
                       <td className={`px-4 py-3.5 text-sm font-bold text-end tabular-nums ${profitColor}`}>
-                        {AdminFinanceFormatCurrency(branch.netProfit, undefined, locale)}
+                        {AdminFinanceFormatCurrency(branch.netProfit, branch.currency, locale)}
                       </td>
 
                       {/* Margin % */}
@@ -177,15 +182,15 @@ export default function AdminFinanceBranchProfitAndLossTable({
                 <td className="px-4 py-3 text-xs font-bold text-secondary uppercase tracking-wider">
                   {new Intl.NumberFormat(locale).format(data.length)} {t('finance.AdminFinancePnlTable.text_1627510b24')} {t('finance.AdminFinancePnlTable.text_b25928c699')}</td>
                 <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums">
-                  {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.revenue, 0), undefined, locale)}
+                  {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.revenue, 0), footerCurrency, locale)}
                 </td>
                 <td className="px-4 py-3 text-sm font-bold text-danger-text text-end tabular-nums">
-                  {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.expenses, 0), undefined, locale)}
+                  {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.expenses, 0), footerCurrency, locale)}
                 </td>
                 <td className={`px-4 py-3 text-sm font-bold text-end tabular-nums ${
                   data.reduce((s, b) => s + b.netProfit, 0) >= 0 ? 'text-success-text' : 'text-danger-text'
                 }`}>
-                  {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.netProfit, 0), undefined, locale)}
+                  {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.netProfit, 0), footerCurrency, locale)}
                 </td>
                 <td className="px-4 py-3 text-xs text-secondary text-end" colSpan={4}>
                   {t('finance.AdminFinancePnlTable.text_a0c2a342bf')}</td>

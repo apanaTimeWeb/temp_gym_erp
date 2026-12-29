@@ -1,6 +1,8 @@
 // RESPONSIBILITY: 8-state mock scenario catalog for offline unit/contract verification of billing-subscription-invoices (Rule 49).
 // FLOW: Unit/contract specs -> SUB_INVOICES_MOCK_SCENARIOS.
 
+import { HttpStatus } from '@nestjs/common';
+
 export type SubInvoicesScenarioState =
   | 'ACTIVE'
   | 'EMPTY'
@@ -21,49 +23,49 @@ export interface SubInvoicesMockScenario {
 export const SUB_INVOICES_MOCK_SCENARIOS: Readonly<Record<SubInvoicesScenarioState, SubInvoicesMockScenario>> = {
   ACTIVE: {
     state: 'ACTIVE',
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     errorCode: null,
     description: 'Returns paginated MASTER_DB SaaS invoices scoped strictly to caller gymId.',
   },
   EMPTY: {
     state: 'EMPTY',
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     errorCode: null,
     description: 'Returns empty array with meta.total=0 when gym has no SaaS invoices.',
   },
   UNAUTHORIZED: {
     state: 'UNAUTHORIZED',
-    httpStatus: 401,
+    httpStatus: HttpStatus.UNAUTHORIZED,
     errorCode: 'SUB_INVOICES.AUTH.UNAUTHENTICATED',
     description: 'Missing or unverified authenticated actor.',
   },
   FORBIDDEN: {
     state: 'FORBIDDEN',
-    httpStatus: 403,
+    httpStatus: HttpStatus.FORBIDDEN,
     errorCode: 'AUTH.FORBIDDEN',
     description: 'Caller role is not UserRole.ADMIN.',
   },
   NOT_FOUND: {
     state: 'NOT_FOUND',
-    httpStatus: 404,
+    httpStatus: HttpStatus.NOT_FOUND,
     errorCode: 'SUB_INVOICES.NOT_FOUND',
     description: 'Reserved for single-invoice download contract once private signed URL flow is approved.',
   },
   VALIDATION_ERROR: {
     state: 'VALIDATION_ERROR',
-    httpStatus: 400,
+    httpStatus: HttpStatus.BAD_REQUEST,
     errorCode: 'SUB_INVOICES.STATUS.INVALID',
-    description: 'Invalid status filter or pagination bounds (limit > 100, page < 1).',
+    description: 'Invalid status filter or pagination bounds (limit > 100, page < 1, page > 10000).',
   },
   SERVER_500: {
     state: 'SERVER_500',
-    httpStatus: 500,
+    httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
     errorCode: 'SUB_INVOICES.QUERY.FAILED',
     description: 'Unexpected MASTER_DB failure mapped to safe sanitized 500 exception.',
   },
   TIMEOUT: {
     state: 'TIMEOUT',
-    httpStatus: 504,
+    httpStatus: HttpStatus.GATEWAY_TIMEOUT,
     errorCode: 'SUB_INVOICES.QUERY.FAILED',
     description: 'Statement timeout exceeded on SaaS invoice query.',
   },

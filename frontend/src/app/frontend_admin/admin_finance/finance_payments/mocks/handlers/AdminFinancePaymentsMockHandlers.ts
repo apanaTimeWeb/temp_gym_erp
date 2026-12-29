@@ -28,10 +28,11 @@ export const adminFinanceMockHandlers = [
     const status = (url.searchParams.get('status') ?? '').toLowerCase();
     const page = normalizeMockPagination(url.searchParams.get('page'), 1);
     const limit = normalizeMockPagination(url.searchParams.get('limit'), FINANCE_ITEMS_PER_PAGE);
+    const normalizedMethod = method === 'banktransfer' ? 'netbanking' : method;
     const filtered = financePaymentsState.filter(
       (p) =>
         (!search || `${p.member?.name || ''} ${p.invoiceNo || ''}`.toLowerCase().includes(search)) &&
-        (!method || method === 'all' || p.method.toLowerCase().replaceAll(' ', '') === method || (p.paymentMode || '').toLowerCase().replaceAll('_', '') === method) &&
+        (!normalizedMethod || normalizedMethod === 'all' || p.method.toLowerCase().replaceAll(' ', '') === normalizedMethod || (p.paymentMode || '').toLowerCase().replaceAll('_', '') === normalizedMethod) &&
         (!status || status === 'all' || (status === 'due' ? p.status === FINANCE_RECORD_STATUSES.PENDING : p.status.toLowerCase() === status)),
     );
     const start = (page - 1) * limit;

@@ -39,16 +39,17 @@ export const AdminFinanceRevenueReportApi = {
       branchId: params.branchId,
     });
     const rows = report.data.revenueByGym;
-    const headers = ['GymID', 'Gym', 'Revenue', 'Expenses', 'Profit', 'Trend', 'TrendPercent'];
+    const headers = ['GymID', 'Gym', 'Currency', 'Revenue', 'Expenses', 'Profit', 'Trend', 'TrendPercent'];
     const lines = [
       headers.join(','),
       ...rows.map((row) =>
         [
           sanitizeCsvCell(row.gymId),
           sanitizeCsvCell(row.gymName),
-          row.revenue,
-          row.expenses,
-          row.profit,
+          sanitizeCsvCell(row.currency ?? report.data.kpis.currency ?? ''),
+          (row.revenue / 100).toFixed(2),
+          (row.expenses / 100).toFixed(2),
+          (row.profit / 100).toFixed(2),
           sanitizeCsvCell(row.trend),
           row.trendPercent,
         ].join(','),

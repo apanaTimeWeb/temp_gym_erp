@@ -87,7 +87,7 @@ export default function AdminMembersDirectoryKPIs() {
     {
       id: 'dues',
       title: t('members.AdminAuditRepair.totalOutstanding'),
-      value: AdminMembersFormatCurrency(summary.totalOutstanding, undefined, locale),
+      value: AdminMembersFormatCurrency(summary.totalOutstanding, summary.currency, locale),
       sub: t('members.AdminAuditRepair.membersWithDues', { count: summary.pendingMembers }),
       subColor: 'text-danger-text',
       icon: IndianRupee,

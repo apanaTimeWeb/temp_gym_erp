@@ -3,9 +3,13 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import { validatePayrollDateRange } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-report/payroll-report-domain/admin-finance-payroll-report.domain';
+import { PayrollReportQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-report/payroll-report-dto/admin-finance-payroll-report.dto';
 import {
   PayrollReportBranchNotFoundException,
   PayrollReportInvalidRangeException,
@@ -90,5 +94,31 @@ describe('finance-payroll-report Service & Controller', () => {
     h.readRepo.fetchPayrollSummary.mockRejectedValueOnce(new Error('pg error'));
     await expect(h.queryController.fetchPayrollReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(PayrollReportQueryFailedException);
     expect(new PayrollReportQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('validates PayrollReportQueryDto and rejects invalid dates, non-UUID branchId, and unknown fields', async () => {
+    const valid = plainToInstance(PayrollReportQueryDto, {
+      from: '2026-12-01',
+      to: '2026-12-31',
+      branchId: BR_ID,
+      format: 'rag',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(PayrollReportQueryDto, {
+      from: '2026/12/01',
+      to: 'bad',
+      branchId: 'not-a-uuid',
+      format: 'xml',
+    });
+    const errors = await validate(invalid);
+    expect(errors.map((e) => e.property)).toEqual(expect.arrayContaining(['from', 'to', 'branchId', 'format']));
+
+    const extra = plainToInstance(PayrollReportQueryDto, {
+      from: '2026-12-01',
+      to: '2026-12-31',
+      gymId: GYM_ID,
+    });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

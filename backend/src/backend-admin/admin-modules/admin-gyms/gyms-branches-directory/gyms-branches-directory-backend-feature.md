@@ -3,7 +3,7 @@ feature: "admin-gyms-branches-directory"
 owner_role: "admin"
 module_version: "1.0.0"
 api_contract_source: "gyms-branches-directory-backend-contract.md"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 last_verified_commit: "HEAD"
 documentation_status: "COMPLETE"
 portability_score: "10/10"
@@ -195,3 +195,4 @@ The `gyms-branches-directory` autonomous sub-module gives Gym Admins a strictly 
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | `1.0.0` | `2026-12-23` | AI Architect | Complete read-only implementation, additive migration, 22-section doc trio, harness, Jest specs, and E2E/Selenium suites |
+| `1.0.1` | `2026-12-29` | Audit Parity | Added `class-validator` DTO test covering `AdminGymsBranchesDirectoryQueryDto` (`range`, `startDate`, `status`, `format`, `forbidNonWhitelisted`). |

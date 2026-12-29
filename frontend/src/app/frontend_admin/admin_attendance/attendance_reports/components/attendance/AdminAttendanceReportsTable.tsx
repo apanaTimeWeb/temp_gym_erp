@@ -75,7 +75,7 @@ export default function AdminAttendanceReportsTable() {
                       key={header.key}
                       scope="col"
                       className={`px-5 py-3 text-start text-table-header font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                        isFirst ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border' : ''
+                        isFirst ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border' : ''
                       }`}
                       aria-sort={sortKey === header.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     >
@@ -107,7 +107,7 @@ export default function AdminAttendanceReportsTable() {
               ) : (
                 rows.map((row) => (
                   <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-4 text-sm font-semibold text-text-primary whitespace-nowrap">
+                    <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-4 text-sm font-semibold text-text-primary whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <Link
                           href={ADMIN_ATTENDANCE_REPORTS_ROUTES.GYMS_BRANCHES_DIRECTORY(row.gymName)}
@@ -123,7 +123,9 @@ export default function AdminAttendanceReportsTable() {
                         />
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">{displayValue(row.avgDailyAttendance)}</td>
+                    <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">
+                      {Number.isFinite(row.avgDailyAttendance) ? formatNumber(row.avgDailyAttendance, locale) : displayValue(row.avgDailyAttendance)}
+                    </td>
                     <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">{formatNumber(row.totalCheckIns, locale)}</td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
@@ -155,7 +157,7 @@ export default function AdminAttendanceReportsTable() {
 
       <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
         <div className="px-5 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="text-section-title font-semibold text-text-primary">{t('reports.admin_reports_attendance.text_373e6c1e10')}</h2>
+          <h2 className="text-section-title font-semibold text-text-primary">{t('admin_attendance_reports.heatmapTitle')}</h2>
           <div className="flex flex-wrap items-center gap-3 text-xs text-secondary">
             <span>{t('reports.admin_reports_attendance.text_cabfc9d38a')}</span>
             <span>{t('reports.admin_reports_attendance.text_ff8daa2365')}</span>
@@ -167,7 +169,7 @@ export default function AdminAttendanceReportsTable() {
           <table data-admin-responsive-table className="w-full border-collapse">
             <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
               <tr>
-                <th scope="col" className="sticky start-0 z-20 bg-surface-zebra border-e border-border text-start text-table-header font-semibold text-secondary uppercase tracking-wider pb-3 pe-4 w-32">
+                <th scope="col" className="sticky start-0 z-10 bg-surface-zebra border-e border-border text-start text-table-header font-semibold text-secondary uppercase tracking-wider pb-3 pe-4 w-32">
                   {t('reports.admin_reports_attendance.text_bc4359231d')}
                 </th>
                 {WEEKDAYS.map((day) => (
@@ -193,7 +195,7 @@ export default function AdminAttendanceReportsTable() {
                   const byDay = heatmap.filter((cell) => cell.gymId === gym.gymId);
                   return (
                     <tr key={gym.gymId} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border text-sm font-medium text-text-primary pe-4 py-2 whitespace-nowrap">
+                      <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border text-sm font-medium text-text-primary pe-4 py-2 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <Link
                             href={ADMIN_ATTENDANCE_REPORTS_ROUTES.GYMS_BRANCHES_DIRECTORY(gym.gymName)}

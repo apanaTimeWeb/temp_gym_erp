@@ -1,9 +1,9 @@
 ---
 feature: "admin_attendance_reports"
 owner_role: "admin"
-module_version: 3
+module_version: 4
 api_contract_source: "enterprise-audit-repair"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 documentation_status: "current"
 portability_score: "7/8 (Standalone Vitest+MSW verified; binary export & host runtime pending)"
 ---
@@ -35,10 +35,10 @@ portability_score: "7/8 (Standalone Vitest+MSW verified; binary export & host ru
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract (Rule 11 1:1 Owned Endpoints)
 
-- Report data endpoint: `GET /admin/reports/attendance` (Zod-validated via `reportAttendanceDataSchema`).
-- Branch reference endpoint: `GET /admin/reports/attendance/branch-references` (1:1 owned under attendance reports prefix; sibling `/admin/branches/fetchBranches` removed).
-- Export endpoint: `POST /admin/reports/attendance/export` (remains fail-closed with `AdminAttendanceReportsBinaryExportContractError` while `ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE === false`).
-- All requests route through `@/lib/api` (`apiFetch<T>`) with `StatusCodes` envelope validation. No other business-domain endpoints are called by this leaf.
+- Report data endpoint: `GET /api/v1/admin/reports/attendance` (paired 1:1 with `AdminAttendanceReportsQueryController.fetchAttendanceReport`, Zod-validated via `reportAttendanceDataSchema`, inclusive span `<= 366` days).
+- Branch reference endpoint: `GET /api/v1/admin/reports/attendance/branch-references` (paired 1:1 with `AdminAttendanceReportsQueryController.fetchBranchReferences`).
+- Async export reference: `ADMIN_ATTENDANCE_REPORTS_API.EXPORT` (`/api/v1/admin/data-export/requests`, owned by `admin-data-export/data-export-requests`, `FCR-096`); direct binary export remains fail-closed with `AdminAttendanceReportsBinaryExportContractError` while `ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE === false`.
+- All requests route through `@/lib/api` (`apiFetch<T>`) with `StatusCodes` envelope validation. No sibling business endpoints are invoked by this leaf.
 ## 5. Query Key Registry
 
 The leaf-local query registry namespaces the owning report query and branch-reference query only. The report query is enabled only when its date range is valid. Branch/date filters are local screen inputs; this leaf does not import sibling business-query state.
@@ -102,8 +102,8 @@ Test execution requires the host package manifest, installed test runner/depende
 This leaf is owned exclusively by the Admin Attendance domain. It contains no business imports from sibling leaves. API clients, report schemas, query state, fixtures, MSW handlers and tests are leaf-local copies, in accordance with strict module isolation/WET rules. The Reports catalog owns navigation links only and must not query or persist this report's business data.
 ## 18. Known Contract Gaps
 
-- The source-declared `/admin/reports/attendance/export` endpoint lacks the host's raw binary-response/download contract; export fails closed via `AdminAttendanceReportsBinaryExportContractError` while `ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE === false`.
-- Backend repository is not supplied in this workspace; server-side RBAC, tenant isolation, and `/admin/reports/attendance*` controller ownership remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- Direct binary export remains fail-closed (`AdminAttendanceReportsBinaryExportContractError` while `ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE === false`); async export belongs to `admin-data-export/data-export-requests` (`/api/v1/admin/data-export/requests`, `FCR-096`).
+- Paired backend module verified statically and via disposable PostgreSQL 19 (`backend/src/backend-admin/admin-modules/admin-attendance/attendance-reports/`); live NestJS FE↔BE roundtrip remains `DEFERRED_TO_HOST_RUNTIME` (host boot & `/api/v1` proxy blockers + Redis absent).
 - `playwright_E2E/frontend_admin_e2e/admin_attendance/attendance_reports/` does not exist yet (browser runtime E2E deferred).
 - `src/lib/adminMockHandlers.ts:10` imports `getAdminAttendanceReportsFixture` from this leaf's `mocks/fixtures/` (existing host coupling, out of write boundary).
 - Host `src/components/ui/CopyButton.tsx` uses 24px `min-h-6`/`min-w-6` and `size={13}` (outside this submodule's write boundary).

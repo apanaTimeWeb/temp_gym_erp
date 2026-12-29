@@ -3,7 +3,7 @@ feature: "settings_management"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -39,7 +39,7 @@ The Admin Settings module is the administrative configuration workspace for gym-
 - **URL config:** `config/admin_settings_management.url_config.ts`
 - **Canonical route from config:** `/frontend_admin/admin_settings/settings_management`
 - **Main view imported by page.tsx:** `admin_settings/settings_management/components/main_view/AdminSettingsManagementMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_settings/settings_management`, `/frontend_admin/admin_dashboard`, `/frontend_admin/admin_settings`, `/admin/settings/fetchSettings`, `/admin/settings/updateSettings`, `/admin/settings/2fa/status`, `/admin/settings/2fa/enable`, `/admin/settings/2fa/disable`, `/admin/settings/2fa/verify`, `/admin/settings/notifications`, `/admin/permissions/fetchPermissions`
+- **URL literals in config:** `/frontend_admin/admin_settings/settings_management`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/frontend_admin/admin_security/security_permissions_management`, `/api/v1/admin/settings/fetchSettings`, `/api/v1/admin/settings/updateSettings`, `/api/v1/admin/settings/roles-permissions` (dedicated 2FA mutation endpoints remain `CONTRACT_MISSING`)
 
 ## 4. API Contract
 
@@ -51,16 +51,12 @@ The Admin Settings module is the administrative configuration workspace for gym-
 **Exported API operations detected:**
 - `fetchSettings`
 - `updateSettings`
+- `fetchRolePermissionReference`
 
 **Endpoint literals in the feature URL config:**
-- `/admin/settings/fetchSettings`
-- `/admin/settings/updateSettings`
-- `/admin/settings/2fa/status`
-- `/admin/settings/2fa/enable`
-- `/admin/settings/2fa/disable`
-- `/admin/settings/2fa/verify`
-- `/admin/settings/notifications`
-- `/admin/permissions/fetchPermissions`
+- `GET /api/v1/admin/settings/fetchSettings`
+- `POST /api/v1/admin/settings/updateSettings`
+- `GET /api/v1/admin/settings/roles-permissions`
 
 **Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
 

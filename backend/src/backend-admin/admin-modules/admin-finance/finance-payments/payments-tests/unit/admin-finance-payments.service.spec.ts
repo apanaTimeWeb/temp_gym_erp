@@ -1,11 +1,15 @@
 // RESPONSIBILITY: Unit tests for finance-payments service, masking, SHA-256 cache keys, DUE filter, and error handling.
 // FLOW: Jest -> createFinancePaymentsHarness() -> controller/service/domain assertions.
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES } from '@/core/constants/http-headers.constants';
 
 import {
   PaymentMethodFilter,
+  PAYMENTS_LIMITS,
   PaymentStatusFilter,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants';
 import {
@@ -13,6 +17,10 @@ import {
   maskPaymentEmail,
   maskPaymentPhone,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain';
+import {
+  AdminMemberPaymentsQueryDto,
+  AdminPaymentsListQueryDto,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-dto/admin-finance-payments-query.dto';
 import {
   PaymentsBranchNotFoundException,
   PaymentsInvalidIdException,
@@ -118,5 +126,34 @@ describe('AdminFinancePaymentsQueryService & Controller', () => {
     expect(md).not.toContain('rohit.mehta@example.com');
     expect(md).not.toContain('9876543210');
     expect(mapPaymentsToRag(PAYMENTS_MOCK_SCENARIOS.EMPTY.data)).toContain('No matching payments found.');
+  });
+
+  it('validates AdminPaymentsListQueryDto and AdminMemberPaymentsQueryDto via class-validator', async () => {
+    const validList = plainToInstance(AdminPaymentsListQueryDto, {
+      page: PAYMENTS_LIMITS.MAX_PAGE,
+      limit: PAYMENTS_LIMITS.MAX_LIMIT,
+      method: PaymentMethodFilter.BANK_TRANSFER,
+      status: PaymentStatusFilter.DUE,
+      sortKey: 'paidAt',
+      sortDir: 'desc',
+      format: 'rag',
+    });
+    expect(await validate(validList)).toHaveLength(0);
+
+    const invalidList = plainToInstance(AdminPaymentsListQueryDto, {
+      page: PAYMENTS_LIMITS.MAX_PAGE + 1,
+      limit: PAYMENTS_LIMITS.MAX_LIMIT + 1,
+      method: 'NetBanking',
+      status: 'UNKNOWN',
+      sortKey: 'secret',
+      sortDir: 'random',
+      format: 'csv',
+    });
+    expect((await validate(invalidList)).map((e) => e.property).sort()).toEqual([
+      'format', 'limit', 'method', 'page', 'sortDir', 'sortKey', 'status',
+    ]);
+
+    const invalidMember = plainToInstance(AdminMemberPaymentsQueryDto, { page: PAYMENTS_LIMITS.MAX_PAGE + 1 });
+    expect((await validate(invalidMember)).map((e) => e.property)).toEqual(['page']);
   });
 });

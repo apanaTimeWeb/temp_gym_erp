@@ -3,6 +3,8 @@
 
 import { createHash } from 'node:crypto';
 
+import { HttpStatus } from '@nestjs/common';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -253,14 +255,14 @@ describe('AdminBillingCouponsManagement Service & Domain', () => {
       tenantDbManager: { getCurrentTenantDataSource: jest.fn().mockResolvedValue({}) },
       idempotency: {
         executeOnce: jest.fn().mockResolvedValue({
-          replayed: true, statusCode: 200,
+          replayed: true, statusCode: HttpStatus.OK,
           body: { success: true, message: 'ok', data: null, requestId: REQ_ID },
         }),
       },
     });
     const out = await h.commandController.deleteCoupon(ACTOR, COUPON_ID, IDEM_KEY, undefined, res as unknown as Response);
     expect(out.data).toBeNull();
-    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
     expect(res.setHeader).toHaveBeenCalledWith(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     await h.moduleRef.close();
   });

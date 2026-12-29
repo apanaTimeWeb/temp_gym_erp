@@ -51,7 +51,7 @@ export default function AdminFinancePayrollManagementPaymentModal() {
             <p className="text-sm text-secondary">
               {t('hr.admin_hr_payment_modal.text_cacc074438')}{' '}
               <strong className="text-danger-text font-bold text-lg tabular-nums">
-                {AdminFinancePayrollManagementFormatCurrency(paymentModal.pendingAmount, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}
+                {AdminFinancePayrollManagementFormatCurrency(paymentModal.pendingAmount, paymentModal.currency ?? ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}
               </strong>
             </p>
           </div>

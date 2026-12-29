@@ -13,6 +13,7 @@ const adminCampaignsAudienceSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
+  memberCount: z.number().int().nonnegative().optional(),
 });
 
 const adminCampaignsRecipientSchema = z.object({

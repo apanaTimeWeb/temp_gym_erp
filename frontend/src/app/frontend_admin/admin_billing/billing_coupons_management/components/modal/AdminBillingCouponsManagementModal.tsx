@@ -72,6 +72,7 @@ export default function AdminBillingCouponsManagementModal() {
             </label>
             <input
               id="admin-coupon-code"
+              maxLength={20}
               aria-invalid={Boolean(errors.code)}
               aria-describedby={errors.code ? 'admin-coupon-code-error' : undefined}
               {...register('code')}
@@ -88,6 +89,7 @@ export default function AdminBillingCouponsManagementModal() {
             </label>
             <input
               id="admin-coupon-description"
+              maxLength={300}
               aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? 'admin-coupon-description-error' : undefined}
               {...register('description')}

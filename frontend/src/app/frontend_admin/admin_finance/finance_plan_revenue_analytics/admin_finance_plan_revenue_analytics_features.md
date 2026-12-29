@@ -3,7 +3,7 @@ feature: "finance_plan_revenue_analytics"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -279,3 +279,10 @@ Mock GET pagination: page and limit reject zero, negative, fractional, exponent,
 - Corrected stale Section 21 imports inventory.
 - **Business file count:** 40 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (64 total files) — single cohesive Plan Revenue Analytics workflow.
 - **Known open gaps (`⚠️`):** `ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); cross-domain `/admin/plans/fetchPlanRevenue` ownership pending backend confirmation; unused GET-with-body plan-detail shape gap (Section 18); live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.
+
+### Unit 21 Deep Integration Parity Repair (2026-12-29)
+- Extended `PlanRevenueRecord` and `RevenueAggregates` types with `currency` and `totalRevenueMinor` to match BE `PlanRevenueRecordResponseDto` and FE Zod schema.
+- Derived uniform `currency` in `useAdminFinancePlanRevenueAnalyticsLogic.ts` and replaced hardcoded default currency in `KPIs.tsx`, `Charts.tsx`, and `Table.tsx` with explicit row/aggregate currency (fallback only when absent/mixed).
+- Fixed sticky table z-index (`AdminFinancePlanRevenueAnalyticsTable.tsx`: corner `th z-20→z-10`, body `td` dropped `z-10`).
+- Updated `AdminFinancePlanRevenueAnalyticsMockFixtures.ts` with `currency: 'INR'` and uppercase BE enum tiers (`GOLD`/`SILVER`/`BRONZE`).
+- Added `tests/components/AdminFinancePlanRevenueParityAndSticky.test.tsx`.

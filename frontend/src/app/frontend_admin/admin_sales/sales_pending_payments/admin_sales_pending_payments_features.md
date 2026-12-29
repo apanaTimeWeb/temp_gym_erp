@@ -3,7 +3,7 @@ feature: "admin_sales_pending_payments"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -36,7 +36,7 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `pendingPayments` — source evidence: `pendingPayments: ADMIN_SALES_PENDING_PAYMENTS_URL,`
+- `pendingPayments` — `GET /api/v1/admin/sales/pending-payments` (1:1 owned by `sales-pending-payments`).
 
 ## 5. Query Key Registry
 

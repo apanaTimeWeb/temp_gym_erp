@@ -59,12 +59,12 @@ export const MOCK_ADMIN_STAFF_EXPANDED: Staff[] = [
 export const MOCK_ADMIN_PAYROLLS: Payroll[] = [
   {
     id: '29719d12-7228-47d1-96ea-05bc20045c3f', staffId: '22222222-2222-4222-8222-222222222201', month: '2026-10', amount: 50000,
-    paidAmount: 50000, pendingAmount: 0, status: PAYROLL_STATUS.PAID, paidAt: '2026-10-01T10:00:00Z',
+    paidAmount: 50000, pendingAmount: 0, currency: 'INR', status: PAYROLL_STATUS.PAID, paidAt: '2026-10-01T10:00:00Z',
     staff: { name: 'Rahul Sharma', role: 'Manager' }
   },
   {
     id: 'ee46fcd8-a98a-4869-82a6-101cff898d70', staffId: '22222222-2222-4222-8222-222222222202', month: '2026-10', amount: 30000,
-    paidAmount: 0, pendingAmount: 30000, status: PAYROLL_STATUS.PENDING,
+    paidAmount: 0, pendingAmount: 30000, currency: 'INR', status: PAYROLL_STATUS.PENDING,
     staff: { name: 'Priya Singh', role: 'Trainer' }
   }
 ];
@@ -82,6 +82,7 @@ export const MOCK_ADMIN_PAYROLLS_EXPANDED: Payroll[] = [
       amount,
       paidAmount: paid,
       pendingAmount: amount - paid,
+      currency: 'INR',
       status: (paid === amount ? PAYROLL_STATUS.PAID : paid === 0 ? PAYROLL_STATUS.PENDING : PAYROLL_STATUS.PARTIAL) as Payroll['status'],
       ...(paid > 0 ? { paidAt: '2026-10-01T10:00:00Z' } : {}),
       staff: { name: ['Neha Kapoor', 'Vikram Patel', 'Sana Khan', 'Arjun Nair'][index % 4]! + ` ${n}`, role: ['Trainer', 'Receptionist', 'Accountant'][index % 3]! },

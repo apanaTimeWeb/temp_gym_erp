@@ -3,7 +3,7 @@ feature: "audit_logs_explorer"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -39,7 +39,7 @@ The Admin Audit Logs module provides administrators with a searchable, filterabl
 - **URL config:** `config/admin_security_audit_logs_explorer.url_config.ts`
 - **Canonical route from config:** `/frontend_admin/admin_security/security_audit_logs_explorer`
 - **Main view imported by page.tsx:** `admin_security/security_audit_logs_explorer/components/main_view/AdminSecurityAuditLogsExplorerMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_security/security_audit_logs_explorer`, `/admin/audit-logs`, `/admin/audit-logs/kpis`, `/admin/audit-logs/actors`, `/admin/audit-logs/export`
+- **URL literals in config:** `/frontend_admin/admin_security/security_audit_logs_explorer`, `/api/v1/admin/audit-logs`, `/api/v1/admin/audit-logs/kpis`, `/api/v1/admin/audit-logs/actors`, `/api/v1/admin/data-export/requests` (async export delegation per `FCR-173`; direct binary export remains fail-closed)
 
 ## 4. API Contract
 
@@ -55,10 +55,11 @@ The Admin Audit Logs module provides administrators with a searchable, filterabl
 - `exportAuditLogs`
 
 **Endpoint literals in the feature URL config:**
-- `/admin/audit-logs`
-- `/admin/audit-logs/kpis`
-- `/admin/audit-logs/actors`
-- `/admin/audit-logs/export`
+- `/api/v1/admin/audit-logs`
+- `/api/v1/admin/audit-logs/kpis`
+- `/api/v1/admin/audit-logs/actors`
+- `/api/v1/admin/audit-logs/:id`
+- `/api/v1/admin/data-export/requests` (withheld async export delegation per `FCR-173`)
 
 **Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
 

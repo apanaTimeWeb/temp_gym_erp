@@ -13,8 +13,8 @@ export const paymentSchema = z.object({
     subscriptionId: z.string().nullable().optional().transform((v) => v ?? undefined),
     currency: z.string().length(3).optional(),
     amount: z.number().int().nonnegative(),
-    amountMinor: z.string().optional(),
-    feeMinor: z.string().optional(),
+    amountMinor: z.union([z.string(), z.number().int().nonnegative()]).optional(),
+    feeMinor: z.union([z.string(), z.number().int().nonnegative()]).optional(),
     method: z.string(),
     paymentMode: z.preprocess((v) => {
       if (typeof v !== 'string') return v;
@@ -24,17 +24,17 @@ export const paymentSchema = z.object({
       return v;
     }, z.union([z.literal("CASH"), z.literal("UPI"), z.literal("CARD"), z.literal("ONLINE")])).optional(),
     gstAmount: z.number().int().nonnegative().optional(),
-    gstAmountMinor: z.string().optional(),
+    gstAmountMinor: z.union([z.string(), z.number().int().nonnegative()]).optional(),
     taxRate: z.number().optional(),
     taxRateBps: z.number().int().nonnegative().optional(),
-    invoiceNumber: z.string().optional(),
+    invoiceNumber: z.string().nullable().optional().transform((v) => v ?? undefined),
     hsn_code: z.string().optional(),
     hsnCode: z.string().nullable().optional().transform((v) => v ?? undefined),
     planId: z.string().nullable().optional().transform((v) => v ?? undefined),
     reversalJournalId: z.string().nullable().optional().transform((v) => v ?? undefined),
     type: z.union([z.literal("PAYMENT"), z.literal("REFUND"), z.literal("ADJUSTMENT")]).optional(),
     status: z.string(),
-    notes: z.string().optional(),
+    notes: z.string().nullable().optional().transform((v) => v ?? undefined),
     invoiceNo: z.string(),
     paidAt: z.string().nullable().transform((v) => v ?? ''),
     member: z.object({
@@ -45,11 +45,11 @@ export const paymentSchema = z.object({
             name: z.string()
         }).optional()
     }).optional(),
-    refundReason: z.string().optional(),
-    receiptNumber: z.string().optional(),
+    refundReason: z.string().nullable().optional().transform((v) => v ?? undefined),
+    receiptNumber: z.string().nullable().optional().transform((v) => v ?? undefined),
     discountApplied: z.number().int().nonnegative().optional(),
-    discountMinor: z.string().optional(),
-    couponCode: z.string().optional()
+    discountMinor: z.union([z.string(), z.number().int().nonnegative()]).optional(),
+    couponCode: z.string().nullable().optional().transform((v) => v ?? undefined)
 });
 
 export const financeSummarySchema = z.object({

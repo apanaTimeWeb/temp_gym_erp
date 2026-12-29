@@ -28,17 +28,28 @@ export const adminFinanceMockHandlers = [
     const limit = normalizeMockPagination(url.searchParams.get('limit'), FINANCE_EXPENSE_ITEMS_PER_PAGE);
     const filtered = MOCK_ADMIN_EXPENSES.filter((expense) =>
       (!branchId || branchId === 'all' || expense.branchId === branchId) &&
-      (!category || category === 'All' || expense.category === category) &&
+      (!category || category === 'All' || expense.category.toUpperCase() === category.toUpperCase()) &&
       (!search || `${expense.notes ?? ''} ${expense.vendor ?? ''} ${expense.billNumber ?? ''} ${expense.branchName ?? ''} ${expense.category}`.toLowerCase().includes(search)),
     );
     const totalAmount = filtered.reduce((sum, expense) => sum + expense.amount, 0);
+    const approvedTotalAmount = filtered
+      .filter((expense) => expense.status?.toUpperCase() === 'APPROVED')
+      .reduce((sum, expense) => sum + expense.amount, 0);
     const start = (page - 1) * limit;
     const pageData = filtered.slice(start, start + limit);
     const totalPages = Math.max(1, Math.ceil(filtered.length / limit));
     return HttpResponse.json({
       success: true,
       message: 'Success',
-      data: { expenses: pageData, total: filtered.length, totalAmount },
+      data: {
+        expenses: pageData,
+        total: filtered.length,
+        totalAmount,
+        totalAmountMinor: String(totalAmount),
+        approvedTotalAmountMinor: String(approvedTotalAmount),
+        currency: 'INR',
+        hasMixedCurrencies: false,
+      },
       meta: { total: filtered.length, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
       requestId: globalThis.crypto.randomUUID(),
     });

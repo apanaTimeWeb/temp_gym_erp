@@ -86,7 +86,7 @@ export default function AdminMembersBlacklistManagementTable() {
                     scope="col"
                     aria-sort={field ? ariaSort : undefined}
                     className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {field ? (
@@ -105,7 +105,7 @@ export default function AdminMembersBlacklistManagementTable() {
           <tbody className="divide-y divide-border">
             {sortedMembers.map((m: BlacklistedMember , __testIdIndex41) => (
               <tr key={m.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
+                <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
                   <div className="flex items-center gap-1.5">
                     <Link
                       href={ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES.memberDirectorySearch(m.memberName)}

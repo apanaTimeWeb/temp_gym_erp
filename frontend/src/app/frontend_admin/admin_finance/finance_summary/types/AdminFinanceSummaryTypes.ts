@@ -58,12 +58,15 @@ export interface Payment {
   couponCode?: string;
 }
 export interface FinanceSummary {
+  currency?: string;
+  otherMethodsMinor?: string;
   totalRevenue: number; monthlyRevenue: number; pendingAmount: number;
   totalPayments: number;
   totalExpenses: number;
   netProfit: number;
   revenueByMethod: { UPI: number; Cash: number; Card: number; NetBanking: number };
-  monthlyData: { month: string; revenue: number }[];
+  revenueByMethodBreakdown?: Array<{ method: string; amount: number; amountMinor: string; count: number }> | Record<string, string>;
+  monthlyData: { month: string; revenue: number; revenueMinor?: string }[];
 }
 
 export interface Expense {

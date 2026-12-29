@@ -6,14 +6,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
 import { AdminAttendanceApi } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/api/admin_attendance_dashboard_api';
+import { STAFF_ROLE_LABEL_KEYS } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/constants/AdminAttendanceDashboardConstants';
 import {
   ADMIN_ATTENDANCE_QUERY_KEYS,
   type AttendanceQueryTenantScope,
 } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/constants/AdminAttendanceDashboardQueryKeys';
 import type { CreateStaffAttendanceDto } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceStaffManagerTypes';
 import { AdminAttendanceDashboardApiResponseError } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardApiResponse';
+import { toast } from '@/lib/toast';
 
 interface StaffMutationCallbacks {
   tenantScope: AttendanceQueryTenantScope;
@@ -45,7 +46,7 @@ function buildIntentFingerprint(dto: CreateStaffAttendanceDto, editingId?: strin
 
 /**
  * @description Executes create/update staff attendance punches with once-per-intent Idempotency-Key reused across retries.
- * @dependencies Consumes AdminAttendanceApi, ADMIN_ATTENDANCE_QUERY_KEYS, sonner toast with deterministic IDs.
+ * @dependencies Consumes AdminAttendanceApi, ADMIN_ATTENDANCE_QUERY_KEYS, @/lib/toast with deterministic IDs.
  * @edge-case Reuses the key only when retrying the exact same payload intent; generates a fresh UUIDv4 on changed payload or cancel.
  */
 export function useAdminAttendanceDashboardStaffMutation({
@@ -75,14 +76,30 @@ export function useAdminAttendanceDashboardStaffMutation({
     },
     onSuccess: (response, variables) => {
       idempotencyIntentRef.current = null;
+      const localizedRole = t(STAFF_ROLE_LABEL_KEYS[variables.dto.role]);
       const bannerText = response.message?.trim()
         ? response.message
         : variables.editingId
-          ? t('attendance.staff.feedback.updated', { name: variables.dto.name, role: variables.dto.role })
-          : t('attendance.staff.feedback.created', { name: variables.dto.name, role: variables.dto.role });
+          ? t('attendance.staff.feedback.updated', { name: variables.dto.name, role: localizedRole })
+          : t('attendance.staff.feedback.created', { name: variables.dto.name, role: localizedRole });
       onSuccessBanner(bannerText);
       toast.success(bannerText, { id: `staff-attendance-${variables.editingId ?? 'create'}-success` });
-      void queryClient.invalidateQueries({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.staffLists(tenantScope) });
+      // Invalidate staff lists across all branch filters for the active tenant+user without touching other tenants.
+      const activeTenant = tenantScope.tenantId?.trim() || 'default-tenant';
+      const activeUser = tenantScope.userId?.trim() || 'anon-user';
+      void queryClient.invalidateQueries({
+        predicate: (query) => {
+          const k = query.queryKey;
+          return (
+            Array.isArray(k) &&
+            k[0] === ADMIN_ATTENDANCE_QUERY_KEYS.all[0] &&
+            k[1] === ADMIN_ATTENDANCE_QUERY_KEYS.all[1] &&
+            k[2] === activeTenant &&
+            k[4] === activeUser &&
+            k[5] === 'staff-list'
+          );
+        },
+      });
       onCloseAfterSuccess();
     },
     onError: (err, variables) => {

@@ -12,7 +12,7 @@ prod_ts_source_files: 19
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # Billing Subscription Payment Methods — Backend Feature Contract (22 Sections)
@@ -95,4 +95,5 @@ Unit + contract specs, 8-state catalog, harness, repeat-safe seed, and disposabl
 Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip remains host-deferred.
 
 ## 22. Version History
+- `2026-12-29` — Unit 6 combined FE+BE audit & repair: added explicit `deletedAt: IsNull()` filter to `lockAllActiveByGym` in `write.repository.ts`; replaced raw HTTP status literals with `HttpStatus.*` in `mock-scenarios.ts` and `service.spec.ts`; re-verified live `tenant_payment_methods` schema, constraints & atomic transitions on disposable `smart_gym_tenant_audit_disposable` PG 19 inside `BEGIN ... ROLLBACK` (`columns=16`, `checks=5`, `indexes=4`, `dupTokenCode=23505`, `dupDefaultCode=23505`, `badLast4Code=23514`, `badMonthCode=23514`, `readACount=2`, `leakedGatewayToken=false`, `promotedCount=1`, `deleteActiveDefaultBlocked=true`, `crossTenantUpdated=0`, `softDeletedNonDefault=1`).
 - `2026-12-23` — Unit 9 implemented, wired, and verified against disposable PostgreSQL (`51` tenant migrations).

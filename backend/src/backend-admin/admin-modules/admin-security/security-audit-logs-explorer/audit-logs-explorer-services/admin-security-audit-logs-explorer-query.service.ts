@@ -58,7 +58,7 @@ export class AdminSecurityAuditLogsExplorerQueryService {
       const cacheKey = this.redisCache.buildKey(
         AUDIT_LOGS_CACHE.NAMESPACE,
         gymId,
-        `list:p${page}:l${limit}:${query.actor ?? ''}:${query.action ?? ''}:${query.entityType ?? ''}:${query.entityId ?? ''}:${bounds.from ?? ''}:${bounds.to ?? ''}`,
+        `list:p${page}:l${limit}:a=${encodeURIComponent(query.actor?.trim().toLowerCase() ?? '')}:act=${encodeURIComponent(query.action?.trim().toLowerCase() ?? '')}:et=${encodeURIComponent(query.entityType?.trim() ?? '')}:eid=${encodeURIComponent(query.entityId?.trim() ?? '')}:f=${bounds.from ?? ''}:t=${bounds.to ?? ''}`,
       );
       const cached = await this.redisCache.get<AuditLogsListResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;

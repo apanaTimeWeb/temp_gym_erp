@@ -37,7 +37,7 @@ export const ADMIN_REPORTS_OVERVIEW_EMPTY_DATA_FIXTURE: AdminReportsCrossDomainO
     activeMemberCount: 0,
     netNewMemberCount: 0,
     avgCheckInPercent: 0,
-    peakWindowLabel: '00:00 - 00:00',
+    peakWindowLabel: 'N/A',
     networkHealthPercent: 0,
     operatingFacilityCount: 0,
   },

@@ -3,6 +3,9 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
@@ -10,6 +13,7 @@ import {
   computeMarginPct,
   resolveBranchPnlWindow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-branch-profit-and-loss/branch-profit-and-loss-domain/admin-finance-branch-profit-and-loss.domain';
+import { BranchPnlQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-branch-profit-and-loss/branch-profit-and-loss-dto/admin-finance-branch-profit-and-loss.dto';
 import {
   BranchPnlQueryFailedException,
   BranchPnlUnauthenticatedException,
@@ -128,5 +132,26 @@ describe('finance-branch-profit-and-loss Service & Controller', () => {
     h.readRepo.fetchBranchPnlRows.mockRejectedValueOnce(new Error('db down'));
     await expect(h.queryController.fetchBranchPnl(ACTOR, {}, r.res)).rejects.toThrow(BranchPnlQueryFailedException);
     expect(new BranchPnlQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('validates BranchPnlQueryDto enums via class-validator and trims string inputs', async () => {
+    const validDto = plainToInstance(BranchPnlQueryDto, {
+      period: ' Q4 ',
+      status: ' PROFITABLE ',
+      sortKey: ' netProfit ',
+      sortDir: ' asc ',
+      format: 'rag',
+    });
+    expect(await validate(validDto)).toHaveLength(0);
+
+    const invalidDto = plainToInstance(BranchPnlQueryDto, {
+      period: 'INVALID_PERIOD',
+      status: 'UNKNOWN',
+      sortKey: 'password',
+      sortDir: 'sideways',
+      format: 'xml',
+    });
+    const errors = await validate(invalidDto);
+    expect(errors.map((e) => e.property).sort()).toEqual(['format', 'period', 'sortDir', 'sortKey', 'status']);
   });
 });

@@ -3,6 +3,9 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -16,6 +19,7 @@ import {
   normalizeExportFormat,
   normalizeExportType,
 } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-domain/admin-data-export-requests.domain';
+import { CreateDataExportRequestDto } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-dto/admin-data-export-requests-write.dto';
 import {
   DataExportBranchNotFoundException,
   DataExportInvalidDatesException,
@@ -165,5 +169,19 @@ describe('admin-data-export/data-export-requests Service & Domain', () => {
         undefined,
       ),
     ).rejects.toThrow(DataExportMutationFailedException);
+  });
+
+  it('rejects malformed dates and blank dataType/format via class-validator', async () => {
+    const dto = plainToInstance(CreateDataExportRequestDto, {
+      dataType: '   ',
+      format: '',
+      fromDate: '2026/10/01',
+      toDate: 'invalid',
+    });
+    const errors = await validate(dto);
+    expect(errors.some((e) => e.property === 'dataType' && Boolean(e.constraints?.minLength))).toBe(true);
+    expect(errors.some((e) => e.property === 'format' && Boolean(e.constraints?.minLength))).toBe(true);
+    expect(errors.some((e) => e.property === 'fromDate' && Boolean(e.constraints?.matches))).toBe(true);
+    expect(errors.some((e) => e.property === 'toDate' && Boolean(e.constraints?.matches))).toBe(true);
   });
 });

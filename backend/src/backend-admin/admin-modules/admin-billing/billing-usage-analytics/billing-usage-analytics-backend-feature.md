@@ -13,7 +13,7 @@ routes:
   - GET /api/v1/admin/usage
   - POST /api/v1/admin/usage/upgrade-request
 mock_scenarios_count: 8
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # `admin-billing/billing-usage-analytics` — Backend Feature Spec
@@ -113,3 +113,4 @@ Delivers tenant-scoped metered SaaS usage analytics and plan upgrade requests fo
 
 ## 22. Rollback & Ownership Safety
 - Additive module mounting only (`AdminBillingModule`). Zero edits to existing base migrations or sibling modules.
+- `2026-12-29` — Unit 9 combined FE+BE audit & repair: replaced raw HTTP status literals with `HttpStatus.*` in `mock-scenarios.ts`; re-verified dual disposable PG 19 (`smart_gym_master_audit_disposable` + `smart_gym_tenant_audit_disposable`) inside `BEGIN ... ROLLBACK` (`subCurrency="INR"`, `subPriceMinor="499900"`, `meterCount=1`, `proTierMatched=true`, `pendingAfterInsert=true`, `tenantCounts={active_members:1,staff_count:1,branch_count:1}`).

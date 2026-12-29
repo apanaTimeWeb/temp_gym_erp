@@ -10,7 +10,7 @@ core_infra_slots: "3/7"
 emitted_events: []
 consumed_events: []
 owned_tables: []
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 documentation_status: "current"
 ---
 
@@ -87,3 +87,5 @@ Logged as `FCR-135`..`FCR-138` in `backend/FRONTEND_CHANGE_REQUIRED.md`.
 
 ## 22. Rollback & Maintenance
 Revert `finance-summary/` folder, `AdminFinanceModule` mount, and `endpoint-sla.registry.ts` entry; no DB schema rollback required (`0` owned migrations).
+
+- `2026-12-29` — Unit 27 parity audit: added `class-validator` DTO test covering `FinanceSummaryQueryDto` (`branchId`, `range`, `startDate`, `format`, `forbidNonWhitelisted`).

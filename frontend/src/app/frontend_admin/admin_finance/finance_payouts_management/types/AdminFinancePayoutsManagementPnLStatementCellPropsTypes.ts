@@ -3,5 +3,6 @@
 
 export interface AdminPayoutsPnLStatementCellProps {
   value: number;
+  currency?: string;
   tone?: string;
 }

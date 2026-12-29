@@ -13,6 +13,9 @@ export const AdminNotificationsApi = {
   fetchNotifications: async (params?: AdminNotificationsQueryParams) => {
     const search = new URLSearchParams();
     if (params?.read !== undefined) search.set('read', String(params.read));
+    if (params?.branchId !== undefined && params.branchId.trim() !== '') search.set('branchId', params.branchId);
+    if (params?.page !== undefined) search.set('page', String(params.page));
+    if (params?.limit !== undefined) search.set('limit', String(params.limit));
     const suffix = search.toString() ? `?${search.toString()}` : '';
     return apiFetch<AdminNotification[]>(`${ADMIN_NOTIFICATIONS_API.base}${suffix}`, {
       method: 'GET',

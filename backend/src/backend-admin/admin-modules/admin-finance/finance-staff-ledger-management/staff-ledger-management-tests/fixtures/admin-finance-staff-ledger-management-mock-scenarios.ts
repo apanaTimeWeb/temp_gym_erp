@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Canonical 8-state mock scenario catalog for standalone testing of finance-staff-ledger-management (Rules 0G, 113).
 // FLOW: Unit tests & harness -> STAFF_LEDGER_MOCK_SCENARIOS -> deterministic BIGINT-safe envelope assertions.
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   STAFF_LEDGER_ERROR_CODES,
   STAFF_LEDGER_MESSAGES,
@@ -67,10 +69,10 @@ export const STAFF_LEDGER_MOCK_SCENARIOS: Readonly<
 > = {
   ACTIVE: { success: true, message: STAFF_LEDGER_MESSAGES.LEDGER_LOADED, data: [MOCK_LEDGER_ENTRY], requestId: '99000000-0000-4000-8000-000000000001' },
   EMPTY: { success: true, message: STAFF_LEDGER_MESSAGES.LEDGER_LOADED, data: [], requestId: '99000000-0000-4000-8000-000000000002' },
-  UNAUTHORIZED: { success: false, statusCode: 401, errorCode: STAFF_LEDGER_ERROR_CODES.UNAUTHENTICATED, error: 'UNAUTHORIZED', message: STAFF_LEDGER_MESSAGES.ERR_UNAUTHENTICATED, data: null, requestId: '99000000-0000-4000-8000-000000000003' },
-  FORBIDDEN: { success: false, statusCode: 403, errorCode: 'AUTH.ROLE.FORBIDDEN', error: 'FORBIDDEN', message: 'Insufficient role permissions.', data: null, requestId: '99000000-0000-4000-8000-000000000004' },
-  NOT_FOUND: { success: false, statusCode: 404, errorCode: STAFF_LEDGER_ERROR_CODES.STAFF_NOT_FOUND, error: 'NOT_FOUND', message: STAFF_LEDGER_MESSAGES.ERR_STAFF_NOT_FOUND, data: null, requestId: '99000000-0000-4000-8000-000000000005' },
-  VALIDATION_ERROR: { success: false, statusCode: 400, errorCode: STAFF_LEDGER_ERROR_CODES.INVALID_ID, error: 'VALIDATION_ERROR', message: STAFF_LEDGER_MESSAGES.ERR_INVALID_ID, data: null, validationErrors: [{ field: 'id', message: 'Invalid UUID.' }], requestId: '99000000-0000-4000-8000-000000000006' },
-  SERVER_500: { success: false, statusCode: 500, errorCode: STAFF_LEDGER_ERROR_CODES.QUERY_FAILED, error: 'INTERNAL_SERVER_ERROR', message: STAFF_LEDGER_MESSAGES.ERR_QUERY_FAILED, data: null, requestId: '99000000-0000-4000-8000-000000000007' },
-  TIMEOUT: { success: false, statusCode: 504, errorCode: 'INFRA.QUERY.TIMEOUT', error: 'TIMEOUT', message: 'Request timed out while querying staff ledger.', data: null, requestId: '99000000-0000-4000-8000-000000000008' },
+  UNAUTHORIZED: { success: false, statusCode: HttpStatus.UNAUTHORIZED, errorCode: STAFF_LEDGER_ERROR_CODES.UNAUTHENTICATED, error: 'UNAUTHORIZED', message: STAFF_LEDGER_MESSAGES.ERR_UNAUTHENTICATED, data: null, requestId: '99000000-0000-4000-8000-000000000003' },
+  FORBIDDEN: { success: false, statusCode: HttpStatus.FORBIDDEN, errorCode: 'AUTH.ROLE.FORBIDDEN', error: 'FORBIDDEN', message: 'Insufficient role permissions.', data: null, requestId: '99000000-0000-4000-8000-000000000004' },
+  NOT_FOUND: { success: false, statusCode: HttpStatus.NOT_FOUND, errorCode: STAFF_LEDGER_ERROR_CODES.STAFF_NOT_FOUND, error: 'NOT_FOUND', message: STAFF_LEDGER_MESSAGES.ERR_STAFF_NOT_FOUND, data: null, requestId: '99000000-0000-4000-8000-000000000005' },
+  VALIDATION_ERROR: { success: false, statusCode: HttpStatus.BAD_REQUEST, errorCode: STAFF_LEDGER_ERROR_CODES.INVALID_ID, error: 'VALIDATION_ERROR', message: STAFF_LEDGER_MESSAGES.ERR_INVALID_ID, data: null, validationErrors: [{ field: 'id', message: 'Invalid UUID.' }], requestId: '99000000-0000-4000-8000-000000000006' },
+  SERVER_500: { success: false, statusCode: HttpStatus.INTERNAL_SERVER_ERROR, errorCode: STAFF_LEDGER_ERROR_CODES.QUERY_FAILED, error: 'INTERNAL_SERVER_ERROR', message: STAFF_LEDGER_MESSAGES.ERR_QUERY_FAILED, data: null, requestId: '99000000-0000-4000-8000-000000000007' },
+  TIMEOUT: { success: false, statusCode: HttpStatus.GATEWAY_TIMEOUT, errorCode: 'INFRA.QUERY.TIMEOUT', error: 'TIMEOUT', message: 'Request timed out while querying staff ledger.', data: null, requestId: '99000000-0000-4000-8000-000000000008' },
 };

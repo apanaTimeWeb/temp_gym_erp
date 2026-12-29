@@ -11,4 +11,6 @@ export interface AdminAttendanceQueryParams {
   search?: string;
   status?: string;
   dateRange?: DateRangeFilter;
+  startDate?: string;
+  endDate?: string;
 }

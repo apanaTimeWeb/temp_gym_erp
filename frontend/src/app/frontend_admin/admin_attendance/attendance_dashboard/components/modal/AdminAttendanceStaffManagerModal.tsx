@@ -21,15 +21,7 @@ import type {
 } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceStaffManagerTypes';
 
 const FORM_FIELD_DOM_ORDER: ReadonlyArray<keyof StaffAttendanceFormValues> = [
-  'name',
-  'role',
-  'branchName',
-  'date',
-  'shift',
-  'status',
-  'checkInTime',
-  'checkOutTime',
-  'adminNotes',
+  'name', 'role', 'branchName', 'date', 'shift', 'status', 'checkInTime', 'checkOutTime', 'adminNotes',
 ];
 
 function getInitialFormValues(editingRecord: StaffAttendanceRecord | null): StaffAttendanceFormValues {
@@ -51,46 +43,31 @@ function getInitialFormValues(editingRecord: StaffAttendanceRecord | null): Staf
   return {
     staffId: undefined,
     name: '',
-    role: 'Manager',
+    role: 'MANAGER',
     branchName: '',
-    shift: 'Morning (06:00 - 15:00)',
+    shift: 'MORNING',
     date: todayLocal,
-    status: 'present',
+    status: 'PRESENT',
     checkInTime: '',
     checkOutTime: '',
     adminNotes: '',
   };
 }
 
-function StaffAttendanceFormDialog({
-  editingRecord,
-  staffOptions,
-  staffOptionsPending,
-  staffOptionsError,
-  onRetryStaffOptions,
-  branches,
-  branchError,
-  onRetryBranches,
-  isSubmitting,
-  serverError,
-  onClose,
-  onSubmit,
-}: Omit<AdminAttendanceStaffManagerModalProps, 'isOpen'>) {
+function StaffAttendanceFormDialog(props: Omit<AdminAttendanceStaffManagerModalProps, 'isOpen'>) {
+  const {
+    editingRecord, staffOptions, staffOptionsPending, staffOptionsError, onRetryStaffOptions,
+    branches, branchError, onRetryBranches, isSubmitting, serverError, onClose, onSubmit,
+  } = props;
   const t = useTranslations();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [showDiscardPrompt, setShowDiscardPrompt] = useState(false);
 
-  const {
-    control,
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    formState: { errors, isDirty },
-  } = useForm<StaffAttendanceFormValues>({
-    resolver: zodResolver(staffAttendanceFormSchema),
-    defaultValues: getInitialFormValues(editingRecord),
-  });
+  const { control, register, handleSubmit, setValue, setFocus, formState: { errors, isDirty } } =
+    useForm<StaffAttendanceFormValues>({
+      resolver: zodResolver(staffAttendanceFormSchema),
+      defaultValues: getInitialFormValues(editingRecord),
+    });
 
   const activeStatus = useWatch({ control, name: 'status' });
   const selectedStaffId = useWatch({ control, name: 'staffId' }) ?? '';
@@ -105,12 +82,7 @@ function StaffAttendanceFormDialog({
     onClose();
   }, [isDirty, isSubmitting, onClose, showDiscardPrompt]);
 
-  useAdminAttendanceDashboardModalFocus({
-    isOpen: true,
-    isSubmitting,
-    dialogRef,
-    onRequestClose: requestClose,
-  });
+  useAdminAttendanceDashboardModalFocus({ isOpen: true, isSubmitting, dialogRef, onRequestClose: requestClose });
 
   // EFFECT: Guard browser unload when unsaved manual attendance edits exist.
   useEffect(() => {
@@ -143,8 +115,8 @@ function StaffAttendanceFormDialog({
       shift: values.shift,
       date: values.date,
       status: values.status,
-      checkInTime: values.status === 'on-leave' ? '—' : values.checkInTime.trim(),
-      checkOutTime: values.status === 'on-leave' ? null : (values.checkOutTime?.trim() || null),
+      checkInTime: values.status === 'ON_LEAVE' ? '—' : values.checkInTime.trim(),
+      checkOutTime: values.status === 'ON_LEAVE' ? null : (values.checkOutTime?.trim() || null),
       adminNotes: values.adminNotes?.trim() || undefined,
     };
     await onSubmit(dto, editingRecord?.id);
@@ -205,10 +177,7 @@ function StaffAttendanceFormDialog({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowDiscardPrompt(false);
-                    onClose();
-                  }}
+                  onClick={() => { setShowDiscardPrompt(false); onClose(); }}
                   className="min-h-11 px-3 rounded-lg bg-danger text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   {t('attendance.staff.modal.closeAria')}
@@ -255,7 +224,7 @@ function StaffAttendanceFormDialog({
               data-testid="admin_attendance_dashboard-staff-modal-submit"
               className="min-h-11 min-w-44 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
             >
-              {isSubmitting ? <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
+              {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
               <span>{editingRecord ? t('attendance.staff.modal.submitUpdate') : t('attendance.staff.modal.submitCreate')}</span>
             </button>
           </div>
@@ -266,37 +235,9 @@ function StaffAttendanceFormDialog({
 }
 
 /** @description Keyed dialog wrapper that initializes RHF cleanly without cascading effect state resets. */
-export default function AdminAttendanceStaffManagerModal({
-  isOpen,
-  editingRecord,
-  staffOptions,
-  staffOptionsPending,
-  staffOptionsError,
-  onRetryStaffOptions,
-  branches,
-  branchError,
-  onRetryBranches,
-  isSubmitting,
-  serverError,
-  onClose,
-  onSubmit,
-}: AdminAttendanceStaffManagerModalProps) {
-  if (!isOpen) return null;
-  return (
-    <StaffAttendanceFormDialog
-      key={editingRecord?.id ?? 'create'}
-      editingRecord={editingRecord}
-      staffOptions={staffOptions}
-      staffOptionsPending={staffOptionsPending}
-      staffOptionsError={staffOptionsError}
-      onRetryStaffOptions={onRetryStaffOptions}
-      branches={branches}
-      branchError={branchError}
-      onRetryBranches={onRetryBranches}
-      isSubmitting={isSubmitting}
-      serverError={serverError}
-      onClose={onClose}
-      onSubmit={onSubmit}
-    />
-  );
+export default function AdminAttendanceStaffManagerModal(props: AdminAttendanceStaffManagerModalProps) {
+  if (!props.isOpen) return null;
+  const { isOpen: _isOpen, ...rest } = props;
+  void _isOpen;
+  return <StaffAttendanceFormDialog key={props.editingRecord?.id ?? 'create'} {...rest} />;
 }

@@ -103,7 +103,7 @@ export class AdminAttendanceDashboardOrchestratorService {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/attendance/staff-records', idempotencyKey, payload: { ...dto, date, branchName, name: staffName } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/attendance/staff-records', idempotencyKey, payload: { ...dto, date, branchName, name: staffName, adminNotes } },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
@@ -145,7 +145,7 @@ export class AdminAttendanceDashboardOrchestratorService {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH /api/v1/admin/attendance/staff-records/${recordId}`, idempotencyKey, payload: { ...dto, date, branchName } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH /api/v1/admin/attendance/staff-records/${recordId}`, idempotencyKey, payload: { ...dto, date, branchName, adminNotes } },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {

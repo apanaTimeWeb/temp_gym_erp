@@ -36,7 +36,7 @@ Provides read-only per-plan membership receivables, receipts, remaining dues, re
 ## 5. Metric Formulas & BigInt Precision
 - Per-plan `receivableMinor = SUM(total_minor)`, `receivedMinor = SUM(paid_minor)`, `remainingMinor = SUM(due_minor)`.
 - `renewalCount`: non-cancelled subscriptions in `[startDate, endDate]` where an earlier non-cancelled subscription exists for the same `(gym_id, member_id, plan_id)`.
-- Per-plan `refund`: honestly `0` (`refundMinor: '0'`, `refundAttributed: false`) because `payments` lacks a `subscription_id`/`plan_id` FK (`FCR-157`).
+- Per-plan `refund`: attributed via `COALESCE(payments.plan_id, member_subscriptions.plan_id) = mp.id` (`refundAttributed: true`). Any orphan refund without plan link is tracked in `totals.unattributedRefundsMinor`, setting `refundAttributedByPlan = (unattributedRefunds === 0n)`.
 - `totals.refundsMinor`: exact finalized `payment_refunds` (`PROCESSED`, `DISBURSED`) in window.
 - `totals.revenueMinor = max(0n, totalReceivedMinor - refundsMinor)` computed strictly in `BigInt`.
 
@@ -70,7 +70,7 @@ Provides read-only per-plan membership receivables, receipts, remaining dues, re
 - `{ success: true, message, data: { report: SalesMemReportItemView[], totals: SalesMemReportTotalsView }, requestId }`.
 
 ## 15. Security & Privacy
-- Zero PII exposed; parameterized SQL (`$1..$5`) exclusively; `Cache-Control: no-store`.
+- Zero PII exposed; parameterized SQL (`$1..$6`) exclusively; `Cache-Control: no-store`.
 
 ## 16. Rate Limiting & SLA
 - `@RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)`; registered in `endpoint-sla.registry.ts`.
@@ -98,3 +98,8 @@ Provides read-only per-plan membership receivables, receipts, remaining dues, re
 
 ## 22. Known Deferred / Environment Limits
 - Local Redis `6379` down (`REDIS_ENABLED=false`); live `backend-auth` JWT HTTP roundtrip host-deferred.
+
+## Unit 38 Combined Verification (2026-12-29)
+- Unified `resolveSafeTimezone()` across `custom` and preset date windows in `admin-sales-membership-report.domain.ts`.
+- Updated §5 (refund attribution via `payments.plan_id`/`member_subscriptions.plan_id`) and §15 (`$1..$6`) to match live repository SQL.
+- Added `forbidNonWhitelisted` (`gymId` spoof) & custom-range invalid-timezone tests in `contract.spec.ts`.

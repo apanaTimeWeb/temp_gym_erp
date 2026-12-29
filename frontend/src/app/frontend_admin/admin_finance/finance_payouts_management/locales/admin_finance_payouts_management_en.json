@@ -22,7 +22,11 @@
       "auto_netProfit": "Net Profit{suffix}",
       "auto_grossRevenue": "Gross Revenue{suffix}",
       "auto_totalExpenses": "Total Expenses{suffix}",
-      "auto_pendingPayouts": "Pending Payouts{suffix}"
+      "auto_pendingPayouts": "Pending Payouts{suffix}",
+      "auto_afterDeductions": "after all deductions",
+      "auto_allGymsCombined": "all gyms combined",
+      "auto_payrollOps": "payroll + ops",
+      "auto_awaitingTransfer": "awaiting transfer"
     },
     "AdminAuditRepair": {
       "gym": "Gym",
@@ -70,12 +74,6 @@
       "loadingSummary": "Loading payout summary…",
       "retry": "Retry"
     }
-  },
-  "admin_payouts_kpis": {
-    "auto_afterDeductions": "after all deductions",
-    "auto_allGymsCombined": "all gyms combined",
-    "auto_payrollOps": "payroll + ops",
-    "auto_awaitingTransfer": "awaiting transfer"
   },
   "admin_finance_payouts_management": {
     "metadata": {

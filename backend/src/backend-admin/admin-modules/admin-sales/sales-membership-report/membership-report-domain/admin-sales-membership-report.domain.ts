@@ -18,15 +18,17 @@ function isValidIsoDate(value: string | undefined): value is string {
   return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === value;
 }
 
+function resolveSafeTimezone(timezone: string): string {
+  try {
+    Intl.DateTimeFormat('en-CA', { timeZone: timezone });
+    return timezone;
+  } catch {
+    return SALES_MEM_REPORT_DEFAULTS.TIMEZONE;
+  }
+}
+
 function getTodayInTimezone(timezone: string, now: Date): { year: number; month: number; day: number } {
-  const safeTz = (() => {
-    try {
-      Intl.DateTimeFormat('en-CA', { timeZone: timezone });
-      return timezone;
-    } catch {
-      return SALES_MEM_REPORT_DEFAULTS.TIMEZONE;
-    }
-  })();
+  const safeTz = resolveSafeTimezone(timezone);
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: safeTz,
     year: 'numeric',
@@ -52,6 +54,7 @@ export function buildSalesMemReportWindow(
   now: Date = new Date(),
 ): SalesMemReportWindow {
   const range: SalesMemReportRange = input.range ?? SALES_MEM_REPORT_DEFAULTS.DEFAULT_RANGE;
+  const safeTimezone = resolveSafeTimezone(timezone);
   if (range === 'custom') {
     if (!isValidIsoDate(input.startDate) || !isValidIsoDate(input.endDate) || input.startDate > input.endDate) {
       throw new SalesMemReportInvalidRangeException();
@@ -60,15 +63,15 @@ export function buildSalesMemReportWindow(
     if (span <= 0 || span > SALES_MEM_REPORT_DEFAULTS.MAX_RANGE_DAYS) {
       throw new SalesMemReportInvalidRangeException();
     }
-    return { range, startDate: input.startDate, endDate: input.endDate, timezone };
+    return { range, startDate: input.startDate, endDate: input.endDate, timezone: safeTimezone };
   }
 
-  const today = getTodayInTimezone(timezone, now);
+  const today = getTodayInTimezone(safeTimezone, now);
   if (range === 'last_month') {
     const dt = new Date(Date.UTC(today.year, today.month - 2, 1));
     const y = dt.getUTCFullYear();
     const m = dt.getUTCMonth() + 1;
-    return { range, startDate: fmtDate(y, m, 1), endDate: fmtDate(y, m, lastDayOfMonth(y, m)), timezone };
+    return { range, startDate: fmtDate(y, m, 1), endDate: fmtDate(y, m, lastDayOfMonth(y, m)), timezone: safeTimezone };
   }
   if (range === 'last_3_months') {
     const start = new Date(Date.UTC(today.year, today.month - 3, 1));
@@ -76,7 +79,7 @@ export function buildSalesMemReportWindow(
       range,
       startDate: fmtDate(start.getUTCFullYear(), start.getUTCMonth() + 1, 1),
       endDate: fmtDate(today.year, today.month, lastDayOfMonth(today.year, today.month)),
-      timezone,
+      timezone: safeTimezone,
     };
   }
   if (range === 'last_6_months') {
@@ -85,17 +88,17 @@ export function buildSalesMemReportWindow(
       range,
       startDate: fmtDate(start.getUTCFullYear(), start.getUTCMonth() + 1, 1),
       endDate: fmtDate(today.year, today.month, lastDayOfMonth(today.year, today.month)),
-      timezone,
+      timezone: safeTimezone,
     };
   }
   if (range === 'this_year' || range === 'yearly') {
-    return { range, startDate: fmtDate(today.year, 1, 1), endDate: fmtDate(today.year, 12, 31), timezone };
+    return { range, startDate: fmtDate(today.year, 1, 1), endDate: fmtDate(today.year, 12, 31), timezone: safeTimezone };
   }
   return {
     range,
     startDate: fmtDate(today.year, today.month, 1),
     endDate: fmtDate(today.year, today.month, lastDayOfMonth(today.year, today.month)),
-    timezone,
+    timezone: safeTimezone,
   };
 }
 

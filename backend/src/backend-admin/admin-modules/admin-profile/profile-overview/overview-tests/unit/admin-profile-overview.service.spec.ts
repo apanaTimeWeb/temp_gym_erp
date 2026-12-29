@@ -8,8 +8,16 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import {
+  AdminProfileQueryDto,
+  UpdateAdminPasswordDto,
+  UpdateAdminProfileDto,
+} from '@/backend-admin/admin-modules/admin-profile/profile-overview/overview-dto/admin-profile-overview.dto';
 import { buildProfileOverviewHarness } from '@/backend-admin/admin-modules/admin-profile/profile-overview/overview-tests/harness/profile-overview.harness';
 
 import type { ProfileOverviewHarness } from '@/backend-admin/admin-modules/admin-profile/profile-overview/overview-tests/harness/profile-overview.harness';
@@ -60,11 +68,12 @@ describe('AdminProfileOverview Controllers & Services', () => {
   });
 
   it('updates profile atomically and invalidates cache after commit', async () => {
-    const res = { status: jest.fn() } as unknown as Response;
+    const res = { status: jest.fn(), setHeader: jest.fn() } as unknown as Response;
     const result = await harness.commandController.updateProfile(
       ACTOR,
       { name: 'Aarav M.', phone: '+91 9876500000' },
       '123e4567-e89b-42d3-a456-426614174000',
+      undefined,
       res,
     );
     expect(result.success).toBe(true);
@@ -81,12 +90,13 @@ describe('AdminProfileOverview Controllers & Services', () => {
   it('rotates password with scrypt verification, revokes other sessions, and returns data: null', async () => {
     const storedHash = await harness.crypto.hashPassword('OldPass@123');
     harness.readRepo.findCredentialsByUserAndGym.mockResolvedValue({ id: ACTOR.userId, passwordHash: storedHash });
-    const res = { status: jest.fn() } as unknown as Response;
+    const res = { status: jest.fn(), setHeader: jest.fn() } as unknown as Response;
 
     const result = await harness.commandController.updatePassword(
       ACTOR,
       { currentPassword: 'OldPass@123', newPassword: 'NewPass@456', confirmPassword: 'NewPass@456' },
       '123e4567-e89b-42d3-a456-426614174002',
+      undefined,
       res,
     );
     expect(result.success).toBe(true);
@@ -112,13 +122,30 @@ describe('AdminProfileOverview Controllers & Services', () => {
   it('rejects unauthenticated requests with 401, missing account with 404, and maps DB errors to safe 500', async () => {
     const res = { setHeader: jest.fn(), status: jest.fn() } as unknown as Response;
     await expect(harness.queryController.fetchProfile(undefined, {}, res)).rejects.toBeInstanceOf(UnauthorizedException);
-    await expect(harness.commandController.updateProfile(undefined, { name: 'A B', phone: '+91 9876543210' }, undefined, res)).rejects.toBeInstanceOf(UnauthorizedException);
-    await expect(harness.commandController.updatePassword(undefined, { currentPassword: 'a', newPassword: 'Password1', confirmPassword: 'Password1' }, undefined, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(harness.commandController.updateProfile(undefined, { name: 'A B', phone: '+91 9876543210' }, undefined, undefined, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(harness.commandController.updatePassword(undefined, { currentPassword: 'a', newPassword: 'Password1', confirmPassword: 'Password1' }, undefined, undefined, res)).rejects.toBeInstanceOf(UnauthorizedException);
 
     harness.readRepo.findProfileByUserAndGym.mockResolvedValueOnce(null);
     await expect(harness.queryService.fetchProfile(ACTOR.userId, {})).rejects.toBeInstanceOf(NotFoundException);
 
     harness.readRepo.findProfileByUserAndGym.mockRejectedValueOnce(new Error('secret SQL leak'));
     await expect(harness.queryService.fetchProfile(ACTOR.userId, {})).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('validates AdminProfile DTOs with class-validator whitelist and forbidNonWhitelisted', async () => {
+    const opts = { whitelist: true, forbidNonWhitelisted: true };
+
+    const validQuery = plainToInstance(AdminProfileQueryDto, { format: 'rag' });
+    expect(await validate(validQuery, opts)).toHaveLength(0);
+
+    const validProfile = plainToInstance(UpdateAdminProfileDto, { name: ' Aarav Mehta ', phone: ' +91 9876543210 ' });
+    expect(validProfile.name).toBe('Aarav Mehta');
+    expect(await validate(validProfile, opts)).toHaveLength(0);
+
+    const invalidProfile = plainToInstance(UpdateAdminProfileDto, { name: 'A', phone: 'bad-phone', role: 'SUPERADMIN' });
+    expect((await validate(invalidProfile, opts)).map((e) => e.property).sort()).toEqual(['name', 'phone', 'role']);
+
+    const invalidPw = plainToInstance(UpdateAdminPasswordDto, { currentPassword: '', newPassword: 'short', confirmPassword: 'short', extra: 'x' });
+    expect((await validate(invalidPw, opts)).map((e) => e.property).sort()).toEqual(['confirmPassword', 'currentPassword', 'extra', 'newPassword']);
   });
 });

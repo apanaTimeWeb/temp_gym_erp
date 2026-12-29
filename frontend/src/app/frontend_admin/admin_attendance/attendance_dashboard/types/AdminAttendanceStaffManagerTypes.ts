@@ -2,22 +2,19 @@
 // DATA FLOW: API/Zod schema → typed DTOs and records → staff attendance hooks & components.
 
 export type StaffAttendanceRole =
-  | 'Manager'
-  | 'Senior Trainer'
-  | 'Trainer'
-  | 'Front Desk'
-  | 'Maintenance';
+  | 'MANAGER'
+  | 'SENIOR_TRAINER'
+  | 'TRAINER'
+  | 'FRONT_DESK'
+  | 'MAINTENANCE';
 
-export type StaffAttendanceRoleFilter = 'all' | 'Manager' | 'Staff';
+export type StaffAttendanceRoleFilter = 'ALL' | 'MANAGER' | 'STAFF';
 
-export type StaffAttendanceShift =
-  | 'Morning (06:00 - 15:00)'
-  | 'Evening (14:00 - 23:00)'
-  | 'General (09:00 - 18:00)';
+export type StaffAttendanceShift = 'MORNING' | 'EVENING' | 'GENERAL';
 
-export type StaffAttendanceStatus = 'present' | 'late' | 'on-leave';
+export type StaffAttendanceStatus = 'PRESENT' | 'LATE' | 'ON_LEAVE';
 
-export type StaffAttendanceStatusFilter = 'all' | StaffAttendanceStatus;
+export type StaffAttendanceStatusFilter = 'ALL' | StaffAttendanceStatus;
 
 export interface StaffAttendanceRecord {
   id: string;

@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { IsNull, type EntityManager } from 'typeorm';
+
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -10,10 +12,10 @@ import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { COUPONS_AUDIT_ENTITY } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-constants/admin-billing-coupons-management.constants';
+import { CouponsNotFoundException } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-exceptions/admin-billing-coupons-management.exceptions';
 import { CouponEntity } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-repositories/coupon.entity';
 
 import type { CouponAuditEventInput } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-types/admin-billing-coupons-management.types';
-import type { EntityManager } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 /** Write repository executing strictly inside caller-owned UnitOfWork transaction. */
@@ -26,7 +28,7 @@ export class AdminBillingCouponsManagementWriteRepository {
     couponId: string,
   ): Promise<CouponEntity | null> {
     return manager.getRepository(CouponEntity).findOne({
-      where: { id: couponId, gymId },
+      where: { id: couponId, gymId, deletedAt: IsNull() },
       lock: { mode: 'pessimistic_write' },
     });
   }
@@ -40,14 +42,17 @@ export class AdminBillingCouponsManagementWriteRepository {
     return String(res.identifiers[0]?.id ?? '');
   }
 
-  /** Updates an existing coupon strictly by `(id, gymId)`. */
+  /** Updates an active coupon strictly by `(id, gymId, deletedAt IS NULL)` and fails with 404 on 0 affected rows. */
   async updateCoupon(
     manager: EntityManager,
     gymId: string,
     couponId: string,
     values: QueryDeepPartialEntity<CouponEntity>,
   ): Promise<void> {
-    await manager.getRepository(CouponEntity).update({ id: couponId, gymId }, values);
+    const res = await manager
+      .getRepository(CouponEntity)
+      .update({ id: couponId, gymId, deletedAt: IsNull() }, values);
+    if (!res.affected) throw new CouponsNotFoundException();
   }
 
   /** Soft-deletes a coupon while keeping immutable coupon_redemptions history intact. */

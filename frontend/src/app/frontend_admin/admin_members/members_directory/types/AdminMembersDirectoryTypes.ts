@@ -21,6 +21,8 @@ export interface AdminMember {
   joinDate: string;
   expiryDate: string;
   pendingAmount: number;
+  pendingAmountMinor?: number | string;
+  currency?: string;
   gender: AdminMemberGender;
   referralSource?: string;
   photo?: string;
@@ -46,6 +48,9 @@ export interface AdminMembersSummary {
   expiringThisWeek: number;
   expiringThisMonth: number;
   totalOutstanding: number;
+  totalOutstandingMinor?: number | string;
+  currency?: string;
+  hasMixedCurrencies?: boolean;
   newThisMonth: number;
 }
 

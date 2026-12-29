@@ -23,7 +23,7 @@ export default function AdminFinancePlanRevenueAnalyticsKPIs({ aggregates }: Adm
   const kpis = [
     {
       label: t('plans.AdminAuditRepair.totalRevenue'),
-      value: AdminPlansFormatCurrency(aggregates.totalRevenue, ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE, locale),
+      value: AdminPlansFormatCurrency(aggregates.totalRevenue, aggregates.currency ?? ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE, locale),
       icon: IndianRupee,
       iconColor: 'text-primary',
       iconBg: 'bg-primary-subtle border-border',

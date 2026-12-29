@@ -29,10 +29,16 @@ export interface CurrentSubscription {
 
 export interface SaaSPlan {
   id: string;
+  code?: string;
   name: string;
   tier: PlanTier;
+  currency?: string;
+  billingCycle?: BillingCycle;
   monthlyPrice: number;
+  monthlyPriceMinor?: string;
   annualPrice: number;
+  annualPriceMinor?: string;
+  setupFeeMinor?: string;
   gymLimit: number;
   memberLimit: number;
   staffLimit: number;

@@ -25,7 +25,7 @@ export default function AdminAttendanceReportsMain() {
   const { selectedGymId, setSelectedGymId } = useAdminAttendanceReportsStore();
   const branchesQuery = useAdminAttendanceReportsBranchReference();
   const branches = branchesQuery.data ?? [];
-  const { exportStatus, handleExport, isDateRangeValid } = useAdminAttendanceReportsLogic();
+  const { exportStatus, handleExport, isDateRangeValid, isDateRangeTooLong } = useAdminAttendanceReportsLogic();
 
   const options = [
     { value: 'all', label: t('reports.AdminAuditRepair.allGyms') },
@@ -115,7 +115,7 @@ export default function AdminAttendanceReportsMain() {
 
       {!isDateRangeValid ? (
         <p role="alert" className="rounded-lg border border-warning bg-warning-bg p-3 text-sm text-warning-text font-medium">
-          {t('reports.admin_reports_main.dateRangeInvalid')}
+          {isDateRangeTooLong ? t('reports.admin_reports_main.dateRangeTooLong') : t('reports.admin_reports_main.dateRangeInvalid')}
         </p>
       ) : null}
 

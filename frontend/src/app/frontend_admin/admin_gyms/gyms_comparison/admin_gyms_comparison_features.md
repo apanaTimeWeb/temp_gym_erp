@@ -33,3 +33,10 @@ Side-by-side multi-branch financial and operational benchmarking across all gym 
 - **Error Isolation, Loading & 403 Safety:** Added `AdminGymsComparisonSectionErrorBoundary.tsx` wrapping `Kpis`, `Charts`, and `Table`; added shared client `AdminGymsComparisonSkeleton.tsx` (`role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only`) consumed safely by both `loading.tsx` and `Main.tsx`; added `AdminGymsComparisonSafeError.ts` and wired numeric `403` branch into `error.tsx`.
 - **Contracts, Tests & i18n:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts`; updated `AdminGymsComparisonApiAndLogic.test.ts` to use `StatusCodes.SERVICE_UNAVAILABLE`; added 6 EN/HI keys (`66/66` parity); added `AdminGymsComparisonSectionErrorBoundary.test.tsx` and `AdminGymsComparisonSafeError.test.ts`.
 - **Verification Scope:** 33 total files / 28 code files / 22 business `.ts`/`.tsx` files; `overLimit: []`. Backend `/admin/gyms/comparison` OpenAPI contract, currency default (`INR`), MSW handler/scenario suite, and Playwright/browser runtime remain pending.
+
+### Unit 29 Deep Integration Parity Repair (2026-12-29)
+- Fixed **P0 status badge case mismatch** in `AdminGymsComparisonTable.tsx`: BE emits `'ACTIVE' | 'INACTIVE'`, now normalized with `.toUpperCase()` so active branches render localized Active styling instead of Inactive.
+- Fixed **sticky `z-index` ladder** in `AdminGymsComparisonTable.tsx`: `thead th` `z-20→z-10`, all 10 sticky `tbody td` cells dropped `z-10`.
+- Derived uniform `activeCurrencyCode` in `useAdminGymsComparisonLogic.ts` and added `currencyCode: 'INR'` to `MOCK_COMPARISON_BRANCHES`.
+- Added `tests/AdminGymsComparisonParityAndSticky.test.tsx`.
+- **Recorded `SOURCE_CONFLICT`:** FE `formatComparisonCurrency()` treats `revenue`/`expenses` as major units while BE emits integer minor units (`revenueMinor`/`expensesMinor`); left unchanged pending contract alignment decision (zero silent 100× shift).

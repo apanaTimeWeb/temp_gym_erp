@@ -6,7 +6,7 @@ import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_direc
 
 export const MOCK_BRANCHES: Branch[] = [
   {
-    id: '11111111-1111-4111-8111-111111111101', name: 'Andheri East', location: 'Mumbai', status: BRANCH_STATUS.ACTIVE, revenue: 185000, expenses: 72000, studentsCount: 420, staffCount: 18,
+    id: '11111111-1111-4111-8111-111111111101', name: 'Andheri East', location: 'Mumbai', status: BRANCH_STATUS.ACTIVE, currency: 'INR', revenue: 185000, expenses: 72000, studentsCount: 420, staffCount: 18,
     branchCode: 'AE01', gstNumber: '27ABCDE1234F1Z1', address: 'Andheri East, Mumbai', contactPhone: '+91 98765 43210', contactEmail: 'andheri@example.com', openingTime: '06:00', closingTime: '22:00', maxCapacity: 600, currentOccupancy: 320, equipmentCount: 96,
     revenueItems: [
       { id: 'd54c9796-726e-47d9-854f-530f1ecabd10', label: 'Membership collections', amount: 132000, method: 'UPI', date: '2026-09-18' },
@@ -30,7 +30,7 @@ export const MOCK_BRANCHES: Branch[] = [
     ],
   },
   {
-    id: '11111111-1111-4111-8111-111111111102', name: 'Bandra West', location: 'Mumbai', status: BRANCH_STATUS.ACTIVE, revenue: 142000, expenses: 61000, studentsCount: 340, staffCount: 15,
+    id: '11111111-1111-4111-8111-111111111102', name: 'Bandra West', location: 'Mumbai', status: BRANCH_STATUS.ACTIVE, currency: 'INR', revenue: 142000, expenses: 61000, studentsCount: 340, staffCount: 15,
     branchCode: 'BW02', gstNumber: '27ABCDE1234F1Z2', address: 'Bandra West, Mumbai', contactPhone: '+91 98765 54321', contactEmail: 'bandra@example.com', openingTime: '06:30', closingTime: '22:30', maxCapacity: 480, currentOccupancy: 265, equipmentCount: 81,
     revenueItems: [{ id: '3cca2c15-88be-441e-9e34-df0c6df00e92', label: 'Membership collections', amount: 101000, method: 'UPI', date: '2026-09-18' }, { id: 'e46e6c11-2fc2-48a0-a8a2-9c52b1331742', label: 'Personal training', amount: 25000, method: 'Bank', date: '2026-09-17' }],
     expenseItems: [{ id: '1d53e365-6b15-4f0e-a791-a49e4007d8c4', label: 'Payroll', amount: 36000, category: 'Payroll', date: '2026-09-15' }, { id: 'bddda033-5bd4-441a-8ba1-9ec2541dad7d', label: 'Rent', amount: 25000, category: 'Rent', date: '2026-09-01' }],
@@ -38,7 +38,7 @@ export const MOCK_BRANCHES: Branch[] = [
     studentList: [{ id: 'c44601d0-253a-47cb-9679-ca1f2c49794d', name: 'Isha Desai', plan: 'Gold Annual', status: ADMIN_BRANCH_STUDENT_STATUS.ACTIVE, joinDate: '2026-03-12' }, { id: '7c8f3b95-157b-40b3-8745-4dad0d8640b8', name: 'Vikram Sen', plan: 'Silver Monthly', status: ADMIN_BRANCH_STUDENT_STATUS.EXPIRED, joinDate: '2025-08-09' }],
   },
   {
-    id: '11111111-1111-4111-8111-111111111103', name: 'Powai', location: 'Mumbai', status: BRANCH_STATUS.ACTIVE, revenue: 98000, expenses: 50000, studentsCount: 220, staffCount: 11,
+    id: '11111111-1111-4111-8111-111111111103', name: 'Powai', location: 'Mumbai', status: BRANCH_STATUS.ACTIVE, currency: 'INR', revenue: 98000, expenses: 50000, studentsCount: 220, staffCount: 11,
     branchCode: 'PW03', gstNumber: '27ABCDE1234F1Z3', address: 'Powai, Mumbai', contactPhone: '+91 98765 65432', contactEmail: 'powai@example.com', maxCapacity: 320, currentOccupancy: 190, equipmentCount: 62,
     revenueItems: [{ id: 'e2372993-589e-4f1e-8ed7-2c0ae5efb635', label: 'Membership collections', amount: 70000, method: 'Card', date: '2026-09-18' }, { id: 'c53d11c0-c993-4315-9d9f-af8341c653ae', label: 'Store sales', amount: 14000, method: 'Cash', date: '2026-09-16' }],
     expenseItems: [{ id: '17f434b9-26ac-4ae3-af0e-b4602f3557c6', label: 'Payroll', amount: 29000, category: 'Payroll', date: '2026-09-15' }, { id: '3c3fa4c0-b2ed-457f-953d-994909ce6e70', label: 'Utilities', amount: 21000, category: 'Utilities', date: '2026-09-12' }],
@@ -46,7 +46,7 @@ export const MOCK_BRANCHES: Branch[] = [
     studentList: [{ id: '4db0c225-5d4b-4644-8360-775788413273', name: 'Rhea Kapoor', plan: 'Premium Monthly', status: ADMIN_BRANCH_STUDENT_STATUS.ACTIVE, joinDate: '2026-05-21' }],
   },
   {
-    id: '11111111-1111-4111-8111-111111111104', name: 'Thane', location: 'Thane', status: BRANCH_STATUS.INACTIVE, revenue: 60000, expenses: 41000, studentsCount: 180, staffCount: 9,
+    id: '11111111-1111-4111-8111-111111111104', name: 'Thane', location: 'Thane', status: BRANCH_STATUS.INACTIVE, currency: 'INR', revenue: 60000, expenses: 41000, studentsCount: 180, staffCount: 9,
     branchCode: 'TH04', gstNumber: '27ABCDE1234F1Z4', address: 'Thane West, Thane', contactPhone: '+91 98765 76543', contactEmail: 'thane@example.com', maxCapacity: 260, currentOccupancy: 0, equipmentCount: 48,
     revenueItems: [{ id: '639ad1cf-0659-40fc-b55c-e67d9be69900', label: 'Membership collections', amount: 43000, method: 'UPI', date: '2026-09-15' }],
     expenseItems: [{ id: '7a10a9b6-c7aa-44a7-bb0a-dcf86c3b11ef', label: 'Payroll', amount: 24000, category: 'Payroll', date: '2026-09-15' }, { id: '2a0a0bda-b34d-4437-8324-278b50c78288', label: 'Rent', amount: 17000, category: 'Rent', date: '2026-09-01' }],

@@ -3,12 +3,16 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
   buildRevenueDateWindow,
   computeRevenueTrend,
 } from '@/backend-admin/admin-modules/admin-finance/finance-revenue-report/revenue-report-domain/admin-finance-revenue-report.domain';
+import { RevenueReportQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-revenue-report/revenue-report-dto/admin-finance-revenue-report.dto';
 import {
   RevenueReportBranchNotFoundException,
   RevenueReportInvalidRangeException,
@@ -114,5 +118,31 @@ describe('finance-revenue-report Service & Controller', () => {
     h.readRepo.fetchRevenueByGym.mockRejectedValueOnce(new Error('pg fail'));
     await expect(h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(RevenueReportQueryFailedException);
     expect(new RevenueReportQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('validates RevenueReportQueryDto and forbids unknown fields', async () => {
+    const valid = plainToInstance(RevenueReportQueryDto, {
+      from: '2026-12-01',
+      to: '2026-12-31',
+      branchId: BR_ID,
+      format: 'rag',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(RevenueReportQueryDto, {
+      from: 'bad',
+      to: '2026/12/31',
+      branchId: 'invalid',
+      format: 'pdf',
+    });
+    const errors = await validate(invalid);
+    expect(errors.map((e) => e.property)).toEqual(expect.arrayContaining(['from', 'to', 'branchId', 'format']));
+
+    const extra = plainToInstance(RevenueReportQueryDto, {
+      from: '2026-12-01',
+      to: '2026-12-31',
+      gymId: GYM_ID,
+    });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

@@ -3,7 +3,7 @@ feature: "admin_sales_overview"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -36,10 +36,9 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `overview` — source evidence: `// DATA FLOW: page/navigation/API client → this URL contract → canonical route or request endpoint (admin_sales/sales_overview/config/admin_sales_analytics.url_config.ts)`
-- `referralSources` — source evidence: `referralSources: ADMIN_SALES_REFERRAL_SOURCES_URL,`
-- `summary` — source evidence: `export const ADMIN_SALES_SUMMARY_URL = '/admin/sales/summary' as const;`
-- `storeSummary` — source evidence: `storeSummary: ADMIN_SALES_STORE_SUMMARY_URL,`
+- `overview` — `GET /api/v1/admin/sales/overview` (1:1 owned by `sales-overview`).
+- `referralSources` — `GET /api/v1/admin/sales/referral-sources` (1:1 owned by `sales-overview`).
+- `summary` and `storeSummary` belong strictly to their respective sibling submodules (not called by `sales_overview`).
 
 ## 5. Query Key Registry
 

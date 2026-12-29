@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Complete 8-state mock scenario catalog for finance-payouts-management tests (Rules 109, 118).
 // FLOW: Unit/contract specs -> deterministic offline fixtures (zero production imports, zero E2E/Selenium).
 
+import { HttpStatus } from '@nestjs/common';
+
 import { PayoutStatus } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-repositories/payout.entity';
 
 import type {
@@ -102,12 +104,12 @@ export const MOCK_KPI_WIRE: PayoutsKpiWire = {
 };
 
 export const PAYOUTS_MOCK_SCENARIOS = {
-  ACTIVE: { statusCode: 200, success: true, data: [MOCK_PAYOUT_WIRE] },
-  EMPTY: { statusCode: 200, success: true, data: [] as PayoutWire[] },
-  UNAUTHORIZED: { statusCode: 401, success: false, data: null, errorCode: 'PAYOUTS.AUTH.UNAUTHENTICATED' },
-  FORBIDDEN: { statusCode: 403, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
-  NOT_FOUND: { statusCode: 404, success: false, data: null, errorCode: 'PAYOUTS.RECORD.NOT_FOUND' },
-  VALIDATION_ERROR: { statusCode: 400, success: false, data: null, errorCode: 'PAYOUTS.ID.INVALID' },
-  SERVER_500: { statusCode: 500, success: false, data: null, errorCode: 'PAYOUTS.QUERY.FAILED' },
-  TIMEOUT: { statusCode: 504, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
+  ACTIVE: { statusCode: HttpStatus.OK, success: true, data: [MOCK_PAYOUT_WIRE] },
+  EMPTY: { statusCode: HttpStatus.OK, success: true, data: [] as PayoutWire[] },
+  UNAUTHORIZED: { statusCode: HttpStatus.UNAUTHORIZED, success: false, data: null, errorCode: 'PAYOUTS.AUTH.UNAUTHENTICATED' },
+  FORBIDDEN: { statusCode: HttpStatus.FORBIDDEN, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
+  NOT_FOUND: { statusCode: HttpStatus.NOT_FOUND, success: false, data: null, errorCode: 'PAYOUTS.RECORD.NOT_FOUND' },
+  VALIDATION_ERROR: { statusCode: HttpStatus.BAD_REQUEST, success: false, data: null, errorCode: 'PAYOUTS.ID.INVALID' },
+  SERVER_500: { statusCode: HttpStatus.INTERNAL_SERVER_ERROR, success: false, data: null, errorCode: 'PAYOUTS.QUERY.FAILED' },
+  TIMEOUT: { statusCode: HttpStatus.GATEWAY_TIMEOUT, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
 } as const;

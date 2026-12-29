@@ -16,7 +16,7 @@ import type { AdminUsagePlanCardProps, AdminUsagePlanTier } from '@/app/frontend
  * @dependencies Consumes AdminUsageFormatCurrency, AdminUsageTypes.
  * @edge-case Preserves loading, empty, error, permission, and recovery states and keeps API/mutation ownership outside the view layer.
  */
-export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, onRequestUpgrade, pendingUpgradePlan }: AdminUsagePlanCardProps) {
+export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, currency, onRequestUpgrade, pendingUpgradePlan }: AdminUsagePlanCardProps) {
   const locale = useLocale();
   const t = useTranslations();
 
@@ -42,7 +42,7 @@ export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, onReques
                 <p className="text-sm font-bold text-text-primary">{t(plan.nameKey)}</p>
                 {plan.isCurrent && <span className="text-xs font-bold text-primary-text bg-primary-subtle border border-border px-2 py-0.5 rounded-full" data-testid="usage-analytics-usage-analytics-plan-card-status-badge">{t('usage.admin_usage_plan_card.text_4fc0e2bc80')}</span>}
               </div>
-              <p className="text-xl font-bold text-text-primary tabular-nums">{plan.price === 0 ? t('usage.admin_usage_plan_card.customPrice') : `${AdminUsageFormatCurrency(plan.price, undefined, locale)} ${t('usage.admin_usage_main.text_f7fa5df80f')}`}</p>
+              <p className="text-xl font-bold text-text-primary tabular-nums">{plan.price === 0 ? t('usage.admin_usage_plan_card.customPrice') : `${AdminUsageFormatCurrency(plan.price, currency, locale)} ${t('usage.admin_usage_main.text_f7fa5df80f')}`}</p>
               <ul className="space-y-1.5">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-center gap-2 text-xs text-secondary">

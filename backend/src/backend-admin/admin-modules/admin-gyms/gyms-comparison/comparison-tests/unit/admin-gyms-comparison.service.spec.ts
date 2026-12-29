@@ -7,8 +7,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { GymsComparisonQueryDto } from '@/backend-admin/admin-modules/admin-gyms/gyms-comparison/comparison-dto/admin-gyms-comparison.dto';
 import { buildGymsComparisonHarness } from '@/backend-admin/admin-modules/admin-gyms/gyms-comparison/comparison-tests/harness/gyms-comparison.harness';
 
 import type { GymsComparisonHarness } from '@/backend-admin/admin-modules/admin-gyms/gyms-comparison/comparison-tests/harness/gyms-comparison.harness';
@@ -125,5 +129,28 @@ describe('AdminGymsComparisonQueryService & Controller', () => {
   it('maps unexpected DB errors to safe 500 without leaking SQL details', async () => {
     harness.readRepo.fetchComparisonBranches.mockRejectedValueOnce(new Error('secret SQL leak'));
     await expect(harness.service.fetchComparisonBranches({})).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('validates GymsComparisonQueryDto and rejects unknown fields', async () => {
+    const valid = plainToInstance(GymsComparisonQueryDto, {
+      range: 'custom',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      search: 'Alpha',
+      format: 'rag',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(GymsComparisonQueryDto, {
+      range: 'bad_range',
+      startDate: '01-12-2026',
+      format: 'csv',
+    });
+    expect((await validate(invalid)).map((e) => e.property)).toEqual(
+      expect.arrayContaining(['range', 'startDate', 'format']),
+    );
+
+    const extra = plainToInstance(GymsComparisonQueryDto, { gymId: 'override' });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

@@ -9,9 +9,9 @@ export const MOCK_ADMIN_ATTENDANCE_REPORTS: AttendanceReportData = {
   ],
   attendanceHeatmap: [
     ...[
-      ['g1', 'Downtown Main', 850, 75.5],
-      ['g2', 'Westside Gym', 620, 68.2],
-      ['g3', 'Northside Arena', 410, 61.4],
+      ['11111111-1111-4111-8111-111111111101', 'Downtown Main', 850, 75.5],
+      ['11111111-1111-4111-8111-111111111102', 'Westside Gym', 620, 68.2],
+      ['11111111-1111-4111-8111-111111111103', 'Northside Arena', 410, 61.4],
     ].flatMap(([gymId, gymName, base, rate]) => ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day, index) => ({
       gymId: String(gymId), gymName: String(gymName), day,
       count: Number(base) + (index - 3) * 24,

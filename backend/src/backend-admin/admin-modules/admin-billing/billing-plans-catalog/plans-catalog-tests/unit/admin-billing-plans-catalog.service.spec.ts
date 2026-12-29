@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit tests for plans minor-unit/currency mapping, tax BPS conversion, active-subscription delete 409, duplicate code 409, afterCommit cache invalidation, and RAG.
 // FLOW: Jest -> createPlansHarness() -> deterministic assertions (zero skipped tests).
 
+import { HttpStatus } from '@nestjs/common';
+
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
 import {
@@ -154,7 +156,7 @@ describe('AdminBillingPlansCatalog Unit & Orchestrator Tests', () => {
       executeOnce: jest
         .fn()
         .mockImplementationOnce(async (_i: unknown, act: () => Promise<{ statusCode: number; body: Record<string, unknown> }>) => ({ replayed: false, ...(await act()) }))
-        .mockResolvedValueOnce({ replayed: true, statusCode: 201, body: { success: true, message: 'ok', data: {}, requestId: REQ_ID } })
+        .mockResolvedValueOnce({ replayed: true, statusCode: HttpStatus.CREATED, body: { success: true, message: 'ok', data: {}, requestId: REQ_ID } })
         .mockImplementation(async (_i: unknown, act: () => Promise<unknown>) => act()),
     };
     const redisCache = {
@@ -174,7 +176,7 @@ describe('AdminBillingPlansCatalog Unit & Orchestrator Tests', () => {
     };
     const r1 = makeRes();
     await commandController.createPlan(ACTOR, dto, IDEM_KEY, undefined, r1.res);
-    expect(r1.status).toHaveBeenCalledWith(201);
+    expect(r1.status).toHaveBeenCalledWith(HttpStatus.CREATED);
     expect(writeRepo.recordEventAndAudit).toHaveBeenCalledWith(
       expect.anything(), expect.objectContaining({ eventName: PLANS_EVENTS.CREATED, gymId: GYM_ID }),
     );

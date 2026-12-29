@@ -211,7 +211,7 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
                   <IndianRupee size={18} className="text-danger-text flex-shrink-0" strokeWidth={2}/>
                   <div>
                     <span className="text-xs text-secondary block">{t('admin_members_directory_ui.pendingDuesLabel')}</span>
-                    <span className="text-sm font-bold text-danger-text tabular-nums">{AdminMembersFormatCurrency(member.pendingAmount, undefined, locale)}</span>
+                    <span className="text-sm font-bold text-danger-text tabular-nums">{AdminMembersFormatCurrency(member.pendingAmount, member.currency, locale)}</span>
                   </div>
                 </div>
                 <Link

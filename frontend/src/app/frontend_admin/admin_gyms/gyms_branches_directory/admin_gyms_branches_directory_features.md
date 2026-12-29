@@ -3,7 +3,7 @@ feature: "branches_directory"
 owner_role: "admin"
 module_version: 24
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -282,3 +282,8 @@ The existing ADMIN_BRANCHES_DETAIL_URL dynamic URL builder refuses empty, whites
 - **Portaled Dropdown & Z-index Ladder:** Downgraded `DetailDrawer` overlay/aside from `z-40` to `z-30` (canonical modal/drawer layer). Upgraded `SearchableDropdown.tsx` to `createPortal(..., document.body)` with `fixed z-40`, `data-admin-dropdown-portal="true"`, viewport clamping/auto-flip, scroll/resize repositioning, outside-click covering both trigger & portal, `Home`/`End`/`Escape`/`Enter`, disabled auto-close, focus restoration, and removed dead `animate-in` classes.
 - **Contracts, Scenarios & Docs:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts` (1-arg `displayValue`). Updated `mocks/scenarios/admin_gyms_branches_directory.scenarios.ts` and `AdminGymsBranchesDirectoryScenarios.test.ts` to use `StatusCodes`, UUIDv4 `requestId`, and `error` field. Updated `ApiResponse.test.ts` to use `StatusCodes`. Cleaned stale Section 21 imports.
 - **Verification Scope:** 66 total files / 43 business `.ts`/`.tsx` files; `overLimit: []`. Backend contract verification, currency ISO source (`INR` default), and Playwright/browser runtime remain pending.
+
+### Unit 28 Deep Integration Parity Repair (2026-12-29)
+- Fixed per-item currency formatting in `AdminGymsBranchesDirectoryDetailContent.tsx` (`item.currency ?? branch.currency ?? DEFAULT_BRANCH_CURRENCY_CODE`) for revenue and expense drawer rows.
+- Added `currency: 'INR'` to `MOCK_BRANCHES` in `AdminGymsBranchesDirectoryMockFixtures.ts`.
+- Added `tests/components/AdminGymsBranchesDirectoryParity.test.tsx`.

@@ -18,7 +18,11 @@
       "text_617d2d01c3": "उपस्थिति रिकॉर्ड खोजें",
       "text_24345a1437": "आज",
       "text_6b308de777": "सभी स्थिति",
-      "text_0bf51d9a45": "सभी शाखाएँ"
+      "text_0bf51d9a45": "सभी शाखाएँ",
+      "customDateStartLabel": "प्रारंभ तारीख",
+      "customDateEndLabel": "समाप्ति तारीख",
+      "customDateRangeError": "समाप्ति तारीख प्रारंभ तारीख के बराबर या उसके बाद होनी चाहिए।",
+      "customDateIncomplete": "उपस्थिति रिकॉर्ड लोड करने के लिए प्रारंभ और समाप्ति दोनों तारीखें चुनें।"
     },
     "admin_attendance_trend_chart": {
       "text_a70e43d730": "साप्ताहिक उपस्थिति रुझान",
@@ -55,31 +59,31 @@
       "weeklyTrendUnchanged": "पिछले सप्ताह की तुलना में कोई बदलाव नहीं",
       "loadingAttendance": "उपस्थिति डेटा लोड हो रहा है…",
       "periodTotal": {
-        "today": "आज",
-        "yesterday": "कल का कुल",
-        "this_week": "इस सप्ताह का कुल",
-        "this_month": "इस महीने का कुल",
-        "last_month": "पिछले महीने का कुल",
-        "this_year": "इस वर्ष का कुल",
-        "custom": "चयनित अवधि कुल"
+        "TODAY": "आज",
+        "YESTERDAY": "कल का कुल",
+        "THIS_WEEK": "इस सप्ताह का कुल",
+        "THIS_MONTH": "इस महीने का कुल",
+        "LAST_MONTH": "पिछले महीने का कुल",
+        "THIS_YEAR": "इस वर्ष का कुल",
+        "CUSTOM": "चयनित अवधि कुल"
       },
       "periodPresent": {
-        "today": "आज उपस्थित",
-        "yesterday": "कल उपस्थित",
-        "this_week": "इस सप्ताह उपस्थित",
-        "this_month": "इस महीने उपस्थित",
-        "last_month": "पिछले महीने उपस्थित",
-        "this_year": "इस वर्ष उपस्थित",
-        "custom": "अवधि में उपस्थित"
+        "TODAY": "आज उपस्थित",
+        "YESTERDAY": "कल उपस्थित",
+        "THIS_WEEK": "इस सप्ताह उपस्थित",
+        "THIS_MONTH": "इस महीने उपस्थित",
+        "LAST_MONTH": "पिछले महीने उपस्थित",
+        "THIS_YEAR": "इस वर्ष उपस्थित",
+        "CUSTOM": "अवधि में उपस्थित"
       },
       "periodLate": {
-        "today": "देर से आने वाले",
-        "yesterday": "कल देर से आए",
-        "this_week": "इस सप्ताह देर से आए",
-        "this_month": "इस महीने देर से आए",
-        "last_month": "पिछले महीने देर से आए",
-        "this_year": "इस वर्ष देर से आए",
-        "custom": "अवधि में देर से"
+        "TODAY": "देर से आने वाले",
+        "YESTERDAY": "कल देर से आए",
+        "THIS_WEEK": "इस सप्ताह देर से आए",
+        "THIS_MONTH": "इस महीने देर से आए",
+        "LAST_MONTH": "पिछले महीने देर से आए",
+        "THIS_YEAR": "इस वर्ष देर से आए",
+        "CUSTOM": "अवधि में देर से"
       }
     },
     "metadata": {
@@ -92,7 +96,7 @@
       "this_week": "इस सप्ताह",
       "this_month": "इस महीने",
       "last_month": "पिछले महीने",
-      "this_year": "इस वर्ष (2026)",
+      "this_year": "इस वर्ष",
       "custom": "कस्टम सीमा",
       "all_status": "सभी स्थिति",
       "present": "उपस्थित",

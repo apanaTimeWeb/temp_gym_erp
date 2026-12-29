@@ -1,6 +1,11 @@
 // RESPONSIBILITY: Unit tests for finance-payroll-management query/command controllers, balance math, monotonic paid guard, outbox events, and error handling.
 // FLOW: Jest -> createFinancePayrollHarness() (zero Selenium/E2E/HTTP API testing).
 
+import { HttpStatus } from '@nestjs/common';
+
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -12,6 +17,11 @@ import {
   assertPayrollCurrency,
   computePayrollAmounts,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-domain/admin-finance-payroll-management.domain';
+import { AdminPayrollsListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-query.dto';
+import {
+  CreatePayrollDto,
+  UpdatePayrollDto,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-write.dto';
 import {
   PayrollBranchNotFoundException,
   PayrollDuplicateRunException,
@@ -89,7 +99,7 @@ describe('AdminFinancePayrollManagement Controllers & Services', () => {
     );
 
     expect(body.data.pendingMinor).toBe(2000000);
-    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.status).toHaveBeenCalledWith(HttpStatus.CREATED);
     expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalledTimes(2);
     expect(h.writeRepo.recordEventAndAudit.mock.calls[0]?.[1]?.eventName).toBe(PAYROLL_EVENTS.CREATED);
     expect(h.writeRepo.recordEventAndAudit.mock.calls[1]?.[1]?.eventName).toBe(PAYROLL_EVENTS.PAID);
@@ -116,7 +126,7 @@ describe('AdminFinancePayrollManagement Controllers & Services', () => {
     h.writeRepo.lockActiveById.mockResolvedValueOnce({ id: FIXTURE_PAYROLL_ID, staffId: FIXTURE_STAFF_ID, branchId: FIXTURE_BRANCH_ID, periodMonth: '2026-12', totalMinor: 500, paidMinor: 200, pendingMinor: 300, currency: 'INR', status: PayrollStatus.PARTIAL, paidAt: new Date(), paymentMode: null, notes: null, referenceCode: null });
     await expect(h.commandController.updatePayroll(ACTOR, FIXTURE_PAYROLL_ID, { paidAmount: 100 }, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes())).rejects.toThrow(PayrollReversalRequiredException);
 
-    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: 200, body: { success: true, message: 'replay', data: MOCK_RAW_PAYROLL_ROW, requestId: 'r1' } });
+    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: HttpStatus.OK, body: { success: true, message: 'replay', data: MOCK_RAW_PAYROLL_ROW, requestId: 'r1' } });
     const replayRes = makeRes();
     await h.commandController.updatePayroll(ACTOR, FIXTURE_PAYROLL_ID, { paidAmount: 250 }, FIXTURE_IDEMPOTENCY_KEY, undefined, replayRes);
     expect(replayRes.setHeader).toHaveBeenCalledWith(HTTP_HEADERS.X_CACHE, 'IDEMPOTENCY_HIT');
@@ -138,5 +148,66 @@ describe('AdminFinancePayrollManagement Controllers & Services', () => {
 
     expect(mapPayrollsToRag(PAYROLL_MOCK_SCENARIOS.ACTIVE.data)).toContain('Rahul Sharma');
     expect(mapPayrollsToRag(PAYROLL_MOCK_SCENARIOS.EMPTY.data)).toContain('No matching payroll runs found.');
+  });
+
+  it('validates query and write DTOs with class-validator and forbids non-whitelisted fields', async () => {
+    const validQuery = plainToInstance(AdminPayrollsListQueryDto, {
+      page: '2',
+      limit: '25',
+      month: '2026-12',
+      status: PayrollStatusFilter.PARTIAL,
+      sortKey: 'amount',
+      sortDir: 'asc',
+    });
+    expect(await validate(validQuery, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalidQuery = plainToInstance(AdminPayrollsListQueryDto, {
+      page: '0',
+      limit: '500',
+      sortKey: 'password',
+      status: 'INVALID',
+    });
+    const qErrors = await validate(invalidQuery);
+    expect(qErrors.map((e) => e.property)).toEqual(expect.arrayContaining(['page', 'limit', 'sortKey', 'status']));
+
+    const validCreate = plainToInstance(CreatePayrollDto, {
+      staffId: FIXTURE_STAFF_ID,
+      month: '2026-12',
+      amount: 500000,
+      paidAmount: 100000,
+      currency: 'INR',
+      paymentMode: PayrollPaymentMode.BANK_TRANSFER,
+    });
+    expect(await validate(validCreate, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalidCreate = plainToInstance(CreatePayrollDto, {
+      staffId: 'not-a-uuid',
+      month: '2026-13',
+      amount: -10,
+      currency: 'in',
+    });
+    const cErrors = await validate(invalidCreate);
+    expect(cErrors.map((e) => e.property)).toEqual(expect.arrayContaining(['staffId', 'month', 'amount', 'currency']));
+
+    const extraCreate = plainToInstance(CreatePayrollDto, {
+      staffId: FIXTURE_STAFF_ID,
+      month: '2026-12',
+      amount: 500000,
+      pendingAmount: 500000,
+      status: PayrollStatus.PENDING,
+    });
+    expect((await validate(extraCreate, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
+
+    const validUpdate = plainToInstance(UpdatePayrollDto, {
+      paidAmount: 300000,
+      paymentMode: PayrollPaymentMode.UPI,
+    });
+    expect(await validate(validUpdate, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const extraUpdate = plainToInstance(UpdatePayrollDto, {
+      id: FIXTURE_PAYROLL_ID,
+      paidAmount: 300000,
+    });
+    expect((await validate(extraUpdate, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

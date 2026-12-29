@@ -61,7 +61,15 @@ export const financeSummarySchema = z.object({
         Card: z.number().int().nonnegative(),
         NetBanking: z.number().int().nonnegative()
     }),
-    revenueByMethodBreakdown: z.record(z.string(), z.string()).optional(),
+    revenueByMethodBreakdown: z.union([
+        z.array(z.object({
+            method: z.string(),
+            amount: z.number().int().nonnegative(),
+            amountMinor: z.string(),
+            count: z.number().int().nonnegative(),
+        })),
+        z.record(z.string(), z.string()),
+    ]).optional(),
     monthlyData: z.array(z.object({
         month: z.string(),
         revenue: z.number().int().nonnegative(),

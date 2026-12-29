@@ -73,7 +73,7 @@ export default function AdminBillingUsageAnalyticsMain() {
               <div className="min-w-0">
                 <p className="text-xs text-secondary uppercase tracking-wider font-semibold">{t('usage.admin_usage_main.text_440a9f2ca1')}</p>
                 <p className="text-xl font-bold text-text-primary truncate">{displayValue(data?.planName)}</p>
-                <p className="text-sm text-secondary mt-0.5 tabular-nums">{data ? AdminUsageFormatCurrency(data.monthlyPrice, undefined, locale) : '—'} {t('usage.admin_usage_main.text_f7fa5df80f')}</p>
+                <p className="text-sm text-secondary mt-0.5 tabular-nums">{data ? AdminUsageFormatCurrency(data.monthlyPrice, data.currency, locale) : '—'} {t('usage.admin_usage_main.text_f7fa5df80f')}</p>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
@@ -107,7 +107,7 @@ export default function AdminBillingUsageAnalyticsMain() {
           {/* Plan Comparison */}
           <AdminBillingUsageAnalyticsSectionErrorBoundary sectionName="plans">
             <div ref={planCardRef}>
-              <AdminUsagePlanCard planTiers={planTiers} onRequestUpgrade={requestUpgrade} pendingUpgradePlan={pendingUpgradePlan} />
+              <AdminUsagePlanCard planTiers={planTiers} currency={data?.currency} onRequestUpgrade={requestUpgrade} pendingUpgradePlan={pendingUpgradePlan} />
             </div>
           </AdminBillingUsageAnalyticsSectionErrorBoundary>
         </div>

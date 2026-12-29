@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit tests for blacklist masking, scope invariants, tenant isolation, duplicate 409, toggle/propagate/remove, afterCommit cache invalidation, and RAG.
 // FLOW: Jest -> createBlacklistHarness() -> deterministic assertions (zero skipped or fake tests).
 
+import { HttpStatus } from '@nestjs/common';
+
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
 import {
@@ -147,7 +149,7 @@ describe('AdminMembersBlacklistManagement Unit & Orchestrator Tests', () => {
       executeOnce: jest
         .fn()
         .mockImplementationOnce(async (_in: unknown, act: () => Promise<{ statusCode: number; body: Record<string, unknown> }>) => ({ replayed: false, ...(await act()) }))
-        .mockResolvedValueOnce({ replayed: true, statusCode: 201, body: { success: true, message: 'ok', data: makeRawRow(), requestId: REQ_ID } }),
+        .mockResolvedValueOnce({ replayed: true, statusCode: HttpStatus.CREATED, body: { success: true, message: 'ok', data: makeRawRow(), requestId: REQ_ID } }),
     };
     const redisCache = {
       buildKey: jest.fn((ns: string, g: string, id: string) => `${ns}:${g}:${id}`),

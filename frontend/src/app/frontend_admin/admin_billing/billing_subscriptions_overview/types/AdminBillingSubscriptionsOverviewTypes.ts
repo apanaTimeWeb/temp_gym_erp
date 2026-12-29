@@ -13,8 +13,11 @@ export interface CurrentSubscription {
   planId: string;
   planName: string;
   tier: PlanTier;
+  currency?: string;
   monthlyPrice: number;
+  monthlyPriceMinor?: string;
   annualPrice: number;
+  annualPriceMinor?: string;
   billingCycle: BillingCycle;
   status: SubscriptionStatus;
   currentPeriodStart: string;
@@ -69,12 +72,16 @@ export interface PaymentMethod {
 }
 
 export interface SubscriptionKPIData {
+  currency?: string;
   currentPlan: string;
   monthlySpend: number;
+  monthlySpendMinor?: string;
   totalInvoices: number;
   nextBillingAmount: number;
+  nextBillingAmountMinor?: string;
   daysUntilRenewal: number;
   savedWithAnnual: number;
+  savedWithAnnualMinor?: string;
 }
 
 export interface AdminSubscriptionsQueryTenantScope {

@@ -7,6 +7,7 @@ import type { FieldErrors, UseFormRegister, UseFormSetValue } from 'react-hook-f
 import {
   ADMIN_NOTES_MAX_LENGTH,
   STAFF_NAME_MAX_LENGTH,
+  STAFF_ROLE_LABEL_KEYS,
   STAFF_ROLE_OPTIONS,
   STAFF_SHIFT_OPTIONS,
   STAFF_STATUS_OPTIONS,
@@ -35,9 +36,9 @@ interface StaffAttendanceFormFieldsProps {
 }
 
 const STATUS_ACTIVE_STYLES: Record<StaffAttendanceStatus, string> = {
-  present: 'bg-success-bg border-success text-success-text',
-  late: 'bg-warning-bg border-warning text-warning-text',
-  'on-leave': 'bg-surface-highlight border-primary text-primary-text',
+  PRESENT: 'bg-success-bg border-success text-success-text',
+  LATE: 'bg-warning-bg border-warning text-warning-text',
+  ON_LEAVE: 'bg-surface-highlight border-primary text-primary-text',
 };
 
 /**
@@ -93,7 +94,7 @@ export default function AdminAttendanceStaffFormFields({
               <option value="">{t('attendance.staff.modal.selectStaffPlaceholder')}</option>
               {staffOptions.map((staff) => (
                 <option key={staff.id} value={staff.id}>
-                  {staff.name} — {staff.role} ({staff.branchName})
+                  {staff.name} — {t(STAFF_ROLE_LABEL_KEYS[staff.role])} ({staff.branchName})
                 </option>
               ))}
             </select>
@@ -229,7 +230,7 @@ export default function AdminAttendanceStaffFormFields({
         </div>
       </div>
 
-      {activeStatus !== 'on-leave' ? (
+      {activeStatus !== 'ON_LEAVE' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="staff-attendance-field-checkInTime" className="block text-xs font-bold text-text-primary mb-1">

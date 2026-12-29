@@ -3,7 +3,7 @@ feature: "admin_finance_expenses"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-22"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -154,3 +154,11 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
 - Hardened `AdminFinanceExpensesExpensesTable.tsx` (`thead z-10`, sticky corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`, and `isSafeReceiptUrl` protocol allowlist guarding receipt links against `javascript:` URLs).
 - Upgraded `loading.tsx` (`role="status" aria-live="polite" aria-busy="true"` + `sr-only`), `error.tsx` (numeric `status`/`statusCode === StatusCodes.FORBIDDEN`), `AdminFinanceExpensesNotFound.tsx` (standalone keys + `h3 -> h2`), `contracts/host-stubs.d.ts` (1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts`), and `mocks/scenarios/admin_finance_expenses.scenarios.ts` (`EMPTY` UUIDv4 `requestId`, mandatory `error` field).
 - Honest remaining gaps (`⚠️`): `FINANCE_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded default (pending DTO currency field / `ISSUE-038`), pre-split `/admin/finance/payments/fetchExpenses` endpoint ownership unverified without backend repo, `38` business files represent one cohesive read-only expenses view, and live backend/RBAC/Playwright/7-viewport checks remain `DEFERRED_TO_HOST_RUNTIME`.
+
+### Unit 16 Deep Parity Audit & Fixes (2026-12-29)
+- **Fixed P0 Zod crash on live BE DTO (`Schemas.ts` + `api.ts` + `Types.ts`):** BE emits numeric `amountMinor`/`taxAmountMinor` while FE schema required `z.string()`, which would reject live `/api/v1/admin/finance/expenses/fetchExpenses` responses. Updated schema to accept `z.union([z.string(), z.number().int().nonnegative()]).optional()` and preserved top-level `currency`, `totalAmountMinor`, `approvedTotalAmountMinor`, `hasMixedCurrencies`.
+- **Fixed P0 category enum parity (`FCR-050`):** hook now sends uppercase `category` matching BE `ExpenseCategoryFilter` (accepts URL category case-insensitively), and `ExpensesTable.tsx` normalizes uppercase BE categories (`RENT`, `MARKETING`, etc.) so badges/labels never collapse to `Other`.
+- **Fixed Expense currency & Rule 118 status badges (`ExpensesTable.tsx`):** replaced hardcoded `FINANCE_DEFAULT_CURRENCY_CODE` with `expense.currency` and `expensesCurrency`; mapped `APPROVED`/`PAID` → `success`, `REJECTED` → `danger`, `DRAFT` → neutral, `PENDING` → `warning`.
+- **Fixed sticky table z-index layering (`ExpensesTable.tsx`):** corner header `th` `z-20 -> z-10`, skeleton/body sticky `td` dropped `z-10`.
+- **Updated mocks & added regression test:** aligned `MOCK_ADMIN_EXPENSES` + `MockHandlers.ts` with uppercase category, `currency: 'INR'`, `status`, and `*Minor` totals; added `tests/components/AdminFinanceExpensesParityAndSticky.test.tsx`.
+- **Remaining honest cross-unit debt (`⚠️`):** `ADMIN_FINANCE_EXPENSES_API.summary` (`/api/v1/admin/finance/summary`) belongs to `admin-finance/finance-summary` (Unit 27); `KPIs.tsx` & `RevenueByMethod.tsx` still depend on `FINANCE_DEFAULT_CURRENCY_CODE` until `finance-summary` parity audit. Live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.

@@ -169,7 +169,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
                   const isSorted = field !== undefined && field === sortKey;
                   const ariaSort = !isSorted ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
                   const SortIcon = !isSorted ? ArrowUpDown : sortDirection === 'asc' ? ArrowUp : ArrowDown;
-                  return <th key={key} scope="col" aria-sort={field ? ariaSort : undefined} className={`p-4 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border w-10' : ''}`}>
+                  return <th key={key} scope="col" aria-sort={field ? ariaSort : undefined} className={`p-4 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border w-10' : ''}`}>
                     {key === 'empty' ? '' : field ? <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1.5 rounded min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(`announcements.admin_announcements_table.header.${key}`)} data-testid={`announcements-management-announcements-management-table-header-${key}`}>{t(`announcements.admin_announcements_table.header.${key}`)}<SortIcon size={18} aria-hidden="true" strokeWidth={2} /></button> : t(`announcements.admin_announcements_table.header.${key}`)}
                   </th>;
                 })}
@@ -183,7 +183,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
               ) : sortedAnnouncements.map((a , __testIdIndex145) => (
                 <tr key={a.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
                   {/* Pin indicator */}
-                  <td className="p-4 w-10 sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border motion-safe:transition-colors motion-safe:duration-base">
+                  <td className="p-4 w-10 sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border motion-safe:transition-colors motion-safe:duration-base">
                     {a.isPinned && <Pin size={18} className="text-warning-text" aria-hidden="true" strokeWidth={2} />}
                   </td>
                   {/* Title + preview */}

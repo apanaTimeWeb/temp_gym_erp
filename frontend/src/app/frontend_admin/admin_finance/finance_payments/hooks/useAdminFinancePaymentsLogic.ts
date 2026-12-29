@@ -67,13 +67,19 @@ export function useAdminFinanceLogic() {
   const setStatusFilter = useCallback((value: string) => setUrlParam('status', value === 'All' ? null : value), [setUrlParam]);
   const setRange = useCallback((value: string) => setUrlParam('range', value === 'this_month' ? null : value), [setUrlParam]);
 
+  const mapMethodToApi = (method: string): string => {
+    const upper = method.toUpperCase();
+    if (upper === 'NETBANKING') return 'BANK_TRANSFER';
+    return upper;
+  };
+
   const queryParams = {
     limit: String(FINANCE_ITEMS_PER_PAGE),
     page: String(currentPage),
     branchId: selectedBranchId,
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
-    ...(methodFilter !== 'All' ? { method: methodFilter } : {}),
-    ...(statusFilter !== 'All' ? { status: statusFilter } : {}),
+    ...(methodFilter !== 'All' ? { method: mapMethodToApi(methodFilter) } : {}),
+    ...(statusFilter !== 'All' ? { status: statusFilter.toUpperCase() } : {}),
   };
 
   const paymentsQuery = useQuery({

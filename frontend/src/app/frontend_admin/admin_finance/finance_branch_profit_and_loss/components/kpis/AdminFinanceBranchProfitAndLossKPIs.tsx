@@ -31,7 +31,7 @@ export default function AdminFinanceBranchProfitAndLossKPIs({
   const kpis = [
     {
       label: t('finance.AdminAuditRepair.totalRevenue'),
-      value: AdminFinanceFormatCurrency(aggregates.totalRevenue, undefined, locale),
+      value: AdminFinanceFormatCurrency(aggregates.totalRevenue, aggregates.currency, locale),
       icon: IndianRupee,
       iconColor: 'text-success-text',
       iconBg: 'bg-success-bg',
@@ -41,7 +41,7 @@ export default function AdminFinanceBranchProfitAndLossKPIs({
     },
     {
       label: t('finance.AdminAuditRepair.totalExpenses'),
-      value: AdminFinanceFormatCurrency(aggregates.totalExpenses, undefined, locale),
+      value: AdminFinanceFormatCurrency(aggregates.totalExpenses, aggregates.currency, locale),
       icon: TrendingDown,
       iconColor: 'text-danger-text',
       iconBg: 'bg-danger-bg',
@@ -51,7 +51,7 @@ export default function AdminFinanceBranchProfitAndLossKPIs({
     },
     {
       label: t('finance.AdminAuditRepair.netProfit'),
-      value: AdminFinanceFormatCurrency(aggregates.totalNetProfit, undefined, locale),
+      value: AdminFinanceFormatCurrency(aggregates.totalNetProfit, aggregates.currency, locale),
       icon: aggregates.totalNetProfit >= 0 ? TrendingUp : TrendingDown,
       iconColor: aggregates.totalNetProfit >= 0 ? 'text-success-text' : 'text-danger-text',
       iconBg: aggregates.totalNetProfit >= 0 ? 'bg-success-bg' : 'bg-danger-bg',

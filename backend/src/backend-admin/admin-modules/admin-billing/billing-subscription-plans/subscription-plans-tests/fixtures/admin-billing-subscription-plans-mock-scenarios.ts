@@ -1,6 +1,8 @@
 // RESPONSIBILITY: 8-state mock scenario catalog for offline unit/contract verification of billing-subscription-plans (Rule 49).
 // FLOW: Unit/contract specs -> SUB_PLANS_MOCK_SCENARIOS.
 
+import { HttpStatus } from '@nestjs/common';
+
 export type SubPlansScenarioState =
   | 'ACTIVE'
   | 'EMPTY'
@@ -21,49 +23,49 @@ export interface SubPlansMockScenario {
 export const SUB_PLANS_MOCK_SCENARIOS: Readonly<Record<SubPlansScenarioState, SubPlansMockScenario>> = {
   ACTIVE: {
     state: 'ACTIVE',
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     errorCode: null,
     description: 'Returns active public SaaS plans with isCurrent flag and accepts upgradePlan requests.',
   },
   EMPTY: {
     state: 'EMPTY',
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     errorCode: null,
     description: 'Returns empty plan array when no public active plans exist.',
   },
   UNAUTHORIZED: {
     state: 'UNAUTHORIZED',
-    httpStatus: 401,
+    httpStatus: HttpStatus.UNAUTHORIZED,
     errorCode: 'SUB_PLANS.AUTH.UNAUTHENTICATED',
     description: 'Missing or unverified authenticated actor.',
   },
   FORBIDDEN: {
     state: 'FORBIDDEN',
-    httpStatus: 403,
+    httpStatus: HttpStatus.FORBIDDEN,
     errorCode: 'AUTH.FORBIDDEN',
     description: 'Caller role is not UserRole.ADMIN.',
   },
   NOT_FOUND: {
     state: 'NOT_FOUND',
-    httpStatus: 404,
+    httpStatus: HttpStatus.NOT_FOUND,
     errorCode: 'SUB_PLANS.NOT_FOUND',
     description: 'Requested planId does not exist or is inactive/non-public.',
   },
   VALIDATION_ERROR: {
     state: 'VALIDATION_ERROR',
-    httpStatus: 400,
+    httpStatus: HttpStatus.BAD_REQUEST,
     errorCode: 'SUB_PLANS.ID.INVALID',
     description: 'Non-UUID planId submitted on upgradePlan.',
   },
   SERVER_500: {
     state: 'SERVER_500',
-    httpStatus: 500,
+    httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
     errorCode: 'SUB_PLANS.QUERY.FAILED',
     description: 'Unexpected MASTER_DB failure mapped to safe sanitized 500 exception.',
   },
   TIMEOUT: {
     state: 'TIMEOUT',
-    httpStatus: 504,
+    httpStatus: HttpStatus.GATEWAY_TIMEOUT,
     errorCode: 'SUB_PLANS.MUTATION.FAILED',
     description: 'Statement timeout exceeded on plan list or upgrade request transaction.',
   },

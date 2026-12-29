@@ -85,7 +85,7 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
         <table data-admin-responsive-table className="w-full min-w-160 text-start border-collapse">
           <thead className="sticky top-0 z-10 bg-surface-highlight">
             <tr className="border-b border-border text-xs font-semibold text-secondary uppercase tracking-wider">
-              <th className="sticky start-0 z-20 bg-surface-highlight border-e border-border py-3 px-4 w-12">
+              <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 w-12">
                 {t('dashboard.admin_dashboard_branch_leaderboard.text_dd48a11495')}
               </th>
               {(['name', 'revenue', 'activeMembers'] as const).map((key, __testIdIndex35) => (
@@ -137,7 +137,7 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
                   }}
                   data-testid={`admin_dashboard-admin_dashboard-branch-leaderboard-control-2-map35-${index}-1`}
                 >
-                  <td className="sticky start-0 z-10 bg-card border-e border-border py-3 px-4 text-xs font-bold text-secondary">
+                  <td className="sticky start-0 bg-card border-e border-border py-3 px-4 text-xs font-bold text-secondary">
                     {index + 1}.
                   </td>
                   <td className="py-3 px-4">

@@ -12,7 +12,7 @@ routes:
   - GET /api/v1/admin/reports/payroll
   - GET /api/v1/admin/reports/payroll/branch-references
 mock_scenarios_count: 8
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # `admin-finance/finance-payroll-report` — Backend Feature Spec
@@ -100,3 +100,4 @@ Reads from `branches`, `tenant_settings`, `staff`, `payrolls`, `salary_advances`
 
 ## 22. Rollback & Ownership Safety
 - Additive mount inside `AdminFinanceModule`; zero edits to base migrations or sibling modules.
+- `2026-12-29` — Unit 20 parity audit: replaced raw numeric HTTP status codes in `mock-scenarios.ts` with `HttpStatus.*`; added `class-validator` DTO test covering `PayrollReportQueryDto` (`forbidNonWhitelisted`).

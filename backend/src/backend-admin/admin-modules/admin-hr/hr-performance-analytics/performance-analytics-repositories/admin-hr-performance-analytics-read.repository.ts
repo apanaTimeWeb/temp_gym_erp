@@ -141,11 +141,12 @@ export class AdminHrPerformanceAnalyticsReadRepository {
         WHERE s."gym_id" = $1::uuid AND s."deleted_at" IS NULL
           AND s."status" <> 'TERMINATED'::"staff_status_enum"
           AND ($2::uuid IS NULL OR s."primary_branch_id" = $2::uuid)
-          AND ($6::text IS NULL OR s."full_name" ILIKE '%' || $6 || '%' OR s."role_code" ILIKE '%' || $6 || '%' OR COALESCE(b."name", '') ILIKE '%' || $6 || '%')
+          AND ($6::text IS NULL OR s."full_name" ILIKE '%' || $6 || '%' ESCAPE '\\' OR s."role_code" ILIKE '%' || $6 || '%' ESCAPE '\\' OR COALESCE(b."name", '') ILIKE '%' || $6 || '%' ESCAPE '\\')
         ORDER BY ${orderExpr} ${orderDir}, s."full_name" ASC, s."id" ASC
       `;
+      const escapedSearch = opts.search ? opts.search.replace(/[\\%_]/g, '\\$&') : null;
       const rows = extractReturningRows<Record<string, unknown>>(
-        await runner.query(sql, [gymId, opts.branchId ?? null, w.startDate, w.endDate, w.timezone, opts.search ?? null]),
+        await runner.query(sql, [gymId, opts.branchId ?? null, w.startDate, w.endDate, w.timezone, escapedSearch]),
       );
       return rows.map((r) => ({
         id: String(r['id'] ?? ''),

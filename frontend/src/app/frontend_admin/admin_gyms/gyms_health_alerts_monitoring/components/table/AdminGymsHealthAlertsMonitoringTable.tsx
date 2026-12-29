@@ -82,7 +82,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
       <th
         scope="col"
         aria-sort={active ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-        className={`px-4 py-3 ${key === 'severity' ? 'sticky start-0 z-20 bg-input border-e border-border' : ''}`}
+        className={`px-4 py-3 ${key === 'severity' ? 'sticky start-0 z-10 bg-input border-e border-border' : ''}`}
       >
         <button
           type="button"
@@ -129,7 +129,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
               const href = resolveActionUrl(alert.actionKey);
               return (
                 <tr key={alert.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 z-10 bg-card border-e border-border px-5 py-4">
+                  <td className="sticky start-0 bg-card border-e border-border px-5 py-4">
                     <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold uppercase ${GYM_HEALTH_ALERT_SEVERITY_STYLES[alert.severity]}`} data-testid={`admin_gym_health_alerts-admin_gym_health_alerts-table-severity-${alert.id}`}>{t(GYM_HEALTH_ALERT_SEVERITY_LABEL_KEYS[alert.severity])}</span>
                   </td>
                   <td className="px-4 py-4">

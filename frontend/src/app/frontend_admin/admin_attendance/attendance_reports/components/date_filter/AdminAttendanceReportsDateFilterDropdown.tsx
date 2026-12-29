@@ -9,7 +9,11 @@ import AdminAttendanceReportsDateRangePicker from '@/app/frontend_admin/admin_at
 import { AdminAttendanceReportsSearchableDropdown } from '@/app/frontend_admin/admin_attendance/attendance_reports/components/searchable_dropdown/AdminAttendanceReportsSearchableDropdown';
 import { DATE_RANGE_OPTIONS } from '@/app/frontend_admin/admin_attendance/attendance_reports/constants/AdminAttendanceReportsConstants';
 import type { ReportDateRange } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsTypes';
-import { getAdminAttendanceReportsPresetDateRange } from '@/app/frontend_admin/admin_attendance/attendance_reports/utils/AdminAttendanceReportsDateRangeUtils';
+import {
+  getAdminAttendanceReportsPresetDateRange,
+  isValidAdminAttendanceReportsDateRange,
+  isWithinAdminAttendanceReportsMaxSpan,
+} from '@/app/frontend_admin/admin_attendance/attendance_reports/utils/AdminAttendanceReportsDateRangeUtils';
 
 const REPORT_DATE_RANGES: readonly ReportDateRange[] = DATE_RANGE_OPTIONS.map((option) => option.value);
 
@@ -81,7 +85,9 @@ export function AdminAttendanceReportsDateFilterDropdown() {
     [replaceParams],
   );
 
-  const customRangeValid = Boolean(startDate && endDate && startDate <= endDate);
+  const calendarRangeValid = isValidAdminAttendanceReportsDateRange(startDate, endDate);
+  const rangeTooLong = calendarRangeValid && !isWithinAdminAttendanceReportsMaxSpan(startDate, endDate);
+  const customRangeValid = calendarRangeValid && !rangeTooLong;
 
   return (
     <div className="w-full sm:w-auto sm:min-w-64 space-y-3">
@@ -114,7 +120,11 @@ export function AdminAttendanceReportsDateFilterDropdown() {
             role="status"
             data-testid="admin-attendance-reports-date-range-status"
           >
-            {customRangeValid ? t('reports.admin_reports_main.customRangeHelp') : t('reports.admin_reports_main.dateRangeInvalid')}
+            {customRangeValid
+              ? t('reports.admin_reports_main.customRangeHelp')
+              : rangeTooLong
+                ? t('reports.admin_reports_main.dateRangeTooLong')
+                : t('reports.admin_reports_main.dateRangeInvalid')}
           </p>
         </div>
       ) : null}

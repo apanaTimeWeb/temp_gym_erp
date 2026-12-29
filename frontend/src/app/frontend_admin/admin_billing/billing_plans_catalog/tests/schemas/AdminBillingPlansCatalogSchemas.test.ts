@@ -42,4 +42,26 @@ describe('Admin Plans schemas', () => {
     expect(planFormSchema.safeParse({ ...validForm, taxRate: '-5' }).success).toBe(false);
   });
 
+  it('accepts backend integer *Minor fields and SCREAMING_SNAKE_CASE tier (live wire parity)', () => {
+    const backendPlan = {
+      ...validPlan,
+      tier: 'GOLD',
+      currency: 'INR',
+      price1MonthMinor: 10000,
+      price3MonthMinor: 27000,
+      price6MonthMinor: 50000,
+      price12MonthMinor: 90000,
+      priceCustomMinor: 2000,
+      joiningFeeMinor: 15000,
+      taxRateBps: 1800,
+    };
+    const parsed = planSchema.safeParse(backendPlan);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.tier).toBe('Gold');
+      expect(parsed.data.price1MonthMinor).toBe(10000);
+    }
+    expect(planSchema.safeParse({ ...backendPlan, price1MonthMinor: '10000' }).success).toBe(false);
+    expect(planFormSchema.safeParse({ ...validForm, name: 'x'.repeat(121) }).success).toBe(false);
+  });
 });

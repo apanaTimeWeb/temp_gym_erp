@@ -13,6 +13,7 @@ export const MOCK_ADMIN_MEMBERS_SUMMARY: AdminMembersSummary = {
   expiringThisWeek: 350,
   expiringThisMonth: 1200,
   totalOutstanding: 450000,
+  currency: 'INR',
   newThisMonth: 450,
 };
 
@@ -31,6 +32,7 @@ export const MOCK_ADMIN_MEMBERS = [
     joinDate: '2026-01-15T10:00:00Z',
     expiryDate: '2027-01-15T10:00:00Z',
     pendingAmount: 0,
+    currency: 'INR',
     gender: 'Male',
     totalVisits: 145,
   },
@@ -46,6 +48,7 @@ export const MOCK_ADMIN_MEMBERS = [
     joinDate: '2026-05-20T10:00:00Z',
     expiryDate: '2027-08-20T10:00:00Z',
     pendingAmount: 1500,
+    currency: 'INR',
     gender: 'Female',
     totalVisits: 45,
   },
@@ -61,6 +64,7 @@ export const MOCK_ADMIN_MEMBERS = [
     joinDate: '2026-06-10T10:00:00Z',
     expiryDate: '2026-07-10T10:00:00Z',
     pendingAmount: 0,
+    currency: 'INR',
     gender: 'Male',
     totalVisits: 12,
   }

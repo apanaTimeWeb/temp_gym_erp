@@ -3,6 +3,9 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
@@ -11,6 +14,7 @@ import {
   mapAlertSeverity,
   resolveDashboardWindow,
 } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain';
+import { DashboardStatsQueryDto } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-dto/admin-dashboard-overview.dto';
 import {
   DashboardBranchNotFoundException,
   DashboardInvalidRangeException,
@@ -144,5 +148,17 @@ describe('dashboard-overview Service & Controller', () => {
     h.countsRepo.fetchOperationalCounts.mockRejectedValueOnce(new Error('pg fail'));
     await expect(h.queryController.fetchDashboardStats(ACTOR, { range: 'this_month' }, r.res)).rejects.toThrow(DashboardQueryFailedException);
     expect(new DashboardQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('rejects invalid range, non-UUID branchId, and malformed date strings via class-validator', async () => {
+    const dto = plainToInstance(DashboardStatsQueryDto, {
+      range: 'invalid_range',
+      branchId: 'b1',
+      startDate: '2026/12/01',
+    });
+    const errors = await validate(dto);
+    expect(errors.some((e) => e.property === 'range' && Boolean(e.constraints?.isIn))).toBe(true);
+    expect(errors.some((e) => e.property === 'branchId' && Boolean(e.constraints?.isUuid))).toBe(true);
+    expect(errors.some((e) => e.property === 'startDate' && Boolean(e.constraints?.matches))).toBe(true);
   });
 });

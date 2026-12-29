@@ -10,6 +10,7 @@ export const SUB_INVOICES_PAGINATION = {
   DEFAULT_PAGE: 1,
   DEFAULT_LIMIT: 10,
   MAX_LIMIT: 100,
+  MAX_PAGE: 10_000,
 } as const;
 
 export const SUB_INVOICES_STATUSES = [

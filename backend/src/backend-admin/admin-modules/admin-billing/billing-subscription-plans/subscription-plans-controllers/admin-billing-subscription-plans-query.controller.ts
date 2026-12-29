@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only controller for GET /api/v1/admin/subscriptions/fetchPlans (Rules 12, 48, 83, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -30,7 +30,7 @@ export class AdminBillingSubscriptionPlansQueryController {
   @Get('fetchPlans')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List active public SaaS subscription plans (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: [SaasPlanResponseDto] })
+  @ApiResponse({ status: HttpStatus.OK, type: [SaasPlanResponseDto] })
   async fetchPlans(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: ListSubscriptionPlansQueryDto,

@@ -99,7 +99,7 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
                   const field = sortableFields[h];
                   const ariaSort = field !== sortKey ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
                   const isFirst = hIdx === 0;
-                  return <th key={h} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${isFirst ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''}`}>
+                  return <th key={h} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${isFirst ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''}`}>
                     {field ? <button type="button" onClick={() => activateSort(field)} className="min-h-11 inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(h)} data-testid="blacklist-management-blacklist-management-cross-gym-view-button">{t(h)}<ArrowUpDown size={14} aria-hidden="true" /></button> : t(h)}
                   </th>;
                 })}
@@ -108,7 +108,7 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
             <tbody className="divide-y divide-border">
               {sortedEntries.map((m: BlacklistedMember , __testIdIndex64) => (
                 <tr key={m.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                  <td className="px-4 py-3 sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border">
+                  <td className="px-4 py-3 sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border">
                     <div className="flex items-center gap-2">
                       <div>
                         <Link

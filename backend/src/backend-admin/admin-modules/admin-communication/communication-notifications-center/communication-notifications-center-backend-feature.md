@@ -12,7 +12,7 @@ prod_ts_source_files: 17
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Communication Notifications Center — Backend Feature Contract (22 Sections)
@@ -93,3 +93,4 @@ Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth`
 
 ## 22. Version History
 - `2026-12-24` — Unit 20 implemented, wired into `AdminCommunicationModule`, and verified against disposable PostgreSQL (`62` tenant migrations).
+- `2026-12-29` — Deep FE+BE Unit 11 parity audit: added `NOTIFICATIONS_LIMITS.MAX_PAGE` (`10_000`) + `@Max` on `AdminNotificationsQueryDto.page`, replaced raw HTTP status literals in `command.controller.ts`, `mock-scenarios.ts`, and `service.spec.ts` with `HttpStatus.*`, added `MAX_PAGE` validation regression test.

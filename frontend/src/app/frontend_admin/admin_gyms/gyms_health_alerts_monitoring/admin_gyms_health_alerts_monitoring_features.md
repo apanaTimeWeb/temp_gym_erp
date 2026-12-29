@@ -3,7 +3,7 @@ feature: "gym_health_alerts_monitoring"
 owner_role: "admin"
 module_version: 24
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -285,3 +285,9 @@ The existing ADMIN_GYM_HEALTH_ALERTS_DISMISS_URL dynamic URL builder refuses emp
 - **UI, Z-Index, A11y & Error Isolation Fixes:** Fixed `page.tsx` dotted `getTranslations('gym-health-alerts.metadata')` → single-segment `getTranslations('gym-health-alerts')`. Converted `loading.tsx` to accessible async SC (`role="status"`, `aria-busy`, `aria-live`, `sr-only`, `h-11`). Added `role="status"` + `sr-only` to `KPIs` pending skeleton. Wrapped `KPIs`, `Filters`, and `Table` inside `AdminGymsHealthAlertsMonitoringSectionErrorBoundary.tsx` inside semantic `<main>` with `<h1>`. Fixed `ConfirmModal` `z-40`→`z-50`, removed dead `motion-safe:animate-in motion-safe:fade-in`, `h3`→`h2`. Fixed `Table` sticky corner `th` `z-30`→`z-20`, `thead` `z-20`→`z-10`, `max-h-[640px]`→`max-h-160`, added `min-w-200`, `tabular-nums`. Changed `NotFound` and `EmptyState` `h3`→`h2`.
 - **Contracts, Scenarios, Tests & i18n:** Replaced raw HTTP status codes with `StatusCodes` in `scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`) and `ApiResponse.test.ts`; aligned `host-stubs.d.ts` with `src/lib/api.ts` and `src/lib/display_value.ts`; added 4 EN/HI keys (`50/50` parity); added `AdminGymsHealthAlertsMonitoringSafeError.test.ts` and `AdminGymsHealthAlertsMonitoringSectionErrorBoundary.test.tsx`.
 - **Scope Metrics:** 71 total files / 66 code files / 48 business `.ts`/`.tsx` files (`overLimit: []`; split review remains noted for cohesive table+KPI+filter alerts feed). Backend OpenAPI contract, RBAC enforcement, `alerts` API prefix repair, and Playwright/browser runtime remain pending.
+
+## Combined Unit 30 Audit Repair (2026-12-29)
+- **P0 MSW/API Drift Fixed:** `AdminGymsHealthAlertsMonitoringMockHandlers.ts:21` updated from stale FE route `*/frontend_admin/admin_gyms/gyms_health_alerts_monitoring` to canonical `*/api/v1/admin/gym-health-alerts` with case-insensitive `severity` filtering; `AdminGymsHealthAlertsMonitoringScenarios.test.ts:20` aligned to `https://admin-scenario.test/api/v1/admin/gym-health-alerts`.
+- **P1 Design-System Z-Index & A11y Fixes:** `Table.tsx` sticky `th` `z-20→z-10`, sticky `tbody td` dropped `z-10`; `ConfirmModal.tsx` overlay `z-50→z-30` and added `Escape` key handler calling `onCancel()`.
+- **TS/Schema Parity & Regression Tests:** Added optional `branchId`, `branchName`, `status`, `resolvedAt` to `GymHealthAlert` matching Zod + BE `GymHealthAlertView`; cleaned duplicate comment in `MockFixtures.ts`; added `AdminGymsHealthAlertsMonitoringParityAndSticky.test.tsx`.
+- **BE Hardening:** Replaced raw numeric HTTP statuses (`200/400/401/403/404/500/504`) in `query.controller.ts` and `mock-scenarios.ts` with `HttpStatus.*`; added `class-validator` whitelist DTO test in `service.spec.ts`.

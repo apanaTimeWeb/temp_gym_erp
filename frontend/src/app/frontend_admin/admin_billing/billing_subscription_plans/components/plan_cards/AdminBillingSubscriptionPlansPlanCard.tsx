@@ -20,7 +20,7 @@ export default function AdminSubscriptionsManagementPlanCard({ plan, onUpgrade, 
   const t = useTranslations();
 
   const style = PLAN_TIER_STYLES[plan.tier];
-  const fmt = (v: number) => v === 0 ? t('subscriptions.AdminSubscriptionsPlanCard.customPrice') : AdminSubscriptionsFormatCurrency(v, undefined, locale);
+  const fmt = (v: number) => v === 0 ? t('subscriptions.AdminSubscriptionsPlanCard.customPrice') : AdminSubscriptionsFormatCurrency(v, plan.currency, locale);
 
   return (
     <div className={`relative bg-card border rounded-xl p-5 flex flex-col gap-4 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-1 hover:shadow-card ${plan.isCurrent ? 'border-primary shadow-card' : 'border-border'}`}>

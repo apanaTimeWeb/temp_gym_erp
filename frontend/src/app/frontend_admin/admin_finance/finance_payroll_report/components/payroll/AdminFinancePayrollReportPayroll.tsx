@@ -34,16 +34,20 @@ export default function AdminFinancePayrollReportPayroll() {
   const totalPaid = reportData.payrollSummary.reduce((s: number, r) => s + r.paid, 0);
   const totalPending = reportData.payrollSummary.reduce((s: number, r) => s + r.pending, 0);
   const totalAdvances = reportData.payrollSummary.reduce((s: number, r) => s + r.advances, 0);
+  const distinctCurrencies = new Set(reportData.payrollSummary.map((r) => r.currency).filter((c): c is string => Boolean(c)));
+  const summaryCurrency = distinctCurrencies.size === 1
+    ? Array.from(distinctCurrencies)[0]!
+    : ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE;
 
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: t('reports.AdminAuditRepair.totalPayroll'), value: AdminFinancePayrollReportFormatCurrency(totalPayroll, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-text-primary' },
-          { label: t('reports.AdminAuditRepair.paid'), value: AdminFinancePayrollReportFormatCurrency(totalPaid, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-success-text' },
-          { label: t('reports.AdminAuditRepair.pending'), value: AdminFinancePayrollReportFormatCurrency(totalPending, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-danger-text' },
-          { label: t('reports.AdminAuditRepair.advances'), value: AdminFinancePayrollReportFormatCurrency(totalAdvances, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-warning-text' },
+          { label: t('reports.AdminAuditRepair.totalPayroll'), value: AdminFinancePayrollReportFormatCurrency(totalPayroll, summaryCurrency, locale), color: 'text-text-primary' },
+          { label: t('reports.AdminAuditRepair.paid'), value: AdminFinancePayrollReportFormatCurrency(totalPaid, summaryCurrency, locale), color: 'text-success-text' },
+          { label: t('reports.AdminAuditRepair.pending'), value: AdminFinancePayrollReportFormatCurrency(totalPending, summaryCurrency, locale), color: 'text-danger-text' },
+          { label: t('reports.AdminAuditRepair.advances'), value: AdminFinancePayrollReportFormatCurrency(totalAdvances, summaryCurrency, locale), color: 'text-warning-text' },
         ].map(card => (
           <div key={card.label} className="bg-card rounded-xl border border-border p-4">
             <p className="text-xs font-medium text-secondary uppercase tracking-wider">{card.label}</p>
@@ -65,7 +69,7 @@ export default function AdminFinancePayrollReportPayroll() {
                   <th
                     key={h}
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
                     }`}
                   >
                     {t(h)}
@@ -76,9 +80,11 @@ export default function AdminFinancePayrollReportPayroll() {
             <tbody className="divide-y divide-border">
               {reportData.payrollSummary.length === 0 ? (
                 <tr><td colSpan={TABLE_COLUMN_COUNT}><AdminReportsEmptyState title={t('reports.admin_finance_payroll_report.text_9062d7cc94')} description={t('reports.admin_finance_payroll_report.auto_2a76b3d03a')} /></td></tr>
-              ) : reportData.payrollSummary.map((row , __testIdIndex62) => (
+              ) : reportData.payrollSummary.map((row , __testIdIndex62) => {
+                const rowCurrency = row.currency ?? ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE;
+                return (
                 <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                  <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
+                  <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <Link
                         href={`${ADMIN_FINANCE_PAYROLL_REPORT_ROUTES.branchesDirectory}?search=${encodeURIComponent(row.gymName)}`}
@@ -91,10 +97,10 @@ export default function AdminFinancePayrollReportPayroll() {
                     </div>
                   </td>
                   <td className="px-5 py-4 text-sm text-text-primary tabular-nums whitespace-nowrap">{row.totalStaff}</td>
-                  <td className="px-5 py-4 text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.totalPayroll, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
-                  <td className="px-5 py-4 text-sm text-success-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.paid, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
-                  <td className="px-5 py-4 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.pending, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
-                  <td className="px-5 py-4 text-sm text-warning-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.advances, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-5 py-4 text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.totalPayroll, rowCurrency, locale)}</td>
+                  <td className="px-5 py-4 text-sm text-success-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.paid, rowCurrency, locale)}</td>
+                  <td className="px-5 py-4 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.pending, rowCurrency, locale)}</td>
+                  <td className="px-5 py-4 text-sm text-warning-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.advances, rowCurrency, locale)}</td>
                   <td className="px-5 py-4 whitespace-nowrap">
                     {row.pending === 0
                       ? <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text" data-testid={`admin_reports-adminreportspayroll-status-1-map62-${__testIdIndex62}-1`}>{t('reports.admin_finance_payroll_report.text_3aab2cfaf7')}</span>
@@ -102,7 +108,8 @@ export default function AdminFinancePayrollReportPayroll() {
                     }
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

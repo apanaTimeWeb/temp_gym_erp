@@ -1,13 +1,18 @@
 // RESPONSIBILITY: Unit specs verifying status filter, BIGINT minor units, private pdf_object_key withholding, caching, RAG, and safe errors.
 // FLOW: Jest -> domain helpers & createSubInvoicesHarness() -> zero network/DB.
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { SUB_INVOICES_PAGINATION } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-invoices/subscription-invoices-constants/admin-billing-subscription-invoices.constants';
 import {
   parseInvoiceStatusFilter,
   toMinorString,
   toSafeMinorNumber,
 } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-invoices/subscription-invoices-domain/admin-billing-subscription-invoices.domain';
+import { ListSubscriptionInvoicesQueryDto } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-invoices/subscription-invoices-dto/admin-billing-subscription-invoices-query.dto';
 import {
   SubInvoicesInvalidStatusException,
   SubInvoicesQueryFailedException,
@@ -106,5 +111,20 @@ describe('admin-billing/billing-subscription-invoices Service & Domain', () => {
     await expect(harness.service.listInvoices({ page: 1, limit: 10 })).rejects.toThrow(
       SubInvoicesQueryFailedException,
     );
+  });
+
+  it('rejects unbounded pagination page above SUB_INVOICES_PAGINATION.MAX_PAGE', async () => {
+    const validDto = plainToInstance(ListSubscriptionInvoicesQueryDto, {
+      page: SUB_INVOICES_PAGINATION.MAX_PAGE,
+      limit: SUB_INVOICES_PAGINATION.MAX_LIMIT,
+    });
+    expect(await validate(validDto)).toHaveLength(0);
+
+    const overflowDto = plainToInstance(ListSubscriptionInvoicesQueryDto, {
+      page: SUB_INVOICES_PAGINATION.MAX_PAGE + 1,
+      limit: 10,
+    });
+    const errors = await validate(overflowDto);
+    expect(errors.some((e) => e.property === 'page' && e.constraints?.['max'])).toBe(true);
   });
 });

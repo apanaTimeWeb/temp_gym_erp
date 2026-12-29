@@ -5,7 +5,6 @@
 import { Clock, IndianRupee, TrendingDown, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import AdminNavigationLayoutStatCard from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/AdminFinancePayoutsManagementStatCard';
-import { PAYOUTS_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementConstants';
 import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
 import { AdminPayoutsFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payouts_management/utils/AdminFinancePayoutsManagementFormatCurrency';
 
@@ -47,7 +46,7 @@ export default function AdminFinancePayoutsManagementKPIs() {
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" data-testid="admin_payouts-adminpayoutskpis-summary">
       <AdminNavigationLayoutStatCard
         title={t('payouts.admin_payouts_kpis.auto_netProfit', { suffix: dateSuffix })}
-        value={AdminPayoutsFormatCurrency(kpis.totalNetProfit, PAYOUTS_DEFAULT_CURRENCY_CODE, locale)}
+        value={AdminPayoutsFormatCurrency(kpis.totalNetProfit, kpis.currency, locale)}
         change={t('payouts.admin_payouts_kpis.auto_afterDeductions')}
         changeType="up"
         icon={TrendingUp}
@@ -57,7 +56,7 @@ export default function AdminFinancePayoutsManagementKPIs() {
       />
       <AdminNavigationLayoutStatCard
         title={t('payouts.admin_payouts_kpis.auto_grossRevenue', { suffix: dateSuffix })}
-        value={AdminPayoutsFormatCurrency(kpis.totalGrossRevenue, PAYOUTS_DEFAULT_CURRENCY_CODE, locale)}
+        value={AdminPayoutsFormatCurrency(kpis.totalGrossRevenue, kpis.currency, locale)}
         change={t('payouts.admin_payouts_kpis.auto_allGymsCombined')}
         changeType="neutral"
         icon={IndianRupee}
@@ -67,7 +66,7 @@ export default function AdminFinancePayoutsManagementKPIs() {
       />
       <AdminNavigationLayoutStatCard
         title={t('payouts.admin_payouts_kpis.auto_totalExpenses', { suffix: dateSuffix })}
-        value={AdminPayoutsFormatCurrency(kpis.totalExpenses, PAYOUTS_DEFAULT_CURRENCY_CODE, locale)}
+        value={AdminPayoutsFormatCurrency(kpis.totalExpenses, kpis.currency, locale)}
         change={t('payouts.admin_payouts_kpis.auto_payrollOps')}
         changeType="down"
         icon={TrendingDown}

@@ -11,7 +11,7 @@ emitted_events: []
 routes:
   - GET /api/v1/admin/dashboard/fetchDashboardStats
 mock_scenarios_count: 8
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # `admin-dashboard/dashboard-overview` — Backend Feature Spec

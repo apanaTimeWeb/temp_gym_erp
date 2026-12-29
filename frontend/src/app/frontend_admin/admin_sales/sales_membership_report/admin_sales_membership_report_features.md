@@ -3,7 +3,7 @@ feature: "admin_sales_membership_report"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -36,7 +36,7 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `membershipReport` — source evidence: `membershipReport: ADMIN_SALES_MEMBERSHIP_REPORT_URL,`
+- `membershipReport` — `GET /api/v1/admin/sales/membership-report` (1:1 owned by `sales-membership-report`).
 - No additional business endpoints are owned by this leaf. Sales overview/referrals, all memberships, pending payments, and store-sales endpoints are owned by their respective sibling submodules.
 
 ## 5. Query Key Registry

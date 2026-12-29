@@ -3,19 +3,21 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { IsNull, type EntityManager } from 'typeorm';
+
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { ATTENDANCE_AUDIT_ENTITY } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-constants/admin-attendance-dashboard.constants';
+import { AttendanceNotFoundException } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-exceptions/admin-attendance-dashboard.exceptions';
 import {
   AttendanceRecordEntity,
   AttendanceSubjectType,
 } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-repositories/attendance-record.entity';
 
 import type { AttendanceAuditEventInput } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-types/admin-attendance-dashboard.types';
-import type { EntityManager } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 /** Write repository executing strictly inside caller-owned UnitOfWork transaction. */
@@ -28,7 +30,7 @@ export class AdminAttendanceDashboardWriteRepository {
     recordId: string,
   ): Promise<AttendanceRecordEntity | null> {
     return manager.getRepository(AttendanceRecordEntity).findOne({
-      where: { id: recordId, gymId, subjectType: AttendanceSubjectType.STAFF },
+      where: { id: recordId, gymId, subjectType: AttendanceSubjectType.STAFF, deletedAt: IsNull() },
       lock: { mode: 'pessimistic_write' },
     });
   }
@@ -49,9 +51,10 @@ export class AdminAttendanceDashboardWriteRepository {
     recordId: string,
     values: QueryDeepPartialEntity<AttendanceRecordEntity>,
   ): Promise<void> {
-    await manager
+    const res = await manager
       .getRepository(AttendanceRecordEntity)
-      .update({ id: recordId, gymId, subjectType: AttendanceSubjectType.STAFF }, values);
+      .update({ id: recordId, gymId, subjectType: AttendanceSubjectType.STAFF, deletedAt: IsNull() }, values);
+    if (!res.affected) throw new AttendanceNotFoundException();
   }
 
   /** Appends immutable outbox event + redacted audit log atomically inside the transaction. */

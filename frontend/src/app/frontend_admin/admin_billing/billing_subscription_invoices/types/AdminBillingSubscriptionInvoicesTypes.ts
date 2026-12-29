@@ -47,13 +47,22 @@ export interface Invoice {
   invoiceNo: string;
   date: string;
   dueDate: string;
+  paidAt?: string | null;
+  currency?: string;
   amount: number;
+  amountMinor?: string;
+  subtotalMinor?: string;
+  discountMinor?: string;
+  taxMinor?: string;
   status: InvoiceStatus;
+  invoiceType?: string;
   planName: string;
   billingCycle: BillingCycle;
   pdfUrl: string;
+  hasPdf?: boolean;
   taxAmount?: number;
   gstNumber?: string;
+  notes?: string | null;
 }
 
 export interface PaymentMethod {

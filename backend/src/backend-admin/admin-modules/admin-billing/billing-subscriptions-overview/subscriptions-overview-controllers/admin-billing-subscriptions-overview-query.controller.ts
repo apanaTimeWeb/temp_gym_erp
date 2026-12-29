@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only controller for GET fetchSubscription and GET fetchKPIs (Rules 12, 48, 83, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -36,7 +36,7 @@ export class AdminBillingSubscriptionsOverviewQueryController {
   @Get('fetchSubscription')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch active SaaS subscription details for caller gym (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: CurrentSubscriptionResponseDto })
+  @ApiResponse({ status: HttpStatus.OK, type: CurrentSubscriptionResponseDto })
   async fetchSubscription(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: SubscriptionOverviewQueryDto,
@@ -52,7 +52,7 @@ export class AdminBillingSubscriptionsOverviewQueryController {
   @Get('fetchKPIs')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch SaaS subscription KPIs for caller gym (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: SubscriptionKpisResponseDto })
+  @ApiResponse({ status: HttpStatus.OK, type: SubscriptionKpisResponseDto })
   async fetchKPIs(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: SubscriptionOverviewQueryDto,

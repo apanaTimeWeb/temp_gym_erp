@@ -44,7 +44,7 @@ export default function AdminHrPerformanceAnalyticsTable({
                   key={h.key}
                   scope="col"
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    index === 0 ? 'sticky start-0 z-20 bg-input border-e border-border' : ''
+                    index === 0 ? 'sticky start-0 z-10 bg-input border-e border-border' : ''
                   }`}
                   aria-sort={h.sortable ? (sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   data-testid={`admin_hr-admin_hr-performance-table-control-map41-${index}-1`}
@@ -69,7 +69,7 @@ export default function AdminHrPerformanceAnalyticsTable({
                 const statusCfg = PERFORMANCE_STATUS_CONFIG[staff.status];
                 return (
                   <tr key={staff.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">
+                    <td className="sticky start-0 bg-card border-e border-border px-4 py-3.5">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">
                           {staff.name.charAt(0)}

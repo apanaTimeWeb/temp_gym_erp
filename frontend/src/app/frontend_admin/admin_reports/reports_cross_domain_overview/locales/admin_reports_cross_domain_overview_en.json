@@ -33,8 +33,8 @@
     "chart": {
       "financialTitle": "Monthly Revenue vs Expenses vs Net Profit",
       "financialSubtitle": "Comparative revenue, operating expenses, and net profit across recent reporting months.",
-      "attendanceTitle": "Total Member & Staff Check-Ins",
-      "attendanceSubtitle": "Combined check-in volume logged across active branch entry gates.",
+      "attendanceTitle": "Total Member Check-Ins",
+      "attendanceSubtitle": "Member check-in volume logged across active branch entry gates.",
       "growthTitle": "New Member Enrollments vs Net Member Growth",
       "growthSubtitle": "Monthly enrollments compared with net membership retention.",
       "seriesRevenue": "Revenue",

@@ -10,13 +10,20 @@ export type GymPayoutStatus = 'paid' | 'pending' | 'processing';
 
 export interface GymPayout {
   gymId: string;
+  branchId?: string;
   gymName: string;
   month: string;
+  currency?: string;
   grossRevenue: number;
+  grossRevenueMinor?: string;
   staffPayroll: number;
+  staffPayrollMinor?: string;
   operationalExpenses: number;
+  operationalExpensesMinor?: string;
   platformFee: number;
+  platformFeeMinor?: string;
   netProfit: number;
+  netProfitMinor?: string;
   payoutStatus: GymPayoutStatus;
   paidOn?: string;
   approvedBy?: string;
@@ -28,21 +35,33 @@ export interface PnLEntry {
   gymId: string;
   gymName: string;
   month: string;
+  currency?: string;
   revenue: number;
+  revenueMinor?: string;
   cogs: number;
   grossProfit: number;
+  grossProfitMinor?: string;
   staffCost: number;
+  staffCostMinor?: string;
   rentUtilities: number;
   marketing: number;
   miscExpenses: number;
   ebitda: number;
+  ebitdaMinor?: string;
   tax: number;
+  taxMinor?: string;
   netProfit: number;
+  netProfitMinor?: string;
 }
 
 export interface PayoutsKPIData {
+  currency?: string;
+  hasMixedCurrencies?: boolean;
   totalNetProfit: number;
+  totalNetProfitMinor?: string;
   totalGrossRevenue: number;
+  totalGrossRevenueMinor?: string;
   totalExpenses: number;
+  totalExpensesMinor?: string;
   pendingPayouts: number;
 }

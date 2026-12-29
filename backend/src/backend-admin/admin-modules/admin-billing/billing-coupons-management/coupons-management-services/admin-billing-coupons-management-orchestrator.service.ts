@@ -107,7 +107,7 @@ export class AdminBillingCouponsManagementOrchestratorService {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/coupons', idempotencyKey, payload: { ...dto, code, assignedGyms: [...branches].sort() } },
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/coupons', idempotencyKey, payload: { ...dto, code, description, currency, assignedGyms: [...branches].sort() } },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
@@ -147,8 +147,15 @@ export class AdminBillingCouponsManagementOrchestratorService {
     const requestId = this.tenantContext.getRequestId();
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
+    const normalizedUpdatePayload = {
+      ...dto,
+      ...(dto.code !== undefined ? { code: sanitizePlainText(dto.code).toUpperCase() } : {}),
+      ...(dto.description !== undefined ? { description: sanitizePlainText(dto.description) } : {}),
+      ...(dto.currency !== undefined ? { currency: dto.currency.trim().toUpperCase() } : {}),
+      ...(dto.assignedGyms !== undefined ? { assignedGyms: Array.from(new Set(dto.assignedGyms.map((v) => v.trim()).filter(Boolean))).sort() } : {}),
+    };
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH /api/v1/admin/coupons/${couponId}`, idempotencyKey, payload: dto },
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH /api/v1/admin/coupons/${couponId}`, idempotencyKey, payload: normalizedUpdatePayload },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {

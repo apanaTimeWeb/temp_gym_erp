@@ -20,7 +20,6 @@ import {
   PAYOUT_STATUS_STYLES,
   PAYOUT_STATUS_VALUES,
   PAYOUT_SUMMARY_COLUMN_OPTIONS,
-  PAYOUTS_DEFAULT_CURRENCY_CODE,
   PAYOUTS_ITEMS_PER_PAGE,
 } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementConstants';
 import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
@@ -34,8 +33,8 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
   const locale = useLocale();
   const tableColumns = PAYOUT_SUMMARY_COLUMN_OPTIONS.map((column) => ({ ...column, label: t(column.labelKey) }));
 
-  const formatAmount = (val: number | undefined) =>
-    val == null || !Number.isFinite(val) ? '—' : AdminPayoutsFormatCurrency(val, PAYOUTS_DEFAULT_CURRENCY_CODE, locale);
+  const formatAmount = (val: number | undefined, currency?: string) =>
+    val == null || !Number.isFinite(val) ? '—' : AdminPayoutsFormatCurrency(val, currency, locale);
 
   const logic = useAdminPayoutsLogic();
 
@@ -99,7 +98,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                         scope="col"
                         aria-sort={logic.payoutSortKey === h.key ? (logic.payoutSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${
-                          __testIdIndex40 === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : isNumeric ? 'text-end' : 'text-start'
+                          __testIdIndex40 === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : isNumeric ? 'text-end' : 'text-start'
                         }`}
                       >
                         <button
@@ -132,7 +131,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                 ) : (
                   logic.payouts.map((p) => (
                     <tr key={`${p.gymId}-${p.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
+                      <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
                         <div className="flex items-center gap-1.5">
                           <Link
                             href={`${ADMIN_PAYOUTS_ROUTES.gymBranchDirectory}?search=${encodeURIComponent(p.gymName)}`}
@@ -146,19 +145,19 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{p.month}</td>
                       <td className="px-4 py-3 text-sm text-text-primary font-medium text-end tabular-nums whitespace-nowrap">
-                        <span>{formatAmount(p.grossRevenue)}</span>
+                        <span>{formatAmount(p.grossRevenue, p.currency)}</span>
                       </td>
                       <td className="px-4 py-3 text-sm text-danger-text text-end tabular-nums whitespace-nowrap">
-                        <span>{formatAmount(p.staffPayroll)}</span>
+                        <span>{formatAmount(p.staffPayroll, p.currency)}</span>
                       </td>
                       <td className="px-4 py-3 text-sm text-danger-text text-end tabular-nums whitespace-nowrap">
-                        <span>{formatAmount(p.operationalExpenses)}</span>
+                        <span>{formatAmount(p.operationalExpenses, p.currency)}</span>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary text-end tabular-nums whitespace-nowrap">
-                        <span>{formatAmount(p.platformFee)}</span>
+                        <span>{formatAmount(p.platformFee, p.currency)}</span>
                       </td>
                       <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums whitespace-nowrap">
-                        <span>{formatAmount(p.netProfit)}</span>
+                        <span>{formatAmount(p.netProfit, p.currency)}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span

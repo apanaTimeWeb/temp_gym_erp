@@ -4,6 +4,7 @@
 import 'reflect-metadata';
 
 import { HttpStatus } from '@nestjs/common';
+import { HEADERS_METADATA } from '@nestjs/common/constants';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -32,6 +33,8 @@ describe('SecurityPermissionsManagement contract & isolation', () => {
 
     expect(Reflect.getMetadata(ROLES_METADATA_KEY, AdminSecurityPermissionsManagementQueryController)).toEqual([UserRole.ADMIN]);
     expect(Reflect.getMetadata(ROLES_METADATA_KEY, AdminSecurityPermissionsManagementCommandController)).toEqual([UserRole.ADMIN]);
+    expect(Reflect.getMetadata(HEADERS_METADATA, queryCtrl.fetchPermissions)).toEqual([{ name: 'Cache-Control', value: 'no-store' }]);
+    expect(Reflect.getMetadata(HEADERS_METADATA, queryCtrl.fetchOverrides)).toEqual([{ name: 'Cache-Control', value: 'no-store' }]);
     expect(Reflect.getMetadata(IDEMPOTENT_METADATA_KEY, cmdCtrl.updateStaffPermission)).toBe(true);
     expect(Reflect.getMetadata(IDEMPOTENT_METADATA_KEY, cmdCtrl.resetToDefaults)).toBe(true);
 

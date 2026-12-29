@@ -12,7 +12,7 @@ prod_ts_source_files: 13
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Finance Salary Advance Management — Backend Feature Contract (22 Sections)
@@ -91,3 +91,5 @@ Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth`
 
 ## 22. Version History
 - `2026-12-24` — Unit 16 implemented, wired, and verified against disposable PostgreSQL (`58` tenant migrations).
+
+- `2026-12-29` — Unit 24 parity audit: replaced raw numeric HTTP status codes in `mock-scenarios.ts` and `service.spec.ts` with `HttpStatus.*`; added `class-validator` DTO test covering `CreateSalaryAdvanceDto` (`paymentMode` enum casing + `forbidNonWhitelisted`).

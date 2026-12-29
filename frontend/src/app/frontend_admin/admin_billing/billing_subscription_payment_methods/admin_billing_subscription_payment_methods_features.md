@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscription_payment_methods"
 owner_role: "admin"
-module_version: 2
+module_version: 3
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -37,11 +37,9 @@ portability_score: "NOT_VERIFIED"
 ## 4. API Contract
 
 - All routes and API endpoints are centralized in `config/admin_billing_subscription_payment_methods.url_config.ts` exporting strictly `ADMIN_SUBSCRIPTIONS_ROUTES` and `ADMIN_SUBSCRIPTIONS_API`:
-  - `ADMIN_SUBSCRIPTIONS_API.subscription`: `/admin/subscriptions/fetchSubscription`
-  - `ADMIN_SUBSCRIPTIONS_API.kpis`: `/admin/subscriptions/fetchKPIs`
-  - `ADMIN_SUBSCRIPTIONS_API.paymentMethods`: `/admin/subscriptions/fetchPaymentMethods`
-  - `ADMIN_SUBSCRIPTIONS_API.setDefaultPaymentMethod`: `/admin/subscriptions/setDefaultPaymentMethod`
-  - `ADMIN_SUBSCRIPTIONS_API.removePaymentMethod`: `/admin/subscriptions/removePaymentMethod`
+  - `ADMIN_SUBSCRIPTIONS_API.paymentMethods`: `/api/v1/admin/subscriptions/fetchPaymentMethods`
+  - `ADMIN_SUBSCRIPTIONS_API.setDefaultPaymentMethod`: `/api/v1/admin/subscriptions/setDefaultPaymentMethod`
+  - `ADMIN_SUBSCRIPTIONS_API.removePaymentMethod`: `/api/v1/admin/subscriptions/removePaymentMethod`
 
 ## 5. Query Key Registry
 
@@ -165,5 +163,12 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
   - `mocks/scenarios/admin_billing_subscription_payment_methods.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and `error` field on failure envelopes.
 - **Remaining honest `⚠️` / host-boundary gaps:**
   - `components/feedback/AdminBillingSubscriptionPaymentMethodsConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and payment methods share one confirmation queue.
-  - Pre-split sibling subscription endpoints/methods (`/fetchPlans`, `/fetchInvoices`, `/upgradePlan`, `/toggleAutoRenew`) remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
-  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.
+  - Pre-split sibling subscription helper/fixture files remain present (not imported by active API/UI client); not deleted to respect Rule 01/03.
+  - Full live NestJS boot/RBAC/401/403 HTTP roundtrip, `/api/v1` proxy, and Redis (`6379`) remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 06 Fresh Combined Audit & Repair (2026-12-29, v3)
+- **Business source file count (Rule 11c):** **47** counted `.ts`/`.tsx` files (excluding route stubs, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscription Payment Methods**: list masked methods, atomic set default, Type-to-Confirm `REMOVE`).
+- **Fixed in v3:**
+  - Upgraded pending loading state in `AdminBillingSubscriptionPaymentMethodsPaymentMethod.tsx` to accessible `motion-safe:animate-pulse` skeleton rows (`bg-skeleton-base`, `role="status"`, `aria-busy="true"`, `sr-only` label) and deduplicated `extractSafePaymentMethodErrorMessage` computation.
+  - Updated `AdminBillingSubscriptionPaymentMethodsMockHandlers.ts` to use `StatusCodes.*` (`BAD_REQUEST`/`NOT_FOUND`/`CONFLICT`/`INTERNAL_SERVER_ERROR`) and validate strict `{ id }` UUID payloads matching BE `PaymentMethodIdDto` (removed `body.paymentMethodId` fallback).
+  - Added regression test `tests/components/AdminBillingSubscriptionPaymentMethodsPaymentMethod.test.tsx` (uppercase `CARD`/`UPI`/`NETBANKING` Zod parsing, masked UPI idempotency, skeleton loader, active default remove guard, 5xx raw SQL error redaction).

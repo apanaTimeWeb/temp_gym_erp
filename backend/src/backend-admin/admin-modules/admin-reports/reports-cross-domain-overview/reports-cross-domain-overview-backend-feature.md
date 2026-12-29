@@ -10,7 +10,7 @@ core_infra_slots: "3/7"
 emitted_events: []
 consumed_events: []
 owned_tables: []
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 documentation_status: "current"
 ---
 
@@ -71,7 +71,7 @@ Zero mutations, zero emitted/consumed events (`emittedEvents: []`).
 1:1 nested EN/HI locale parity in `cross-domain-overview-locales/{en,hi}/admin-reports-cross-domain-overview-{messages,errors}.json`.
 
 ## 18. Repository Design
-Single clean `admin-reports-cross-domain-overview-read.repository.ts` (4 focused methods: `getTenantTimezone`, `existsBranch`, `fetchExecutiveSnapshot`, `fetchMonthlyTrends`, `fetchBranchBenchmarks`).
+Single clean `admin-reports-cross-domain-overview-read.repository.ts` (5 focused methods: `getTenantTimezone`, `existsBranch`, `fetchExecutiveSnapshot`, `fetchMonthlyTrends`, `fetchBranchBenchmarks`).
 
 ## 19. Core Dependency Budget
 Uses `3/7` approved core slots: `TenantContextService`, `TenantDataSourceManagerService`, `RedisCacheService`.

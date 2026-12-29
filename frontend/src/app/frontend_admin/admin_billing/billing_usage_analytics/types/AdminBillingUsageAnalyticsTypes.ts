@@ -16,6 +16,8 @@ export interface AdminUsageData {
   planTier: AdminUsagePlanTierName;
   billingCycleEnd: string;
   monthlyPrice: number;
+  monthlyPriceMinor?: string;
+  currency?: string;
   smsSent: number;
   smsLimit: number;
   databaseGb: number;
@@ -51,6 +53,7 @@ export interface AdminUsagePlanTier {
 
 export interface AdminUsagePlanCardProps {
   planTiers: readonly AdminUsagePlanTier[];
+  currency?: string;
   onRequestUpgrade: (planName: string) => Promise<void>;
   pendingUpgradePlan: string | null;
 }

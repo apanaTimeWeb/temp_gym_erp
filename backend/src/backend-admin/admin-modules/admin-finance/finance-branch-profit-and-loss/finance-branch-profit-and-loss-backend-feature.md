@@ -11,7 +11,7 @@ emitted_events: []
 routes:
   - GET /api/v1/admin/finance/branch-pnl
 mock_scenarios_count: 8
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # `admin-finance/finance-branch-profit-and-loss` — Backend Feature Spec
@@ -84,16 +84,15 @@ Reads from `branches`, `tenant_settings`, `payments`, `payment_refunds`, `expens
 - `FCR-117`..`FCR-119` logged in `backend/FRONTEND_CHANGE_REQUIRED.md` (zero FE edits).
 
 ## 20. Verification Evidence (Disposable PostgreSQL + Static + Unit)
-- `PROD_TS_COUNT=12`, `HYGIENE_SIBLING=0`, `CONSOLE=0`, `ANY=0`, `RAW_HTTP=0`, `BAD_EXP_FILTER=0`
+- `2026-12-29` Unit 15 parity pass: replaced raw HTTP status literals in `admin-finance-branch-profit-and-loss-mock-scenarios.ts` with `HttpStatus.*` and added `class-validator` DTO validation test to `admin-finance-branch-profit-and-loss.service.spec.ts`.
 - `npm run type-check` -> exit `0`
 - Scoped `eslint` -> exit `0`
 - `npm run build` -> exit `0`
-- `jest --runInBand src/backend-admin/admin-modules/admin-finance/finance-branch-profit-and-loss/` -> `2/2` suites, `5/5` tests passed
-- `npm run test:sql-parity` -> `102` migrations / `101` entity files / `97` tables PASSED
-- `npm run test:encoding` -> `2420` files clean UTF-8 without BOM
-- `npm run locales:merge` -> `118` EN + `118` HI locale files merged
-- Disposable PostgreSQL (`pg-verify-branch-pnl.js`): `TENANT_MIGRATIONS_RUN=65`, `ROWS=1`, `TZ=Asia/Kolkata`, `GROSS=100000`, `REF=10000`, `EXP=50000`, `MEM=50000`, `PT=15000`, `PROD=8000`, `RENT=25000`, `SAL=15000`, `UTIL=3000`, `MAINT=2000`, `MKT=5000`, `PG_VERIFY_BRANCH_PNL_OK=true`, `CLEANED_DISPOSABLE_DBS=true`
-- `FRONTEND_CLEAN=True`
+- `jest --runInBand src/backend-admin/admin-modules/admin-finance/finance-branch-profit-and-loss/` -> `2/2` suites, `6/6` tests passed
+- `npm run test:sql-parity` -> `125` migrations / `106` entity files / `102` tables PASSED
+- `npm run test:encoding` -> `4471` files clean UTF-8 without BOM
+- `npm run locales:merge` -> `244` EN + `244` HI locale files merged
+- Disposable PostgreSQL (`smart_gym_tenant_audit_disposable`, `BEGIN ... ROLLBACK`, IST month window): `rowCount=2`, `crossTenantLeaked=false`, `currency=INR`, `grossRevenueMinor=100000`, `refundsMinor=10000`, `netRevenueMinor=90000`, `expensesMinor=50000` (`PENDING`/`REJECTED` excluded), `netProfitMinor=40000`, `membershipMinor=50000`, `ptMinor=15000`, `productsMinor=8000`, `rentMinor=25000`, `salariesMinor=15000`, `utilitiesMinor=3000`, `maintenanceMinor=2000`, `marketingMinor=5000`
 
 ## 21. Known Environment Limits
 - Local Redis `6379` offline (`REDIS_ENABLED=false`); live `backend-auth` JWT HTTP roundtrip host-deferred; zero Selenium/E2E/API testing per user rule.

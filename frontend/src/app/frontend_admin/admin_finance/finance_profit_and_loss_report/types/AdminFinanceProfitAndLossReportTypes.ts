@@ -5,15 +5,23 @@ export type ReportDateRange = 'this_month' | 'last_month' | 'last_3_months' | 'l
 export type AdminFinanceProfitAndLossReportExportFormat = 'pdf' | 'csv';
 
 export interface PnLRow {
-gymId: string;
+  gymId: string;
   gymName: string;
+  currency?: string;
   revenue: number;
+  revenueMinor?: string;
   membershipRevenue: number;
+  membershipRevenueMinor?: string;
   storeRevenue: number;
+  storeRevenueMinor?: string;
   totalExpenses: number;
+  totalExpensesMinor?: string;
   staffCost: number;
+  staffCostMinor?: string;
   operationalCost: number;
+  operationalCostMinor?: string;
   netProfit: number;
+  netProfitMinor?: string;
   profitMargin: number;
 }
 
@@ -22,5 +30,15 @@ export interface AdminFinanceProfitAndLossReportExportParams extends AdminFinanc
 
 export interface PnLReportData {
   pnlSummary: PnLRow[];
-  kpis: { totalRevenue: number; totalExpenses: number; netProfit: number; totalPayroll: number };
+  kpis: {
+    currency?: string;
+    totalRevenue: number;
+    totalRevenueMinor?: string;
+    totalExpenses: number;
+    totalExpensesMinor?: string;
+    netProfit: number;
+    netProfitMinor?: string;
+    totalPayroll: number;
+    totalPayrollMinor?: string;
+  };
 }

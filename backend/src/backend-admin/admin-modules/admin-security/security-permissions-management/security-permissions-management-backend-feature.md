@@ -6,7 +6,7 @@ module_version: "1.0.0"
 database_target: "TENANT_DB"
 tenant_scope: "GYM_SCOPED"
 status: "SOURCE_COMPLETE_LOCAL_AND_PG_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # `security-permissions-management` — Backend Feature Documentation (22 Sections)
@@ -94,3 +94,4 @@ Contract spec (module isolation, RBAC, `@Idempotent()`, 19-key allowlist, 8-stat
 
 ## 22. Revision History
 - `1.0.0` (2026-12-23): Implemented full submodule + forward migration `1766480880000` for per-staff overrides.
+- `1.0.1` (2026-12-29, Unit 44 Combined Verification): Added `@Header('Cache-Control', 'no-store')` on both GET endpoints + metadata assertions in `contract.spec.ts`; verified live `smart_gym_master` (3 tables, `catalogCrossRows=0` pending `FCR-012` seed) and `smart_gym_tenant_audit_disposable` (`ON CONFLICT` upsert, soft-delete reset, `events_outbox` + `audit_logs`, `crossTenantLeaked=false`, rolled back).

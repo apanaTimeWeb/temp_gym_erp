@@ -7,18 +7,36 @@ import { ADMIN_PLANS_API } from '@/app/frontend_admin/admin_billing/billing_plan
 import type { Plan } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/types/AdminBillingPlansCatalogTypes';
 import { planSchema } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/schemas/AdminBillingPlansCatalogSchemas';
 
+function toWireTier(tier: string): string {
+  return tier.trim().toUpperCase();
+}
+
+function toWirePlanBody(body: Partial<Plan>): Record<string, unknown> {
+  return {
+    ...body,
+    ...(body.tier !== undefined ? { tier: toWireTier(body.tier) } : {}),
+  };
+}
+
 export const AdminPlansApi = {
   fetchAllPlans: async (params?: { search?: string; tier?: string; page?: number; limit?: number }) => {
     const query = new URLSearchParams();
-    Object.entries(params ?? {}).forEach(([key, value]) => { if (value !== undefined && value !== '') query.set(key, String(value)); });
+    Object.entries(params ?? {}).forEach(([key, value]) => {
+      if (value === undefined || value === '') return;
+      if (key === 'tier') {
+        query.set(key, toWireTier(String(value)));
+        return;
+      }
+      query.set(key, String(value));
+    });
     const suffix = query.toString() ? `?${query.toString()}` : '';
     return apiFetch<Plan[]>(`${ADMIN_PLANS_API.getAll}${suffix}`, { method: 'GET', dataSchema: z.array(planSchema) });
   },
   fetchPlanById: async (id: string) => apiFetch<Plan>(ADMIN_PLANS_API.getOne(id), { method: 'GET', dataSchema: planSchema }),
-  createPlan: async (body: Partial<Plan>, idempotencyKey: string) => apiFetch<Plan>(ADMIN_PLANS_API.create, { method: 'POST', body: JSON.stringify(body), dataSchema: planSchema,
+  createPlan: async (body: Partial<Plan>, idempotencyKey: string) => apiFetch<Plan>(ADMIN_PLANS_API.create, { method: 'POST', body: JSON.stringify(toWirePlanBody(body)), dataSchema: planSchema,
       headers: { 'Idempotency-Key': idempotencyKey }
 }),
-  updatePlan: async (id: string, body: Partial<Plan>, idempotencyKey: string) => apiFetch<Plan>(ADMIN_PLANS_API.updateContract, { method: 'POST', body: JSON.stringify({ id, ...body }), dataSchema: planSchema,
+  updatePlan: async (id: string, body: Partial<Plan>, idempotencyKey: string) => apiFetch<Plan>(ADMIN_PLANS_API.updateContract, { method: 'POST', body: JSON.stringify({ id, ...toWirePlanBody(body) }), dataSchema: planSchema,
       headers: { 'Idempotency-Key': idempotencyKey }
 }),
   deletePlan: async (id: string, idempotencyKey: string) => apiFetch<null>(ADMIN_PLANS_API.deleteContract, { method: 'DELETE', body: JSON.stringify({ id }), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: z.null() }),

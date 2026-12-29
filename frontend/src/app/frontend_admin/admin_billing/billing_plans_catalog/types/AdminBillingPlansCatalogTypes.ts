@@ -38,7 +38,7 @@ export interface PlansContextType {
 }
 
 export interface Plan {
-  id: string; name: string; tier: string;
+  id: string; name: string; tier: string; currency?: string;
   price1Month: number; price3Month: number;
   price6Month: number; price12Month: number; priceCustom?: number;
   features: string[]; isActive: boolean;
@@ -46,6 +46,7 @@ export interface Plan {
   joiningFee?: number;
   ptSessionsIncluded?: number;
   taxRate?: number;
+  taxRateBps?: number;
 }
 
 

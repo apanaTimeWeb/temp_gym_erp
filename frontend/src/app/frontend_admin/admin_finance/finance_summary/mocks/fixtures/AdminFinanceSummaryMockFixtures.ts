@@ -7,6 +7,7 @@ import type { Payment, Expense } from '@/app/frontend_admin/admin_finance/financ
 // RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin finance feature.
 
 export const MOCK_ADMIN_FINANCE_SUMMARY: FinanceSummary = {
+  currency: 'INR',
   totalRevenue: 5400000,
   monthlyRevenue: 1200000,
   pendingAmount: 350000,

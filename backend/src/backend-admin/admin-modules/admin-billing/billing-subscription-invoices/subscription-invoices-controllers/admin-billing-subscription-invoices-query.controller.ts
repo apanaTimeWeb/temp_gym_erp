@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only controller for GET /api/v1/admin/subscriptions/fetchInvoices (Rules 12, 48, 83, 94, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -30,7 +30,7 @@ export class AdminBillingSubscriptionInvoicesQueryController {
   @Get('fetchInvoices')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch paginated SaaS subscription invoices for caller gym (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: [SubscriptionInvoiceResponseDto] })
+  @ApiResponse({ status: HttpStatus.OK, type: [SubscriptionInvoiceResponseDto] })
   async fetchInvoices(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: ListSubscriptionInvoicesQueryDto,

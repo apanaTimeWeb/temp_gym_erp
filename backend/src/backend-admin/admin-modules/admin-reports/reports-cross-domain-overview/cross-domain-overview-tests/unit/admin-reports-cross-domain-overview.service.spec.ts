@@ -7,9 +7,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import { formatPeakWindowLabel } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-domain/admin-reports-cross-domain-overview.domain';
+import { CrossDomainOverviewQueryDto } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-dto/admin-reports-cross-domain-overview.dto';
 import { buildCrossDomainHarness } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-tests/harness/reports-cross-domain-overview.harness';
 
 import type { CrossDomainHarness } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-tests/harness/reports-cross-domain-overview.harness';
@@ -92,5 +96,34 @@ describe('AdminReportsCrossDomainOverviewQueryService & Controller', () => {
   it('maps unexpected DB errors to safe 500 without leaking SQL details', async () => {
     harness.readRepo.fetchExecutiveSnapshot.mockRejectedValueOnce(new Error('secret SQL leak'));
     await expect(harness.service.fetchOverview({})).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('validates CrossDomainOverviewQueryDto bounds, UUID/all branch filter, format, and whitelisting', async () => {
+    const opts = { whitelist: true, forbidNonWhitelisted: true };
+
+    const validAll = plainToInstance(CrossDomainOverviewQueryDto, { months: '6', branchId: 'all', format: 'rag' });
+    expect(await validate(validAll, opts)).toHaveLength(0);
+
+    const validUuid = plainToInstance(CrossDomainOverviewQueryDto, {
+      months: '12',
+      branchId: '11111111-1111-4111-8111-111111111111',
+      format: 'json',
+    });
+    expect(await validate(validUuid, opts)).toHaveLength(0);
+
+    const badMonths = plainToInstance(CrossDomainOverviewQueryDto, { months: '13' });
+    expect((await validate(badMonths, opts)).map((e) => e.property)).toContain('months');
+
+    const badZeroMonths = plainToInstance(CrossDomainOverviewQueryDto, { months: '0' });
+    expect((await validate(badZeroMonths, opts)).map((e) => e.property)).toContain('months');
+
+    const badBranch = plainToInstance(CrossDomainOverviewQueryDto, { branchId: 'not-a-uuid' });
+    expect((await validate(badBranch, opts)).map((e) => e.property)).toContain('branchId');
+
+    const badFormat = plainToInstance(CrossDomainOverviewQueryDto, { format: 'csv' });
+    expect((await validate(badFormat, opts)).map((e) => e.property)).toContain('format');
+
+    const extraProp = plainToInstance(CrossDomainOverviewQueryDto, { gymId: 'spoofed' });
+    expect((await validate(extraProp, opts)).some((e) => e.property === 'gymId')).toBe(true);
   });
 });

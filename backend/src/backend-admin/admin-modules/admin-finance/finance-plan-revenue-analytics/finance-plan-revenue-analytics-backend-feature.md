@@ -11,7 +11,7 @@ emitted_events: []
 routes:
   - GET /api/v1/admin/plans/fetchPlanRevenue
 mock_scenarios_count: 8
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # `admin-finance/finance-plan-revenue-analytics` — Backend Feature Spec
@@ -96,3 +96,4 @@ Reads from `membership_plans`, `member_subscriptions`, `tenant_settings`. Zero w
 
 ## 22. Rollback & Ownership Safety
 - Additive mount inside `AdminFinanceModule`; zero edits to base migrations or sibling modules.
+- `2026-12-29` — Unit 21 parity audit: replaced raw numeric HTTP status codes in `mock-scenarios.ts` with `HttpStatus.*`; added `class-validator` DTO test covering `PlanRevenueQueryDto` (`forbidNonWhitelisted`).

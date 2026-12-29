@@ -3,7 +3,7 @@ feature: "admin_finance_staff_dues_management"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -178,3 +178,8 @@ Mock-only guard rejects invalid financial mutation amounts before modifying in-m
 - **Z-index, Motion, A11y & Fail-Closed Confirm:** Upgraded `ConfirmModal` to `z-50`, replaced `h3` with `h2`, removed dead `motion-safe:animate-in motion-safe:fade-in`. Updated `NotFound` to `h2` and `DueTable` warning heading from `h4` to `h2`. Made `loading.tsx` an async SC with `role="status"`, `aria-busy="true"`, `aria-live="polite"`, and `sr-only`. Added `role="status"` to `KPIs` skeleton, `motion-reduce:hidden` to `DueTable` submit spinner, `tabular-nums` + single-pass due summary count/sum, reused `maxAmount`, and inline `role="alert"` + Retry button when `staffStatus === 'error'`. Switched `useAdminNavigationLayoutConfirm` fallback from fail-open (`true`) to fail-closed (`false`).
 - **Contracts & Mocks:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts` (1-arg `displayValue`). Updated `mocks/scenarios/admin_finance_staff_dues_management.scenarios.ts` to use `StatusCodes`, UUIDv4 `requestId`, and `error` on failure envelopes. Updated `ApiResponse.test.ts` to use `StatusCodes`.
 - **Verification Scope:** 87 total files / 56 business `.ts`/`.tsx` files; `overLimit: []`. Backend contract verification, currency ISO source (`INR` default), cross-domain `/admin/hr/*` endpoints, and Playwright/browser runtime remain pending.
+
+### Unit 25 Deep Integration Parity Repair (2026-12-29)
+- Fixed **P0 live `400` crash on `POST /api/v1/admin/hr/dues/pay`**: `admin_finance_staff_dues_management_api.ts` now normalizes UI `paymentMode` labels (`'Bank Transfer'→'BANK_TRANSFER'`, `'Cash'→'CASH'`, `'UPI'→'UPI'`, `'Cheque'→'CHEQUE'`, `'Online Gateway'→'ONLINE_GATEWAY'`) and allowlists strictly BE `PayStaffDueDto` keys under `ValidationPipe forbidNonWhitelisted: true`.
+- Fixed **P1 `ConfirmModal` z-index**: `AdminFinanceStaffDuesManagementConfirmModal.tsx` overlay changed from `z-50` to design-system `z-30`.
+- Added `tests/components/AdminFinanceStaffDuesParityAndZIndex.test.tsx`.

@@ -3,7 +3,7 @@ feature: "finance_payouts_management"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -287,3 +287,12 @@ Untrusted page changes from the URL synchronization adapter now accept only posi
 - Corrected stale Section 21 imports inventory.
 - **Business file count:** 52 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (79 total files) — retains `PASS_COHESIVE_WORKFLOW_EXCEPTION` (single canonical route switching Summary & P&L views).
 - **Known open gaps (`⚠️`):** `PAYOUT_MONTH_OPTIONS` (`2026-03..2026-06`) and `PAYOUT_GYM_OPTIONS` (`g1..g4`) are static hardcoded dropdown options (`CONTRACT_MISSING` lookup endpoint); `PAYOUTS_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); payout backend status enum ambiguous; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.
+
+### Unit 18 Deep Parity Audit & Fixes (2026-12-29)
+- **Fixed P0 Zod crash on live BE DTO (`Schemas.ts` + `Types.ts`):** BE emits `null` for `paidOn`/`approvedBy`/`approvedAt`/`rejectionReason`, which failed `gymPayoutSchema` on live `/api/v1/admin/payouts` responses. Added nullable transforms plus optional `currency` & `*Minor` fields on `GymPayout`, `PnLEntry`, `PayoutsKPIData`, and `pnLEntrySchema`.
+- **Fixed P0 status enum parity (`api.ts` + `MockHandlers.ts`):** uppercased `status` query param in `buildQuery()` to match BE `PayoutStatusFilter` (`ALL|PENDING|PROCESSING|PAID|FAILED`).
+- **Removed hardcoded `PAYOUTS_DEFAULT_CURRENCY_CODE` (`KPIs.tsx`, `SummaryTable.tsx`, `PnLStatement.tsx`, `PnLStatementCell.tsx`):** threaded `kpis.currency`, `p.currency`, and `row.currency` directly into `AdminPayoutsFormatCurrency`.
+- **Fixed sticky table z-index layering on BOTH tables (`SummaryTable.tsx` & `PnLStatement.tsx`):** corner header `th` `z-20 -> z-10`, body sticky `td` dropped `z-10`.
+- **Fixed misplaced KPI i18n keys (`en.json` & `hi.json`):** moved orphaned root `admin_payouts_kpis.{auto_afterDeductions,auto_allGymsCombined,auto_payrollOps,auto_awaitingTransfer}` inside `payouts.admin_payouts_kpis` (caught via live Playwright check).
+- **Updated mocks & added regression test:** added `currency: 'INR'` to `MOCK_PAYOUTS`, `MOCK_PNL`, `MOCK_PAYOUTS_KPI`; added `tests/components/AdminFinancePayoutsParityAndSticky.test.tsx`.
+- **Remaining honest gaps (`⚠️`):** `PAYOUT_MONTH_OPTIONS` (`2026-03..2026-06`) and `PAYOUT_GYM_OPTIONS` static UUIDs (`CONTRACT_MISSING` lookup endpoint); live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.

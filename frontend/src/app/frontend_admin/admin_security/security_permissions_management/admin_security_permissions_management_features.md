@@ -3,7 +3,7 @@ feature: "permissions_management"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -39,7 +39,7 @@ The Admin Permissions module provides administrative visibility and controlled s
 - **URL config:** `config/admin_security_permissions_management.url_config.ts`
 - **Canonical route from config:** `/frontend_admin/admin_security/security_permissions_management`
 - **Main view imported by page.tsx:** `admin_security/security_permissions_management/components/main_view/AdminSecurityPermissionsManagementMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_security/security_permissions_management`, `/frontend_admin/admin_security/security_permissions_management`, `/admin/permissions/overrides`
+- **URL literals in config:** `/frontend_admin/admin_security/security_permissions_management`, `/api/v1/admin/permissions`, `/api/v1/admin/permissions/overrides`, `/api/v1/admin/permissions/:staffId`, `/api/v1/admin/permissions/:staffId/reset`
 
 ## 4. API Contract
 
@@ -54,7 +54,10 @@ The Admin Permissions module provides administrative visibility and controlled s
 - `resetToDefaults`
 
 **Endpoint literals in the feature URL config:**
-- `/admin/permissions/overrides`
+- `GET /api/v1/admin/permissions`
+- `GET /api/v1/admin/permissions/overrides`
+- `PATCH /api/v1/admin/permissions/:staffId`
+- `POST /api/v1/admin/permissions/:staffId/reset`
 
 **Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
 

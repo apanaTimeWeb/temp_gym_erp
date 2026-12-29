@@ -48,7 +48,7 @@ export default function AdminSalesAnalyticsOverview() {
       <>
         <div className="rounded-xl border border-border bg-card p-5 shadow-card">
           <h2 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_762e600e5f')}</h2>
-          <ReactApexChart type="bar" height={288} options={{ chart: { toolbar: { show: false } }, xaxis: { categories: months, labels: { style: { colors: ADMIN_CHART_THEME.textSecondary } } }, yaxis: { labels: { formatter: (value: number) => formatKPI(value, locale) } }, dataLabels: { enabled: false }, grid: { borderColor: ADMIN_CHART_THEME.border }, tooltip: { y: { formatter: (value: number) => AdminSalesFormatCurrency(value, undefined, locale) } } }} series={[{ name: t('sales.admin_sales_overview.series_revenue'), data: revenue }]} />
+          <ReactApexChart type="bar" height={288} options={{ chart: { toolbar: { show: false } }, xaxis: { categories: months, labels: { style: { colors: ADMIN_CHART_THEME.textSecondary } } }, yaxis: { labels: { formatter: (value: number) => formatKPI(value, locale) } }, dataLabels: { enabled: false }, grid: { borderColor: ADMIN_CHART_THEME.border }, tooltip: { y: { formatter: (value: number, opts?: { dataPointIndex?: number }) => AdminSalesFormatCurrency(value, overviewData[opts?.dataPointIndex ?? 0]?.currency ?? overviewData[0]?.currency, locale) } } }} series={[{ name: t('sales.admin_sales_overview.series_revenue'), data: revenue }]} />
         </div>
         <div className="rounded-xl border border-border bg-card p-5 shadow-card">
           <h2 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_c7474256e3')}</h2>
@@ -59,7 +59,7 @@ export default function AdminSalesAnalyticsOverview() {
     <div className="rounded-xl border border-border bg-card p-5 shadow-card">
       <h2 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_6f62ec7108')}</h2>
       {referralStatus === 'pending' ? <div className="h-56 rounded-lg bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" aria-busy="true" /> : referralStatus === 'error' ? errorState(referralError || t('sales.admin_sales_overview.text_41bdcad919'), retryReferrals) : referralData.length === 0 ? <p className="py-10 text-center text-secondary">{t('sales.admin_sales_overview.auto_noReferralData')}</p> : (
-        <ReactApexChart type="donut" height={256} options={{ labels: pieLabels, chart: { toolbar: { show: false } }, legend: { position: 'bottom' }, dataLabels: { enabled: false }, tooltip: { y: { formatter: (value: number) => AdminSalesFormatCurrency(value, undefined, locale) } } }} series={pieSeries} />
+        <ReactApexChart type="donut" height={256} options={{ labels: pieLabels, chart: { toolbar: { show: false } }, legend: { position: 'bottom' }, dataLabels: { enabled: false }, tooltip: { y: { formatter: (value: number, opts?: { dataPointIndex?: number }) => AdminSalesFormatCurrency(value, referralData[opts?.dataPointIndex ?? 0]?.currency ?? referralData[0]?.currency, locale) } } }} series={pieSeries} />
       )}
     </div>
   </div>;

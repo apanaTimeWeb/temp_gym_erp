@@ -34,9 +34,8 @@ Provides paginated retail store orders (with batched line items and masked custo
 - `store_order_items` (`order_id`, `id`, `product_id`, `quantity`, `unit_price_minor`, `line_total_minor`)
 - `store_products` (`id`, `sku`, `name`, `price_minor`, `currency`, `stock_qty`, `is_active`)
 
-## 5. Honest Schema Gaps (Rule 03)
-- `store_orders` lacks a `method` column -> `method: 'UNSPECIFIED'`, `methodAvailable: false` (`FCR-169`).
-- `store_products` lacks a `category` column -> `category: 'GENERAL'`, `categoryAvailable: false` (`FCR-169`).
+## 5. Schema Columns & Nullability
+- `store_orders.method` and `store_products.category` are now selected directly from live `TENANT_DB` (nullable `method` falls back to `'UNSPECIFIED'` with `methodAvailable: false`; blank `category` falls back to `'GENERAL'`).
 - Zero sibling DDL modifications (Rule 39A ownership belongs to `manager-sales-billing`).
 
 ## 6. Financial Integrity (Rule 118)
@@ -97,3 +96,8 @@ Provides paginated retail store orders (with batched line items and masked custo
 
 ## 22. Known Deferred / Environment Limits
 - Local Redis `6379` down (`REDIS_ENABLED=false`); live `backend-auth` JWT HTTP roundtrip & FE coordinated edits deferred (`FCR-167..170`).
+
+## Unit 42 Combined Verification (2026-12-29)
+- Unified `resolveSafeTimezone()` across `custom` and preset windows in `admin-sales-store-sales.domain.ts`.
+- Updated §5 to reflect live `store_orders.method` & `store_products.category` column reads.
+- Added `forbidNonWhitelisted` (`gymId` spoof) & custom-range invalid-timezone tests in `contract.spec.ts`.

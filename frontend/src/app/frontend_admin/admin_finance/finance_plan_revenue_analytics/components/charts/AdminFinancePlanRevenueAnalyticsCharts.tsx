@@ -23,6 +23,10 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 export default function AdminFinancePlanRevenueAnalyticsCharts({ data }: AdminPlansRevenueChartsProps) {
   const locale = useLocale();
   const t = useTranslations();
+  const distinctCurrencies = new Set(data.map((d) => d.currency).filter((c): c is string => Boolean(c)));
+  const chartCurrency = distinctCurrencies.size === 1
+    ? Array.from(distinctCurrencies)[0]!
+    : ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE;
 
   const chartOptions: ApexCharts.ApexOptions = {
     chart: {
@@ -38,7 +42,7 @@ export default function AdminFinancePlanRevenueAnalyticsCharts({ data }: AdminPl
     responsive: [{ breakpoint: 640, options: { legend: { position: 'bottom' } } }],
     tooltip: {
       y: {
-        formatter: (val) => AdminPlansFormatCurrency(val ?? 0, ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE, locale),
+        formatter: (val) => AdminPlansFormatCurrency(val ?? 0, chartCurrency, locale),
       },
     },
   };

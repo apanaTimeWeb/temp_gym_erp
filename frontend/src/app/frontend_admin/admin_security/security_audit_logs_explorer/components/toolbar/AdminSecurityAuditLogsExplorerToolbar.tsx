@@ -7,6 +7,7 @@
  * @dependencies Consumes useAdminAuditLogsLogic, AdminAuditLogsConstants, AdminNavigationLayoutSearchableDropdown.
  * @edge-case Preserves the owning feature's documented loading, empty, error, permission, and recovery states without taking API ownership.
  */
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Download, Loader2, RotateCcw, Search } from 'lucide-react';
 import { useAdminAuditLogsLogic } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerLogic';
@@ -29,8 +30,18 @@ export default function AdminSecurityAuditLogsExplorerToolbar() {
     dateFrom, setDateFrom, dateTo, setDateTo, isExporting, exportAuditLogs,
   } = useAdminAuditLogsLogic();
   const actorOptions = [{ value: 'all', label: t('audit_logs.AdminAuditRepair.allActors') }, ...actors.map((actor) => ({ value: actor, label: redactAdminAuditText(actor) }))];
+  const [searchDraft, setSearchDraft] = useState(actorFilter === 'all' ? '' : actorFilter);
+  useEffect(() => {
+    setSearchDraft(actorFilter === 'all' ? '' : actorFilter);
+  }, [actorFilter]);
+  useEffect(() => {
+    const next = searchDraft.trim() ? searchDraft.trim() : 'all';
+    if (next === actorFilter) return;
+    const timer = window.setTimeout(() => setActorFilter(next), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchDraft, actorFilter, setActorFilter]);
   const reset = () => {
-    setActorFilter('all'); setActionFilter('all'); setEntityFilter('all'); setDateFrom(''); setDateTo('');
+    setSearchDraft(''); setActorFilter('all'); setActionFilter('all'); setEntityFilter('all'); setDateFrom(''); setDateTo('');
   };
   const dirty = actorFilter !== 'all' || actionFilter !== 'all' || entityFilter !== 'all' || Boolean(dateFrom || dateTo);
 
@@ -42,8 +53,8 @@ export default function AdminSecurityAuditLogsExplorerToolbar() {
           <input
             type="text"
             placeholder={t('audit_logs.admin_audit_logs_toolbar.text_70dcc312af')}
-            value={actorFilter === 'all' ? '' : actorFilter}
-            onChange={(e) => setActorFilter(e.target.value.trim() ? e.target.value : 'all')}
+            value={searchDraft}
+            onChange={(e) => setSearchDraft(e.target.value)}
             aria-label={t('audit_logs.admin_audit_logs_toolbar.text_30c9e16a86')}
             className="min-h-11 w-full rounded-lg border border-border bg-input ps-10 pe-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out"
             data-testid="admin_audit_logs-admin_audit_logs-toolbar-search"

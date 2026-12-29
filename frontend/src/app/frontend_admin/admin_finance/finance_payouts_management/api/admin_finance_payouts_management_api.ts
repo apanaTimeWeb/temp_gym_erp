@@ -15,7 +15,9 @@ import { adminPayoutsManagementApiFetch as apiFetch } from '@/app/frontend_admin
 function buildQuery(params?: AdminPayoutsQueryParams): string {
   const query = new URLSearchParams();
   Object.entries(params ?? {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== 'all') query.set(key, String(value));
+    if (value !== undefined && value !== 'all') {
+      query.set(key, key === 'status' ? String(value).toUpperCase() : String(value));
+    }
   });
   const serialized = query.toString();
   return serialized ? `?${serialized}` : '';

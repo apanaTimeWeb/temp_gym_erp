@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { IsNull } from 'typeorm';
+
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -10,6 +12,7 @@ import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { PLANS_AUDIT_ENTITY } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-constants/admin-billing-plans-catalog.constants';
+import { PlansNotFoundException } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-exceptions/admin-billing-plans-catalog.exceptions';
 import { MembershipPlanEntity } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-repositories/membership-plan.entity';
 
 import type { PlanAuditEventInput } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-types/admin-billing-plans-catalog.types';
@@ -26,7 +29,7 @@ export class AdminBillingPlansCatalogWriteRepository {
     planId: string,
   ): Promise<MembershipPlanEntity | null> {
     return manager.getRepository(MembershipPlanEntity).findOne({
-      where: { id: planId, gymId },
+      where: { id: planId, gymId, deletedAt: IsNull() },
       lock: { mode: 'pessimistic_write' },
     });
   }
@@ -40,14 +43,17 @@ export class AdminBillingPlansCatalogWriteRepository {
     return String(res.identifiers[0]?.id ?? '');
   }
 
-  /** Updates an existing plan strictly by `(id, gymId)`. */
+  /** Updates an active plan strictly by `(id, gymId, deletedAt IS NULL)` and fails with 404 on 0 affected rows. */
   async updatePlan(
     manager: EntityManager,
     gymId: string,
     planId: string,
     values: QueryDeepPartialEntity<MembershipPlanEntity>,
   ): Promise<void> {
-    await manager.getRepository(MembershipPlanEntity).update({ id: planId, gymId }, values);
+    const res = await manager
+      .getRepository(MembershipPlanEntity)
+      .update({ id: planId, gymId, deletedAt: IsNull() }, values);
+    if (!res.affected) throw new PlansNotFoundException();
   }
 
   /** Soft-deletes a plan strictly scoped by `(id, gymId)` preserving historical subscriptions. */

@@ -3,7 +3,7 @@ feature: "admin_finance_staff_ledger_management"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -161,3 +161,8 @@ Inbound route query `page` and outbound `setCurrentPage` now share an autonomous
 - **Single-Segment i18n & Standalone Parity:** Added standalone `admin_finance_staff_ledger_management` keys to EN and HI locale JSONs (313/313 keys, exact parity) and removed dotted `useTranslations('hr.HrError')` calls in `Logic.ts` and `LedgerLogic.ts`, plus aligned `SearchableDropdown`, `ConfirmModal`, `NotFound`, and `TableSkeleton` to standalone keys.
 - **Contracts & Mocks:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts` (1-arg `displayValue`). Updated `mocks/scenarios/admin_finance_staff_ledger_management.scenarios.ts` to use `StatusCodes`, UUIDv4 `requestId`, and `error` on failure envelopes. Updated `ApiResponse.test.ts` to use `StatusCodes`.
 - **Verification Scope:** 83 total files / 56 business `.ts`/`.tsx` files; `overLimit: []`. Backend contract verification, currency ISO source (`INR` default), cross-domain `/admin/hr/*` endpoints, page-local ledger sort, and Playwright/browser runtime remain pending.
+
+### Unit 26 Deep Integration Parity Repair (2026-12-29)
+- Added optional `currency` (and `hasMixedCurrencies` on summary) to `FinanceStaffLedgerSummary` and `LedgerEntry` types; updated `KPIs.tsx` and `LedgerTable.tsx` to format amounts using authoritative row/summary `.currency` before `INR` fallback.
+- Fixed sticky/modal layering: `ConfirmModal` `z-50→z-30`, `LedgerTable` sticky `th` `z-20→z-10`, sticky body `td` dropped `z-10` (kept `SearchableDropdown` portal `z-40`).
+- Added `currency: 'INR'` / `hasMixedCurrencies: false` to MSW handlers and added `tests/components/AdminFinanceStaffLedgerParityAndSticky.test.tsx`.

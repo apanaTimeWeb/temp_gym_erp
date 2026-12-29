@@ -10,9 +10,11 @@ export type PnlSortDirection = 'asc' | 'desc';
 export interface BranchRevenueBreakdown { memberships: number; ptSessions: number; products: number; other: number; }
 export interface BranchExpenseBreakdown { rent: number; salaries: number; utilities: number; maintenance: number; marketing: number; }
 export interface BranchPnlRecord {
-  branchId: string; branchName: string; location: string; revenue: number; expenses: number; netProfit: number; marginPct: number;
+  branchId: string; branchName: string; location: string; currency?: string;
+  revenue: number; revenueMinor?: string; expenses: number; expensesMinor?: string;
+  netProfit: number; netProfitMinor?: string; marginPct: number;
   status: BranchPnlStatus; momDelta: number; revenueBreakdown: BranchRevenueBreakdown; expenseBreakdown: BranchExpenseBreakdown;
 }
 export interface BranchPnlAggregates {
-  totalRevenue: number; totalExpenses: number; totalNetProfit: number; overallMarginPct: number; profitableBranches: number; lossMakingBranches: number;
+  totalRevenue: number; totalExpenses: number; totalNetProfit: number; overallMarginPct: number; profitableBranches: number; lossMakingBranches: number; currency?: string;
 }

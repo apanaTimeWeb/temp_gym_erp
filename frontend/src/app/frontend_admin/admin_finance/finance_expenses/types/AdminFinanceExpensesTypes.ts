@@ -68,7 +68,10 @@ export interface FinanceSummary {
 
 export interface Expense {
   id: string;
+  currency?: string;
   amount: number;
+  amountMinor?: string | number;
+  taxAmountMinor?: string | number;
   category: string;
   branchId: string;
   branchName?: string;

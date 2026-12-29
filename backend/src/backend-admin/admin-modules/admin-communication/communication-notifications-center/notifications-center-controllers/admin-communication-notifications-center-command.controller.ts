@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for PATCH /read-all and /:id/read enforcing Rule 103 UUIDv4 Idempotency-Key (Rules 12, 44, 48, 83, 103).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> CommandController -> Orchestrator -> ApiSuccess.
 
-import { Controller, Headers, Param, Patch, Res } from '@nestjs/common';
+import { Controller, Headers, HttpStatus, Param, Patch, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -35,7 +35,7 @@ export class AdminCommNotifsCommandController {
   @Patch('read-all')
   @ApiHeader({ name: 'Idempotency-Key', required: true })
   @ApiOperation({ summary: 'Mark all unread notifications as read for caller user and gym (data: null)' })
-  @ApiResponse({ status: 200 })
+  @ApiResponse({ status: HttpStatus.OK })
   async markAllRead(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
@@ -54,7 +54,7 @@ export class AdminCommNotifsCommandController {
   @Patch(':id/read')
   @ApiHeader({ name: 'Idempotency-Key', required: true })
   @ApiOperation({ summary: 'Mark a single notification as read for caller user and gym' })
-  @ApiResponse({ status: 200, type: AdminNotificationResponseDto })
+  @ApiResponse({ status: HttpStatus.OK, type: AdminNotificationResponseDto })
   async markRead(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('id') id: string,

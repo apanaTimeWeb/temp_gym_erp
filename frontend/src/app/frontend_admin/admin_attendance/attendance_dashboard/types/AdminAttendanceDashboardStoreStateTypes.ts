@@ -13,6 +13,10 @@ export interface AdminAttendanceStoreState {
   setBranchFilter: (s: string) => void;
   dateRange: DateRangeFilter;
   setDateRange: (d: DateRangeFilter) => void;
+  startDate: string;
+  setStartDate: (d: string) => void;
+  endDate: string;
+  setEndDate: (d: string) => void;
   currentPage: number;
   setCurrentPage: (p: number) => void;
   visibleColumns: string[];

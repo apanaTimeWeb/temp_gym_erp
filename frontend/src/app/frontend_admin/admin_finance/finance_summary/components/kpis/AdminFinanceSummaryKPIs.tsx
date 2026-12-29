@@ -52,12 +52,13 @@ export default function AdminFinanceOverviewKPIs() {
     return t('finance.AdminAuditRepair.monthlyRevenue');
   })();
 
+  const summaryCurrency = summary.currency ?? ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE;
   const kpis = [
-    { label: t('finance.AdminAuditRepair.totalRevenue'), value: AdminFinanceFormatCurrency(summary.totalRevenue, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale), icon: TrendingUp, colorClass: 'text-success-text', bgClass: 'bg-success-bg', topBar: 'from-success via-primary to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.payments },
-    { label: periodRevenueLabel, value: AdminFinanceFormatCurrency(summary.monthlyRevenue, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale), icon: IndianRupee, colorClass: 'text-primary', bgClass: 'bg-primary-subtle', topBar: 'from-primary via-warning to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.planRevenueAnalytics },
-    { label: t('finance.AdminAuditRepair.pendingAmount'), value: AdminFinanceFormatCurrency(summary.pendingAmount, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale), icon: FileText, colorClass: 'text-warning-text', bgClass: 'bg-warning-bg', topBar: 'from-warning via-primary to-transparent', filter: FINANCE_PAYMENT_STATUSES[1] },
-    { label: t('finance.AdminAuditRepair.totalExpenses'), value: AdminFinanceFormatCurrency(summary.totalExpenses, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale), icon: CreditCard, colorClass: 'text-danger-text', bgClass: 'bg-danger-bg', topBar: 'from-danger via-warning to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.expenses },
-    { label: t('finance.AdminAuditRepair.netProfit'), value: AdminFinanceFormatCurrency(summary.netProfit, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale), icon: TrendingUp, colorClass: 'text-success-text', bgClass: 'bg-success-bg', topBar: 'from-success via-primary to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.branchProfitAndLoss },
+    { label: t('finance.AdminAuditRepair.totalRevenue'), value: AdminFinanceFormatCurrency(summary.totalRevenue, summaryCurrency, locale), icon: TrendingUp, colorClass: 'text-success-text', bgClass: 'bg-success-bg', topBar: 'from-success via-primary to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.payments },
+    { label: periodRevenueLabel, value: AdminFinanceFormatCurrency(summary.monthlyRevenue, summaryCurrency, locale), icon: IndianRupee, colorClass: 'text-primary', bgClass: 'bg-primary-subtle', topBar: 'from-primary via-warning to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.planRevenueAnalytics },
+    { label: t('finance.AdminAuditRepair.pendingAmount'), value: AdminFinanceFormatCurrency(summary.pendingAmount, summaryCurrency, locale), icon: FileText, colorClass: 'text-warning-text', bgClass: 'bg-warning-bg', topBar: 'from-warning via-primary to-transparent', filter: FINANCE_PAYMENT_STATUSES[1] },
+    { label: t('finance.AdminAuditRepair.totalExpenses'), value: AdminFinanceFormatCurrency(summary.totalExpenses, summaryCurrency, locale), icon: CreditCard, colorClass: 'text-danger-text', bgClass: 'bg-danger-bg', topBar: 'from-danger via-warning to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.expenses },
+    { label: t('finance.AdminAuditRepair.netProfit'), value: AdminFinanceFormatCurrency(summary.netProfit, summaryCurrency, locale), icon: TrendingUp, colorClass: 'text-success-text', bgClass: 'bg-success-bg', topBar: 'from-success via-primary to-transparent', href: ADMIN_FINANCE_SUMMARY_ROUTES.branchProfitAndLoss },
   ] as const;
 
   return (

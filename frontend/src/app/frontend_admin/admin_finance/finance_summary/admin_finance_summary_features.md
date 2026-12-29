@@ -3,7 +3,7 @@ feature: "admin_finance_summary"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -143,3 +143,8 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
 - **Standalone i18n Parity:** Added standalone `admin_finance_summary` keys to EN and HI locale JSONs (166/166 keys, exact parity) and aligned `SearchableDropdown`, `NotFound`, `TableSkeleton`, `loading.tsx`, and `SectionErrorBoundary` to single-segment `admin_finance_summary`.
 - **Contracts & Mocks:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts` (1-arg `displayValue`). Updated `mocks/scenarios/admin_finance_summary.scenarios.ts` to use `StatusCodes`, UUIDv4 `requestId`, and `error` on failure envelopes. Updated `ApiResponse.test.ts` to use `StatusCodes`.
 - **Verification Scope:** 62 total files / 38 business `.ts`/`.tsx` files; `overLimit: []`. Backend contract verification, currency ISO source (`INR` default), pre-split `/admin/finance/payments/fetchPayments` & `/fetchExpenses` literals, and Playwright/browser runtime remain pending.
+
+### Unit 27 Deep Integration Parity Repair (2026-12-29)
+- Fixed **P0 live Zod crash on `GET /api/v1/admin/finance/summary`**: `revenueByMethodBreakdown` in `AdminFinanceSummarySchemas.ts` now accepts BE's array of `{ method, amount, amountMinor, count }` objects (while preserving legacy `Record<string, string>` union).
+- Propagated authoritative `currency` (plus `otherMethodsMinor` and `revenueByMethodBreakdown`) into `FinanceSummary` type, `KPIs`, `RevenueByMethod`, `RevenueSummary`, and `MOCK_ADMIN_FINANCE_SUMMARY`.
+- Added `tests/components/AdminFinanceSummaryParity.test.tsx`.

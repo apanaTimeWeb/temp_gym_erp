@@ -12,7 +12,7 @@ prod_ts_source_files: 19
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Finance Payroll Management — Backend Feature Contract (22 Sections)
@@ -96,4 +96,5 @@ Unit + contract specs (`2/2` suites, `8/8` tests passed), 8-state catalog, DI ha
 Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip host-deferred.
 
 ## 22. Version History
+- `2026-12-29` — Unit 19 parity audit: replaced raw numeric HTTP status codes in `mock-scenarios.ts` and `service.spec.ts` with `HttpStatus.*`; added `class-validator` DTO validation test covering `AdminPayrollsListQueryDto`, `CreatePayrollDto`, and `UpdatePayrollDto` (`forbidNonWhitelisted`).
 - `2026-12-24` — Unit 15 implemented, wired, and verified against disposable PostgreSQL (`57` tenant migrations).

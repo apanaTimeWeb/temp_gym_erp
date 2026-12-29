@@ -36,25 +36,25 @@ function buildQuery(params?: Record<string, string | number | undefined>): strin
 }
 
 async function fetchAttendanceRecords(params: AdminAttendanceQueryParams) {
-  const { page, limit, branchId, search, status, dateRange } = params;
+  const { page, limit, branchId, search, status, dateRange, startDate, endDate } = params;
   return apiFetch<AdminAttendanceRecord[]>(
-    `${ADMIN_ATTENDANCE_DASHBOARD_API.RECORDS}${buildQuery({ page, limit, branchId, search, status, dateRange })}`,
+    `${ADMIN_ATTENDANCE_DASHBOARD_API.RECORDS}${buildQuery({ page, limit, branchId, search, status, dateRange, startDate, endDate })}`,
     { method: 'GET', dataSchema: z.array(adminAttendanceRecordSchema) },
   );
 }
 
-async function fetchAttendanceSummary(params: Pick<AdminAttendanceQueryParams, 'branchId' | 'dateRange'>) {
-  const { branchId, dateRange } = params;
+async function fetchAttendanceSummary(params: Pick<AdminAttendanceQueryParams, 'branchId' | 'dateRange' | 'startDate' | 'endDate'>) {
+  const { branchId, dateRange, startDate, endDate } = params;
   return apiFetch<AdminAttendanceSummary>(
-    `${ADMIN_ATTENDANCE_DASHBOARD_API.SUMMARY}${buildQuery({ branchId, dateRange })}`,
+    `${ADMIN_ATTENDANCE_DASHBOARD_API.SUMMARY}${buildQuery({ branchId, dateRange, startDate, endDate })}`,
     { method: 'GET', dataSchema: adminAttendanceSummarySchema },
   );
 }
 
-async function fetchAttendanceTrend(params: Pick<AdminAttendanceQueryParams, 'branchId' | 'dateRange'>) {
-  const { branchId, dateRange } = params;
+async function fetchAttendanceTrend(params: Pick<AdminAttendanceQueryParams, 'branchId' | 'dateRange' | 'startDate' | 'endDate'>) {
+  const { branchId, dateRange, startDate, endDate } = params;
   return apiFetch<AdminAttendanceTrendPoint[]>(
-    `${ADMIN_ATTENDANCE_DASHBOARD_API.TREND}${buildQuery({ branchId, dateRange })}`,
+    `${ADMIN_ATTENDANCE_DASHBOARD_API.TREND}${buildQuery({ branchId, dateRange, startDate, endDate })}`,
     { method: 'GET', dataSchema: z.array(adminAttendanceTrendPointSchema) },
   );
 }

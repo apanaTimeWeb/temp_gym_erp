@@ -40,7 +40,14 @@ describe('useAdminFinancePayrollManagementPayrollMutations', () => {
     await act(async () => {
       await result.current.savePayroll({ staffId: '22222222-2222-4222-8222-222222222201', month: '2026-11', amount: 25000, paidAmount: 10000 });
     });
-    expect(mutationMocks[0].mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ amount: 2500000, paidAmount: 1000000, pendingAmount: 1500000, status: PAYROLL_STATUS.PARTIAL }) }));
+    expect(mutationMocks[0].mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      payload: {
+        staffId: '22222222-2222-4222-8222-222222222201',
+        month: '2026-11',
+        amount: 2500000,
+        paidAmount: 1000000,
+      },
+    }));
     expect(showToast).toHaveBeenCalledWith('ok', 'success', 'hr-payroll-create-success');
     expect(setShowPayrollModal).toHaveBeenCalledWith(false);
   });
@@ -63,7 +70,7 @@ describe('useAdminFinancePayrollManagementPayrollMutations', () => {
     });
     expect(mutationMocks[1].mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
       id: '33333333-3333-4333-8333-333333333301',
-      payload: expect.objectContaining({ paidAmount: 10000, pendingAmount: 15000, status: PAYROLL_STATUS.PARTIAL }),
+      payload: { paidAmount: 10000 },
     }));
   });
 });

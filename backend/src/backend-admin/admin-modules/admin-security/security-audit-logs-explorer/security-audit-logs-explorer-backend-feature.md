@@ -96,3 +96,8 @@ Provides gym-isolated, read-only exploration of immutable `MASTER_DB.audit_logs`
 
 ## 22. Known Deferred / Environment Limits
 - Local Redis `6379` down (`REDIS_ENABLED=false`); live `backend-auth` JWT HTTP roundtrip & FE browser checks deferred per user rule.
+
+## Unit 43 Combined Verification (2026-12-29)
+- Hardened Redis cache key in `admin-security-audit-logs-explorer-query.service.ts` with `encodeURIComponent` + lowercase `actor`/`action` normalization to prevent delimiter collision and `ILIKE` case cache misses.
+- Added `forbidNonWhitelisted` (`gymId` spoof) & `validateAuditDateBounds` (`from > to`, `>366` days) tests in `contract.spec.ts`.
+- Verified live `smart_gym_master.audit_logs` (`13` exact columns matching `SELECT_COLS`), `totalA=2`, `escMatchCount=1`, `crossTenantOrPlatformLeaked=false` (`BEGIN ... ROLLBACK`).

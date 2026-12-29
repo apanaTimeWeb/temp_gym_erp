@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { IsNull, type EntityManager } from 'typeorm';
+
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -13,7 +15,6 @@ import { PAYMENT_METHODS_AUDIT_ENTITY } from '@/backend-admin/admin-modules/admi
 import { TenantPaymentMethodEntity } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-repositories/tenant-payment-method.entity';
 
 import type { PaymentMethodAuditEventInput } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-types/admin-billing-subscription-payment-methods.types';
-import type { EntityManager } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 /** Write repository executing strictly inside caller-owned UnitOfWork transaction. */
@@ -25,7 +26,7 @@ export class AdminBillingSubscriptionPaymentMethodsWriteRepository {
     gymId: string,
   ): Promise<TenantPaymentMethodEntity[]> {
     return manager.getRepository(TenantPaymentMethodEntity).find({
-      where: { gymId },
+      where: { gymId, deletedAt: IsNull() },
       order: { id: 'ASC' },
       lock: { mode: 'pessimistic_write' },
     });

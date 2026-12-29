@@ -1,9 +1,9 @@
 ---
 feature: "usage_analytics"
 owner_role: "admin"
-module_version: 25
+module_version: 26
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -286,7 +286,13 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
   - Cleaned stale `AdminNavigationLayoutBackendMessage` JSDoc reference in `useAdminBillingUsageAnalyticsLogic.ts`.
 - **Remaining honest `⚠️` / host-boundary gaps:**
   - `AdminBillingUsageAnalyticsConfirmProvider.tsx:10` still imports `ConfirmContext` from `admin_navigation`.
-  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`Main` and `PlanCard` pass `undefined` -> non-zero prices render `'—'`).
-  - `PLAN_TIERS` in constants keeps hardcoded starter/growth/pro prices (`1999`/`4999`/`9999`) pending an authoritative billing-plans catalog contract for this view.
   - Unused `AdminBillingUsageAnalyticsBackendMessage.ts` has 0 callers.
-  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.
+  - Full live NestJS boot/RBAC/401/403 HTTP roundtrip, `/api/v1` proxy, and Redis (`6379`) remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 09 Fresh Combined Audit & Repair (2026-12-29, v26)
+- **Business source file count (Rule 11c):** **42** counted `.ts`/`.tsx` files (excluding route stubs, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single cohesive workflow (**Usage Analytics & Upgrade Request**).
+- **Fixed in v26:**
+  - **P0 Zod live-API mismatch:** Normalized BE uppercase `planName` (`STARTER|GROWTH|PRO|ENTERPRISE`) and `status` (`PENDING`) in `schemas/AdminBillingUsageAnalyticsUpgradeSchemas.ts` so live `POST /api/v1/admin/usage/upgrade-request` `201 Created` responses do not fail Zod validation.
+  - **Resolved `ISSUE-038`:** Added optional `currency` & `monthlyPriceMinor` on `AdminUsageData` and `currency` on `AdminUsagePlanCardProps`; passed `data.currency` in `Main.tsx:76` and `PlanCard.tsx:45` instead of `undefined` (which rendered `'—'` for every paid plan!).
+  - **Fixed 100× money unit mismatch:** Updated `PLAN_TIERS` (`1999`/`4999`/`9999` → `199900`/`499900`/`999900`) and `MOCK_ADMIN_USAGE_DATA.monthlyPrice` (`4999` → `499900`, added `monthlyPriceMinor: '499900'`, `currency: 'INR'`).
+  - Added regression test `tests/components/AdminBillingUsageAnalyticsPlanCard.test.tsx` (BE uppercase wire parsing, anti-100× INR, dynamic USD, `Custom` for `0`, `'—'` for missing currency).

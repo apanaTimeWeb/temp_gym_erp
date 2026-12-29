@@ -8,8 +8,12 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { FinanceSummaryQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-summary/summary-dto/admin-finance-summary.dto';
 import { buildFinanceSummaryHarness } from '@/backend-admin/admin-modules/admin-finance/finance-summary/summary-tests/harness/finance-summary.harness';
 
 import type { FinanceSummaryHarness } from '@/backend-admin/admin-modules/admin-finance/finance-summary/summary-tests/harness/finance-summary.harness';
@@ -111,5 +115,31 @@ describe('AdminFinanceSummaryQueryService & Controller', () => {
   it('maps unexpected DB errors to safe 500 without leaking SQL details', async () => {
     harness.readRepo.fetchHeadlineTotals.mockRejectedValueOnce(new Error('secret SQL syntax error'));
     await expect(harness.service.fetchSummary({ range: 'this_month' })).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('validates FinanceSummaryQueryDto and rejects unknown fields', async () => {
+    const validAll = plainToInstance(FinanceSummaryQueryDto, { branchId: 'all', range: 'this_month', format: 'rag' });
+    expect(await validate(validAll, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const validUuid = plainToInstance(FinanceSummaryQueryDto, {
+      branchId: '33333333-3333-4333-8333-333333333333',
+      range: 'custom',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+    });
+    expect(await validate(validUuid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(FinanceSummaryQueryDto, {
+      branchId: 'not-a-uuid',
+      range: 'bad_range',
+      startDate: '01-12-2026',
+      format: 'csv',
+    });
+    expect((await validate(invalid)).map((e) => e.property)).toEqual(
+      expect.arrayContaining(['branchId', 'range', 'startDate', 'format']),
+    );
+
+    const extra = plainToInstance(FinanceSummaryQueryDto, { branchId: 'all', gymId: 'override' });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

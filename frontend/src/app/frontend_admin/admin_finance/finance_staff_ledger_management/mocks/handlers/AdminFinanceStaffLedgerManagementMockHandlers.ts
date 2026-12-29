@@ -27,7 +27,7 @@ function computeSummary(branchId?: string) {
   const totalSalaryDue = payrolls.reduce((sum, item) => sum + item.pendingAmount, 0) + selectedStaff.reduce((sum, item) => sum + (item.currentDue ?? 0), 0);
   const totalAdvanceGiven = selectedLedger.filter((entry) => entry.type === 'Advance Given').reduce((sum, entry) => sum + entry.debit, 0);
   const pendingPaymentsCount = payrolls.filter((item) => item.pendingAmount > 0).length + selectedStaff.filter((item) => (item.currentDue ?? 0) > 0).length;
-  return { totalSalaryThisMonth, totalSalaryPaid, totalSalaryDue, totalAdvanceGiven, pendingPaymentsCount, totalStaff: selectedStaff.length, activeStaff: selectedStaff.filter((item) => item.isActive).length, totalPayrollThisMonth: totalSalaryThisMonth, paidCount: payrolls.filter((item) => item.pendingAmount === 0).length, pendingCount: payrolls.filter((item) => item.pendingAmount > 0).length };
+  return { totalSalaryThisMonth, totalSalaryPaid, totalSalaryDue, totalAdvanceGiven, pendingPaymentsCount, totalStaff: selectedStaff.length, activeStaff: selectedStaff.filter((item) => item.isActive).length, totalPayrollThisMonth: totalSalaryThisMonth, paidCount: payrolls.filter((item) => item.pendingAmount === 0).length, pendingCount: payrolls.filter((item) => item.pendingAmount > 0).length, currency: 'INR', hasMixedCurrencies: false };
 }
 
 function readStaffPage(request: Request) {
@@ -50,7 +50,7 @@ function readStaffPage(request: Request) {
 
 
 export const adminFinanceStaffLedgerManagementMockHandlers = [
-  http.get('*/api/v1/admin/hr/staff/:id/ledger', ({ params }) => ok(clone(ledgerState).filter((entry) => entry.staffId === String(params.id)))),
+  http.get('*/api/v1/admin/hr/staff/:id/ledger', ({ params }) => ok(clone(ledgerState).filter((entry) => entry.staffId === String(params.id)).map((entry) => ({ ...entry, currency: entry.currency ?? 'INR' })))),
 
   http.get('*/api/v1/admin/hr/staff', ({ request }) => readStaffPage(request)),
   http.get('*/api/v1/admin/hr/summary', ({ request }) => ok(computeSummary(new URL(request.url).searchParams.get('branchId') ?? undefined))),

@@ -64,7 +64,7 @@ export function AdminSettingsManagementNotifications({ initialData }: AdminSetti
           <table data-admin-responsive-table className="w-full text-start border-collapse text-sm">
             <thead>
               <tr className="sticky top-0 z-10 bg-input border-b border-border">
-                <th scope="col" aria-sort={eventSort === 'asc' ? 'ascending' : 'descending'} className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider sticky start-0 z-20 bg-input border-e border-border whitespace-nowrap" data-testid="admin_settings-admin_settings-notifications-control-4">
+                <th scope="col" aria-sort={eventSort === 'asc' ? 'ascending' : 'descending'} className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider sticky start-0 z-10 bg-input border-e border-border whitespace-nowrap" data-testid="admin_settings-admin_settings-notifications-control-4">
                   <button type="button" onClick={() => setEventSort((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 items-center gap-1.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="settings-management-settings-management-notifications-set-event-sort">
                     {t('settings.admin_settings_notifications.text_ad8919ace0')}
                     {eventSort === 'asc' ? <ChevronUp size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} /> : <ChevronDown size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} />}
@@ -78,7 +78,7 @@ export function AdminSettingsManagementNotifications({ initialData }: AdminSetti
             <tbody className="divide-y divide-border">
               {sortedEvents.length === 0 ? <tr><td colSpan={TABLE_COLUMN_COUNT}><AdminSettingsEmptyState /></td></tr> : sortedEvents.map((ev, __testIdIndex66) => (
                 <tr key={ev.key} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="px-4 py-3 text-sm text-text-primary font-medium sticky start-0 z-10 bg-card border-e border-border whitespace-nowrap">{ev.label}</td>
+                  <td className="px-4 py-3 text-sm text-text-primary font-medium sticky start-0 bg-card border-e border-border whitespace-nowrap">{ev.label}</td>
                   {channels.map((c) => {
                     const fieldName = `${c.key}${ev.key}` as keyof NotificationsSettingsType;
                     const isChecked = (formValues[fieldName] ?? initialData[fieldName]) as boolean;

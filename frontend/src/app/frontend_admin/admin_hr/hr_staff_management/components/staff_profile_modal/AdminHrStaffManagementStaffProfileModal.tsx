@@ -33,7 +33,7 @@ export default function AdminHrManagementStaffProfileModal() {
 
   const { showProfileModal, setShowProfileModal, editData, openEdit } = useAdminHrViewModel();
 
-  const isManager = editData?.role === 'Manager';
+  const isManager = editData?.role?.trim().toUpperCase() === 'MANAGER';
 
   const branchQuery = useAdminHrStaffProfileBranches(Boolean(showProfileModal && editData));
   const [branchSortDirection, setBranchSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -153,7 +153,7 @@ export default function AdminHrManagementStaffProfileModal() {
                   <div className="flex items-center gap-3">
                     <IndianRupee size={18} className="text-secondary"  strokeWidth={2}/>
                     <span className="text-sm font-medium text-text-primary">
-                      {t('hr.admin_hr_staff_profile_modal.text_42b8e99f3c')}{AdminHrFormatCurrency(editData.salary || 0, undefined, locale)}
+                      {t('hr.admin_hr_staff_profile_modal.text_42b8e99f3c')}{AdminHrFormatCurrency(editData.salary || 0, editData.currency, locale)}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -217,7 +217,7 @@ export default function AdminHrManagementStaffProfileModal() {
                 <table data-admin-responsive-table className="w-full text-start border-collapse">
                   <thead className="sticky top-0 z-10 bg-surface-highlight">
                     <tr className="border-b border-border">
-                      <th className="sticky start-0 z-20 bg-surface-highlight border-e border-border px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider" aria-sort={branchSortDirection === 'asc' ? 'ascending' : 'descending'}><button type="button" onClick={() => setBranchSortDirection((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 min-w-11 items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="admin_hr-admin_hr-staff-profile-modal-control-4">{t('hr.admin_hr_staff_profile_modal.text_1627510b24')}{branchSortDirection === 'asc' ? <ChevronUp size={18} className="text-text-primary" strokeWidth={2}/> : <ChevronDown size={18} className="text-text-primary" strokeWidth={2}/>}</button></th>
+                      <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider" aria-sort={branchSortDirection === 'asc' ? 'ascending' : 'descending'}><button type="button" onClick={() => setBranchSortDirection((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 min-w-11 items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="admin_hr-admin_hr-staff-profile-modal-control-4">{t('hr.admin_hr_staff_profile_modal.text_1627510b24')}{branchSortDirection === 'asc' ? <ChevronUp size={18} className="text-text-primary" strokeWidth={2}/> : <ChevronDown size={18} className="text-text-primary" strokeWidth={2}/>}</button></th>
                       <th className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider">{t('hr.admin_hr_staff_profile_modal.text_d219c68101')}</th>
                       {isManager && <th className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider text-end">{t('hr.admin_hr_staff_profile_modal.text_6d12c8adbe')}</th>}
                     </tr>
@@ -231,7 +231,7 @@ export default function AdminHrManagementStaffProfileModal() {
                       
                       return (
                         <tr key={bId} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                          <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
+                          <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
                             <div className="flex items-center gap-1.5">
                               <span>{info.name}</span>
                               <CopyButton text={info.name} label={info.name} />

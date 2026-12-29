@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Complete 8-state mock scenario catalog for communication-notifications-center tests.
 // FLOW: Unit/contract specs -> deterministic offline fixtures (zero production imports, zero E2E/Selenium).
 
+import { HttpStatus } from '@nestjs/common';
+
 import { NotificationSeverity } from '@/backend-admin/admin-modules/admin-communication/communication-notifications-center/notifications-center-repositories/notification.entity';
 
 export const FIXTURE_GYM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -12,7 +14,7 @@ export const FIXTURE_IDEMPOTENCY_KEY = '123e4567-e89b-42d3-a456-426614174000';
 
 export const NOTIFICATIONS_MOCK_SCENARIOS = {
   ACTIVE: {
-    statusCode: 200,
+    statusCode: HttpStatus.OK,
     success: true,
     data: [{
       id: FIXTURE_NOTIF_ID,
@@ -26,11 +28,11 @@ export const NOTIFICATIONS_MOCK_SCENARIOS = {
       branchName: 'Main Branch',
     }],
   },
-  EMPTY: { statusCode: 200, success: true, data: [] },
-  UNAUTHORIZED: { statusCode: 401, success: false, data: null, errorCode: 'NOTIFICATIONS.AUTH.UNAUTHENTICATED' },
-  FORBIDDEN: { statusCode: 403, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
-  NOT_FOUND: { statusCode: 404, success: false, data: null, errorCode: 'NOTIFICATIONS.RECORD.NOT_FOUND' },
-  VALIDATION_ERROR: { statusCode: 400, success: false, data: null, errorCode: 'NOTIFICATIONS.ID.INVALID' },
-  SERVER_500: { statusCode: 500, success: false, data: null, errorCode: 'NOTIFICATIONS.QUERY.FAILED' },
-  TIMEOUT: { statusCode: 504, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
+  EMPTY: { statusCode: HttpStatus.OK, success: true, data: [] },
+  UNAUTHORIZED: { statusCode: HttpStatus.UNAUTHORIZED, success: false, data: null, errorCode: 'NOTIFICATIONS.AUTH.UNAUTHENTICATED' },
+  FORBIDDEN: { statusCode: HttpStatus.FORBIDDEN, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
+  NOT_FOUND: { statusCode: HttpStatus.NOT_FOUND, success: false, data: null, errorCode: 'NOTIFICATIONS.RECORD.NOT_FOUND' },
+  VALIDATION_ERROR: { statusCode: HttpStatus.BAD_REQUEST, success: false, data: null, errorCode: 'NOTIFICATIONS.ID.INVALID' },
+  SERVER_500: { statusCode: HttpStatus.INTERNAL_SERVER_ERROR, success: false, data: null, errorCode: 'NOTIFICATIONS.QUERY.FAILED' },
+  TIMEOUT: { statusCode: HttpStatus.GATEWAY_TIMEOUT, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
 } as const;

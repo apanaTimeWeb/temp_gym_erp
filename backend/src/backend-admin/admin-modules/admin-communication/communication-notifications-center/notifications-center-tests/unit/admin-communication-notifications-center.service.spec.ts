@@ -1,10 +1,19 @@
 // RESPONSIBILITY: Unit tests for notifications controllers, per-recipient isolation, read/read-all idempotency, outbox events, RAG output, and safe errors.
 // FLOW: Jest -> createCommNotifsHarness() (zero Selenium/E2E/HTTP API testing).
 
+import { HttpStatus } from '@nestjs/common';
+
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
-import { NOTIFICATIONS_EVENTS } from '@/backend-admin/admin-modules/admin-communication/communication-notifications-center/notifications-center-constants/admin-communication-notifications-center.constants';
+import {
+  NOTIFICATIONS_EVENTS,
+  NOTIFICATIONS_LIMITS,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notifications-center/notifications-center-constants/admin-communication-notifications-center.constants';
+import { AdminNotificationsQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-notifications-center/notifications-center-dto/admin-communication-notifications-center-query.dto';
 import {
   NotificationsInvalidIdException,
   NotificationsMutationFailedException,
@@ -79,7 +88,7 @@ describe('AdminCommNotifs Controllers & Services', () => {
     expect(h.writeRepo.recordEventAndAudit.mock.calls[1]?.[1]?.eventName).toBe(NOTIFICATIONS_EVENTS.READ_ALL);
     expect(h.redisCache.set).toHaveBeenCalledTimes(2);
 
-    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: 200, body: all });
+    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: HttpStatus.OK, body: all });
     const replayRes = makeRes();
     await h.commandController.markAllRead(ACTOR, FIXTURE_IDEMPOTENCY_KEY, undefined, replayRes);
     expect(replayRes.setHeader).toHaveBeenCalledWith(HTTP_HEADERS.X_CACHE, 'IDEMPOTENCY_HIT');
@@ -98,5 +107,11 @@ describe('AdminCommNotifs Controllers & Services', () => {
 
     h.writeRepo.markAllUnreadRead.mockRejectedValueOnce(new Error('PG secret'));
     await expect(h.commandController.markAllRead(ACTOR, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes())).rejects.toThrow(NotificationsMutationFailedException);
+  });
+
+  it('rejects page values exceeding MAX_PAGE to prevent unbounded OFFSET scans', async () => {
+    const dto = plainToInstance(AdminNotificationsQueryDto, { page: NOTIFICATIONS_LIMITS.MAX_PAGE + 1, limit: 10 });
+    const errors = await validate(dto);
+    expect(errors.some((e) => e.property === 'page' && Boolean(e.constraints?.max))).toBe(true);
   });
 });

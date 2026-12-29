@@ -13,9 +13,14 @@ export interface StaffPerformanceRecord {
   role: string;
   branchName: string;
   sessionsTaken: number;
+  ptAssignmentsCount?: number;
   membersAdded: number;
+  membersAddedAvailable?: boolean;
+  attendanceLogsCount?: number;
   attendancePct: number;
   rating: number;
+  ratingCount?: number;
+  ratingAvailable?: boolean;
   status: PerformanceStatus;
 }
 

@@ -18,8 +18,8 @@ function upperOpt({ value }: { value: unknown }): unknown {
 
 /** Query DTO supporting `branchId` (and legacy branch UUID alias `gymId` scoped inside JWT tenant). */
 export class AdminAnnouncementsQueryDto {
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  @ApiPropertyOptional({ default: 1, minimum: 1, maximum: ANNOUNCEMENTS_LIMITS.MAX_PAGE })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(ANNOUNCEMENTS_LIMITS.MAX_PAGE)
   page: number = ANNOUNCEMENTS_LIMITS.DEFAULT_PAGE;
 
   @ApiPropertyOptional({ default: 10, minimum: 1, maximum: ANNOUNCEMENTS_LIMITS.MAX_LIMIT })

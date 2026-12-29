@@ -1,6 +1,5 @@
 // RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin gym-health-alerts feature.
-
-// RESPONSIBILITY: Owns module-specific MSW fixture// DATA FLOW: Used by AdminGymHealthAlertsMockHandlers to provide realistic mock data.
+// DATA FLOW: Used by AdminGymHealthAlertsMockHandlers to provide realistic mock data.
 import type { GymHealthAlert, GymHealthKPIData } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/types/AdminGymsHealthAlertsMonitoringTypes';
 
 export const MOCK_GYM_HEALTH_ALERTS: GymHealthAlert[] = [

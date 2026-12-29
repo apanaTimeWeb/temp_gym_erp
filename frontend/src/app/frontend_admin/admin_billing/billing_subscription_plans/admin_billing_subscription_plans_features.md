@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscription_plans"
 owner_role: "admin"
-module_version: 2
+module_version: 3
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -37,10 +37,8 @@ portability_score: "NOT_VERIFIED"
 ## 4. API Contract
 
 - All routes and API endpoints are centralized in `config/admin_billing_subscription_plans.url_config.ts` exporting strictly `ADMIN_SUBSCRIPTIONS_ROUTES` and `ADMIN_SUBSCRIPTIONS_API`:
-  - `ADMIN_SUBSCRIPTIONS_API.subscription`: `/admin/subscriptions/fetchSubscription`
-  - `ADMIN_SUBSCRIPTIONS_API.kpis`: `/admin/subscriptions/fetchKPIs`
-  - `ADMIN_SUBSCRIPTIONS_API.plans`: `/admin/subscriptions/fetchPlans`
-  - `ADMIN_SUBSCRIPTIONS_API.upgradePlan`: `/admin/subscriptions/upgradePlan`
+  - `ADMIN_SUBSCRIPTIONS_API.plans`: `/api/v1/admin/subscriptions/fetchPlans`
+  - `ADMIN_SUBSCRIPTIONS_API.upgradePlan`: `/api/v1/admin/subscriptions/upgradePlan`
 
 ## 5. Query Key Registry
 
@@ -168,6 +166,14 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
   - `mocks/scenarios/admin_billing_subscription_plans.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and `error` field on failure envelopes.
 - **Remaining honest `⚠️` / host-boundary gaps:**
   - `components/feedback/AdminBillingSubscriptionPlansConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and plans share one confirmation queue.
-  - Pre-split sibling subscription endpoints/methods remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
-  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`PlanCard` passes `undefined` -> renders `'—'` for non-zero prices until backend supplies currency code).
-  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.
+  - Pre-split sibling helper/fixture files remain present (not imported by active API/UI client); not deleted to respect Rule 01/03.
+  - Full live NestJS boot/RBAC/401/403 HTTP roundtrip, `/api/v1` proxy, and Redis (`6379`) remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 07 Fresh Combined Audit & Repair (2026-12-29, v3)
+- **Business source file count (Rule 11c):** **44** counted `.ts`/`.tsx` files (excluding route stubs, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscription Plans Catalog & Upgrade Request**).
+- **Fixed in v3:**
+  - **Resolved `ISSUE-038`:** Added optional BE-aligned fields (`code`, `currency`, `billingCycle`, `monthlyPriceMinor`, `annualPriceMinor`, `setupFeeMinor`) on `SaaSPlan` and switched `AdminBillingSubscriptionPlansPlanCard.tsx:23` from `AdminSubscriptionsFormatCurrency(v, undefined, locale)` (which rendered `'—'` for every paid plan!) to `AdminSubscriptionsFormatCurrency(v, plan.currency, locale)`.
+  - Fixed 100× MSW unit mismatch in `MOCK_SAAS_PLANS` (`1999`/`4999`/`9999` → `199900`/`499900`/`999900`, annual `19990`/`49990`/`99990` → `1999000`/`4999000`/`9999000`, added `currency: 'INR'` & `*Minor` strings).
+  - Upgraded pending loading state in `AdminBillingSubscriptionPlansPlanCards.tsx` to accessible `motion-safe:animate-pulse` skeleton card grid (`bg-skeleton-base`, `role="status"`, `aria-busy="true"`, `sr-only` label).
+  - Updated `AdminBillingSubscriptionPlansMockHandlers.ts` to use `StatusCodes.*` and validate strict `{ planId }` UUID payloads matching BE `UpgradeSubscriptionPlanDto` (removed `body.id` fallback).
+  - Added regression test `tests/components/AdminBillingSubscriptionPlansPlanCard.test.tsx` (`MOCK_SAAS_PLANS` Zod parity, anti-100× INR, dynamic USD, `Custom` for `0`, `'—'` for missing currency, skeleton loader).

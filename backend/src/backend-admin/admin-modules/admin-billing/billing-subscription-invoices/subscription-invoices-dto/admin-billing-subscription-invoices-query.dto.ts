@@ -13,8 +13,8 @@ function trimStr({ value }: { value: unknown }): unknown {
 }
 
 export class ListSubscriptionInvoicesQueryDto {
-  @ApiPropertyOptional({ default: SUB_INVOICES_PAGINATION.DEFAULT_PAGE })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  @ApiPropertyOptional({ default: SUB_INVOICES_PAGINATION.DEFAULT_PAGE, maximum: SUB_INVOICES_PAGINATION.MAX_PAGE })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(SUB_INVOICES_PAGINATION.MAX_PAGE)
   page?: number = SUB_INVOICES_PAGINATION.DEFAULT_PAGE;
 
   @ApiPropertyOptional({ default: SUB_INVOICES_PAGINATION.DEFAULT_LIMIT, maximum: SUB_INVOICES_PAGINATION.MAX_LIMIT })

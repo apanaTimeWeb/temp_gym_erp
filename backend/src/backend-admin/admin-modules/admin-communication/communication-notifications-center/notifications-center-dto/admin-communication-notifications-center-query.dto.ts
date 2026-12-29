@@ -28,8 +28,8 @@ export class AdminNotificationsQueryDto {
   @IsOptional() @Transform(trimOpt) @IsString()
   branchId?: string;
 
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  @ApiPropertyOptional({ default: 1, minimum: 1, maximum: NOTIFICATIONS_LIMITS.MAX_PAGE })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(NOTIFICATIONS_LIMITS.MAX_PAGE)
   page: number = NOTIFICATIONS_LIMITS.DEFAULT_PAGE;
 
   @ApiPropertyOptional({ default: 50, minimum: 1, maximum: NOTIFICATIONS_LIMITS.MAX_LIMIT })

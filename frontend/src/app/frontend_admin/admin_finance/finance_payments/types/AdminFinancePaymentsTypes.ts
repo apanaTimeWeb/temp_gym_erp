@@ -38,7 +38,12 @@ export interface FinanceContextType {
 export interface Payment {
   id: string; 
   memberId: string; 
+  currency?: string;
   amount: number; 
+  amountMinor?: string | number;
+  feeMinor?: string | number;
+  gstAmountMinor?: string | number;
+  discountMinor?: string | number;
   method: string;
   paymentMode?: AdminFinancePaymentMode;
   gstAmount?: number;

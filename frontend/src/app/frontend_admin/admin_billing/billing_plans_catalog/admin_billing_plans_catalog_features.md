@@ -1,9 +1,9 @@
 ---
 feature: "plans_catalog"
 owner_role: "admin"
-module_version: 25
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-21"
+module_version: 26
+api_contract_source: "enterprise-audit-repair"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"

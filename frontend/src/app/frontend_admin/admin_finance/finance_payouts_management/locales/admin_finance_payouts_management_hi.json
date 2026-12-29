@@ -22,7 +22,11 @@
       "auto_netProfit": "शुद्ध लाभ{suffix}",
       "auto_grossRevenue": "सकल राजस्व{suffix}",
       "auto_totalExpenses": "कुल खर्च{suffix}",
-      "auto_pendingPayouts": "लंबित भुगतान{suffix}"
+      "auto_pendingPayouts": "लंबित भुगतान{suffix}",
+      "auto_afterDeductions": "सभी कटौतियों के बाद",
+      "auto_allGymsCombined": "सभी जिम मिलाकर",
+      "auto_payrollOps": "पेरोल + संचालन",
+      "auto_awaitingTransfer": "ट्रांसफर की प्रतीक्षा में"
     },
     "AdminAuditRepair": {
       "gym": "जिम",
@@ -70,12 +74,6 @@
       "loadingSummary": "भुगतान सारांश लोड हो रहा है…",
       "retry": "पुनः प्रयास करें"
     }
-  },
-  "admin_payouts_kpis": {
-    "auto_afterDeductions": "सभी कटौतियों के बाद",
-    "auto_allGymsCombined": "सभी जिम मिलाकर",
-    "auto_payrollOps": "पेरोल + संचालन",
-    "auto_awaitingTransfer": "ट्रांसफर की प्रतीक्षा में"
   },
   "admin_finance_payouts_management": {
     "metadata": {

@@ -14,10 +14,11 @@ const isPublicHttpsWebhookUrl = (raw: string): boolean => {
     const parsed = new URL(raw);
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
     const host = parsed.hostname.toLowerCase();
-    if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return false;
+    if (!host || host === 'localhost' || host === 'localhost.localdomain' || host === 'metadata.google.internal' || host.endsWith('.local') || host.endsWith('.internal')) return false;
     if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return false;
     if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) return false;
-    if (host === '::1' || host.startsWith('[fc') || host.startsWith('[fd') || host.startsWith('[fe80')) return false;
+    if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) return false;
+    if (host === '::1' || host === '[::1]' || host === '::' || host === '[::]' || host.startsWith('[fc') || host.startsWith('[fd') || host.startsWith('[fe80')) return false;
     return true;
   } catch {
     return false;

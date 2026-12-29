@@ -126,7 +126,7 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
                     <th
                       key={column.label}
                       className={`p-4 font-medium text-secondary whitespace-nowrap ${
-                        __testIdIndex88 === 0 ? 'sticky start-0 z-20 bg-card border-e border-border' : ''
+                        __testIdIndex88 === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''
                       } ${column.key ? 'select-none' : ''} ${column.key === 'balance' || column.key === 'credit' || column.key === 'debit' ? 'text-right' : ''}`}
                       aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     >
@@ -154,7 +154,7 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
               ) : (
                 sortedLedger.map((entry , __testIdIndex109) => (
                   <tr key={entry.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border p-4 text-text-primary whitespace-nowrap">
+                    <td className="sticky start-0 bg-card border-e border-border p-4 text-text-primary whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <span>{formatDate(entry.date, locale)}</span>
                         <CopyButton text={formatDate(entry.date, locale)} label={formatDate(entry.date, locale)} />
@@ -162,9 +162,9 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
                     </td>
                     <td className="p-4"><span className={`inline-flex items-center px-2 py-0.5 rounded-full text-badge font-medium whitespace-nowrap ${ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES[entry.type] ?? 'bg-input text-secondary'}`} data-testid={`admin_hr-adminhrledgertable-status-1-map109-${__testIdIndex109}-1`}>{entry.type}</span></td>
                     <td className="p-4 text-secondary max-w-48 truncate" title={entry.notes}>{displayValue(entry.notes)}</td>
-                    <td className="p-4 text-success-text text-right tabular-nums whitespace-nowrap">{entry.credit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.credit, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
-                    <td className="p-4 text-danger-text text-right tabular-nums whitespace-nowrap">{entry.debit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.debit, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
-                    <td className="p-4 text-text-primary font-semibold text-right tabular-nums whitespace-nowrap">{AdminFinanceStaffLedgerManagementFormatCurrency(entry.balance, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</td>
+                    <td className="p-4 text-success-text text-right tabular-nums whitespace-nowrap">{entry.credit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.credit, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
+                    <td className="p-4 text-danger-text text-right tabular-nums whitespace-nowrap">{entry.debit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.debit, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
+                    <td className="p-4 text-text-primary font-semibold text-right tabular-nums whitespace-nowrap">{AdminFinanceStaffLedgerManagementFormatCurrency(entry.balance, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</td>
                   </tr>
                 ))
               )}

@@ -55,6 +55,20 @@ describe('sales-membership-report contract', () => {
     expect(out.totals.currencyCode).toBe('INR');
   });
 
+  it('rejects non-whitelisted query properties and sanitizes invalid timezone on custom range', async () => {
+    const spoofed = plainToInstance(SalesMemReportQueryDto, {
+      range: 'custom',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      gymId: 'spoofed',
+    });
+    const errors = await validate(spoofed, { whitelist: true, forbidNonWhitelisted: true });
+    expect(errors.some((e) => e.property === 'gymId')).toBe(true);
+
+    const win = buildSalesMemReportWindow({ range: 'custom', startDate: '2026-12-01', endDate: '2026-12-31' }, 'Invalid/Zone');
+    expect(win.timezone).toBe('Asia/Kolkata');
+  });
+
   it('covers all 8 required mock scenarios with exact HttpStatus enums', () => {
     expect(Object.keys(SALES_MEM_REPORT_MOCK_SCENARIOS).sort()).toEqual([
       'ACTIVE',

@@ -1,11 +1,11 @@
 ---
 feature: "attendance_dashboard"
 owner_role: "admin"
-module_version: 26
+module_version: 27
 api_contract_source: "enterprise-audit-repair"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 documentation_status: "current"
-portability_score: "7/8 (Standalone Vitest+MSW verified; live backend/browser E2E pending host runtime)"
+portability_score: "7/8 (Standalone Vitest+MSW & BE disposable PG 19 SQL verified; Redis & live HTTP/Playwright E2E pending host runtime)"
 ---
 
 # Attendance Dashboard — Canonical Feature Contract
@@ -125,15 +125,17 @@ None (`0` active exceptions). Note on Rule 11 file count: `attendance_dashboard`
 
 ## 18. Known Contract Gaps
 
-- Backend repository is not supplied in this workspace; `/admin/attendance/*` endpoints, server-side RBAC, tenant isolation, and `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND` cannot be runtime-verified here.
-- `playwright_E2E/frontend_admin_e2e/admin_attendance/attendance_dashboard/` does not exist yet (browser runtime E2E deferred).
-- `src/lib/adminMockHandlers.ts` imports `MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED` and `MOCK_ADMIN_ATTENDANCE_SUMMARY` from this leaf's `mocks/fixtures/` (existing host coupling, kept intact without touching unrelated host files).
-- Legacy file naming (`AdminAttendanceDashboard*.ts` PascalCase inside `types/`, `constants/`, `schemas/`, `utils/`, and `constants/AdminAttendanceDashboardQueryKeys.ts`) preserved temporarily where renaming would churn all 80+ internal references; documented for clean-break migration.
+- Backend repository IS present and verified at `backend/src/backend-admin/admin-modules/admin-attendance/attendance-dashboard/` (20 prod TS files, 8 endpoints under `/api/v1/admin/attendance/*`, disposable local PG 19 migrations + SQL verified on 2026-12-29).
+- Local Redis (`6379`) is not installed/running (`REDIS_ENABLED=false`), and live Next.js + NestJS browser/Playwright E2E (`playwright_E2E/frontend_admin_e2e/admin_attendance/attendance_dashboard/`) remain `DEFERRED_TO_HOST_RUNTIME`.
+- Local env origin note: `frontend/.env.local` has `NEXT_PUBLIC_API_URL=http://127.0.0.1:4000` while `backend/.env` has `CORS_ALLOWED_ORIGINS=http://localhost:3000`; `src/lib/api.ts` sets `credentials: 'same-origin'` on cross-origin URLs (host config outside Unit 1 write lock).
+- `staff` table lacks a shift column, so BE `findStaffOptions` returns default `MORNING` (`CONTRACT_MISSING`).
+- `src/lib/adminMockHandlers.ts` imports `MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED` and `MOCK_ADMIN_ATTENDANCE_SUMMARY` from this leaf's `mocks/fixtures/`; lines 269–312 updated to uppercase `dateRange`/`branchId`/`status` matching Unit 1 canonical enums.
+- Legacy file naming (`AdminAttendanceDashboard*.ts` PascalCase inside `types/`, `constants/`, `schemas/`, `utils/`, and `constants/AdminAttendanceDashboardQueryKeys.ts`) preserved temporarily where renaming would churn all 80+ internal references.
 - Host `src/components/ui/CopyButton.tsx` uses 24px `min-h-6`/`min-w-6` and `size={13}` (outside this submodule's write boundary).
 
 ## 19. Rule Compliance Checklist
 
-Source-verified on 2026-12-21 via `vitest` (18 test files), `eslint`, `tsc --noEmit`, and `npm run i18n:merge`. Live browser/backend/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
+Source-verified on 2026-12-29 via `vitest` (18 test files), `eslint`, `tsc --noEmit`, `npm run i18n:merge`, backend `jest`/`tsc`/`eslint`/`test:sql-parity`/`test:encoding`, and disposable local PG 19. Live Redis/HTTP/browser/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Standalone Run, Mock & Test Harness
 
@@ -150,5 +152,6 @@ Source-verified on 2026-12-21 via `vitest` (18 test files), `eslint`, `tsc --noE
 
 | Version | Date | Summary |
 |---|---|---|
+| v27 | 2026-12-29 | Combined FE+BE Unit 1 audit/fix (`FCR-037..FCR-040` closed): aligned all FE enums/filters/locales/MSW/tests to canonical `SCREAMING_SNAKE_CASE`, added `CUSTOM` `startDate`/`endDate` inputs + query gating + legacy lowercase URL hydration, fixed `maskSensitiveData` double-masking and nullable `checkInTime`, switched `sonner` → `@/lib/toast`, fixed cross-branch staff cache invalidation predicate, normalized Lucide icon sizes (`size={18}`), trimmed `AdminAttendanceStaffManagerModal.tsx` from 302 → 243 lines, removed hardcoded `(2026)` from `this_year`, updated `adminMockHandlers.ts` attendance branch, and verified against BE disposable PG 19 + Jest + Vitest. |
 | v26 | 2026-12-21 | Sequential deep audit & repair: fixed scope-leak `placeholderData`, payload-fingerprinted UUIDv4 idempotency rotation + cancel reset, `data: null/undefined` success envelope rejection, UUID `requestId` + `error` field symmetry in MSW/scenarios, summary mock `dateRange` bug, `host-stubs.d.ts` 1:1 parity with `src/lib/api.ts`, `document.body` `z-40` portal dropdown with viewport clamping/flip, modal Tab focus trap/scroll lock/restore/local date/DOM-order invalid focus/dirty discard prompt, `max-h-dialog-mobile` + explicit props, section-level Error Boundaries, standalone EN/HI `attendance.shared.*` keys, WCAG tablist keyboard navigation, `role`/`shift` error bindings, branch/roster failure retries, unique sort `data-testid`s, Clear Filters CTA, KPI `line-clamp-2`, renamed `useAdminAttendanceDashboardUrlQuerySync`, and added regression tests. |
 | v25 | 2026-12-18 | Enforced Rule 11 1:1 owned API endpoints, eliminated `PREDEFINED_STAFF_MEMBERS`/`INITIAL_STAFF_ATTENDANCE` mock leakage, wired live staff attendance queries + RHF v7/Zod modal + double confirmation + UUIDv4 idempotency + tenant-scoped query keys, replaced hardcoded hex/rgba/arbitrary tokens with `@theme inline` semantic tokens, added EN/HI locales & live MSW behavioral tests. |

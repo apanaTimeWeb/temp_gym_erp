@@ -22,8 +22,21 @@ function KpisView({ logic }: { logic: KpisLogicSnapshot }) {
   const dateSuffix = '';
   if (kpisStatus === 'pending') {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 text-sm text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-kp-is-status-region">
-        {t('subscriptions.AdminSubscriptionsError.loadingKpis')}
+      <div
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        data-testid="subscriptions-management-subscriptions-management-kp-is-status-region"
+      >
+        <span className="sr-only">{t('subscriptions.AdminSubscriptionsError.loadingKpis')}</span>
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div key={index} className="rounded-2xl border border-border bg-card p-5 space-y-3 motion-safe:animate-pulse" aria-hidden="true">
+            <div className="h-3 w-24 rounded bg-skeleton-base" />
+            <div className="h-8 w-32 rounded bg-skeleton-base" />
+            <div className="h-3 w-20 rounded bg-skeleton-base" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -54,7 +67,7 @@ function KpisView({ logic }: { logic: KpisLogicSnapshot }) {
     );
   }
 
-  const fmt = (v: number) => AdminSubscriptionsFormatCurrency(v, undefined, locale);
+  const fmt = (v: number) => AdminSubscriptionsFormatCurrency(v, kpis.currency, locale);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="admin_subscriptions-adminsubscriptionskpis-summary">

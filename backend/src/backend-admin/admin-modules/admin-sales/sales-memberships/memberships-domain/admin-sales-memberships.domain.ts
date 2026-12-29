@@ -18,15 +18,17 @@ function isValidIsoDate(value: string | undefined): value is string {
   return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === value;
 }
 
-function resolveToday(timezone: string, now: Date): { year: number; month: number; day: number; iso: string } {
-  const safeTz = (() => {
-    try {
-      Intl.DateTimeFormat('en-CA', { timeZone: timezone });
-      return timezone;
-    } catch {
-      return SALES_MEMBERSHIPS_DEFAULTS.TIMEZONE;
-    }
-  })();
+function resolveSafeTimezone(timezone: string): string {
+  try {
+    Intl.DateTimeFormat('en-CA', { timeZone: timezone });
+    return timezone;
+  } catch {
+    return SALES_MEMBERSHIPS_DEFAULTS.TIMEZONE;
+  }
+}
+
+function resolveToday(timezone: string, now: Date): { year: number; month: number; day: number; iso: string; safeTz: string } {
+  const safeTz = resolveSafeTimezone(timezone);
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: safeTz,
     year: 'numeric',
@@ -37,7 +39,7 @@ function resolveToday(timezone: string, now: Date): { year: number; month: numbe
   const year = pick('year');
   const month = pick('month');
   const day = pick('day');
-  return { year, month, day, iso: fmtDate(year, month, day) };
+  return { year, month, day, iso: fmtDate(year, month, day), safeTz };
 }
 
 function fmtDate(year: number, month1: number, day: number): string {
@@ -54,6 +56,7 @@ export function buildSalesMembershipsWindow(
   now: Date = new Date(),
 ): SalesMembershipsWindow {
   const today = resolveToday(timezone, now);
+  const safeTz = today.safeTz;
   const range: SalesMembershipsRange = input.range ?? SALES_MEMBERSHIPS_DEFAULTS.DEFAULT_RANGE;
   if (range === 'custom') {
     if (!isValidIsoDate(input.startDate) || !isValidIsoDate(input.endDate) || input.startDate > input.endDate) {
@@ -63,26 +66,26 @@ export function buildSalesMembershipsWindow(
     if (span <= 0 || span > SALES_MEMBERSHIPS_DEFAULTS.MAX_RANGE_DAYS) {
       throw new SalesMembershipsInvalidRangeException();
     }
-    return { range, startDate: input.startDate, endDate: input.endDate, todayInTz: today.iso, timezone };
+    return { range, startDate: input.startDate, endDate: input.endDate, todayInTz: today.iso, timezone: safeTz };
   }
   if (range === 'last_month') {
     const dt = new Date(Date.UTC(today.year, today.month - 2, 1));
     const y = dt.getUTCFullYear();
     const m = dt.getUTCMonth() + 1;
-    return { range, startDate: fmtDate(y, m, 1), endDate: fmtDate(y, m, lastDay(y, m)), todayInTz: today.iso, timezone };
+    return { range, startDate: fmtDate(y, m, 1), endDate: fmtDate(y, m, lastDay(y, m)), todayInTz: today.iso, timezone: safeTz };
   }
   if (range === 'last_3_months') {
     const s = new Date(Date.UTC(today.year, today.month - 3, 1));
-    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), todayInTz: today.iso, timezone };
+    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), todayInTz: today.iso, timezone: safeTz };
   }
   if (range === 'last_6_months') {
     const s = new Date(Date.UTC(today.year, today.month - 6, 1));
-    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), todayInTz: today.iso, timezone };
+    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), todayInTz: today.iso, timezone: safeTz };
   }
   if (range === 'this_year' || range === 'yearly') {
-    return { range, startDate: fmtDate(today.year, 1, 1), endDate: fmtDate(today.year, 12, 31), todayInTz: today.iso, timezone };
+    return { range, startDate: fmtDate(today.year, 1, 1), endDate: fmtDate(today.year, 12, 31), todayInTz: today.iso, timezone: safeTz };
   }
-  return { range, startDate: fmtDate(today.year, today.month, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), todayInTz: today.iso, timezone };
+  return { range, startDate: fmtDate(today.year, today.month, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), todayInTz: today.iso, timezone: safeTz };
 }
 
 export function normalizeBranchFilter(branchId: string | undefined): string | undefined {

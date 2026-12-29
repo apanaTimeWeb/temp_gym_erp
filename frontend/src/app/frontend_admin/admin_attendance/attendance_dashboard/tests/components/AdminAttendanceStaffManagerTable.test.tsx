@@ -70,7 +70,7 @@ describe('AdminAttendanceStaffManagerTable live MSW & RHF integration', () => {
     fireEvent.click(screen.getByRole('button', { name: /Late Arrivals/i }));
     expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Filter by role/i), { target: { value: 'Manager' } });
+    fireEvent.change(screen.getByLabelText(/Filter by role/i), { target: { value: 'MANAGER' } });
     await waitFor(() => {
       expect(screen.queryByText('Priya Shah')).toBeNull();
     });

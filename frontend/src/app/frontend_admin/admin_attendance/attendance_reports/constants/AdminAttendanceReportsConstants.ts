@@ -16,6 +16,8 @@ export const DATE_RANGE_OPTIONS: ReadonlyArray<{ value: ReportDateRange; labelKe
 
 export const REPORTS_ITEMS_PER_PAGE = 10;
 
+export const ATTENDANCE_REPORT_MAX_RANGE_DAYS = 366 as const;
+
 // Fail closed until the host binary-response/download contract is supplied.
 export const ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE = false as const;
 

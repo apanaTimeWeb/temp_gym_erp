@@ -4,9 +4,10 @@
 import { http, HttpResponse } from 'msw';
 import { MOCK_REPORTS_BRANCH_REFERENCES } from '@/app/frontend_admin/admin_finance/finance_payroll_report/mocks/fixtures/AdminFinancePayrollReportBranchReferenceMockFixtures';
 export const adminFinancePayrollReportBranchReferenceMockHandlers = [
-  http.get('*/api/v1/admin/branches/fetchBranches', ({ request }) => {
+  http.get('*/api/v1/admin/reports/payroll/branch-references', ({ request }) => {
     const url = new URL(request.url);
-    if (url.searchParams.get('consumer') !== 'reports') return;
-    return HttpResponse.json({ success: true, message: 'Success', data: MOCK_REPORTS_BRANCH_REFERENCES , requestId: globalThis.crypto.randomUUID() });
+    const consumer = url.searchParams.get('consumer');
+    if (consumer && consumer !== 'reports') return;
+    return HttpResponse.json({ success: true, message: 'Success', data: MOCK_REPORTS_BRANCH_REFERENCES, requestId: globalThis.crypto.randomUUID() });
   }),
 ];

@@ -101,7 +101,7 @@ export default function AdminSalesAnalyticsStoreSales() {
             <div className="flex items-center gap-2 text-secondary text-xs font-medium mb-2">
               <IndianRupee size={18} aria-hidden="true" strokeWidth={2} /> {t('sales.admin_sales_store_sales.text_3b56959818')}
             </div>
-            <div className="text-2xl font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(storeSummary.totalRevenue, storeSummary.currencyCode ?? 'INR', locale)}</div>
+            <div className="text-2xl font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(storeSummary.totalRevenue, storeSummary.currencyCode, locale)}</div>
           </div>
         </div>
       )}
@@ -142,7 +142,7 @@ export default function AdminSalesAnalyticsStoreSales() {
                     </span>
                     <span className="flex items-center gap-3 sm:gap-4 justify-end">
                       <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${getPaymentClasses(order.method)}`} data-testid="sales-analytics-sales-analytics-store-sales-status-badge">{order.methodAvailable === false ? 'N/A' : order.method}</span>
-                      <span className="font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(order.total, order.currencyCode ?? 'INR', locale)}</span>
+                      <span className="font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(order.total, order.currencyCode, locale)}</span>
                       {expandedOrder === order.id ? <ChevronUp size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} /> : <ChevronDown size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} />}
                     </span>
                   </button>
@@ -154,18 +154,18 @@ export default function AdminSalesAnalyticsStoreSales() {
                         {(order.items ?? []).map((item) => (
                           <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
                             <span className="text-text-primary min-w-0 truncate">{item.product.name} <span className="text-secondary">× {item.qty}</span></span>
-                            <span className="text-secondary tabular-nums font-medium shrink-0">{AdminSalesFormatCurrency(item.price * item.qty, order.currencyCode ?? 'INR', locale)}</span>
+                            <span className="text-secondary tabular-nums font-medium shrink-0">{AdminSalesFormatCurrency(item.price * item.qty, order.currencyCode, locale)}</span>
                           </div>
                         ))}
                       </div>
                       <div className="flex justify-between mt-3 pt-2 border-t border-border">
                         <span className="text-sm font-semibold text-text-primary">{t('sales.admin_sales_store_sales.text_b25928c699')}</span>
-                        <span className="text-sm font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(order.total, order.currencyCode ?? 'INR', locale)}</span>
+                        <span className="text-sm font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(order.total, order.currencyCode, locale)}</span>
                       </div>
                       {order.gstAmount && order.gstAmount > 0 ? (
                         <div className="flex justify-between pt-1 text-xs text-secondary">
                           <span>{t('sales_store_sales.gstIncluded')}</span>
-                          <span className="tabular-nums">{AdminSalesFormatCurrency(order.gstAmount, order.currencyCode ?? 'INR', locale)}</span>
+                          <span className="tabular-nums">{AdminSalesFormatCurrency(order.gstAmount, order.currencyCode, locale)}</span>
                         </div>
                       ) : null}
                       {order.returnStatus && order.returnStatus !== 'NONE' && (

@@ -13,7 +13,7 @@ prod_ts_source_files: 20
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # Billing Coupons Management — Backend Feature Contract (22 Sections)
@@ -103,4 +103,5 @@ Unit + contract specs, 8-state catalog, harness, repeat-safe seed, and disposabl
 Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip remains host-deferred.
 
 ## 22. Version History
+- `2026-12-29` — Combined Unit 3 audit & repair: fixed `updateCoupon()` `deletedAt: IsNull()` + 0-row `404` guard (`write.repository.ts`), normalized create/update idempotency fingerprints (`orchestrator.service.ts`), replaced raw HTTP statuses in `mock-scenarios.ts` & `service.spec.ts` with `HttpStatus.*`, and aligned paired FE Zod minor-unit `number` schemas + canonical `SCREAMING_SNAKE_CASE` wire enums (`FCR-029..FCR-032` closed on FE).
 - `2026-12-23` — Unit 8 implemented, wired, and verified against disposable PostgreSQL (`50` tenant migrations).

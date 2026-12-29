@@ -38,8 +38,7 @@ import { MOCK_ADMIN_PLANS } from '@/app/frontend_admin/admin_billing/billing_pla
 
 
 let plansState: PlanRecord[] = structuredClone(MOCK_ADMIN_PLANS);
-let planSequence = 0;
-export const resetAdminPlansMockState = () => { plansState = structuredClone(MOCK_ADMIN_PLANS); planSequence = 0; };
+export const resetAdminPlansMockState = () => { plansState = structuredClone(MOCK_ADMIN_PLANS); };
 
 /**
  * toNumber is the primary function implementation owned by this Admin module.
@@ -52,10 +51,12 @@ function toNumber(value: unknown, fallback = 0): number { const n = Number(value
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 function buildPlanRecord(input: Record<string, unknown>): PlanRecord {
+  const rawTier = String(input.tier ?? 'BRONZE').toUpperCase();
+  const normalizedTier = rawTier === 'GOLD' ? 'Gold' : rawTier === 'SILVER' ? 'Silver' : 'Bronze';
   return {
-    id: `p-demo-${++planSequence}`,
+    id: globalThis.crypto.randomUUID(),
     name: String(input.name ?? 'New Plan'),
-    tier: String(input.tier ?? 'Bronze'),
+    tier: normalizedTier,
     price1Month: toNumber(input.price1Month),
     price3Month: toNumber(input.price3Month),
     price6Month: toNumber(input.price6Month),
@@ -75,10 +76,16 @@ function buildPlanRecord(input: Record<string, unknown>): PlanRecord {
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 function applyPlanUpdate(record: PlanRecord, input: Record<string, unknown>): PlanRecord {
+  const nextTier = input.tier !== undefined
+    ? (() => {
+        const u = String(input.tier).toUpperCase();
+        return u === 'GOLD' ? 'Gold' : u === 'SILVER' ? 'Silver' : u === 'BRONZE' ? 'Bronze' : String(input.tier);
+      })()
+    : record.tier;
   return {
     ...record,
     name: input.name !== undefined ? String(input.name) : record.name,
-    tier: input.tier !== undefined ? String(input.tier) : record.tier,
+    tier: nextTier,
     price1Month: input.price1Month !== undefined ? toNumber(input.price1Month, record.price1Month) : record.price1Month,
     price3Month: input.price3Month !== undefined ? toNumber(input.price3Month, record.price3Month) : record.price3Month,
     price6Month: input.price6Month !== undefined ? toNumber(input.price6Month, record.price6Month) : record.price6Month,
@@ -102,13 +109,13 @@ export const adminPlansMockHandlers = [
     const limit = normalizeAdminBillingPlansCatalogMockPagination(url.searchParams.get('limit'), 10);
     const filtered = plansState.filter((plan) =>
       (!search || plan.name.toLowerCase().includes(search)) &&
-      (!tier || tier === 'All' || plan.tier === tier),
+      (!tier || tier.toUpperCase() === 'ALL' || plan.tier.toUpperCase() === tier.toUpperCase()),
     );
     return paged(filtered, page, limit);
   }),
-  http.get('*/api/v1/admin/plans/fetchPlanById', async ({ request }) => {
-    const body = asRecord(await parseRequestBody(request));
-    const record = plansState.find((p) => p.id === String(body.id));
+  http.get('*/api/v1/admin/plans/:id', ({ params }) => {
+    const id = decodeURIComponent(String(params.id ?? ''));
+    const record = plansState.find((p) => p.id === id);
     if (!record) return HttpResponse.json({ errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Plan not found', data: null }, { status: StatusCodes.NOT_FOUND });
     return ok(record);
   }),

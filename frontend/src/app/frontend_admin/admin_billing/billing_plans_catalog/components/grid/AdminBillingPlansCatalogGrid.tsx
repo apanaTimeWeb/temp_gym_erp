@@ -113,19 +113,19 @@ export default function AdminBillingPlansCatalogGrid({ logic }: AdminPlansGridPr
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 bg-input p-4 rounded-xl">
                 <div>
                   <p className="text-xs text-secondary">{t('plans.admin_plans_grid.text_7b01bcf516')}</p>
-                  <p className="font-bold text-text-primary tabular-nums">{AdminPlansFormatCurrency(p.price1Month, 'INR', locale)}</p>
+                  <p className="font-bold text-text-primary tabular-nums">{AdminPlansFormatCurrency(p.price1Month, p.currency, locale)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-secondary">{t('plans.admin_plans_grid.text_8ce49e113d')}</p>
-                  <p className="font-bold text-text-primary tabular-nums">{AdminPlansFormatCurrency(p.price3Month, 'INR', locale)}</p>
+                  <p className="font-bold text-text-primary tabular-nums">{AdminPlansFormatCurrency(p.price3Month, p.currency, locale)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-secondary">{t('plans.admin_plans_grid.text_422c023cc8')}</p>
-                  <p className="font-bold text-text-primary tabular-nums">{AdminPlansFormatCurrency(p.price6Month, 'INR', locale)}</p>
+                  <p className="font-bold text-text-primary tabular-nums">{AdminPlansFormatCurrency(p.price6Month, p.currency, locale)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-secondary">{t('plans.admin_plans_grid.text_2de83657ff')}</p>
-                  <p className="font-bold text-success-text tabular-nums">{AdminPlansFormatCurrency(p.price12Month, 'INR', locale)}</p>
+                  <p className="font-bold text-success-text tabular-nums">{AdminPlansFormatCurrency(p.price12Month, p.currency, locale)}</p>
                 </div>
               </div>
 

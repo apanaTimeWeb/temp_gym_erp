@@ -49,8 +49,28 @@ export default function AdminSubscriptionsManagementInvoices() {
         <span className="text-xs text-secondary tabular-nums">{invoiceTotal} {t('subscriptions.admin_billing_subscription_invoices.text_c3e815afba')}</span>
       </div>
       {invoicesStatus === 'pending' ? (
-        <div className="p-8 text-center text-sm text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-invoices-status-region">
-          {t('subscriptions.AdminSubscriptionsError.loadingInvoices')}
+        <div
+          className="p-4 space-y-3"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          data-testid="subscriptions-management-subscriptions-management-invoices-status-region"
+        >
+          <span className="sr-only">{t('subscriptions.AdminSubscriptionsError.loadingInvoices')}</span>
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-6 gap-3 rounded-lg border border-border p-3 motion-safe:animate-pulse"
+              aria-hidden="true"
+            >
+              <div className="h-4 rounded bg-skeleton-base" />
+              <div className="h-4 rounded bg-skeleton-base" />
+              <div className="h-4 rounded bg-skeleton-base" />
+              <div className="h-4 rounded bg-skeleton-base" />
+              <div className="h-4 rounded bg-skeleton-base" />
+              <div className="h-4 rounded bg-skeleton-base" />
+            </div>
+          ))}
         </div>
       ) : invoicesStatus === 'error' ? (
         <div className="p-8 text-center bg-danger-bg" role="alert">
@@ -88,7 +108,7 @@ export default function AdminSubscriptionsManagementInvoices() {
                       key={header || 'actions'}
                       scope="col"
                       className={`whitespace-nowrap px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary ${
-                        idx === 0 ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border' : ''
+                        idx === 0 ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border' : ''
                       } ${idx === 6 ? 'text-end' : ''}`}
                     >
                       {header ? t(header) : <span className="sr-only">{t('subscriptions.admin_billing_subscription_invoices.actions')}</span>}
@@ -103,7 +123,7 @@ export default function AdminSubscriptionsManagementInvoices() {
 
                   return (
                     <tr key={invoice.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-bold text-text-primary">
+                      <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-bold text-text-primary">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono">{displayValue(invoice.invoiceNo)}</span>
                           <CopyButton text={invoice.invoiceNo} label={invoice.invoiceNo} />
@@ -123,7 +143,7 @@ export default function AdminSubscriptionsManagementInvoices() {
                       </td>
                       <td className="px-4 py-3 text-xs capitalize text-secondary">{displayValue(invoice.billingCycle)}</td>
                       <td className="px-4 py-3 text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">
-                        {AdminSubscriptionsFormatCurrency(invoice.amount, 'INR', locale)}
+                        {AdminSubscriptionsFormatCurrency(invoice.amount, invoice.currency, locale)}
                       </td>
                       <td className="px-4 py-3">
                         <span

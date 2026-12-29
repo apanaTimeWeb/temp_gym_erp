@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Unit tests for payment methods masking, PCI redaction, single-default switch, remove-default 409, RAG, and idempotency replay.
 // FLOW: Jest -> createPaymentMethodsHarness() -> verifies controllers/services/domain helpers.
 
+import { HttpStatus } from '@nestjs/common';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -177,7 +179,7 @@ describe('AdminBillingSubscriptionPaymentMethods Service & Domain', () => {
       res as unknown as Response,
     );
     expect(promoted.data).toBeNull();
-    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
     expect(clearDefaultFlags).toHaveBeenCalledTimes(1);
     expect(markAsDefault).toHaveBeenCalledTimes(1);
     expect(recordEventAndAudit).toHaveBeenCalledTimes(1);
@@ -215,7 +217,7 @@ describe('AdminBillingSubscriptionPaymentMethods Service & Domain', () => {
       idempotency: {
         executeOnce: jest.fn().mockResolvedValue({
           replayed: true,
-          statusCode: 200,
+          statusCode: HttpStatus.OK,
           body: { success: true, message: 'ok', data: null, requestId: REQ_ID },
         }),
       },

@@ -18,12 +18,12 @@ export function resetAdminGymHealthAlertMockState(): void {
 const ok = <T>(data: T, message = 'Success') => HttpResponse.json({ success: true, message, data  , requestId: globalThis.crypto.randomUUID()});
 
 export const adminGymHealthAlertsMockHandlers = [
-  http.get('*/frontend_admin/admin_gyms/gyms_health_alerts_monitoring', ({ request }) => {
+  http.get('*/api/v1/admin/gym-health-alerts', ({ request }) => {
     if (adminGymHealthAlertScenario === 'alerts-error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load alerts.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     const url = new URL(request.url);
-    const severity = url.searchParams.get('severity');
+    const severity = url.searchParams.get('severity')?.trim().toLowerCase();
     const search = url.searchParams.get('search')?.trim().toLowerCase() ?? '';
-    const alerts = healthAlertsState.filter((item) => (!severity || severity === 'all' || item.severity === severity) && (!search || `${item.title} ${item.description} ${item.gymName}`.toLowerCase().includes(search)));
+    const alerts = healthAlertsState.filter((item) => (!severity || severity === 'all' || item.severity.toLowerCase() === severity) && (!search || `${item.title} ${item.description} ${item.gymName}`.toLowerCase().includes(search)));
     return ok(alerts);
   }),
   http.get('*/api/v1/admin/gym-health-alerts/summary', () => { if (adminGymHealthAlertScenario === 'summary-error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load summary.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return ok({

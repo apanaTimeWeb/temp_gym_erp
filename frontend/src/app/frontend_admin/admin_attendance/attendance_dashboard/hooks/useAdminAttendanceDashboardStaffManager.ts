@@ -45,9 +45,9 @@ export function useAdminAttendanceDashboardStaffManager() {
   const { user } = usePermissions();
 
   const [search, setSearchState] = useState('');
-  const [roleFilter, setRoleFilterState] = useState<StaffAttendanceRoleFilter>('all');
-  const [branchFilter, setBranchFilterState] = useState<string>('all');
-  const [statusFilter, setStatusFilterState] = useState<StaffAttendanceStatusFilter>('all');
+  const [roleFilter, setRoleFilterState] = useState<StaffAttendanceRoleFilter>('ALL');
+  const [branchFilter, setBranchFilterState] = useState<string>('ALL');
+  const [statusFilter, setStatusFilterState] = useState<StaffAttendanceStatusFilter>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<StaffAttendanceRecord | null>(null);
@@ -57,16 +57,16 @@ export function useAdminAttendanceDashboardStaffManager() {
 
   const debouncedSearch = useAdminAttendanceDebounce(search, 300);
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: branchFilter !== 'all' ? branchFilter : null, userId: user?.id }),
+    () => ({ tenantId: user?.tenantId, branchId: branchFilter !== 'ALL' ? branchFilter : null, userId: user?.id }),
     [user?.tenantId, branchFilter, user?.id],
   );
   const queryParams: StaffAttendanceQueryParams = {
     page: currentPage,
     limit: STAFF_ATTENDANCE_ITEMS_PER_PAGE,
     search: debouncedSearch.trim() || undefined,
-    role: roleFilter === 'all' ? undefined : roleFilter,
-    branchName: branchFilter === 'all' ? undefined : branchFilter,
-    status: statusFilter === 'all' ? undefined : statusFilter,
+    role: roleFilter === 'ALL' ? undefined : roleFilter,
+    branchName: branchFilter === 'ALL' ? undefined : branchFilter,
+    status: statusFilter === 'ALL' ? undefined : statusFilter,
   };
 
   const activeScopeKey = ADMIN_ATTENDANCE_QUERY_KEYS.scopedAll(tenantScope);

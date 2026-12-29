@@ -1,9 +1,16 @@
 // RESPONSIBILITY: Unit tests for campaigns query controller, live audience counts, template mapping, PII phone masking, RAG output, and error guards.
 // FLOW: Jest -> createCommCampaignsHarness() (zero Selenium/E2E/HTTP API testing).
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
-import { CampaignAudienceCode } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-campaigns/whatsapp-campaigns-constants/admin-communication-whatsapp-campaigns.constants';
+import {
+  CAMPAIGNS_LIMITS,
+  CampaignAudienceCode,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-campaigns/whatsapp-campaigns-constants/admin-communication-whatsapp-campaigns.constants';
+import { CampaignRecipientsQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-campaigns/whatsapp-campaigns-dto/admin-communication-whatsapp-campaigns-query.dto';
 import {
   CampaignsBranchNotFoundException,
   CampaignsInvalidIdException,
@@ -86,5 +93,15 @@ describe('AdminCommCampaignsQueryController & QueryService', () => {
 
     h.readRepo.countAudiences.mockRejectedValueOnce(new Error('PG secret'));
     await expect(h.queryController.fetchAudiences(ACTOR)).rejects.toThrow(CampaignsQueryFailedException);
+  });
+
+  it('rejects page values exceeding MAX_PAGE and invalid audienceId enum values', async () => {
+    const overPage = plainToInstance(CampaignRecipientsQueryDto, { audienceId: CampaignAudienceCode.ALL_ACTIVE, page: CAMPAIGNS_LIMITS.MAX_PAGE + 1, limit: 50 });
+    const pageErrors = await validate(overPage);
+    expect(pageErrors.some((e) => e.property === 'page' && Boolean(e.constraints?.max))).toBe(true);
+
+    const badAudience = plainToInstance(CampaignRecipientsQueryDto, { audienceId: 'UNKNOWN', page: 1, limit: 50 });
+    const audErrors = await validate(badAudience);
+    expect(audErrors.some((e) => e.property === 'audienceId' && Boolean(e.constraints?.isEnum))).toBe(true);
   });
 });

@@ -77,7 +77,7 @@ export default function AdminBillingCouponsManagementTable() {
                     key={key}
                     scope="col"
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      isFirst ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border' : ''
+                      isFirst ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border' : ''
                     }`}
                   >
                     {t(key)}
@@ -95,7 +95,7 @@ export default function AdminBillingCouponsManagementTable() {
                   className="hover:bg-surface-hover motion-safe:transition-colors group motion-safe:duration-base"
                   data-testid={`admin_coupons-admin_coupons-table-row-${rowIndex}`}
                 >
-                  <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-4">
+                  <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-4">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -122,10 +122,10 @@ export default function AdminBillingCouponsManagementTable() {
                   <td className="px-5 py-4 text-sm font-semibold text-text-primary whitespace-nowrap tabular-nums">
                     {coupon.type === 'percentage'
                       ? `${coupon.value}% ${t('coupons.AdminCouponsCatalog.off')}`
-                      : `${AdminCouponsFormatCurrency(coupon.value, locale)} ${t('coupons.AdminCouponsCatalog.off')}`}
+                      : `${AdminCouponsFormatCurrency(coupon.value, locale, coupon.currency)} ${t('coupons.AdminCouponsCatalog.off')}`}
                     {coupon.minOrderAmount > 0 && (
                       <p className="text-xs text-secondary font-normal tabular-nums">
-                        {t('coupons.admin_coupons_table.text_21be6e4ee3')} {AdminCouponsFormatCurrency(coupon.minOrderAmount, locale)}
+                        {t('coupons.admin_coupons_table.text_21be6e4ee3')} {AdminCouponsFormatCurrency(coupon.minOrderAmount, locale, coupon.currency)}
                       </p>
                     )}
                   </td>

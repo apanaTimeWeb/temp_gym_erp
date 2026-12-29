@@ -266,17 +266,17 @@ export function handleAdminMockApiRequest(
 
   // 4. Attendance
   if (urlPath === '/admin/attendance/summary') {
-    const range = searchParams.get('dateRange') || 'today';
+    const range = (searchParams.get('dateRange') || 'TODAY').toUpperCase();
     let summary = { ...MOCK_ADMIN_ATTENDANCE_SUMMARY };
-    if (range === 'this_week') {
+    if (range === 'THIS_WEEK') {
       summary = { ...summary, todayTotal: 16800, todayPresent: 15200, todayLate: 840, weeklyAverage: 2400 };
-    } else if (range === 'this_month') {
+    } else if (range === 'THIS_MONTH') {
       summary = { ...summary, todayTotal: 68500, todayPresent: 61000, todayLate: 3400, weeklyAverage: 2280 };
-    } else if (range === 'last_month') {
+    } else if (range === 'LAST_MONTH') {
       summary = { ...summary, todayTotal: 64200, todayPresent: 58000, todayLate: 3200, weeklyAverage: 2140 };
-    } else if (range === 'this_year' || range === 'yearly') {
+    } else if (range === 'THIS_YEAR' || range === 'YEARLY') {
       summary = { ...summary, todayTotal: 785000, todayPresent: 710000, todayLate: 38000, weeklyAverage: 2350 };
-    } else if (range === 'custom') {
+    } else if (range === 'CUSTOM') {
       summary = { ...summary, todayTotal: 12400, todayPresent: 11200, todayLate: 650, weeklyAverage: 2200 };
     }
     return buildMockSuccess(summary);
@@ -296,18 +296,18 @@ export function handleAdminMockApiRequest(
     const page = parseInt(searchParams.get('page') || '1', 10) || 1;
     const limit = parseInt(searchParams.get('limit') || '10', 10) || 10;
     const search = (searchParams.get('search') || '').toLowerCase();
-    const branchId = searchParams.get('branchId') || 'all';
-    const status = (searchParams.get('status') || 'all').toLowerCase();
+    const branchId = searchParams.get('branchId') || 'ALL';
+    const status = (searchParams.get('status') || 'ALL').toUpperCase();
 
     let filtered = [...MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED];
     if (search) {
       filtered = filtered.filter(r => r.memberName.toLowerCase().includes(search) || r.memberPhone.includes(search));
     }
-    if (branchId !== 'all') {
+    if (branchId.toUpperCase() !== 'ALL') {
       filtered = filtered.filter(r => r.branchId === branchId);
     }
-    if (status !== 'all') {
-      filtered = filtered.filter(r => r.status.toLowerCase() === status);
+    if (status !== 'ALL') {
+      filtered = filtered.filter(r => r.status.toUpperCase() === status);
     }
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / limit));

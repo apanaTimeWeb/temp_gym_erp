@@ -11,7 +11,6 @@ import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_finance/
 import { ADMIN_FINANCE_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_finance/finance_expenses/config/admin_finance_expenses.url_config';
 import {
   EXPENSE_CATEGORIES,
-  FINANCE_DEFAULT_CURRENCY_CODE,
   FINANCE_EXPENSE_CATEGORY_LABEL_KEYS,
   FINANCE_EXPENSE_CATEGORY_STYLES,
   FINANCE_EXPENSE_ITEMS_PER_PAGE,
@@ -49,6 +48,7 @@ export default function AdminFinanceOverviewExpensesTable() {
     expenses,
     totalExpenses,
     totalExpenseAmount,
+    expensesCurrency,
     expenseCategory,
     expensePage,
     setExpenseCategory,
@@ -56,6 +56,14 @@ export default function AdminFinanceOverviewExpensesTable() {
     expensesStatus,
     loadAll,
   } = useAdminFinanceLogic();
+
+  const getExpenseStatusBadgeClass = (status: string): string => {
+    const normalized = status.toUpperCase();
+    if (normalized === 'APPROVED' || normalized === 'PAID') return 'bg-success-bg text-success-text';
+    if (normalized === 'REJECTED') return 'bg-danger-bg text-danger-text';
+    if (normalized === 'DRAFT') return 'bg-input text-secondary';
+    return 'bg-warning-bg text-warning-text';
+  };
 
   return (
     <div className="space-y-4">
@@ -84,7 +92,7 @@ export default function AdminFinanceOverviewExpensesTable() {
           <span className="text-sm text-secondary tabular-nums">
             {t('finance.admin_finance_expenses_table.text_d8e7170f94')}{' '}
             <span className="font-bold text-danger-text">
-              {AdminFinanceFormatCurrency(totalExpenseAmount, FINANCE_DEFAULT_CURRENCY_CODE, locale)}
+              {AdminFinanceFormatCurrency(totalExpenseAmount, expensesCurrency, locale)}
             </span>
           </span>
         </div>
@@ -100,7 +108,7 @@ export default function AdminFinanceOverviewExpensesTable() {
                   <th
                     key={heading}
                     className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
                     } ${idx === 3 ? 'text-end' : ''}`}
                   >
                     {t(heading)}
@@ -115,7 +123,7 @@ export default function AdminFinanceOverviewExpensesTable() {
                     {['expense-a', 'expense-b', 'expense-c', 'expense-d', 'expense-e', 'expense-f'].map((cell, cIdx) => (
                       <td
                         key={`${key}-${cell}`}
-                        className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}
+                        className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 bg-card border-e border-border' : ''}`}
                       >
                         <div className="h-4 rounded bg-skeleton-base" />
                       </td>
@@ -148,19 +156,22 @@ export default function AdminFinanceOverviewExpensesTable() {
               ) : (
                 expenses.map((expense: Expense) => {
                   const branchDisplay = expense.branchName ?? expense.branchId;
+                  const categoryKey = EXPENSE_CATEGORIES.find(
+                    (cat) => cat.toUpperCase() === expense.category.toUpperCase(),
+                  );
                   return (
                     <tr key={expense.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap tabular-nums">
+                      <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap tabular-nums">
                         {formatDate(expense.date, locale)}
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${
-                            FINANCE_EXPENSE_CATEGORY_STYLES[expense.category as keyof typeof FINANCE_EXPENSE_CATEGORY_STYLES] ?? 'bg-input text-secondary'
+                            categoryKey ? FINANCE_EXPENSE_CATEGORY_STYLES[categoryKey] : 'bg-input text-secondary'
                           }`}
                           data-testid="finance-overview-finance-overview-expenses-table-status-badge"
                         >
-                          {t(FINANCE_EXPENSE_CATEGORY_LABEL_KEYS[expense.category as keyof typeof FINANCE_EXPENSE_CATEGORY_LABEL_KEYS] ?? 'finance.AdminAuditRepair.other')}
+                          {t(categoryKey ? FINANCE_EXPENSE_CATEGORY_LABEL_KEYS[categoryKey] : 'finance.AdminAuditRepair.other')}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-text-primary">
@@ -177,16 +188,12 @@ export default function AdminFinanceOverviewExpensesTable() {
                       </td>
                       <td className="px-4 py-3 text-sm font-bold text-danger-text text-end tabular-nums">
                         <div>
-                          <span>{AdminFinanceFormatCurrency(expense.amount, FINANCE_DEFAULT_CURRENCY_CODE, locale)}</span>
+                          <span>{AdminFinanceFormatCurrency(expense.amount, expense.currency, locale)}</span>
                           {(expense.status || expense.paymentMode) && (
                             <div className="flex items-center justify-end gap-1.5 mt-1">
                               {expense.status && (
                                 <span
-                                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                                    expense.status.toUpperCase() === 'PAID'
-                                      ? 'bg-success-bg text-success-text'
-                                      : 'bg-warning-bg text-warning-text'
-                                  }`}
+                                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${getExpenseStatusBadgeClass(expense.status)}`}
                                 >
                                   {expense.status}
                                 </span>

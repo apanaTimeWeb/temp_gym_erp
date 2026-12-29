@@ -4,6 +4,7 @@
 import 'reflect-metadata';
 
 import { HttpStatus } from '@nestjs/common';
+import { HEADERS_METADATA } from '@nestjs/common/constants';
 
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -33,6 +34,8 @@ describe('SettingsManagement contract & isolation', () => {
 
     expect(Reflect.getMetadata(ROLES_METADATA_KEY, AdminSettingsManagementQueryController)).toEqual([UserRole.ADMIN]);
     expect(Reflect.getMetadata(ROLES_METADATA_KEY, AdminSettingsManagementCommandController)).toEqual([UserRole.ADMIN]);
+    expect(Reflect.getMetadata(HEADERS_METADATA, queryCtrl.fetchSettings)).toEqual([{ name: 'Cache-Control', value: 'no-store' }]);
+    expect(Reflect.getMetadata(HEADERS_METADATA, queryCtrl.fetchRolesPermissions)).toEqual([{ name: 'Cache-Control', value: 'no-store' }]);
     expect(Reflect.getMetadata(IDEMPOTENT_METADATA_KEY, cmdCtrl.updateSettings)).toBe(true);
 
     const mockRes = { status: jest.fn(), setHeader: jest.fn() } as unknown as Response;
@@ -87,6 +90,7 @@ describe('SettingsManagement contract & isolation', () => {
     expect(isSafeWebhookUrl('https://localhost/webhook')).toBe(false);
     expect(isSafeWebhookUrl('https://127.0.0.1/webhook')).toBe(false);
     expect(isSafeWebhookUrl('https://169.254.169.254/latest/meta-data')).toBe(false);
+    expect(isSafeWebhookUrl('https://metadata.google.internal/computeMetadata')).toBe(false);
     expect(isSafeWebhookUrl('https://10.0.0.5/internal')).toBe(false);
   });
 

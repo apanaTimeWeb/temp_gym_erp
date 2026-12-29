@@ -15,20 +15,16 @@ export const statusSchema = z.union([
   z.literal('error'),
 ]);
 
-export const attendanceStatusSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([
-  z.literal('present'),
-  z.literal('absent'),
-  z.literal('late'),
-]));
+export const attendanceStatusSchema = z.enum(['PRESENT', 'ABSENT', 'LATE']);
 
-export const dateRangeFilterSchema = z.union([
-  z.literal('today'),
-  z.literal('yesterday'),
-  z.literal('this_week'),
-  z.literal('this_month'),
-  z.literal('last_month'),
-  z.literal('this_year'),
-  z.literal('custom'),
+export const dateRangeFilterSchema = z.enum([
+  'TODAY',
+  'YESTERDAY',
+  'THIS_WEEK',
+  'THIS_MONTH',
+  'LAST_MONTH',
+  'THIS_YEAR',
+  'CUSTOM',
 ]);
 
 // Source fixtures and the API-facing record contract use ISO timestamps with an
@@ -83,21 +79,17 @@ export const adminAttendanceTrendPointSchema = z.object({
 });
 
 export const staffAttendanceRoleSchema = z.enum([
-  'Manager',
-  'Senior Trainer',
-  'Trainer',
-  'Front Desk',
-  'Maintenance',
+  'MANAGER',
+  'SENIOR_TRAINER',
+  'TRAINER',
+  'FRONT_DESK',
+  'MAINTENANCE',
 ]);
 
-export const staffAttendanceShiftSchema = z.enum([
-  'Morning (06:00 - 15:00)',
-  'Evening (14:00 - 23:00)',
-  'General (09:00 - 18:00)',
-]);
+export const staffAttendanceShiftSchema = z.enum(['MORNING', 'EVENING', 'GENERAL']);
 
-export const staffAttendanceFormStatusSchema = z.enum(['present', 'late', 'on-leave']);
-export const staffAttendanceStatusSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase().replace(/_/g, '-') : v, staffAttendanceFormStatusSchema);
+export const staffAttendanceFormStatusSchema = z.enum(['PRESENT', 'LATE', 'ON_LEAVE']);
+export const staffAttendanceStatusSchema = staffAttendanceFormStatusSchema;
 
 export const staffAttendanceRecordSchema = z.object({
   id: z.string(),
@@ -154,7 +146,7 @@ export const staffAttendanceFormSchema = z
     adminNotes: z.string().trim().max(ADMIN_NOTES_MAX_LENGTH, 'VALIDATION_NOTES_TOO_LONG').optional(),
   })
   .superRefine((values, ctx) => {
-    if (values.status !== 'on-leave') {
+    if (values.status !== 'ON_LEAVE') {
       if (!values.checkInTime || !TIME_FORMAT_REGEX.test(values.checkInTime)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

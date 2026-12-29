@@ -14,7 +14,7 @@ prod_ts_source_files: 17
 external_dependency_slots_used: 3
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Communication WhatsApp Campaigns — Backend Feature Contract (22 Sections)
@@ -97,3 +97,4 @@ Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth`
 
 ## 22. Version History
 - `2026-12-24` — Unit 21 implemented, completing all 3 `admin-communication` submodules, and verified against disposable PostgreSQL (`63` tenant migrations).
+- `2026-12-29` — Deep FE+BE Unit 12 parity audit: added `CAMPAIGNS_LIMITS.MAX_PAGE` (`10_000`) + `@Max` on `CampaignRecipientsQueryDto.page`, replaced raw HTTP status literals in `mock-scenarios.ts` with `HttpStatus.*`, added `MAX_PAGE` + `isEnum` validation regression tests.

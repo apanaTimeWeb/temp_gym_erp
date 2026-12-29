@@ -16,7 +16,7 @@ prod_ts_source_files: 15
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Billing Subscription Plans — Backend Feature Contract (22 Sections)
@@ -93,4 +93,5 @@ Unit + contract specs (`2/2` suites, `6/6` tests passed), 8-state catalog, 5-slo
 Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip host-deferred.
 
 ## 22. Version History
+- `2026-12-29` — Unit 7 combined FE+BE audit & repair: replaced raw HTTP status literals with `HttpStatus.*` in `query.controller.ts` and `mock-scenarios.ts`; re-verified live `MASTER_DB` SQL (`platform_saas_plans`, `platform_saas_subscriptions`, `platform_saas_plan_upgrade_requests` incl. `FK_plat_upg_req_users_user_id`) on disposable `smart_gym_master_audit_disposable` PG 19 inside `BEGIN ... ROLLBACK` (`publicPlanCount=2`, `hiddenExcluded=true`, `currentPlanMatched=true`, `currencies=["INR","USD"]`, `pendingBefore=false`, `pendingAfter=true`, `crossTenantPendingLeak=false`).
 - `2026-12-24` — Unit 26 implemented and verified against disposable PostgreSQL `MASTER_DB` (`38` master migrations).

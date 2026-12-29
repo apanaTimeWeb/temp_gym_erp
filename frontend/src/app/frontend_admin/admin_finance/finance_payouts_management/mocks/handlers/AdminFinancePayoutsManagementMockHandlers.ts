@@ -30,7 +30,7 @@ export const adminPayoutsMockHandlers = [
     const limit = normalizeAdminFinancePayoutsManagementMockPagination(url.searchParams.get('limit'), 10);
     const sortKey = validSortKey(url.searchParams.get('sortKey'), PAYOUT_SORT_KEYS, 'month');
     const sortDir = validSortDir(url.searchParams.get('sortDir'));
-    const filtered = MOCK_PAYOUTS.filter((p) => (!month || month === 'all' || p.month === month) && (!gymId || gymId === 'all' || p.gymId === gymId) && (!status || status === 'all' || p.payoutStatus === status));
+    const filtered = MOCK_PAYOUTS.filter((p) => (!month || month === 'all' || p.month === month) && (!gymId || gymId === 'all' || p.gymId === gymId) && (!status || status.toLowerCase() === 'all' || p.payoutStatus.toUpperCase() === status.toUpperCase()));
     const sorted = [...filtered].sort((a, b) => {
       const av = a[sortKey];
       const bv = b[sortKey];
@@ -75,6 +75,8 @@ export const adminPayoutsMockHandlers = [
     const gymId = url.searchParams.get('gymId');
     const filtered = MOCK_PAYOUTS.filter((p) => (!month || month === 'all' || p.month === month) && (!gymId || gymId === 'all' || p.gymId === gymId));
     return ok({
+      currency: 'INR',
+      hasMixedCurrencies: false,
       totalNetProfit: filtered.reduce((sum, item) => sum + item.netProfit, 0),
       totalGrossRevenue: filtered.reduce((sum, item) => sum + item.grossRevenue, 0),
       totalExpenses: filtered.reduce((sum, item) => sum + item.staffPayroll + item.operationalExpenses + item.platformFee, 0),

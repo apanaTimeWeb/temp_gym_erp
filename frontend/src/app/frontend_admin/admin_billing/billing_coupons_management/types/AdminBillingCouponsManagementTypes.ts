@@ -10,6 +10,7 @@ export interface Coupon {
   description: string;
   type: CouponType;
   value: number;
+  currency?: string;
   minOrderAmount: number;
   maxDiscount: number;
   usageLimit: number;
@@ -43,6 +44,8 @@ export interface CouponsKPIData {
   activeCoupons: number;
   totalRedeemed: number;
   revenueLost: number;
+  currency?: string;
+  hasMixedCurrencies?: boolean;
 }
 export interface CouponBranchReference {
   id: string;

@@ -162,7 +162,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                     key={heading}
                     scope="col"
                     className={`text-start text-xs font-semibold text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                      headingIndex === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
+                      headingIndex === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {heading}
@@ -175,7 +175,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                 const daysLeft = getAdminSalesMembershipsDaysLeft(row.expiryDate);
                 return (
                   <tr key={row.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="px-4 py-3 text-sm font-medium text-text-primary sticky start-0 z-10 bg-card border-e border-border">
+                    <td className="px-4 py-3 text-sm font-medium text-text-primary sticky start-0 bg-card border-e border-border">
                       <div className="flex items-center gap-2">
                         <Link
                           href={ADMIN_SALES_MEMBERSHIPS_ROUTES.memberDirectorySearch(row.name)}
@@ -190,7 +190,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                             href={ADMIN_SALES_MEMBERSHIPS_ROUTES.pendingPaymentsSearch(row.name)}
                             className="inline-flex min-h-11 items-center px-2 py-0.5 text-xs font-bold rounded bg-danger-bg text-danger-text border border-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base"
                             title={t('sales_memberships.pendingDuesTitle', {
-                              amount: AdminSalesFormatCurrency(row.pendingAmount, 'INR', locale),
+                              amount: AdminSalesFormatCurrency(row.pendingAmount, row.currencyCode, locale),
                             })}
                           >
                             {t('sales_memberships.duesLabel')}
@@ -216,7 +216,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm tabular-nums font-medium text-text-primary whitespace-nowrap">
-                      {AdminSalesFormatCurrency(row.paidAmount || 0, 'INR', locale)}
+                      {AdminSalesFormatCurrency(row.paidAmount || 0, row.currencyCode, locale)}
                     </td>
                     <td className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${getDaysLeftColorClass(daysLeft)}`}>
                       {!Number.isFinite(daysLeft)

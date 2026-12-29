@@ -22,6 +22,7 @@ export interface FinancePayrollPaymentModalState {
   payrollId: string;
   staffName: string;
   pendingAmount: number;
+  currency?: string;
 }
 
 export interface FinancePayrollUiContextType {
@@ -120,12 +121,19 @@ export interface Staff {
 export interface Payroll {
   id: string;
   staffId: string;
+  branchId?: string;
+  currency?: string;
   month: string;
   amount: number;
+  totalMinor?: string | number;
   paidAmount: number;
+  paidMinor?: string | number;
   pendingAmount: number;
+  pendingMinor?: string | number;
   status: string;
   paidAt?: string;
+  paymentMode?: string;
+  referenceCode?: string;
   notes?: string;
   staff?: { name: string; role: string };
 }

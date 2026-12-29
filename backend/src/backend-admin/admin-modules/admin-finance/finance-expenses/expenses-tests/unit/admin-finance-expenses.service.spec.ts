@@ -1,11 +1,15 @@
 // RESPONSIBILITY: Unit tests for finance-expenses service, XSS URL sanitization, mixed-currency BIGINT totals, cache hash, and error handling.
 // FLOW: Jest -> createFinanceExpensesHarness() -> controller/service/domain assertions.
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES } from '@/core/constants/http-headers.constants';
 
 import {
   ExpenseCategoryFilter,
+  EXPENSES_LIMITS,
   ExpenseStatusFilter,
 } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-constants/admin-finance-expenses.constants';
 import {
@@ -13,6 +17,7 @@ import {
   sanitizeExpenseReceiptUrl,
   toExpenseDateOnly,
 } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-domain/admin-finance-expenses.domain';
+import { AdminExpensesListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-dto/admin-finance-expenses-query.dto';
 import {
   ExpensesBranchNotFoundException,
   ExpensesInvalidIdException,
@@ -128,5 +133,30 @@ describe('AdminFinanceExpensesQueryService & Controller', () => {
     expect(md).toContain('BILL-2026-1201');
     expect(md).toContain('Approved total: 8500000 INR minor');
     expect(mapExpensesToRag(EXPENSES_MOCK_SCENARIOS.EMPTY.data)).toContain('No matching expenses found.');
+  });
+
+  it('validates AdminExpensesListQueryDto bounds and enums via class-validator', async () => {
+    const validDto = plainToInstance(AdminExpensesListQueryDto, {
+      page: EXPENSES_LIMITS.MAX_PAGE,
+      limit: EXPENSES_LIMITS.MAX_LIMIT,
+      category: ExpenseCategoryFilter.RENT,
+      status: ExpenseStatusFilter.APPROVED,
+      sortKey: 'amount',
+      sortDir: 'asc',
+      format: 'rag',
+    });
+    expect(await validate(validDto)).toHaveLength(0);
+
+    const invalidDto = plainToInstance(AdminExpensesListQueryDto, {
+      page: EXPENSES_LIMITS.MAX_PAGE + 1,
+      limit: EXPENSES_LIMITS.MAX_LIMIT + 1,
+      category: 'Rent',
+      status: 'PAID',
+      sortKey: 'password',
+      sortDir: 'sideways',
+      format: 'xml',
+    });
+    const errors = await validate(invalidDto);
+    expect(errors.map((e) => e.property).sort()).toEqual(['category', 'format', 'limit', 'page', 'sortDir', 'sortKey', 'status']);
   });
 });

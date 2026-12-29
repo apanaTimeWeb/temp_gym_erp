@@ -17,6 +17,8 @@ export interface Staff {
   phone: string;
   role: string;
   salary: number;
+  currency?: string;
+  status?: 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE' | 'TERMINATED';
   branch: string;
   gender: string;
   address?: string;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only controller for GET /api/v1/admin/gym-health-alerts and /summary (Rules 12, 48, 83, 94, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -39,7 +39,7 @@ export class AdminGymsHealthAlertsMonitoringQueryController {
   @Get('summary')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch active gym health alerts severity counts (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: GymHealthAlertsSummaryResponseDto })
+  @ApiResponse({ status: HttpStatus.OK, type: GymHealthAlertsSummaryResponseDto })
   async fetchSummary(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: HealthAlertsSummaryQueryDto,
@@ -55,7 +55,7 @@ export class AdminGymsHealthAlertsMonitoringQueryController {
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List active gym health alerts with filter/search/pagination (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: [GymHealthAlertResponseDto] })
+  @ApiResponse({ status: HttpStatus.OK, type: [GymHealthAlertResponseDto] })
   async fetchAlerts(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: ListHealthAlertsQueryDto,

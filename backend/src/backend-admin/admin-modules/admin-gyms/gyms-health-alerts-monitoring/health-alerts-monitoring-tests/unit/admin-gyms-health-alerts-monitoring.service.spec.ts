@@ -3,6 +3,9 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
@@ -13,6 +16,10 @@ import {
   parseOptionalBranchId,
   parseSeverityFilter,
 } from '@/backend-admin/admin-modules/admin-gyms/gyms-health-alerts-monitoring/health-alerts-monitoring-domain/admin-gyms-health-alerts-monitoring.domain';
+import {
+  HealthAlertsSummaryQueryDto,
+  ListHealthAlertsQueryDto,
+} from '@/backend-admin/admin-modules/admin-gyms/gyms-health-alerts-monitoring/health-alerts-monitoring-dto/admin-gyms-health-alerts-monitoring-query.dto';
 import {
   HealthAlertsAlreadyDismissedException,
   HealthAlertsInvalidIdException,
@@ -133,5 +140,46 @@ describe('admin-gyms/gyms-health-alerts-monitoring Service & Domain', () => {
 
     harness.writeRepo.markResolved.mockRejectedValueOnce(new Error('secret write error'));
     await expect(harness.orchestrator.dismissAlert(ACTOR, ALERT_1, undefined)).rejects.toThrow(HealthAlertsMutationFailedException);
+  });
+
+  it('validates ListHealthAlertsQueryDto and HealthAlertsSummaryQueryDto with class-validator whitelist', async () => {
+    const opts = { whitelist: true, forbidNonWhitelisted: true };
+
+    const validList = plainToInstance(ListHealthAlertsQueryDto, {
+      severity: ' CRITICAL ',
+      search: ' attendance ',
+      branchId: BR_A,
+      page: '2',
+      limit: '25',
+      format: 'json',
+    });
+    expect(validList.severity).toBe('CRITICAL');
+    expect(validList.search).toBe('attendance');
+    expect(validList.page).toBe(2);
+    expect(validList.limit).toBe(25);
+    expect(await validate(validList, opts)).toHaveLength(0);
+
+    const invalidList = plainToInstance(ListHealthAlertsQueryDto, {
+      page: '0',
+      limit: '101',
+      format: 'xml',
+      extraField: 'nope',
+    });
+    const listErrs = await validate(invalidList, opts);
+    expect(listErrs.map((e) => e.property).sort()).toEqual(['extraField', 'format', 'limit', 'page']);
+
+    const validSummary = plainToInstance(HealthAlertsSummaryQueryDto, {
+      branchId: ` ${BR_A} `,
+      format: 'rag',
+    });
+    expect(validSummary.branchId).toBe(BR_A);
+    expect(await validate(validSummary, opts)).toHaveLength(0);
+
+    const invalidSummary = plainToInstance(HealthAlertsSummaryQueryDto, {
+      format: 'csv',
+      unexpected: 'x',
+    });
+    const sumErrs = await validate(invalidSummary, opts);
+    expect(sumErrs.map((e) => e.property).sort()).toEqual(['format', 'unexpected']);
   });
 });

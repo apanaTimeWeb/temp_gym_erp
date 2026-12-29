@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only controller for GET /api/v1/admin/reports/attendance and /branch-references (Rules 12, 48, 83, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -39,7 +39,7 @@ export class AdminAttendanceReportsQueryController {
   @Get('branch-references')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch minimal active branch references for attendance reports (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: [AttendanceReportBranchRefItemDto] })
+  @ApiResponse({ status: HttpStatus.OK, type: [AttendanceReportBranchRefItemDto] })
   async fetchBranchReferences(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: AttendanceReportBranchRefsQueryDto,
@@ -55,7 +55,7 @@ export class AdminAttendanceReportsQueryController {
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch branch attendance summary & 7-day heatmap report (supports ?format=rag)' })
-  @ApiResponse({ status: 200, type: AttendanceReportResponseDto })
+  @ApiResponse({ status: HttpStatus.OK, type: AttendanceReportResponseDto })
   async fetchAttendanceReport(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: AttendanceReportQueryDto,

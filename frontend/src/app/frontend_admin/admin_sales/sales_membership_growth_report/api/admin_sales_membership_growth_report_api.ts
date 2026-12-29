@@ -13,7 +13,7 @@ function buildQuery(params: AdminSalesMembershipGrowthReportQueryParams): string
 }
 
 function escapeCsvCell(value: string): string {
-  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 

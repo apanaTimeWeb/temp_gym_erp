@@ -24,6 +24,6 @@ export class AdminProfileResponseDto {
 export class AdminPasswordResponseDto {
   @ApiProperty({ example: true }) success!: true;
   @ApiProperty() message!: string;
-  @ApiProperty({ nullable: true, example: null }) data!: null;
+  @ApiProperty({ type: 'object', additionalProperties: false, nullable: true, example: null }) data!: null;
   @ApiProperty() requestId!: string;
 }

@@ -3,7 +3,7 @@ feature: "admin_finance_payroll_management"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -189,3 +189,12 @@ Mock-only guard rejects invalid financial mutation amounts before modifying in-m
 - Added standalone EN/HI `admin_finance_payroll_management.*` keys with exact parity.
 - **Business file count:** 70 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (107 total files) — single payroll lifecycle with staff context, create/pay modals, confirm/toast, URL state. Recommended split review once backend 1:1 API ownership is finalized.
 - **Known open gaps (`⚠️`):** cross-domain `/admin/hr/*` endpoints consumed by Finance payroll (`CONTRACT_AMBIGUOUS` / backend 1:1 owner pending); currency identity `NOT_VERIFIED`; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.
+
+### Unit 19 Deep Integration Parity Repair (2026-12-29)
+- Fixed **P0 Zod crash**: `payrollSchema` `totalMinor`/`paidMinor`/`pendingMinor` updated from `z.string().optional()` to `z.union([z.string(), z.number().int().nonnegative()]).optional()` to match BE `PayrollResponseDto`.
+- Fixed **P0 live `400` crash on `POST`/`PATCH /api/v1/admin/hr/payrolls`**: allowlisted `createPayroll` (`CreatePayrollDto`) and `updatePayroll` (`UpdatePayrollDto`) bodies in both `hooks/useAdminFinancePayrollManagementPayrollMutations.ts` and `api/admin_finance_payroll_management_api.ts` (removed forbidden `id`, `pendingAmount`, `status`, `paidAt`, `staff` properties under `ValidationPipe forbidNonWhitelisted: true`).
+- Extended `Payroll` type with `branchId`, `currency`, `totalMinor`, `paidMinor`, `pendingMinor`, `paymentMode`, `referenceCode` and added optional `currency` to `FinancePayrollPaymentModalState`.
+- Switched `PayrollTable.tsx` & `PaymentModal.tsx` to row `payroll.currency` / `paymentModal.currency` with default fallback.
+- Fixed sticky table z-index (`PayrollTable.tsx`: corner `th z-20→z-10`, skeleton & body `td` dropped `z-10`) and `ConfirmModal.tsx` (`z-50→z-30`).
+- Added `currency: 'INR'` to payroll mock fixtures/handlers and made MSW `status`/`month`/`branchId` filters case-insensitive.
+- Added `tests/components/AdminFinancePayrollParityAndSticky.test.tsx` and updated `tests/hooks/useAdminFinancePayrollManagementPayrollMutations.test.ts`.

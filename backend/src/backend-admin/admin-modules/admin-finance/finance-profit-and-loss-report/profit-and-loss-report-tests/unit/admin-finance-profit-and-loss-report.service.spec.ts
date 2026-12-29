@@ -3,12 +3,16 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
   computeProfitMargin,
   validatePnLDateRange,
 } from '@/backend-admin/admin-modules/admin-finance/finance-profit-and-loss-report/profit-and-loss-report-domain/admin-finance-profit-and-loss-report.domain';
+import { PnLReportQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-profit-and-loss-report/profit-and-loss-report-dto/admin-finance-profit-and-loss-report.dto';
 import {
   PnLReportBranchNotFoundException,
   PnLReportInvalidRangeException,
@@ -104,5 +108,31 @@ describe('finance-profit-and-loss-report Service & Controller', () => {
     h.readRepo.fetchPnLRows.mockRejectedValueOnce(new Error('pg fail'));
     await expect(h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(PnLReportQueryFailedException);
     expect(new PnLReportQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('validates PnLReportQueryDto and forbids unknown fields', async () => {
+    const valid = plainToInstance(PnLReportQueryDto, {
+      from: '2026-12-01',
+      to: '2026-12-31',
+      branchId: BR_ID,
+      format: 'rag',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(PnLReportQueryDto, {
+      from: '2026/12/01',
+      to: 'invalid',
+      branchId: 'bad-id',
+      format: 'csv',
+    });
+    const errors = await validate(invalid);
+    expect(errors.map((e) => e.property)).toEqual(expect.arrayContaining(['from', 'to', 'branchId', 'format']));
+
+    const extra = plainToInstance(PnLReportQueryDto, {
+      from: '2026-12-01',
+      to: '2026-12-31',
+      gymId: GYM_ID,
+    });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

@@ -71,7 +71,7 @@ export default function AdminFinanceOverviewRevenueSummary() {
                   />
                   {item.revenue > 0 && (
                     <span className="text-xs font-medium text-text-primary tabular-nums">
-                      {AdminFinanceFormatCurrency(item.revenue, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale)}
+                      {AdminFinanceFormatCurrency(item.revenue, summary.currency ?? ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale)}
                     </span>
                   )}
                 </div>

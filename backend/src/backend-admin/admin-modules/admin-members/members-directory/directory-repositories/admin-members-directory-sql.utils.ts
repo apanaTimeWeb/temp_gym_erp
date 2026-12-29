@@ -67,9 +67,10 @@ export function buildMemberWhereClause(input: MemberFilterQueryInput): { whereSq
   const params: unknown[] = [input.gymId];
   const where: string[] = ['m."gym_id" = $1::uuid', 'm."deleted_at" IS NULL'];
   if (input.search) {
-    params.push(`%${input.search}%`);
+    const escapedSearch = input.search.replace(/[\\%_]/g, '\\$&');
+    params.push(`%${escapedSearch}%`);
     const i = params.length;
-    where.push(`(m."full_name" ILIKE $${i} OR m."member_code" ILIKE $${i} OR COALESCE(m."email", '') ILIKE $${i} OR m."phone" ILIKE $${i} OR b."name" ILIKE $${i})`);
+    where.push(`(m."full_name" ILIKE $${i} ESCAPE '\\' OR m."member_code" ILIKE $${i} ESCAPE '\\' OR COALESCE(m."email", '') ILIKE $${i} ESCAPE '\\' OR m."phone" ILIKE $${i} ESCAPE '\\' OR b."name" ILIKE $${i} ESCAPE '\\')`);
   }
   if (input.status && input.status !== MemberStatusFilter.ALL) {
     if (input.status === MemberStatusFilter.PENDING) {
@@ -88,9 +89,10 @@ export function buildMemberWhereClause(input: MemberFilterQueryInput): { whereSq
     where.push(`UPPER(COALESCE(m."gender", '')) = $${params.length}`);
   }
   if (input.plan) {
-    params.push(`%${input.plan}%`);
+    const escapedPlan = input.plan.replace(/[\\%_]/g, '\\$&');
+    params.push(`%${escapedPlan}%`);
     const i = params.length;
-    where.push(`(COALESCE(sub."plan_name", '') ILIKE $${i} OR COALESCE(sub."plan_code", '') ILIKE $${i})`);
+    where.push(`(COALESCE(sub."plan_name", '') ILIKE $${i} ESCAPE '\\' OR COALESCE(sub."plan_code", '') ILIKE $${i} ESCAPE '\\')`);
   }
   appendExpiryPredicate(input, where, params);
   return { whereSql: where.join(' AND '), params };

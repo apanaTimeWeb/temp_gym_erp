@@ -73,11 +73,23 @@ describe('AdminAttendanceReportsLogic', () => {
     const { result } = renderHook(() => useAdminAttendanceReportsLogic());
     const options = vi.mocked(useQuery).mock.calls[0]?.[0] as { enabled?: boolean };
     expect(result.current.isDateRangeValid).toBe(false);
+    expect(result.current.isDateRangeTooLong).toBe(false);
     expect(result.current.status).toBe('error');
     expect(options.enabled).toBe(false);
     await result.current.handleExport('csv');
     expect(exportReport).not.toHaveBeenCalled();
     expect(AdminAttendanceReportsApi.fetchAttendanceReport).not.toHaveBeenCalled();
+  });
+
+  it('disables query and flags isDateRangeTooLong when custom span exceeds 366 days', async () => {
+    testState.search = 'range=custom&startDate=2025-01-01&endDate=2026-01-02';
+    const { result } = renderHook(() => useAdminAttendanceReportsLogic());
+    const options = vi.mocked(useQuery).mock.calls[0]?.[0] as { enabled?: boolean };
+    expect(result.current.isDateRangeTooLong).toBe(true);
+    expect(result.current.isDateRangeValid).toBe(false);
+    expect(options.enabled).toBe(false);
+    await result.current.handleExport('csv');
+    expect(exportReport).not.toHaveBeenCalled();
   });
 
   it('retries only the owning report query', async () => {

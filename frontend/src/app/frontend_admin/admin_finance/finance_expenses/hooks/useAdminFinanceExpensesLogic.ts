@@ -52,7 +52,10 @@ export function useAdminFinanceLogic() {
   const debouncedSearch = useAdminFinanceDebounce(search, 300);
 
   const requestedExpenseCategory = searchParams.get('expenseCategory') ?? 'All';
-  const expenseCategory = (EXPENSE_CATEGORIES as readonly string[]).includes(requestedExpenseCategory) ? requestedExpenseCategory : 'All';
+  const matchedExpenseCategory = EXPENSE_CATEGORIES.find(
+    (category) => category.toUpperCase() === requestedExpenseCategory.toUpperCase(),
+  );
+  const expenseCategory = matchedExpenseCategory ?? 'All';
   const expensePage = normalizeAdminFinanceExpensesPage(searchParams.get('expensePage'));
 
   const setUrlParam = useCallback((key: string, value: string | null) => {
@@ -90,7 +93,7 @@ export function useAdminFinanceLogic() {
     page: String(expensePage),
     limit: String(FINANCE_EXPENSE_ITEMS_PER_PAGE),
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
-    ...(expenseCategory !== 'All' ? { category: expenseCategory } : {}),
+    ...(expenseCategory !== 'All' ? { category: expenseCategory.toUpperCase() } : {}),
   };
 
   const expensesQuery = useQuery({
@@ -119,6 +122,8 @@ export function useAdminFinanceLogic() {
     expenses: expensesQuery.data?.data?.expenses ?? [],
     totalExpenses: expensesQuery.data?.data?.total ?? 0,
     totalExpenseAmount: expensesQuery.data?.data?.totalAmount ?? 0,
+    expensesCurrency: expensesQuery.data?.data?.currency,
+    hasMixedCurrencies: Boolean(expensesQuery.data?.data?.hasMixedCurrencies),
     expenseCategory, expensePage,
     summary: summaryQuery.data?.data ?? null,
     status: expensesQuery.status,

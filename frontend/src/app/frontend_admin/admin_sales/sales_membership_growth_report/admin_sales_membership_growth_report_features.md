@@ -3,7 +3,7 @@ feature: "admin_sales_membership_growth_report"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -36,9 +36,9 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- Report data endpoint: `/admin/reports/members` (source-defined; this is the only report-data endpoint called by this leaf).
-- Branch/reference endpoint: `/admin/branches/fetchBranches` (source-defined branch reference contract consumed locally).
-- `/admin/reports/export` remains a source-declared URL literal, but the host binary-response/download contract is not supplied. The client must fail closed with the documented `BinaryExportContractError` instead of guessing a Blob or file-name contract.
+- Report data endpoint: `GET /api/v1/admin/reports/members` (1:1 owned by `sales-membership-growth-report`).
+- Branch/reference endpoint: `GET /api/v1/admin/reports/members/branch-references` (1:1 owned by `sales-membership-growth-report`, `{ items }`).
+- Export URL literal: `POST /api/v1/admin/data-export/requests` (owned by `admin_data_export/data_export_requests`, FCR-153); current client builds formula-safe local CSV Blob from `fetchMembershipReport` until host binary export is wired.
 - No other business-domain report endpoints, response DTOs, query state, fixtures or API clients are owned or imported by this leaf. `admin_reports/reports_cross_domain_overview/` is route catalog only.
 ## 5. Query Key Registry
 

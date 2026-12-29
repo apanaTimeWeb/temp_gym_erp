@@ -7,7 +7,11 @@
  */
 export function maskSensitiveData(value: string | null | undefined): string {
   if (!value) return '—';
-  const digits = value.replace(/\D/g, '');
+  const trimmed = value.trim();
+  if (!trimmed) return '—';
+  // Preserve values already masked by the backend (e.g. "••••••3210") instead of wiping trailing digits.
+  if (/[•*]/.test(trimmed)) return trimmed;
+  const digits = trimmed.replace(/\D/g, '');
   if (digits.length < 6) return '****';
   return `${digits.slice(0, 2)}****${digits.slice(-4)}`;
 }

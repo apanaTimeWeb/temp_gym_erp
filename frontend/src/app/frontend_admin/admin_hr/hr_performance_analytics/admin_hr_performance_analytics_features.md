@@ -3,7 +3,7 @@ feature: "hr_performance_analytics"
 owner_role: "admin"
 module_version: 24
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -268,3 +268,8 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 - **Z-Index Ladder, Matrix & Headings:** Fixed `AdminHrPerformanceAnalyticsTable.tsx` (`thead` `z-20`→`z-10`, sticky corner `th` `z-30`→`z-20`, `max-h-[640px]`→`max-h-160`, added `min-w-200` and `tabular-nums`). Changed `Charts` and `EmptyState` `h3`→`h2`.
 - **Contracts, Scenarios, Tests & i18n:** Replaced raw HTTP numbers with `StatusCodes` in `scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`) and `ApiResponse.test.ts`; aligned `host-stubs.d.ts` with `src/lib/api.ts` and `src/lib/display_value.ts`; added 5 EN/HI keys under `admin_hr_performance_analytics` (`302/302` parity; 5 legacy top-level namespaces preserved); added `AdminHrPerformanceAnalyticsSafeError.test.ts` and `AdminHrPerformanceAnalyticsSectionErrorBoundary.test.tsx`.
 - **Scope Metrics:** 57 total files / 52 code files / 39 business `.ts`/`.tsx` files (`overLimit: []`). Backend OpenAPI contract, RBAC enforcement, legacy `list` API prefix, and Playwright/browser runtime remain pending.
+
+## Combined Unit 31 Audit Repair (2026-12-29)
+- **P0 Live BE Role-Casing Bug Fixed:** `AdminHrPerformanceAnalyticsCharts.tsx:29` normalized `s.role.trim().toUpperCase() === 'TRAINER'` so live BE `role_code` (`'TRAINER'`) renders the Top 5 Trainers chart instead of returning `null`.
+- **P1 Sticky Z-Index Ladder Fixed:** `AdminHrPerformanceAnalyticsTable.tsx:47` `thead th z-20→z-10`; line `72` sticky `tbody td` dropped `z-10`.
+- **BE Hardening & Parity:** Added `ESCAPE '\\'` wildcard escaping in `admin-hr-performance-analytics-read.repository.ts`; added optional BE fields (`ptAssignmentsCount`, `membersAddedAvailable`, `attendanceLogsCount`, `ratingCount`, `ratingAvailable`) to `StaffPerformanceRecord` TS type; added BE `class-validator` DTO whitelist test & FE `AdminHrPerformanceAnalyticsParityAndSticky.test.tsx`.

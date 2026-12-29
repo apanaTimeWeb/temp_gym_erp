@@ -24,9 +24,9 @@ export default function AdminHrPerformanceAnalyticsCharts({ data }: AdminHrPerfo
   const t = useTranslations();
   const themeMode = useAdminHrPerformanceAnalyticsTheme();
 
-  // Aggregate Top 5 Trainers by Sessions
+  // Aggregate Top 5 Trainers by Sessions (normalize BE uppercase role_code e.g. 'TRAINER' and mock 'Trainer')
   const topTrainers = [...data]
-    .filter((s) => s.role === 'Trainer')
+    .filter((s) => s.role.trim().toUpperCase() === 'TRAINER')
     .sort((a, b) => b.sessionsTaken - a.sessionsTaken)
     .slice(0, 5);
 

@@ -73,6 +73,6 @@ export const MOCK_ADMIN_PAYMENTS_EXPANDED: Payment[] = [
 ] as Payment[];
 
 export const MOCK_ADMIN_EXPENSES: Expense[] = [
-  { id: 'fab1f0ae-ac2f-4431-811a-4cbf3b784d91', category: 'Rent', amount: 85000, branchId: '11111111-1111-4111-8111-111111111101', date: '2026-09-01', notes: 'Monthly branch rent', recordedBy: 'Admin' },
-  { id: '9a40d5fa-db16-466d-a322-d27a19b03326', category: 'Utilities', amount: 21000, branchId: '11111111-1111-4111-8111-111111111102', date: '2026-09-05', notes: 'Utility bills', recordedBy: 'Admin' },
+  { id: 'fab1f0ae-ac2f-4431-811a-4cbf3b784d91', currency: 'INR', category: 'RENT', amount: 85000, amountMinor: 85000, taxAmountMinor: 0, status: 'APPROVED', branchId: '11111111-1111-4111-8111-111111111101', date: '2026-09-01', notes: 'Monthly branch rent', recordedBy: 'Admin' },
+  { id: '9a40d5fa-db16-466d-a322-d27a19b03326', currency: 'INR', category: 'UTILITIES', amount: 21000, amountMinor: 21000, taxAmountMinor: 0, status: 'PENDING', branchId: '11111111-1111-4111-8111-111111111102', date: '2026-09-05', notes: 'Utility bills', recordedBy: 'Admin' },
 ];

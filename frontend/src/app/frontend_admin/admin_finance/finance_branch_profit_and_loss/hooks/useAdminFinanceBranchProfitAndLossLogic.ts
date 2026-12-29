@@ -73,6 +73,11 @@ export function useAdminFinancePnlLogic() {
     const totalRevenue = rawData.reduce((sum, branch) => sum + branch.revenue, 0);
     const totalExpenses = rawData.reduce((sum, branch) => sum + branch.expenses, 0);
     const totalNetProfit = rawData.reduce((sum, branch) => sum + branch.netProfit, 0);
+    const validCodes = rawData
+      .map((branch) => branch.currency)
+      .filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code));
+    const uniqueCodes = new Set(validCodes);
+    const uniformCurrency = uniqueCodes.size === 1 && validCodes.length === rawData.length ? validCodes[0] : undefined;
     return {
       totalRevenue,
       totalExpenses,
@@ -80,6 +85,7 @@ export function useAdminFinancePnlLogic() {
       overallMarginPct: totalRevenue > 0 ? (totalNetProfit / totalRevenue) * 100 : 0,
       profitableBranches: rawData.filter((branch) => branch.status === FINANCE_PNL_STATUS_FILTERS.PROFITABLE).length,
       lossMakingBranches: rawData.filter((branch) => branch.status === FINANCE_PNL_STATUS_FILTERS.LOSS).length,
+      currency: uniformCurrency,
     };
   }, [rawData]);
 

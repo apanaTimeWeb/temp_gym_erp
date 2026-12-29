@@ -35,7 +35,7 @@ export default function AdminGymsBranchesDirectoryDetailContent({ branch, view }
             </div>
             <div className="flex items-center gap-2">
               <span className={`rounded-full px-2 py-0.5 text-xs ${BRANCH_PAYMENT_METHOD_STYLES[item.method] ?? 'bg-input text-secondary'}`} data-testid="branches-directory-branches-directory-detail-content-status-badge">{item.method}</span>
-              <span className="font-bold text-success-text">{AdminBranchesFormatCurrency(item.amount, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</span>
+              <span className="font-bold text-success-text">{AdminBranchesFormatCurrency(item.amount, item.currency ?? branch.currency ?? DEFAULT_BRANCH_CURRENCY_CODE, locale)}</span>
             </div>
           </div>
         ))}
@@ -55,7 +55,7 @@ export default function AdminGymsBranchesDirectoryDetailContent({ branch, view }
               </Link>
               <p className="text-xs text-secondary">{item.category} · {item.date}</p>
             </div>
-            <span className="font-bold text-danger-text">{AdminBranchesFormatCurrency(item.amount, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</span>
+            <span className="font-bold text-danger-text">{AdminBranchesFormatCurrency(item.amount, item.currency ?? branch.currency ?? DEFAULT_BRANCH_CURRENCY_CODE, locale)}</span>
           </div>
         ))}
       </div>

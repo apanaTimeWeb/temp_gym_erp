@@ -26,18 +26,20 @@ function lastDay(year: number, month1: number): number {
   return new Date(Date.UTC(year, month1, 0)).getUTCDate();
 }
 
-function resolveToday(timezone: string, now: Date): { year: number; month: number; day: number } {
-  const safeTz = (() => {
-    try {
-      Intl.DateTimeFormat('en-CA', { timeZone: timezone });
-      return timezone;
-    } catch {
-      return SALES_STORE_DEFAULTS.TIMEZONE;
-    }
-  })();
+function resolveSafeTimezone(timezone: string): string {
+  try {
+    Intl.DateTimeFormat('en-CA', { timeZone: timezone });
+    return timezone;
+  } catch {
+    return SALES_STORE_DEFAULTS.TIMEZONE;
+  }
+}
+
+function resolveToday(timezone: string, now: Date): { year: number; month: number; day: number; safeTz: string } {
+  const safeTz = resolveSafeTimezone(timezone);
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: safeTz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
   const pick = (t: string): number => Number(parts.find((p) => p.type === t)?.value ?? '1');
-  return { year: pick('year'), month: pick('month'), day: pick('day') };
+  return { year: pick('year'), month: pick('month'), day: pick('day'), safeTz };
 }
 
 export function buildSalesStoreWindow(
@@ -45,6 +47,7 @@ export function buildSalesStoreWindow(
   timezone: string,
   now: Date = new Date(),
 ): SalesStoreWindow {
+  const safeTz = resolveSafeTimezone(timezone);
   const range: SalesStoreRange = input.range ?? SALES_STORE_DEFAULTS.DEFAULT_RANGE;
   if (range === 'custom') {
     if (!isValidIsoDate(input.startDate) || !isValidIsoDate(input.endDate) || input.startDate > input.endDate) {
@@ -54,27 +57,27 @@ export function buildSalesStoreWindow(
     if (span <= 0 || span > SALES_STORE_DEFAULTS.MAX_RANGE_DAYS) {
       throw new SalesStoreInvalidRangeException();
     }
-    return { range, startDate: input.startDate, endDate: input.endDate, timezone };
+    return { range, startDate: input.startDate, endDate: input.endDate, timezone: safeTz };
   }
-  const today = resolveToday(timezone, now);
+  const today = resolveToday(safeTz, now);
   if (range === 'last_month') {
     const dt = new Date(Date.UTC(today.year, today.month - 2, 1));
     const y = dt.getUTCFullYear();
     const m = dt.getUTCMonth() + 1;
-    return { range, startDate: fmtDate(y, m, 1), endDate: fmtDate(y, m, lastDay(y, m)), timezone };
+    return { range, startDate: fmtDate(y, m, 1), endDate: fmtDate(y, m, lastDay(y, m)), timezone: safeTz };
   }
   if (range === 'last_3_months') {
     const s = new Date(Date.UTC(today.year, today.month - 3, 1));
-    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), timezone };
+    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), timezone: safeTz };
   }
   if (range === 'last_6_months') {
     const s = new Date(Date.UTC(today.year, today.month - 6, 1));
-    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), timezone };
+    return { range, startDate: fmtDate(s.getUTCFullYear(), s.getUTCMonth() + 1, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), timezone: safeTz };
   }
   if (range === 'this_year' || range === 'yearly') {
-    return { range, startDate: fmtDate(today.year, 1, 1), endDate: fmtDate(today.year, 12, 31), timezone };
+    return { range, startDate: fmtDate(today.year, 1, 1), endDate: fmtDate(today.year, 12, 31), timezone: safeTz };
   }
-  return { range, startDate: fmtDate(today.year, today.month, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), timezone };
+  return { range, startDate: fmtDate(today.year, today.month, 1), endDate: fmtDate(today.year, today.month, lastDay(today.year, today.month)), timezone: safeTz };
 }
 
 export function normalizeBranchFilter(branchId: string | undefined): string | undefined {

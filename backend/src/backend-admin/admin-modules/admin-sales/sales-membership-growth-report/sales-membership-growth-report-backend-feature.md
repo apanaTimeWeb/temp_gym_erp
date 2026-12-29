@@ -110,3 +110,7 @@ Provides read-only branch-level membership growth analytics (`newMembers`, `rene
 ## 22. Known Deferred / Environment Limits
 - Local Redis `6379` is down in dev (`REDIS_ENABLED=false`); cache HIT/MISS verified via unit mocks.
 - Live `backend-auth` JWT HTTP roundtrip deferred to host integration.
+
+## Unit 37 Combined Verification (2026-12-29)
+- Added defensive IANA timezone validation fallback (`Asia/Kolkata`) in `buildMemGrowthDateWindow`.
+- Added `forbidNonWhitelisted` (`gymId` spoof) & invalid-timezone assertions in `admin-sales-membership-growth-report.contract.spec.ts`.

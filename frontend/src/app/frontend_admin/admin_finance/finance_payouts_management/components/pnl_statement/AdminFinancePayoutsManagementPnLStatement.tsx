@@ -64,7 +64,7 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
                   scope="col"
                   aria-sort={logic.pnlSortKey === header.key ? (logic.pnlSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary ${
-                    idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : idx >= 2 ? 'text-end' : 'text-start'
+                    idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : idx >= 2 ? 'text-end' : 'text-start'
                   }`}
                 >
                   <button
@@ -94,23 +94,23 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
             ) : (
               logic.pnlData.map((row) => (
                 <tr key={`${row.gymId}-${row.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                  <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
+                  <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
                     <div className="flex items-center gap-1.5">
                       <span>{row.gymName}</span>
                       <CopyButton text={row.gymName} label={row.gymName} />
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{row.month}</td>
-                  <AdminPayoutsPnLStatementCell value={row.revenue} />
-                  <AdminPayoutsPnLStatementCell value={row.cogs} tone="text-danger-text" />
-                  <AdminPayoutsPnLStatementCell value={row.grossProfit} />
-                  <AdminPayoutsPnLStatementCell value={row.staffCost} tone="text-danger-text" />
-                  <AdminPayoutsPnLStatementCell value={row.rentUtilities} tone="text-danger-text" />
-                  <AdminPayoutsPnLStatementCell value={row.marketing} tone="text-danger-text" />
-                  <AdminPayoutsPnLStatementCell value={row.miscExpenses} tone="text-danger-text" />
-                  <AdminPayoutsPnLStatementCell value={row.ebitda} tone="text-info-text" />
-                  <AdminPayoutsPnLStatementCell value={row.tax} tone="text-danger-text" />
-                  <AdminPayoutsPnLStatementCell value={row.netProfit} tone="font-bold text-success-text" />
+                  <AdminPayoutsPnLStatementCell value={row.revenue} currency={row.currency} />
+                  <AdminPayoutsPnLStatementCell value={row.cogs} currency={row.currency} tone="text-danger-text" />
+                  <AdminPayoutsPnLStatementCell value={row.grossProfit} currency={row.currency} />
+                  <AdminPayoutsPnLStatementCell value={row.staffCost} currency={row.currency} tone="text-danger-text" />
+                  <AdminPayoutsPnLStatementCell value={row.rentUtilities} currency={row.currency} tone="text-danger-text" />
+                  <AdminPayoutsPnLStatementCell value={row.marketing} currency={row.currency} tone="text-danger-text" />
+                  <AdminPayoutsPnLStatementCell value={row.miscExpenses} currency={row.currency} tone="text-danger-text" />
+                  <AdminPayoutsPnLStatementCell value={row.ebitda} currency={row.currency} tone="text-info-text" />
+                  <AdminPayoutsPnLStatementCell value={row.tax} currency={row.currency} tone="text-danger-text" />
+                  <AdminPayoutsPnLStatementCell value={row.netProfit} currency={row.currency} tone="font-bold text-success-text" />
                 </tr>
               ))
             )}

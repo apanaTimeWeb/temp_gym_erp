@@ -1,6 +1,8 @@
 // RESPONSIBILITY: 8-state offline mock scenario catalog for dashboard-overview (Rule 97, Gate 9).
 // FLOW: Contract & unit tests -> assert deterministic coverage of all 8 canonical UI/backend states.
 
+import { HttpStatus } from '@nestjs/common';
+
 export type DashboardMockScenarioKey =
   | 'ACTIVE'
   | 'EMPTY'
@@ -18,35 +20,35 @@ export interface DashboardMockScenario {
 
 export const DASHBOARD_OVERVIEW_MOCK_SCENARIOS: Readonly<Record<DashboardMockScenarioKey, DashboardMockScenario>> = {
   ACTIVE: {
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     description: 'Populated KPIs, Rule 118 P&L totals, monthly trends, branch leaderboard, expiring queue, and alerts.',
   },
   EMPTY: {
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     description: 'Tenant with zero members/payments/expenses/alerts returns honest zeros and empty arrays (no fake data).',
   },
   VALIDATION_ERROR: {
-    httpStatus: 400,
+    httpStatus: HttpStatus.BAD_REQUEST,
     description: 'Invalid range, malformed/missing custom startDate/endDate, startDate > endDate, or span > 366 days.',
   },
   UNAUTHORIZED: {
-    httpStatus: 401,
+    httpStatus: HttpStatus.UNAUTHORIZED,
     description: 'Missing or unauthenticated actor rejected by controller/JwtAuthGuard.',
   },
   FORBIDDEN: {
-    httpStatus: 403,
+    httpStatus: HttpStatus.FORBIDDEN,
     description: 'Non-ADMIN role denied by RolesGuard(UserRole.ADMIN).',
   },
   NOT_FOUND: {
-    httpStatus: 404,
+    httpStatus: HttpStatus.NOT_FOUND,
     description: 'Requested branchId does not exist inside authenticated tenant gym_id.',
   },
   TIMEOUT: {
-    httpStatus: 504,
+    httpStatus: HttpStatus.GATEWAY_TIMEOUT,
     description: 'Database statement_timeout enforced on TENANT_DB analytics queries.',
   },
   SERVER_500: {
-    httpStatus: 500,
+    httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
     description: 'Unexpected DB failure masked behind safe DASHBOARD.QUERY.FAILED envelope.',
   },
 };

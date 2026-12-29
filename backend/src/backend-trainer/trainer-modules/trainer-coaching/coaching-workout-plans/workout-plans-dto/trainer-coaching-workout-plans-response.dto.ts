@@ -37,6 +37,6 @@ export class TrainerWorkoutAssignResultResponseDto {
 export class TrainerWorkoutPlanDeleteEnvelopeDto {
   @ApiProperty({ example: true }) success!: boolean;
   @ApiProperty() message!: string;
-  @ApiProperty({ nullable: true, example: null }) data!: null;
+  @ApiProperty({ type: 'object', additionalProperties: false, nullable: true, example: null }) data!: null;
   @ApiProperty() requestId!: string;
 }

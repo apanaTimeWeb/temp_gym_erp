@@ -3,12 +3,16 @@
 
 import { HttpStatus } from '@nestjs/common';
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
   computeRenewalRate,
   resolvePlanRevenueWindow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-plan-revenue-analytics/plan-revenue-analytics-domain/admin-finance-plan-revenue-analytics.domain';
+import { PlanRevenueQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-plan-revenue-analytics/plan-revenue-analytics-dto/admin-finance-plan-revenue-analytics.dto';
 import {
   PlanRevenueQueryFailedException,
   PlanRevenueUnauthenticatedException,
@@ -99,5 +103,34 @@ describe('finance-plan-revenue-analytics Service & Controller', () => {
     h.readRepo.fetchPlanRevenueRows.mockRejectedValueOnce(new Error('db fail'));
     await expect(h.queryController.fetchPlanRevenue(ACTOR, {}, r.res)).rejects.toThrow(PlanRevenueQueryFailedException);
     expect(new PlanRevenueQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+  });
+
+  it('validates PlanRevenueQueryDto and forbids non-whitelisted fields', async () => {
+    const valid = plainToInstance(PlanRevenueQueryDto, {
+      period: 'THIS_QUARTER',
+      search: 'Gold',
+      sortKey: 'totalRevenue',
+      sortDir: 'desc',
+      page: '1',
+      limit: '25',
+      format: 'rag',
+    });
+    expect(await validate(valid, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalid = plainToInstance(PlanRevenueQueryDto, {
+      period: 'INVALID',
+      sortKey: 'password',
+      sortDir: 'up',
+      page: '0',
+      limit: '500',
+    });
+    const errors = await validate(invalid);
+    expect(errors.map((e) => e.property)).toEqual(expect.arrayContaining(['period', 'sortKey', 'sortDir', 'page', 'limit']));
+
+    const extra = plainToInstance(PlanRevenueQueryDto, {
+      period: 'THIS_MONTH',
+      gymId: GYM_ID,
+    });
+    expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
 });

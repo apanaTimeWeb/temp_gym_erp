@@ -98,3 +98,7 @@ Provides paginated, expiry-classified, PII-masked membership directory and KPI c
 
 ## 22. Known Deferred / Environment Limits
 - Local Redis `6379` down (`REDIS_ENABLED=false`); live `backend-auth` JWT HTTP roundtrip host-deferred.
+
+## Unit 39 Combined Verification (2026-12-29)
+- Propagated validated `safeTz` into returned `SalesMembershipsWindow.timezone` so SQL `AT TIME ZONE $6` never receives an invalid IANA zone.
+- Added `forbidNonWhitelisted` (`gymId` spoof) & invalid-timezone fallback assertions in `admin-sales-memberships.contract.spec.ts`.

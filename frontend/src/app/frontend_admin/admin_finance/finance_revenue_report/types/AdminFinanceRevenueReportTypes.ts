@@ -6,11 +6,15 @@ export type AdminFinanceRevenueReportExportFormat = 'pdf' | 'csv';
 export type AdminFinanceRevenueReportTrendDirection = 'up' | 'down' | 'flat';
 
 export interface RevenueByGym {
-gymId: string;
+  gymId: string;
   gymName: string;
+  currency?: string;
   revenue: number;
+  revenueMinor?: string;
   expenses: number;
+  expensesMinor?: string;
   profit: number;
+  profitMinor?: string;
   trend: AdminFinanceRevenueReportTrendDirection;
   trendPercent: number;
 }
@@ -28,10 +32,13 @@ planName: string;
 }
 
 export interface MonthlyRevenue {
-month: string;
+  month: string;
   revenue: number;
+  revenueMinor?: string;
   expenses: number;
+  expensesMinor?: string;
   profit: number;
+  profitMinor?: string;
 }
 
 export interface AdminFinanceRevenueReportQueryParams { from: string; to: string; branchId?: string; }
@@ -43,12 +50,17 @@ export interface RevenueReportData {
   revenueByPlan: RevenueByPlan[];
   monthlyRevenue: MonthlyRevenue[];
   kpis: {
-  totalRevenue: number;
-  totalExpenses: number;
-  netProfit: number;
-  totalMembers: number;
-  newMembers: number;
-  avgAttendanceRate: number;
-  totalPayroll: number;
+    currency?: string;
+    totalRevenue: number;
+    totalRevenueMinor?: string;
+    totalExpenses: number;
+    totalExpensesMinor?: string;
+    netProfit: number;
+    netProfitMinor?: string;
+    totalMembers: number;
+    newMembers: number;
+    avgAttendanceRate: number;
+    totalPayroll: number;
+    totalPayrollMinor?: string;
   };
 }

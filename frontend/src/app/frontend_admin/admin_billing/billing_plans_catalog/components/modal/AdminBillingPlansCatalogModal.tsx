@@ -59,6 +59,7 @@ export default function AdminBillingPlansCatalogModal({ logic }: AdminPlansModal
               <input
                 id="admin-plan-name"
                 type="text"
+                maxLength={120}
                 placeholder={t('plans.admin_plans_modal.text_9911dade32')}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? 'admin-plan-name-error' : undefined}

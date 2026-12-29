@@ -14,7 +14,7 @@ prod_ts_source_files: 11
 external_dependency_slots_used: 3
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Attendance Reports — Backend Feature Contract (22 Sections)
@@ -96,4 +96,5 @@ Unit + contract specs (`2/2` suites, `5/5` tests passed), 8-state catalog, 3-slo
 Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip host-deferred.
 
 ## 22. Version History
+- `2026-12-29` — Combined Unit 2 audit & repair: replaced raw HTTP status literals in `admin-attendance-reports-query.controller.ts` & `admin-attendance-reports-mock-scenarios.ts` with `HttpStatus.*` (Rule 9); verified paired FE/BE contract, Jest, ESLint, type-check, build, sql-parity, encoding, and disposable PG 19 queries.
 - `2026-12-24` — Unit 24 implemented, completing `admin-attendance` (`2/2`), and verified against disposable PostgreSQL (`65` tenant migrations).

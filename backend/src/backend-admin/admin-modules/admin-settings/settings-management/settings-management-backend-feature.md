@@ -6,7 +6,7 @@ module_version: "1.0.0"
 database_target: "TENANT_DB"
 tenant_scope: "GYM_SCOPED"
 status: "SOURCE_COMPLETE_LOCAL_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # `settings-management` — Backend Feature Documentation (22 Sections)
@@ -106,3 +106,4 @@ Co-located `management-locales/{en,hi}/*.json` bundles merged into `dist/locales
 
 ## 22. Revision History
 - `1.0.0` (2026-12-23): Initial full implementation, security hardening, docs, tests, and host wiring.
+- `1.0.1` (2026-12-29, Unit 45 Combined Verification): Added `@Header('Cache-Control', 'no-store')` on both GET endpoints + metadata & `metadata.google.internal` SSRF assertions in `contract.spec.ts`; verified live `smart_gym_master` (4 tables, `platform_gyms` cols) and `smart_gym_tenant_audit_disposable` (`tenant_settings` 9 cols, upsert + timezone sync + `events_outbox` + `audit_logs`, `gymBUnchangedTz=true`, rolled back).

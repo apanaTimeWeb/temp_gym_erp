@@ -15,6 +15,7 @@ export interface AdminCampaignsAudience {
   id: string;
   name: string;
   description: string;
+  memberCount?: number;
 }
 
 export interface AdminCampaignsRecipient {

@@ -108,7 +108,7 @@ export default function AdminSalesAnalyticsPendingPayments() {
               </div>
               <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
                 <div className="text-start sm:text-end">
-                  <p className="font-bold tabular-nums text-danger-text"><span>{AdminSalesFormatCurrency(p.pendingAmount ?? 0, 'INR', locale)}</span></p>
+                  <p className="font-bold tabular-nums text-danger-text"><span>{AdminSalesFormatCurrency(p.pendingAmount ?? 0, p.currencyCode, locale)}</span></p>
                   <p className="text-xs text-secondary opacity-80">{p.daysOverdue || 0} {t('sales.admin_sales_pending_payments.text_acb1814fce')}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -155,7 +155,7 @@ export default function AdminSalesAnalyticsPendingPayments() {
                           {
                             title: t('sales.admin_sales_pending_payments.whatsappOutstandingDues'),
                             items: {
-                              [t('sales.admin_sales_pending_payments.whatsappPendingAmount')]: AdminSalesFormatCurrency(p.pendingAmount ?? 0, 'INR', locale),
+                              [t('sales.admin_sales_pending_payments.whatsappPendingAmount')]: AdminSalesFormatCurrency(p.pendingAmount ?? 0, p.currencyCode, locale),
                               [t('sales.admin_sales_pending_payments.whatsappOverdueBy')]: `${p.daysOverdue || 0} ${t('sales.admin_sales_pending_payments.text_acb1814fce')}`,
                             },
                           },

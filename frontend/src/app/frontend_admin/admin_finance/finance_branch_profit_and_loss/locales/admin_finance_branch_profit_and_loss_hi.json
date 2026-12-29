@@ -70,7 +70,8 @@
       "viewInDirectory": "शाखा निर्देशिका में {branch} देखें"
     },
     "AdminFinancePnlKPIs": {
-      "marginSuffix": "{pct}% मार्जिन"
+      "marginSuffix": "{pct}% मार्जिन",
+      "auto_filterBy": "{label} से फ़िल्टर करें"
     },
     "admin_finance_revenue_summary": {
       "text_ad2e428a29": "मासिक राजस्व (पिछले 6 महीने)",
@@ -148,9 +149,6 @@
     },
     "AdminFinanceLogic": {
       "genericError": "वित्तीय डेटा लोड नहीं हो सका। कृपया फिर से प्रयास करें।"
-    },
-    "AdminFinancePnlKPIs": {
-      "auto_filterBy": "{label} से फ़िल्टर करें"
     },
     "metadata": {
       "title": "ब्रांच P&L तुलना | फाइनेंस | Smart Gym 360",

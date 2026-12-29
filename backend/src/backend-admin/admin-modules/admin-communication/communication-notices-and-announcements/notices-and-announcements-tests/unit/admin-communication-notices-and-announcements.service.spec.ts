@@ -1,10 +1,15 @@
 // RESPONSIBILITY: Unit tests for announcements query/command controllers, audience safety (MANAGERS ban), date/status derivation, idempotency replay, outbox events, and error guards.
 // FLOW: Jest -> createCommNoticesHarness() (zero Selenium/E2E/HTTP API testing).
 
+import { HttpStatus } from '@nestjs/common';
+
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 
-import { ANNOUNCEMENTS_EVENTS } from '@/backend-admin/admin-modules/admin-communication/communication-notices-and-announcements/notices-and-announcements-constants/admin-communication-notices-and-announcements.constants';
+import { ANNOUNCEMENTS_EVENTS, ANNOUNCEMENTS_LIMITS } from '@/backend-admin/admin-modules/admin-communication/communication-notices-and-announcements/notices-and-announcements-constants/admin-communication-notices-and-announcements.constants';
 import {
   deriveAnnouncementStatus,
   escapeLikePattern,
@@ -12,6 +17,7 @@ import {
   normalizeTargetBranchIds,
   parseAnnouncementWindow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices-and-announcements/notices-and-announcements-domain/admin-communication-notices-and-announcements.domain';
+import { AdminAnnouncementsQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices-and-announcements/notices-and-announcements-dto/admin-communication-notices-and-announcements-query.dto';
 import {
   AnnouncementsBranchNotFoundException,
   AnnouncementsInvalidAudienceException,
@@ -115,7 +121,7 @@ describe('AdminCommNotices Controllers & Services', () => {
     h.readRepo.findById.mockResolvedValueOnce(SAMPLE_ROW);
     const res = makeRes();
     const created = await h.commandController.create(ACTOR, dto, FIXTURE_IDEMPOTENCY_KEY, undefined, res);
-    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.status).toHaveBeenCalledWith(HttpStatus.CREATED);
     expect(created.data.id).toBe(FIXTURE_ANN_ID);
     expect(h.writeRepo.recordEventAndAudit.mock.calls[0]?.[1]?.eventName).toBe(ANNOUNCEMENTS_EVENTS.CREATED);
     expect(h.redisCache.set).toHaveBeenCalledTimes(1);
@@ -131,7 +137,7 @@ describe('AdminCommNotices Controllers & Services', () => {
     expect(deleted.data).toBeNull();
     expect(h.writeRepo.recordEventAndAudit.mock.calls[2]?.[1]?.eventName).toBe(ANNOUNCEMENTS_EVENTS.DELETED);
 
-    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: 200, body: deleted });
+    h.idempotency.executeOnce.mockResolvedValueOnce({ replayed: true, statusCode: HttpStatus.OK, body: deleted });
     const replayRes = makeRes();
     await h.commandController.remove(ACTOR, FIXTURE_ANN_ID, FIXTURE_IDEMPOTENCY_KEY, undefined, replayRes);
     expect(replayRes.setHeader).toHaveBeenCalledWith(HTTP_HEADERS.X_CACHE, 'IDEMPOTENCY_HIT');
@@ -153,5 +159,11 @@ describe('AdminCommNotices Controllers & Services', () => {
 
     h.writeRepo.lockById.mockRejectedValueOnce(new Error('PG secret'));
     await expect(h.commandController.remove(ACTOR, FIXTURE_ANN_ID, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes())).rejects.toThrow(AnnouncementsMutationFailedException);
+  });
+
+  it('rejects page values exceeding MAX_PAGE to prevent unbounded OFFSET scans', async () => {
+    const dto = plainToInstance(AdminAnnouncementsQueryDto, { page: ANNOUNCEMENTS_LIMITS.MAX_PAGE + 1, limit: 10 });
+    const errors = await validate(dto);
+    expect(errors.some((e) => e.property === 'page' && Boolean(e.constraints?.max))).toBe(true);
   });
 });

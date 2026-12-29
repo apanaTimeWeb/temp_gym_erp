@@ -19,7 +19,13 @@ export function buildMemGrowthDateWindow(from: string, to: string, timezone: str
   if (!isValidIsoDate(from) || !isValidIsoDate(to) || from > to) throw new MemGrowthInvalidRangeException();
   const spanDays = Math.floor((Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / MS_PER_DAY) + 1;
   if (spanDays <= 0 || spanDays > MEM_GROWTH_DEFAULTS.MAX_RANGE_DAYS) throw new MemGrowthInvalidRangeException();
-  return { from, to, timezone };
+  let tz = timezone;
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: tz });
+  } catch {
+    tz = MEM_GROWTH_DEFAULTS.TIMEZONE;
+  }
+  return { from, to, timezone: tz };
 }
 
 export function normalizeBranchFilter(branchId: string | undefined): string | undefined {

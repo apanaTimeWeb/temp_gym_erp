@@ -88,7 +88,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
             scope="col"
             aria-sort={PAYROLL_SORT_KEYS[header] && payrollSortKey === PAYROLL_SORT_KEYS[header] ? (payrollSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
             className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-              idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : NUMERIC_HEADERS.has(header) ? 'text-end' : 'text-start'
+              idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : NUMERIC_HEADERS.has(header) ? 'text-end' : 'text-start'
             }`}
           >
             {renderHeader(header)}
@@ -111,7 +111,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
               {['payroll-skeleton-1', 'payroll-skeleton-2', 'payroll-skeleton-3', 'payroll-skeleton-4', 'payroll-skeleton-5'].map((key) => (
                 <tr key={key} className="motion-safe:animate-pulse motion-safe:duration-base bg-card">
                   {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((cell, cIdx) => (
-                    <td key={`${key}-${cell}`} className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}>
+                    <td key={`${key}-${cell}`} className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 bg-card border-e border-border' : ''}`}>
                       <div className="h-4 bg-skeleton-base rounded w-24" />
                     </td>
                   ))}
@@ -161,9 +161,10 @@ export default function AdminFinancePayrollManagementPayrollTable() {
             <tbody className="divide-y divide-border">
               {payrolls.map((payroll, __testIdIndex45) => {
                 const salary = staff.find((member) => member.id === payroll.staffId)?.salary ?? 0;
+                const rowCurrency = payroll.currency ?? ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE;
                 return (
                   <tr key={payroll.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3">
+                    <td className="sticky start-0 bg-card border-e border-border px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         {payroll.staff?.name ? (
                           <Link
@@ -193,16 +194,16 @@ export default function AdminFinancePayrollManagementPayrollTable() {
                     </td>
                     <td className="px-4 py-3 text-sm text-text-primary whitespace-nowrap tabular-nums">{payroll.month}</td>
                     <td className="px-4 py-3 text-sm font-medium text-end tabular-nums whitespace-nowrap">
-                      {AdminFinancePayrollManagementFormatCurrency(salary, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}
+                      {AdminFinancePayrollManagementFormatCurrency(salary, rowCurrency, locale)}
                     </td>
                     <td className="px-4 py-3 text-sm font-bold text-text-primary text-end tabular-nums whitespace-nowrap">
-                      {AdminFinancePayrollManagementFormatCurrency(payroll.amount || 0, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}
+                      {AdminFinancePayrollManagementFormatCurrency(payroll.amount || 0, rowCurrency, locale)}
                     </td>
                     <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums whitespace-nowrap">
-                      {AdminFinancePayrollManagementFormatCurrency(payroll.paidAmount || 0, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}
+                      {AdminFinancePayrollManagementFormatCurrency(payroll.paidAmount || 0, rowCurrency, locale)}
                     </td>
                     <td className="px-4 py-3 text-sm font-bold text-danger-text text-end tabular-nums whitespace-nowrap">
-                      {AdminFinancePayrollManagementFormatCurrency(payroll.pendingAmount || 0, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}
+                      {AdminFinancePayrollManagementFormatCurrency(payroll.pendingAmount || 0, rowCurrency, locale)}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -231,6 +232,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
                                 payrollId: payroll.id,
                                 staffName: payroll.staff?.name || t('admin_hr_payroll_table.auto_staffFallback', { id: payroll.staffId }),
                                 pendingAmount: payroll.pendingAmount,
+                                currency: rowCurrency,
                               })
                             }
                             className="min-h-11 min-w-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-on-primary bg-primary rounded-xl hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base"

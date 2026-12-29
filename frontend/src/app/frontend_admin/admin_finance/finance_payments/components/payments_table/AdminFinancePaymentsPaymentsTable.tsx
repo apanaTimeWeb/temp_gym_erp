@@ -11,7 +11,6 @@ import AdminFinanceEmptyState from '@/app/frontend_admin/admin_finance/finance_p
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentsPagination';
 import { ADMIN_FINANCE_PAYMENTS_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payments/config/admin_finance_payments.url_config';
 import {
-  FINANCE_DEFAULT_CURRENCY_CODE,
   FINANCE_ITEMS_PER_PAGE,
   FINANCE_METHOD_STYLES,
   FINANCE_PAYMENT_METHOD_LABEL_KEYS,
@@ -29,6 +28,24 @@ import { formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/
 
 const TABLE_COLUMN_COUNT = 6;
 const PAYMENT_SORT_KEYS: AdminFinancePaymentSortKey[] = ['invoiceNo', 'member', 'amount', 'method', 'status', 'paidAt'];
+
+function normalizeMethodKey(raw: string): string {
+  const upper = raw.toUpperCase();
+  if (upper === 'UPI') return 'UPI';
+  if (upper === 'CASH') return 'Cash';
+  if (upper === 'CARD') return 'Card';
+  if (upper === 'NETBANKING' || upper === 'BANK_TRANSFER' || upper === 'ONLINE_GATEWAY' || upper === 'CHEQUE') return 'NetBanking';
+  return raw;
+}
+
+function resolveStatusStyle(raw: string): { bg: string; text: string } {
+  if (FINANCE_STATUS_STYLES[raw]) return FINANCE_STATUS_STYLES[raw];
+  const upper = raw.toUpperCase();
+  if (upper === 'PAID' || upper === 'COMPLETED' || upper === 'SETTLED') return { bg: 'bg-success-bg', text: 'text-success-text' };
+  if (upper === 'FAILED' || upper === 'REVERSED' || upper === 'DUE') return { bg: 'bg-danger-bg', text: 'text-danger-text' };
+  if (upper === 'PENDING' || upper === 'PARTIAL' || upper === 'REFUNDED') return { bg: 'bg-warning-bg', text: 'text-warning-text' };
+  return { bg: 'bg-input', text: 'text-secondary' };
+}
 
 export default function AdminFinanceOverviewPaymentsTable() {
   const locale = useLocale();
@@ -74,7 +91,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
               scope="col"
               aria-sort={key ? (sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
               className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ${
-                index === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
+                index === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
               }`}
             >
               {label}
@@ -121,7 +138,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
                   {PAYMENTS_TABLE_HEADERS.map((header, cIdx) => (
                     <td
                       key={header}
-                      className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}
+                      className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 bg-card border-e border-border' : ''}`}
                     >
                       <div className="h-4 rounded bg-skeleton-base" />
                     </td>
@@ -169,11 +186,12 @@ export default function AdminFinanceOverviewPaymentsTable() {
               </tr>
             ) : (
               sortedPayments.map((payment) => {
-                const methodStyle = FINANCE_METHOD_STYLES[payment.method] ?? { bg: 'bg-input', text: 'text-secondary' };
-                const statusStyle = FINANCE_STATUS_STYLES[payment.status] ?? { bg: 'bg-input', text: 'text-secondary' };
+                const methodKey = normalizeMethodKey(payment.method);
+                const methodStyle = FINANCE_METHOD_STYLES[methodKey] ?? { bg: 'bg-input', text: 'text-secondary' };
+                const statusStyle = resolveStatusStyle(payment.status);
                 return (
                   <tr key={payment.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-mono text-secondary whitespace-nowrap">
+                    <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-mono text-secondary whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <span>{displayValue(payment.invoiceNo)}</span>
                         <CopyButton text={payment.invoiceNo} label={payment.invoiceNo} />
@@ -193,15 +211,15 @@ export default function AdminFinanceOverviewPaymentsTable() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums whitespace-nowrap">
-                      <span>{AdminFinanceFormatCurrency(payment.amount, FINANCE_DEFAULT_CURRENCY_CODE, locale)}</span>
+                      <span>{AdminFinanceFormatCurrency(payment.amount, payment.currency, locale)}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${methodStyle.bg} ${methodStyle.text}`}
                         data-testid="finance-overview-finance-overview-payments-table-status-badge"
                       >
-                        {FINANCE_PAYMENT_METHOD_LABEL_KEYS[payment.method]
-                          ? t(FINANCE_PAYMENT_METHOD_LABEL_KEYS[payment.method] as string)
+                        {FINANCE_PAYMENT_METHOD_LABEL_KEYS[methodKey]
+                          ? t(FINANCE_PAYMENT_METHOD_LABEL_KEYS[methodKey] as string)
                           : payment.method}
                       </span>
                     </td>

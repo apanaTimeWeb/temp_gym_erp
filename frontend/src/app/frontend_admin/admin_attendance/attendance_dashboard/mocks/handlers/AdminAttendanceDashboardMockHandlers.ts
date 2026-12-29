@@ -82,19 +82,28 @@ function getCurrentAttendanceRecords() {
   });
 }
 
-function rangeStartAndEnd(range: string, today = new Date()) {
+function rangeStartAndEnd(range: string, today = new Date(), customStart?: string | null, customEnd?: string | null) {
+  const normalized = range.toUpperCase();
+  if (normalized === 'CUSTOM' && customStart && customEnd) {
+    return {
+      start: new Date(`${customStart}T00:00:00.000Z`),
+      end: new Date(`${customEnd}T23:59:59.999Z`),
+    };
+  }
   const start = new Date(`${format(today, 'yyyy-MM-dd')}T00:00:00.000Z`);
   const end = new Date(`${format(today, 'yyyy-MM-dd')}T23:59:59.999Z`);
-  if (range === 'yesterday') {
+  if (normalized === 'YESTERDAY') {
     start.setUTCDate(start.getUTCDate() - 1);
     end.setUTCDate(end.getUTCDate() - 1);
-  } else if (range === 'this_week') {
+  } else if (normalized === 'THIS_WEEK') {
     start.setUTCDate(start.getUTCDate() - 6);
-  } else if (range === 'this_month') {
+  } else if (normalized === 'THIS_MONTH') {
     start.setUTCDate(1);
-  } else if (range === 'last_month') {
+  } else if (normalized === 'LAST_MONTH') {
     start.setUTCMonth(start.getUTCMonth() - 1, 1);
     end.setUTCDate(0);
+  } else if (normalized === 'THIS_YEAR') {
+    start.setUTCMonth(0, 1);
   }
   return { start, end };
 }
@@ -103,20 +112,22 @@ export const adminAttendanceMockHandlers = [
   http.get('*/api/v1/admin/attendance/records', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
-    const status = (url.searchParams.get('status') ?? '').toLowerCase();
+    const status = (url.searchParams.get('status') ?? '').toUpperCase();
     const branchId = url.searchParams.get('branchId');
-    const dateRange = url.searchParams.get('dateRange') ?? 'today';
+    const dateRange = (url.searchParams.get('dateRange') ?? 'TODAY').toUpperCase();
+    const startDate = url.searchParams.get('startDate');
+    const endDate = url.searchParams.get('endDate');
     const page = normalizeAdminAttendanceDashboardMockPagination(url.searchParams.get('page'), 1, 100_000);
     const limit = normalizeAdminAttendanceDashboardMockPagination(url.searchParams.get('limit'), 10, 100);
     const now = new Date();
     const nowISO = format(now, 'yyyy-MM-dd');
-    const { start, end } = rangeStartAndEnd(dateRange, now);
+    const { start, end } = rangeStartAndEnd(dateRange, now, startDate, endDate);
     const filtered = getCurrentAttendanceRecords().filter((record) => {
       const matchesText = !search || `${record.memberName} ${record.memberPhone}`.toLowerCase().includes(search);
-      const matchesBranch = !branchId || branchId === 'all' || record.branchId === branchId;
-      const matchesStatus = !status || status === 'all' || record.status.toLowerCase() === status;
+      const matchesBranch = !branchId || branchId.toUpperCase() === 'ALL' || record.branchId === branchId;
+      const matchesStatus = !status || status === 'ALL' || record.status.toUpperCase() === status;
       const day = new Date(`${record.date}T12:00:00Z`);
-      const matchesDate = dateRange === 'today' ? record.date === nowISO : day >= start && day <= end;
+      const matchesDate = dateRange === 'TODAY' ? record.date === nowISO : day >= start && day <= end;
       return matchesText && matchesBranch && matchesStatus && matchesDate;
     });
     return paged(filtered, page, limit);
@@ -125,11 +136,11 @@ export const adminAttendanceMockHandlers = [
   http.get('*/api/v1/admin/attendance/summary', ({ request }) => {
     const url = new URL(request.url);
     const branchId = url.searchParams.get('branchId');
-    const range = url.searchParams.get('dateRange') ?? 'today';
-    const { start, end } = rangeStartAndEnd(range);
+    const range = (url.searchParams.get('dateRange') ?? 'TODAY').toUpperCase();
+    const { start, end } = rangeStartAndEnd(range, new Date(), url.searchParams.get('startDate'), url.searchParams.get('endDate'));
     const records = getCurrentAttendanceRecords().filter(
       (record) =>
-        (!branchId || branchId === 'all' || record.branchId === branchId) &&
+        (!branchId || branchId.toUpperCase() === 'ALL' || record.branchId === branchId) &&
         new Date(`${record.date}T12:00:00.000Z`) >= start &&
         new Date(`${record.date}T12:00:00.000Z`) <= end,
     );
@@ -137,25 +148,26 @@ export const adminAttendanceMockHandlers = [
     const todayRecords = records.filter((record) => record.date === todayKey);
     const hourCounts = new Map<string, number>();
     for (const record of todayRecords) {
+      if (!record.checkInTime) continue;
       const hour = format(new Date(record.checkInTime), 'HH:00');
       hourCounts.set(hour, (hourCounts.get(hour) ?? 0) + 1);
     }
     const peakHour = [...hourCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
-    const summaryRecords = range === 'today' ? todayRecords : records;
+    const summaryRecords = range === 'TODAY' ? todayRecords : records;
     const uniqueMembersThisMonth = new Set(
       getCurrentAttendanceRecords()
         .filter(
           (record) =>
             record.date.slice(0, 7) === todayKey.slice(0, 7) &&
-            (!branchId || branchId === 'all' || record.branchId === branchId),
+            (!branchId || branchId.toUpperCase() === 'ALL' || record.branchId === branchId),
         )
         .map((record) => record.memberId),
     ).size;
     return ok({
       todayTotal: summaryRecords.length,
-      todayPresent: summaryRecords.filter((record) => record.status === 'present').length,
-      todayLate: summaryRecords.filter((record) => record.status === 'late').length,
-      weeklyAverage: Math.round(records.length / Math.max(1, range === 'this_month' ? Number(todayKey.slice(8, 10)) : 7)),
+      todayPresent: summaryRecords.filter((record) => record.status === 'PRESENT').length,
+      todayLate: summaryRecords.filter((record) => record.status === 'LATE').length,
+      weeklyAverage: Math.round(records.length / Math.max(1, range === 'THIS_MONTH' ? Number(todayKey.slice(8, 10)) : 7)),
       peakHour,
       trendVsLastWeek: 0,
       uniqueMembersThisMonth,
@@ -165,11 +177,11 @@ export const adminAttendanceMockHandlers = [
   http.get('*/api/v1/admin/attendance/trend', ({ request }) => {
     const url = new URL(request.url);
     const branchId = url.searchParams.get('branchId');
-    const range = url.searchParams.get('dateRange') ?? 'this_week';
-    const { start, end } = rangeStartAndEnd(range);
+    const range = (url.searchParams.get('dateRange') ?? 'THIS_WEEK').toUpperCase();
+    const { start, end } = rangeStartAndEnd(range, new Date(), url.searchParams.get('startDate'), url.searchParams.get('endDate'));
     const rows = getCurrentAttendanceRecords().filter(
       (record) =>
-        (!branchId || branchId === 'all' || record.branchId === branchId) &&
+        (!branchId || branchId.toUpperCase() === 'ALL' || record.branchId === branchId) &&
         new Date(`${record.date}T12:00:00.000Z`) >= start &&
         new Date(`${record.date}T12:00:00.000Z`) <= end,
     );
@@ -185,18 +197,18 @@ export const adminAttendanceMockHandlers = [
   http.get('*/api/v1/admin/attendance/staff-records', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
-    const role = url.searchParams.get('role') ?? 'all';
-    const branchName = url.searchParams.get('branchName') ?? 'all';
-    const status = url.searchParams.get('status') ?? 'all';
+    const role = (url.searchParams.get('role') ?? 'ALL').toUpperCase();
+    const branchName = url.searchParams.get('branchName') ?? 'ALL';
+    const status = (url.searchParams.get('status') ?? 'ALL').toUpperCase();
     const page = normalizeAdminAttendanceDashboardMockPagination(url.searchParams.get('page'), 1, 100_000);
     const limit = normalizeAdminAttendanceDashboardMockPagination(url.searchParams.get('limit'), 10, 100);
 
     const filtered = staffAttendanceState.filter((rec) => {
       const matchSearch =
         !search || rec.name.toLowerCase().includes(search) || rec.role.toLowerCase().includes(search);
-      const matchRole = role === 'all' || (role === 'Manager' ? rec.role === 'Manager' : rec.role !== 'Manager');
-      const matchBranch = branchName === 'all' || rec.branchName === branchName;
-      const matchStatus = status === 'all' || rec.status === status;
+      const matchRole = role === 'ALL' || (role === 'MANAGER' ? rec.role === 'MANAGER' : rec.role !== 'MANAGER');
+      const matchBranch = branchName.toUpperCase() === 'ALL' || rec.branchName === branchName;
+      const matchStatus = status === 'ALL' || rec.status === status;
       return matchSearch && matchRole && matchBranch && matchStatus;
     });
 
@@ -213,9 +225,9 @@ export const adminAttendanceMockHandlers = [
         items: pageItems,
         counts: {
           total: staffAttendanceState.length,
-          present: staffAttendanceState.filter((r) => r.status === 'present').length,
-          late: staffAttendanceState.filter((r) => r.status === 'late').length,
-          onLeave: staffAttendanceState.filter((r) => r.status === 'on-leave').length,
+          present: staffAttendanceState.filter((r) => r.status === 'PRESENT').length,
+          late: staffAttendanceState.filter((r) => r.status === 'LATE').length,
+          onLeave: staffAttendanceState.filter((r) => r.status === 'ON_LEAVE').length,
         },
       },
       meta: {
@@ -252,13 +264,13 @@ export const adminAttendanceMockHandlers = [
     }
 
     const body = asRecord(await parseRequestBody(request));
-    const status = (body.status as StaffAttendanceRecord['status']) ?? 'present';
+    const status = (body.status as StaffAttendanceRecord['status']) ?? 'PRESENT';
     const checkIn = String(body.checkInTime ?? '—');
     const checkOut = body.checkOutTime ? String(body.checkOutTime) : null;
-    const duration = status === 'on-leave' ? '—' : checkOut ? computeDuration(checkIn, checkOut) : 'In Progress';
+    const duration = status === 'ON_LEAVE' ? '—' : checkOut ? computeDuration(checkIn, checkOut) : 'In Progress';
 
     const created: StaffAttendanceRecord = {
-      id: `sa-${globalThis.crypto.randomUUID()}`,
+      id: globalThis.crypto.randomUUID(),
       staffId: typeof body.staffId === 'string' ? body.staffId : undefined,
       name: String(body.name ?? ''),
       role: body.role as StaffAttendanceRecord['role'],
@@ -325,8 +337,7 @@ export const adminAttendanceMockHandlers = [
     const status = (body.status as StaffAttendanceRecord['status']) ?? current.status;
     const checkIn = typeof body.checkInTime === 'string' ? body.checkInTime : current.checkInTime;
     const checkOut = body.checkOutTime !== undefined ? (body.checkOutTime ? String(body.checkOutTime) : null) : current.checkOutTime;
-    const duration = status === 'on-leave' ? '—' : checkOut ? computeDuration(checkIn, checkOut) : 'In Progress';
-
+    const duration = status === 'ON_LEAVE' ? '—' : checkOut ? computeDuration(checkIn, checkOut) : 'In Progress';
     const updated: StaffAttendanceRecord = {
       ...current,
       name: typeof body.name === 'string' ? body.name : current.name,

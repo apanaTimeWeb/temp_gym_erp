@@ -60,9 +60,10 @@ export class AdminMembersBlacklistManagementReadRepository {
     const where: string[] = ['mb."gym_id" = $1::uuid', 'mb."deleted_at" IS NULL'];
 
     if (input.search) {
-      params.push(`%${input.search}%`);
+      const escapedSearch = input.search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escapedSearch}%`);
       const i = params.length;
-      where.push(`(m."full_name" ILIKE $${i} OR m."member_code" ILIKE $${i} OR COALESCE(m."email", '') ILIKE $${i} OR m."phone" ILIKE $${i} OR mb."reason" ILIKE $${i})`);
+      where.push(`(m."full_name" ILIKE $${i} ESCAPE '\\' OR m."member_code" ILIKE $${i} ESCAPE '\\' OR COALESCE(m."email", '') ILIKE $${i} ESCAPE '\\' OR m."phone" ILIKE $${i} ESCAPE '\\' OR mb."reason" ILIKE $${i} ESCAPE '\\')`);
     }
     if (input.scope && input.scope !== BlacklistScopeFilter.ALL) {
       params.push(input.scope);

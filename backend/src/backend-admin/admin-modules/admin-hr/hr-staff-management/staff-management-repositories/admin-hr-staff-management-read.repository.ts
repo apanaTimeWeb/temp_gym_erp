@@ -72,10 +72,11 @@ export class AdminHrStaffManagementReadRepository {
     const where: string[] = ['s."gym_id" = $1::uuid', 's."deleted_at" IS NULL'];
 
     if (input.search && input.search.trim().length > 0) {
-      params.push(`%${input.search.trim()}%`);
+      const escapedSearch = input.search.trim().replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escapedSearch}%`);
       const idx = params.length;
       where.push(
-        `(s."full_name" ILIKE $${idx} OR s."employee_code" ILIKE $${idx} OR s."role_code" ILIKE $${idx} OR s."phone" ILIKE $${idx} OR b."name" ILIKE $${idx})`,
+        `(s."full_name" ILIKE $${idx} ESCAPE '\\' OR s."employee_code" ILIKE $${idx} ESCAPE '\\' OR s."role_code" ILIKE $${idx} ESCAPE '\\' OR s."phone" ILIKE $${idx} ESCAPE '\\' OR b."name" ILIKE $${idx} ESCAPE '\\')`,
       );
     }
     if (input.role && input.role !== 'All') {

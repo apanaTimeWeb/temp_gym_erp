@@ -34,8 +34,16 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
   const branchNames = data.map((b) => b.branchName);
   const revenues = data.map((branch) => branch.revenue);
   const expenses = data.map((branch) => branch.expenses);
-  const profits     = data.filter((b) => b.netProfit > 0).map((b) => b.netProfit);
-  const profitLabels = data.filter((b) => b.netProfit > 0).map((b) => b.branchName);
+  const profitBranches = data.filter((b) => b.netProfit > 0);
+  const profits = profitBranches.map((b) => b.netProfit);
+  const profitLabels = profitBranches.map((b) => b.branchName);
+  const resolveUniformCurrency = (rows: typeof data): string | undefined => {
+    const validCodes = rows.map((row) => row.currency).filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code));
+    const unique = new Set(validCodes);
+    return unique.size === 1 && validCodes.length === rows.length ? validCodes[0] : undefined;
+  };
+  const barCurrency = resolveUniformCurrency(data);
+  const profitCurrency = resolveUniformCurrency(profitBranches);
 
   const barOptions: ApexCharts.ApexOptions = {
     chart: {
@@ -77,7 +85,10 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
     },
     tooltip: {
       theme: 'dark',
-      y: { formatter: (val: number) => AdminFinanceFormatCurrency(val, undefined, locale) },
+      y: {
+        formatter: (val: number, opts?: { dataPointIndex?: number }) =>
+          AdminFinanceFormatCurrency(val, data[opts?.dataPointIndex ?? -1]?.currency ?? barCurrency, locale),
+      },
     },
   };
 
@@ -119,7 +130,7 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
               fontFamily: CHART_FONT,
               formatter: (w: { globals: { seriesTotals: number[] } }) => {
                 const total = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
-                return total >= 10000000 ? formatCompactMinorUnitKPI(total, locale) : AdminFinanceFormatCurrency(total, undefined, locale);
+                return total >= 10000000 ? formatCompactMinorUnitKPI(total, locale) : AdminFinanceFormatCurrency(total, profitCurrency, locale);
               },
             },
           },
@@ -129,8 +140,8 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
     tooltip: {
       theme: 'dark',
       y: {
-        formatter: (val: number) =>
-          AdminFinanceFormatCurrency(val, undefined, locale),
+        formatter: (val: number, opts?: { dataPointIndex?: number }) =>
+          AdminFinanceFormatCurrency(val, profitBranches[opts?.dataPointIndex ?? -1]?.currency ?? profitCurrency, locale),
       },
     },
     stroke: { colors: ['transparent'] },

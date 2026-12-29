@@ -5,5 +5,8 @@ import { adminFinanceProfitAndLossReportApiFetch as apiFetch } from '@/app/front
 import { z } from 'zod';
 import { ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/config/admin_finance_profit_and_loss_report.url_config';
 import type { AdminFinanceProfitAndLossReportBranchReference } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/types/AdminFinanceProfitAndLossReportBranchReferenceTypes';
-const schema = z.object({ items: z.array(z.object({ id: z.string(), name: z.string() })) });
+const branchRefSchema = z.object({ id: z.string(), name: z.string(), code: z.string().optional() });
+const schema = z
+  .union([z.array(branchRefSchema), z.object({ items: z.array(branchRefSchema) })])
+  .transform((value) => (Array.isArray(value) ? { items: value } : value));
 export const AdminFinanceProfitAndLossReportBranchReferenceApi = { fetchReportBranchReferences: () => apiFetch<{ items: AdminFinanceProfitAndLossReportBranchReference[] }>(`${ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.branchReference}?consumer=reports`, { method: 'GET', dataSchema: schema }) };

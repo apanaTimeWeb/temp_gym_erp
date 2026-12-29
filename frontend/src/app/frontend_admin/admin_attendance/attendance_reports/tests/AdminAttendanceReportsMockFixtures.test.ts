@@ -9,7 +9,8 @@ describe('attendance report mock fixture date scope', () => {
       const scoped = getAdminAttendanceReportsFixture({ from: '2026-10-01', to: '2026-10-03', gymId: branch.id });
       expect(scoped.attendanceSummary.length).toBeGreaterThan(0);
       expect(scoped.attendanceSummary.every((row) => row.gymId === branch.id && row.gymName === branch.name)).toBe(true);
-      expect(scoped.attendanceHeatmap.every((row) => row.gymId === branch.id)).toBe(true);
+      expect(scoped.attendanceHeatmap).toHaveLength(7);
+      expect(scoped.attendanceHeatmap.every((row) => row.gymId === branch.id && row.gymName === branch.name)).toBe(true);
     }
   });
 

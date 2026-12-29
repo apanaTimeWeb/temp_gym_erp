@@ -136,6 +136,8 @@ export interface FinanceStaffLedgerSummary {
   totalPayrollThisMonth: number;
   paidCount: number;
   pendingCount: number;
+  currency?: string;
+  hasMixedCurrencies?: boolean;
 }
 
 
@@ -154,6 +156,7 @@ export interface LedgerEntry {
   credit: number;
   debit: number;
   balance: number;
+  currency?: string;
   notes?: string;
   referenceNo?: string;
   paymentMode?: string;

@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { computeDuration, formatAttendanceTime, formatNumber } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardFormatters';
+import { maskSensitiveData } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardMaskSensitiveData';
 
 describe('AdminAttendanceFormatters', () => {
   it('computes duration from ISO timestamps used by the module fixtures', () => {
@@ -16,9 +17,18 @@ describe('AdminAttendanceFormatters', () => {
   });
 
   it('returns a safe placeholder for incomplete, invalid, or non-positive duration', () => {
+    expect(computeDuration(null, '2026-10-06T08:00:00Z')).toBe('—');
     expect(computeDuration('9:00 AM', null)).toBe('—');
     expect(computeDuration('5:30 PM', '4:30 PM')).toBe('—');
     expect(computeDuration('not a time', 'also invalid')).toBe('—');
+  });
+
+  it('preserves server-masked phone numbers without double-masking the last 4 digits', () => {
+    expect(maskSensitiveData('••••••3210')).toBe('••••••3210');
+    expect(maskSensitiveData('******3210')).toBe('******3210');
+    expect(maskSensitiveData('9876543210')).toBe('98****3210');
+    expect(maskSensitiveData('1234')).toBe('****');
+    expect(maskSensitiveData(null)).toBe('—');
   });
 
   it('formats API ISO timestamps as localized display times and handles invalid values', () => {

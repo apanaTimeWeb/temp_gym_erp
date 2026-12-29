@@ -6,7 +6,7 @@ module_version: "1.0.0"
 database_target: "TENANT_DB"
 tenant_scope: "GYM_SCOPED"
 status: "SOURCE_COMPLETE_LOCAL_AND_PG_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # `hr-staff-management` — Backend Feature Documentation (22 Sections)

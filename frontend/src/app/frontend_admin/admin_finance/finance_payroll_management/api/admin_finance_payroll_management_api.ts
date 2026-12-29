@@ -15,7 +15,39 @@ export const AdminFinancePayrollManagementApi = {
     const query = new URLSearchParams(params ?? {}).toString();
     return apiFetch<{ payrolls: Payroll[]; total: number }>(`${ADMIN_FINANCE_PAYROLL_API.payrollsBase}${query ? `?${query}` : ''}`, { method: 'GET', dataSchema: z.object({ payrolls: z.array(payrollSchema), total: z.number() }) });
   },
-  createPayroll: async (payload: Partial<Payroll>, idempotencyKey: string) => apiFetch<Payroll>(ADMIN_FINANCE_PAYROLL_API.payrollsBase, { method: 'POST', body: JSON.stringify(payload), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: payrollSchema }),
-  updatePayroll: async (id: string, payload: Partial<Payroll>, idempotencyKey: string) => apiFetch<Payroll>(ADMIN_FINANCE_PAYROLL_API.payrollUpdate(id), { method: 'PATCH', body: JSON.stringify({ id, ...payload }), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: payrollSchema }),
+  createPayroll: async (payload: Partial<Payroll>, idempotencyKey: string) => {
+    // Allowlist strictly matches BE CreatePayrollDto (ValidationPipe forbidNonWhitelisted: true).
+    const body: Record<string, unknown> = {};
+    if (payload.staffId !== undefined) body.staffId = payload.staffId;
+    if (payload.month !== undefined) body.month = payload.month;
+    if (payload.amount !== undefined) body.amount = payload.amount;
+    if (payload.paidAmount !== undefined) body.paidAmount = payload.paidAmount;
+    if (payload.currency !== undefined) body.currency = payload.currency;
+    if (payload.paymentMode !== undefined) body.paymentMode = payload.paymentMode;
+    if (payload.notes !== undefined) body.notes = payload.notes;
+    if (payload.referenceCode !== undefined) body.referenceCode = payload.referenceCode;
+    return apiFetch<Payroll>(ADMIN_FINANCE_PAYROLL_API.payrollsBase, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
+      dataSchema: payrollSchema,
+    });
+  },
+  updatePayroll: async (id: string, payload: Partial<Payroll>, idempotencyKey: string) => {
+    // Allowlist strictly matches BE UpdatePayrollDto (no id/pendingAmount/status/paidAt/staff in PATCH body).
+    const body: Record<string, unknown> = {};
+    if (payload.staffId !== undefined) body.staffId = payload.staffId;
+    if (payload.amount !== undefined) body.amount = payload.amount;
+    if (payload.paidAmount !== undefined) body.paidAmount = payload.paidAmount;
+    if (payload.paymentMode !== undefined) body.paymentMode = payload.paymentMode;
+    if (payload.notes !== undefined) body.notes = payload.notes;
+    if (payload.referenceCode !== undefined) body.referenceCode = payload.referenceCode;
+    return apiFetch<Payroll>(ADMIN_FINANCE_PAYROLL_API.payrollUpdate(id), {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
+      dataSchema: payrollSchema,
+    });
+  },
   updateStaff: async (id: string, payload: Partial<Staff>, idempotencyKey: string) => apiFetch<Staff>(ADMIN_FINANCE_PAYROLL_API.staffUpdate(id), { method: 'PATCH', body: JSON.stringify({ ...payload, id }), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: staffSchema }),
 } as const;

@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Provides feature-local formatting or transformation helpers for attendance_reports; it does not own network state or UI workflow.
 // DATA FLOW: verified feature data → focused utility → formatted/normalized result → owning component or hook (admin_attendance/attendance_reports/utils/AdminAttendanceReportsAnalyticsDateRangeUtils.ts)
 
-import { endOfMonth, endOfYear, format, isValid, parseISO, startOfMonth, startOfYear, subMonths } from 'date-fns';
+import { differenceInCalendarDays, endOfMonth, endOfYear, format, isValid, parseISO, startOfMonth, startOfYear, subMonths } from 'date-fns';
+import { ATTENDANCE_REPORT_MAX_RANGE_DAYS } from '@/app/frontend_admin/admin_attendance/attendance_reports/constants/AdminAttendanceReportsConstants';
 import type { ReportDateRange } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsTypes';
 import type { AdminAttendanceReportsDateRange } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsDateRangeTypes';
 
@@ -37,6 +38,13 @@ export function isValidAdminAttendanceReportsDateRange(startDate: string, endDat
     return isValid(parsed) && format(parsed, 'yyyy-MM-dd') === value;
   };
   return isDateKey(startDate) && isDateKey(endDate) && startDate <= endDate;
+}
+
+/** Returns true when a valid inclusive date range stays within the backend 366-day cap. */
+export function isWithinAdminAttendanceReportsMaxSpan(startDate: string, endDate: string): boolean {
+  if (!isValidAdminAttendanceReportsDateRange(startDate, endDate)) return false;
+  const inclusiveDays = differenceInCalendarDays(parseISO(endDate), parseISO(startDate)) + 1;
+  return inclusiveDays <= ATTENDANCE_REPORT_MAX_RANGE_DAYS;
 }
 
 

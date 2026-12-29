@@ -5,13 +5,18 @@ export type ReportDateRange = 'this_month' | 'last_month' | 'last_3_months' | 'l
 export type AdminFinancePayrollReportExportFormat = 'pdf' | 'csv';
 
 export interface PayrollSummaryRow {
-gymId: string;
+  gymId: string;
   gymName: string;
+  currency?: string;
   totalStaff: number;
   totalPayroll: number;
+  totalPayrollMinor?: string;
   paid: number;
+  paidMinor?: string;
   pending: number;
+  pendingMinor?: string;
   advances: number;
+  advancesMinor?: string;
 }
 
 export interface AdminFinancePayrollReportQueryParams { from: string; to: string; branchId?: string; }

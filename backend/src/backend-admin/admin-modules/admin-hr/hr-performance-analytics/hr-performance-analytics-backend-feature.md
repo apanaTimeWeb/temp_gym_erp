@@ -10,7 +10,7 @@ core_infra_slots: "3/7"
 emitted_events: []
 consumed_events: []
 owned_tables: []
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 documentation_status: "current"
 ---
 
@@ -35,14 +35,14 @@ See `hr-performance-analytics-backend-contract.md`. Returns `ApiSuccess<StaffPer
 Reads `TenantContextService.getGymId()` only. `branchId='all'` or omitted covers all gym branches; foreign/missing UUID returns `404 HR_PERF.BRANCH.NOT_FOUND`.
 
 ## 7. Database Ownership & Read-Only Tables
-Zero owned migrations/entities. Reads `TENANT_DB.{tenant_settings,branches,staff,coaching_sessions,pt_assignments,attendance_records}`.
+Zero owned migrations/entities. Reads `TENANT_DB.{tenant_settings,branches,staff,coaching_sessions,pt_assignments,members,staff_ratings,attendance_records}`.
 
 ## 8. Metric Integrity (Rule 03)
 - `sessionsTaken`: `coaching_sessions` with `status = 'COMPLETED'`.
 - `ptAssignmentsCount`: non-`CANCELLED` `pt_assignments` created in window.
+- `membersAdded`: `members` attributed via `members.added_by = staff.id` (`membersAddedAvailable: true`).
 - `attendancePct`: `(PRESENT + LATE) / NULLIF(COUNT(*), 0) * 100` from `attendance_records` (`subject_type = 'STAFF'`).
-- `rating`: honest `0` (`ratingAvailable: false`, no rating table in `TENANT_DB`).
-- `membersAdded`: honest `0` (`membersAddedAvailable: false`, no member-attribution column in `TENANT_DB`).
+- `rating`: `ROUND(AVG(staff_ratings.rating_score), 1)` (`ratingAvailable: ratingCount > 0`, honest `0` when zero ratings exist).
 - `status`: deterministic from real `attendanceLogsCount` / `attendancePct` (`0 logs -> AVERAGE`, `>=85 -> EXCELLENT`, `>=60 -> AVERAGE`, `<60 -> POOR`).
 
 ## 9. Timezone & Date Range Boundaries

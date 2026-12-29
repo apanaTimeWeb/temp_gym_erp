@@ -3,7 +3,7 @@ feature: "finance_branch_profit_and_loss"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-22"
+last_verified_date: "2026-12-29"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -50,8 +50,7 @@ The `finance_branch_profit_and_loss` autonomous admin feature owns its route-ent
 **Exported API operations detected:**
 - `fetchBranchPnl`
 
-**Endpoint literals in the feature URL config:**
-- No API endpoint literal was detected in this leaf URL config. Verify before adding an endpoint.
+- **Endpoint literals in the feature URL config:** `/api/v1/admin/finance/branch-pnl` (`ADMIN_FINANCE_PNL_API.list`).
 
 **Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
 
@@ -295,3 +294,11 @@ Real finite numeric revenue, expenses, profit and margin cells retain their nume
 - Fixed `AdminFinanceBranchProfitAndLossTable.tsx` (`thead z-10`, sticky corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`) and `AdminFinanceBranchProfitAndLossCharts.tsx` (empty donut `role="status"`, distinct 5th chart color `danger`).
 - Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`; updated `mocks/scenarios/admin_finance_branch_profit_and_loss.scenarios.ts` (`EMPTY` UUIDv4 `requestId`, mandatory `error` field) and strengthened `Scenarios.test.ts`.
 - Honest remaining gaps (`CONTRACT_AMBIGUOUS` / `CONTRACT_MISSING` / `⚠️`): `ADMIN_FINANCE_PNL_API.list` points to `/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl` (preserved verbatim; do not invent backend URL); currency code is omitted by backend contract so `AdminFinanceFormatCurrency(..., undefined, locale)` renders `—`; `_and_` in submodule name is a pre-existing route contract; `37` business files represent one cohesive read-only P&L comparison flow; live backend/RBAC/Playwright/7-viewport checks remain `DEFERRED_TO_HOST_RUNTIME`.
+
+### Unit 15 Deep Parity Audit & Fixes (2026-12-29)
+- **Fixed `ISSUE-038` / `FCR-118` currency propagation across all 4 components:** added optional `currency`, `revenueMinor`, `expensesMinor`, `netProfitMinor` to `BranchPnlRecord` and `currency` to `BranchPnlAggregates` (`AdminFinanceBranchProfitAndLossTypes.ts`); derived uniform ISO-4217 currency in `useAdminFinanceBranchProfitAndLossLogic.ts` (never hardcoded `'INR'` fallback for empty/mixed currencies); replaced all `17` `undefined` currency args across `KPIs.tsx`, `Table.tsx`, `Charts.tsx`, and `RowBreakdown.tsx`; updated `MOCK_ADMIN_BRANCH_PNL` with `currency: 'INR'` + `*Minor` mirrors and made `MOCK_ADMIN_BRANCH_PNL_BY_PERIOD` compute `netProfit = revenue - expenses`.
+- **Fixed sticky table z-index layering (`Table.tsx`):** corner header `th` `z-20 -> z-10`, body sticky `td` dropped `z-10`.
+- **Fixed duplicate JSON key in EN/HI locales:** merged duplicate `finance.AdminFinancePnlKPIs` objects so `marginSuffix` is no longer overwritten by `auto_filterBy` (caught via live Playwright check).
+- **Regression test:** added `tests/components/AdminFinancePnlCurrencyAndSticky.test.tsx`.
+- **Verified URL & IDs:** `ADMIN_FINANCE_PNL_API.list` is already canonical `/api/v1/admin/finance/branch-pnl` (`FCR-117` resolved); `MOCK_ADMIN_BRANCH_PNL[].branchId` uses RFC UUIDv4 (`FCR-119` resolved).
+- **Remaining honest notes:** CSV export (`CsvExport.ts`) exports raw numeric fields matching existing `CsvExport.test.ts` precision contract; live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.

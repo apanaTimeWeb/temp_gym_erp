@@ -19,6 +19,7 @@ import { AdminAttendanceReportsAnalyticsApiResponseError } from '@/app/frontend_
 import {
   getAdminAttendanceReportsPresetDateRange,
   isValidAdminAttendanceReportsDateRange,
+  isWithinAdminAttendanceReportsMaxSpan,
 } from '@/app/frontend_admin/admin_attendance/attendance_reports/utils/AdminAttendanceReportsDateRangeUtils';
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -58,7 +59,9 @@ export function useAdminAttendanceReportsLogic() {
         : { startDate: presetRange.startDate, endDate: presetRange.endDate },
     [dateRange, presetRange.endDate, presetRange.startDate, queryEndDate, queryStartDate],
   );
-  const isDateRangeValid = isValidAdminAttendanceReportsDateRange(dateBounds.startDate, dateBounds.endDate);
+  const isCalendarRangeValid = isValidAdminAttendanceReportsDateRange(dateBounds.startDate, dateBounds.endDate);
+  const isDateRangeTooLong = isCalendarRangeValid && !isWithinAdminAttendanceReportsMaxSpan(dateBounds.startDate, dateBounds.endDate);
+  const isDateRangeValid = isCalendarRangeValid && !isDateRangeTooLong;
   const { selectedGymId } = useAdminAttendanceReportsStore();
   const tenantScope = useMemo(
     () => ({
@@ -121,6 +124,7 @@ export function useAdminAttendanceReportsLogic() {
     errorMessage: resolveReportQueryError(query.error),
     retryReport,
     isDateRangeValid,
+    isDateRangeTooLong,
     dateRange,
     startDate: dateBounds.startDate,
     endDate: dateBounds.endDate,

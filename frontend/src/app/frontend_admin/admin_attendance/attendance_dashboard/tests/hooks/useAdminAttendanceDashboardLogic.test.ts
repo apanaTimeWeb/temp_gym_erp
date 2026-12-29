@@ -8,18 +8,24 @@ import { useAdminAttendanceLogic } from '@/app/frontend_admin/admin_attendance/a
 import { useAdminAttendanceDashboardUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
 
 const setCurrentPage = vi.fn();
+const setStatusFilter = vi.fn();
+const setDateRange = vi.fn();
 const store = {
   search: 'riya',
-  statusFilter: 'all',
-  branchFilter: 'all',
-  dateRange: 'today',
+  statusFilter: 'ALL',
+  branchFilter: 'ALL',
+  dateRange: 'TODAY',
+  startDate: '',
+  endDate: '',
   currentPage: 2,
   setCurrentPage,
   getState: () => ({
     setSearch: vi.fn(),
-    setStatusFilter: vi.fn(),
+    setStatusFilter,
     setBranchFilter: vi.fn(),
-    setDateRange: vi.fn(),
+    setDateRange,
+    setStartDate: vi.fn(),
+    setEndDate: vi.fn(),
   }),
 };
 const queries = [
@@ -49,6 +55,11 @@ vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdm
 
 describe('useAdminAttendanceLogic', () => {
   beforeEach(() => {
+    store.dateRange = 'TODAY';
+    store.startDate = '';
+    store.endDate = '';
+    setStatusFilter.mockReset();
+    setDateRange.mockReset();
     vi.mocked(useQuery).mockReset();
     queries.forEach((q) => vi.mocked(useQuery).mockReturnValueOnce(q as never));
   });
@@ -87,9 +98,33 @@ describe('useAdminAttendanceLogic', () => {
     expect(result.current.retryTrend).toBe(queries[2].refetch);
   });
 
-  it('normalizes malformed URL pagination before entering query state', () => {
+  it('gates CUSTOM queries until valid startDate <= endDate bounds are present', () => {
+    store.dateRange = 'CUSTOM';
+    store.startDate = '2026-10-10';
+    store.endDate = '2026-10-01';
+    renderHook(() => useAdminAttendanceLogic());
+    expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toMatchObject({ enabled: false });
+    expect(vi.mocked(useQuery).mock.calls[1]?.[0]).toMatchObject({ enabled: false });
+    expect(vi.mocked(useQuery).mock.calls[2]?.[0]).toMatchObject({ enabled: false });
+
+    vi.mocked(useQuery).mockReset();
+    queries.forEach((q) => vi.mocked(useQuery).mockReturnValueOnce(q as never));
+    store.startDate = '2026-10-01';
+    store.endDate = '2026-10-10';
+    renderHook(() => useAdminAttendanceLogic());
+    expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toMatchObject({ enabled: true });
+  });
+
+  it('normalizes legacy lowercase URL enum params and malformed pagination before entering query state', () => {
     renderHook(() => useAdminAttendanceLogic());
     const [bindings] = vi.mocked(useAdminAttendanceDashboardUrlQuerySync).mock.calls.at(-1)!;
+    const status = bindings.find((binding) => binding.key === 'status');
+    const range = bindings.find((binding) => binding.key === 'range');
+    status!.setValue('present');
+    expect(setStatusFilter).toHaveBeenCalledWith('PRESENT');
+    range!.setValue('this_week');
+    expect(setDateRange).toHaveBeenCalledWith('THIS_WEEK');
+
     const page = bindings.find((binding) => binding.key === 'page');
     expect(page).toBeDefined();
     for (const invalid of ['1.5', '-1', 'Infinity', 'NaN', '', '0', '9007199254740992', '1e3', '0x10', '01', '2abc']) {
@@ -112,13 +147,11 @@ describe('useAdminAttendanceLogic', () => {
     };
     const previousPayload = { data: [{ id: 'old-tenant-row' }] };
     expect(typeof recordsOptions.placeholderData).toBe('function');
-    // Same tenant/branch/user scope retains previous data smoothly during pagination
     expect(
       recordsOptions.placeholderData?.(previousPayload, {
         queryKey: ['admin_attendance', 'attendance_dashboard', 'tenant-1', 'all-branches', 'u1', 'list', { page: 1 }],
       }),
     ).toBe(previousPayload);
-    // Different tenant or branch or user immediately drops stale cached rows
     expect(
       recordsOptions.placeholderData?.(previousPayload, {
         queryKey: ['admin_attendance', 'attendance_dashboard', 'tenant-2', 'all-branches', 'u1', 'list', { page: 1 }],

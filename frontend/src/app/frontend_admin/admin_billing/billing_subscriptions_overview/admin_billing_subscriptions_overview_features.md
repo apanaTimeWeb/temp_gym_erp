@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscriptions_overview"
 owner_role: "admin"
-module_version: 2
+module_version: 3
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -165,6 +165,14 @@ The verified existing `POST /admin/subscriptions/toggleAutoRenew` endpoint and r
   - Fixed relative import in `tests/mocks/AdminBillingSubscriptionsOverviewMockPaginationSafety.test.ts`.
 - **Remaining honest `⚠️` / host-boundary gaps:**
   - `components/feedback/AdminBillingSubscriptionsOverviewConfirmProvider.tsx:10` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and overview share one confirmation queue.
-  - Pre-split sibling subscription endpoints/methods remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
-  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`Main` and `KPIs` pass `undefined` -> non-zero prices render `'—'` until backend provides currency code).
-  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.
+  - Pre-split sibling fixture `MOCK_INVOICES` remains exported here because host `frontend/src/lib/adminMockHandlers.ts:32` still imports it; untouched to keep edits strictly within Unit 8.
+  - Full live NestJS boot/RBAC/401/403 HTTP roundtrip, `/api/v1` proxy, and Redis (`6379`) remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 08 Fresh Combined Audit & Repair (2026-12-29, v3)
+- **Business source file count (Rule 11c):** **52** counted `.ts`/`.tsx` files (excluding route stubs, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscriptions Overview & Auto-Renew**).
+- **Fixed in v3:**
+  - **Resolved `ISSUE-038`:** Added optional BE-aligned `currency` & `*Minor` fields on `CurrentSubscription` & `SubscriptionKPIData` in `Types.ts`; switched `Main.tsx` (`subscription.monthlyPrice`) and `KPIs.tsx` (`monthlySpend`, `nextBillingAmount`, `savedWithAnnual`) from `undefined` currency (which rendered `'—'` everywhere!) to `subscription.currency` / `kpis.currency`.
+  - Fixed 100× MSW unit mismatch in `MOCK_CURRENT_SUBSCRIPTION` (`4999`/`49990` → `499900`/`4999000`, UTC ISO timestamps) & `MOCK_SUBSCRIPTION_KPI` (`4999`/`9998` → `499900`/`999800`), adding `currency: 'INR'` & `*Minor` strings (kept `MOCK_INVOICES` untouched due to external `adminMockHandlers.ts` import).
+  - Updated `MockHandlers.ts` to use `StatusCodes.INTERNAL_SERVER_ERROR` instead of raw `500`.
+  - Upgraded pending loading states in `Main.tsx` and `KPIs.tsx` to accessible `motion-safe:animate-pulse` skeleton card / 6-card grid (`bg-skeleton-base`, `role="status"`, `aria-busy="true"`, `sr-only` label).
+  - Added regression test `tests/components/AdminBillingSubscriptionsOverviewKPIs.test.tsx` (fixture Zod parity, anti-100× INR, dynamic USD, `'—'` for missing currency, 6-card skeleton loader).

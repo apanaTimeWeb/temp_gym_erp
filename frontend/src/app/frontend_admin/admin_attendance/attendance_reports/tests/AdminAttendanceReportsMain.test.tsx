@@ -43,10 +43,13 @@ describe('AdminAttendanceReportsMain standalone Hindi & recovery', () => {
   afterEach(() => resetAdminFeatureMockServer());
   afterAll(() => stopAdminFeatureMockServer());
 
-  it('renders Hindi report headings, sort aria-labels with header names, and zero missing shared keys', async () => {
+  it('renders Hindi report headings, live heatmap cells, sort aria-labels with header names, and zero missing shared keys', async () => {
     renderMainHindi();
     expect(await screen.findByText('जिम के अनुसार उपस्थिति सारांश')).toBeInTheDocument();
-    expect(screen.getAllByText('Downtown Main').length).toBeGreaterThan(0);
+    expect(screen.getByText('उपस्थिति हीटमैप (दिन के अनुसार)')).toBeInTheDocument();
+    expect(screen.queryByText(/सिमुलेटेड/)).toBeNull();
+    expect(screen.getAllByText('Downtown Main').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/^\d+(\.\d+)?%$/).length).toBeGreaterThanOrEqual(21);
     expect(screen.getByRole('button', { name: 'जिम के अनुसार क्रमबद्ध करें' })).toBeInTheDocument();
     expect(screen.queryByText(/admin_attendance_reports\.shared\./)).toBeNull();
     expect(screen.queryByText(/admin_layout\./)).toBeNull();

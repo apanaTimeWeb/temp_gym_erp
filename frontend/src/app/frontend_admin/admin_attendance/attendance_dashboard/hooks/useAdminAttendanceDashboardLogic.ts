@@ -18,7 +18,17 @@ import { AdminAttendanceDashboardApiResponseError } from '@/app/frontend_admin/a
 import { normalizeAdminAttendanceDashboardUrlPage } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardUrlPage';
 import { usePermissions } from '@/lib/usePermissions';
 
-const VALID_DATE_RANGES = ['today', 'yesterday', 'this_week', 'this_month', 'last_month', 'this_year', 'custom'];
+const VALID_DATE_RANGES: ReadonlyArray<DateRangeFilter> = [
+  'TODAY',
+  'YESTERDAY',
+  'THIS_WEEK',
+  'THIS_MONTH',
+  'LAST_MONTH',
+  'THIS_YEAR',
+  'CUSTOM',
+];
+const VALID_MEMBER_STATUSES: ReadonlyArray<AdminAttendanceStatusFilter> = ['ALL', 'PRESENT', 'ABSENT', 'LATE'];
+const CIVIL_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 function resolveQueryErrorMessage(error: unknown, fallback: string): string {
   if (!error) return '';
@@ -32,18 +42,26 @@ function resolveQueryErrorMessage(error: unknown, fallback: string): string {
 export function useAdminAttendanceLogic() {
   const t = useTranslations();
   const { user } = usePermissions();
-  const { search, statusFilter, branchFilter, dateRange, currentPage, setCurrentPage } = useAdminAttendanceStore();
+  const { search, statusFilter, branchFilter, dateRange, startDate, endDate, currentPage, setCurrentPage } = useAdminAttendanceStore();
 
   useAdminAttendanceDashboardUrlQuerySync([
     { key: 'search', value: search, defaultValue: '', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setSearch(v); } },
-    { key: 'status', value: statusFilter, defaultValue: 'all', setValue: (v) => { if (v === 'all' || v === 'present' || v === 'absent' || v === 'late') useAdminAttendanceStore.getState().setStatusFilter(v as AdminAttendanceStatusFilter); } },
-    { key: 'branch', value: branchFilter, defaultValue: 'all', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setBranchFilter(v || 'all'); } },
-    { key: 'range', value: dateRange, defaultValue: 'today', setValue: (v) => { if (typeof v === 'string' && VALID_DATE_RANGES.includes(v)) useAdminAttendanceStore.getState().setDateRange(v as DateRangeFilter); } },
+    { key: 'status', value: statusFilter, defaultValue: 'ALL', setValue: (v) => { if (typeof v === 'string') { const u = v.toUpperCase() as AdminAttendanceStatusFilter; if (VALID_MEMBER_STATUSES.includes(u)) useAdminAttendanceStore.getState().setStatusFilter(u); } } },
+    { key: 'branch', value: branchFilter, defaultValue: 'ALL', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setBranchFilter(v || 'ALL'); } },
+    { key: 'range', value: dateRange, defaultValue: 'TODAY', setValue: (v) => { if (typeof v === 'string') { const u = v.toUpperCase() as DateRangeFilter; if (VALID_DATE_RANGES.includes(u)) useAdminAttendanceStore.getState().setDateRange(u); } } },
+    { key: 'startDate', value: startDate, defaultValue: '', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setStartDate(v); } },
+    { key: 'endDate', value: endDate, defaultValue: '', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setEndDate(v); } },
     { key: 'page', value: currentPage, defaultValue: 1, setValue: (v) => setCurrentPage(normalizeAdminAttendanceDashboardUrlPage(v)) },
   ]);
 
   const debouncedSearch = useAdminAttendanceDebounce(search, 300);
-  const activeBranch = branchFilter !== 'all' ? branchFilter : undefined;
+  const activeBranch = branchFilter !== 'ALL' ? branchFilter : undefined;
+  const isCustomRange = dateRange === 'CUSTOM';
+  const hasValidCustomBounds =
+    !isCustomRange ||
+    (CIVIL_DATE_REGEX.test(startDate) && CIVIL_DATE_REGEX.test(endDate) && startDate <= endDate);
+  const customStart = isCustomRange && hasValidCustomBounds ? startDate : undefined;
+  const customEnd = isCustomRange && hasValidCustomBounds ? endDate : undefined;
   const tenantScope = useMemo(
     () => ({ tenantId: user?.tenantId, branchId: activeBranch ?? null, userId: user?.id }),
     [user?.tenantId, activeBranch, user?.id],
@@ -53,15 +71,18 @@ export function useAdminAttendanceLogic() {
     limit: ATTENDANCE_ITEMS_PER_PAGE,
     branchId: activeBranch,
     search: debouncedSearch || undefined,
-    status: statusFilter === 'all' ? undefined : statusFilter,
+    status: statusFilter === 'ALL' ? undefined : statusFilter,
     dateRange,
+    startDate: customStart,
+    endDate: customEnd,
   };
-  const summaryParams = { branchId: activeBranch, dateRange } as const;
+  const summaryParams = { branchId: activeBranch, dateRange, startDate: customStart, endDate: customEnd } as const;
 
   const activeScopeKey = ADMIN_ATTENDANCE_QUERY_KEYS.scopedAll(tenantScope);
   const recordsQuery = useQuery({
     queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.list(params, tenantScope),
     queryFn: () => AdminAttendanceApi.fetchAttendanceRecords(params),
+    enabled: hasValidCustomBounds,
     // Never retain cached rows across tenant/branch/user scope switches.
     placeholderData: (previousData, previousQuery) => {
       const prevKey = previousQuery?.queryKey;
@@ -69,8 +90,8 @@ export function useAdminAttendanceLogic() {
       return activeScopeKey.every((segment, index) => prevKey[index] === segment) ? previousData : undefined;
     },
   });
-  const summaryQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', summaryParams), queryFn: () => AdminAttendanceApi.fetchAttendanceSummary(summaryParams) });
-  const trendQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.scopedKey(tenantScope, 'trend', summaryParams), queryFn: () => AdminAttendanceApi.fetchAttendanceTrend(summaryParams) });
+  const summaryQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', summaryParams), queryFn: () => AdminAttendanceApi.fetchAttendanceSummary(summaryParams), enabled: hasValidCustomBounds });
+  const trendQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.scopedKey(tenantScope, 'trend', summaryParams), queryFn: () => AdminAttendanceApi.fetchAttendanceTrend(summaryParams), enabled: hasValidCustomBounds });
 
   const allFilteredCount = recordsQuery.data?.meta?.total ?? recordsQuery.data?.data?.length ?? 0;
   const totalPages = Math.max(1, Math.ceil(allFilteredCount / ATTENDANCE_ITEMS_PER_PAGE));

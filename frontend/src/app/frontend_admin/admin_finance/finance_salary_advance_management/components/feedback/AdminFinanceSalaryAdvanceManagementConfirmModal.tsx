@@ -41,7 +41,7 @@ export default function AdminNavigationLayoutConfirmModal({ isOpen, title, messa
 
   if (!isOpen) return null;
   const canConfirm = !requireTyping || typedValue.trim().toUpperCase() === confirmationPhrase.toUpperCase();
-  return <div data-admin-dialog-overlay="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto" role="presentation" data-testid="admin_navigation-admin-confirm-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+  return <div data-admin-dialog-overlay="true" className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto" role="presentation" data-testid="admin_navigation-admin-confirm-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
     <div ref={dialogRef} data-admin-dialog="true" tabIndex={-1} className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message" data-testid="admin_navigation-admin-confirm-modal-open">
       <div className="p-6 overflow-y-auto custom-scrollbar">
         <div className="flex items-start gap-4">

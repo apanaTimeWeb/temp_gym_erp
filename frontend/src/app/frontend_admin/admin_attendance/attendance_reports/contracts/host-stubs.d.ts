@@ -80,6 +80,20 @@ declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
 
+declare module '@/lib/toast' {
+  export type AppToastOptions = Record<string, unknown> & { id?: string | number };
+  export const toast: {
+    readonly success: (message: string, options?: AppToastOptions) => string | number;
+    readonly error: (message: string, options?: AppToastOptions) => string | number;
+    readonly warning: (message: string, options?: AppToastOptions) => string | number;
+    readonly info: (message: string, options?: AppToastOptions) => string | number;
+    readonly loading: (message: string, options?: AppToastOptions) => string | number;
+    readonly message: (message: string, options?: AppToastOptions) => string | number;
+    readonly dismiss: (id?: string | number) => string | number;
+  };
+  export default toast;
+}
+
 declare module '@/components/ui/*' {
   import type * as React from 'react';
   export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;

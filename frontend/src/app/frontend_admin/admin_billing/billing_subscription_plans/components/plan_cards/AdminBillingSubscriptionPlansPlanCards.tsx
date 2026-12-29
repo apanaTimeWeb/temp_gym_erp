@@ -18,8 +18,26 @@ function PlanCardsView({ logic }: { logic: PlansLogicSnapshot }) {
 
   if (plansStatus === 'pending') {
     return (
-      <div className="p-8 text-center text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-plan-cards-status-region">
-        {t('subscriptions.AdminSubscriptionsError.loadingPlans')}
+      <div
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pt-2"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        data-testid="subscriptions-management-subscriptions-management-plan-cards-status-region"
+      >
+        <span className="sr-only">{t('subscriptions.AdminSubscriptionsError.loadingPlans')}</span>
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="bg-card border border-border rounded-xl p-5 space-y-4 motion-safe:animate-pulse" aria-hidden="true">
+            <div className="h-5 w-20 rounded-full bg-skeleton-base" />
+            <div className="h-8 w-32 rounded bg-skeleton-base" />
+            <div className="space-y-2 pt-2">
+              <div className="h-4 rounded bg-skeleton-base" />
+              <div className="h-4 w-5/6 rounded bg-skeleton-base" />
+              <div className="h-4 w-4/6 rounded bg-skeleton-base" />
+            </div>
+            <div className="h-11 rounded-xl bg-skeleton-base" />
+          </div>
+        ))}
       </div>
     );
   }

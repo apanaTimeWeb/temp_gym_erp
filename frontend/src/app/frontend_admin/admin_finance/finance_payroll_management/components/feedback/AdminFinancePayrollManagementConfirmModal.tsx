@@ -34,7 +34,7 @@ function ConfirmDialogContent({
   return (
     <div
       data-admin-dialog-overlay="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto"
       role="presentation"
       data-testid="admin_navigation-admin-confirm-modal-overlay"
       onMouseDown={(event) => {

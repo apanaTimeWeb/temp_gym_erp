@@ -95,3 +95,7 @@ Provides paginated, PII-masked pending subscription dues (`due_minor > 0`, non-c
 
 ## 22. Known Deferred / Environment Limits
 - Local Redis `6379` down (`REDIS_ENABLED=false`); live `backend-auth` JWT HTTP roundtrip host-deferred.
+
+## Unit 41 Combined Verification (2026-12-29)
+- Propagated validated `safeTz` into returned `SalesPendingWindow.timezone` so SQL `AT TIME ZONE $5` never receives an invalid IANA zone.
+- Added `forbidNonWhitelisted` (`gymId` spoof) & invalid-timezone fallback assertions in `admin-sales-pending-payments.contract.spec.ts`.

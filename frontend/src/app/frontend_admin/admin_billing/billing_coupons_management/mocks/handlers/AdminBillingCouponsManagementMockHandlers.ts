@@ -2,7 +2,7 @@
 // DATA FLOW: coupons API client → module-owned MSW handler → module-owned fixture → TanStack Query/UI.
 
 import { COUPON_STATUS } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
-import { couponFormSchema, couponUpdatePayloadSchema } from '@/app/frontend_admin/admin_billing/billing_coupons_management/schemas/AdminBillingCouponsManagementSchemas';
+import { couponUpdatePayloadSchema, couponWritePayloadSchema } from '@/app/frontend_admin/admin_billing/billing_coupons_management/schemas/AdminBillingCouponsManagementSchemas';
 import { StatusCodes } from 'http-status-codes';
 import { adminBillingCouponsManagementSafeMockPage } from '@/app/frontend_admin/admin_billing/billing_coupons_management/utils/AdminBillingCouponsManagementMockPagination';
 import { http, HttpResponse } from 'msw';
@@ -31,8 +31,16 @@ const paged = <T>(data: T[], page: number, limit: number, message = 'Success') =
 
 import { getAdminCouponsMockState } from '@/app/frontend_admin/admin_billing/billing_coupons_management/mocks/fixtures/AdminBillingCouponsManagementMockState';
 
-const gymNameById: Record<string, string> = { g1: 'Andheri East', g2: 'Bandra West', g3: 'Powai', g4: 'Thane' };
-const b = { 1: 'Andheri East', 2: 'Bandra West', 3: 'Powai', 4: 'Thane' } as Record<string, string>;
+const gymNameById: Record<string, string> = Object.fromEntries(
+  MOCK_COUPON_BRANCH_REFERENCES.map((branch) => [branch.id, branch.name]),
+);
+
+const WIRE_STATUS_TO_INTERNAL: Record<string, string> = {
+  ALL: 'all',
+  ACTIVE: 'active',
+  DISABLED: 'inactive',
+  EXPIRED: 'expired',
+};
 
 /**
  * toNumber is the primary function implementation owned by this Admin module.
@@ -45,7 +53,7 @@ function toNumber(value: unknown, fallback = 0): number { const n = Number(value
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 function gymNamesFor(ids: string[]): { ids: string[]; names: string[] } {
-  const mapped = ids.map((id) => ({ id, name: id === 'all' ? 'All Gyms' : (gymNameById[id] ?? b[id.replace(/^b/, '')] ?? id) }));
+  const mapped = ids.map((id) => ({ id, name: id === 'all' ? 'All Gyms' : (gymNameById[id] ?? id) }));
   return { ids: mapped.map((g) => g.id), names: mapped.map((g) => g.name) };
 }
 
@@ -57,10 +65,10 @@ function buildCouponRecord(input: Record<string, unknown>): CouponRecord {
   const gyms = Array.isArray(input.assignedGyms) ? (input.assignedGyms as string[]) : ['all'];
   const names = gymNamesFor(gyms);
   return {
-    id: `c${globalThis.crypto.randomUUID()}`,
-    code: String(input.code ?? 'NEWCODE'),
+    id: globalThis.crypto.randomUUID(),
+    code: String(input.code ?? 'NEWCODE').toUpperCase(),
     description: String(input.description ?? ''),
-    type: input.type === 'flat' ? 'flat' : 'percentage',
+    type: input.type === 'flat' || input.type === 'FLAT' ? 'flat' : 'percentage',
     value: toNumber(input.value),
     minOrderAmount: toNumber(input.minOrderAmount),
     maxDiscount: toNumber(input.maxDiscount),
@@ -109,13 +117,22 @@ export const adminCouponsMockHandlers = [
       const averageDiscount = record.type === 'flat' ? record.value : Math.min(record.value * 10, record.maxDiscount || record.value * 10);
       return total + record.usedCount * averageDiscount;
     }, 0);
-    return ok({ totalCoupons, activeCoupons, totalRedeemed, revenueLost });
+    return ok({
+      totalCoupons,
+      activeCoupons,
+      totalRedeemed,
+      revenueLost,
+      revenueLostMinor: revenueLost,
+      currency: 'INR',
+      hasMixedCurrencies: false,
+    });
   }),
   http.get('*/api/v1/admin/coupons', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
-    const status = url.searchParams.get('status');
-    const dateRange = url.searchParams.get('dateRange') ?? 'all_time';
+    const rawStatus = url.searchParams.get('status');
+    const status = rawStatus ? (WIRE_STATUS_TO_INTERNAL[rawStatus.toUpperCase()] ?? rawStatus.toLowerCase()) : null;
+    const dateRange = (url.searchParams.get('dateRange') ?? 'ALL_TIME').toUpperCase();
     const startDate = url.searchParams.get('startDate') ?? '';
     const endDate = url.searchParams.get('endDate') ?? '';
     const today = new Date();
@@ -124,7 +141,7 @@ export const adminCouponsMockHandlers = [
     weekStart.setUTCDate(weekStart.getUTCDate() - 6);
     const weekStartKey = weekStart.toISOString().slice(0, 10);
     const monthStartKey = `${todayKey.slice(0, 7)}-01`;
-    if (dateRange === 'custom' && (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || startDate > endDate)) {
+    if (dateRange === 'CUSTOM' && (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || startDate > endDate)) {
       return HttpResponse.json({ errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'A valid custom date range is required.', data: null }, { status: StatusCodes.BAD_REQUEST });
     }
     const records = getAdminCouponsMockState();
@@ -132,11 +149,11 @@ export const adminCouponsMockHandlers = [
     const filtered = records.filter((coupon) => {
       const matchesSearch = !search || `${coupon.code} ${coupon.description}`.toLowerCase().includes(search);
       const matchesStatus = !status || status === 'all' || coupon.status === status;
-      let matchesRange = dateRange === 'all_time' || !dateRange;
-      if (dateRange === 'today') matchesRange = coupon.validFrom <= todayKey && coupon.validUntil >= todayKey;
-      else if (dateRange === 'this_week') matchesRange = coupon.validFrom <= todayKey && coupon.validUntil >= weekStartKey;
-      else if (dateRange === 'this_month') matchesRange = coupon.validFrom <= todayKey && coupon.validUntil >= monthStartKey;
-      else if (dateRange === 'custom') matchesRange = coupon.validFrom <= endDate && coupon.validUntil >= startDate;
+      let matchesRange = dateRange === 'ALL_TIME' || !dateRange;
+      if (dateRange === 'TODAY') matchesRange = coupon.validFrom <= todayKey && coupon.validUntil >= todayKey;
+      else if (dateRange === 'THIS_WEEK') matchesRange = coupon.validFrom <= todayKey && coupon.validUntil >= weekStartKey;
+      else if (dateRange === 'THIS_MONTH') matchesRange = coupon.validFrom <= todayKey && coupon.validUntil >= monthStartKey;
+      else if (dateRange === 'CUSTOM') matchesRange = coupon.validFrom <= endDate && coupon.validUntil >= startDate;
       return matchesSearch && matchesStatus && matchesRange;
     });
     const page = adminBillingCouponsManagementSafeMockPage(url.searchParams.get('page'), 1);
@@ -145,9 +162,9 @@ export const adminCouponsMockHandlers = [
   }),
   http.post('*/api/v1/admin/coupons', async ({ request }) => {
     const raw = await parseRequestBody(request);
-    const parsed = couponFormSchema.safeParse(raw);
+    const parsed = couponWritePayloadSchema.safeParse(raw);
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid coupon payload' }, { status: StatusCodes.BAD_REQUEST });
-    const record = buildCouponRecord({ ...parsed.data, value: Number(parsed.data.value), minOrderAmount: Number(parsed.data.minOrderAmount), maxDiscount: Number(parsed.data.maxDiscount), usageLimit: Number(parsed.data.usageLimit) });
+    const record = buildCouponRecord(parsed.data as Record<string, unknown>);
     getAdminCouponsMockState().unshift(record);
     return ok(record, 'Coupon created');
   }),

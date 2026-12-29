@@ -31,7 +31,7 @@ export default function AdminSecurityPermissionsManagementMatrix() {
   if (roleDefaults.length === 0 || PERMISSION_FEATURES.length === 0) return <AdminPermissionsEmptyState />;
   return (
     <div className="relative bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-danger via-primary to-transparent z-20" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-danger via-primary to-transparent z-10" />
       <div className="px-5 py-4 border-b border-border bg-surface-highlight flex items-center gap-2">
         <ShieldCheck size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
         <div>
@@ -43,7 +43,7 @@ export default function AdminSecurityPermissionsManagementMatrix() {
         <table className="min-w-max w-full text-sm" data-admin-responsive-table>
           <thead>
             <tr className="sticky top-0 z-10 bg-input border-b border-border text-xs uppercase tracking-wider text-secondary">
-              <th scope="col" className="text-start px-5 py-3 sticky start-0 z-20 bg-input border-e border-border whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_1785713451')}</th>
+              <th scope="col" className="text-start px-5 py-3 sticky start-0 z-10 bg-input border-e border-border whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_1785713451')}</th>
               <th scope="col" className="px-4 py-3 whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_babe3050e2')}</th>
               <th scope="col" className="px-4 py-3 whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_63deca910c')}</th>
               <th scope="col" className="px-4 py-3 whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_1db62ec5e7')}</th>
@@ -58,7 +58,7 @@ export default function AdminSecurityPermissionsManagementMatrix() {
               </tr>,
               ...PERMISSION_FEATURES.filter((feature) => feature.group === group).map((feature, featureIndex) => (
                 <tr key={feature.key} className={`${featureIndex % 2 === 0 ? 'bg-card' : 'bg-surface-zebra'} hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group`}>
-                  <th scope="row" className="px-5 py-3 text-start sticky start-0 z-10 bg-card border-e border-border">
+                  <th scope="row" className="px-5 py-3 text-start sticky start-0 bg-card border-e border-border">
                     <span className="text-sm font-medium text-text-primary">{t(feature.labelKey)}</span>
                     <span className="block text-xs text-secondary mt-0.5">{t(feature.descriptionKey)}</span>
                   </th>

@@ -60,10 +60,10 @@ export default function AdminAttendanceStaffKpisAndToolbar({
     labelStyle: string;
     valueStyle: string;
   }> = [
-    { id: 'all', title: t('attendance.staff.kpis.total'), valueText: t('attendance.staff.kpis.staffCount', { count: counts.total }), cardStyle: 'border-border bg-surface-highlight', labelStyle: 'text-secondary', valueStyle: 'text-text-primary' },
-    { id: 'present', title: t('attendance.staff.kpis.present'), valueText: t('attendance.staff.kpis.onDutyCount', { count: counts.present }), cardStyle: 'border-success bg-success-bg', labelStyle: 'text-success-text', valueStyle: 'text-success-text' },
-    { id: 'late', title: t('attendance.staff.kpis.late'), valueText: t('attendance.staff.kpis.flaggedCount', { count: counts.late }), cardStyle: 'border-warning bg-warning-bg', labelStyle: 'text-warning-text', valueStyle: 'text-warning-text' },
-    { id: 'on-leave', title: t('attendance.staff.kpis.onLeave'), valueText: t('attendance.staff.kpis.staffCount', { count: counts.onLeave }), cardStyle: 'border-border bg-surface-highlight', labelStyle: 'text-secondary', valueStyle: 'text-text-primary' },
+    { id: 'ALL', title: t('attendance.staff.kpis.total'), valueText: t('attendance.staff.kpis.staffCount', { count: counts.total }), cardStyle: 'border-border bg-surface-highlight', labelStyle: 'text-secondary', valueStyle: 'text-text-primary' },
+    { id: 'PRESENT', title: t('attendance.staff.kpis.present'), valueText: t('attendance.staff.kpis.onDutyCount', { count: counts.present }), cardStyle: 'border-success bg-success-bg', labelStyle: 'text-success-text', valueStyle: 'text-success-text' },
+    { id: 'LATE', title: t('attendance.staff.kpis.late'), valueText: t('attendance.staff.kpis.flaggedCount', { count: counts.late }), cardStyle: 'border-warning bg-warning-bg', labelStyle: 'text-warning-text', valueStyle: 'text-warning-text' },
+    { id: 'ON_LEAVE', title: t('attendance.staff.kpis.onLeave'), valueText: t('attendance.staff.kpis.staffCount', { count: counts.onLeave }), cardStyle: 'border-border bg-surface-highlight', labelStyle: 'text-secondary', valueStyle: 'text-text-primary' },
   ];
 
   return (
@@ -76,7 +76,7 @@ export default function AdminAttendanceStaffKpisAndToolbar({
               key={kpi.id}
               type="button"
               aria-pressed={isActive}
-              onClick={() => onStatusFilterChange(isActive && kpi.id !== 'all' ? 'all' : kpi.id)}
+              onClick={() => onStatusFilterChange(isActive && kpi.id !== 'ALL' ? 'ALL' : kpi.id)}
               className={`min-h-11 text-start rounded-xl border p-3 motion-safe:transition-all motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${kpi.cardStyle} ${isActive ? 'ring-2 ring-focus-ring border-primary' : ''}`}
             >
               <div className={`text-xs font-semibold ${kpi.labelStyle}`}>{kpi.title}</div>
@@ -135,7 +135,7 @@ export default function AdminAttendanceStaffKpisAndToolbar({
               className="min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={t('attendance.staff.filters.branchAria')}
             >
-              <option value="all">{t('attendance.AdminAuditRepair.allBranches')}</option>
+              <option value="ALL">{t('attendance.AdminAuditRepair.allBranches')}</option>
               {branchNames.map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}

@@ -32,9 +32,13 @@ describe('shared permission guard across separate rendered consumers', () => {
     mocks.update.mockRejectedValueOnce(new Error('offline'));
     const a = renderHook(() => useAdminPermissionsLogic());
     const b = renderHook(() => useAdminPermissionsLogic());
-    await expect(a.result.current.toggleStaffPermission('staff-1', 'Alex', 'members.view', true)).resolves.toBe(false);
+    await act(async () => {
+      await expect(a.result.current.toggleStaffPermission('staff-1', 'Alex', 'members.view', true)).resolves.toBe(false);
+    });
     expect(useAdminPermissionsStore.getState().pendingStaffOperations).toEqual({});
-    await expect(b.result.current.toggleStaffPermission('staff-1', 'Alex', 'members.view', true)).resolves.toBe(true);
+    await act(async () => {
+      await expect(b.result.current.toggleStaffPermission('staff-1', 'Alex', 'members.view', true)).resolves.toBe(true);
+    });
     expect(mocks.update.mock.calls[0][0].idempotencyKey).toBe(mocks.update.mock.calls[1][0].idempotencyKey);
     a.unmount(); b.unmount();
   });

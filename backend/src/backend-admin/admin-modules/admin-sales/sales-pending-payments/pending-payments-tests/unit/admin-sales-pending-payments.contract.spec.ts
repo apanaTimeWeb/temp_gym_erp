@@ -7,6 +7,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
 import {
+  buildSalesPendingWindow,
   escapeIlikePattern,
   maskEmail,
   maskPhone,
@@ -39,6 +40,19 @@ describe('sales-pending-payments contract', () => {
     expect(maskEmail('ravi@example.com')).toBe('r***@example.com');
     expect(maskPhone('9876543210')).toBe('••••••3210');
     expect(escapeIlikePattern('100%_due\\x')).toBe('%100\\%\\_due\\\\x%');
+  });
+
+  it('rejects non-whitelisted query properties and sanitizes invalid timezone passed to SQL', async () => {
+    const spoofed = plainToInstance(SalesPendingQueryDto, {
+      page: '1',
+      limit: '10',
+      gymId: 'spoofed',
+    });
+    const errors = await validate(spoofed, { whitelist: true, forbidNonWhitelisted: true });
+    expect(errors.some((e) => e.property === 'gymId')).toBe(true);
+
+    const win = buildSalesPendingWindow({ range: 'this_month' }, 'Invalid/Zone');
+    expect(win.timezone).toBe('Asia/Kolkata');
   });
 
   it('covers all 8 required mock scenarios with exact HttpStatus enums', () => {

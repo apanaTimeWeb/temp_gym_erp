@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscription_invoices"
 owner_role: "admin"
-module_version: 2
+module_version: 3
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-21"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -190,6 +190,15 @@ Invoice `page` URL reads and UI page writes require full canonical positive deci
 - **Remaining honest `⚠️` / host-boundary gaps:**
   - `components/feedback/AdminBillingSubscriptionInvoicesConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and invoices share one confirmation queue.
   - Pre-split sibling subscription endpoints/methods (`/fetchPlans`, `/upgradePlan`, `/toggleAutoRenew`, `/setDefaultPaymentMethod`, `/removePaymentMethod`) remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
-  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`Invoices` displays `'INR'`); backend/product contract required.
   - `src/components/ui/CopyButton.tsx` (host primitive, read-only) is below 44×44px target.
-  - Backend RBAC/401/403 enforcement and browser/Playwright runtime checks remain `⚠️`.
+  - Full live NestJS boot/RBAC/401/403 HTTP roundtrip and Redis (`6379`) remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 05 Fresh Combined Audit & Repair (2026-12-29, v3)
+- **Business source file count (Rule 11c):** **51** counted `.ts`/`.tsx` files (excluding route stubs, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscription Invoice History**).
+- **Fixed in v3:**
+  - **Resolved `ISSUE-038`:** Added optional BE-aligned fields (`currency`, `amountMinor`, `subtotalMinor`, `discountMinor`, `taxMinor`, `paidAt`, `invoiceType`, `hasPdf`, `notes`) on `Invoice` in `types/AdminBillingSubscriptionInvoicesTypes.ts`.
+  - Replaced hardcoded `'INR'` in `AdminBillingSubscriptionInvoicesInvoices.tsx` with `invoice.currency` (`AdminSubscriptionsFormatCurrency` returns `'—'` when missing/invalid instead of silently inventing `'INR'`).
+  - Fixed table stacking order in `AdminBillingSubscriptionInvoicesInvoices.tsx`: sticky corner `th` `z-20` → `z-10`, body sticky `td` dropped `z-10`.
+  - Upgraded pending loading state in `AdminBillingSubscriptionInvoicesInvoices.tsx` to accessible `motion-safe:animate-pulse` skeleton rows (`bg-skeleton-base`, `role="status"`, `aria-busy="true"`, `sr-only` label).
+  - Fixed 100× MSW unit mismatch in `mocks/fixtures/AdminBillingSubscriptionInvoicesMockFixtures.ts`: `MOCK_INVOICES` updated from major rupees (`4999`/`3999`) to integer minor units (`499900`/`399900`), added `currency: 'INR'` & tax/subtotal minor strings, UTC ISO-8601 timestamps, `pdfUrl: ''`, and `hasPdf: true` (removed fake base64 PDF URL from active invoice fixtures).
+  - Added regression test `tests/components/AdminBillingSubscriptionInvoicesInvoices.test.tsx` (MOCK_INVOICES Zod parity, anti-100× INR, dynamic USD, missing currency `'—'`, disabled PDF button, skeleton loader, z-index).

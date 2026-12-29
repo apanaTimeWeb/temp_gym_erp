@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Complete 8-state mock scenario catalog for finance-expenses tests (Rules 17, 109, 118).
 // FLOW: Unit/contract specs -> deterministic offline fixtures (zero production imports, zero unsafe URLs).
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   ExpensePaymentMode,
   ExpenseStatus,
@@ -48,7 +50,7 @@ export const MOCK_RAW_UNSAFE_EXPENSE_ROW: RawExpenseRow = {
 
 export const EXPENSES_MOCK_SCENARIOS = {
   ACTIVE: {
-    statusCode: 200,
+    statusCode: HttpStatus.OK,
     success: true,
     data: {
       expenses: [
@@ -84,7 +86,7 @@ export const EXPENSES_MOCK_SCENARIOS = {
     } satisfies ExpensesListData,
   },
   EMPTY: {
-    statusCode: 200,
+    statusCode: HttpStatus.OK,
     success: true,
     data: {
       expenses: [],
@@ -96,10 +98,10 @@ export const EXPENSES_MOCK_SCENARIOS = {
       hasMixedCurrencies: false,
     } satisfies ExpensesListData,
   },
-  UNAUTHORIZED: { statusCode: 401, success: false, data: null, errorCode: 'EXPENSES.AUTH.UNAUTHENTICATED' },
-  FORBIDDEN: { statusCode: 403, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
-  NOT_FOUND: { statusCode: 404, success: false, data: null, errorCode: 'EXPENSES.BRANCH.NOT_FOUND' },
-  VALIDATION_ERROR: { statusCode: 400, success: false, data: null, errorCode: 'EXPENSES.ID.INVALID' },
-  SERVER_500: { statusCode: 500, success: false, data: null, errorCode: 'EXPENSES.QUERY.FAILED' },
-  TIMEOUT: { statusCode: 504, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
+  UNAUTHORIZED: { statusCode: HttpStatus.UNAUTHORIZED, success: false, data: null, errorCode: 'EXPENSES.AUTH.UNAUTHENTICATED' },
+  FORBIDDEN: { statusCode: HttpStatus.FORBIDDEN, success: false, data: null, errorCode: 'COMMON.AUTH.FORBIDDEN' },
+  NOT_FOUND: { statusCode: HttpStatus.NOT_FOUND, success: false, data: null, errorCode: 'EXPENSES.BRANCH.NOT_FOUND' },
+  VALIDATION_ERROR: { statusCode: HttpStatus.BAD_REQUEST, success: false, data: null, errorCode: 'EXPENSES.ID.INVALID' },
+  SERVER_500: { statusCode: HttpStatus.INTERNAL_SERVER_ERROR, success: false, data: null, errorCode: 'EXPENSES.QUERY.FAILED' },
+  TIMEOUT: { statusCode: HttpStatus.GATEWAY_TIMEOUT, success: false, data: null, errorCode: 'COMMON.TIMEOUT.REQUEST' },
 } as const;

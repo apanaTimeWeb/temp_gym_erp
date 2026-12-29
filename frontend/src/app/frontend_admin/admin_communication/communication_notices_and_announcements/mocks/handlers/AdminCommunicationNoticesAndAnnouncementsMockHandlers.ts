@@ -16,8 +16,23 @@ async function parseRequestBody(request: Request): Promise<unknown> {
   try { return await request.clone().json(); } catch { return undefined; }
 }
 
-const ok = <T>(data: T, message = 'Success') =>
-  HttpResponse.json({ success: true, message, data  , requestId: globalThis.crypto.randomUUID()});
+const ok = <T>(data: T, message = 'Success', status: number = StatusCodes.OK) =>
+  HttpResponse.json({ success: true, message, data, requestId: globalThis.crypto.randomUUID() }, { status });
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const invalidIdResponse = () =>
+  HttpResponse.json(
+    {
+      data: null,
+      errorCode: 'ANNOUNCEMENTS.ID.INVALID',
+      statusCode: StatusCodes.BAD_REQUEST,
+      requestId: globalThis.crypto.randomUUID(),
+      success: false,
+      message: 'Announcement or branch identifier must be a valid UUID.',
+    },
+    { status: StatusCodes.BAD_REQUEST },
+  );
 
 const paged = <T>(data: T[], page: number, limit: number, message = 'Success') => {
   const safeLimit = Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, 100) : 10;
@@ -29,7 +44,12 @@ const paged = <T>(data: T[], page: number, limit: number, message = 'Success') =
 
 import { getAdminAnnouncementsMockState, setAdminAnnouncementsMockState } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/mocks/fixtures/AdminCommunicationNoticesAndAnnouncementsMockState';
 
-const gymNameByGymId: Record<string, string> = { g1: 'Andheri East', g2: 'Bandra West', g3: 'Powai', g4: 'Thane' };
+const gymNameByGymId: Record<string, string> = {
+  '11111111-1111-4111-8111-111111111101': 'Andheri East',
+  '11111111-1111-4111-8111-111111111102': 'Bandra West',
+  '11111111-1111-4111-8111-111111111103': 'Powai',
+  '11111111-1111-4111-8111-111111111104': 'Thane',
+};
 
 /**
  * gymNamesFor is the primary function implementation owned by this Admin module.
@@ -46,7 +66,7 @@ function buildAnnouncementRecord(input: Record<string, unknown>): AnnouncementRe
   const audience = (Array.isArray(input.audience) ? input.audience : ['all']) as AnnouncementRecord['audience'];
   const now = new Date().toISOString();
   return {
-    id: `ann-${globalThis.crypto.randomUUID()}`,
+    id: globalThis.crypto.randomUUID(),
     title: String(input.title ?? 'Untitled announcement'),
     body: String(input.body ?? ''),
     priority: input.priority === 'high' || input.priority === 'low' ? input.priority : 'medium',
@@ -92,12 +112,12 @@ export const adminAnnouncementsMockHandlers = [
     const search = (url.searchParams.get('search') || '').toLowerCase();
     const status = url.searchParams.get('status');
     const priority = url.searchParams.get('priority');
-    const gymId = url.searchParams.get('gymId');
+    const branchFilter = url.searchParams.get('branchId') ?? url.searchParams.get('gymId');
     const filtered = getAdminAnnouncementsMockState().filter((item) => {
       const matchSearch = !search || item.title.toLowerCase().includes(search) || item.body.toLowerCase().includes(search);
       const matchStatus = !status || status === 'all' || item.status === status;
       const matchPriority = !priority || priority === 'all' || item.priority === priority;
-      const matchGym = !gymId || item.gymIds.includes(gymId) || item.gymIds.includes('all');
+      const matchGym = !branchFilter || branchFilter === 'all' || item.gymIds.includes(branchFilter) || item.gymIds.includes('all');
       return matchSearch && matchStatus && matchPriority && matchGym;
     });
     return paged(filtered, page, limit);
@@ -115,13 +135,14 @@ export const adminAnnouncementsMockHandlers = [
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid announcement payload.', validationErrors: parsed.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })) }, { status: StatusCodes.BAD_REQUEST });
     const record = buildAnnouncementRecord(parsed.data as unknown as Record<string, unknown>);
     setAdminAnnouncementsMockState([record, ...getAdminAnnouncementsMockState()]);
-    return ok(record, 'Announcement created');
+    return ok(record, 'Announcement created', StatusCodes.CREATED);
   }),
   http.patch('*/api/v1/admin/announcements/:id', async ({ request }) => {
+    const id = new URL(request.url).pathname.split('/').pop() ?? '';
+    if (!UUID_PATTERN.test(id)) return invalidIdResponse();
     const parsed = announcementFormValuesSchema.safeParse(await parseRequestBody(request));
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid announcement payload.', validationErrors: parsed.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })) }, { status: StatusCodes.BAD_REQUEST });
     const body = parsed.data as unknown as Record<string, unknown>;
-    const id = new URL(request.url).pathname.split('/').pop() ?? '';
     const index = getAdminAnnouncementsMockState().findIndex((item) => item.id === id);
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Announcement not found' }, { status: StatusCodes.NOT_FOUND });
     const updated = applyAnnouncementUpdate(getAdminAnnouncementsMockState()[index]!, body);
@@ -130,6 +151,7 @@ export const adminAnnouncementsMockHandlers = [
   }),
   http.delete('*/api/v1/admin/announcements/:id', async ({ request }) => {
     const id = new URL(request.url).pathname.split('/').pop() ?? '';
+    if (!UUID_PATTERN.test(id)) return invalidIdResponse();
     const index = getAdminAnnouncementsMockState().findIndex((item) => item.id === id);
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Announcement not found' }, { status: StatusCodes.NOT_FOUND });
     setAdminAnnouncementsMockState(getAdminAnnouncementsMockState().filter((_, itemIndex) => itemIndex !== index));
@@ -137,6 +159,7 @@ export const adminAnnouncementsMockHandlers = [
   }),
   http.patch('*/api/v1/admin/announcements/:id/pin', async ({ request }) => {
     const id = new URL(request.url).pathname.split('/').slice(-2)[0] ?? '';
+    if (!UUID_PATTERN.test(id)) return invalidIdResponse();
     const record = getAdminAnnouncementsMockState().find((item) => item.id === id);
     if (!record) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Announcement not found' }, { status: StatusCodes.NOT_FOUND });
     const updated = { ...record, isPinned: !record.isPinned };

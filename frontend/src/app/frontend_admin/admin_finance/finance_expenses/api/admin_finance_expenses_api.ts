@@ -11,7 +11,21 @@ const expensesListResponseSchema = z.object({
   expenses: z.array(expenseSchema),
   total: z.number(),
   totalAmount: z.number(),
+  totalAmountMinor: z.string().optional(),
+  approvedTotalAmountMinor: z.string().optional(),
+  currency: z.string().length(3).optional(),
+  hasMixedCurrencies: z.boolean().optional(),
 });
+
+export interface ExpensesListResponse {
+  expenses: Expense[];
+  total: number;
+  totalAmount: number;
+  totalAmountMinor?: string;
+  approvedTotalAmountMinor?: string;
+  currency?: string;
+  hasMixedCurrencies?: boolean;
+}
 
 export const AdminFinanceApi = {
   fetchSummary: async (branchId?: string, range?: string, dateRange?: { startDate?: string; endDate?: string }) => {
@@ -27,7 +41,7 @@ export const AdminFinanceApi = {
     const query = new URLSearchParams();
     Object.entries(params ?? {}).forEach(([key, value]) => query.set(key, value));
     const suffix = query.toString() ? `?${query.toString()}` : '';
-    return apiFetch<{ expenses: Expense[]; total: number; totalAmount: number }>(`${ADMIN_FINANCE_EXPENSES_API.expenses}${suffix}`, {
+    return apiFetch<ExpensesListResponse>(`${ADMIN_FINANCE_EXPENSES_API.expenses}${suffix}`, {
       method: 'GET',
       dataSchema: expensesListResponseSchema,
     });

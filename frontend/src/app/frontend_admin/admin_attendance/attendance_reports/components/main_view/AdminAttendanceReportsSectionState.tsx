@@ -13,12 +13,19 @@ export default function AdminAttendanceReportsSectionState({ status, errorMessag
   if (status === 'pending') {
     return (
       <div
-        className="rounded-xl border border-border bg-card p-8 text-center text-sm text-secondary min-h-48 flex items-center justify-center"
+        className="space-y-4 rounded-2xl border border-border bg-card p-5 min-h-48 shadow-card"
         role="status"
         aria-live="polite"
+        aria-busy="true"
         data-testid="reports-analytics-reports-analytics-section-state-status-region"
       >
-        {t('reports.admin_reports_main.loadingSection')}
+        <span className="sr-only">{t('reports.admin_reports_main.loadingSection')}</span>
+        <div aria-hidden="true" className="space-y-3">
+          <div className="h-5 w-52 rounded bg-skeleton-base motion-safe:animate-pulse" />
+          <div className="h-10 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+          <div className="h-10 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+          <div className="h-10 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+        </div>
       </div>
     );
   }

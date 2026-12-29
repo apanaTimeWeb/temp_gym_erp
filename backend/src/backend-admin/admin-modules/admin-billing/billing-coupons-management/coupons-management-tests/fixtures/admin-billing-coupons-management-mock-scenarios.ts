@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Canonical 8-state mock scenario catalog for standalone testing of billing-coupons-management (Rules 0G, 113).
 // FLOW: Unit tests & harness -> COUPONS_MOCK_SCENARIOS -> deterministic envelope assertions.
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   COUPONS_ERROR_CODES,
   COUPONS_MESSAGES,
@@ -80,7 +82,7 @@ export const COUPONS_MOCK_SCENARIOS: Readonly<
   },
   UNAUTHORIZED: {
     success: false,
-    statusCode: 401,
+    statusCode: HttpStatus.UNAUTHORIZED,
     errorCode: COUPONS_ERROR_CODES.UNAUTHENTICATED,
     error: 'UNAUTHORIZED',
     message: COUPONS_MESSAGES.ERR_UNAUTHENTICATED,
@@ -89,7 +91,7 @@ export const COUPONS_MOCK_SCENARIOS: Readonly<
   },
   FORBIDDEN: {
     success: false,
-    statusCode: 403,
+    statusCode: HttpStatus.FORBIDDEN,
     errorCode: 'AUTH.ROLE.FORBIDDEN',
     error: 'FORBIDDEN',
     message: 'Insufficient role permissions.',
@@ -98,7 +100,7 @@ export const COUPONS_MOCK_SCENARIOS: Readonly<
   },
   NOT_FOUND: {
     success: false,
-    statusCode: 404,
+    statusCode: HttpStatus.NOT_FOUND,
     errorCode: COUPONS_ERROR_CODES.NOT_FOUND,
     error: 'NOT_FOUND',
     message: COUPONS_MESSAGES.ERR_NOT_FOUND,
@@ -107,7 +109,7 @@ export const COUPONS_MOCK_SCENARIOS: Readonly<
   },
   VALIDATION_ERROR: {
     success: false,
-    statusCode: 400,
+    statusCode: HttpStatus.BAD_REQUEST,
     errorCode: COUPONS_ERROR_CODES.INVALID_DATE_RANGE,
     error: 'VALIDATION_ERROR',
     message: COUPONS_MESSAGES.ERR_INVALID_DATE_RANGE,
@@ -117,7 +119,7 @@ export const COUPONS_MOCK_SCENARIOS: Readonly<
   },
   SERVER_500: {
     success: false,
-    statusCode: 500,
+    statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
     errorCode: COUPONS_ERROR_CODES.QUERY_FAILED,
     error: 'INTERNAL_SERVER_ERROR',
     message: COUPONS_MESSAGES.ERR_QUERY_FAILED,
@@ -126,7 +128,7 @@ export const COUPONS_MOCK_SCENARIOS: Readonly<
   },
   TIMEOUT: {
     success: false,
-    statusCode: 504,
+    statusCode: HttpStatus.GATEWAY_TIMEOUT,
     errorCode: 'INFRA.QUERY.TIMEOUT',
     error: 'TIMEOUT',
     message: 'Request timed out while querying coupons.',

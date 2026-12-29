@@ -29,8 +29,8 @@ export class CampaignRecipientsQueryDto {
   @IsOptional() @Transform(trimOpt) @IsString()
   branchId?: string;
 
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  @ApiPropertyOptional({ default: 1, minimum: 1, maximum: CAMPAIGNS_LIMITS.MAX_PAGE })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(CAMPAIGNS_LIMITS.MAX_PAGE)
   page: number = CAMPAIGNS_LIMITS.DEFAULT_PAGE;
 
   @ApiPropertyOptional({ default: 50, minimum: 1, maximum: CAMPAIGNS_LIMITS.MAX_LIMIT })

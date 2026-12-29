@@ -11,6 +11,7 @@ export interface AdminNotification {
   body: string;
   severity: NotificationSeverity;
   read: boolean;
+  readAt?: string | null;
   createdAt: string;
   branchId?: string;
   branchName?: string;

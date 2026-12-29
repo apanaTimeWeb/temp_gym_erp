@@ -7,13 +7,17 @@ export interface GymHealthAlert {
   id: string;
   gymId: string;
   gymName: string;
+  branchId?: string;
+  branchName?: string;
   alertType: string;
   severity: AlertSeverity;
+  status?: string;
   title: string;
   description: string;
   metric: string;
   threshold: string;
   detectedAt: string;
+  resolvedAt?: string | null;
   actionKey: string;
 }
 

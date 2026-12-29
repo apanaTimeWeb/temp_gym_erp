@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only HTTP controller for Admin Settings GET endpoints with RAG projection (Rules 9, 12, 48, 83, 116, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess<T> or text/markdown.
 
-import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -40,6 +40,7 @@ export class AdminSettingsManagementQueryController {
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<AdminSettingsPayload>(mapSettingsToRag)
   @Get('fetchSettings')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch gym settings across all 6 configuration sections (secrets masked)' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsResponseDto, description: 'Settings loaded.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
@@ -58,6 +59,7 @@ export class AdminSettingsManagementQueryController {
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<SettingsRolePermissionReferenceWire>(mapRolesReferenceToRag)
   @Get('roles-permissions')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch read-only role permission defaults and tenant overrides' })
   @ApiResponse({
     status: HttpStatus.OK,

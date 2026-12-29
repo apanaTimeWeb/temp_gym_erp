@@ -1,6 +1,8 @@
 // RESPONSIBILITY: 8-state mock scenario catalog for offline unit/contract verification of attendance-reports (Rule 49).
 // FLOW: Unit/contract specs -> ATTENDANCE_REPORTS_MOCK_SCENARIOS.
 
+import { HttpStatus } from '@nestjs/common';
+
 export type AttendanceReportsScenarioState =
   | 'ACTIVE'
   | 'EMPTY'
@@ -21,49 +23,49 @@ export interface AttendanceReportsMockScenario {
 export const ATTENDANCE_REPORTS_MOCK_SCENARIOS: Readonly<Record<AttendanceReportsScenarioState, AttendanceReportsMockScenario>> = {
   ACTIVE: {
     state: 'ACTIVE',
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     errorCode: null,
     description: 'Returns aggregated branch attendanceSummary and 7-day attendanceHeatmap.',
   },
   EMPTY: {
     state: 'EMPTY',
-    httpStatus: 200,
+    httpStatus: HttpStatus.OK,
     errorCode: null,
     description: 'Returns zero check-ins, 0% attendanceRate, and N/A peakDay when no records fall in range.',
   },
   UNAUTHORIZED: {
     state: 'UNAUTHORIZED',
-    httpStatus: 401,
+    httpStatus: HttpStatus.UNAUTHORIZED,
     errorCode: 'ATTENDANCE_REPORTS.AUTH.UNAUTHENTICATED',
     description: 'Missing or unverified authenticated actor.',
   },
   FORBIDDEN: {
     state: 'FORBIDDEN',
-    httpStatus: 403,
+    httpStatus: HttpStatus.FORBIDDEN,
     errorCode: 'AUTH.FORBIDDEN',
     description: 'Caller role is not UserRole.ADMIN.',
   },
   NOT_FOUND: {
     state: 'NOT_FOUND',
-    httpStatus: 404,
+    httpStatus: HttpStatus.NOT_FOUND,
     errorCode: 'ATTENDANCE_REPORTS.BRANCH.NOT_FOUND',
     description: 'Requested branchId does not exist or belongs to another gym.',
   },
   VALIDATION_ERROR: {
     state: 'VALIDATION_ERROR',
-    httpStatus: 400,
+    httpStatus: HttpStatus.BAD_REQUEST,
     errorCode: 'ATTENDANCE_REPORTS.DATES.INVALID',
     description: 'Invalid ISO date, reversed range, span > 366 days, or non-UUID branchId.',
   },
   SERVER_500: {
     state: 'SERVER_500',
-    httpStatus: 500,
+    httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
     errorCode: 'ATTENDANCE_REPORTS.QUERY.FAILED',
     description: 'Unexpected TENANT_DB failure mapped to safe sanitized 500 exception.',
   },
   TIMEOUT: {
     state: 'TIMEOUT',
-    httpStatus: 504,
+    httpStatus: HttpStatus.GATEWAY_TIMEOUT,
     errorCode: 'ATTENDANCE_REPORTS.QUERY.FAILED',
     description: 'Statement timeout exceeded on aggregate attendance query.',
   },

@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Unit tests for BIGINT running balances, per-currency isolation, sorting, auth/404/500 guards, and RAG formatters.
 // FLOW: Jest -> createStaffLedgerHarness() -> verifies controller/service/domain helpers.
 
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
@@ -8,6 +11,10 @@ import {
   resolveTenantPeriodMonth,
   sortLedgerEntries,
 } from '@/backend-admin/admin-modules/admin-finance/finance-staff-ledger-management/staff-ledger-management-domain/admin-finance-staff-ledger-management.domain';
+import {
+  StaffLedgerListQueryDto,
+  StaffLedgerSummaryQueryDto,
+} from '@/backend-admin/admin-modules/admin-finance/finance-staff-ledger-management/staff-ledger-management-dto/admin-finance-staff-ledger-management-query.dto';
 import {
   StaffLedgerBranchNotFoundException,
   StaffLedgerInvalidIdException,
@@ -113,5 +120,19 @@ describe('AdminFinanceStaffLedgerManagement Service & Domain', () => {
     });
     await expect(failH.queryController.fetchSummary(ACTOR, {})).rejects.toThrow(StaffLedgerQueryFailedException);
     await failH.moduleRef.close();
+  });
+
+  it('validates summary and ledger query DTOs and rejects unknown fields', async () => {
+    const validSum = plainToInstance(StaffLedgerSummaryQueryDto, { branchId: BRANCH_ID, format: 'rag' });
+    expect(await validate(validSum, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const extraSum = plainToInstance(StaffLedgerSummaryQueryDto, { branchId: BRANCH_ID, gymId: 'override' });
+    expect((await validate(extraSum, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
+
+    const validList = plainToInstance(StaffLedgerListQueryDto, { sortKey: 'balance', sortDir: 'desc', format: 'json' });
+    expect(await validate(validList, { whitelist: true, forbidNonWhitelisted: true })).toHaveLength(0);
+
+    const invalidList = plainToInstance(StaffLedgerListQueryDto, { sortKey: 'bad_col', sortDir: 'up', format: 'csv' });
+    expect((await validate(invalidList)).map((e) => e.property)).toEqual(expect.arrayContaining(['sortKey', 'sortDir', 'format']));
   });
 });

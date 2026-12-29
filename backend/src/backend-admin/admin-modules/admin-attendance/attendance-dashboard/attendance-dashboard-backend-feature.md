@@ -12,7 +12,7 @@ prod_ts_source_files: 20
 external_dependency_slots_used: 5
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-23"
+last_verified_date: "2026-12-29"
 ---
 
 # Attendance Dashboard — Backend Feature Contract (22 Sections)
@@ -88,13 +88,14 @@ Standard `ApiResponse<T>` / `ApiError` with stable `ATTENDANCE.*` codes.
 Mounted in new `AdminAttendanceModule` inside `BackendAdminModule`; migration `1766481300000` (#52) in `tenant-runtime-migrations.registry.ts`; 8 SLA entries; 2 events in `EVENT_REGISTRY.ADMIN`.
 
 ## 19. Frontend Contract Parity & FCRs
-Logged `FCR-037..FCR-040` (`/api/v1` prefix, `SCREAMING_SNAKE_CASE` enums, nullable `checkInTime` + masked `memberPhone`, RFC UUID mock IDs).
+`FCR-037..FCR-040` resolved on 2026-12-29 in the paired frontend submodule (`attendance_dashboard`): canonical `/api/v1` prefix, `SCREAMING_SNAKE_CASE` enums across types/constants/schemas/UI/MSW/tests, nullable `checkInTime` + preserved server-masked `memberPhone`, RFC UUID mock IDs, and `CUSTOM` `startDate`/`endDate` UI controls. Remaining schema note: `staff` table has no shift column, so `findStaffOptions` returns default `StaffAttendanceShift.MORNING` (`CONTRACT_MISSING`). `member-read.repository.ts` `LATERAL` join intentionally omits `mp."deleted_at" IS NULL` to preserve historical plan names on past attendance rows.
 
 ## 20. Test Coverage & Verification Evidence
-Unit + contract specs, 8-state catalog, harness, repeat-safe seed, and disposable PostgreSQL proof (52 migrations, 18 cols, 2 CHECKs, 5 indexes incl. `UQ_attend_subject_date_active`, `FK_attend_staff_trainer_id`, `ON_LEAVE`, `dup23505`, `order23514`, `notesEnforced(22001)`, `LATERAL` plan join, `LIKE` `%` escape, IST `peakHour`, trend, staff list/counts/options, A/B isolation, outbox/audit, PG idempotency replay/`409`).
+Unit + contract specs (2/2 suites, 6/6 tests), `type-check` (0 errors), `test:sql-parity` (125 migrations / 106 entities / 102 tables PASS), `test:encoding` (4471 files clean UTF-8 no-BOM PASS), 8-state catalog, DI harness, repeat-safe seed, and disposable local PG 19 proof (`smart_gym_master_audit_disposable`: 38 migrations, `smart_gym_tenant_audit_disposable`: 88 migrations; all 7 raw SQL queries + cross-tenant isolation `0` + `23505 UQ_attend_subject_date_active` + `23514 CHK_attend_checkout_ge_in` PASS).
 
 ## 21. Known Environment Caveats
-Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip remains host-deferred.
+Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth` JWT HTTP roundtrip & cross-origin local env (`frontend/.env.local` `127.0.0.1:4000` vs `backend/.env` `CORS_ALLOWED_ORIGINS=http://localhost:3000`) remain host-runtime items.
 
 ## 22. Version History
+- `2026-12-29` — Combined FE+BE Unit 1 audit/fix: included sanitized `adminNotes` in idempotency payload fingerprint (`orchestrator.service.ts`), added explicit `deletedAt: IsNull()` + 0-row `AttendanceNotFoundException` (`write.repository.ts`), replaced raw status integers with `HttpStatus.*` in tests/fixtures, re-verified against live disposable PG 19 + Jest + `tsc` + SQL parity + encoding.
 - `2026-12-23` — Unit 10 implemented, wired, and verified against disposable PostgreSQL (`52` tenant migrations).

@@ -3,7 +3,7 @@ feature: "admin_finance_revenue_report"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -138,3 +138,12 @@ The scoped report export mutation preserves existing binary transport fail-close
 - Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `AdminFinanceRevenueReportErrorFallback.tsx` (standalone `errorFallback.*` + `h2` + `focus-visible:ring-focus-ring`), `AdminFinanceRevenueReportNotFound.tsx` (standalone `notFound.*` + `h2` + `focus-visible:ring-focus-ring`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_revenue_report.scenarios.ts` (`StatusCodes`, UUIDv4 `EMPTY` `requestId`, mandatory `error` field on failures).
 - **Business file count:** 48 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (77 total files) — single cohesive Revenue Report workflow.
 - **Known open gaps (`⚠️`):** `/admin/reports/export` binary response/download contract missing (fail-closed); `ISSUE-132` aggregate-only fixtures; `ADMIN_FINANCE_REVENUE_REPORT_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); page-local sorting on `revenueByGym` and `monthlyRevenue`; cross-domain `/admin/reports/revenue` & `/admin/branches/fetchBranches` ownership pending backend confirmation; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.
+
+
+### Unit 23 Deep Integration Parity Repair (2026-12-29)
+- Fixed **P0 Zod crash** on `GET /api/v1/admin/reports/revenue/branch-references`: `admin_finance_revenue_report_branch_reference_api.ts` now accepts direct BE array `RevenueBranchRefView[]` (and legacy `{ items: [...] }`) with optional `code` and normalizes to `{ items }`.
+- Fixed **P1 MSW URL mismatch**: `AdminFinanceRevenueReportBranchReferenceMockHandlers.ts` updated from stale `*/api/v1/admin/branches/fetchBranches` to canonical `*/api/v1/admin/reports/revenue/branch-references`.
+- Extended `RevenueByGym`, `MonthlyRevenue`, and `RevenueReportData.kpis` types with `currency` and `*Minor` mirrors, and `AdminFinanceRevenueReportBranchReference` with optional `code`.
+- Switched all 8 currency render sites in `AdminFinanceRevenueReportRevenue.tsx` to `row.currency` / `reportCurrency`; fixed sticky `thead th z-20→z-10` and dropped `z-10` from body `td` on both tables.
+- Updated CSV export in `admin_finance_revenue_report_api.ts` to include `Currency` column and major decimal amounts (`(v / 100).toFixed(2)`).
+- Added `currency: 'INR'` to `AdminFinanceRevenueReportMockFixtures.ts` and added `tests/components/AdminFinanceRevenueReportParityAndSticky.test.tsx`.

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Canonical 8-state mock scenario catalog for standalone testing of attendance-dashboard (Rules 0G, 113).
 // FLOW: Unit tests & harness -> ATTENDANCE_MOCK_SCENARIOS -> deterministic masked envelope assertions.
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   ATTENDANCE_ERROR_CODES,
   ATTENDANCE_MESSAGES,
@@ -78,33 +80,33 @@ export const ATTENDANCE_MOCK_SCENARIOS: Readonly<
     requestId: '97000000-0000-4000-8000-000000000002',
   },
   UNAUTHORIZED: {
-    success: false, statusCode: 401, errorCode: ATTENDANCE_ERROR_CODES.UNAUTHENTICATED,
+    success: false, statusCode: HttpStatus.UNAUTHORIZED, errorCode: ATTENDANCE_ERROR_CODES.UNAUTHENTICATED,
     error: 'UNAUTHORIZED', message: ATTENDANCE_MESSAGES.ERR_UNAUTHENTICATED, data: null,
     requestId: '97000000-0000-4000-8000-000000000003',
   },
   FORBIDDEN: {
-    success: false, statusCode: 403, errorCode: 'AUTH.ROLE.FORBIDDEN',
+    success: false, statusCode: HttpStatus.FORBIDDEN, errorCode: 'AUTH.ROLE.FORBIDDEN',
     error: 'FORBIDDEN', message: 'Insufficient role permissions.', data: null,
     requestId: '97000000-0000-4000-8000-000000000004',
   },
   NOT_FOUND: {
-    success: false, statusCode: 404, errorCode: ATTENDANCE_ERROR_CODES.NOT_FOUND,
+    success: false, statusCode: HttpStatus.NOT_FOUND, errorCode: ATTENDANCE_ERROR_CODES.NOT_FOUND,
     error: 'NOT_FOUND', message: ATTENDANCE_MESSAGES.ERR_NOT_FOUND, data: null,
     requestId: '97000000-0000-4000-8000-000000000005',
   },
   VALIDATION_ERROR: {
-    success: false, statusCode: 400, errorCode: ATTENDANCE_ERROR_CODES.INVALID_TIME_ORDER,
+    success: false, statusCode: HttpStatus.BAD_REQUEST, errorCode: ATTENDANCE_ERROR_CODES.INVALID_TIME_ORDER,
     error: 'VALIDATION_ERROR', message: ATTENDANCE_MESSAGES.ERR_INVALID_TIME_ORDER, data: null,
     validationErrors: [{ field: 'checkOutTime', message: 'Check-out precedes check-in.' }],
     requestId: '97000000-0000-4000-8000-000000000006',
   },
   SERVER_500: {
-    success: false, statusCode: 500, errorCode: ATTENDANCE_ERROR_CODES.QUERY_FAILED,
+    success: false, statusCode: HttpStatus.INTERNAL_SERVER_ERROR, errorCode: ATTENDANCE_ERROR_CODES.QUERY_FAILED,
     error: 'INTERNAL_SERVER_ERROR', message: ATTENDANCE_MESSAGES.ERR_QUERY_FAILED, data: null,
     requestId: '97000000-0000-4000-8000-000000000007',
   },
   TIMEOUT: {
-    success: false, statusCode: 504, errorCode: 'INFRA.QUERY.TIMEOUT',
+    success: false, statusCode: HttpStatus.GATEWAY_TIMEOUT, errorCode: 'INFRA.QUERY.TIMEOUT',
     error: 'TIMEOUT', message: 'Request timed out while querying attendance.', data: null,
     requestId: '97000000-0000-4000-8000-000000000008',
   },

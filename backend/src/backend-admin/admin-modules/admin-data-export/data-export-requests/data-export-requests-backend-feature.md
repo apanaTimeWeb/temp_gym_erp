@@ -12,7 +12,7 @@ prod_ts_source_files: 14
 external_dependency_slots_used: 4
 external_dependency_budget: 7
 status: "SOURCE_COMPLETE_LOCAL_PG_VERIFIED"
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 ---
 
 # Data Export Requests — Backend Feature Contract (22 Sections)
@@ -94,3 +94,4 @@ Local Redis (`6379`) is absent (`REDIS_ENABLED=false` noop); live `backend-auth`
 
 ## 22. Version History
 - `2026-12-24` — Unit 22 implemented, completing `admin-data-export` (`1/1`), and verified against disposable PostgreSQL (`64` tenant migrations).
+- `2026-12-29` — Deep FE+BE Unit 14 parity audit: replaced raw HTTP status literals in `mock-scenarios.ts` with `HttpStatus.*`, added `CreateDataExportRequestDto` `class-validator` regression test, synced docs.

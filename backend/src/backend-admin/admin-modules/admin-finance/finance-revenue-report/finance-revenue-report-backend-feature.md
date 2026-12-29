@@ -12,7 +12,7 @@ routes:
   - GET /api/v1/admin/reports/revenue
   - GET /api/v1/admin/reports/revenue/branch-references
 mock_scenarios_count: 8
-last_updated: 2026-12-24
+last_updated: 2026-12-29
 ---
 
 # `admin-finance/finance-revenue-report` — Backend Feature Spec
@@ -100,3 +100,5 @@ Reads from `branches`, `tenant_settings`, `payments`, `payment_refunds`, `expens
 
 ## 22. Rollback & Ownership Safety
 - Additive mount inside `AdminFinanceModule`; zero edits to base migrations or sibling modules.
+
+- `2026-12-29` — Unit 23 parity audit: replaced raw numeric HTTP status codes in `mock-scenarios.ts` with `HttpStatus.*`; added `class-validator` DTO test covering `RevenueReportQueryDto` (`forbidNonWhitelisted`).

@@ -25,6 +25,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    const rawTarget =
+      process.env.BACKEND_INTERNAL_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      'http://127.0.0.1:4000';
+    const backendOrigin = rawTarget.replace(/\/+$/, '');
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: `${backendOrigin}/api/v1/:path*`,
+      },
+    ];
+  },
   async redirects() {
     return [
       {

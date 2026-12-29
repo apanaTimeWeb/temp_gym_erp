@@ -9,10 +9,14 @@ export const MOCK_ADMIN_BRANCH_PNL: BranchPnlRecord[] = [
     branchId: '11111111-1111-4111-8111-111111111101',
     branchName: 'Downtown Main',
     location: 'City Center',
+    currency: 'INR',
     revenue: 1200000,
+    revenueMinor: '1200000',
     expenses: 700000,
+    expensesMinor: '700000',
     netProfit: 500000,
-    marginPct: 41.6,
+    netProfitMinor: '500000',
+    marginPct: 41.7,
     status: FINANCE_PNL_STATUS_FILTERS.PROFITABLE,
     momDelta: 5.2,
     revenueBreakdown: { memberships: 900000, ptSessions: 200000, products: 50000, other: 50000 },
@@ -22,10 +26,14 @@ export const MOCK_ADMIN_BRANCH_PNL: BranchPnlRecord[] = [
     branchId: '11111111-1111-4111-8111-111111111102',
     branchName: 'Westside Gym',
     location: 'Westside Mall',
+    currency: 'INR',
     revenue: 800000,
+    revenueMinor: '800000',
     expenses: 850000,
+    expensesMinor: '850000',
     netProfit: -50000,
-    marginPct: -6.2,
+    netProfitMinor: '-50000',
+    marginPct: -6.3,
     status: FINANCE_PNL_STATUS_FILTERS.LOSS,
     momDelta: -2.1,
     revenueBreakdown: { memberships: 600000, ptSessions: 100000, products: 80000, other: 20000 },
@@ -36,13 +44,30 @@ export const MOCK_ADMIN_BRANCH_PNL: BranchPnlRecord[] = [
 
 // --- From AdminHrMockData.ts ---
 
+function scalePnlRow(row: BranchPnlRecord, revFactor: number, expFactor: number): BranchPnlRecord {
+  const revenue = Math.round(row.revenue * revFactor);
+  const expenses = Math.round(row.expenses * expFactor);
+  const netProfit = revenue - expenses;
+  const marginPct = revenue > 0 ? Math.max(-100, Math.min(100, Math.round((netProfit / revenue) * 1000) / 10)) : (expenses > 0 ? -100 : 0);
+  return {
+    ...row,
+    revenue,
+    revenueMinor: String(revenue),
+    expenses,
+    expensesMinor: String(expenses),
+    netProfit,
+    netProfitMinor: String(netProfit),
+    marginPct,
+    status: netProfit > 0 ? FINANCE_PNL_STATUS_FILTERS.PROFITABLE : netProfit < 0 ? FINANCE_PNL_STATUS_FILTERS.LOSS : FINANCE_PNL_STATUS_FILTERS.BREAKEVEN,
+  };
+}
 
 export const MOCK_ADMIN_BRANCH_PNL_BY_PERIOD: Record<string, BranchPnlRecord[]> = {
   THIS_MONTH: MOCK_ADMIN_BRANCH_PNL,
-  LAST_MONTH: MOCK_ADMIN_BRANCH_PNL.map((row) => ({ ...row, revenue: Math.round(row.revenue * 0.94), expenses: Math.round(row.expenses * 0.91), netProfit: Math.round(row.netProfit * 0.97) })),
-  Q1: MOCK_ADMIN_BRANCH_PNL.map((row) => ({ ...row, revenue: Math.round(row.revenue * 0.86), expenses: Math.round(row.expenses * 0.88), netProfit: Math.round(row.netProfit * 0.83) })),
-  Q2: MOCK_ADMIN_BRANCH_PNL.map((row) => ({ ...row, revenue: Math.round(row.revenue * 1.03), expenses: Math.round(row.expenses * 1.01), netProfit: Math.round(row.netProfit * 1.06) })),
-  Q3: MOCK_ADMIN_BRANCH_PNL.map((row) => ({ ...row, revenue: Math.round(row.revenue * 1.09), expenses: Math.round(row.expenses * 1.07), netProfit: Math.round(row.netProfit * 1.12) })),
-  Q4: MOCK_ADMIN_BRANCH_PNL.map((row) => ({ ...row, revenue: Math.round(row.revenue * 1.15), expenses: Math.round(row.expenses * 1.11), netProfit: Math.round(row.netProfit * 1.21) })),
-  THIS_YEAR: MOCK_ADMIN_BRANCH_PNL.map((row) => ({ ...row, revenue: Math.round(row.revenue * 1.18), expenses: Math.round(row.expenses * 1.13), netProfit: Math.round(row.netProfit * 1.25) })),
+  LAST_MONTH: MOCK_ADMIN_BRANCH_PNL.map((row) => scalePnlRow(row, 0.94, 0.91)),
+  Q1: MOCK_ADMIN_BRANCH_PNL.map((row) => scalePnlRow(row, 0.86, 0.88)),
+  Q2: MOCK_ADMIN_BRANCH_PNL.map((row) => scalePnlRow(row, 1.03, 1.01)),
+  Q3: MOCK_ADMIN_BRANCH_PNL.map((row) => scalePnlRow(row, 1.09, 1.07)),
+  Q4: MOCK_ADMIN_BRANCH_PNL.map((row) => scalePnlRow(row, 1.15, 1.11)),
+  THIS_YEAR: MOCK_ADMIN_BRANCH_PNL.map((row) => scalePnlRow(row, 1.18, 1.13)),
 };

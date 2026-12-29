@@ -48,9 +48,10 @@ export class AdminBillingPlansCatalogReadRepository {
     const where: string[] = ['mp."gym_id" = $1::uuid', 'mp."deleted_at" IS NULL'];
 
     if (input.search) {
-      params.push(`%${input.search}%`);
+      const escaped = input.search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
       const i = params.length;
-      where.push(`(mp."name" ILIKE $${i} OR mp."code" ILIKE $${i})`);
+      where.push(`(mp."name" ILIKE $${i} ESCAPE '\\' OR mp."code" ILIKE $${i} ESCAPE '\\')`);
     }
     if (input.tier && input.tier !== PlanTierFilter.ALL) {
       params.push(input.tier);

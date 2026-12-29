@@ -14,6 +14,8 @@ import { ADMIN_ATTENDANCE_DASHBOARD_ROUTES } from '@/app/frontend_admin/admin_at
 import {
   STAFF_ATTENDANCE_ITEMS_PER_PAGE,
   STAFF_ATTENDANCE_TABLE_HEADER_KEYS,
+  STAFF_ROLE_LABEL_KEYS,
+  STAFF_SHIFT_LABEL_KEYS,
 } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/constants/AdminAttendanceDashboardConstants';
 import { useAdminAttendanceDashboardStaffManager } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardStaffManager';
 import type { StaffAttendanceStatus } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceStaffManagerTypes';
@@ -23,9 +25,9 @@ import { displayValue } from '@/lib/display_value';
 const TABLE_COLUMN_COUNT = STAFF_ATTENDANCE_TABLE_HEADER_KEYS.length;
 
 const STATUS_BADGE_MAP: Record<StaffAttendanceStatus, { className: string; icon: typeof CheckCircle2; labelKey: string }> = {
-  present: { className: 'bg-success-bg text-success-text border border-success', icon: CheckCircle2, labelKey: 'attendance.static.present' },
-  late: { className: 'bg-warning-bg text-warning-text border border-warning', icon: AlertCircle, labelKey: 'attendance.static.late' },
-  'on-leave': { className: 'bg-surface-highlight text-secondary border border-border', icon: Calendar, labelKey: 'attendance.staff.statuses.onLeave' },
+  PRESENT: { className: 'bg-success-bg text-success-text border border-success', icon: CheckCircle2, labelKey: 'attendance.static.present' },
+  LATE: { className: 'bg-warning-bg text-warning-text border border-warning', icon: AlertCircle, labelKey: 'attendance.static.late' },
+  ON_LEAVE: { className: 'bg-surface-highlight text-secondary border border-border', icon: Calendar, labelKey: 'attendance.staff.statuses.onLeave' },
 };
 
 /**
@@ -173,8 +175,8 @@ export default function AdminAttendanceStaffManagerTable() {
                           </div>
                         </td>
                         <td className="p-3.5 whitespace-nowrap">
-                          <span className={`px-2 py-0.5 rounded-lg text-xs font-bold ${record.role === 'Manager' ? 'bg-primary text-on-primary' : 'bg-surface-highlight text-text-primary border border-border'}`}>
-                            {record.role}
+                          <span className={`px-2 py-0.5 rounded-lg text-xs font-bold ${record.role === 'MANAGER' ? 'bg-primary text-on-primary' : 'bg-surface-highlight text-text-primary border border-border'}`}>
+                            {t(STAFF_ROLE_LABEL_KEYS[record.role])}
                           </span>
                         </td>
                         <td className="p-3.5 text-secondary whitespace-nowrap">
@@ -182,19 +184,19 @@ export default function AdminAttendanceStaffManagerTable() {
                             {displayValue(record.branchName)}
                           </Link>
                         </td>
-                        <td className="p-3.5 text-secondary text-xs whitespace-nowrap">{displayValue(record.shift)}</td>
+                        <td className="p-3.5 text-secondary text-xs whitespace-nowrap">{t(STAFF_SHIFT_LABEL_KEYS[record.shift])}</td>
                         <td className="p-3.5 font-medium text-text-primary whitespace-nowrap">{displayValue(record.checkInTime)}</td>
                         <td className="p-3.5 text-secondary whitespace-nowrap">{displayValue(record.checkOutTime)}</td>
                         <td className="p-3.5 text-text-primary font-medium whitespace-nowrap">{displayValue(record.duration)}</td>
                         <td className="p-3.5 whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-badge font-bold ${badge.className}`}>
-                            <BadgeIcon size={14} strokeWidth={2} aria-hidden="true" />
+                            <BadgeIcon size={18} strokeWidth={2} aria-hidden="true" />
                             <span>{t(badge.labelKey)}</span>
                           </span>
                         </td>
                         <td className="p-3.5 text-end whitespace-nowrap">
                           <button type="button" onClick={() => handleOpenEditModal(record)} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-input bg-card hover:bg-surface-hover text-text-primary text-xs font-semibold shadow-card motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('attendance.staff.actions.adjustAria', { name: record.name })}>
-                            <Edit3 size={16} strokeWidth={2} className="text-secondary" aria-hidden="true" />
+                            <Edit3 size={18} strokeWidth={2} className="text-secondary" aria-hidden="true" />
                             <span>{t('attendance.staff.actions.adjustPunch')}</span>
                           </button>
                         </td>

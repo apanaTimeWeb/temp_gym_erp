@@ -3,7 +3,7 @@ feature: "admin_finance_payroll_report"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -145,3 +145,11 @@ The scoped report export mutation preserves existing binary transport fail-close
 - Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `AdminFinancePayrollReportErrorFallback.tsx` (standalone `errorFallback.*` + `h2` + `focus-visible:ring-focus-ring`), `AdminFinancePayrollReportNotFound.tsx` (standalone `notFound.*` + `h2` + `focus-visible:ring-focus-ring`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_payroll_report.scenarios.ts` (`StatusCodes`, UUIDv4 `EMPTY` `requestId`, mandatory `error` field on failures).
 - **Business file count:** 44 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (71 total files) — single cohesive Payroll Report workflow.
 - **Known open gaps (`⚠️`):** `/admin/reports/export` binary response/download contract missing (fail-closed); `ISSUE-132` aggregate-only fixtures; `ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); cross-domain `/admin/reports/payroll` & `/admin/branches/fetchBranches` ownership pending backend confirmation; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.
+
+### Unit 20 Deep Integration Parity Repair (2026-12-29)
+- Fixed **P0 Zod crash** on `GET /api/v1/admin/reports/payroll/branch-references`: `admin_finance_payroll_report_branch_reference_api.ts` now accepts direct BE array `PayrollBranchRefView[]` (and legacy `{ items: [...] }`) with optional `code` and normalizes to `{ items }`.
+- Fixed **P1 MSW URL mismatch**: `AdminFinancePayrollReportBranchReferenceMockHandlers.ts` updated from stale `*/api/v1/admin/branches/fetchBranches` to canonical `*/api/v1/admin/reports/payroll/branch-references`.
+- Extended `PayrollSummaryRow` with `currency`, `totalPayrollMinor`, `paidMinor`, `pendingMinor`, `advancesMinor` and `AdminFinancePayrollReportBranchReference` with optional `code`.
+- Switched `AdminFinancePayrollReportPayroll.tsx` KPI cards (uniform derived currency) and table rows (`row.currency`) away from hardcoded default; fixed sticky corner `th z-20→z-10` and dropped `z-10` from body `td`.
+- Updated CSV export in `admin_finance_payroll_report_api.ts` to include `Currency` column and major decimal amounts (`(minor / 100).toFixed(2)`).
+- Added `currency: 'INR'` to `AdminFinancePayrollReportMockFixtures.ts` and added `tests/components/AdminFinancePayrollReportParityAndSticky.test.tsx`.

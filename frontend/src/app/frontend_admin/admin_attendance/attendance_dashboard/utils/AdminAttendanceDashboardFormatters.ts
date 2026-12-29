@@ -42,7 +42,7 @@ export function formatAttendanceTime(value: string | null | undefined, locale = 
 }
 
 /** Computes a non-negative duration from API ISO timestamps or legacy time strings. @description Implements computeDuration for the owning feature’s explicitly typed data. @param checkIn - Input used by this utility as declared by the signature. @param checkOut - Input used by this utility as declared by the signature. @returns The typed result declared by the function signature. */
-export function computeDuration(checkIn: string, checkOut: string | null): string {
+export function computeDuration(checkIn: string | null | undefined, checkOut: string | null | undefined): string {
   if (!checkIn || !checkOut) return '—';
 
   const checkInDate = parseAttendanceDateTime(checkIn);

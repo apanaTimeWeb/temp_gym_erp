@@ -70,7 +70,7 @@ export default function AdminMembersDirectoryTable() {
                 <th
                   key={key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
+                    idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                   }`}
                 >
                   {t(key)}
@@ -89,7 +89,7 @@ export default function AdminMembersDirectoryTable() {
                 onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) { event.preventDefault(); router.push(memberProfileHref(m.id)); } }}
                 className="hover:bg-surface-hover motion-safe:transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`admin_members-admin_members-table-row-map61-${__testIdIndex61}`}>
-                <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
+                <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text text-xs font-bold flex-shrink-0" aria-hidden="true">
                       {m.name.charAt(0).toUpperCase()}
@@ -128,7 +128,7 @@ export default function AdminMembersDirectoryTable() {
                 </td>
                 <td className="px-4 py-3">
                   <span className={`text-sm font-semibold tabular-nums ${m.pendingAmount > 0 ? 'text-danger-text' : 'text-success-text'}`}>
-                    {m.pendingAmount > 0 ? AdminMembersFormatCurrency(m.pendingAmount, undefined, locale) : displayValue(null)}
+                    {m.pendingAmount > 0 ? AdminMembersFormatCurrency(m.pendingAmount, m.currency, locale) : displayValue(null)}
                   </span>
                 </td>
               </tr>

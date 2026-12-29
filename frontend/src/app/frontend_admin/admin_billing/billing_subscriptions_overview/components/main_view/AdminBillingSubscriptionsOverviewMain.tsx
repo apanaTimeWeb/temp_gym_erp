@@ -39,7 +39,7 @@ function AdminBillingSubscriptionsOverviewContent() {
               <p className="text-xs font-semibold uppercase tracking-wider text-secondary">{t('subscriptions.admin_subscriptions_main.text_440a9f2ca1')}</p>
               <p className="text-xl font-bold text-text-primary truncate">{displayValue(subscription.planName)}</p>
               <p className="mt-0.5 text-sm text-secondary tabular-nums">
-                {AdminSubscriptionsFormatCurrency(subscription.monthlyPrice, undefined, locale)}
+                {AdminSubscriptionsFormatCurrency(subscription.monthlyPrice, subscription.currency, locale)}
                 {t('subscriptions.admin_subscriptions_main.text_7a310fd153')}{' '}
                 <span className="font-semibold text-text-primary">{formatDate(subscription.nextBillingDate, locale)}</span>
               </p>
@@ -70,9 +70,23 @@ function AdminBillingSubscriptionsOverviewContent() {
         </section>
       )}
       {status === 'pending' && (
-        <p role="status" aria-live="polite" aria-busy="true" className="rounded-xl border border-border bg-card p-4 text-sm text-secondary">
-          {t('subscriptions.AdminSubscriptionsError.loadingSubscription')}
-        </p>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:flex-row sm:items-center sm:justify-between motion-safe:animate-pulse"
+        >
+          <span className="sr-only">{t('subscriptions.AdminSubscriptionsError.loadingSubscription')}</span>
+          <div className="flex items-center gap-4 min-w-0 flex-1" aria-hidden="true">
+            <div className="h-11 w-11 rounded-xl bg-skeleton-base shrink-0" />
+            <div className="space-y-2 flex-1 max-w-xs">
+              <div className="h-3 w-24 rounded bg-skeleton-base" />
+              <div className="h-6 w-40 rounded bg-skeleton-base" />
+              <div className="h-4 w-56 rounded bg-skeleton-base" />
+            </div>
+          </div>
+          <div className="h-11 w-24 rounded-lg bg-skeleton-base shrink-0" aria-hidden="true" />
+        </div>
       )}
       {status === 'error' && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text">

@@ -9,7 +9,7 @@ import { useAdminAttendanceStore } from '@/app/frontend_admin/admin_attendance/a
 import { formatNumber } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardFormatters';
 import { getAdminAttendanceTrendDirection } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardTrendDirection';
 
-type KpiCardId = 'all' | 'present' | 'late' | 'weekly';
+type KpiCardId = 'ALL' | 'PRESENT' | 'LATE' | 'weekly';
 
 /**
  * @description Renders 4 semantic-token KPI summary cards (interactive filters for Total, Present, Late + Weekly Average).
@@ -56,7 +56,7 @@ export default function AdminAttendanceDashboardKPIs() {
     onClick?: () => void;
   }> = [
     {
-      id: 'all',
+      id: 'ALL',
       title: t(periodTitleKey),
       value: formatNumber(summary.todayTotal, locale),
       sub: t('attendance.AdminAuditRepair.peakHour', { time: summary.peakHour }),
@@ -65,11 +65,11 @@ export default function AdminAttendanceDashboardKPIs() {
       iconBg: 'bg-primary-subtle border-border',
       iconColor: 'text-primary-text',
       sparkColor: 'text-primary',
-      active: statusFilter === 'all',
-      onClick: () => setStatusFilter('all'),
+      active: statusFilter === 'ALL',
+      onClick: () => setStatusFilter('ALL'),
     },
     {
-      id: 'present',
+      id: 'PRESENT',
       title: t(presentTitleKey),
       value: formatNumber(summary.todayPresent, locale),
       sub: t('attendance.AdminAuditRepair.attendanceRate', {
@@ -80,11 +80,11 @@ export default function AdminAttendanceDashboardKPIs() {
       iconBg: 'bg-success-bg border-success',
       iconColor: 'text-success-text',
       sparkColor: 'text-success-text',
-      active: statusFilter === 'present',
-      onClick: () => setStatusFilter(statusFilter === 'present' ? 'all' : 'present'),
+      active: statusFilter === 'PRESENT',
+      onClick: () => setStatusFilter(statusFilter === 'PRESENT' ? 'ALL' : 'PRESENT'),
     },
     {
-      id: 'late',
+      id: 'LATE',
       title: t(lateTitleKey),
       value: formatNumber(summary.todayLate, locale),
       sub: t('attendance.AdminAuditRepair.lateRate', {
@@ -95,8 +95,8 @@ export default function AdminAttendanceDashboardKPIs() {
       iconBg: 'bg-warning-bg border-warning',
       iconColor: 'text-warning-text',
       sparkColor: 'text-warning-text',
-      active: statusFilter === 'late',
-      onClick: () => setStatusFilter(statusFilter === 'late' ? 'all' : 'late'),
+      active: statusFilter === 'LATE',
+      onClick: () => setStatusFilter(statusFilter === 'LATE' ? 'ALL' : 'LATE'),
     },
     {
       id: 'weekly',

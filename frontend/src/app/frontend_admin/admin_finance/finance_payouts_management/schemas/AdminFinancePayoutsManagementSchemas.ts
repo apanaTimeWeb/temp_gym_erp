@@ -29,26 +29,33 @@ export const gymPayoutSchema = z.object({
       const l = v.toLowerCase();
       return l === 'failed' ? 'pending' : l;
     }, z.union([z.literal("paid"), z.literal("pending"), z.literal("processing")])),
-    paidOn: z.string().optional(),
-    approvedBy: z.string().optional(),
-    approvedAt: z.string().optional(),
-    rejectionReason: z.string().optional()
+    paidOn: z.string().nullable().optional().transform((v) => v ?? undefined),
+    approvedBy: z.string().nullable().optional().transform((v) => v ?? undefined),
+    approvedAt: z.string().nullable().optional().transform((v) => v ?? undefined),
+    rejectionReason: z.string().nullable().optional().transform((v) => v ?? undefined)
 });
 
 export const pnLEntrySchema = z.object({
     gymId: z.string(),
     gymName: z.string(),
     month: z.string(),
+    currency: z.string().length(3).optional(),
     revenue: z.number().int().nonnegative(),
+    revenueMinor: z.string().optional(),
     cogs: z.number().int().nonnegative(),
     grossProfit: z.number().int(),
+    grossProfitMinor: z.string().optional(),
     staffCost: z.number().int().nonnegative(),
+    staffCostMinor: z.string().optional(),
     rentUtilities: z.number().int().nonnegative(),
     marketing: z.number().int().nonnegative(),
     miscExpenses: z.number().int().nonnegative(),
     ebitda: z.number().int(),
+    ebitdaMinor: z.string().optional(),
     tax: z.number().int().nonnegative(),
-    netProfit: z.number().int()
+    taxMinor: z.string().optional(),
+    netProfit: z.number().int(),
+    netProfitMinor: z.string().optional()
 });
 
 export const payoutsKpiDataSchema = z.object({

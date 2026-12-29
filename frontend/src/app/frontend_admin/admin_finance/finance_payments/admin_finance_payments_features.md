@@ -3,7 +3,7 @@ feature: "admin_finance_payments"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -148,3 +148,11 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
 - Added standalone EN/HI `admin_finance_payments.*` locale keys with exact parity.
 - **Business file count:** 45 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (71 total files including tests, mocks, locales, contracts, and docs) — cohesive single Payments workflow.
 - **Known open gaps (`⚠️`):** `FINANCE_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`), page-local sorting in `AdminFinancePaymentsPaymentsTable.tsx` (server-side sort contract not verified), pre-split URL literal `/admin/finance/payments/fetchPayments` pending backend confirmation, live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.
+
+### Unit 17 Deep Parity Audit & Fixes (2026-12-29)
+- **Fixed P0 Zod crash on live BE DTO (`Schemas.ts` + `Types.ts`):** BE emits numeric `amountMinor`/`feeMinor`/`gstAmountMinor`/`discountMinor` and `null` for `invoiceNumber`/`receiptNumber`/`couponCode`/`notes`/`refundReason`, which would fail `paymentSchema` on 100% of live `/api/v1/admin/finance/payments/fetchPayments` responses. Updated numeric/string unions and nullable transforms; added `currency` and `*Minor` optional properties to `Payment`.
+- **Fixed P0 method enum parity (`useAdminFinancePaymentsLogic.ts` + `MockHandlers.ts`):** mapped FE `NetBanking -> BANK_TRANSFER` and uppercased `method`/`status` before sending to BE `ValidationPipe`.
+- **Fixed currency & BE badge parity (`PaymentsTable.tsx`):** replaced hardcoded `FINANCE_DEFAULT_CURRENCY_CODE` with `payment.currency`; normalized uppercase BE `method` (`CASH`, `CARD`, `UPI`, `BANK_TRANSFER`, `ONLINE_GATEWAY`, `CHEQUE`) and `status` (`COMPLETED`, `SETTLED`, `PAID`, `PENDING`, `PARTIAL`, `FAILED`, `REVERSED`, `REFUNDED`).
+- **Fixed sticky table z-index layering (`PaymentsTable.tsx`):** corner header `th` `z-20 -> z-10`, skeleton/body sticky `td` dropped `z-10`.
+- **Added regression test:** `tests/components/AdminFinancePaymentsParityAndSticky.test.tsx`.
+- **Remaining honest cross-unit debt (`⚠️`):** `ADMIN_FINANCE_PAYMENTS_API.summary` (`/api/v1/admin/finance/summary`) belongs to `admin-finance/finance-summary` (Unit 27); `KPIs.tsx` & `RevenueByMethod.tsx` retain `FINANCE_DEFAULT_CURRENCY_CODE` until Unit 27 parity audit. Live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.

@@ -43,12 +43,12 @@ export const couponSchema = z.object({
     type: couponTypeSchema,
     value: z.number().finite().nonnegative(),
     currency: z.string().length(3).optional(),
-    discountValueMinor: z.string().optional(),
+    discountValueMinor: z.number().int().nonnegative().optional(),
     discountPercent: z.number().finite().nonnegative().optional(),
     minOrderAmount: z.number().int().nonnegative(),
-    minOrderAmountMinor: z.string().optional(),
+    minOrderAmountMinor: z.number().int().nonnegative().optional(),
     maxDiscount: z.number().int().nonnegative(),
-    maxDiscountMinor: z.string().optional(),
+    maxDiscountMinor: z.number().int().nonnegative().optional(),
     usageLimit: z.number().int().positive().nullable().transform((v) => v ?? 0),
     usedCount: z.number().int().nonnegative(),
     assignedGyms: z.array(z.string()),
@@ -82,14 +82,14 @@ export const couponsKpiDataSchema = z.object({
     activeCoupons: z.number().int().nonnegative(),
     totalRedeemed: z.number().int().nonnegative(),
     revenueLost: z.number().int().nonnegative(),
-    revenueLostMinor: z.string().optional(),
+    revenueLostMinor: z.number().int().nonnegative().optional(),
     currency: z.string().length(3).optional(),
     hasMixedCurrencies: z.boolean().optional()
 });
 
 export const couponFormSchema = z.object({
   code: z.string().trim().min(3, '__i18n:coupons.validation.codeMin').max(20, '__i18n:coupons.validation.codeMax').toUpperCase(),
-  description: z.string().trim().min(5, '__i18n:coupons.validation.descriptionRequired'),
+  description: z.string().trim().min(5, '__i18n:coupons.validation.descriptionRequired').max(300, '__i18n:coupons.validation.descriptionMax'),
   type: z.enum(['percentage', 'flat']),
   value: z.string().refine(v => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) > 0, '__i18n:coupons.validation.positiveNumber').refine(v => atMostTwoDecimalPlaces(v), '__i18n:coupons.validation.maxTwoDecimals'),
   minOrderAmount: z.string().refine(v => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0, '__i18n:coupons.validation.nonNegativeNumber').refine(v => atMostTwoDecimalPlaces(v), '__i18n:coupons.validation.maxTwoDecimals'),
@@ -99,8 +99,26 @@ export const couponFormSchema = z.object({
   validFrom: couponCalendarDateSchema,
   validUntil: couponCalendarDateSchema,
 }).superRefine((value, context) => {
+  if (value.type === 'percentage' && Number(value.value) > 100) context.addIssue({ code: z.ZodIssueCode.custom, path: ['value'], message: '__i18n:coupons.validation.percentMax' });
+  if (isAdminCouponUsageLimit(value.usageLimit) && Number(value.usageLimit) > 1_000_000) context.addIssue({ code: z.ZodIssueCode.custom, path: ['usageLimit'], message: '__i18n:coupons.validation.usageMax' });
   if (value.validFrom > value.validUntil) context.addIssue({ code: z.ZodIssueCode.custom, path: ['validUntil'], message: '__i18n:coupons.validation.endBeforeStart' });
   if (value.assignedGyms.includes('all') && value.assignedGyms.length > 1) context.addIssue({ code: z.ZodIssueCode.custom, path: ['assignedGyms'], message: '__i18n:coupons.validation.allGymsExclusive' });
+});
+
+export const couponWritePayloadSchema = z.object({
+  code: z.string().trim().min(3).max(40),
+  description: z.string().trim().min(5).max(300),
+  type: couponTypeSchema,
+  value: z.number().int().positive(),
+  minOrderAmount: z.number().int().nonnegative(),
+  maxDiscount: z.number().int().nonnegative(),
+  usageLimit: z.number().int().positive().max(1_000_000),
+  assignedGyms: z.array(z.string().min(1)).min(1),
+  validFrom: couponCalendarDateSchema,
+  validUntil: couponCalendarDateSchema,
+}).superRefine((value, context) => {
+  if (value.type === 'percentage' && value.value > 100) context.addIssue({ code: z.ZodIssueCode.custom, path: ['value'], message: 'Percent discount must be <= 100' });
+  if (value.validFrom > value.validUntil) context.addIssue({ code: z.ZodIssueCode.custom, path: ['validUntil'], message: 'validUntil must be >= validFrom' });
 });
 
 

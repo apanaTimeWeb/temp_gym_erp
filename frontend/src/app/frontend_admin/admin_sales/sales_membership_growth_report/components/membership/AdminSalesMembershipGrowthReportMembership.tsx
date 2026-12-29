@@ -85,7 +85,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
                       {displayValue(row.gymName)}
                     </Link>
                     <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${row.netGrowth >= 0 ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>
-                      {t('sales_membership_growth_report.netBadge', { count: `${row.netGrowth >= 0 ? '+' : ''}${row.netGrowth}` })}
+                      {t('sales_membership_growth_report.netBadge', { count: `${row.netGrowth >= 0 ? '+' : ''}${formatNumber(row.netGrowth, locale)}` })}
                     </span>
                   </div>
                   <div className="text-xs text-secondary mb-2.5">
@@ -135,7 +135,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
                     key={headingKey}
                     scope="col"
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      headingIndex === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
+                      headingIndex === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {t(headingKey)}
@@ -156,7 +156,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
               ) : (
                 rows.map((row, rowIndex) => (
                   <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="px-5 py-4 text-sm font-semibold text-text-primary sticky start-0 z-10 bg-card border-e border-border">
+                    <td className="px-5 py-4 text-sm font-semibold text-text-primary sticky start-0 bg-card border-e border-border">
                       <div className="flex items-center gap-2">
                         <Link
                           href={ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_ROUTES.branchDirectorySearch(row.gymName)}
@@ -195,7 +195,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
             </tbody>
             <tfoot>
               <tr className="bg-surface-highlight border-t-2 border-border font-bold">
-                <td className="px-5 py-3 text-sm text-text-primary sticky start-0 z-10 bg-surface-highlight border-e border-border">
+                <td className="px-5 py-3 text-sm text-text-primary sticky start-0 bg-surface-highlight border-e border-border">
                   {t('reports.admin_reports_membership.text_b25928c699')}
                 </td>
                 <td className="px-5 py-3 text-sm text-text-primary whitespace-nowrap tabular-nums">{formatNumber(totalActive, locale)}</td>

@@ -17,7 +17,7 @@ afterAll(() => server.close());
 describe('admin_gym_health_alerts/gym_health_alerts_monitoring canonical MSW scenarios', () => {
   it('resets mutable mock state after a simulated dismiss without changing seed fixtures', async () => {
     resetAdminGymHealthAlertMockState();
-    const endpoint = 'https://admin-scenario.test/frontend_admin/admin_gyms/gyms_health_alerts_monitoring';
+    const endpoint = 'https://admin-scenario.test/api/v1/admin/gym-health-alerts';
     const initial = await fetch(endpoint).then((response) => response.json()) as { data: typeof MOCK_ADMIN_GYM_HEALTH_ALERTS };
     expect(initial.data.length).toBe(MOCK_ADMIN_GYM_HEALTH_ALERTS.length);
     const firstId = initial.data[0]?.id;

@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { IsNull } from 'typeorm';
+
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -57,7 +59,7 @@ export class AdminCommNoticesWriteRepository {
 
   async updateAnnouncement(manager: EntityManager, gymId: string, id: string, input: AnnouncementWritePayload): Promise<void> {
     await manager.getRepository(AnnouncementEntity).update(
-      { id, gymId },
+      { id, gymId, deletedAt: IsNull() },
       {
         branchId: input.primaryBranchId,
         title: input.title,
@@ -81,7 +83,7 @@ export class AdminCommNoticesWriteRepository {
   }
 
   async setPinned(manager: EntityManager, gymId: string, id: string, isPinned: boolean): Promise<void> {
-    await manager.getRepository(AnnouncementEntity).update({ id, gymId }, { isPinned });
+    await manager.getRepository(AnnouncementEntity).update({ id, gymId, deletedAt: IsNull() }, { isPinned });
   }
 
   async recordEventAndAudit(manager: EntityManager, input: AnnouncementAuditEventInput): Promise<void> {

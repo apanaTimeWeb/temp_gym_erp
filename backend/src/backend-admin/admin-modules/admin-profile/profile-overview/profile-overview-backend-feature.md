@@ -12,7 +12,7 @@ emitted_events:
   - "ADMIN.PROFILE.PASSWORD_UPDATED"
 consumed_events: []
 owned_tables: []
-last_verified_date: "2026-12-24"
+last_verified_date: "2026-12-29"
 documentation_status: "current"
 ---
 

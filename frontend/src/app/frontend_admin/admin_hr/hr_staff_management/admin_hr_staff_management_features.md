@@ -3,7 +3,7 @@ feature: "admin_hr_staff_management"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-29"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -192,3 +192,9 @@ Provided join dates are validated as real ISO calendar dates before conversion. 
 - **Portals, Z-Index Ladder, Modals & A11y Fixes:** Upgraded `SearchableDropdown.tsx` to `createPortal(..., document.body)` (`fixed z-40`, `data-admin-dropdown-portal="true"`, viewport clamping/auto-flip, scroll/resize listeners, zero dead `animate-in`). Fixed `ConfirmModal` `z-40`→`z-50` (removed dead `animate-in`, `h3`→`h2`). Fixed `StaffModal` & `StaffProfileModal` `z-40`→`z-30`, added `aria-label` on close buttons, downgraded duplicate `<h1>` inside `StaffProfileModal` to `<h3>`, added `role="alert"` + Retry on `branchQuery` error, fixed `thead` `z-20`→`z-10` in `StaffTable` & `StaffProfileModal`, `max-h-[640px]`→`max-h-160`, `min-w-200`, `tabular-nums`. Changed `NotFound` & `EmptyState` `h3`→`h2`, `StaffModal` `h3`→`h2`. Converted `loading.tsx` to async SC (`role="status"`, `aria-busy`, `sr-only`, `h-11`), added `role="status"`+`sr-only` to `KPIs` skeleton, and wrapped `KPIs` & `StaffTable` inside `AdminHrStaffManagementSectionErrorBoundary.tsx`.
 - **Contracts, Scenarios, Tests & i18n:** Replaced raw HTTP codes with `StatusCodes` in `scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`), `ErrorStatus.test.tsx`, and `ApiResponse.test.ts`; aligned `host-stubs.d.ts` with `src/lib/api.ts` and `src/lib/display_value.ts`; added 4 EN/HI keys (`316/316` parity); added `AdminHrStaffManagementSafeError.test.ts` and `AdminHrStaffManagementSectionErrorBoundary.test.tsx`.
 - **Scope Metrics:** 115 total files / 110 code files / 72 business `.ts`/`.tsx` files (`overLimit: []`; split review noted for staff CRUD + profile + branch assignment workflows). Backend OpenAPI/RBAC and Playwright/browser runtime remain pending.
+
+## Combined Unit 32 Audit Repair (2026-12-29)
+- **P0 Live Salary Currency Display Bug Fixed:** `AdminHrStaffManagementStaffTable.tsx:173` and `AdminHrStaffManagementStaffProfileModal.tsx:156` passed `undefined` instead of `member.currency` / `editData.currency` to `AdminHrFormatCurrency`, causing every salary to render as `—`. Propagated `currency` & `status` optional fields into `Staff` TS interface and mock fixtures.
+- **P0 Cross-Submodule Reference Gap Logged (`SOURCE_CONFLICT`):** `ADMIN_HR_STAFF_MANAGEMENT_API.branchReference` (`/api/v1/admin/branches/fetchBranches`) calls sibling `gyms-branches-directory`; preserved to avoid breaking dropdowns/profile assignments pending owner endpoint contract decision.
+- **P1 Sticky Z-Index, Modal Layer & Role Normalization:** `ConfirmModal.tsx:71` `z-50→z-30`; `StaffTable.tsx:87,123` `th z-20→z-10` and lines `101,137` `tbody td` dropped `z-10`; `StaffProfileModal.tsx:220` `th z-20→z-10` and line `234` `tbody td` dropped `z-10`; normalized `role.trim().toUpperCase() === 'MANAGER'` in both components.
+- **BE Hardening & Regression Test:** Added `ESCAPE '\\'` wildcard escaping in `admin-hr-staff-management-read.repository.ts`; added `tests/components/AdminHrStaffManagementParityAndSticky.test.tsx`.

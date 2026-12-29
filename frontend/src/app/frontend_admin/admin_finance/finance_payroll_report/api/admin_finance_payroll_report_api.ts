@@ -39,18 +39,19 @@ export const AdminFinancePayrollReportApi = {
       branchId: params.branchId,
     });
     const rows = report.data.payrollSummary;
-    const headers = ['GymID', 'Gym', 'StaffCount', 'TotalPayroll', 'Paid', 'Pending', 'Advances'];
+    const headers = ['GymID', 'Gym', 'Currency', 'StaffCount', 'TotalPayroll', 'Paid', 'Pending', 'Advances'];
     const lines = [
       headers.join(','),
       ...rows.map((row) =>
         [
           sanitizeCsvCell(row.gymId),
           sanitizeCsvCell(row.gymName),
+          sanitizeCsvCell(row.currency ?? ''),
           row.totalStaff,
-          row.totalPayroll,
-          row.paid,
-          row.pending,
-          row.advances,
+          (row.totalPayroll / 100).toFixed(2),
+          (row.paid / 100).toFixed(2),
+          (row.pending / 100).toFixed(2),
+          (row.advances / 100).toFixed(2),
         ].join(','),
       ),
     ];

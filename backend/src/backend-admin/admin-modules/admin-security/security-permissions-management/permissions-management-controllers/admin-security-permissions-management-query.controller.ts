@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only HTTP controller for Admin Permissions GET endpoints with RAG projection (Rules 9, 12, 48, 83, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess<T> or text/markdown.
 
-import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -40,6 +40,7 @@ export class AdminSecurityPermissionsManagementQueryController {
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<readonly RolePermissionsWire[]>(mapRolePermissionsToRag)
   @Get()
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List tenant role default permission matrices' })
   @ApiResponse({ status: HttpStatus.OK, type: [RolePermissionsResponseDto], description: 'Role defaults loaded.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
@@ -58,6 +59,7 @@ export class AdminSecurityPermissionsManagementQueryController {
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<readonly StaffOverrideWire[]>(mapStaffOverridesToRag)
   @Get('overrides')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List per-staff permission overrides for the authenticated gym' })
   @ApiResponse({ status: HttpStatus.OK, type: [StaffOverrideResponseDto], description: 'Staff overrides loaded.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })

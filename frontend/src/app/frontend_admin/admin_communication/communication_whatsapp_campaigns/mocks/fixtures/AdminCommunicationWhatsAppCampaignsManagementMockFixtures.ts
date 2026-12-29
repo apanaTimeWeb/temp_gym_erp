@@ -31,9 +31,9 @@ export const ADMIN_CAMPAIGNS_TEMPLATES: AdminCampaignsTemplate[] = [
 ];
 
 export const ADMIN_CAMPAIGNS_AUDIENCES: AdminCampaignsAudience[] = [
-  { id: 'a2773a7c-c2e3-4511-b48d-fc9c6bc8b9cc', name: 'Members with Pending Fees', description: 'All active members who have not paid their current month dues.' },
-  { id: 'a7aa543a-a411-4f63-b8ef-66588fca765e', name: 'Memberships Expiring This Week', description: 'Members whose active plan ends within the next 7 days.' },
-  { id: 'aa600a04-4137-4c26-aaff-1a574c653968', name: 'All Active Members', description: 'Every member currently enrolled across all branches.' }
+  { id: 'PENDING_FEES', name: 'Members with Pending Fees', description: 'All active members who have not paid their current month dues.', memberCount: 4 },
+  { id: 'EXPIRING_SOON', name: 'Memberships Expiring This Week', description: 'Members whose active plan ends within the next 7 days.', memberCount: 2 },
+  { id: 'ALL_ACTIVE', name: 'All Active Members', description: 'Every member currently enrolled across all branches.', memberCount: 6 }
 ];
 
 export const ADMIN_CAMPAIGNS_RECIPIENTS_PENDING: AdminCampaignsRecipient[] = [

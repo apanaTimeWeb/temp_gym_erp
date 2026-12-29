@@ -103,8 +103,17 @@ export class AdminBillingPlansCatalogOrchestratorService {
     const features = normalizePlanFeatures(dto.features);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
+    const normalizedCreatePayload = {
+      ...dto,
+      name: cleanName,
+      code: cleanCode,
+      description: dto.description ? sanitizePlainText(dto.description) : undefined,
+      currency,
+      features,
+      taxRateBps,
+    };
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/plans/createPlan', idempotencyKey, payload: dto },
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/plans/createPlan', idempotencyKey, payload: normalizedCreatePayload },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
@@ -150,8 +159,17 @@ export class AdminBillingPlansCatalogOrchestratorService {
     const taxRateBps = resolveTaxRateBps(dto.taxRateBps, dto.taxRate);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
+    const normalizedUpdatePayload = {
+      ...dto,
+      ...(dto.code !== undefined ? { code: sanitizePlainText(dto.code).toUpperCase().slice(0, PLANS_LIMITS.MAX_CODE_LENGTH) } : {}),
+      ...(dto.name !== undefined ? { name: sanitizePlainText(dto.name) } : {}),
+      ...(dto.description !== undefined ? { description: dto.description ? sanitizePlainText(dto.description) : null } : {}),
+      ...(currency !== undefined ? { currency } : {}),
+      ...(dto.features !== undefined ? { features: normalizePlanFeatures(dto.features) } : {}),
+      ...(taxRateBps !== undefined ? { taxRateBps } : {}),
+    };
     return this.idempotency.executeOnce(
-      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/plans/updatePlan', idempotencyKey, payload: dto },
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: 'POST /api/v1/admin/plans/updatePlan', idempotencyKey, payload: normalizedUpdatePayload },
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {

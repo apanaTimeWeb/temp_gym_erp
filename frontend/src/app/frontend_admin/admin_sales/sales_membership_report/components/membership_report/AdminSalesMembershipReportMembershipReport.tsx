@@ -64,7 +64,7 @@ export default function AdminSalesAnalyticsMembershipReport() {
             <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {sortableColumns.map(({ key, label }, idx) => (
-                  <th key={key} scope="col" className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''}`}>
+                  <th key={key} scope="col" className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''}`}>
                     {label}
                   </th>
                 ))}
@@ -74,7 +74,7 @@ export default function AdminSalesAnalyticsMembershipReport() {
               {['s1', 's2', 's3', 's4', 's5'].map((rowKey) => (
                 <tr key={rowKey} className="motion-safe:animate-pulse bg-card motion-safe:duration-base">
                   {sortableColumns.map(({ key }, idx) => (
-                    <td key={key} className={`px-4 py-4 ${idx === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}>
+                    <td key={key} className={`px-4 py-4 ${idx === 0 ? 'sticky start-0 bg-card border-e border-border' : ''}`}>
                       <div className="h-4 w-24 rounded bg-skeleton-base" />
                     </td>
                   ))}
@@ -126,7 +126,7 @@ export default function AdminSalesAnalyticsMembershipReport() {
                   key={key}
                   scope="col"
                   aria-sort={sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''}`}
+                  className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''}`}
                 >
                   <button
                     type="button"
@@ -156,7 +156,7 @@ export default function AdminSalesAnalyticsMembershipReport() {
               const planLabel = String(row.plan ?? row.name ?? '');
               return (
                 <tr key={row.id ?? row.plan ?? row.name} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="px-4 py-3 text-sm font-medium text-text-primary sticky start-0 z-10 bg-card border-e border-border">
+                  <td className="px-4 py-3 text-sm font-medium text-text-primary sticky start-0 bg-card border-e border-border">
                     <div className="flex items-center gap-2">
                       <Link
                         href={ADMIN_SALES_MEMBERSHIP_REPORT_ROUTES.planCatalogSearch(planLabel)}
@@ -184,7 +184,7 @@ export default function AdminSalesAnalyticsMembershipReport() {
               );
             })}
             <tr className="border-t-2 border-border bg-surface-highlight font-semibold">
-              <td className="px-4 py-3 text-sm text-text-primary sticky start-0 z-10 bg-surface-highlight border-e border-border">
+              <td className="px-4 py-3 text-sm text-text-primary sticky start-0 bg-surface-highlight border-e border-border">
                 {t('sales.admin_sales_membership_report.text_b25928c699')}
               </td>
               <td className="px-4 py-3 text-sm tabular-nums text-text-primary whitespace-nowrap">
