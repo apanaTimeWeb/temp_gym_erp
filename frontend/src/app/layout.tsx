@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { QueryProvider } from "@/providers/QueryProvider";
@@ -7,11 +7,19 @@ import { IntlProvider } from "@/providers/IntlProvider";
 import { appLocale } from "@/i18n/locale";
 import { activeMessages } from "@/i18n/active_messages";
 
-/** SINGLE SOURCE OF TRUTH for the application typeface (WEB_FRONTEND_UI_UX_DESIGN.md). */
+/** SINGLE SOURCE OF TRUTH for UI/body/tabular-data typeface (WEB_FRONTEND_UI_UX_DESIGN.md). */
 const appSans = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-app-sans",
+  display: "swap",
+});
+
+/** SINGLE SOURCE OF TRUTH for display/heading/KPI typeface paired with Inter. */
+const appHeading = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-app-heading",
   display: "swap",
 });
 
@@ -34,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang={appLocale} className={appSans.variable} suppressHydrationWarning>
+    <html lang={appLocale} className={`${appSans.variable} ${appHeading.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
