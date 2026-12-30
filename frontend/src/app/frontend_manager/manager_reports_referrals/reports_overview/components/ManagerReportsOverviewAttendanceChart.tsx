@@ -13,7 +13,7 @@ import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_r
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 const CHART_BASE = {
-  chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+  chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
   grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
   tooltip: {},
   xaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: '12px' } }, axisBorder: { show: false }, axisTicks: { show: false } },

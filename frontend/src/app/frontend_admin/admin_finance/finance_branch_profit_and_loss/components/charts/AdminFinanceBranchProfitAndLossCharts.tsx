@@ -16,7 +16,7 @@ const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 import type { AdminFinancePnlChartsProps } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossChartsPropsTypes';
 
 
-const CHART_FONT = 'Inter, system-ui, sans-serif';
+const CHART_FONT = 'inherit';
 
 /**
  * AdminFinanceBranchProfitAndLossCharts renders the admin finance pnl charts UI surface and coordinates only the state or handlers required by its owning module.

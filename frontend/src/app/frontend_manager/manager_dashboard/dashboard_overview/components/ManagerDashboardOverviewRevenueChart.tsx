@@ -44,7 +44,7 @@ export default function ManagerDashboardOverviewRevenueChart() {
   }
 
   const options = {
-    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
     colors: ['var(--chart-success)'],
     stroke: { curve: 'smooth' as const, width: 3 },
     fill: { type: 'solid', opacity: 0.22 },

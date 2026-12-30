@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { IntlProvider } from "@/providers/IntlProvider";
 import { appLocale } from "@/i18n/locale";
 import { activeMessages } from "@/i18n/active_messages";
+
+/** SINGLE SOURCE OF TRUTH for the application typeface (WEB_FRONTEND_UI_UX_DESIGN.md). */
+const appSans = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-app-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Smart Gym 360 | ERP",
@@ -25,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang={appLocale} suppressHydrationWarning>
+    <html lang={appLocale} className={appSans.variable} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -43,7 +52,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-page text-text-primary antialiased selection:bg-primary-subtle selection:text-primary">
+      <body className="min-h-screen font-sans bg-page text-text-primary antialiased selection:bg-primary-subtle selection:text-primary">
         <IntlProvider locale={appLocale} messages={activeMessages}>
           <QueryProvider>
             <Suspense fallback={null}>

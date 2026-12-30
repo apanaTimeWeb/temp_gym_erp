@@ -23,7 +23,7 @@ function resolveCurrencyDivisor(currencyCode: string): number {
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 const CHART_BASE = {
-  chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+  chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
   grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
   xaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: '12px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
   legend: { labels: { colors: 'var(--text-secondary)' }, markers: { offsetX: -4 }, itemMargin: { horizontal: 12, vertical: 4 } },

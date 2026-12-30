@@ -105,7 +105,7 @@ export default function ManagerExpenseRegisterAndReportingChart() {
   const currencyDivisor = resolveCurrencyDivisor(locale, ManagerEnvConfig.currencyCode);
 
   const options = {
-    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
     colors: chartData.map((_, i) => MANAGER_EXPENSE_CHART_COLORS[i % MANAGER_EXPENSE_CHART_COLORS.length]) as string[],
     plotOptions: { bar: { borderRadius: 4, distributed: true } },
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },

@@ -49,7 +49,7 @@ export default function ManagerSalesOverview() {
   }
 
   const revenueOptions = {
-    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif', stacked: true },
+    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit', stacked: true },
     colors: ['var(--chart-primary)', 'var(--chart-success)'],
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
     tooltip: { y: { formatter: (v: number) => ManagerSalesOverviewFormatCurrency(v, ManagerEnvConfig.currencyCode, locale) } },
@@ -63,7 +63,7 @@ export default function ManagerSalesOverview() {
     plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } } };
 
   const membersOptions = {
-    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
     colors: ['var(--chart-danger)'],
     stroke: { curve: 'smooth' as const, width: 3 },
     fill: {

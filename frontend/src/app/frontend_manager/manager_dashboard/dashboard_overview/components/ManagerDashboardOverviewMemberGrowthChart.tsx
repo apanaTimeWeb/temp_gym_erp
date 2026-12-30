@@ -42,7 +42,7 @@ export default function ManagerDashboardOverviewMemberGrowthChart() {
   }
 
   const options = {
-    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
     colors: ['var(--chart-info)'],
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
     tooltip: { theme: tooltipTheme },

@@ -21,7 +21,7 @@ export function ManagerFinancePaymentsAndSummaryRevenueExpenseChart({ data }: Ma
   const tooltipTheme: 'dark' | 'light' = mounted && typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
   const options = {
-    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
+    chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' },
     plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } },
     colors: ['var(--chart-primary)'],
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
