@@ -271,14 +271,28 @@ body {
   font-family: var(--font-sans);
 }
 
-@utility duration-fast { transition-duration: 150ms; }
-@utility duration-base { transition-duration: 200ms; }
-@utility duration-slow { transition-duration: 300ms; }
-@utility duration-xslow { transition-duration: 500ms; }
+@utility duration-fast {
+  transition-duration: 150ms;
+}
+
+@utility duration-base {
+  transition-duration: 200ms;
+}
+
+@utility duration-slow {
+  transition-duration: 300ms;
+}
+
+@utility duration-xslow {
+  transition-duration: 500ms;
+}
 
 /* ── 4. REDUCED MOTION GLOBAL OVERRIDE ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -386,6 +400,7 @@ a.bg-card.relative::before,
 
 /* Tactile mirror sheen brightening on interactive cards */
 @media (prefers-reduced-motion: no-preference) {
+
   article.bg-card:hover,
   section.bg-card:hover,
   a.bg-card:hover,
@@ -405,6 +420,7 @@ a.bg-card.relative::before,
     --bg-overlay: #FAFAFA;
     --bg-popover: #FFFFFF;
   }
+
   .dark {
     --bg-card: #111113;
     --bg-sidebar: #0A0A0B;
@@ -414,6 +430,7 @@ a.bg-card.relative::before,
     --bg-overlay: #121214;
     --bg-popover: #18181B;
   }
+
   aside.bg-sidebar,
   .superadmin-sidebar,
   .manager-sidebar,
@@ -430,6 +447,7 @@ a.bg-card.relative::before,
     backdrop-filter: none;
     background-image: none;
   }
+
   body,
   .dark body,
   .trainer-aurora-canvas,
@@ -439,6 +457,7 @@ a.bg-card.relative::before,
     background-image: none;
   }
 }
+
 @utility max-h-dialog-desktop {
   max-height: min(calc(100dvh - 2rem), 85vh);
 }
@@ -452,7 +471,9 @@ a.bg-card.relative::before,
 }
 
 /* ── 5. GLOBALLY HIDE SCROLLBARS (PRESERVING SCROLLABILITY) ── */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -604,9 +625,30 @@ select:not([multiple]) {
 }
 
 /* ── 7. THERMAL RECEIPT PRINT UTILITIES ────────────────────── */
-.thermalReceipt { width: 80mm; max-width: 80mm; font-size: 12px; box-sizing: border-box; }
-.thermalDividerBottom { border-bottom-width: 1.5px; }
-.thermalDividerTopBottom { border-top-width: 1.5px; border-bottom-width: 1.5px; }
-.thermalDividerBottomOnly { border-bottom-width: 1.5px; }
-.thermalDividerTop { border-top-width: 1.5px; }
-.thermalSmallText { font-size: 10px; }
+.thermalReceipt {
+  width: 80mm;
+  max-width: 80mm;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.thermalDividerBottom {
+  border-bottom-width: 1.5px;
+}
+
+.thermalDividerTopBottom {
+  border-top-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+.thermalDividerBottomOnly {
+  border-bottom-width: 1.5px;
+}
+
+.thermalDividerTop {
+  border-top-width: 1.5px;
+}
+
+.thermalSmallText {
+  font-size: 10px;
+}
