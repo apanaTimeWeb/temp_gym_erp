@@ -15,14 +15,14 @@ export default function ManagerTableSkeleton({
     <div
       role="status"
       aria-label="Loading table data"
-      className={`w-full overflow-hidden rounded-2xl border border-border dark:border-white/15 bg-card p-5 shadow-card ${className}`}
+      className={`w-full overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card ${className}`}
     >
       <div className="space-y-3">
         <div className="flex gap-4 border-b border-border pb-3">
           {Array.from({ length: columns }, (_, i) => (
             <div
               key={`header-${i}`}
-              className="h-4 flex-1 animate-pulse rounded-lg bg-surface-highlight"
+              className="h-4 flex-1 motion-safe:animate-pulse rounded-lg bg-skeleton-highlight"
             />
           ))}
         </div>
@@ -31,7 +31,7 @@ export default function ManagerTableSkeleton({
             {Array.from({ length: columns }, (_, c) => (
               <div
                 key={`cell-${r}-${c}`}
-                className="h-4 flex-1 animate-pulse rounded-lg bg-surface-highlight/70"
+                className="h-4 flex-1 motion-safe:animate-pulse rounded-lg bg-skeleton-base"
               />
             ))}
           </div>

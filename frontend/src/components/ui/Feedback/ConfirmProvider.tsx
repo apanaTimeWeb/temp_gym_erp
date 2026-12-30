@@ -57,26 +57,26 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {children}
       {isOpen && options && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl motion-safe:animate-in motion-safe:zoom-in-95">
-            <h3 className="text-lg font-bold text-primary">{options.title}</h3>
-            <p className="mt-2 text-sm text-secondary">{options.message}</p>
+          <div className="w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog motion-safe:animate-in motion-safe:zoom-in-95">
+            <h3 className="text-lg font-bold text-text-primary">{options.title}</h3>
+            <p className="mt-2 text-sm text-text-secondary">{options.message}</p>
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => settle(false)}
-                className="min-h-10 rounded-lg border border-border bg-input px-4 text-sm font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-10 rounded-lg border border-border bg-input px-4 text-sm font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 {options.cancelText || 'Cancel'}
               </button>
               <button
                 type="button"
                 onClick={() => settle(true)}
-                className={`min-h-10 rounded-lg px-4 text-sm font-medium text-white motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`min-h-10 rounded-lg px-4 text-sm font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   options.type === 'danger'
-                    ? 'bg-danger hover:bg-danger/90'
+                    ? 'bg-danger text-on-danger hover:opacity-90'
                     : options.type === 'warning'
-                    ? 'bg-amber-600 hover:bg-amber-700'
-                    : 'bg-primary hover:bg-primary-hover'
+                    ? 'bg-warning text-on-warning hover:opacity-90'
+                    : 'bg-primary text-on-primary hover:bg-primary-hover'
                 }`}
               >
                 {options.confirmText || 'Confirm'}

@@ -70,8 +70,8 @@ export function ManagerConfirmProvider({ children }: { children: React.ReactNode
               <button
                 type="button"
                 onClick={() => settle(true)}
-                className={`min-h-11 rounded-lg px-4 text-sm font-medium ${
-                  options.type === 'danger' ? 'bg-danger text-on-danger hover:bg-danger/90' : 'bg-primary text-[#111827] hover:bg-primary-hover'
+                className={`min-h-11 rounded-lg px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  options.type === 'danger' ? 'bg-danger text-on-danger hover:opacity-90' : 'bg-primary text-on-primary hover:bg-primary-hover'
                 }`}
               >
                 {options.confirmText || 'Confirm'}

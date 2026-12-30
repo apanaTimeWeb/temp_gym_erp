@@ -20,58 +20,46 @@ export interface MetricCardProps {
 
 const TONE_STYLES = {
   primary: {
-    border: 'border-border dark:border-orange-500/35 hover:border-orange-400/75',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#2B1513] dark:via-[#141B2D] dark:to-[#0C1220]',
-    topBar: 'from-[#FF5A1F] via-[#FB923C] to-transparent',
-    glow: 'bg-orange-500',
-    stroke: '#FF5A1F',
-    pill: 'bg-primary-subtle border border-orange-500/35 text-primary dark:text-orange-400',
-    shadow: 'hover:shadow-[0_12px_32px_rgba(255,90,31,0.16)]',
+    border: 'border-border hover:border-border-focus',
+    surface: 'bg-card',
+    topBar: 'bg-primary',
+    stroke: 'var(--chart-primary)',
+    pill: 'bg-primary-subtle border border-border text-primary-text',
   },
   success: {
-    border: 'border-border dark:border-emerald-500/35 hover:border-emerald-400/75',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#121E2D] dark:to-[#0C1220]',
-    topBar: 'from-[#10B981] via-[#34D399] to-transparent',
-    glow: 'bg-emerald-400',
-    stroke: '#34D399',
-    pill: 'bg-success-bg border border-emerald-500/35 text-success dark:text-emerald-400',
-    shadow: 'hover:shadow-[0_12px_32px_rgba(16,185,129,0.16)]',
+    border: 'border-border hover:border-success',
+    surface: 'bg-card',
+    topBar: 'bg-success',
+    stroke: 'var(--chart-success)',
+    pill: 'bg-success-bg border border-border text-success-text',
   },
   warning: {
-    border: 'border-border dark:border-amber-500/35 hover:border-amber-400/75',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#151B2C] dark:to-[#0C1220]',
-    topBar: 'from-[#F59E0B] via-[#FACC15] to-transparent',
-    glow: 'bg-amber-400',
-    stroke: '#FBBF24',
-    pill: 'bg-warning-bg border border-amber-500/35 text-warning dark:text-amber-400',
-    shadow: 'hover:shadow-[0_12px_32px_rgba(245,158,11,0.16)]',
+    border: 'border-border hover:border-warning',
+    surface: 'bg-card',
+    topBar: 'bg-warning',
+    stroke: 'var(--chart-warning)',
+    pill: 'bg-warning-bg border border-border text-warning-text',
   },
   danger: {
-    border: 'border-border dark:border-rose-500/35 hover:border-rose-400/75',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#2B121B] dark:via-[#141B2D] dark:to-[#0C1220]',
-    topBar: 'from-[#F43F5E] via-[#FB7185] to-transparent',
-    glow: 'bg-rose-400',
-    stroke: '#FB7185',
-    pill: 'bg-danger-bg border border-rose-500/35 text-danger dark:text-rose-400',
-    shadow: 'hover:shadow-[0_12px_32px_rgba(244,63,94,0.16)]',
+    border: 'border-border hover:border-danger',
+    surface: 'bg-card',
+    topBar: 'bg-danger',
+    stroke: 'var(--chart-danger)',
+    pill: 'bg-danger-bg border border-border text-danger-text',
   },
   info: {
-    border: 'border-border dark:border-sky-500/35 hover:border-sky-400/75',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#131D2E] dark:to-[#0C1220]',
-    topBar: 'from-[#38BDF8] via-[#22D3EE] to-transparent',
-    glow: 'bg-sky-400',
-    stroke: '#38BDF8',
-    pill: 'bg-info-bg border border-sky-500/35 text-info dark:text-sky-400',
-    shadow: 'hover:shadow-[0_12px_32px_rgba(56,189,248,0.16)]',
+    border: 'border-border hover:border-info',
+    surface: 'bg-card',
+    topBar: 'bg-info',
+    stroke: 'var(--chart-info)',
+    pill: 'bg-info-bg border border-border text-info-text',
   },
   default: {
-    border: 'border-border dark:border-indigo-500/30 hover:border-indigo-400/65',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#161B33] dark:via-[#12192B] dark:to-[#0C1220]',
-    topBar: 'from-[#818CF8] via-[#38BDF8] to-transparent',
-    glow: 'bg-indigo-400',
-    stroke: '#818CF8',
-    pill: 'bg-surface-hover border border-border dark:border-white/15 text-secondary dark:text-slate-300',
-    shadow: 'hover:shadow-[0_12px_32px_rgba(99,102,241,0.14)]',
+    border: 'border-border hover:border-border-focus',
+    surface: 'bg-card',
+    topBar: 'bg-chart-secondary',
+    stroke: 'var(--chart-secondary)',
+    pill: 'bg-surface-hover border border-border text-text-secondary',
   },
 } as const;
 
@@ -108,11 +96,10 @@ export function MetricCard({
             }
           : undefined
       }
-      className={`relative overflow-hidden h-full min-w-0 rounded-2xl border p-5 shadow-card flex flex-col justify-between ${accent.surface} ${accent.border} ${accent.shadow} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${onClick || href ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page' : ''} ${className}`}
+      className={`relative overflow-hidden h-full min-w-0 rounded-2xl border p-5 shadow-card flex flex-col justify-between ${accent.surface} ${accent.border} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${onClick || href ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page' : ''} ${className}`}
       data-testid={dataTestId || testId}
     >
-      <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${accent.topBar}`} />
-      <span aria-hidden="true" className={`pointer-events-none absolute -right-6 -bottom-6 h-24 w-24 rounded-full blur-2xl opacity-15 ${accent.glow}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${accent.topBar}`} />
       <svg aria-hidden="true" viewBox="0 0 150 45" className="pointer-events-none absolute bottom-0 right-0 h-14 w-32 opacity-20">
         <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke={accent.stroke} strokeWidth="2.5" strokeLinecap="round" />
       </svg>
@@ -128,7 +115,7 @@ export function MetricCard({
         )}
       </div>
       {displaySubtitle && (
-        <p className="relative mt-3 pt-2.5 border-t border-border/60 dark:border-white/10 break-words text-xs font-medium text-text-secondary">{displaySubtitle}</p>
+        <p className="relative mt-3 pt-2.5 border-t border-border break-words text-xs font-medium text-text-secondary">{displaySubtitle}</p>
       )}
     </article>
   );

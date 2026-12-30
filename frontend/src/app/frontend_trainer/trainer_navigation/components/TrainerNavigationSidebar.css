@@ -93,167 +93,76 @@
   color: var(--primary-text);
 }
 
-/* Group accent tones */
-[data-nav-tone="TEXT_NAV_OVERVIEW"] {
-  --nav-icon-color: #ff6b35;
-  --nav-icon-bg: rgba(255, 107, 53, 0.14);
-  --nav-active-bg: rgba(255, 107, 53, 0.22);
-  --nav-active-shadow: 0 0 12px rgba(255, 107, 53, 0.35);
-}
-
-[data-nav-tone="TEXT_NAV_MEMBERS"] {
-  --nav-icon-color: #10b981;
-  --nav-icon-bg: rgba(16, 185, 129, 0.14);
-  --nav-active-bg: rgba(16, 185, 129, 0.22);
-  --nav-active-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
-}
-
-[data-nav-tone="TEXT_NAV_COACHING"] {
-  --nav-icon-color: #0284c7;
-  --nav-icon-bg: rgba(2, 132, 199, 0.14);
-  --nav-active-bg: rgba(2, 132, 199, 0.22);
-  --nav-active-shadow: 0 0 12px rgba(2, 132, 199, 0.35);
-}
-
-[data-nav-tone="TEXT_NAV_OPERATIONS"] {
-  --nav-icon-color: #4f46e5;
-  --nav-icon-bg: rgba(79, 70, 229, 0.14);
-  --nav-active-bg: rgba(79, 70, 229, 0.22);
-  --nav-active-shadow: 0 0 12px rgba(79, 70, 229, 0.35);
-}
-
-[data-nav-tone="TEXT_NAV_EARNINGS_DOMAIN"] {
-  --nav-icon-color: #ca8a04;
-  --nav-icon-bg: rgba(202, 138, 4, 0.14);
-  --nav-active-bg: rgba(202, 138, 4, 0.22);
-  --nav-active-shadow: 0 0 12px rgba(202, 138, 4, 0.35);
-}
-
-[data-nav-tone="TEXT_NAV_ACCOUNT"] {
-  --nav-icon-color: #c026d3;
-  --nav-icon-bg: rgba(192, 38, 211, 0.14);
-  --nav-active-bg: rgba(192, 38, 211, 0.22);
-  --nav-active-shadow: 0 0 12px rgba(192, 38, 211, 0.35);
-}
-
-/* Item accent tones */
+/* Group accent tones (derived solely from globals.css semantic tokens) */
+[data-nav-tone="TEXT_NAV_OVERVIEW"],
 [data-nav-tone="TEXT_NAV_DASHBOARD"] {
-  --nav-icon-color: #ff5a1f;
-  --nav-icon-bg: rgba(255, 90, 31, 0.14);
-  --nav-active-bg: rgba(255, 90, 31, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(255, 90, 31, 0.4);
+  --nav-icon-color: var(--primary);
+  --nav-icon-bg: var(--primary-subtle);
+  --nav-active-bg: var(--primary-subtle);
+  --nav-active-shadow: var(--shadow-card);
 }
 
-[data-nav-tone="TEXT_NAV_MY_MEMBERS"] {
-  --nav-icon-color: #059669;
-  --nav-icon-bg: rgba(5, 150, 105, 0.14);
-  --nav-active-bg: rgba(5, 150, 105, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(5, 150, 105, 0.38);
-}
-
-[data-nav-tone="NAV_MEMBER_NOTES"] {
-  --nav-icon-color: #0d9488;
-  --nav-icon-bg: rgba(13, 148, 136, 0.14);
-  --nav-active-bg: rgba(13, 148, 136, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(13, 148, 136, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_WORKOUT_EXERCISES"] {
-  --nav-icon-color: #ea580c;
-  --nav-icon-bg: rgba(234, 88, 12, 0.14);
-  --nav-active-bg: rgba(234, 88, 12, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(234, 88, 12, 0.38);
-}
-
-[data-nav-tone="NAV_COACHING_EXERCISES"] {
-  --nav-icon-color: #e11d48;
-  --nav-icon-bg: rgba(225, 29, 72, 0.14);
-  --nav-active-bg: rgba(225, 29, 72, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(225, 29, 72, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_DIET_LIBRARY"] {
-  --nav-icon-color: #65a30d;
-  --nav-icon-bg: rgba(101, 163, 13, 0.14);
-  --nav-active-bg: rgba(101, 163, 13, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(101, 163, 13, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_SESSIONS"] {
-  --nav-icon-color: #0891b2;
-  --nav-icon-bg: rgba(8, 145, 178, 0.14);
-  --nav-active-bg: rgba(8, 145, 178, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(8, 145, 178, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_PROGRESS_TRACKING"] {
-  --nav-icon-color: #9333ea;
-  --nav-icon-bg: rgba(147, 51, 234, 0.14);
-  --nav-active-bg: rgba(147, 51, 234, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(147, 51, 234, 0.38);
-}
-
-[data-nav-tone="NAV_COACHING_COMPARISON"] {
-  --nav-icon-color: #db2777;
-  --nav-icon-bg: rgba(219, 39, 119, 0.14);
-  --nav-active-bg: rgba(219, 39, 119, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(219, 39, 119, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_ATTENDANCE"] {
-  --nav-icon-color: #2563eb;
-  --nav-icon-bg: rgba(37, 99, 235, 0.14);
-  --nav-active-bg: rgba(37, 99, 235, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(37, 99, 235, 0.38);
-}
-
-[data-nav-tone="NAV_OPERATIONS_SELF_ATTENDANCE"] {
-  --nav-icon-color: #6366f1;
-  --nav-icon-bg: rgba(99, 102, 241, 0.14);
-  --nav-active-bg: rgba(99, 102, 241, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(99, 102, 241, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_SCHEDULE_LEAVES"] {
-  --nav-icon-color: #7c3aed;
-  --nav-icon-bg: rgba(124, 58, 237, 0.14);
-  --nav-active-bg: rgba(124, 58, 237, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(124, 58, 237, 0.38);
-}
-
-[data-nav-tone="NAV_OPERATIONS_LEAVES"] {
-  --nav-icon-color: #f43f5e;
-  --nav-icon-bg: rgba(244, 63, 94, 0.14);
-  --nav-active-bg: rgba(244, 63, 94, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(244, 63, 94, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_EARNINGS"] {
-  --nav-icon-color: #d97706;
-  --nav-icon-bg: rgba(217, 119, 6, 0.14);
-  --nav-active-bg: rgba(217, 119, 6, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(217, 119, 6, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_NOTIFICATIONS"] {
-  --nav-icon-color: #b45309;
-  --nav-icon-bg: rgba(180, 83, 9, 0.14);
-  --nav-active-bg: rgba(180, 83, 9, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(180, 83, 9, 0.38);
-}
-
-[data-nav-tone="TEXT_NAV_MY_PROFILE"] {
-  --nav-icon-color: #0e7490;
-  --nav-icon-bg: rgba(14, 116, 144, 0.14);
-  --nav-active-bg: rgba(14, 116, 144, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(14, 116, 144, 0.38);
-}
-
+[data-nav-tone="TEXT_NAV_MEMBERS"],
+[data-nav-tone="TEXT_NAV_MY_MEMBERS"],
 [data-nav-tone="NAV_ACCOUNT_SECURITY"] {
-  --nav-icon-color: #16a34a;
-  --nav-icon-bg: rgba(22, 163, 74, 0.14);
-  --nav-active-bg: rgba(22, 163, 74, 0.22);
-  --nav-active-shadow: 0 0 14px rgba(22, 163, 74, 0.38);
+  --nav-icon-color: var(--success-text);
+  --nav-icon-bg: var(--success-bg);
+  --nav-active-bg: var(--success-bg);
+  --nav-active-shadow: var(--shadow-card);
+}
+
+[data-nav-tone="NAV_MEMBER_NOTES"],
+[data-nav-tone="TEXT_NAV_DIET_LIBRARY"] {
+  --nav-icon-color: var(--pay-cash-text);
+  --nav-icon-bg: var(--pay-cash-bg);
+  --nav-active-bg: var(--pay-cash-bg);
+  --nav-active-shadow: var(--shadow-card);
+}
+
+[data-nav-tone="TEXT_NAV_COACHING"],
+[data-nav-tone="TEXT_NAV_ATTENDANCE"],
+[data-nav-tone="TEXT_NAV_SESSIONS"] {
+  --nav-icon-color: var(--info-text);
+  --nav-icon-bg: var(--info-bg);
+  --nav-active-bg: var(--info-bg);
+  --nav-active-shadow: var(--shadow-card);
+}
+
+[data-nav-tone="TEXT_NAV_OPERATIONS"],
+[data-nav-tone="NAV_OPERATIONS_SELF_ATTENDANCE"],
+[data-nav-tone="TEXT_NAV_MY_PROFILE"] {
+  --nav-icon-color: var(--pay-bank-text);
+  --nav-icon-bg: var(--pay-bank-bg);
+  --nav-active-bg: var(--pay-bank-bg);
+  --nav-active-shadow: var(--shadow-card);
+}
+
+[data-nav-tone="TEXT_NAV_EARNINGS_DOMAIN"],
+[data-nav-tone="TEXT_NAV_EARNINGS"],
+[data-nav-tone="TEXT_NAV_WORKOUT_EXERCISES"],
+[data-nav-tone="TEXT_NAV_NOTIFICATIONS"] {
+  --nav-icon-color: var(--warning-text);
+  --nav-icon-bg: var(--warning-bg);
+  --nav-active-bg: var(--warning-bg);
+  --nav-active-shadow: var(--shadow-card);
+}
+
+[data-nav-tone="TEXT_NAV_ACCOUNT"],
+[data-nav-tone="TEXT_NAV_PROGRESS_TRACKING"],
+[data-nav-tone="TEXT_NAV_SCHEDULE_LEAVES"] {
+  --nav-icon-color: var(--purple-text);
+  --nav-icon-bg: var(--purple-bg);
+  --nav-active-bg: var(--purple-bg);
+  --nav-active-shadow: var(--shadow-card);
+}
+
+[data-nav-tone="NAV_COACHING_EXERCISES"],
+[data-nav-tone="NAV_COACHING_COMPARISON"],
+[data-nav-tone="NAV_OPERATIONS_LEAVES"] {
+  --nav-icon-color: var(--danger-text);
+  --nav-icon-bg: var(--danger-bg);
+  --nav-active-bg: var(--danger-bg);
+  --nav-active-shadow: var(--shadow-card);
 }
 
 .trainer-nav-group-badge {

@@ -54,9 +54,9 @@ export default function ManagerPagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           aria-label="Previous page"
-          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-border bg-input p-1.5 text-sm text-text-primary transition-all hover:border-orange-500/40 hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-border bg-input p-1.5 text-sm text-text-primary motion-safe:transition-all hover:border-border-focus hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
         </button>
 
         {Array.from({ length: Math.min(5, Math.max(1, totalPages)) }, (_, i) => {
@@ -72,10 +72,10 @@ export default function ManagerPagination({
               onClick={() => onPageChange(pageNum)}
               aria-label={`Go to page ${pageNum}`}
               aria-current={isActive ? 'page' : undefined}
-              className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 isActive
-                  ? 'border border-orange-500/30 bg-primary text-on-primary shadow-sm shadow-orange-500/25'
-                  : 'border border-border bg-input text-text-primary hover:border-orange-500/40 hover:bg-surface-hover'
+                  ? 'border border-primary bg-primary text-on-primary shadow-card'
+                  : 'border border-border bg-input text-text-primary hover:border-border-focus hover:bg-surface-hover'
               }`}
             >
               {pageNum}
@@ -88,9 +88,9 @@ export default function ManagerPagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           aria-label="Next page"
-          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-border bg-input p-1.5 text-sm text-text-primary transition-all hover:border-orange-500/40 hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-border bg-input p-1.5 text-sm text-text-primary motion-safe:transition-all hover:border-border-focus hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     </nav>
