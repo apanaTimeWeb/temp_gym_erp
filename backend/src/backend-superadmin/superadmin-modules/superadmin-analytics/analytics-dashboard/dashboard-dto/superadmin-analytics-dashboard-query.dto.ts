@@ -42,4 +42,10 @@ export class SuperadminAnalyticsQueryDto {
   @IsString()
   @Matches(DATE_ONLY_PATTERN, { message: 'customEnd must be YYYY-MM-DD' })
   customEnd?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json' })
+  @Transform(trimString)
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag' = 'json';
 }

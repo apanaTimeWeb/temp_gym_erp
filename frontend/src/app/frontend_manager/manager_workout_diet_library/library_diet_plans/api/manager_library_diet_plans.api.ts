@@ -6,14 +6,14 @@ import type { ApiResponse } from '@/lib/api';
 
 
 
-import { dietPlanSchema, exerciseSchema } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/schemas/manager_library_diet_plans.schemas';
-import type { DietPlan, Exercise } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
+import { dietPlanSchema } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/schemas/manager_library_diet_plans.schemas';
+import type { DietPlan } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
 
 
 export type ManagerLibraryDietPlansListParams = Record<string, string>;
 
 /**
- * @description Provides the ManagerLibraryDietPlansApi implementation for the library module.
+ * @description Provides the ManagerLibraryDietPlansApi implementation for the library module (diet plans only; exercises live in canonical exercise_library).
  * @dependencies Module-local contracts and approved host infrastructure only (no cross-submodule imports).
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
@@ -30,23 +30,6 @@ function buildCleanQuery(params?: ManagerLibraryDietPlansListParams): string {
 }
 
 export const ManagerLibraryDietPlansApi = {
-  fetchExercises: async (params?: ManagerLibraryDietPlansListParams): Promise<ApiResponse<{ exercises: Exercise[]; total: number }>> => {
-    return apiFetch(`${MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE}${buildCleanQuery(params)}`, {
-      dataSchema: z.object({ exercises: z.array(exerciseSchema), total: z.number() }),
-    });
-  },
-  createExercise: async (body: Partial<Exercise>, idempotencyKey: string): Promise<ApiResponse<Exercise>> => apiFetch(
-    MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE,
-    { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: exerciseSchema },
-  ),
-  updateExercise: async (id: string, body: Partial<Exercise>, idempotencyKey: string): Promise<ApiResponse<Exercise>> => apiFetch(
-    MANAGER_LIBRARY_DIET_PLANS_API.EXERCISE_UPDATE(id),
-    { method: 'PATCH', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: exerciseSchema },
-  ),
-  deleteExercise: async (id: string, idempotencyKey: string): Promise<ApiResponse<{ id: string }>> => apiFetch(
-    MANAGER_LIBRARY_DIET_PLANS_API.EXERCISE_DELETE(id),
-    { method: 'DELETE', headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: z.object({ id: z.string() }) },
-  ),
   fetchDietPlans: async (params?: ManagerLibraryDietPlansListParams): Promise<ApiResponse<{ dietPlans: DietPlan[]; total: number }>> => {
     return apiFetch(`${MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE}${buildCleanQuery(params)}`, {
       dataSchema: z.object({ dietPlans: z.array(dietPlanSchema), total: z.number() }),

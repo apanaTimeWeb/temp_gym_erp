@@ -63,14 +63,14 @@ export default function AdminMembersDirectoryTable() {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-surface-highlight">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
               {MEMBER_TABLE_HEADER_KEYS.map((key, idx) => (
                 <th
                   key={key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                    idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                   }`}
                 >
                   {t(key)}
@@ -109,7 +109,7 @@ export default function AdminMembersDirectoryTable() {
                   <span className="text-sm text-text-primary">{m.branchName}</span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="text-sm text-text-primary">{m.planName}</span>
+                  <span className="text-sm text-text-primary">{displayValue(m.planName)}</span>
                 </td>
                 <td className="px-4 py-3">
                   <span className="text-sm text-text-primary whitespace-nowrap tabular-nums">
@@ -117,7 +117,7 @@ export default function AdminMembersDirectoryTable() {
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${MEMBER_STATUS_STYLES[m.status] ?? 'bg-input text-secondary'}`} data-testid="members-directory-members-directory-table-status-badge">
+                  <span className={`inline-flex w-fit items-center text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${MEMBER_STATUS_STYLES[m.status] ?? 'bg-input text-secondary'}`} data-testid="members-directory-members-directory-table-status-badge">
                     {t(MEMBER_STATUS_LABEL_KEYS[m.status] ?? m.status)}
                   </span>
                 </td>
@@ -136,7 +136,7 @@ export default function AdminMembersDirectoryTable() {
           </tbody>
         </table>
       </div>
-      <div className="border-t border-border p-4 bg-surface-highlight">
+      <div className="border-t border-border p-4 bg-floating">
         <AdminNavigationLayoutPagination
           currentPage={currentPage}
           totalPages={totalPages}

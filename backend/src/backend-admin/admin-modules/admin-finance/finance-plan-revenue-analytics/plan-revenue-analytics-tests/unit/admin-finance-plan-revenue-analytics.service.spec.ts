@@ -8,6 +8,8 @@ import { validate } from 'class-validator';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
+
 import {
   computeRenewalRate,
   resolvePlanRevenueWindow,
@@ -20,7 +22,6 @@ import {
 import { createPlanRevenueHarness } from '@/backend-admin/admin-modules/admin-finance/finance-plan-revenue-analytics/plan-revenue-analytics-tests/harness/finance-plan-revenue-analytics.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
 
 const GYM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const REQ_ID = '88888888-8888-4888-8888-888888888832';
@@ -30,15 +31,6 @@ const ACTOR: AuthenticatedActor = {
   deviceSessionId: '55555555-5555-4555-8555-555555555551',
   permVersion: 1,
 };
-
-function makeRes(): { res: Response; headers: Record<string, string> } {
-  const headers: Record<string, string> = {};
-  const res = {
-    status: jest.fn(() => res),
-    setHeader: jest.fn((k: string, v: string) => { headers[k] = v; return res; }),
-  } as unknown as Response;
-  return { res, headers };
-}
 
 describe('finance-plan-revenue-analytics Service & Controller', () => {
   it('resolves period windows and computes safe renewal rates', () => {
@@ -78,19 +70,19 @@ describe('finance-plan-revenue-analytics Service & Controller', () => {
       },
     ]);
 
-    const r1 = makeRes();
-    const res1 = await h.queryController.fetchPlanRevenue(ACTOR, { period: 'THIS_MONTH', sortKey: 'totalRevenue', sortDir: 'desc', page: 1, limit: 1 }, r1.res);
+    const res1 = await h.queryController.fetchPlanRevenue(ACTOR, { period: 'THIS_MONTH', sortKey: 'totalRevenue', sortDir: 'desc', page: 1, limit: 1 });
     const typed = res1 as Exclude<typeof res1, string>;
     expect(typed.data).toHaveLength(1);
     expect(typed.data[0]?.planName).toBe('Annual Gold');
     expect(typed.data[0]?.totalRevenueMinor).toBe('300000');
     expect(typed.data[0]?.renewalRate).toBe(50);
-    expect(typed.meta).toEqual({ page: 1, limit: 1, total: 2, totalPages: 2 });
+    expect(typed.meta).toEqual({ page: 1, limit: 1, total: 2, totalPages: 2, hasNextPage: true, hasPrevPage: false });
 
-    const r2 = makeRes();
-    const rag = await h.queryController.fetchPlanRevenue(ACTOR, { period: 'THIS_MONTH', search: 'gold', format: 'rag' }, r2.res);
+    const rag = await h.queryController.fetchPlanRevenue(ACTOR, { period: 'THIS_MONTH', search: 'gold', format: 'rag' });
     expect(h.readRepo.fetchPlanRevenueRows).toHaveBeenCalledTimes(1);
-    expect(r2.headers['Content-Type']).toBe('text/markdown; charset=utf-8');
+    const ragMapper = Reflect.getMetadata(RAG_RESPONSE_METADATA_KEY, h.queryController.fetchPlanRevenue) as ((v: unknown) => string) | undefined;
+    expect(typeof ragMapper).toBe('function');
+    expect(ragMapper?.(res1)).toContain('# Plan Revenue Analytics');
     expect(rag as string).toContain('# Plan Revenue Analytics');
     expect(rag as string).toContain('Annual Gold (GOLD): revenueMinor=300000 INR');
     expect(rag as string).not.toContain('Monthly Bronze');
@@ -98,10 +90,9 @@ describe('finance-plan-revenue-analytics Service & Controller', () => {
 
   it('rejects unauthenticated (401) and masks unexpected query errors (500)', async () => {
     const h = createPlanRevenueHarness(GYM_ID, REQ_ID);
-    const r = makeRes();
-    await expect(h.queryController.fetchPlanRevenue(undefined, {}, r.res)).rejects.toThrow(PlanRevenueUnauthenticatedException);
+    await expect(h.queryController.fetchPlanRevenue(undefined, {})).rejects.toThrow(PlanRevenueUnauthenticatedException);
     h.readRepo.fetchPlanRevenueRows.mockRejectedValueOnce(new Error('db fail'));
-    await expect(h.queryController.fetchPlanRevenue(ACTOR, {}, r.res)).rejects.toThrow(PlanRevenueQueryFailedException);
+    await expect(h.queryController.fetchPlanRevenue(ACTOR, {})).rejects.toThrow(PlanRevenueQueryFailedException);
     expect(new PlanRevenueQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
   });
 

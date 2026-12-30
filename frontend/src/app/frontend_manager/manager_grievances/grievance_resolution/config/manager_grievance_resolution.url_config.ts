@@ -5,8 +5,8 @@
  * @edge-case Dynamic resource paths encode resource identifiers as individual URL path segments.
  */
 const MANAGER_GRIEVANCE_RESOLUTION_PAGES_HOME_URL = '/frontend_manager/manager_grievances/grievance_resolution';
-const MANAGER_GRIEVANCE_RESOLUTION_BACKEND_API_BASE_URL = '/manager/grievance';
-const MANAGER_GRIEVANCE_RESOLUTION_BACKEND_API_RESOLVE_URL = (id: string) => `/manager/grievance/${encodeURIComponent(id)}/resolve`;
+const MANAGER_GRIEVANCE_RESOLUTION_BACKEND_API_BASE_URL = '/api/v1/manager/grievance';
+const MANAGER_GRIEVANCE_RESOLUTION_BACKEND_API_RESOLVE_URL = (id: string) => `/api/v1/manager/grievance/${encodeURIComponent(id)}/resolve`;
 
 export const MANAGER_GRIEVANCE_RESOLUTION_ROUTES = {
   PAGES: {

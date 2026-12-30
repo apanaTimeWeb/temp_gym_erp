@@ -89,7 +89,7 @@ export function ManagerExpenseRegisterAndReportingContent() {
               data-testid={`manager_expenses-expenses-managerexpensescontent-button-add-expense-${mapIndex}`}
               onClick={() => setActiveTab(id)}
               onKeyDown={(event) => handleTabKeyDown(event, id)}
-              className={`min-h-11 min-w-11 whitespace-nowrap px-4 py-2 text-sm font-semibold rounded-xl motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer ${
+              className={`shrink-0 min-h-11 min-w-11 whitespace-nowrap px-4 py-2 text-sm font-semibold rounded-xl motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer ${
                 activeTab === id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'

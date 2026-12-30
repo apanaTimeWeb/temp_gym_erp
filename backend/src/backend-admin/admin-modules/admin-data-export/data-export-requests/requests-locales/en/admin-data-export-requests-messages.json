@@ -1,7 +1,8 @@
 {
   "messages": {
     "data_export_requests": {
-      "queued": "Data export request queued successfully."
+      "queued": "Data export request queued successfully.",
+      "branches_fetched": "Branches loaded successfully."
     }
   }
 }

@@ -129,13 +129,13 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
         <div role="region" tabIndex={0} aria-label={t('PAYROLL_LEDGER_ARIA_PAYROLL_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <ManagerInfrastructureResponsiveTable labels={[...PAYROLL_TABLE_HEADERS, t('COPY_ACTIONS_1')]}>
             <table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border text-text-secondary">
+              <thead className="sticky top-0 z-10 bg-floating border-b border-border text-text-secondary">
                 <tr>
                   {PAYROLL_TABLE_HEADERS.map((h, idx) => (
                     <th
                       key={h}
                       className={`text-xs font-bold uppercase tracking-wider px-3 py-3.5 whitespace-nowrap ${
-                        idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border text-start' : ['Base Salary', 'Net Payable', 'Paid Amount', 'Pending'].includes(h) ? 'text-end' : 'text-start'
+                        idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border text-start' : ['Base Salary', 'Net Payable', 'Paid Amount', 'Pending'].includes(h) ? 'text-end' : 'text-start'
                       }`}
                     >
                       {h}
@@ -149,7 +149,7 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
               const staffLabel = p.staff?.name || t('TEXT_STAFF_LABEL_FALLBACK', { id: p.staffId });
               return (
               <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border px-3 py-3 whitespace-nowrap">
+                <td className="md:sticky md:start-0 md:z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors md:border-e md:border-border px-3 py-3 whitespace-nowrap">
                   <div className="flex items-center gap-2">
                     <div>
                       <p className="text-sm font-medium text-text-primary">

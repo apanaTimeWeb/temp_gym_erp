@@ -44,7 +44,7 @@ export function AdminGymsComparisonCharts({
                   <span className="text-success-text shrink-0 tabular-nums">{formatted}</span>
                 </div>
                 <svg
-                  className="h-3 w-full overflow-hidden rounded-full bg-surface-highlight"
+                  className="h-3 w-full overflow-hidden rounded-full bg-input"
                   role="img"
                   aria-label={`${branch.name}: ${formatted} (${pct}%)`}
                 >
@@ -61,7 +61,7 @@ export function AdminGymsComparisonCharts({
           </div>
           {branches.map((branch) => {
             const pct = maxMembers > 0 ? Math.min(100, Math.max(0, Math.round((branch.studentsCount / maxMembers) * 100))) : 0;
-            const membersLabel = t('admin_gyms_comparison.kpi_members_value', { count: branch.studentsCount });
+            const membersLabel = t(branch.studentsCount === 1 ? 'admin_gyms_comparison.kpi_members_value_one' : 'admin_gyms_comparison.kpi_members_value', { count: branch.studentsCount });
             return (
               <div key={branch.id} className="space-y-1">
                 <div className="flex justify-between gap-2 text-xs font-semibold">
@@ -69,7 +69,7 @@ export function AdminGymsComparisonCharts({
                   <span className="text-text-primary shrink-0 tabular-nums">{membersLabel}</span>
                 </div>
                 <svg
-                  className="h-3 w-full overflow-hidden rounded-full bg-surface-highlight"
+                  className="h-3 w-full overflow-hidden rounded-full bg-input"
                   role="img"
                   aria-label={`${branch.name}: ${membersLabel} (${pct}%)`}
                 >

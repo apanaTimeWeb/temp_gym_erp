@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api';
 import { AdminFinancePayrollManagementApiResponseError, adminFinancePayrollManagementApiFetch, applyAdminFinancePayrollManagementApiValidationErrors } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementApiResponse';
+import { staffSchema } from '@/app/frontend_admin/admin_finance/finance_payroll_management/schemas/AdminFinancePayrollManagementSchemas';
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 
@@ -126,5 +127,35 @@ describe('AdminFinancePayrollManagement API envelope contract', () => {
       statusCode: 502,
       requestId: 'bad-schema-payload',
     });
+  });
+
+  it.each(['MONTHLY', 'DAILY'] as const)('accepts live backend SCREAMING_SNAKE_CASE salaryType %s in staffSchema (BUG-0121)', (salaryType) => {
+    const parsed = staffSchema.safeParse({
+      id: 'c2000000-0000-4000-8000-000000000001',
+      employeeId: 'EMP-P1-001',
+      name: 'Rohan Mehta',
+      email: 'rohan.staff@phase1.test',
+      phone: '9820000001',
+      role: 'MANAGER',
+      salary: 4500000,
+      currency: 'INR',
+      branch: 'Bandra Flagship',
+      primaryBranchId: 'b1000000-0000-4000-8000-000000000001',
+      assignedBranches: ['b1000000-0000-4000-8000-000000000001'],
+      gender: 'OTHER',
+      advanceSalary: 0,
+      currentDue: 0,
+      joinDate: '2026-01-14',
+      joiningDate: '2026-01-14',
+      isActive: true,
+      status: 'ACTIVE',
+      salaryType,
+      certifications: [],
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.salary).toBe(4500000);
+      expect(parsed.data.salaryType).toBe(salaryType === 'MONTHLY' ? 'Monthly' : 'Daily');
+    }
   });
 });

@@ -10,23 +10,20 @@ import { SUPERADMIN_JOBS_STATUS_CODES } from '@/app/frontend_superadmin/superadm
 import { useSuperadminSystemOpsJobsPage } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/hooks/useSuperadminSystemOpsJobsPage';
 
 
-const setParamMock = vi.fn();
+const replaceMock = vi.fn();
 let currentParams: Record<string, string> = {};
 
-vi.mock('@/hooks/useUrlState', () => ({
-    useUrlState: vi.fn(() => ({
-        getParam: (key: string, fallback: string) => currentParams[key] ?? fallback,
-        setParam: (key: string, value: string) => {
-            currentParams[key] = value;
-            setParamMock(key, value);
-        },
-    })),
-}));
-
 vi.mock('next/navigation', () => ({
-    useRouter: vi.fn(() => ({ replace: vi.fn(), push: vi.fn() })),
+    useRouter: vi.fn(() => ({
+        replace: (url: string, opts?: unknown) => {
+            replaceMock(url, opts);
+            const qs = url.includes('?') ? url.split('?')[1] : '';
+            currentParams = Object.fromEntries(new URLSearchParams(qs).entries());
+        },
+        push: vi.fn(),
+    })),
     usePathname: vi.fn(() => '/superadmin/system-ops/jobs'),
-    useSearchParams: vi.fn(() => new URLSearchParams()),
+    useSearchParams: vi.fn(() => new URLSearchParams(currentParams)),
 }));
 
 vi.mock('next-intl', () => ({
@@ -132,8 +129,7 @@ describe('useSuperadminSystemOpsJobsPage', () => {
 
         act(() => result.current.setStatusFilter(SUPERADMIN_JOBS_STATUS_CODES.FAILED));
 
-        expect(setParamMock).toHaveBeenCalledWith('statusFilter', SUPERADMIN_JOBS_STATUS_CODES.FAILED);
-        expect(setParamMock).toHaveBeenCalledWith('page', '1');
+        expect(replaceMock).toHaveBeenCalledWith(`/superadmin/system-ops/jobs?statusFilter=${SUPERADMIN_JOBS_STATUS_CODES.FAILED}&page=1`, { scroll: false });
 
         rerender();
         await waitFor(() => expect(jobsApi.fetchJobs).toHaveBeenCalledWith({
@@ -148,7 +144,7 @@ describe('useSuperadminSystemOpsJobsPage', () => {
         await waitFor(() => expect(result.current.isPending).toBe(false));
 
         act(() => result.current.setQueueFilter('export'));
-        expect(setParamMock).toHaveBeenCalledWith('queueFilter', 'export');
+        expect(replaceMock).toHaveBeenCalledWith('/superadmin/system-ops/jobs?queueFilter=export&page=1', { scroll: false });
 
         rerender();
         await waitFor(() => expect(jobsApi.fetchJobs).toHaveBeenCalledWith({

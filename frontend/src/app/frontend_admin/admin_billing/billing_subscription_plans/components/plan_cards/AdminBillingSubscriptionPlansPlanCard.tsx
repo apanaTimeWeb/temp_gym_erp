@@ -40,9 +40,15 @@ export default function AdminSubscriptionsManagementPlanCard({ plan, onUpgrade, 
         <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${style?.bg ?? ''} ${style?.text ?? ''}`} data-testid={`subscriptions-management-subscriptions-management-plan-card-tier-badge-${plan.id}`}>{plan.name}</span>
         <div className="mt-3">
           <span className="text-3xl font-bold text-text-primary tabular-nums">{fmt(plan.monthlyPrice)}</span>
-          {plan.monthlyPrice > 0 && <span className="text-secondary text-sm">{t('subscriptions.AdminSubscriptionsPlanCard.text_ab0cc39294')}</span>}
+          {plan.monthlyPrice > 0 && (
+            <span className="text-secondary text-sm">
+              {plan.billingCycle === 'annual'
+                ? t('subscriptions.AdminSubscriptionsPlanCard.text_perYear')
+                : t('subscriptions.AdminSubscriptionsPlanCard.text_ab0cc39294')}
+            </span>
+          )}
         </div>
-        {plan.monthlyPrice > 0 && (
+        {plan.monthlyPrice > 0 && plan.annualPrice > 0 && plan.billingCycle !== 'annual' && (
           <p className="text-xs text-success-text mt-1">{t('subscriptions.AdminSubscriptionsPlanCard.text_1758356db2')} {fmt(plan.annualPrice)}{t('subscriptions.AdminSubscriptionsPlanCard.text_6f3c17a871')}</p>
         )}
       </div>

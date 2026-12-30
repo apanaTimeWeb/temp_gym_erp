@@ -36,14 +36,14 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
       {data.webhooks.length === 0 ? <SuperadminPlatformConfigurationIntegrationsWebhooksEmptyState /> : data.webhooks.map(item => (<div key={item.id} className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
-              <Webhook size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />
+              <Webhook size={18} strokeWidth={2} className="shrink-0 text-text-secondary" aria-hidden="true" />
               <Tooltip content={item.event}>
                 <span className="max-w-52 truncate font-medium text-text-primary">
                   {item.event}
                 </span>
               </Tooltip>
             </div>
-            <span data-testid={`superadmin_platform_configuration_integrations-connection-status-${item.id}`} className={`rounded-full px-2 py-1 text-xs font-semibold ${getSuperadminPlatformConfigurationIntegrationsStatusBadgeClasses(item.status)}`}>
+            <span data-testid={`superadmin_platform_configuration_integrations-connection-status-${item.id}`} className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${getSuperadminPlatformConfigurationIntegrationsStatusBadgeClasses(item.status)}`}>
               {statusLabel(item.status)}
             </span>
           </div>
@@ -52,14 +52,10 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
               {item.integration}
             </span>
             <span>
-              {formatNumber(item.attempts)}
-
-              {t('ui.tries_023ffa8')}
+              {`${formatNumber(item.attempts)} ${t('ui.tries_023ffa8')}`}
             </span>
             <span>
-              {formatNumber(item.latency)}
-
-              {t('ui.ms_2cb23f0')}
+              {`${formatNumber(item.latency)} ${t('ui.ms_2cb23f0')}`}
             </span>
           </div>
         </div>))}
@@ -81,15 +77,15 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
       {data.keys.length === 0 ? <SuperadminPlatformConfigurationIntegrationsDeveloperAccessEmptyState /> : data.keys.map(item => (<div key={item.id} className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
-              <KeyRound size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
-              <div className="min-w-0">
-                <Tooltip content={item.label}>
-                  <p className="max-w-40 truncate font-medium text-text-primary">
+              <KeyRound size={18} strokeWidth={2} className="shrink-0 text-primary-text" aria-hidden="true" />
+              <div className="flex min-w-0 flex-col">
+                <Tooltip content={item.label} className="max-w-full">
+                  <p className="max-w-48 truncate font-medium text-text-primary">
                     {item.label}
                   </p>
                 </Tooltip>
-                <Tooltip content={item.tenant}>
-                  <p className="max-w-40 truncate text-xs text-text-secondary">
+                <Tooltip content={item.tenant} className="max-w-full">
+                  <p className="max-w-48 truncate text-xs text-text-secondary">
                     {item.tenant}
                   </p>
                 </Tooltip>

@@ -41,7 +41,7 @@ export default function AdminSubscriptionsManagementInvoices() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4 bg-surface-highlight">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4 bg-floating">
         <div className="flex items-center gap-2">
           <FileText size={18} className="text-primary-text" aria-hidden="true" strokeWidth={2} />
           <h3 className="text-sm font-semibold text-text-primary">{t('subscriptions.admin_billing_subscription_invoices.text_50d038cf02')}</h3>
@@ -91,9 +91,9 @@ export default function AdminSubscriptionsManagementInvoices() {
         />
       ) : (
         <>
-          <div className="max-h-160 overflow-auto">
-            <table data-admin-responsive-table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border">
+          <div className="md:max-h-160 md:overflow-auto">
+            <table data-admin-responsive-table className="w-full text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+              <thead className="sticky top-0 z-10 bg-floating border-b border-border">
                 <tr>
                   {[
                     'subscriptions.admin_billing_subscription_invoices.invoice',
@@ -108,7 +108,7 @@ export default function AdminSubscriptionsManagementInvoices() {
                       key={header || 'actions'}
                       scope="col"
                       className={`whitespace-nowrap px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary ${
-                        idx === 0 ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border' : ''
+                        idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                       } ${idx === 6 ? 'text-end' : ''}`}
                     >
                       {header ? t(header) : <span className="sr-only">{t('subscriptions.admin_billing_subscription_invoices.actions')}</span>}
@@ -123,7 +123,7 @@ export default function AdminSubscriptionsManagementInvoices() {
 
                   return (
                     <tr key={invoice.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                      <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-bold text-text-primary">
+                      <td className="max-md:static sticky start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-4 py-3 text-sm font-bold text-text-primary">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono">{displayValue(invoice.invoiceNo)}</span>
                           <CopyButton text={invoice.invoiceNo} label={invoice.invoiceNo} />
@@ -135,7 +135,7 @@ export default function AdminSubscriptionsManagementInvoices() {
                       <td className="px-4 py-3 text-sm text-text-primary">
                         <Link
                           href={ADMIN_SUBSCRIPTIONS_ROUTES.plans}
-                          className="inline-flex min-h-11 items-center text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                          className="inline-flex md:min-h-11 items-center text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                           title={t('subscriptions.admin_billing_subscription_invoices.manageSubscriptionPlans')}
                         >
                           {displayValue(invoice.planName)}
@@ -147,14 +147,14 @@ export default function AdminSubscriptionsManagementInvoices() {
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-semibold ${statusStyle.backgroundClass} ${statusStyle.textClass}`}
+                          className={`inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-semibold ${statusStyle.backgroundClass} ${statusStyle.textClass}`}
                           data-testid={`subscriptions-management-subscriptions-management-invoices-status-badge-${invoice.id}`}
                         >
                           {renderInvoiceStatusIcon(invoice.status)}
                           {t(statusStyle.labelKey)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-end">
+                      <td className="px-4 py-3 text-start md:text-end">
                         <button
                           type="button"
                           onClick={() => { if (safeInvoicePdfUrl) window.open(invoice.pdfUrl, '_blank', 'noopener,noreferrer'); }}
@@ -173,7 +173,7 @@ export default function AdminSubscriptionsManagementInvoices() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-border px-4 py-3 bg-surface-highlight">
+          <div className="border-t border-border px-4 py-3 bg-floating">
             <AdminNavigationLayoutPagination
               currentPage={currentInvoicePage}
               totalPages={invoiceTotalPages}

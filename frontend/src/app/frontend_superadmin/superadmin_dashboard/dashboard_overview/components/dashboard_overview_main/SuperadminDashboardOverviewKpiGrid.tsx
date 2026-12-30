@@ -162,17 +162,15 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
             key={card.id}
             href={card.href}
             data-testid={`superadmin-dashboard-kpi-${card.id}`}
-            className={`relative overflow-hidden min-w-0 rounded-2xl p-5 shadow-card border border-border bg-card flex flex-col justify-between ${accent.hoverBorder} motion-safe:hover:-translate-y-0.5 motion-safe:transition-all motion-safe:duration-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
+            className={`relative overflow-hidden min-w-0 rounded-2xl p-4 sm:p-5 shadow-card border border-border bg-card flex flex-col justify-between ${accent.hoverBorder} motion-safe:hover:-translate-y-0.5 motion-safe:transition-all motion-safe:duration-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
           >
-            <div className="relative flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <span className="block text-text-secondary font-semibold text-xs uppercase tracking-wider truncate" title={card.label}>{card.label}</span>
-                <div className="text-2xl font-extrabold text-text-primary tabular-nums mt-2 truncate">{card.value}</div>
-              </div>
-              <div className={`p-2.5 rounded-xl border border-border flex items-center justify-center shrink-0 ${accent.badge}`}>
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+            <div className="relative flex items-start justify-between gap-2">
+              <span className="min-w-0 flex-1 text-text-secondary font-semibold text-xs uppercase tracking-wider leading-snug line-clamp-2" title={card.label}>{card.label}</span>
+              <div className={`p-2 rounded-xl border border-border flex items-center justify-center shrink-0 ${accent.badge}`}>
+                <Icon size={16} strokeWidth={2} aria-hidden="true" />
               </div>
             </div>
+            <div className="relative text-xl xl:text-2xl font-extrabold text-text-primary tabular-nums mt-3 whitespace-nowrap">{card.value}</div>
             {card.trend && (
               <p className={`relative text-xs mt-3 pt-2.5 border-t border-border font-medium ${card.trendUp ? 'text-success-text' : 'text-danger-text'}`}>
                 {card.trendUp ? '↑' : '↓'} {card.trend}

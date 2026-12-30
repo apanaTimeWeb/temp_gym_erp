@@ -77,6 +77,35 @@ describe('AdminBillingSubscriptionPlansPlanCard & PlanCards regressions', () => 
     expect(screen.getByTestId('admin_subscriptions-admin_subscriptions-plan-card-navigate').getAttribute('href')).toBe('mailto:sales@gymsmart.in');
   });
 
+  it('hides annual comparison when annualPrice is 0 and renders /year for ANNUAL billingCycle (BUG-0105)', () => {
+    const onUpgrade = vi.fn();
+    const { rerender } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminSubscriptionsManagementPlanCard
+          plan={{ ...MOCK_SAAS_PLANS[0]!, billingCycle: 'monthly', monthlyPrice: 299950, annualPrice: 0 }}
+          onUpgrade={onUpgrade}
+          upgrading={false}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('/month')).toBeTruthy();
+    expect(screen.queryByText(/Custom\/year/)).toBeNull();
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminSubscriptionsManagementPlanCard
+          plan={{ ...MOCK_SAAS_PLANS[3]!, billingCycle: 'annual', monthlyPrice: 11999900, annualPrice: 0 }}
+          onUpgrade={onUpgrade}
+          upgrading={false}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('₹119,999.00')).toBeTruthy();
+    expect(screen.getByText('/year')).toBeTruthy();
+    expect(screen.queryByText('/month')).toBeNull();
+    expect(screen.queryByText(/save 2 months/)).toBeNull();
+  });
+
   it('renders accessible skeleton plan cards while pending', () => {
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>

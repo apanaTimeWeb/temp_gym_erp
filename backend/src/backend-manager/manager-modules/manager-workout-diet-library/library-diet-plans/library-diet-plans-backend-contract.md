@@ -5,4 +5,4 @@
 - `PATCH /api/v1/manager/library/diet-plans/:id` (`Idempotency-Key`) -> `200 DietPlanWire` (`deletionRequested: false` clears `deletionReason`)
 - `DELETE /api/v1/manager/library/diet-plans/:id` (`Idempotency-Key`) -> `200 { id: string }` (`409 LIBRARY.DIET_PLAN.IN_USE` if actively assigned)
 - Events: `LIBRARY.DIET_PLAN.CREATED`, `LIBRARY.DIET_PLAN.UPDATED`, `LIBRARY.DIET_PLAN.DELETED`
-- Unresolved `CONTRACT_CONFLICT`: `/api/v1/manager/library/exercises` overlaps canonical sibling `/api/v1/manager/workouts/exercises` (not duplicated here per Rule 39A).
+- Resolved `CONTRACT_CONFLICT` (`BUG-0223`, Rule 39A): duplicate `Exercises` tab & dead `/api/v1/manager/library/exercises` calls were removed from `#30` FE per owner approval; `#30` links directly to canonical sibling `#29` (`/frontend_manager/manager_workout_diet_library/exercise_library` -> `/api/v1/manager/workouts/exercises`).

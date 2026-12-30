@@ -50,13 +50,13 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <div className="border-b border-border px-5 py-3 bg-surface-highlight">
+      <div className="border-b border-border px-5 py-3 bg-floating">
         <p className="text-sm font-semibold text-text-primary">{t('payouts.admin_payouts_pnl_statement.text_587bef7062')}</p>
         <p className="mt-0.5 text-xs text-secondary">{t('payouts.admin_payouts_pnl_statement.text_b968ad7e9b')}</p>
       </div>
-      <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-240 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-sidebar">
+      <div className="md:max-h-160 md:overflow-auto">
+        <table data-admin-responsive-table className="w-full md:min-w-240 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
               {headers.map((header, idx) => (
                 <th
@@ -64,7 +64,7 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
                   scope="col"
                   aria-sort={logic.pnlSortKey === header.key ? (logic.pnlSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary ${
-                    idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : idx >= 2 ? 'text-end' : 'text-start'
+                    idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border text-start' : idx >= 2 ? 'text-end' : 'text-start'
                   }`}
                 >
                   <button
@@ -94,8 +94,8 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
             ) : (
               logic.pnlData.map((row) => (
                 <tr key={`${row.gymId}-${row.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                  <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
-                    <div className="flex items-center gap-1.5">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-medium text-text-primary">
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <span>{row.gymName}</span>
                       <CopyButton text={row.gymName} label={row.gymName} />
                     </div>

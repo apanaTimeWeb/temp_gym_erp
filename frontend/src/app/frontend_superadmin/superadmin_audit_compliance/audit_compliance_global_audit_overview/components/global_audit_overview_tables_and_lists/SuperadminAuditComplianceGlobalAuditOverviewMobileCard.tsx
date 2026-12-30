@@ -34,7 +34,7 @@ export function SuperadminAuditComplianceGlobalAuditOverviewMobileCard({
         <h3 className="text-sm font-bold text-text-primary">{displayValue(log.action)}</h3>
         <div className="mt-1 flex items-center gap-1.5">
           <span className="break-all font-mono text-xs text-text-primary">{displayValue(log.resource)}</span>
-          {log.resource ? (
+          {log.resource && log.resource.trim() !== '—' ? (
             <CopyButton
               value={log.resource}
               label={t('ui.copy_resource_label', { resource: log.resource })}
@@ -60,7 +60,7 @@ export function SuperadminAuditComplianceGlobalAuditOverviewMobileCard({
           <dt className="text-text-secondary">{t('ui.origin_ip_label')}</dt>
           <dd className="mt-0.5 flex items-center gap-1.5 font-mono text-text-secondary">
             <span>{displayValue(log.ipAddress)}</span>
-            {log.ipAddress ? (
+            {log.ipAddress && log.ipAddress.trim() !== '—' ? (
               <CopyButton value={log.ipAddress} label={t('ui.copy_ip_label', { ip: log.ipAddress })} />
             ) : null}
           </dd>

@@ -64,10 +64,10 @@ export default function AdminAttendanceReportsTable() {
         <div className="px-5 py-4 border-b border-border">
           <h2 className="text-section-title font-semibold text-text-primary">{t('reports.admin_reports_attendance.text_aff29fd842')}</h2>
         </div>
-        <div className="max-h-96 overflow-x-auto overflow-y-auto">
+        <div className="md:max-h-96 md:overflow-auto">
           <table data-admin-responsive-table className="w-full text-start border-collapse text-xs sm:text-sm">
-            <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
-              <tr className="bg-surface-highlight">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border shadow-card">
+              <tr>
                 {headers.map((header, index) => {
                   const isFirst = index === 0;
                   return (
@@ -75,7 +75,7 @@ export default function AdminAttendanceReportsTable() {
                       key={header.key}
                       scope="col"
                       className={`px-5 py-3 text-start text-table-header font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                        isFirst ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border' : ''
+                        isFirst ? 'max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border' : ''
                       }`}
                       aria-sort={sortKey === header.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     >
@@ -107,11 +107,11 @@ export default function AdminAttendanceReportsTable() {
               ) : (
                 rows.map((row) => (
                   <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-4 text-sm font-semibold text-text-primary whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
+                    <td data-label={headers[0].label} className="max-md:static md:sticky md:start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-5 py-4 text-sm font-semibold text-text-primary md:whitespace-nowrap">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <Link
                           href={ADMIN_ATTENDANCE_REPORTS_ROUTES.GYMS_BRANCHES_DIRECTORY(row.gymName)}
-                          className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                          className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded break-words"
                           title={t('reports.admin_reports_attendance.viewGymTitle', { gym: row.gymName })}
                         >
                           {displayValue(row.gymName)}
@@ -123,11 +123,11 @@ export default function AdminAttendanceReportsTable() {
                         />
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">
+                    <td data-label={headers[1].label} className="px-5 py-4 text-sm text-text-primary md:whitespace-nowrap">
                       {Number.isFinite(row.avgDailyAttendance) ? formatNumber(row.avgDailyAttendance, locale) : displayValue(row.avgDailyAttendance)}
                     </td>
-                    <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">{formatNumber(row.totalCheckIns, locale)}</td>
-                    <td className="px-5 py-4 whitespace-nowrap">
+                    <td data-label={headers[2].label} className="px-5 py-4 text-sm text-text-primary md:whitespace-nowrap">{formatNumber(row.totalCheckIns, locale)}</td>
+                    <td data-label={headers[3].label} className="px-5 py-4 md:whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <div className="flex-1 min-w-20 max-w-24">
                           <AdminAttendanceReportsProgressBar
@@ -139,9 +139,9 @@ export default function AdminAttendanceReportsTable() {
                         <span className="text-sm font-semibold text-text-primary">{formatPercent1dp(row.attendanceRate, locale)}%</span>
                       </div>
                     </td>
-                    <td className="px-5 py-4 whitespace-nowrap">
+                    <td data-label={headers[4].label} className="px-5 py-4 md:whitespace-nowrap">
                       <span
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-badge font-semibold bg-primary-subtle text-primary-text border border-border"
+                        className="inline-flex w-fit items-center px-2.5 py-0.5 rounded-full text-badge font-semibold bg-primary-subtle text-primary-text border border-border"
                         data-testid={`reports-analytics-reports-analytics-attendance-status-badge-${row.gymId}`}
                       >
                         {displayValue(dayLabels[row.peakDay as keyof typeof dayLabels] ?? row.peakDay)}
@@ -165,11 +165,11 @@ export default function AdminAttendanceReportsTable() {
             <span>{t('reports.admin_reports_attendance.text_4e0fa4378f')}</span>
           </div>
         </div>
-        <div className="p-5 max-h-96 overflow-x-auto overflow-y-auto">
+        <div className="p-5 md:max-h-96 md:overflow-auto">
           <table data-admin-responsive-table className="w-full border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border shadow-card">
               <tr>
-                <th scope="col" className="sticky start-0 z-10 bg-surface-zebra border-e border-border text-start text-table-header font-semibold text-secondary uppercase tracking-wider pb-3 pe-4 w-32">
+                <th scope="col" className="max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border text-start text-table-header font-semibold text-secondary uppercase tracking-wider pb-3 pe-4 md:w-32">
                   {t('reports.admin_reports_attendance.text_bc4359231d')}
                 </th>
                 {WEEKDAYS.map((day) => (

@@ -80,16 +80,18 @@ export default function SuperadminTeamManagementMembersPanel({ data }: Superadmi
                     className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-e border-border px-4 py-3 motion-safe:transition-colors motion-safe:duration-fast"
                     data-mobile-label={t('ui.name_49ee3087')}
                   >
-                    <Tooltip content={displayValue(user.name)}>
-                      <div className="max-w-56 truncate font-medium text-text-primary">
-                        {displayValue(user.name)}
-                      </div>
-                    </Tooltip>
-                    <Tooltip content={maskSensitiveData(user.email, 'email')}>
-                      <div className="max-w-56 truncate text-xs text-text-secondary">
-                        {maskSensitiveData(user.email, 'email')}
-                      </div>
-                    </Tooltip>
+                    <div className="flex min-w-0 flex-col items-start gap-0.5">
+                      <Tooltip content={displayValue(user.name)} className="max-w-full">
+                        <div className="max-w-56 truncate font-medium text-text-primary">
+                          {displayValue(user.name)}
+                        </div>
+                      </Tooltip>
+                      <Tooltip content={maskSensitiveData(user.email, 'email')} className="max-w-full">
+                        <div className="max-w-56 truncate text-xs text-text-secondary">
+                          {maskSensitiveData(user.email, 'email')}
+                        </div>
+                      </Tooltip>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-text-primary" data-mobile-label={t('ui.role_bbbabdbe')}>
                     {displayValue(user.role)}

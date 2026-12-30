@@ -47,7 +47,7 @@ export function AdminSalesMembershipGrowthReportAnalyticsDateFilterDropdown() {
 
   const customRangeValid = isValidAdminSalesMembershipGrowthReportDateRange(startDate, endDate);
   return (
-    <div className="w-full max-w-md space-y-3">
+    <div className={value === 'custom' ? 'w-full max-w-md space-y-3' : 'w-full sm:w-52 space-y-3'}>
       <div className="w-full bg-input border border-border rounded-lg shadow-card">
         <AdminSalesMembershipGrowthReportSearchableDropdown
           options={DATE_RANGE_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}

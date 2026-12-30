@@ -33,12 +33,16 @@ export default function AdminFinancePlanRevenueAnalyticsCharts({ data }: AdminPl
       type: 'donut',
       fontFamily: 'inherit',
       background: 'transparent',
+      foreColor: ADMIN_CHART_THEME.textSecondary,
     },
     labels: data.map((d) => d.planName),
     dataLabels: { enabled: false },
     stroke: { show: false },
     colors: [ADMIN_CHART_THEME.primary, ADMIN_CHART_THEME.info, ADMIN_CHART_THEME.success, ADMIN_CHART_THEME.warning, ADMIN_CHART_THEME.danger],
-    legend: { position: 'right' },
+    legend: {
+      position: 'right',
+      labels: { colors: ADMIN_CHART_THEME.textSecondary },
+    },
     responsive: [{ breakpoint: 640, options: { legend: { position: 'bottom' } } }],
     tooltip: {
       y: {

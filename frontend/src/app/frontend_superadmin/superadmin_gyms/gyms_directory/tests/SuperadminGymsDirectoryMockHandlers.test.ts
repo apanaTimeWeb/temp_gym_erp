@@ -22,7 +22,7 @@ describe('Superadmin Gyms MSW integration', () => {
   });
 
   it('supports filter and pagination against the authoritative 24-record fixture', async () => {
-    const response = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}?status=ACTIVE&page=1&limit=3&sortBy=memberCount&order=asc`);
+    const response = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}?status=ACTIVE&page=1&limit=3&sortBy=memberCount&sortOrder=asc`);
     const body = await response.json();
     expect(response.ok).toBe(true);
     expect(body.meta.total).toBe(MOCK_GYM_STATS.active);
@@ -31,7 +31,7 @@ describe('Superadmin Gyms MSW integration', () => {
   });
 
   it('sorts by the populated lastActiveAt field and returns 404 for an unknown gym', async () => {
-    const asc = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}?page=1&limit=2&sortBy=lastActiveAt&order=asc`);
+    const asc = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}?page=1&limit=2&sortBy=lastActiveAt&sortOrder=asc`);
     const ascBody = await asc.json();
     expect(asc.ok).toBe(true);
     expect(ascBody.data.map((gym: { id: string }) => gym.id)).toEqual(['t3', 't15']);

@@ -108,8 +108,8 @@ export default function ManagerExpenseRegisterAndReportingKPIs() {
             <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
           <div className="relative min-w-0 flex-1">
-            <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{kpi.label}</p>
-            <p className="text-2xl font-extrabold text-text-primary tabular-nums mt-1.5 truncate">{kpi.value}</p>
+            <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider leading-tight">{kpi.label}</p>
+            <p className="text-2xl font-extrabold text-text-primary tabular-nums mt-1.5 whitespace-nowrap">{kpi.value}</p>
           </div>
           <div className={`relative w-10 h-10 rounded-xl border border-border flex items-center justify-center shrink-0 shadow-card ${kpi.bg} ${kpi.color}`}>
             <kpi.icon size={18} strokeWidth={2} aria-hidden="true" />

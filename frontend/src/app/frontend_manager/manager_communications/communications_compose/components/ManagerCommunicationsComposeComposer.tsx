@@ -61,7 +61,7 @@ export default function ManagerCommunicationsCampaignsComposer() {
           {t('COPY_2_CHOOSE_CHANNEL')}
         </div>
         <div data-testid="manager_communications-managercommunicationscomposer-radiogroup" role="radiogroup" aria-labelledby="manager-communications-channel-label" className="flex flex-wrap gap-3">
-          <label className={`min-h-11 min-w-11 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer motion-safe:transition-colors motion-safe:duration-base ease-in-out ${watchedChannel === 'whatsapp' ? 'bg-social-whatsapp text-on-primary border-social-whatsapp' : 'bg-input border-border text-text-secondary hover:text-primary-text'}`}>
+          <label className={`min-h-11 min-w-11 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer motion-safe:transition-colors motion-safe:duration-base ease-in-out ${watchedChannel === 'whatsapp' ? 'bg-success text-on-success border-success' : 'bg-input border-border text-text-secondary hover:text-primary-text'}`}>
             <input
               data-testid="manager_communications-manager-communications-composer-input-radio-select-1"
               type="radio"

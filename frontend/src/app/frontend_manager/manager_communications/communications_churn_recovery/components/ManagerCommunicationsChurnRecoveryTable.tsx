@@ -127,7 +127,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
   return (
     <div className="relative bg-card border border-border rounded-2xl shadow-card overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
-      <div className="p-4 border-b border-border bg-surface-highlight flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 border-b border-border bg-floating flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
@@ -175,13 +175,13 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
         <ManagerInfrastructureResponsiveTable labels={headers}>
           <table data-testid="manager_communications-managercommunicationschurnrecoverytable-grid" className="w-full text-start text-sm" aria-label={t('COPY_CHURNED_MEMBERS_TABLE')}>
             <thead>
-              <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+              <tr className="sticky top-0 z-10 bg-floating border-b border-border">
                 {headers.map((headerLabel, hIdx) => (
                   <th
                     key={headerLabel}
                     scope="col"
                     className={`px-4 py-3 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      hIdx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}

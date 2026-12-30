@@ -34,12 +34,16 @@ interface RawRefreshRow {
   session_revoked_at: Date | null;
 }
 
+interface RawPermissionRow {
+  permission_key: string;
+}
+
 /** Read repository for /auth/me and refresh-token lookup (zero sibling imports). */
 @Injectable()
 export class AuthSessionReadRepository {
   constructor(private readonly masterDb: MasterDataSourceProvider) {}
 
-  /** Fetches sanitized profile + active primary role for an authenticated userId. */
+  /** Fetches sanitized profile + active primary role + DB-backed permission keys for an authenticated userId (Rule 52: compact JWT, live grant lookup). */
   async findActiveUserProfile(userId: string): Promise<AuthSessionPublicUser | null> {
     const ds = await this.masterDb.getDataSource();
     const rows = (await ds.query(
@@ -57,12 +61,26 @@ export class AuthSessionReadRepository {
     if (!row) {
       return null;
     }
+
+    const permissionRows = (await ds.query(
+      `SELECT p."permission_key"
+       FROM "platform_roles" r
+       INNER JOIN "platform_role_permissions" rp ON rp."role_id" = r."id"
+       INNER JOIN "platform_permissions" p
+         ON p."id" = rp."permission_id" AND p."deleted_at" IS NULL
+       WHERE r."code" = $1 AND r."deleted_at" IS NULL
+       ORDER BY p."permission_key" ASC`,
+      [row.role],
+    )) as RawPermissionRow[];
+    const permissions = permissionRows.map((perm) => perm.permission_key);
+
     return {
       id: row.id,
       name: row.full_name,
       email: row.email,
       role: row.role,
       ...(row.gym_id ? { tenantId: row.gym_id } : {}),
+      ...(permissions.length > 0 ? { permissions } : {}),
     };
   }
 

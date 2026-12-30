@@ -80,7 +80,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
   const totalPages = Math.max(1, Math.ceil(totalPayments / FINANCE_ITEMS_PER_PAGE));
 
   const renderTableHeader = (testIdPrefix: string) => (
-    <thead className="sticky top-0 z-10 bg-sidebar text-secondary">
+    <thead className="sticky top-0 z-10 bg-floating text-secondary">
       <tr className="border-b border-border">
         {PAYMENTS_TABLE_HEADERS.map((header, index) => {
           const key = PAYMENT_SORT_KEYS[index];
@@ -91,7 +91,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
               scope="col"
               aria-sort={key ? (sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
               className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ${
-                index === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
+                index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
               }`}
             >
               {label}
@@ -126,11 +126,11 @@ export default function AdminFinanceOverviewPaymentsTable() {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <div
-          className="max-h-160 overflow-auto"
+          className="md:max-h-160 md:overflow-auto"
           aria-busy="true"
           aria-label={t('finance.admin_finance_payments_table.text_bc48c55226')}
         >
-          <table className="w-full min-w-200 border-collapse">
+          <table className="w-full md:min-w-200 border-collapse">
             {renderTableHeader('admin_finance-admin_finance-payments-table-click-map40')}
             <tbody className="divide-y divide-border">
               {['payment-s1', 'payment-s2', 'payment-s3', 'payment-s4', 'payment-s5'].map((rowKey) => (
@@ -171,8 +171,8 @@ export default function AdminFinanceOverviewPaymentsTable() {
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 border-collapse">
+      <div className="md:max-h-160 md:overflow-auto">
+        <table data-admin-responsive-table className="w-full md:min-w-200 border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
           {renderTableHeader('admin_finance-admin_finance-payments-table-click-2-map63')}
           <tbody className="divide-y divide-border">
             {payments.length === 0 ? (
@@ -191,9 +191,9 @@ export default function AdminFinanceOverviewPaymentsTable() {
                 const statusStyle = resolveStatusStyle(payment.status);
                 return (
                   <tr key={payment.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                    <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-mono text-secondary whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <span>{displayValue(payment.invoiceNo)}</span>
+                    <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-mono text-secondary md:whitespace-nowrap">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="min-w-0 break-all md:break-normal">{displayValue(payment.invoiceNo)}</span>
                         <CopyButton text={payment.invoiceNo} label={payment.invoiceNo} />
                       </div>
                     </td>
@@ -210,12 +210,12 @@ export default function AdminFinanceOverviewPaymentsTable() {
                         t('finance.admin_finance_payments_table.memberFallback', { memberId: payment.memberId })
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm font-bold text-success-text text-start md:text-end tabular-nums whitespace-nowrap">
                       <span>{AdminFinanceFormatCurrency(payment.amount, payment.currency, locale)}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${methodStyle.bg} ${methodStyle.text}`}
+                        className={`inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${methodStyle.bg} ${methodStyle.text}`}
                         data-testid="finance-overview-finance-overview-payments-table-status-badge"
                       >
                         {FINANCE_PAYMENT_METHOD_LABEL_KEYS[methodKey]
@@ -225,7 +225,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`}
+                        className={`inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`}
                         data-testid="finance-overview-finance-overview-payments-table-status-badge-2"
                       >
                         {FINANCE_PAYMENT_STATUS_LABEL_KEYS[payment.status]
@@ -243,7 +243,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
           </tbody>
         </table>
       </div>
-      <div className="border-t border-border p-4 bg-surface-highlight">
+      <div className="border-t border-border p-4 bg-floating">
         <AdminNavigationLayoutPagination
           currentPage={currentPage}
           totalPages={totalPages}

@@ -23,6 +23,12 @@ import type { Request } from 'express';
 
 const VALID_ROLES = new Set<string>(Object.values(UserRole));
 
+/** Optional server-side callback verifying that a JWT's deviceSessionId has not been revoked (Rule 52). */
+export type SessionActiveValidator = (sessionId: string) => Promise<boolean>;
+
+/** Optional server-side callback resolving a tenant gymId strictly from MASTER_DB (Rule 39). */
+export type TenantDbKeyResolver = (gymId: string) => Promise<string | undefined>;
+
 /**
  * Extracts raw JWT access token from Authorization Bearer header first, falling back to HttpOnly cookie.
  * Never reads tokens from query strings or request bodies (Rule 52).
@@ -57,11 +63,30 @@ function extractAccessToken(req: Request): string | undefined {
  */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  private sessionValidator: SessionActiveValidator | null = null;
+  private tenantDbResolver: TenantDbKeyResolver | null = null;
+
   constructor(
     private readonly reflector: Reflector,
     private readonly jwtService: JwtService,
     private readonly appConfig: AppConfigService,
   ) {}
+
+  /**
+   * Registers the authoritative session-revocation checker from InfrastructureModule (Rule 52).
+   * Keeps CoreModule decoupled from database drivers while rejecting revoked sessions immediately.
+   */
+  registerSessionValidator(validator: SessionActiveValidator): void {
+    this.sessionValidator = validator;
+  }
+
+  /**
+   * Registers the authoritative tenant DB routing resolver from InfrastructureModule (Rule 39).
+   * Keeps CoreModule decoupled from database drivers while binding tenantDbKey strictly server-side.
+   */
+  registerTenantDbResolver(resolver: TenantDbKeyResolver): void {
+    this.tenantDbResolver = resolver;
+  }
 
   /**
    * Authenticates the request unless explicitly marked @Public().
@@ -89,7 +114,20 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const payload = await this.verifyCompactToken(token);
-    this.populateContext(payload);
+    if (this.sessionValidator) {
+      const isActive = await this.sessionValidator(payload.deviceSessionId);
+      if (!isActive) {
+        this.throwUnauthorized(
+          CORE_ERROR_CODES.AUTH_TOKEN_INVALID,
+          'Your session has been revoked. Please sign in again.',
+        );
+      }
+    }
+    const resolvedTenantDbKey =
+      payload.gymId && this.tenantDbResolver
+        ? await this.tenantDbResolver(payload.gymId)
+        : undefined;
+    this.populateContext(payload, resolvedTenantDbKey);
     return true;
   }
 
@@ -124,7 +162,7 @@ export class JwtAuthGuard implements CanActivate {
   /**
    * Writes verified actor and tenant scope strictly into AsyncLocalStorage (Rule 57).
    */
-  private populateContext(payload: CompactJwtPayload): void {
+  private populateContext(payload: CompactJwtPayload, tenantDbKey?: string): void {
     const store = getCurrentRequestContext();
     if (!store) {
       return;
@@ -139,6 +177,7 @@ export class JwtAuthGuard implements CanActivate {
     store.tenantScope = {
       gymId: payload.gymId,
       branchId: payload.branchId,
+      ...(tenantDbKey ? { tenantDbKey } : {}),
       businessTimezone: this.appConfig.get('DEFAULT_BUSINESS_TIMEZONE'),
     };
   }

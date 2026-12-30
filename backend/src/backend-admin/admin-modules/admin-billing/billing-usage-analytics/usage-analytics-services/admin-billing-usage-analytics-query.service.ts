@@ -47,16 +47,17 @@ export class AdminBillingUsageAnalyticsQueryService {
       const cached = await this.redisCache.get<UsageAnalyticsResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;
       if (!payload) {
-        const [sub, meters, counts] = await Promise.all([
+        const [sub, meters, counts, plans] = await Promise.all([
           this.readRepo.findActiveSubscription(gymId),
           this.readRepo.fetchUsageMeters(gymId),
           this.readRepo.fetchTenantResourceCounts(gymId),
+          this.readRepo.fetchActivePlans(),
         ]);
         if (!sub) throw new UsageNotFoundException();
         payload = {
           success: true,
           message: USAGE_MESSAGES.USAGE_OK,
-          data: mapUsageAnalytics(gymId, sub, meters, counts),
+          data: mapUsageAnalytics(gymId, sub, meters, counts, plans),
           requestId,
         };
         await this.redisCache.set(cacheKey, payload, USAGE_CACHE_CONFIG.TTL_SECONDS);

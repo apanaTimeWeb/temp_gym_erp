@@ -118,6 +118,29 @@ describe('AdminFinancePayoutsManagementQueryService & Controller', () => {
     await expect(h.controller.fetchPnL(ACTOR, {})).rejects.toThrow(PayoutsQueryFailedException);
   });
 
+  it('unwraps fetchKpis, fetchPnL, and fetchPayoutById so ResponseInterceptor does not double-wrap (BUG-0114)', async () => {
+    const h = await createFinancePayoutsHarness();
+    h.readRepo.aggregateKpis.mockResolvedValueOnce([
+      { currency: 'INR', gross_revenue_minor: '950000', staff_payroll_minor: '0', operational_expenses_minor: '400000', platform_fee_minor: '28500', net_profit_minor: '521500', pending_count: 1 },
+    ]);
+    const kpis = await h.controller.fetchKpis(ACTOR, {});
+    expect(kpis).not.toHaveProperty('data');
+    expect(kpis.currency).toBe('INR');
+    expect(kpis.pendingPayouts).toBe(1);
+
+    h.pnlRepo.fetchBranchMonthlyPnl.mockResolvedValueOnce([
+      { branch_id: FIXTURE_BRANCH_ID, branch_name: 'Bandra Flagship', month: '2026-12', currency: 'INR', revenue_minor: '950000', tax_minor: '0', staff_cost_minor: '0', rent_utilities_minor: '400000', marketing_minor: '0', misc_expenses_minor: '0' },
+    ]);
+    const pnl = await h.controller.fetchPnL(ACTOR, {});
+    expect(Array.isArray(pnl)).toBe(true);
+    expect(pnl[0]?.netProfitMinor).toBe('550000');
+
+    h.readRepo.findById.mockResolvedValueOnce(MOCK_RAW_PAYOUT_ROW);
+    const detail = await h.controller.fetchPayoutById(ACTOR, FIXTURE_PAYOUT_ID);
+    expect(detail).not.toHaveProperty('data');
+    expect(detail.netProfitMinor).toBe('30150000');
+  });
+
   it('formats RAG markdown projections for list, detail, P&L, and KPI endpoints', () => {
     expect(mapPayoutsListToRag([MOCK_PAYOUT_WIRE])).toContain('30150000 INR minor');
     expect(mapPayoutsListToRag([])).toContain('No matching payouts found.');

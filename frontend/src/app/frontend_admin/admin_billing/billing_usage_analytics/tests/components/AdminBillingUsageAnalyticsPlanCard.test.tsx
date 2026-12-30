@@ -76,4 +76,48 @@ describe('AdminBillingUsageAnalyticsPlanCard & BE wire parity regressions', () =
     );
     expect(screen.getAllByText(/—/).length).toBeGreaterThanOrEqual(3);
   });
+
+  it('renders live DB catalog plan names, annual billing cycle suffix, and real limits without hardcoded prices', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminBillingUsageAnalyticsPlanCard
+          planTiers={[
+            {
+              id: 'p1',
+              name: 'Pro',
+              nameKey: 'usage.AdminUsagePlans.pro.name',
+              displayName: 'Pro Monthly',
+              price: 499975,
+              currency: 'INR',
+              billingCycle: 'MONTHLY',
+              features: [],
+              featureLabels: ['3 branches', '500 members', '5 Staff Seats'],
+              isCurrent: true,
+            },
+            {
+              id: 'p2',
+              name: 'Enterprise',
+              nameKey: 'usage.AdminUsagePlans.enterprise.name',
+              displayName: 'Enterprise Annual',
+              price: 11999900,
+              currency: 'INR',
+              billingCycle: 'ANNUAL',
+              features: [],
+              featureLabels: ['25 branches', '5,000 members', '5 Staff Seats'],
+              isCurrent: false,
+            },
+          ]}
+          currency="INR"
+          onRequestUpgrade={vi.fn()}
+          pendingUpgradePlan={null}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Pro Monthly')).toBeTruthy();
+    expect(screen.getByText(/₹4,999\.75 \/ month/)).toBeTruthy();
+    expect(screen.getByText('Enterprise Annual')).toBeTruthy();
+    expect(screen.getByText(/₹1,?19,999\.00 \/ year/)).toBeTruthy();
+    expect(screen.queryByText(/₹1,999/)).toBeNull();
+    expect(screen.queryByText(/₹9,999/)).toBeNull();
+  });
 });

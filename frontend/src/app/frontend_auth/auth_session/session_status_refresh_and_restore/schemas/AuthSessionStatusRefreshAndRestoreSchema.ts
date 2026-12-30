@@ -21,12 +21,19 @@ export const AuthRoleSchema = z.enum([
   AuthRoleConstants.TRAINER,
 ]);
 
+export const AuthPermissionKeySchema = z
+  .string()
+  .min(3)
+  .max(80)
+  .regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/);
+
 export const AuthUserSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   email: z.string().email(),
   role: AuthRoleSchema,
   tenantId: z.string().min(1).optional(),
+  permissions: z.array(AuthPermissionKeySchema).max(200).optional(),
 });
 
 export const AuthLoginCredentialsSchema = z.object({

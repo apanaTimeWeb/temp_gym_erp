@@ -32,14 +32,16 @@ export function SuperadminAnalyticsReportsCancellationsTableRow({
         className="md:sticky md:start-0 md:z-10 bg-card group-hover:bg-surface-hover md:border-e border-border px-4 py-3 motion-safe:transition-colors motion-safe:duration-base"
         data-mobile-label={headers[0]}
       >
-        <Link
-          href={`${SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES.GYMS_DIRECTORY}?search=${encodeURIComponent(row.gymName)}`}
-          className="font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded block"
-          title={t('ui.a11y_view_gym', { name: row.gymName })}
-        >
-          {displayValue(row.gymName)}
-        </Link>
-        <p className="text-xs text-text-secondary">{displayValue(row.ownerName)}</p>
+        <div className="min-w-0">
+          <Link
+            href={`${SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES.GYMS_DIRECTORY}?search=${encodeURIComponent(row.gymName)}`}
+            className="font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded block"
+            title={t('ui.a11y_view_gym', { name: row.gymName })}
+          >
+            {displayValue(row.gymName)}
+          </Link>
+          <p className="text-xs text-text-secondary">{displayValue(row.ownerName)}</p>
+        </div>
       </td>
 
       <td className="px-4 py-3 text-text-secondary" data-mobile-label={headers[1]}>

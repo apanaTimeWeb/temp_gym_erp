@@ -8,6 +8,8 @@ import { validate } from 'class-validator';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
+
 import {
   computeProfitMargin,
   validatePnLDateRange,
@@ -22,7 +24,6 @@ import {
 import { createPnLReportHarness } from '@/backend-admin/admin-modules/admin-finance/finance-profit-and-loss-report/profit-and-loss-report-tests/harness/finance-profit-and-loss-report.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
 
 const GYM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const BR_ID = '11111111-1111-4111-8111-111111111111';
@@ -33,15 +34,6 @@ const ACTOR: AuthenticatedActor = {
   deviceSessionId: '55555555-5555-4555-8555-555555555551',
   permVersion: 1,
 };
-
-function makeRes(): { res: Response; headers: Record<string, string> } {
-  const headers: Record<string, string> = {};
-  const res = {
-    status: jest.fn(() => res),
-    setHeader: jest.fn((k: string, v: string) => { headers[k] = v; return res; }),
-  } as unknown as Response;
-  return { res, headers };
-}
 
 describe('finance-profit-and-loss-report Service & Controller', () => {
   it('validates date ranges and clamps profit margins [-100,100]', () => {
@@ -70,8 +62,7 @@ describe('finance-profit-and-loss-report Service & Controller', () => {
     ]);
     h.readRepo.listBranchReferences.mockResolvedValue([{ id: BR_ID, name: 'Downtown Main', code: 'B1' }]);
 
-    const r1 = makeRes();
-    const res1 = await h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r1.res);
+    const res1 = await h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' });
     const typed = res1 as Exclude<typeof res1, string>;
     expect(typed.data.pnlSummary[0]?.revenueMinor).toBe('180000');
     expect(typed.data.pnlSummary[0]?.totalExpensesMinor).toBe('90000');
@@ -85,10 +76,11 @@ describe('finance-profit-and-loss-report Service & Controller', () => {
       totalPayrollMinor: '40000',
     });
 
-    const r2 = makeRes();
-    const rag = await h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', format: 'rag' }, r2.res);
+    const rag = await h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', format: 'rag' });
     expect(h.readRepo.fetchPnLRows).toHaveBeenCalledTimes(1);
-    expect(r2.headers['Content-Type']).toBe('text/markdown; charset=utf-8');
+    const ragMapper = Reflect.getMetadata(RAG_RESPONSE_METADATA_KEY, h.queryController.fetchPnLReport) as ((v: unknown) => string) | undefined;
+    expect(typeof ragMapper).toBe('function');
+    expect(ragMapper?.(res1)).toContain('# Profit & Loss Report (INR)');
     expect(rag as string).toContain('# Profit & Loss Report (INR)');
     expect(rag as string).toContain('Net Profit (Minor): 90000');
 
@@ -98,15 +90,14 @@ describe('finance-profit-and-loss-report Service & Controller', () => {
 
   it('rejects unauthenticated (401), foreign branch (404), and masks unexpected query errors (500)', async () => {
     const h = createPnLReportHarness(GYM_ID, REQ_ID);
-    const r = makeRes();
-    await expect(h.queryController.fetchPnLReport(undefined, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(PnLReportUnauthenticatedException);
+    await expect(h.queryController.fetchPnLReport(undefined, { from: '2026-12-01', to: '2026-12-31' })).rejects.toThrow(PnLReportUnauthenticatedException);
     await expect(h.queryController.listBranchReferences(undefined)).rejects.toThrow(PnLReportUnauthenticatedException);
 
     h.readRepo.existsBranch.mockResolvedValueOnce(false);
-    await expect(h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', branchId: BR_ID }, r.res)).rejects.toThrow(PnLReportBranchNotFoundException);
+    await expect(h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', branchId: BR_ID })).rejects.toThrow(PnLReportBranchNotFoundException);
 
     h.readRepo.fetchPnLRows.mockRejectedValueOnce(new Error('pg fail'));
-    await expect(h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(PnLReportQueryFailedException);
+    await expect(h.queryController.fetchPnLReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' })).rejects.toThrow(PnLReportQueryFailedException);
     expect(new PnLReportQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
   });
 

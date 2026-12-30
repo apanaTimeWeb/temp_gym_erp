@@ -36,6 +36,7 @@ const createMockVm = (): MainVm => ({
   setSearch: vi.fn<MainVm['setSearch']>(),
   setSeverityFilter: vi.fn<MainVm['setSeverityFilter']>(),
   setActorTypeFilter: vi.fn<MainVm['setActorTypeFilter']>(),
+  resetFilters: vi.fn<MainVm['resetFilters']>(),
   setCurrentPage: vi.fn<MainVm['setCurrentPage']>(),
   logs: MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT.slice(0, 3),
   total: 3,
@@ -148,8 +149,21 @@ describe('SuperadminAuditComplianceGlobalAuditOverviewMain', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
-    expect(vm.setSearch).toHaveBeenCalledWith('');
-    expect(vm.setSeverityFilter).toHaveBeenCalledWith('ALL');
-    expect(vm.setActorTypeFilter).toHaveBeenCalledWith('ALL');
+    expect(vm.resetFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits CopyButton for placeholder em-dash IP address (BUG-0049)', () => {
+    const vm = createMockVm();
+    vm.logs = [{ ...MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT[0], ipAddress: '—' }];
+    vm.total = 1;
+    mockedUseMain.mockReturnValue(vm);
+
+    render(
+      <SuperadminAuditComplianceGlobalAuditOverviewHarness>
+        <SuperadminAuditComplianceGlobalAuditOverviewMain />
+      </SuperadminAuditComplianceGlobalAuditOverviewHarness>,
+    );
+
+    expect(screen.queryByRole('button', { name: /Copy IP/i })).not.toBeInTheDocument();
   });
 });

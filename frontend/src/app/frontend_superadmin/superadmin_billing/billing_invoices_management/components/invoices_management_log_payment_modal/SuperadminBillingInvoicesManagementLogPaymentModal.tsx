@@ -95,7 +95,7 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
   return (
     <div ref={dialogRef} className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto p-4" role="dialog" aria-modal="true" aria-labelledby="superadmin-invoices-log-payment-title" data-testid="superadmin_billing_invoices-log-payment-dialog">
       <button type="button" aria-label={t('ui.close_manual_payment_dialog_8fcf0aba')} className="fixed inset-0 bg-overlay-backdrop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" onClick={() => { void requestClose(); }} data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-close-manual-payment-dialog"/>
-      <div className="relative my-auto flex max-h-dialog-desktop w-full max-w-md flex-col overflow-hidden rounded-xl border border-border bg-overlay shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
+      <div className="relative my-auto flex max-h-dialog-desktop w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-overlay shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
         <div className="flex shrink-0 items-center justify-between border-b border-border p-5">
           <div>
             <h2 id="superadmin-invoices-log-payment-title" className="text-xl font-bold text-text-primary">{t('ui.log_manual_payment_e15e5207')}</h2>
@@ -149,7 +149,7 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
               {!selectedGym && <p className="mt-1 text-xs text-danger-text" role="status" data-testid="superadmin_billing_invoices-log-payment-gym-required">{t('ui.select_a_gym_before_saving_the_payment_ceab5dc8')}</p>}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <div>
                 <label htmlFor="superadmin-invoices-payment-method" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.payment_method')}</label>
                 <select id="superadmin-invoices-payment-method" {...register('paymentMethod')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">

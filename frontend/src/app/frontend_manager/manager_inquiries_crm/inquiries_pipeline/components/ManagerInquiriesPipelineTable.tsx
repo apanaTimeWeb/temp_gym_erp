@@ -34,7 +34,7 @@ export default function ManagerInquiriesPipelineTable() {
         <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_INQUIRIES')} tabIndex={0}>
           <ManagerInfrastructureResponsiveTable labels={INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => t(labelKey))}>
             <table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+              <thead className="sticky top-0 z-10 bg-floating border-b border-border">
                 <tr>
                   {INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => (
                     <th key={labelKey} className="text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-5 py-3 whitespace-nowrap">
@@ -89,7 +89,7 @@ export default function ManagerInquiriesPipelineTable() {
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_INQUIRIES')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable labels={INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => t(labelKey))}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border shadow-card">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border shadow-card">
               <tr>
                 {INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => (
                   <th key={labelKey} className="text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-5 py-3 whitespace-nowrap">

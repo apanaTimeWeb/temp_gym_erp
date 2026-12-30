@@ -71,7 +71,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
         </div>
         <div className="text-xl font-extrabold text-text-primary">{topMembers.name}</div>
         <div className="mt-1 text-sm font-semibold text-text-primary tabular-nums">
-          {t('admin_gyms_comparison.kpi_members_value', { count: topMembers.studentsCount })}
+          {t(topMembers.studentsCount === 1 ? 'admin_gyms_comparison.kpi_members_value_one' : 'admin_gyms_comparison.kpi_members_value', { count: topMembers.studentsCount })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">{t('admin_gyms_comparison.kpi_top_members_sub')}</div>
       </Link>

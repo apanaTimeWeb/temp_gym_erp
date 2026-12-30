@@ -71,12 +71,14 @@ export function buildInvoiceWhereClause(filters: NormalizedInvoiceFilters): {
   }
   if (filters.startDate) {
     params.push(filters.startDate);
-    conditions.push(`COALESCE(i."issued_at", i."created_at") >= $${params.length}::date`);
+    conditions.push(
+      `COALESCE(i."issued_at", i."created_at") >= ($${params.length}::date::timestamp AT TIME ZONE 'UTC')`,
+    );
   }
   if (filters.endDate) {
     params.push(filters.endDate);
     conditions.push(
-      `COALESCE(i."issued_at", i."created_at") < ($${params.length}::date + INTERVAL '1 day')`,
+      `COALESCE(i."issued_at", i."created_at") < (($${params.length}::date + 1)::timestamp AT TIME ZONE 'UTC')`,
     );
   }
 

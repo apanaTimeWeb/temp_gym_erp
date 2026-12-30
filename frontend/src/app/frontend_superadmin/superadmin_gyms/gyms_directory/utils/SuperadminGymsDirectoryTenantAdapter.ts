@@ -25,13 +25,13 @@ export function toDirectoryTenant(tenant: ContractTenant): DirectoryTenant {
   const lastStatusChangedAt = tenant.lastActiveAt ?? tenant.createdAt;
   return {
     id: tenant.id,
-    code: tenant.id,
+    code: tenant.code || tenant.id,
     gymName: tenant.name,
     ownerName: tenant.ownerName,
     ownerEmail: tenant.adminEmail,
     phone: tenant.phone,
     planId: tenant.plan,
-    accessStatus: tenant.status === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE',
+    accessStatus: tenant.status === 'ACTIVE' || tenant.status === 'TRIAL' ? 'ACTIVE' : 'INACTIVE',
     subscriptionState: toSubscriptionState(tenant.status),
     planActivatedAt: tenant.createdAt,
     planExpiresAt: tenant.trialEndsAt ?? tenant.createdAt,

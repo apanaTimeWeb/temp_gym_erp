@@ -61,4 +61,12 @@ export class SuperadminAffiliatePayoutHistoryQueryDto {
   @IsOptional()
   @IsIn(['asc', 'desc'])
   sortOrder?: 'asc' | 'desc' = 'desc';
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

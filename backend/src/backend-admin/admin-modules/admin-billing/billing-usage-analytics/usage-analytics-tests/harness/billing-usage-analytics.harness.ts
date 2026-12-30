@@ -12,6 +12,7 @@ import type {
   TenantResourceCounts,
   UsageAuditEventInput,
   UsageMeterRawRow,
+  UsagePlanCatalogRawRow,
   UsagePlanTier,
   UsageSubscriptionRawRow,
 } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-types/admin-billing-usage-analytics.types';
@@ -38,6 +39,7 @@ export interface UsageAnalyticsHarness {
   readonly orchestrator: AdminBillingUsageAnalyticsOrchestratorService;
   readonly readRepo: {
     findActiveSubscription: jest.Mock<Promise<UsageSubscriptionRawRow | null>, [string]>;
+    fetchActivePlans: jest.Mock<Promise<UsagePlanCatalogRawRow[]>, []>;
     fetchUsageMeters: jest.Mock<Promise<UsageMeterRawRow[]>, [string]>;
     fetchTenantResourceCounts: jest.Mock<Promise<TenantResourceCounts>, [string]>;
   };
@@ -112,6 +114,7 @@ export function createUsageAnalyticsHarness(gymId: string, requestId: string): U
 
   const readRepo = {
     findActiveSubscription: jest.fn<Promise<UsageSubscriptionRawRow | null>, [string]>(async () => null),
+    fetchActivePlans: jest.fn<Promise<UsagePlanCatalogRawRow[]>, []>(async () => []),
     fetchUsageMeters: jest.fn<Promise<UsageMeterRawRow[]>, [string]>(async () => []),
     fetchTenantResourceCounts: jest.fn<Promise<TenantResourceCounts>, [string]>(async () => ({
       activeMembers: 0,

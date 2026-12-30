@@ -251,12 +251,31 @@ describe('ManagerInquiriesPipeline', () => {
     expect(listRes).toEqual({ entities: [], total: 0 });
     const countCall = executedSql.find((entry) => entry.sql.includes('COUNT(*)'));
     expect(countCall?.sql).toContain(`ESCAPE '\\'`);
-    expect(countCall?.sql).toContain('AT TIME ZONE $3');
+    expect(countCall?.sql).toMatch(/AT TIME ZONE \$\d+/);
     expect(countCall?.sql).not.toContain(`AT TIME ZONE 'UTC'`);
     expect(countCall?.params).toContain('%100\\%\\_lead\\\\x%');
     expect(countCall?.params).toContain('Asia/Kolkata');
 
+    // Regression (BUG-0180): no unused timezone bind parameter when startDate/endDate are absent
+    executedSql.length = 0;
+    await repo.findPaginated({
+      gymId: HARNESS_GYM_ID,
+      branchId: HARNESS_BRANCH_ID,
+      sortKey: 'createdAt',
+      sortDir: 'desc',
+      page: 1,
+      limit: 10,
+      timezone: 'Asia/Kolkata',
+    });
+    const noDateCount = executedSql.find((entry) => entry.sql.includes('COUNT(*)'));
+    expect(noDateCount?.params).toEqual([HARNESS_GYM_ID, HARNESS_BRANCH_ID]);
+
+    executedSql.length = 0;
+    await repo.getStats(HARNESS_GYM_ID, HARNESS_BRANCH_ID, undefined, undefined, 'Asia/Kolkata');
+    const noDateStats = executedSql.find((entry) => entry.sql.includes('new_count'));
+    expect(noDateStats?.params).toEqual([HARNESS_GYM_ID, HARNESS_BRANCH_ID]);
+
     expect(await repo.findById(HARNESS_GYM_ID, HARNESS_BRANCH_ID, HARNESS_INQUIRY_ID)).toBeNull();
-    expect(runner.release).toHaveBeenCalledTimes(2);
+    expect(runner.release).toHaveBeenCalledTimes(4);
   });
 });

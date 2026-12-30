@@ -14,8 +14,12 @@ import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { Public, Roles } from '@/core/decorators/roles.decorator';
 
-/** Health probe callback implemented by host infrastructure (DB, Redis, queues). */
-export type HealthCheckCallback = () => Promise<{ healthy: boolean; detail: string }>;
+import {
+  HealthRegistryService,
+  type HealthCheckCallback,
+} from '@/core/health/health-registry.service';
+
+export type { HealthCheckCallback };
 
 /** Normalized probe payload wrapped automatically by ResponseInterceptor (Rule 28). */
 export interface HealthProbeResponse {
@@ -33,7 +37,7 @@ export interface HealthProbeResponse {
 @ApiTags('Health')
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
-  private readonly checks = new Map<string, HealthCheckCallback>();
+  constructor(private readonly registry: HealthRegistryService) {}
 
   /**
    * Registers an infrastructure readiness/deep check callback during bootstrap.
@@ -42,7 +46,7 @@ export class HealthController {
    * @param check - Async callback probing dependency health.
    */
   registerCheck(name: string, check: HealthCheckCallback): void {
-    this.checks.set(name, check);
+    this.registry.register(name, check);
   }
 
   /**
@@ -104,22 +108,6 @@ export class HealthController {
     allHealthy: boolean;
     results: Record<string, { healthy: boolean; detail: string }>;
   }> {
-    const results: Record<string, { healthy: boolean; detail: string }> = {};
-    let allHealthy = true;
-
-    for (const [name, callback] of this.checks.entries()) {
-      try {
-        const outcome = await callback();
-        results[name] = outcome;
-        if (!outcome.healthy) {
-          allHealthy = false;
-        }
-      } catch {
-        results[name] = { healthy: false, detail: 'Probe execution failed.' };
-        allHealthy = false;
-      }
-    }
-
-    return { allHealthy, results };
+    return this.registry.runChecks();
   }
 }

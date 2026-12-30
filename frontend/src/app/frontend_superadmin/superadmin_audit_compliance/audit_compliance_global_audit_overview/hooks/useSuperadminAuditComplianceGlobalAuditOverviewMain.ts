@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-
-import { useUrlState } from '@/hooks/useUrlState';
 
 import {
   SUPERADMIN_AUDIT_ACTOR_OPTIONS,
@@ -31,11 +30,32 @@ function normalizePage(value: string): number {
 }
 
 /**
- * Coordinates URL-backed search (debounced 300ms), severity/actor filters, pagination, and export mutation.
+ * Coordinates atomic URL-backed search (debounced 300ms), severity/actor filters, pagination, and export mutation.
  */
 export function useSuperadminAuditComplianceGlobalAuditOverviewMain() {
-  const { getParam, setParam } = useUrlState();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const t = useTranslations('superadmin_audit_compliance_global_audit');
+  const debounceTimerRef = useRef<number | null>(null);
+
+  const getParam = (key: string, fallback: string) => searchParams.get(key) ?? fallback;
+  const setParams = useCallback(
+    (updates: Record<string, string | null | undefined>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null || value === undefined || value === '') {
+          next.delete(key);
+        } else {
+          next.set(key, value);
+        }
+      }
+      const query = next.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
   const committedSearch = getParam('search', '').slice(0, 200);
   const [draftState, setDraftState] = useState({
     syncedUrl: committedSearch,
@@ -43,15 +63,21 @@ export function useSuperadminAuditComplianceGlobalAuditOverviewMain() {
   });
   const search = draftState.syncedUrl === committedSearch ? draftState.value : committedSearch;
 
-  // EFFECT INTENT: Debounce committed URL search query updates by 300ms and reset pagination to page 1.
+  // EFFECT INTENT: Debounce committed URL search query updates by 300ms and reset pagination to page 1 atomically.
   useEffect(() => {
     if (search === committedSearch) return;
-    const timeoutId = window.setTimeout(() => {
-      setParam('search', search.trim().slice(0, 200));
-      setParam('page', '1');
+    debounceTimerRef.current = window.setTimeout(() => {
+      debounceTimerRef.current = null;
+      const trimmed = search.trim().slice(0, 200);
+      setParams({ search: trimmed || null, page: '1' });
     }, 300);
-    return () => window.clearTimeout(timeoutId);
-  }, [search, committedSearch, setParam]);
+    return () => {
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, [search, committedSearch, setParams]);
 
   const severityFilter = normalizeOption(
     getParam('severityFilter', SUPERADMIN_AUDIT_FILTER_ALL),
@@ -78,17 +104,32 @@ export function useSuperadminAuditComplianceGlobalAuditOverviewMain() {
     setDraftState({ syncedUrl: committedSearch, value: value.slice(0, 200) });
 
   const setSeverityFilter = (value: AuditSeverityFilter) => {
-    setParam('severityFilter', normalizeOption(value, SUPERADMIN_AUDIT_SEVERITY_OPTIONS, SUPERADMIN_AUDIT_FILTER_ALL));
-    setParam('page', '1');
+    const normalized = normalizeOption(value, SUPERADMIN_AUDIT_SEVERITY_OPTIONS, SUPERADMIN_AUDIT_FILTER_ALL);
+    setParams({
+      severityFilter: normalized === SUPERADMIN_AUDIT_FILTER_ALL ? null : normalized,
+      page: '1',
+    });
   };
 
   const setActorTypeFilter = (value: AuditActorFilter) => {
-    setParam('actorTypeFilter', normalizeOption(value, SUPERADMIN_AUDIT_ACTOR_OPTIONS, SUPERADMIN_AUDIT_FILTER_ALL));
-    setParam('page', '1');
+    const normalized = normalizeOption(value, SUPERADMIN_AUDIT_ACTOR_OPTIONS, SUPERADMIN_AUDIT_FILTER_ALL);
+    setParams({
+      actorTypeFilter: normalized === SUPERADMIN_AUDIT_FILTER_ALL ? null : normalized,
+      page: '1',
+    });
+  };
+
+  const resetFilters = () => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    setDraftState({ syncedUrl: '', value: '' });
+    setParams({ search: null, severityFilter: null, actorTypeFilter: null, page: '1' });
   };
 
   const setCurrentPage = (value: number) =>
-    setParam('page', String(Number.isSafeInteger(value) && value > 0 ? value : 1));
+    setParams({ page: String(Number.isSafeInteger(value) && value > 0 ? value : 1) });
 
   return {
     search,
@@ -106,6 +147,7 @@ export function useSuperadminAuditComplianceGlobalAuditOverviewMain() {
     setSearch,
     setSeverityFilter,
     setActorTypeFilter,
+    resetFilters,
     setCurrentPage,
     logs: query.logs,
     total: query.total,

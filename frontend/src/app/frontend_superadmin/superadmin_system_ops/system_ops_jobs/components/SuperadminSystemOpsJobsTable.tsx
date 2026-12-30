@@ -19,9 +19,9 @@ const MOBILE_CARD_TABLE_CLASSES = [
   'max-md:[&_thead]:sr-only max-md:[&_tbody]:block',
   'max-md:[&_tbody_tr]:mb-3 max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-1 max-md:[&_tbody_tr]:w-full',
   'max-md:[&_tbody_tr]:rounded-lg max-md:[&_tbody_tr]:border max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:bg-card',
-  'max-md:[&_tbody_td]:grid max-md:[&_tbody_td]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:[&_tbody_td]:gap-3',
+  'max-md:[&_tbody_td]:grid max-md:[&_tbody_td]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:gap-3',
   'max-md:[&_tbody_td]:w-full max-md:[&_tbody_td]:border-0 max-md:[&_tbody_td]:p-3',
-  'max-md:[&_tbody_td::before]:content-[attr(data-mobile-label)] max-md:[&_tbody_td::before]:text-text-secondary',
+  'max-md:[&_tbody_td::before]:content-[attr(data-mobile-label)] max-md:[&_tbody_td::before]:text-start max-md:[&_tbody_td::before]:text-text-secondary',
   'max-md:[&_tbody_td::before]:text-xs max-md:[&_tbody_td::before]:font-semibold max-md:[&_tbody_td::before]:uppercase',
 ].join(' ');
 
@@ -105,14 +105,16 @@ export default function SuperadminSystemOpsJobsTable({
                         : displayValue(job.queueName)}
                     </td>
                     <td className="border-b border-border p-4 text-sm max-w-sm" data-mobile-label={t('ui.mobile_task_error')}>
-                      <Tooltip content={job.jobName}>
-                        <div className="font-medium text-text-primary truncate">{displayValue(job.jobName)}</div>
-                      </Tooltip>
-                      {job.error ? (
-                        <Tooltip content={job.error}>
-                          <div className="text-xs text-danger-text truncate mt-1">{job.error}</div>
+                      <div className="flex min-w-0 flex-col items-start gap-1">
+                        <Tooltip content={job.jobName} className="max-w-full">
+                          <span className="block max-w-full truncate font-medium text-text-primary">{displayValue(job.jobName)}</span>
                         </Tooltip>
-                      ) : null}
+                        {job.error ? (
+                          <Tooltip content={job.error} className="max-w-full">
+                            <span className="block max-w-full truncate text-xs text-danger-text">{job.error}</span>
+                          </Tooltip>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="border-b border-border p-4" data-mobile-label={t('ui.mobile_status')}>
                       <div className="flex flex-col items-start gap-1">
@@ -130,16 +132,18 @@ export default function SuperadminSystemOpsJobsTable({
                       </div>
                     </td>
                     <td className="border-b border-border p-4 text-xs text-text-secondary whitespace-nowrap" data-mobile-label={t('ui.mobile_timing')}>
-                      <div>
-                        {t('ui.created_a7e5415')} {formatDateTime(job.createdAt)}
-                      </div>
-                      {job.finishedAt ? (
+                      <div className="flex min-w-0 flex-col items-start gap-0.5">
                         <div>
-                          {t('ui.finished_04c8a88')} {formatDateTime(job.finishedAt)}
+                          {t('ui.created_a7e5415')} {formatDateTime(job.createdAt)}
                         </div>
-                      ) : null}
-                      <div className="font-mono mt-1 text-text-primary">
-                        {t('ui.duration_973f43d')} {formatDuration(job.durationMs)}
+                        {job.finishedAt ? (
+                          <div>
+                            {t('ui.finished_04c8a88')} {formatDateTime(job.finishedAt)}
+                          </div>
+                        ) : null}
+                        <div className="font-mono mt-1 text-text-primary">
+                          {t('ui.duration_973f43d')} {formatDuration(job.durationMs)}
+                        </div>
                       </div>
                     </td>
                     <td
@@ -187,7 +191,11 @@ export default function SuperadminSystemOpsJobsTable({
                         <button
                           type="button"
                           onClick={() => onDelete(job.id)}
-                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 text-text-secondary hover:text-danger-text hover:bg-danger-bg rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 cursor-pointer"
+                          disabled={
+                            job.status === SUPERADMIN_JOBS_STATUS_CODES.ACTIVE ||
+                            job.status === SUPERADMIN_JOBS_STATUS_CODES.DELAYED
+                          }
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 text-text-secondary hover:text-danger-text hover:bg-danger-bg rounded-lg motion-safe:transition-colors disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 cursor-pointer"
                           title={t('ui.delete_job_e2ce66b')}
                           aria-label={t('ui.a11y_delete_job', { id: job.id })}
                           data-testid={`superadmin_system_ops_jobs-jobs-table-delete-${index}`}

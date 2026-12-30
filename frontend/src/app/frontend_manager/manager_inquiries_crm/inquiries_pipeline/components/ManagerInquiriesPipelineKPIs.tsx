@@ -16,7 +16,7 @@ export default function ManagerInquiriesPipelineKPIs() {
 
   if ((isPending || statsPending) && !stats) {
     return (
-      <div role="status" className="grid grid-cols-2 sm:grid-cols-4 gap-4" aria-busy="true" aria-label={t('COPY_INQUIRIES')}>
+      <div role="status" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-busy="true" aria-label={t('COPY_INQUIRIES')}>
         {[1, 2, 3, 4].map((skeletonCard) => (
           <div key={`skeleton-card-${skeletonCard}`} className="bg-card rounded-xl p-4 shadow-card border border-border flex items-center gap-3 motion-safe:animate-pulse">
             <div className="w-10 h-10 rounded-xl bg-skeleton-base" />
@@ -69,7 +69,7 @@ export default function ManagerInquiriesPipelineKPIs() {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {MANAGER_INQUIRIES_PIPELINE_KPI_CONFIG.map((item) => {
         const targetStatus = kpiFilterMap[item.key] || 'All';
         const isActive = statusFilter === targetStatus;
@@ -91,7 +91,7 @@ export default function ManagerInquiriesPipelineKPIs() {
           >
             <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${accent.topBar}`} />
             <div className="relative min-w-0 flex-1">
-              <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider break-words">{getKpiLabel(item)}</p>
+              <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider">{getKpiLabel(item)}</p>
               <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-1.5">{ManagerInquiriesPipelineFormatNumber(stats[item.key], locale)}</p>
             </div>
             <div className={`relative w-10 h-10 rounded-xl border border-border ${item.bg} flex items-center justify-center shrink-0 shadow-card`}>

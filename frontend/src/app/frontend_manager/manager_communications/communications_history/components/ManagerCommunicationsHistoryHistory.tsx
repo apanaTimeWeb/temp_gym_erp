@@ -129,13 +129,13 @@ export default function ManagerCommunicationsCampaignsHistory() {
             <ManagerInfrastructureResponsiveTable labels={headers}>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                  <tr className="sticky top-0 z-10 bg-floating border-b border-border">
                     {headers.map((headerLabel, hIdx) => (
                       <th
                         key={headerLabel}
                         scope="col"
                         className={`px-4 py-3.5 text-start text-xs font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                          hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                          hIdx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                         }`}
                       >
                         {headerLabel}
@@ -150,7 +150,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
                     const isWA = c.channel === 'whatsapp';
                     return (
                       <tr key={c.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                        <td className="px-4 py-3 sticky start-0 z-10 bg-card border-e border-border whitespace-nowrap">
+                        <td className="px-4 py-3 md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-medium text-text-primary">{c.title}</p>
                             <CopyButton value={c.title} label={t('COPY_HISTORY_COPY_TITLE')} />

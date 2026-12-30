@@ -3,6 +3,8 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils';
+
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { RedisCacheService } from '@/infrastructure/redis/redis-cache.service';
 
@@ -73,7 +75,7 @@ export class AdminFinancePlanRevenueAnalyticsQueryService {
         success: true,
         message: PLAN_REVENUE_MESSAGES.LIST_OK,
         data: paged,
-        meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+        meta: buildPaginationMeta(total, page, limit),
         requestId,
       };
     } catch (error) {

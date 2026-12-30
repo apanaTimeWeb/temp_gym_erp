@@ -43,9 +43,9 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsTabl
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-start">
             <caption className="sr-only">{t('ui.white_labeling_custom_domains_e5d66331')}</caption>
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border shadow-card">
-              <tr className="border-b border-border bg-surface-highlight">
-                <th className="sticky start-0 z-10 bg-surface-highlight border-b border-e border-border w-48 p-4 text-table-header font-bold uppercase tracking-wider text-text-secondary text-start">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border shadow-card">
+              <tr className="border-b border-border bg-floating">
+                <th className="sticky start-0 z-10 bg-floating border-b border-e border-border w-48 p-4 text-table-header font-bold uppercase tracking-wider text-text-secondary text-start">
                   {t('ui.gym_name_4ad76c40')}
                 </th>
                 <th className="border-b border-border min-w-40 p-4 text-table-header font-bold uppercase tracking-wider text-text-secondary text-start">

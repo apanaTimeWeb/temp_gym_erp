@@ -95,7 +95,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
         aria-modal="true"
         aria-label={t('TEXT_BULK_MESSAGE_DIALOG_LABEL')}
       >
-        <div className={`px-6 py-4 flex items-center justify-between gap-3 shrink-0 ${type === 'whatsapp' ? 'bg-social-whatsapp text-on-primary' : 'bg-info-bg text-info-text'}`}>
+        <div className={`px-6 py-4 flex items-center justify-between gap-3 shrink-0 ${type === 'whatsapp' ? 'bg-success text-on-success' : 'bg-info-bg text-info-text'}`}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-card flex items-center justify-center">
               <Icon size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" />

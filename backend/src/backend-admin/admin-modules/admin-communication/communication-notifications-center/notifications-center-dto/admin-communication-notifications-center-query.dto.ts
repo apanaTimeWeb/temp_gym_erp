@@ -4,7 +4,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 import { NOTIFICATIONS_LIMITS } from '@/backend-admin/admin-modules/admin-communication/communication-notifications-center/notifications-center-constants/admin-communication-notifications-center.constants';
 
@@ -35,4 +35,8 @@ export class AdminNotificationsQueryDto {
   @ApiPropertyOptional({ default: 50, minimum: 1, maximum: NOTIFICATIONS_LIMITS.MAX_LIMIT })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(NOTIFICATIONS_LIMITS.MAX_LIMIT)
   limit: number = NOTIFICATIONS_LIMITS.DEFAULT_LIMIT;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json', description: 'Optional response format projection.' })
+  @IsOptional() @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)) @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

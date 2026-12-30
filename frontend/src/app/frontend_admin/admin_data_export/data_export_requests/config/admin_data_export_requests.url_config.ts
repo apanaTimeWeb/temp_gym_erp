@@ -10,4 +10,5 @@ export const ADMIN_DATA_EXPORT_ROUTES = {
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_DATA_EXPORT_API = {
   requests: '/api/v1/admin/data-export/requests',
+  branches: '/api/v1/admin/data-export/branches',
 } as const;

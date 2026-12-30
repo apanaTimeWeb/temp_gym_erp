@@ -30,22 +30,20 @@ export function SuperadminAnalyticsDashboardKpiGrid({ cards }: SuperadminAnalyti
         return (
           <article
             key={card.key}
-            className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-colors motion-safe:duration-base hover:border-border-focus min-w-0"
+            className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card motion-safe:transition-colors motion-safe:duration-base hover:border-border-focus min-w-0"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary break-words">
-                  {card.label}
-                </span>
-                <p className="mt-2 text-kpi font-bold text-text-primary tabular-nums">{card.value}</p>
-              </div>
+            <div className="flex items-start justify-between gap-2">
+              <span className="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider leading-snug text-text-secondary break-words">
+                {card.label}
+              </span>
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border ${card.iconBgClass}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border ${card.iconBgClass}`}
                 aria-hidden="true"
               >
-                <Icon size={18} className={card.iconColorClass} strokeWidth={2} />
+                <Icon size={16} className={card.iconColorClass} strokeWidth={2} />
               </div>
             </div>
+            <p className="mt-3 text-xl 2xl:text-kpi font-bold text-text-primary tabular-nums whitespace-nowrap">{card.value}</p>
             {card.delta ? (
               <p className={`mt-3 flex items-center gap-1 border-t border-border pt-2.5 text-xs font-medium ${deltaColor}`}>
                 {card.deltaDirection === 'up' && <ArrowUp size={18} strokeWidth={2} aria-hidden="true" />}

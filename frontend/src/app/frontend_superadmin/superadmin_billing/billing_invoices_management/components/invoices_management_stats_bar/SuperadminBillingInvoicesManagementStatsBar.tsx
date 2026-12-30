@@ -40,15 +40,15 @@ export default function SuperadminBillingInvoicesManagementStatsBar({ totalsByCu
           return (
             <div
               key={label}
-              className="flex min-w-0 items-start gap-3.5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5"
+              className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5"
             >
-              <div className={`rounded-xl p-2.5 shrink-0 ${style.iconBox}`}>
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <div className={`rounded-xl p-2 shrink-0 ${style.iconBox}`}>
+                  <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                </div>
+                <p className="text-xs font-semibold uppercase leading-tight tracking-wider text-text-secondary">{label}</p>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary truncate">{label}</p>
-                <p className="mt-1.5 break-words text-lg sm:text-xl font-extrabold text-text-primary tabular-nums">{value}</p>
-              </div>
+              <p className="min-w-0 break-words text-lg sm:text-xl font-extrabold text-text-primary tabular-nums">{value}</p>
             </div>
           );
         })}

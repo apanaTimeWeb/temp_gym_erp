@@ -86,9 +86,9 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
         </div>
       ) : (
         <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-          <div className="max-h-160 overflow-auto">
-            <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-              <thead className="sticky top-0 z-10 bg-sidebar">
+          <div className="md:max-h-160 md:overflow-auto">
+            <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+              <thead className="sticky top-0 z-10 bg-floating">
                 <tr className="border-b border-border">
                   {tableColumns.map((h, __testIdIndex40) => {
                     const isNumeric = NUMERIC_SUMMARY_KEYS.has(h.key);
@@ -98,7 +98,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                         scope="col"
                         aria-sort={logic.payoutSortKey === h.key ? (logic.payoutSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${
-                          __testIdIndex40 === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : isNumeric ? 'text-end' : 'text-start'
+                          __testIdIndex40 === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border text-start' : isNumeric ? 'text-end' : 'text-start'
                         }`}
                       >
                         <button
@@ -131,8 +131,8 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                 ) : (
                   logic.payouts.map((p) => (
                     <tr key={`${p.gymId}-${p.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                      <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
-                        <div className="flex items-center gap-1.5">
+                      <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-medium text-text-primary">
+                        <div className="flex min-w-0 items-center gap-1.5">
                           <Link
                             href={`${ADMIN_PAYOUTS_ROUTES.gymBranchDirectory}?search=${encodeURIComponent(p.gymName)}`}
                             className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
@@ -144,24 +144,24 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{p.month}</td>
-                      <td className="px-4 py-3 text-sm text-text-primary font-medium text-end tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-text-primary font-medium text-start md:text-end tabular-nums whitespace-nowrap">
                         <span>{formatAmount(p.grossRevenue, p.currency)}</span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-danger-text text-end tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-danger-text text-start md:text-end tabular-nums whitespace-nowrap">
                         <span>{formatAmount(p.staffPayroll, p.currency)}</span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-danger-text text-end tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-danger-text text-start md:text-end tabular-nums whitespace-nowrap">
                         <span>{formatAmount(p.operationalExpenses, p.currency)}</span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-secondary text-end tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-secondary text-start md:text-end tabular-nums whitespace-nowrap">
                         <span>{formatAmount(p.platformFee, p.currency)}</span>
                       </td>
-                      <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm font-bold text-success-text text-start md:text-end tabular-nums whitespace-nowrap">
                         <span>{formatAmount(p.netProfit, p.currency)}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize whitespace-nowrap ${PAYOUT_STATUS_STYLES[p.payoutStatus]}`}
+                          className={`inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize whitespace-nowrap ${PAYOUT_STATUS_STYLES[p.payoutStatus]}`}
                           data-testid="payouts-management-payouts-management-summary-table-status-badge"
                         >
                           {p.payoutStatus === PAYOUT_STATUS_VALUES.PAID ? (
@@ -181,7 +181,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-border p-4 bg-surface-highlight">
+          <div className="border-t border-border p-4 bg-floating">
             <AdminNavigationLayoutPagination
               currentPage={logic.currentPage}
               totalPages={logic.totalPages}

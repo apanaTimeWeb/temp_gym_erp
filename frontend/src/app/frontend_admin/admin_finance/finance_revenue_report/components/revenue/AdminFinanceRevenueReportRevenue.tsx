@@ -90,12 +90,12 @@ export default function AdminFinanceRevenueReportRevenue() {
     <div className="space-y-6">
       {/* Revenue by Gym */}
       <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border bg-surface-highlight">
+        <div className="px-5 py-4 border-b border-border bg-floating">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_revenue_report.text_177bf7fe0c')}</h2>
         </div>
-        <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-sidebar">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+            <thead className="sticky top-0 z-10 bg-floating">
               <tr className="border-b border-border">
                 {revenueHeaders.map((header, index) => {
                   const keys: Array<AdminFinanceRevenueReportSortKey | null> = ['gymName', 'revenue', 'expenses', 'profit', null, 'trendPercent'];
@@ -105,7 +105,7 @@ export default function AdminFinanceRevenueReportRevenue() {
                     <th
                       key={header}
                       className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                        index === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
+                        index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                       }`}
                       aria-sort={key ? (active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                       data-testid={`admin_reports-admin_reports-revenue-header-map59-${index}`}
@@ -123,12 +123,12 @@ export default function AdminFinanceRevenueReportRevenue() {
                 const rowCurrency = row.currency ?? reportCurrency;
                 return (
                 <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                  <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3 whitespace-nowrap">
-                    <div>
-                      <div className="flex items-center gap-1.5">
+                  <td className="max-md:static sticky start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-5 py-3 whitespace-nowrap">
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 items-center gap-1.5">
                         <Link
                           href={`${ADMIN_FINANCE_REVENUE_REPORT_ROUTES.branchesDirectory}?search=${encodeURIComponent(row.gymName)}`}
-                          className="inline-flex min-h-11 items-center text-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                          className="inline-flex md:min-h-11 items-center text-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                           title={t('reports.admin_finance_revenue_report.viewInBranchesDirectory', { gym: row.gymName })}
                         >
                           {row.gymName}
@@ -142,7 +142,7 @@ export default function AdminFinanceRevenueReportRevenue() {
                   </td>
                   <td className="px-5 py-4 text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceRevenueReportFormatCurrency(row.revenue, rowCurrency, locale)}</td>
                   <td className="px-5 py-4 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceRevenueReportFormatCurrency(row.expenses, rowCurrency, locale)}</td>
-                  <td className="px-5 py-4 text-sm font-semibold text-success-text tabular-nums whitespace-nowrap">{AdminFinanceRevenueReportFormatCurrency(row.profit, rowCurrency, locale)}</td>
+                  <td className={`px-5 py-4 text-sm font-semibold tabular-nums whitespace-nowrap ${row.profit < 0 ? 'text-danger-text' : 'text-success-text'}`}>{AdminFinanceRevenueReportFormatCurrency(row.profit, rowCurrency, locale)}</td>
                   <td className="px-5 py-4 text-sm text-text-primary tabular-nums whitespace-nowrap">{row.revenue > 0 ? `${formatPercent1dp((row.profit / row.revenue) * 100, locale)}%` : '—'}</td>
                   <td className="px-5 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
@@ -210,12 +210,12 @@ export default function AdminFinanceRevenueReportRevenue() {
 
       {/* Monthly Trend */}
       <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border bg-surface-highlight">
+        <div className="px-5 py-4 border-b border-border bg-floating">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_revenue_report.text_d965c78fbc')}</h2>
         </div>
-        <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-sidebar">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+            <thead className="sticky top-0 z-10 bg-floating">
               <tr className="border-b border-border">
                 {monthlyHeaders.map((header, index) => {
                   const keys: Array<MonthlySortKey | null> = ['month', 'revenue', 'expenses', 'profit', null];
@@ -225,7 +225,7 @@ export default function AdminFinanceRevenueReportRevenue() {
                     <th
                       key={header}
                       className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                        index === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
+                        index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                       }`}
                       aria-sort={key ? (active ? (monthlySortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                     >
@@ -242,15 +242,15 @@ export default function AdminFinanceRevenueReportRevenue() {
                 <tr><td colSpan={MONTHLY_REVENUE_COLUMN_COUNT}><AdminReportsEmptyState title={t('reports.admin_finance_revenue_report.text_096b9d52b6')} description={t('reports.admin_finance_revenue_report.auto_a64dbf269d')} /></td></tr>
               ) : monthlyRevenue.map((row) => (
                 <tr key={row.month} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                  <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
+                  <td className="max-md:static sticky start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <span>{row.month}</span>
                       <CopyButton text={row.month} label={row.month} />
                     </div>
                   </td>
                   <td className="px-5 py-3 text-sm text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceRevenueReportFormatCurrency(row.revenue, reportCurrency, locale)}</td>
                   <td className="px-5 py-3 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceRevenueReportFormatCurrency(row.expenses, reportCurrency, locale)}</td>
-                  <td className="px-5 py-3 text-sm font-semibold text-success-text tabular-nums whitespace-nowrap">{AdminFinanceRevenueReportFormatCurrency(row.profit, reportCurrency, locale)}</td>
+                  <td className={`px-5 py-3 text-sm font-semibold tabular-nums whitespace-nowrap ${row.profit < 0 ? 'text-danger-text' : 'text-success-text'}`}>{AdminFinanceRevenueReportFormatCurrency(row.profit, reportCurrency, locale)}</td>
                   <td className="px-5 py-3 text-sm text-text-primary tabular-nums whitespace-nowrap">{row.revenue > 0 ? `${formatPercent1dp((row.profit / row.revenue) * 100, locale)}%` : '—'}</td>
                 </tr>
               ))}

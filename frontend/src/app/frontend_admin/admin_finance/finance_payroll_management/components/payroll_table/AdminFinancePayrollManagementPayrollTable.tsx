@@ -80,7 +80,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
   };
 
   const renderTableHeader = () => (
-    <thead className="sticky top-0 z-10 bg-sidebar text-secondary">
+    <thead className="sticky top-0 z-10 bg-floating text-secondary">
       <tr className="border-b border-border">
         {ADMIN_FINANCE_PAYROLL_MANAGEMENT_TABLE_HEADERS.map((header, idx) => (
           <th
@@ -88,7 +88,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
             scope="col"
             aria-sort={PAYROLL_SORT_KEYS[header] && payrollSortKey === PAYROLL_SORT_KEYS[header] ? (payrollSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
             className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-              idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border text-start' : NUMERIC_HEADERS.has(header) ? 'text-end' : 'text-start'
+              idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border text-start' : NUMERIC_HEADERS.has(header) ? 'text-end' : 'text-start'
             }`}
           >
             {renderHeader(header)}
@@ -104,14 +104,14 @@ export default function AdminFinancePayrollManagementPayrollTable() {
   if (payrollStatus === 'pending') {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-160 overflow-auto">
-          <table className="w-full min-w-220 border-collapse">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table className="w-full md:min-w-220 border-collapse">
             {renderTableHeader()}
             <tbody className="divide-y divide-border">
               {['payroll-skeleton-1', 'payroll-skeleton-2', 'payroll-skeleton-3', 'payroll-skeleton-4', 'payroll-skeleton-5'].map((key) => (
                 <tr key={key} className="motion-safe:animate-pulse motion-safe:duration-base bg-card">
                   {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((cell, cIdx) => (
-                    <td key={`${key}-${cell}`} className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 bg-card border-e border-border' : ''}`}>
+                    <td key={`${key}-${cell}`} className={`px-4 py-4 ${cIdx === 0 ? 'max-md:static sticky start-0 bg-card md:border-e md:border-border' : ''}`}>
                       <div className="h-4 bg-skeleton-base rounded w-24" />
                     </td>
                   ))}
@@ -155,8 +155,8 @@ export default function AdminFinancePayrollManagementPayrollTable() {
         </button>
       </div>
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-220 text-start border-collapse">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full md:min-w-220 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
             {renderTableHeader()}
             <tbody className="divide-y divide-border">
               {payrolls.map((payroll, __testIdIndex45) => {
@@ -164,50 +164,52 @@ export default function AdminFinancePayrollManagementPayrollTable() {
                 const rowCurrency = payroll.currency ?? ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE;
                 return (
                   <tr key={payroll.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                    <td className="sticky start-0 bg-card border-e border-border px-4 py-3">
-                      <div className="flex items-center gap-1.5">
-                        {payroll.staff?.name ? (
-                          <Link
-                            href={`${ADMIN_FINANCE_PAYROLL_ROUTES.staffDirectory}?search=${encodeURIComponent(payroll.staff.name)}`}
-                            className="text-sm font-medium text-text-primary hover:underline motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
-                            title={t('hr.admin_hr_payroll_table.viewStaffProfile')}
-                          >
-                            {payroll.staff.name}
-                          </Link>
-                        ) : (
-                          <p className="text-sm font-medium text-text-primary">{t('admin_hr_payroll_table.auto_staffFallback', { id: payroll.staffId })}</p>
-                        )}
-                        {payroll.staff?.name && <CopyButton text={payroll.staff.name} label={payroll.staff.name} />}
-                      </div>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-secondary">{displayValue(payroll.staff?.role)}</span>
-                        {payroll.staff?.name && (
-                          <Link
-                            href={`${ADMIN_FINANCE_PAYROLL_ROUTES.staffLedger}?search=${encodeURIComponent(payroll.staff.name)}`}
-                            className="text-xs text-primary-text hover:underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
-                            title={t('hr.admin_hr_payroll_table.viewLedger')}
-                          >
-                            {t('hr.admin_hr_payroll_table.ledgerLabel')}
-                          </Link>
-                        )}
+                    <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          {payroll.staff?.name ? (
+                            <Link
+                              href={`${ADMIN_FINANCE_PAYROLL_ROUTES.staffDirectory}?search=${encodeURIComponent(payroll.staff.name)}`}
+                              className="text-sm font-medium text-text-primary hover:underline motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                              title={t('hr.admin_hr_payroll_table.viewStaffProfile')}
+                            >
+                              {payroll.staff.name}
+                            </Link>
+                          ) : (
+                            <p className="text-sm font-medium text-text-primary">{t('admin_hr_payroll_table.auto_staffFallback', { id: payroll.staffId })}</p>
+                          )}
+                          {payroll.staff?.name && <CopyButton text={payroll.staff.name} label={payroll.staff.name} />}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs text-secondary">{displayValue(payroll.staff?.role)}</span>
+                          {payroll.staff?.name && (
+                            <Link
+                              href={`${ADMIN_FINANCE_PAYROLL_ROUTES.staffLedger}?search=${encodeURIComponent(payroll.staff.name)}`}
+                              className="text-xs text-primary-text hover:underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                              title={t('hr.admin_hr_payroll_table.viewLedger')}
+                            >
+                              {t('hr.admin_hr_payroll_table.ledgerLabel')}
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm text-text-primary whitespace-nowrap tabular-nums">{payroll.month}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-end tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm font-medium text-start md:text-end tabular-nums whitespace-nowrap">
                       {AdminFinancePayrollManagementFormatCurrency(salary, rowCurrency, locale)}
                     </td>
-                    <td className="px-4 py-3 text-sm font-bold text-text-primary text-end tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm font-bold text-text-primary text-start md:text-end tabular-nums whitespace-nowrap">
                       {AdminFinancePayrollManagementFormatCurrency(payroll.amount || 0, rowCurrency, locale)}
                     </td>
-                    <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm font-bold text-success-text text-start md:text-end tabular-nums whitespace-nowrap">
                       {AdminFinancePayrollManagementFormatCurrency(payroll.paidAmount || 0, rowCurrency, locale)}
                     </td>
-                    <td className="px-4 py-3 text-sm font-bold text-danger-text text-end tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm font-bold text-danger-text text-start md:text-end tabular-nums whitespace-nowrap">
                       {AdminFinancePayrollManagementFormatCurrency(payroll.pendingAmount || 0, rowCurrency, locale)}
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${
+                        className={`inline-flex w-fit px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${
                           payroll.status.toLowerCase() === PAYROLL_STATUS.PAID.toLowerCase()
                             ? 'bg-success-bg text-success-text'
                             : 'bg-warning-bg text-warning-text'
@@ -222,8 +224,8 @@ export default function AdminFinancePayrollManagementPayrollTable() {
                     <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">
                       {payroll.paidAt ? formatDate(payroll.paidAt, locale) : displayValue(null)}
                     </td>
-                    <td className="px-4 py-3 text-end">
-                      <div className="flex justify-end gap-2">
+                    <td className="px-4 py-3 text-start md:text-end">
+                      <div className="flex justify-start md:justify-end gap-2">
                         {payroll.status.toLowerCase() !== PAYROLL_STATUS.PAID.toLowerCase() && (
                           <button
                             type="button"
@@ -261,7 +263,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
             </tbody>
           </table>
         </div>
-        <div className="border-t border-border p-4 bg-surface-highlight">
+        <div className="border-t border-border p-4 bg-floating">
           <AdminNavigationLayoutPagination
             currentPage={currentPage}
             totalPages={Math.max(1, Math.ceil(totalPayrolls / ADMIN_FINANCE_PAYROLL_MANAGEMENT_ITEMS_PER_PAGE))}

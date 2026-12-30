@@ -37,8 +37,40 @@ export interface UsageHistoryPointView {
   readonly smsUsed: number;
 }
 
+export interface UsagePlanCatalogRawRow {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly price_minor: string | number;
+  readonly currency: string;
+  readonly billing_cycle: string;
+  readonly member_limit: number;
+  readonly max_staff: number;
+  readonly branch_limit: number;
+  readonly db_limit_gb: string | number | null;
+  readonly binary_limit_gb: string | number | null;
+}
+
+export interface UsagePlanCatalogItemView {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly planTier: UsagePlanTier;
+  readonly billingCycle: string;
+  readonly priceMinor: number;
+  readonly priceMinorString: string;
+  readonly currency: string;
+  readonly memberLimit: number;
+  readonly staffLimit: number;
+  readonly branchLimit: number;
+  readonly storageLimitGb: number;
+  readonly isCurrent: boolean;
+}
+
 export interface UsageAnalyticsView {
   readonly tenantId: string;
+  readonly planId?: string;
+  readonly planCode?: string;
   readonly planName: string;
   readonly planTier: UsagePlanTier;
   readonly billingCycleEnd: string;
@@ -59,6 +91,7 @@ export interface UsageAnalyticsView {
   readonly apiCallsToday: number;
   readonly apiCallsLimit: number;
   readonly usageHistory: UsageHistoryPointView[];
+  readonly plans: UsagePlanCatalogItemView[];
 }
 
 export interface UsageUpgradeRequestView {

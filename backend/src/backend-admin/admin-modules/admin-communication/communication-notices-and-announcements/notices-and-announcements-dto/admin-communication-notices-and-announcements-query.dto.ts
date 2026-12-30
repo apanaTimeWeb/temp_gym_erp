@@ -4,7 +4,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 import { ANNOUNCEMENTS_LIMITS } from '@/backend-admin/admin-modules/admin-communication/communication-notices-and-announcements/notices-and-announcements-constants/admin-communication-notices-and-announcements.constants';
 
@@ -45,4 +45,8 @@ export class AdminAnnouncementsQueryDto {
   @ApiPropertyOptional({ description: 'Legacy alias for branchId UUID filter (never overrides JWT gymId).' })
   @IsOptional() @Transform(trimOpt) @IsString()
   gymId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json', description: 'Optional response format projection.' })
+  @IsOptional() @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)) @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

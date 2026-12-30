@@ -40,24 +40,3 @@ export function useManagerLibraryDietPlansQuery(params: ManagerLibraryDietPlansL
     gcTime: 300_000,
   });
 }
-
-/**
- * @description Loads library exercise records through the module API and canonical query-key registry.
- * @dependencies Uses ManagerLibraryDietPlansApi, ManagerLibraryDietPlansQueryKeys, and usePermissions.
- * @edge-case Preserves empty result sets, request failures, and tenant-scoped cache identity.
- */
-export function useManagerLibraryDietPlansExercisesQuery(params: ManagerLibraryDietPlansListParams) {
-  const scope = useLibraryQueryScope();
-  return useQuery({
-    queryKey: ManagerLibraryDietPlansQueryKeys.exercises(params, scope),
-    queryFn: async () => {
-      const res = await ManagerLibraryDietPlansApi.fetchExercises(params);
-      if (!res.success) throw new ManagerInfrastructureDomainError(res.message);
-      return res;
-    },
-    placeholderData: (previousData, previousQuery) =>
-      isSameLibraryDietPlansScope(previousQuery?.queryKey, scope) ? previousData : undefined,
-    staleTime: 60_000,
-    gcTime: 300_000,
-  });
-}

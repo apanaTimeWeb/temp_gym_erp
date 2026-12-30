@@ -64,6 +64,9 @@ export class AdminBlacklistListQueryDto {
 
   @ApiPropertyOptional({ enum: BlacklistScopeFilter })
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim().length > 0 ? value.trim().toUpperCase() : value,
+  )
   @IsEnum(BlacklistScopeFilter)
   scope?: BlacklistScopeFilter;
 

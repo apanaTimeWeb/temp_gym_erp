@@ -109,7 +109,7 @@ export default function SuperadminSystemOpsJobsMain() {
         setQueueFilter={setQueueFilter}
         onClearCompleted={handleClearCompleted}
         onRetryAll={handleRetryAll}
-        onFilterChange={() => setCurrentPage(1)}
+        onFilterChange={() => undefined}
       />
 
       <p className="text-xs text-text-secondary" role="note">
@@ -121,7 +121,6 @@ export default function SuperadminSystemOpsJobsMain() {
         selectedStatus={statusFilter as SuperadminSystemOpsJobsStatusFilter}
         onFilterSelect={(status) => {
           setStatusFilter(status as SuperadminSystemOpsJobsStatusFilter);
-          setCurrentPage(1);
         }}
       />
 

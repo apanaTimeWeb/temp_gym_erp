@@ -68,7 +68,7 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
 
   return (
     <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="flex items-center gap-3 p-4 sm:p-6 border-b border-border bg-surface-highlight">
+      <div className="flex items-center gap-3 p-4 sm:p-6 border-b border-border bg-floating">
         <div className="p-2.5 bg-primary-subtle text-primary-text rounded-xl shrink-0">
           <Building2 size={18} strokeWidth={2} aria-hidden="true" />
         </div>
@@ -82,10 +82,10 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
         </div>
       </div>
       <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-160 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-surface-highlight">
+        <table data-admin-responsive-table className="w-full md:min-w-160 text-start border-collapse max-md:[&_tbody_td]:text-start max-md:[&_tbody_td]:items-center max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border text-xs font-semibold text-secondary uppercase tracking-wider">
-              <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 w-12">
+              <th className="sticky start-0 z-10 bg-floating border-e border-border py-3 px-4 w-12">
                 {t('dashboard.admin_dashboard_branch_leaderboard.text_dd48a11495')}
               </th>
               {(['name', 'revenue', 'activeMembers'] as const).map((key, __testIdIndex35) => (

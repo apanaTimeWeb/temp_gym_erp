@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Renders ManagerDashboardOverviewKPIs's feature UI and orchestrates presentation through module-owned hooks.
 'use client';
-import { Users, DollarSign, TrendingUp, AlertCircle, CheckCircle, Clock, UserCheck, ShoppingCart, Snowflake, TrendingDown, Target } from 'lucide-react';
+import { Users, IndianRupee, TrendingUp, AlertCircle, CheckCircle, Clock, UserCheck, ShoppingCart, Snowflake, TrendingDown, Target } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
 import ManagerStatCard from '@/components/ui/manager_stat_card/ManagerStatCard';
@@ -49,6 +49,7 @@ export default function ManagerDashboardOverviewKPIs() {
   })();
 
   const collectionTitle = (() => {
+    if (range === 'this_month') return t('TEXT_COLLECTION_THIS_MONTH');
     if (range === 'last_month') return t('TEXT_COLLECTION_LAST_MONTH');
     if (range === 'last_3_months') return t('TEXT_COLLECTION_LAST_3M');
     if (range === 'this_year' || range === 'yearly') return t('TEXT_COLLECTION_ANNUAL');
@@ -57,6 +58,7 @@ export default function ManagerDashboardOverviewKPIs() {
   })();
 
   const collectionSubtitle = (() => {
+    if (range === 'this_month') return t('TEXT_TOTAL_THIS_MONTH');
     if (range === 'last_month') return t('TEXT_TOTAL_LAST_MONTH');
     if (range === 'last_3_months') return t('TEXT_TOTAL_LAST_3M');
     if (range === 'this_year' || range === 'yearly') return t('TEXT_TOTAL_FULL_YEAR');
@@ -76,7 +78,7 @@ export default function ManagerDashboardOverviewKPIs() {
     ? timeLabel
     : t('COPY_CHECKED');
 
-  const collectionValue = range === 'last_month'
+  const collectionValue = range === 'this_month' || range === 'last_month'
     ? s.monthlyRevenue
     : range === 'this_year' || range === 'yearly'
       ? s.totalRevenue
@@ -100,7 +102,7 @@ export default function ManagerDashboardOverviewKPIs() {
           value={ManagerDashboardOverviewFormatCurrency(collectionValue, ManagerEnvConfig.currencyCode, locale)}
           change={collectionSubtitle}
           changeType="up"
-          icon={DollarSign}
+          icon={IndianRupee}
           iconBg="bg-success-bg"
           iconColor="text-success-text"
           href="/frontend_manager/manager_finance_expenses/finance_payments_and_summary"
@@ -176,7 +178,7 @@ export default function ManagerDashboardOverviewKPIs() {
           value={ManagerDashboardOverviewFormatCurrency(s.todayCollection || 0, ManagerEnvConfig.currencyCode, locale)}
           change={t('COPY_DAILY_REVENUE')}
           changeType="up"
-          icon={DollarSign}
+          icon={IndianRupee}
           iconBg="bg-success-bg"
           iconColor="text-success-text"
           href="/frontend_manager/manager_sales_billing/sales_overview"

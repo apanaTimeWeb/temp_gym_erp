@@ -26,25 +26,46 @@ export function getUser(): UserProfile | null {
  */
 const SESSION_STATUS_PATH = '/frontend_auth/auth/token' as const;
 const SESSION_ROLES = ['SUPERADMIN', 'ADMIN', 'MANAGER', 'TRAINER'] as const;
+const PERMISSION_KEY_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+const MAX_PERMISSION_KEYS = 200;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Project only documented identity fields; the source schema has no grants. */
+/** Accepts only a clean, bounded list of dotted non-wildcard capability keys from the server. */
+function parseVerifiedPermissions(value: unknown): string[] | undefined {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_PERMISSION_KEYS) return undefined;
+  const unique = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== 'string' || item.length > 80 || !PERMISSION_KEY_PATTERN.test(item)) return undefined;
+    unique.add(item);
+  }
+  return unique.size > 0 ? Array.from(unique) : undefined;
+}
+
+/** Project documented identity fields plus validated server-returned capability keys (never wildcards). */
 function parseSessionIdentity(payload: unknown): UserProfile | null {
   if (!isRecord(payload) || payload.success !== true ||
       typeof payload.message !== 'string' || typeof payload.requestId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.requestId) ||
       !isRecord(payload.data) || payload.data.authenticated !== true ||
       !isRecord(payload.data.user)) return null;
-  const { id, name, email, role, tenantId } = payload.data.user;
+  const { id, name, email, role, tenantId, permissions } = payload.data.user;
   if (typeof id !== 'string' || !id.trim() ||
       typeof name !== 'string' || !name.trim() ||
       typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       typeof role !== 'string' || !SESSION_ROLES.some(value => value === role) ||
       (tenantId !== undefined && (typeof tenantId !== 'string' || !tenantId.trim()))) return null;
-  return { id, name, email, role, ...(typeof tenantId === 'string' ? { tenantId } : {}) };
+  const verifiedPermissions = parseVerifiedPermissions(permissions);
+  return {
+    id,
+    name,
+    email,
+    role,
+    ...(typeof tenantId === 'string' ? { tenantId } : {}),
+    ...(verifiedPermissions ? { permissions: verifiedPermissions } : {}),
+  };
 }
 
 /** Fetch a fresh sanitized identity; never store session data in browser storage. */

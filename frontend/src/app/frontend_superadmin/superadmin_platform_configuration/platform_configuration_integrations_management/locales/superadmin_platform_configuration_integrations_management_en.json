@@ -130,6 +130,7 @@
       "status_connected": "Connected",
       "status_degraded": "Degraded",
       "status_delivered": "Delivered",
+      "status_disabled": "Disabled",
       "status_failed": "Failed",
       "status_revoked": "Revoked",
       "validation_label_min": "Enter at least 3 characters.",

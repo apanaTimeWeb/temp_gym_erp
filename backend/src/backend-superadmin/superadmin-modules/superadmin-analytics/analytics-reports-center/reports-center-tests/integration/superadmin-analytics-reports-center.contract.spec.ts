@@ -71,6 +71,19 @@ describe('analytics-reports-center contract & DI suite', () => {
         { type: 'query', metatype: SuperadminReportsRevenueQueryDto },
       ),
     ).rejects.toThrow();
+
+    const ragValid = (await pipe.transform(
+      { format: 'RAG' },
+      { type: 'query', metatype: SuperadminReportsRevenueQueryDto },
+    )) as SuperadminReportsRevenueQueryDto;
+    expect(ragValid.format).toBe('rag');
+
+    await expect(
+      pipe.transform(
+        { format: 'xml' },
+        { type: 'query', metatype: SuperadminReportsRevenueQueryDto },
+      ),
+    ).rejects.toThrow();
   });
 
   it('exposes complete 8-state mock catalog matching ApiSuccess/ApiFailure contracts', () => {

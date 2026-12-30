@@ -26,7 +26,7 @@ export default function AdminCommunicationWhatsAppCampaignsManagementComposer({ 
           className="flex items-center justify-center gap-1.5 rounded-lg border border-border-input bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 self-start sm:self-auto"
          data-testid="admin_campaigns-admin_campaigns-composer-click">
           <Variable size={18} aria-hidden="true" strokeWidth={2} />
-          {t('campaigns.admin_campaigns_composer.text_95802daab3')}{'{name}'}
+          {t('campaigns.admin_campaigns_composer.text_95802daab3')} {'{name}'}
         </button>
       </div>
       <textarea
@@ -36,7 +36,7 @@ export default function AdminCommunicationWhatsAppCampaignsManagementComposer({ 
         className="h-40 w-full resize-none rounded-lg border border-border-input bg-input p-4 text-sm text-text-primary focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
         placeholder={t('campaigns.admin_campaigns_composer.text_43cd839993')}
        data-testid="admin_campaigns-admin_campaigns-composer-control"/>
-      <p className="mt-3 text-xs leading-relaxed text-secondary">{t('campaigns.admin_campaigns_composer.text_93ef0dd827')}{'{name}'} {t('campaigns.admin_campaigns_composer.text_a4dbc94e51')}</p>
+      <p className="mt-3 text-xs leading-relaxed text-secondary">{t('campaigns.admin_campaigns_composer.text_93ef0dd827')} {'{name}'} {t('campaigns.admin_campaigns_composer.text_a4dbc94e51')}</p>
     </section>
   );
 }

@@ -5,7 +5,7 @@ import type { QueryStatus } from '@tanstack/react-query';
 
 export type MemberStatus = 'active' | 'expired' | 'pending' | 'frozen';
 export type AdminMembersStatusFilter = MemberStatus | 'all';
-export type AdminMemberGender = 'Male' | 'Female' | 'Other';
+export type AdminMemberGender = 'Male' | 'Female' | 'Other' | '';
 import type { AdminMembersExpiryFilter } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryUiTypes';
 
 

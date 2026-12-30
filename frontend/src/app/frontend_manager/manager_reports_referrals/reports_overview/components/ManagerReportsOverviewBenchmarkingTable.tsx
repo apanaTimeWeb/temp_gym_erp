@@ -41,13 +41,13 @@ export function ManagerReportsOverviewBenchmarkingTable() {
       <div role="region" tabIndex={0} aria-label={t('BENCHMARK_TABLE_TITLE')} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={headers}>
           <table className="w-full text-start border-collapse text-xs">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border font-semibold text-text-secondary uppercase tracking-wider">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border font-semibold text-text-secondary uppercase tracking-wider">
               <tr>
                 {headers.map((h, idx) => (
                   <th
                     key={h}
                     className={`py-3 px-4 whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {h}
@@ -67,10 +67,10 @@ export function ManagerReportsOverviewBenchmarkingTable() {
                   <tr
                     key={branch.gymBranch}
                     className={`hover:bg-surface-hover motion-safe:transition-colors group ${
-                      branch.isCurrentBranch ? 'bg-surface-highlight font-medium' : ''
+                      branch.isCurrentBranch ? 'bg-floating font-medium' : ''
                     }`}
                   >
-                    <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border py-3 px-4 text-text-primary whitespace-nowrap motion-safe:transition-colors">
+                    <td className="md:sticky md:start-0 md:z-10 bg-card group-hover:bg-surface-hover md:border-e md:border-border py-3 px-4 text-text-primary whitespace-nowrap motion-safe:transition-colors">
                       <div className="flex items-center gap-2">
                         {branch.isCurrentBranch && <CheckCircle2 size={18} strokeWidth={2} className="text-primary shrink-0" aria-hidden="true" />}
                         <span>{branch.gymBranch}</span>

@@ -19,13 +19,17 @@ function readJson(relPath: string): Record<string, unknown> {
 }
 
 describe('data-export-requests Contract Compliance', () => {
-  it('registers strictly 1 idempotent async POST route in ENDPOINT_SLA_REGISTRY', () => {
+  it('registers strictly 2 owned routes in ENDPOINT_SLA_REGISTRY with Rule 103 idempotency on POST only', () => {
     const owned = ENDPOINT_SLA_REGISTRY.filter((e) => e.owner === 'admin-data-export/data-export-requests');
-    expect(owned.map((e) => `${e.method} ${e.path}`)).toEqual([
+    expect(owned.map((e) => `${e.method} ${e.path}`).sort()).toEqual([
+      'GET /api/v1/admin/data-export/branches',
       'POST /api/v1/admin/data-export/requests',
     ]);
-    expect(owned[0]?.idempotencyRequired).toBe(true);
-    expect(owned[0]?.tier).toBe('TIER_4_ASYNC_BACKGROUND');
+    const postRoute = owned.find((e) => e.method === 'POST');
+    const getRoute = owned.find((e) => e.method === 'GET');
+    expect(postRoute?.idempotencyRequired).toBe(true);
+    expect(postRoute?.tier).toBe('TIER_4_ASYNC_BACKGROUND');
+    expect(getRoute?.idempotencyRequired).toBe(false);
   });
 
   it('registers EXPORT.DATA.REQUESTED, <=7 core slots, EN/HI locale parity, and 8-state catalog', () => {

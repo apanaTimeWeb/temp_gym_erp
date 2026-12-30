@@ -28,34 +28,24 @@ afterEach(() => { managerMswServer.resetHandlers(); resetManagerLibraryDietPlans
 afterAll(() => managerMswServer.close());
 
 describe('Manager Library user-visible flows', () => {
-  it('switches between Diet Plans and Exercises and renders API-backed records', async () => {
+  it('renders Diet Plans and Pending Deletions tabs with a link to canonical Exercise Library (no duplicate Exercises tab)', async () => {
     const user = userEvent.setup();
     render(<ManagerMocksTestProviders><ManagerLibraryDietPlansMain /></ManagerMocksTestProviders>);
-    expect(await screen.findByText('Diet Plans')).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Exercises' }));
-    expect(await screen.findByText('Bench Press')).toBeInTheDocument();
-    expect(screen.getByText('Chest, Triceps, Shoulders')).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Diet Plans' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Exercises' })).not.toBeInTheDocument();
+    const link = screen.getByTestId('manager_library-open-exercise-library');
+    expect(link).toHaveAttribute('href', '/frontend_manager/manager_workout_diet_library/exercise_library');
+    await user.click(screen.getByRole('tab', { name: /Pending Deletions/i }));
+    expect(await screen.findByText(/Deletion Requests/i)).toBeInTheDocument();
   });
 
-  it('search changes the rendered exercise result set through the feature query path', async () => {
+  it('opens diet plan creation and blocks invalid submission', async () => {
     const user = userEvent.setup();
     render(<ManagerMocksTestProviders><ManagerLibraryDietPlansMain /></ManagerMocksTestProviders>);
-    await user.click(screen.getByRole('tab', { name: 'Exercises' }));
-    const search = screen.getByRole('searchbox', { name: 'Search exercises' });
-    await user.type(search, 'Squat');
-    expect(await screen.findByText('Squat')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText('Bench Press')).not.toBeInTheDocument());
-  });
-
-  it('opens exercise creation and blocks invalid submission', async () => {
-    const user = userEvent.setup();
-    render(<ManagerMocksTestProviders><ManagerLibraryDietPlansMain /></ManagerMocksTestProviders>);
-    await user.click(screen.getByRole('tab', { name: 'Exercises' }));
-    await user.click(await screen.findByRole('button', { name: /Add exercise/i }));
-    const dialog = await screen.findByRole('dialog', { name: /Add Exercise/i });
-    expect(dialog).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: /Add Exercise/i }));
-    expect(await screen.findByText('Exercise name is required')).toBeInTheDocument();
+    await user.click(await screen.findByTestId('manager_library-manager-library-tabs-is-diet'));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByTestId('manager_library-manager-library-diet-modal-button-submit'));
+    expect(await within(dialog).findByText(/required/i)).toBeInTheDocument();
   });
 
   it('renders a real query error with a retry affordance', async () => {

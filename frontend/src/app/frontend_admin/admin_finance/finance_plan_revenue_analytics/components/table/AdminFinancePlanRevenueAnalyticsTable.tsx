@@ -30,9 +30,9 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden flex flex-col">
-      <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-sidebar">
+      <div className="md:max-h-160 md:overflow-auto">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
               {REVENUE_TABLE_HEADERS.map((header, index) => {
                 const isSorted = sortKey === header.key;
@@ -43,7 +43,7 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
                     scope="col"
                     aria-sort={sort}
                     className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      index === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
+                      index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {header.sortable ? (
@@ -62,11 +62,11 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
               <tr><td colSpan={TABLE_COLUMN_COUNT}><AdminPlansEmptyState title={t('plans.AdminPlansRevenueTable.text_6a50bf56d9')} description={t('plans.AdminPlansRevenueTable.auto_7a5702dc84')} /></td></tr>
             ) : data.map((row) => (
               <tr key={row.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
-                  <div className="flex items-center gap-1.5">
+                <td className="max-md:static sticky start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
+                  <div className="flex min-w-0 items-center gap-1.5">
                     <Link
                       href={`${ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_ROUTES.plansCatalog}?search=${encodeURIComponent(row.planName)}`}
-                      className="inline-flex min-h-11 items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                      className="inline-flex md:min-h-11 items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                       title={t('plans.AdminPlansRevenueTable.viewInPlansCatalog', { plan: row.planName })}
                     >
                       {row.planName}
@@ -74,7 +74,7 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
                     <CopyButton text={row.planName} label={row.planName} />
                   </div>
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap"><span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary" data-testid="plans-revenue-analytics-plans-revenue-analytics-table-status-badge">{row.tier}</span></td>
+                <td className="px-4 py-3.5 whitespace-nowrap"><span className="inline-flex w-fit px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary" data-testid="plans-revenue-analytics-plans-revenue-analytics-table-status-badge">{row.tier}</span></td>
                 <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums whitespace-nowrap">{formatNumber(row.activeSubscriptions, locale)}</td>
                 <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums whitespace-nowrap">{row.newSignups > 0 ? `+${formatNumber(row.newSignups, locale)}` : formatNumber(row.newSignups, locale)}</td>
                 <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums whitespace-nowrap">{formatPercent1dp(row.renewalRate, locale)}%</td>
@@ -84,7 +84,7 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
           </tbody>
         </table>
       </div>
-      <div className="border-t border-border p-4 bg-surface-highlight">
+      <div className="border-t border-border p-4 bg-floating">
         <AdminNavigationLayoutPagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} itemsPerPage={PLANS_ITEMS_PER_PAGE} onPageChange={onPageChange} />
       </div>
     </div>

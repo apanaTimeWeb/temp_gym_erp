@@ -34,13 +34,13 @@ export default function SuperadminSystemOpsInfrastructureResourceMetrics({
         </div>
         <div className="mb-2 flex items-end gap-2 tabular-nums">
           <span className="text-4xl font-extrabold text-text-primary">{displayValue(avgCpu)}</span>
-          <span className="text-xl font-medium text-text-secondary">{t('ui.text_0bcef9c4')}</span>
+          {avgCpu !== null ? <span className="text-xl font-medium text-text-secondary">{t('ui.text_0bcef9c4')}</span> : null}
         </div>
         {avgCpu !== null ? (
           <div className="h-2 w-full overflow-hidden rounded-full bg-floating">
             <ProgressBar
               value={avgCpu}
-              label=""
+              label={t('ui.cpu_usage_5dff621')}
               data-testid="superadmin-system-ops-superadmin-system-ops-infrastructure-resource-metrics-progress-bar-1"
             />
           </div>
@@ -63,13 +63,13 @@ export default function SuperadminSystemOpsInfrastructureResourceMetrics({
           <span className={`text-4xl font-extrabold ${avgMem !== null && avgMem > 80 ? 'text-warning-text' : 'text-text-primary'}`}>
             {displayValue(avgMem)}
           </span>
-          <span className="text-xl font-medium text-text-secondary">{t('ui.text_0bcef9c4')}</span>
+          {avgMem !== null ? <span className="text-xl font-medium text-text-secondary">{t('ui.text_0bcef9c4')}</span> : null}
         </div>
         {avgMem !== null ? (
           <div className="h-2 w-full overflow-hidden rounded-full bg-floating">
             <ProgressBar
               value={avgMem}
-              label=""
+              label={t('ui.memory_ram_67d2d61')}
               data-testid="superadmin-system-ops-superadmin-system-ops-infrastructure-resource-metrics-progress-bar-2"
             />
           </div>
@@ -91,13 +91,13 @@ export default function SuperadminSystemOpsInfrastructureResourceMetrics({
         </div>
         <div className="mb-2 flex items-end gap-2 tabular-nums">
           <span className="text-4xl font-extrabold text-text-primary">{displayValue(avgDisk)}</span>
-          <span className="text-xl font-medium text-text-secondary">{t('ui.text_0bcef9c4')}</span>
+          {avgDisk !== null ? <span className="text-xl font-medium text-text-secondary">{t('ui.text_0bcef9c4')}</span> : null}
         </div>
         {avgDisk !== null ? (
           <div className="h-2 w-full overflow-hidden rounded-full bg-floating">
             <ProgressBar
               value={avgDisk}
-              label=""
+              label={t('ui.storage_ssd_7e5e486')}
               data-testid="superadmin-system-ops-superadmin-system-ops-infrastructure-resource-metrics-progress-bar-3"
             />
           </div>

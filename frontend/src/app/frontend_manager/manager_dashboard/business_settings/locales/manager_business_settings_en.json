@@ -103,6 +103,7 @@
     "UNSAVED_CHANGES_MESSAGE": "You have unsaved changes in Business Settings. Discard them and leave this page?",
     "DISCARD_CHANGES": "Discard Changes",
     "KEEP_EDITING": "Keep Editing",
-    "TEXT_SUBSCRIPTION_STATIC_NOTICE": "Subscription tier, billing cycle, and SLA figures shown here are static read-only placeholders until the backend entitlement API contract is connected."
+    "TEXT_SUBSCRIPTION_STATIC_NOTICE": "Subscription tier, billing cycle, and SLA figures shown here are static read-only placeholders until the backend entitlement API contract is connected.",
+    "TEXT_NOTIFICATION_TEMPLATES_EMPTY": "No notification templates have been configured for this branch yet."
   }
 }

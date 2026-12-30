@@ -29,7 +29,7 @@ const COUPON_SELECT = `
   c."id", c."gym_id", c."code", c."description", c."discount_type",
   c."discount_value_minor", c."discount_percent", c."min_order_amount_minor",
   c."max_discount_minor", c."currency", c."assigned_branch_ids",
-  c."valid_from_date", c."valid_until_date", c."max_uses", c."used_count",
+  c."valid_from_date"::text AS "valid_from_date", c."valid_until_date"::text AS "valid_until_date", c."max_uses", c."used_count",
   c."status", c."created_at",
   CASE WHEN c."assigned_branch_ids" ? 'all' THEN ARRAY['All Gyms']::text[]
     ELSE COALESCE((

@@ -61,7 +61,7 @@
       "automated_backup_schedule_0cb2af4": "Automated Backup Schedule",
       "configure_when_automated_global_database_snapshots_r_97b4a65": "Configure when automated global database snapshots run and how long they are retained.",
       "cron_expression_fcb4a03": "Cron Expression",
-      "example_0_2_runs_every_day_at_02_00_ac76b9f": "Example: `0 2 * * *` runs every day at 02:00.",
+      "example_0_2_runs_every_day_at_02_00_ac76b9f": "Example: 0 2 * * * runs every day at 02:00 UTC.",
       "retention_period_days_91be806": "Retention Period (Days)",
       "saving_6f3b48a": "Saving...",
       "save_schedule_b52bdb0": "Save Schedule",

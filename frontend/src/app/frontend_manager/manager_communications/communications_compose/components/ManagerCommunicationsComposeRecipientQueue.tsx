@@ -53,7 +53,7 @@ export default function ManagerCommunicationsComposeRecipientQueue({
                 type="button"
                 disabled={!hasMessage}
                 onClick={() => onSendWhatsApp(nextPendingIndex)}
-                className="min-h-11 min-w-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-social-whatsapp text-on-primary text-xs font-semibold hover:brightness-110 disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 min-w-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-success text-on-success text-xs font-semibold hover:brightness-110 disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 {t('COPY_COMPOSE_SEND_NEXT')} <ArrowRight size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
               </button>
@@ -102,7 +102,7 @@ export default function ManagerCommunicationsComposeRecipientQueue({
                     className={`shrink-0 min-h-11 min-w-11 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                       isSent
                         ? 'bg-success-bg text-success-text border border-success'
-                        : 'bg-social-whatsapp text-on-primary disabled:opacity-50'
+                        : 'bg-success text-on-success disabled:opacity-50'
                     }`}
                     data-testid={`manager_communications-communications-managercommunicationsbulkmessagemodal-button-secondary-${idx}`}
                     onClick={() => onSendWhatsApp(idx)}

@@ -58,18 +58,18 @@ export default function AdminFinancePayrollReportPayroll() {
 
       {/* Payroll Table */}
       <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border bg-surface-highlight">
+        <div className="px-5 py-4 border-b border-border bg-floating">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_payroll_report.text_86bb288973')}</h2>
         </div>
-        <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-sidebar">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+            <thead className="sticky top-0 z-10 bg-floating">
               <tr className="border-b border-border">
                 {['reports.AdminAuditRepair.gym', 'reports.AdminAuditRepair.staffCount', 'reports.AdminAuditRepair.totalPayroll', 'reports.AdminAuditRepair.paid', 'reports.AdminAuditRepair.pending', 'reports.AdminAuditRepair.advances', 'reports.AdminAuditRepair.status'].map((h, idx) => (
                   <th
                     key={h}
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {t(h)}
@@ -84,11 +84,11 @@ export default function AdminFinancePayrollReportPayroll() {
                 const rowCurrency = row.currency ?? ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE;
                 return (
                 <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                  <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
+                  <td className="max-md:static sticky start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <Link
                         href={`${ADMIN_FINANCE_PAYROLL_REPORT_ROUTES.branchesDirectory}?search=${encodeURIComponent(row.gymName)}`}
-                        className="inline-flex min-h-11 items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                        className="inline-flex md:min-h-11 items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                         title={t('reports.admin_finance_payroll_report.viewInBranchesDirectory', { gym: row.gymName })}
                       >
                         {row.gymName}
@@ -103,8 +103,8 @@ export default function AdminFinancePayrollReportPayroll() {
                   <td className="px-5 py-4 text-sm text-warning-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.advances, rowCurrency, locale)}</td>
                   <td className="px-5 py-4 whitespace-nowrap">
                     {row.pending === 0
-                      ? <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text" data-testid={`admin_reports-adminreportspayroll-status-1-map62-${__testIdIndex62}-1`}>{t('reports.admin_finance_payroll_report.text_3aab2cfaf7')}</span>
-                      : <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text" data-testid={`admin_reports-adminreportspayroll-status-2-map62-${__testIdIndex62}-2`}>{t('reports.admin_finance_payroll_report.text_96f608c16c')}</span>
+                      ? <span className="inline-flex w-fit items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text" data-testid={`admin_reports-adminreportspayroll-status-1-map62-${__testIdIndex62}-1`}>{t('reports.admin_finance_payroll_report.text_3aab2cfaf7')}</span>
+                      : <span className="inline-flex w-fit items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text" data-testid={`admin_reports-adminreportspayroll-status-2-map62-${__testIdIndex62}-2`}>{t('reports.admin_finance_payroll_report.text_96f608c16c')}</span>
                     }
                   </td>
                 </tr>

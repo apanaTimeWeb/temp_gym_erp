@@ -38,11 +38,11 @@ export default function PublicLandingFooter() {
             <nav className="flex flex-wrap gap-3" aria-label={t('footer.socialLinks')}>
               {LANDING_SOCIAL_LINKS.map(({ labelKey, href, icon: Icon, className }) => {
                 const label = t(labelKey);
-                const linkClass = `flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-card ${className}`;
+                const baseLinkClass = 'flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-card';
                 return href ? (
-                  <a key={labelKey} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} data-testid={`public_landing-footer-social-${labelKey.split('.').pop() ?? 'item'}`} className={`${linkClass} motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:border-border-focus hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page`}><Icon size={18} strokeWidth={2} aria-hidden="true" /></a>
+                  <a key={labelKey} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} data-testid={`public_landing-footer-social-${labelKey.split('.').pop() ?? 'item'}`} className={`${baseLinkClass} ${className} motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:border-border-focus hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page`}><Icon size={18} strokeWidth={2} aria-hidden="true" /></a>
                 ) : (
-                  <span key={labelKey} role="img" aria-label={`${label}: ${t('footer.socialUnavailable')}`} title={t('footer.socialUnavailable')} data-testid={`public_landing-footer-social-${labelKey.split('.').pop() ?? 'item'}-unconfigured`} className={`${linkClass} cursor-not-allowed text-disabled`}><Icon size={18} strokeWidth={2} aria-hidden="true" /></span>
+                  <span key={labelKey} role="img" aria-label={`${label}: ${t('footer.socialUnavailable')}`} title={t('footer.socialUnavailable')} data-testid={`public_landing-footer-social-${labelKey.split('.').pop() ?? 'item'}-unconfigured`} className={`${baseLinkClass} cursor-not-allowed text-disabled`}><Icon size={18} strokeWidth={2} aria-hidden="true" /></span>
                 );
               })}
             </nav>

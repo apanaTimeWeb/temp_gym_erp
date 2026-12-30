@@ -4,7 +4,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsEnum, IsIn, IsOptional, IsString, Length, Matches } from 'class-validator';
 
 import {
   SALES_OVERVIEW_LIMITS,
@@ -41,4 +41,8 @@ export class SalesOverviewQueryDto {
   @ApiPropertyOptional({ example: 'INR', description: 'Optional ISO-4217 currency filter.' })
   @IsOptional() @Transform(upperOpt) @IsString() @Length(3, 3) @Matches(SALES_OVERVIEW_PATTERNS.ISO_CURRENCY)
   currency?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json', description: 'Response format selector.' })
+  @IsOptional() @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag' = 'json';
 }

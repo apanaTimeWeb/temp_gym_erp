@@ -73,6 +73,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
     status: 'status', views: 'viewCount', acknowledged: 'acknowledgedCount',
   };
   const sortedAnnouncements = useMemo(() => [...paginated].sort((left, right) => {
+    if (Boolean(left.isPinned) !== Boolean(right.isPinned)) return left.isPinned ? -1 : 1;
     const getValue = (item: (typeof paginated)[number]): string | number => {
       if (sortKey === 'branches') return item.gymNames.join(', ');
       if (sortKey === 'priority') return ({ high: 3, medium: 2, low: 1 } as const)[item.priority] ?? 0;
@@ -160,17 +161,17 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
 
       {/* Table */}
       <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse min-w-230 md:min-w-0">
-            <thead className="sticky top-0 z-10 bg-surface-zebra">
+        <div className="md:overflow-x-auto md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-floating">
               <tr className="border-b border-border">
                 {ANNOUNCEMENT_HEADER_KEYS.map((key, idx) => {
                   const field = sortableFields[key];
                   const isSorted = field !== undefined && field === sortKey;
                   const ariaSort = !isSorted ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
                   const SortIcon = !isSorted ? ArrowUpDown : sortDirection === 'asc' ? ArrowUp : ArrowDown;
-                  return <th key={key} scope="col" aria-sort={field ? ariaSort : undefined} className={`p-4 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border w-10' : ''}`}>
-                    {key === 'empty' ? '' : field ? <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1.5 rounded min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(`announcements.admin_announcements_table.header.${key}`)} data-testid={`announcements-management-announcements-management-table-header-${key}`}>{t(`announcements.admin_announcements_table.header.${key}`)}<SortIcon size={18} aria-hidden="true" strokeWidth={2} /></button> : t(`announcements.admin_announcements_table.header.${key}`)}
+                  return <th key={key} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-2.5 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${idx === 0 ? 'max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border w-9' : ''}`}>
+                    {key === 'empty' ? '' : field ? <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1 rounded min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(`announcements.admin_announcements_table.header.${key}`)} data-testid={`announcements-management-announcements-management-table-header-${key}`}>{t(`announcements.admin_announcements_table.header.${key}`)}<SortIcon size={15} aria-hidden="true" strokeWidth={2} /></button> : t(`announcements.admin_announcements_table.header.${key}`)}
                   </th>;
                 })}
               </tr>
@@ -183,66 +184,72 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
               ) : sortedAnnouncements.map((a , __testIdIndex145) => (
                 <tr key={a.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
                   {/* Pin indicator */}
-                  <td className="p-4 w-10 sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border motion-safe:transition-colors motion-safe:duration-base">
-                    {a.isPinned && <Pin size={18} className="text-warning-text" aria-hidden="true" strokeWidth={2} />}
+                  <td data-label="" className="px-2.5 py-3 md:w-9 max-md:static md:sticky md:start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border motion-safe:transition-colors motion-safe:duration-base">
+                    {a.isPinned ? <Pin size={18} className="text-warning-text" aria-hidden="true" strokeWidth={2} /> : <span className="max-md:hidden" />}
                   </td>
                   {/* Title + preview */}
-                  <td className="p-4 max-w-xs">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-sm font-semibold text-text-primary truncate">{displayValue(a.title)}</p>
-                      <CopyButton text={a.title} label={a.title} />
-                      {(a.createdBy === 'SUPERADMIN' || a.isPlatformNotice) && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary-text border border-border uppercase tracking-wider">
-                          <Shield size={18} aria-hidden="true" strokeWidth={2} /> {t('admin_communication_notices_and_announcements.platformBadge')}
-                        </span>
-                      )}
+                  <td data-label={t('announcements.admin_announcements_table.header.titlePreview')} className="px-2.5 py-3 md:max-w-52">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-sm font-semibold text-text-primary md:truncate">{displayValue(a.title)}</p>
+                        <CopyButton text={a.title} label={a.title} />
+                        {(a.createdBy === 'SUPERADMIN' || a.isPlatformNotice) && (
+                          <span className="inline-flex w-fit items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary-text border border-border uppercase tracking-wider">
+                            <Shield size={16} aria-hidden="true" strokeWidth={2} /> {t('admin_communication_notices_and_announcements.platformBadge')}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-secondary md:truncate mt-0.5">{a.body ? `${a.body.slice(0, 65)}…` : '—'}</p>
                     </div>
-                    <p className="text-xs text-secondary truncate mt-0.5">{a.body ? `${a.body.slice(0, 65)}…` : '—'}</p>
                   </td>
                   {/* Audience */}
-                  <td className="p-4">
+                  <td data-label={t('announcements.admin_announcements_table.header.audience')} className="px-2.5 py-3">
                     <div className="flex flex-wrap gap-1">
                       {a.audience.map((aud: string) => (
-                        <span key={aud} className="px-2 py-0.5 bg-primary-subtle text-primary-text text-xs rounded-full font-medium capitalize" data-testid={`announcements-management-announcements-management-table-audience-${a.id}-${aud}`}>{aud}</span>
+                        <span key={aud} className="inline-flex w-fit px-2 py-0.5 bg-primary-subtle text-primary-text text-xs rounded-full font-medium capitalize" data-testid={`announcements-management-announcements-management-table-audience-${a.id}-${aud}`}>{aud}</span>
                       ))}
                     </div>
                   </td>
                   {/* Branches */}
-                  <td className="p-4 text-xs text-secondary whitespace-nowrap">{a.gymNames.map((gymName, gIdx) => (<span key={gymName}>{gymName.toLowerCase().includes('all') ? gymName : <Link href={ADMIN_ANNOUNCEMENTS_ROUTES.gymBranchDirectory(gymName)} className="text-primary-text hover:underline">{gymName}</Link>}{gIdx < a.gymNames.length - 1 ? ', ' : ''}</span>))}</td>
+                  <td data-label={t('announcements.admin_announcements_table.header.branches')} className="px-2.5 py-3 text-xs text-secondary md:whitespace-nowrap">
+                    {a.gymNames.length === 0 ? '—' : a.gymNames.map((gymName, gIdx) => (<span key={gymName}>{gymName.toLowerCase().includes('all') ? gymName : <Link href={ADMIN_ANNOUNCEMENTS_ROUTES.gymBranchDirectory(gymName)} className="text-primary-text hover:underline">{gymName}</Link>}{gIdx < a.gymNames.length - 1 ? ', ' : ''}</span>))}
+                  </td>
                   {/* Schedule */}
-                  <td className="p-4 text-xs text-secondary whitespace-nowrap">
-                    <p>{formatDate(a.publishedAt, locale)}</p>
-                    <p className="text-disabled">→ {formatDate(a.expiresAt, locale)}</p>
+                  <td data-label={t('announcements.admin_announcements_table.header.schedule')} className="px-2.5 py-3 text-xs text-secondary whitespace-nowrap">
+                    <div>
+                      <p>{formatDate(a.publishedAt, locale)}</p>
+                      <p className="text-disabled">→ {formatDate(a.expiresAt, locale)}</p>
+                    </div>
                   </td>
                   {/* Priority */}
-                  <td className="p-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase ${ANNOUNCEMENT_PRIORITY_STYLES[a.priority as AnnouncementPriority]}`} data-testid={`announcements-management-announcements-management-table-priority-${a.id}`}>
+                  <td data-label={t('announcements.admin_announcements_table.header.priority')} className="px-2.5 py-3">
+                    <span className={`inline-flex w-fit px-2 py-0.5 rounded-full text-xs font-bold uppercase whitespace-nowrap ${ANNOUNCEMENT_PRIORITY_STYLES[a.priority as AnnouncementPriority]}`} data-testid={`announcements-management-announcements-management-table-priority-${a.id}`}>
                       {t(ANNOUNCEMENT_PRIORITY_LABEL_KEYS[a.priority as AnnouncementPriority])}
                     </span>
                   </td>
                   {/* Status */}
-                  <td className="p-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border capitalize ${ANNOUNCEMENT_STATUS_STYLES[a.status as AnnouncementStatus]}`} data-testid={`announcements-management-announcements-management-table-status-${a.id}`}>
+                  <td data-label={t('announcements.admin_announcements_table.header.status')} className="px-2.5 py-3">
+                    <span className={`inline-flex w-fit px-2 py-0.5 rounded-full text-xs font-bold border capitalize whitespace-nowrap ${ANNOUNCEMENT_STATUS_STYLES[a.status as AnnouncementStatus]}`} data-testid={`announcements-management-announcements-management-table-status-${a.id}`}>
                       {t(ANNOUNCEMENT_STATUS_LABEL_KEYS[a.status as AnnouncementStatus])}
                     </span>
                   </td>
                   {/* Views */}
-                  <td className="p-4">
+                  <td data-label={t('announcements.admin_announcements_table.header.views')} className="px-2.5 py-3">
                     <div className="flex items-center gap-1 text-xs text-secondary tabular-nums">
-                      <Eye size={18} aria-hidden="true" strokeWidth={2} /> {(a.viewCount === null || a.viewCount === undefined ? '—' : formatNumber(a.viewCount, locale))}
+                      <Eye size={16} aria-hidden="true" strokeWidth={2} /> {(a.viewCount === null || a.viewCount === undefined ? '—' : formatNumber(a.viewCount, locale))}
                     </div>
                   </td>
                   {/* Acknowledged */}
-                  <td className="p-4 text-xs text-secondary whitespace-nowrap tabular-nums">
+                  <td data-label={t('announcements.admin_announcements_table.header.acknowledged')} className="px-2.5 py-3 text-xs text-secondary whitespace-nowrap tabular-nums">
                     {(a.acknowledgedCount === null || a.acknowledgedCount === undefined ? '—' : formatNumber(a.acknowledgedCount, locale))}
                   </td>
                   {/* Delivery */}
-                  <td className="p-4 text-xs text-secondary whitespace-nowrap capitalize">
+                  <td data-label={t('announcements.admin_announcements_table.header.delivery')} className="px-2.5 py-3 text-xs text-secondary whitespace-nowrap capitalize">
                     {displayValue(a.deliveryStatus)}
                   </td>
                   {/* Actions */}
-                  <td className="p-4">
-                    <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
+                  <td data-label={t('announcements.admin_announcements_table.header.actions')} className="px-2.5 py-3">
+                    <div className="flex items-center gap-0.5 opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
                       <button type="button"
                         onClick={() => togglePin(a.id)}
                         className={`motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page p-1.5 rounded-lg ${a.isPinned ? 'text-warning-text hover:bg-warning-bg' : 'text-secondary hover:text-warning-text hover:bg-warning-bg'}`}

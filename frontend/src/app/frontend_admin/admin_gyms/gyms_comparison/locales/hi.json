@@ -35,6 +35,7 @@
     "kpi_net_profit_sub": "{amount} शुद्ध लाभ",
     "kpi_top_members": "अधिकतम सक्रिय सदस्य",
     "kpi_members_value": "{count} सदस्य",
+    "kpi_members_value_one": "{count} सदस्य",
     "kpi_top_members_sub": "सबसे बड़ा सक्रिय आवर्ती सदस्य आधार",
     "kpi_capacity_leader": "क्षमता अग्रणी",
     "kpi_occupancy_value": "{pct}% उपयोग",

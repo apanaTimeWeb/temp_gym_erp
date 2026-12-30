@@ -14,6 +14,7 @@ import { USAGE_HISTORY_DAYS } from '@/backend-admin/admin-modules/admin-billing/
 import type {
   TenantResourceCounts,
   UsageMeterRawRow,
+  UsagePlanCatalogRawRow,
   UsageSubscriptionRawRow,
 } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-types/admin-billing-usage-analytics.types';
 
@@ -44,6 +45,27 @@ export class AdminBillingUsageAnalyticsReadRepository {
         LIMIT 1
       `;
       return extractReturningRows<UsageSubscriptionRawRow>(await runner.query(sql, [gymId]))[0] ?? null;
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
+  async fetchActivePlans(): Promise<UsagePlanCatalogRawRow[]> {
+    const ds = await this.masterDb.getDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      const sql = `
+        SELECT
+          "id", "code", "name", "price_minor", "currency", "billing_cycle"::text AS "billing_cycle",
+          "member_limit", "max_staff", "branch_limit", "db_limit_gb", "binary_limit_gb"
+        FROM "platform_saas_plans"
+        WHERE "is_active" = true AND "is_public" = true AND "deleted_at" IS NULL
+        ORDER BY "price_minor" ASC, "id" ASC
+      `;
+      return extractReturningRows<UsagePlanCatalogRawRow>(await runner.query(sql));
     } finally {
       await runner.query('RESET statement_timeout').catch(() => undefined);
       await runner.release();

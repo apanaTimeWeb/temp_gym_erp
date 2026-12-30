@@ -39,6 +39,8 @@ export interface PlanRevenuePaginationMeta {
   readonly limit: number;
   readonly total: number;
   readonly totalPages: number;
+  readonly hasNextPage: boolean;
+  readonly hasPrevPage: boolean;
 }
 
 export type PlanRevenueListResult = {

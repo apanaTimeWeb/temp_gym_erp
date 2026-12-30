@@ -69,13 +69,13 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_DEFAULTERS_TITLE')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableHeaders}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
               <tr>
                 {tableHeaders.map((headerLabel, idx) => (
                   <th
                     key={DEFAULTER_HEADER_KEYS[idx]}
                     className={`px-5 py-3 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}

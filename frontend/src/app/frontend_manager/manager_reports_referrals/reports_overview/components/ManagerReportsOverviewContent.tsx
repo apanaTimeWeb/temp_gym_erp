@@ -47,8 +47,8 @@ export function ManagerReportsOverviewContent() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
           <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_REPORTS_ANALYTICS')}</h1>
         </div>
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          <div className="flex gap-1.5 bg-card border border-border rounded-2xl p-1.5 w-full lg:w-auto max-w-full overflow-x-auto shadow-card" role="tablist" aria-label={t('COPY_REPORTS_ANALYTICS')}>
+        <div className="flex flex-col 2xl:flex-row items-stretch 2xl:items-center justify-between gap-3">
+          <div className="flex gap-1.5 bg-card border border-border rounded-2xl p-1.5 w-full 2xl:w-auto max-w-full overflow-x-auto shadow-card" role="tablist" aria-label={t('COPY_REPORTS_ANALYTICS')}>
             {REPORT_TABS.map((reportTab) => {
               const selected = tab === reportTab;
               const tabId = `manager-reports-tab-${reportTab.toLowerCase()}`;
@@ -76,7 +76,7 @@ export function ManagerReportsOverviewContent() {
                     nextElement?.focus();
                     setTab(nextTab);
                   }}
-                  className={`min-h-11 px-4 py-2 text-sm font-semibold rounded-xl motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page whitespace-nowrap cursor-pointer ${selected ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
+                  className={`shrink-0 min-h-11 px-4 py-2 text-sm font-semibold rounded-xl motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page whitespace-nowrap cursor-pointer ${selected ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
                 >
                   {t(REPORT_TAB_KEY[reportTab])}
                 </button>

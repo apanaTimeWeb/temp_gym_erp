@@ -77,7 +77,7 @@ export default function AdminGymsBranchesDirectoryCard() {
           <div className="mt-5 space-y-3 border-t border-border pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className={`rounded-full px-2 py-1 text-xs font-bold uppercase tracking-wider ${BRANCH_STATUS_STYLES[branch.status]}`} data-testid="branches-directory-branches-directory-card-status-badge">{t(BRANCH_STATUS_LABEL_KEYS[branch.status])}</span>
-              <span className="text-xs font-medium text-secondary">{t('branches.admin_branches_card.text_d789a1e992')}{branch.id.toUpperCase()}</span>
+              <span className="text-xs font-medium text-secondary break-all">{t('branches.admin_branches_card.text_d789a1e992')}{' '}{branch.id.toUpperCase()}</span>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border">
               <Link

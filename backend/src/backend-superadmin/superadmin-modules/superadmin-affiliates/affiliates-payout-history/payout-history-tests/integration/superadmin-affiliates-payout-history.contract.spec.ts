@@ -73,6 +73,19 @@ describe('affiliates-payout-history contract & DI suite', () => {
         { type: 'query', metatype: SuperadminAffiliatePayoutHistoryQueryDto },
       ),
     ).rejects.toThrow();
+
+    const ragValid = (await pipe.transform(
+      { format: 'RAG' },
+      { type: 'query', metatype: SuperadminAffiliatePayoutHistoryQueryDto },
+    )) as SuperadminAffiliatePayoutHistoryQueryDto;
+    expect(ragValid.format).toBe('rag');
+
+    await expect(
+      pipe.transform(
+        { format: 'xml' },
+        { type: 'query', metatype: SuperadminAffiliatePayoutHistoryQueryDto },
+      ),
+    ).rejects.toThrow();
   });
 
   it('exposes complete 8-state mock catalog matching ApiSuccess/ApiFailure contracts', () => {

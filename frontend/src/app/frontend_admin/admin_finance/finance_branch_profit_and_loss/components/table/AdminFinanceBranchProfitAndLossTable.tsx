@@ -50,15 +50,15 @@ export default function AdminFinanceBranchProfitAndLossTable({
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-surface-highlight">
+      <div className="md:max-h-160 md:overflow-auto">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
               {PNL_TABLE_HEADERS.map((h, __testIdIndex50) => (
                 <th
                   key={h.key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    __testIdIndex50 === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                    __testIdIndex50 === 0 ? 'max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border' : ''
                   }`}
                   aria-sort={h.sortable && sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                  data-testid={`admin_finance-admin_finance-pnl-table-header-map50-${__testIdIndex50}`}>
@@ -92,8 +92,8 @@ export default function AdminFinanceBranchProfitAndLossTable({
                      data-testid={`admin_finance-admin_finance-pnl-table-row-map77-${__testIdIndex77}`}>
 
                       {/* Branch Name */}
-                      <td className="sticky start-0 bg-card border-e border-border px-4 py-3.5">
-                        <div className="flex items-center gap-2.5">
+                      <td data-label={t('finance.static.branch')} className="max-md:static md:sticky md:start-0 bg-card md:border-e md:border-border px-4 py-3.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary-text text-xs font-bold shrink-0">
                             {branch.branchName.charAt(0)}
                           </div>
@@ -114,39 +114,39 @@ export default function AdminFinanceBranchProfitAndLossTable({
                       </td>
 
                       {/* Revenue */}
-                      <td className="px-4 py-3.5 text-sm font-medium text-success-text text-end tabular-nums">
+                      <td data-label={t('finance.static.revenue')} className="px-4 py-3.5 text-sm font-medium text-success-text md:text-end tabular-nums">
                         {AdminFinanceFormatCurrency(branch.revenue, branch.currency, locale)}
                       </td>
 
                       {/* Expenses */}
-                      <td className="px-4 py-3.5 text-sm font-medium text-danger-text text-end tabular-nums">
+                      <td data-label={t('finance.static.expenses')} className="px-4 py-3.5 text-sm font-medium text-danger-text md:text-end tabular-nums">
                         {AdminFinanceFormatCurrency(branch.expenses, branch.currency, locale)}
                       </td>
 
                       {/* Net Profit */}
-                      <td className={`px-4 py-3.5 text-sm font-bold text-end tabular-nums ${profitColor}`}>
+                      <td data-label={t('finance.static.net_profit')} className={`px-4 py-3.5 text-sm font-bold md:text-end tabular-nums ${profitColor}`}>
                         {AdminFinanceFormatCurrency(branch.netProfit, branch.currency, locale)}
                       </td>
 
                       {/* Margin % */}
-                      <td className={`px-4 py-3.5 text-sm font-semibold text-end tabular-nums ${profitColor}`}>
+                      <td data-label={t('finance.static.margin')} className={`px-4 py-3.5 text-sm font-semibold md:text-end tabular-nums ${profitColor}`}>
                         {formatPercent1dp(branch.marginPct, locale)}%
                       </td>
 
                       {/* MoM Delta */}
-                      <td className={`px-4 py-3.5 text-xs font-semibold text-end tabular-nums ${momColor}`}>
+                      <td data-label={t('finance.static.mom')} className={`px-4 py-3.5 text-xs font-semibold md:text-end tabular-nums ${momColor}`}>
                         {branch.momDelta > 0 ? '+' : ''}{formatPercent1dp(branch.momDelta, locale)}%
                       </td>
 
                       {/* Status Badge */}
-                      <td className="px-4 py-3.5">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusCfg.bgClass} ${statusCfg.textClass}`} data-testid="finance-pnl-report-finance-pnl-report-table-status-badge">
+                      <td data-label={t('finance.static.status')} className="px-4 py-3.5">
+                        <span className={`inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${statusCfg.bgClass} ${statusCfg.textClass}`} data-testid="finance-pnl-report-finance-pnl-report-table-status-badge">
                           {t(statusCfg.labelKey)}
                         </span>
                       </td>
 
                       {/* Expand Toggle */}
-                      <td className="px-4 py-3.5 text-end">
+                      <td data-label="" className="px-4 py-3.5 md:text-end">
                         <button
                           type="button"
                           onClick={() => onToggleExpand(branch.branchId)}
@@ -175,10 +175,10 @@ export default function AdminFinanceBranchProfitAndLossTable({
             )}
           </tbody>
 
-          {/* Footer Totals Row */}
+          {/* Desktop Footer Totals Row */}
           {data.length > 0 && (
-            <tfoot>
-              <tr className="bg-surface-highlight border-t-2 border-border">
+            <tfoot className="hidden md:table-footer-group">
+              <tr className="bg-floating border-t-2 border-border">
                 <td className="px-4 py-3 text-xs font-bold text-secondary uppercase tracking-wider">
                   {new Intl.NumberFormat(locale).format(data.length)} {t('finance.AdminFinancePnlTable.text_1627510b24')} {t('finance.AdminFinancePnlTable.text_b25928c699')}</td>
                 <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums">
@@ -199,6 +199,28 @@ export default function AdminFinanceBranchProfitAndLossTable({
           )}
         </table>
       </div>
+      {/* Mobile Stacked Totals Summary */}
+      {data.length > 0 && (
+        <div className="md:hidden bg-floating border-t-2 border-border p-4 space-y-2 text-sm">
+          <p className="text-xs font-bold text-secondary uppercase tracking-wider">
+            {new Intl.NumberFormat(locale).format(data.length)} {t('finance.AdminFinancePnlTable.text_1627510b24')} {t('finance.AdminFinancePnlTable.text_b25928c699')}
+          </p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-secondary uppercase">{t('finance.static.revenue')}</span>
+            <span className="font-bold text-success-text tabular-nums">{AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.revenue, 0), footerCurrency, locale)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-secondary uppercase">{t('finance.static.expenses')}</span>
+            <span className="font-bold text-danger-text tabular-nums">{AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.expenses, 0), footerCurrency, locale)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-secondary uppercase">{t('finance.static.net_profit')}</span>
+            <span className={`font-bold tabular-nums ${data.reduce((s, b) => s + b.netProfit, 0) >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
+              {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.netProfit, 0), footerCurrency, locale)}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

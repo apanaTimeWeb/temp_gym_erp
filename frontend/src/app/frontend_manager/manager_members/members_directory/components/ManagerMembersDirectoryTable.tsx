@@ -15,7 +15,7 @@ import ManagerMembersDirectoryEmptyState from '@/app/frontend_manager/manager_me
 import ManagerMembersDirectoryTableRow from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryTableRow';
 import { MEMBERS_TABLE_HEADERS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory_shared.constants';
 import { useManagerMembersDirectoryLogic } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryLogic';
-import { useFetchMembers } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryQueries';
+import { useFetchMembers, useFetchPlans } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryQueries';
 import type { MemberSortColumn } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory.types';
 
 const TABLE_COLUMN_COUNT = 10;
@@ -44,6 +44,8 @@ export default function ManagerMembersDirectoryTable() {
     limit: MANAGER_ITEMS_PER_PAGE.toString() });
   const members = membersRes?.members || [];
   const totalMembers = membersRes?.total || 0;
+  const { data: plans = [] } = useFetchPlans();
+  const planNameById = new Map(plans.map((p) => [p.id, p.name]));
 
   const totalPages = Math.ceil(totalMembers / MANAGER_ITEMS_PER_PAGE);
 
@@ -82,9 +84,9 @@ export default function ManagerMembersDirectoryTable() {
             <div className="max-h-dialog-desktop overflow-auto" role="region" aria-label={t('COPY_TOTAL_MEMBERS')} tabIndex={0}>
               <ManagerInfrastructureResponsiveTable labels={MEMBERS_TABLE_HEADERS.map((header) => t(header.labelKey))}>
                 <table className="w-full text-start border-collapse">
-                  <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border shadow-card">
+                  <thead className="sticky top-0 z-10 bg-floating border-b border-border shadow-card">
                     <tr>
-                      <th scope="col" className="sticky start-0 z-10 bg-surface-highlight border-e border-border text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-16">
+                      <th scope="col" className="sticky start-0 z-10 bg-floating border-e border-border text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-24">
                         {t("COPY_ID")}
                       </th>
                       <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap min-w-48" aria-sort={sortColumn === 'name' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
@@ -125,6 +127,7 @@ export default function ManagerMembersDirectoryTable() {
                         m={m}
                         mapIndex={mapIndex}
                         locale={locale}
+                        resolvedPlanName={planNameById.get(m.planId)}
                         openMemberProfile={openMemberProfile}
                         setSelectedMember={setSelectedMember}
                         setShowPaymentModal={setShowPaymentModal}

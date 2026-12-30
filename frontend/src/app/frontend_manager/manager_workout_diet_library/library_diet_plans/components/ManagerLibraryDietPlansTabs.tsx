@@ -7,16 +7,15 @@ import { useTranslations } from 'next-intl';
 
 import { useManagerLibraryDietPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLogic';
 
-const TAB_ORDER = ['diet', 'exercises', 'deletion_requests'] as const;
+const TAB_ORDER = ['diet', 'deletion_requests'] as const;
 
-/** @description Renders Library collection tabs plus search/refresh/create controls; all data actions are delegated to the feature hook. @dependencies Local dependencies are owned by this feature module (1 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
+/** @description Renders Library collection tabs plus search/refresh/create controls; exercises live in the canonical Exercise Library page. @dependencies Local dependencies are owned by this feature module (1 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
 export default function ManagerLibraryDietPlansTabs() {
   const t = useTranslations('MANAGER_LIBRARY_DIET_PLANS');
 
-  const { view, setView, loadAll, openAddDiet, openAddExercise, search, setSearch, clearFilters, pendingDeletions, isFetching, saving } = useManagerLibraryDietPlansLogic();
+  const { view, setView, loadAll, openAddDiet, search, setSearch, clearFilters, pendingDeletions, isFetching, saving } = useManagerLibraryDietPlansLogic();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const isDiet = view === 'diet';
-  const isExercises = view === 'exercises';
   const isDeletionRequests = view === 'deletion_requests';
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -56,17 +55,6 @@ export default function ManagerLibraryDietPlansTabs() {
         >{t('COPY_DIET_PLANS')}</button>
         <button
           ref={(el) => { tabRefs.current[1] = el; }}
-          className={`min-h-11 whitespace-nowrap border-b-2 px-5 py-3 text-sm font-semibold cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${isExercises ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-primary-text'}`}
-          data-testid="manager_library-manager-library-tabs-button-action-2"
-          type="button"
-          role="tab"
-          tabIndex={isExercises ? 0 : -1}
-          aria-selected={isExercises}
-          aria-controls="manager-library-tabpanel"
-          onClick={() => setView('exercises')}
-        >{t('COPY_EXERCISES')}</button>
-        <button
-          ref={(el) => { tabRefs.current[2] = el; }}
           className={`min-h-11 whitespace-nowrap border-b-2 px-5 py-3 text-sm font-semibold cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page flex items-center gap-1.5 ${isDeletionRequests ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-primary-text'}`}
           data-testid="manager_library-manager-library-tabs-button-action-3"
           type="button"
@@ -88,7 +76,7 @@ export default function ManagerLibraryDietPlansTabs() {
         {!isDeletionRequests && (
           <div className="relative min-w-0 sm:w-64">
             <Search size={18} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <label htmlFor="manager-library-search" className="sr-only">{t('TEXT_SEARCH_COLLECTION_LABEL', { value: isDiet ? t('TEXT_DIET_PLANS') : t('TEXT_EXERCISES') })}</label>
+            <label htmlFor="manager-library-search" className="sr-only">{t('TEXT_SEARCH_COLLECTION_LABEL', { value: t('TEXT_DIET_PLANS') })}</label>
             <input
               className="min-h-11 w-full rounded-lg border border-border-input bg-input py-2 ps-9 pe-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="manager_library-manager-library-tabs-manager-library-search"
@@ -97,7 +85,7 @@ export default function ManagerLibraryDietPlansTabs() {
               maxLength={120}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={t('TEXT_SEARCH_COLLECTION', { value: isDiet ? t('TEXT_DIET_PLANS') : t('TEXT_EXERCISES') })}
+              placeholder={t('TEXT_SEARCH_COLLECTION', { value: t('TEXT_DIET_PLANS') })}
             />
           </div>
         )}
@@ -125,9 +113,9 @@ export default function ManagerLibraryDietPlansTabs() {
             data-testid="manager_library-manager-library-tabs-is-diet"
             type="button"
             disabled={saving}
-            onClick={isDiet ? openAddDiet : openAddExercise}
+            onClick={openAddDiet}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-          ><Plus size={18} strokeWidth={2} aria-hidden="true" />{t('COPY_ADD_2')} {isDiet ? t('TEXT_DIET_PLAN_TITLE') : t('TEXT_EXERCISE')}</button>
+          ><Plus size={18} strokeWidth={2} aria-hidden="true" />{t('COPY_ADD_2')} {t('TEXT_DIET_PLAN_TITLE')}</button>
         )}
       </div>
     </div>

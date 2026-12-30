@@ -3,7 +3,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ledgerEntrySchema, financeStaffLedgerSummarySchema } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/schemas/AdminFinanceStaffLedgerManagementSchemas';
+import { ledgerEntrySchema, financeStaffLedgerSummarySchema, staffSchema } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/schemas/AdminFinanceStaffLedgerManagementSchemas';
 import AdminFinanceStaffLedgerManagementLedgerTable from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/components/ledger_table/AdminFinanceStaffLedgerManagementLedgerTable';
 import AdminNavigationLayoutConfirmModal from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/components/feedback/AdminFinanceStaffLedgerManagementConfirmModal';
 
@@ -100,5 +100,26 @@ describe('AdminFinanceStaffLedgerManagement parity & layering', () => {
     const overlay = screen.getByTestId('admin_navigation-admin-confirm-modal-overlay');
     expect(overlay.className).toContain('z-30');
     expect(overlay.className).not.toContain('z-50');
+  });
+
+  it('normalizes backend uppercase salaryType enums (BUG-0142)', () => {
+    const baseStaff = {
+      id: 'c2000000-0000-4000-8000-000000000002',
+      name: 'Neha Nair',
+      email: 'neha@phase1.test',
+      phone: '9876543210',
+      role: 'General Trainer',
+      salary: 3000000,
+      branch: 'Phase1 HQ',
+      gender: 'FEMALE',
+      joinDate: '2026-01-01',
+      isActive: true,
+    };
+    const monthly = staffSchema.safeParse({ ...baseStaff, salaryType: 'MONTHLY' });
+    const daily = staffSchema.safeParse({ ...baseStaff, salaryType: 'DAILY' });
+    const invalid = staffSchema.safeParse({ ...baseStaff, salaryType: 'WEEKLY' });
+    expect(monthly.success && monthly.data.salaryType).toBe('Monthly');
+    expect(daily.success && daily.data.salaryType).toBe('Daily');
+    expect(invalid.success).toBe(false);
   });
 });

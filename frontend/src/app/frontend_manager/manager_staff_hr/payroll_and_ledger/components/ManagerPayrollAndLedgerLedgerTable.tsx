@@ -84,9 +84,9 @@ export default function ManagerPayrollAndLedgerLedgerTable() {
         <div role="region" tabIndex={0} aria-label={t('PAYROLL_LEDGER_ARIA_LEDGER_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <ManagerInfrastructureResponsiveTable labels={[t('COPY_DATE_1'), t('COPY_TRANSACTION_TYPE'), t('COPY_NOTES_1'), t('COPY_CREDIT'), t('COPY_DEBIT'), t('COPY_BALANCE')]}>
             <table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border text-sm">
+              <thead className="sticky top-0 z-10 bg-floating border-b border-border text-sm">
                 <tr>
-                  <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border p-4 font-medium text-text-secondary whitespace-nowrap">{t('COPY_DATE_1')}</th>
+                  <th className="sticky start-0 z-10 bg-floating border-e border-border p-4 font-medium text-text-secondary whitespace-nowrap">{t('COPY_DATE_1')}</th>
                   <th className="p-4 font-medium text-text-secondary whitespace-nowrap">{t('COPY_TRANSACTION_TYPE')}</th>
                   <th className="p-4 font-medium text-text-secondary">{t('COPY_NOTES_1')}</th>
                   <th className="p-4 font-medium text-text-secondary text-end">{t('COPY_CREDIT')}</th>
@@ -124,7 +124,7 @@ export default function ManagerPayrollAndLedgerLedgerTable() {
                 )}
                 {!loading && !isError && ledger.map(l => (
                   <tr key={l.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border p-4 text-text-primary whitespace-nowrap group-hover:bg-surface-hover motion-safe:transition-colors">
+                    <td className="md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border p-4 text-text-primary whitespace-nowrap group-hover:bg-surface-hover motion-safe:transition-colors">
                       <div className="flex items-center gap-2">
                         <span>{ManagerStaffPayrollAndAttendanceFormatDate(l.date, locale)}</span>
                         <CopyButton value={ManagerStaffPayrollAndAttendanceFormatDate(l.date, locale)} />

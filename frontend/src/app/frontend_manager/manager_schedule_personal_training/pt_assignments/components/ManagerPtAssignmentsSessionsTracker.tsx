@@ -126,13 +126,13 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
       <div role="region" tabIndex={0} aria-label={t('TEXT_ARIA_TRACKER_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableLabels}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
               <tr>
                 {tableLabels.map((label, idx) => (
                   <th
                     key={label}
                     className={`py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : idx === tableLabels.length - 1 ? 'text-end' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : idx === tableLabels.length - 1 ? 'text-end' : ''
                     }`}
                   >
                     {label}
@@ -155,7 +155,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
 
                   return (
                     <tr key={s.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border py-3.5 px-4 whitespace-nowrap">
+                      <td className="md:sticky md:start-0 md:z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors md:border-e md:border-border py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text font-bold text-xs flex items-center justify-center shrink-0">
                             #{s.sessionNumber}

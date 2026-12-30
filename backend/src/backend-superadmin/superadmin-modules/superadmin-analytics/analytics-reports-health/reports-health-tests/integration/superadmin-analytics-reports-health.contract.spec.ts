@@ -68,6 +68,16 @@ describe('analytics-reports-health contract & DI suite', () => {
     await expect(
       pipe.transform({ extra: 'x' }, { type: 'query', metatype: SuperadminHealthReportQueryDto }),
     ).rejects.toThrow();
+
+    const ragValid = (await pipe.transform(
+      { format: 'RAG' },
+      { type: 'query', metatype: SuperadminHealthReportQueryDto },
+    )) as SuperadminHealthReportQueryDto;
+    expect(ragValid.format).toBe('rag');
+
+    await expect(
+      pipe.transform({ format: 'xml' }, { type: 'query', metatype: SuperadminHealthReportQueryDto }),
+    ).rejects.toThrow();
   });
 
   it('exposes complete 8-state mock catalog matching ApiSuccess/ApiFailure contracts', () => {

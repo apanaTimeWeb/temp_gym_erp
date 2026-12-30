@@ -9,7 +9,7 @@ import { displayValue } from '@/lib/display_value';
 
 import SuperadminSystemOpsBackupsEmptyState from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/components/SuperadminSystemOpsBackupsEmptyState';
 import { SUPERADMIN_BACKUPS_STATUS_CODES, SUPERADMIN_BACKUPS_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/constants/superadmin_system_ops_backups.constants';
-import { formatDateTime, formatNumber } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormatters';
+import { formatDateTime, formatDecimal } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormatters';
 
 import type { BackupRecord } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups.types';
 import type { SuperadminBackupsTableProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_table.types';
@@ -21,9 +21,9 @@ const MOBILE_CARD_TABLE_CLASSES = [
   'max-md:[&_thead]:sr-only max-md:[&_tbody]:block',
   'max-md:[&_tbody_tr]:mb-3 max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-1 max-md:[&_tbody_tr]:w-full',
   'max-md:[&_tbody_tr]:rounded-lg max-md:[&_tbody_tr]:border max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:bg-card',
-  'max-md:[&_tbody_td]:grid max-md:[&_tbody_td]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:[&_tbody_td]:gap-3',
+  'max-md:[&_tbody_td]:grid max-md:[&_tbody_td]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:gap-3',
   'max-md:[&_tbody_td]:w-full max-md:[&_tbody_td]:border-0 max-md:[&_tbody_td]:p-3',
-  'max-md:[&_tbody_td::before]:content-[attr(data-mobile-label)] max-md:[&_tbody_td::before]:text-text-secondary',
+  'max-md:[&_tbody_td::before]:content-[attr(data-mobile-label)] max-md:[&_tbody_td::before]:text-start max-md:[&_tbody_td::before]:text-text-secondary',
   'max-md:[&_tbody_td::before]:text-xs max-md:[&_tbody_td::before]:font-semibold max-md:[&_tbody_td::before]:uppercase',
 ].join(' ');
 
@@ -66,7 +66,7 @@ export default function SuperadminSystemOpsBackupsTable({
                   data-mobile-label={t('ui.mobile_backup_id')}
                 >
                   <div className="flex items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
-                    <span>{backup.id}</span>
+                    <span className="max-w-36 truncate" title={backup.id}>{backup.id}</span>
                     <CopyButton value={backup.id} label={t('ui.a11y_copy_backup_id', { id: backup.id })} />
                   </div>
                 </td>
@@ -76,13 +76,13 @@ export default function SuperadminSystemOpsBackupsTable({
                 <td className="border-b border-border p-4 text-sm font-mono text-text-primary" data-mobile-label={t('ui.mobile_database_name')}>
                   {displayValue(backup.databaseName)}
                 </td>
-                <td className="border-b border-border p-4 text-sm text-text-secondary font-mono text-end" data-mobile-label={t('ui.mobile_size_mb')}>
-                  {formatNumber(Math.round(backup.sizeMB * 10) / 10)}
+                <td className="border-b border-border p-4 text-sm text-text-secondary font-mono text-end tabular-nums" data-mobile-label={t('ui.mobile_size_mb')}>
+                  {formatDecimal(Math.round(backup.sizeMB * 10) / 10, 1)}
                 </td>
                 <td className="border-b border-border p-4" data-mobile-label={t('ui.mobile_status')}>
                   <span
                     data-testid={`superadmin_system_ops_backups-status-${backup.id}`}
-                    className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${SUPERADMIN_BACKUPS_STATUS_COLORS[backup.status as keyof typeof SUPERADMIN_BACKUPS_STATUS_COLORS]}`}
+                    className={`inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-bold ${SUPERADMIN_BACKUPS_STATUS_COLORS[backup.status as keyof typeof SUPERADMIN_BACKUPS_STATUS_COLORS]}`}
                   >
                     {t(`ui.status_${backup.status.toLowerCase()}`)}
                   </span>

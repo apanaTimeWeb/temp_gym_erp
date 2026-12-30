@@ -60,6 +60,7 @@
       "text_385b4b232f": "Most Popular",
       "text_4fc0e2bc80": "Current",
       "text_ab0cc39294": "/month",
+      "text_perYear": "/year",
       "text_1758356db2": "or",
       "text_6f3c17a871": "/year (save 2 months)",
       "text_52ec63b267": "✓ Your Current Plan",
@@ -77,7 +78,7 @@
     },
     "AdminSubscriptionsConfirm": {
       "upgradeTitle": "Upgrade to {planName}",
-      "upgradeMessage": "You are about to upgrade your subscription to the {planName} plan. Your billing will be updated immediately.",
+      "upgradeMessage": "You are about to submit a request to upgrade your subscription to the {planName} plan. Billing will not change until the request is approved.",
       "upgradeConfirm": "Confirm Upgrade",
       "setDefaultTitle": "Set Default Payment Method",
       "setDefaultMessage": "Set this payment method as the default for subscription billing.",

@@ -21,8 +21,34 @@ export const adminUsageHistoryPointSchema = z.object({
     smsUsed: z.number().int().nonnegative()
 });
 
+export const adminUsagePlanCatalogItemSchema = z.object({
+    id: z.string().min(1),
+    code: z.string().min(1),
+    name: z.string().min(1),
+    planTier: z.preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      const u = v.toUpperCase();
+      if (u === 'STARTER') return 'Starter';
+      if (u === 'GROWTH') return 'Growth';
+      if (u === 'PRO') return 'Pro';
+      if (u === 'ENTERPRISE') return 'Enterprise';
+      return v;
+    }, z.union([z.literal("Starter"), z.literal("Growth"), z.literal("Pro"), z.literal("Enterprise")])),
+    billingCycle: z.string().min(1),
+    priceMinor: z.number().int().nonnegative(),
+    priceMinorString: z.string().optional(),
+    currency: z.string().length(3),
+    memberLimit: z.number().int().nonnegative(),
+    staffLimit: z.number().int().nonnegative(),
+    branchLimit: z.number().int().nonnegative(),
+    storageLimitGb: z.number().nonnegative(),
+    isCurrent: z.boolean()
+});
+
 export const adminUsageDataSchema = z.object({
     tenantId: z.string(),
+    planId: z.string().optional(),
+    planCode: z.string().optional(),
     planName: z.string(),
     planTier: z.preprocess((v) => {
       if (typeof v !== 'string') return v;
@@ -50,7 +76,8 @@ export const adminUsageDataSchema = z.object({
     branchLimit: z.number().int().nonnegative(),
     apiCallsToday: z.number().int().nonnegative(),
     apiCallsLimit: z.number().int().nonnegative(),
-    usageHistory: z.array(adminUsageHistoryPointSchema)
+    usageHistory: z.array(adminUsageHistoryPointSchema),
+    plans: z.array(adminUsagePlanCatalogItemSchema).optional()
 });
 
 export const adminUsageMetricSchema = z.object({

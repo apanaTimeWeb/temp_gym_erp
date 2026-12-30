@@ -35,16 +35,16 @@ export default function AdminHrPerformanceAnalyticsTable({
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-input">
+      <div className="md:overflow-x-auto md:max-h-160 md:overflow-auto">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
               {PERFORMANCE_TABLE_HEADERS.map((h, index) => (
                 <th
                   key={h.key}
                   scope="col"
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    index === 0 ? 'sticky start-0 z-10 bg-input border-e border-border' : ''
+                    index === 0 ? 'max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border' : ''
                   }`}
                   aria-sort={h.sortable ? (sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   data-testid={`admin_hr-admin_hr-performance-table-control-map41-${index}-1`}
@@ -69,8 +69,8 @@ export default function AdminHrPerformanceAnalyticsTable({
                 const statusCfg = PERFORMANCE_STATUS_CONFIG[staff.status];
                 return (
                   <tr key={staff.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="sticky start-0 bg-card border-e border-border px-4 py-3.5">
-                      <div className="flex items-center gap-2.5">
+                    <td data-label={t('hr.static.staff_member')} className="max-md:static md:sticky md:start-0 bg-card md:border-e md:border-border px-4 py-3.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">
                           {staff.name.charAt(0)}
                         </div>
@@ -95,13 +95,13 @@ export default function AdminHrPerformanceAnalyticsTable({
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-sm text-secondary">{staff.role}</td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{formatNumber(staff.sessionsTaken, locale)}</td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{formatNumber(staff.membersAdded, locale)}</td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{staff.attendancePct}%</td>
-                    <td className="px-4 py-3.5 text-sm font-bold text-text-primary tabular-nums">{formatDecimal(staff.rating, locale)} <span className="text-warning-text text-xs" aria-hidden="true">★</span></td>
-                    <td className="px-4 py-3.5">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusCfg?.bgClass} ${statusCfg?.textClass}`} data-testid="hr-performance-analytics-hr-performance-analytics-table-status-badge">
+                    <td data-label={t('hr.static.role')} className="px-4 py-3.5 text-sm text-secondary">{staff.role}</td>
+                    <td data-label={t('hr.static.sessions')} className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{formatNumber(staff.sessionsTaken, locale)}</td>
+                    <td data-label={t('hr.static.members_added')} className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{formatNumber(staff.membersAdded, locale)}</td>
+                    <td data-label={t('hr.static.attendance')} className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{staff.attendancePct}%</td>
+                    <td data-label={t('hr.static.rating')} className="px-4 py-3.5 text-sm font-bold text-text-primary tabular-nums whitespace-nowrap"><span className="inline-flex items-center gap-1">{formatDecimal(staff.rating, locale)} <span className="text-warning-text text-xs" aria-hidden="true">★</span></span></td>
+                    <td data-label={t('hr.static.status')} className="px-4 py-3.5">
+                      <span className={`inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${statusCfg?.bgClass} ${statusCfg?.textClass}`} data-testid="hr-performance-analytics-hr-performance-analytics-table-status-badge">
                         {statusCfg?.labelKey ? t(statusCfg.labelKey) : staff.status}
                       </span>
                     </td>

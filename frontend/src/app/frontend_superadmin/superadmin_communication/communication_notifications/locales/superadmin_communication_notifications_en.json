@@ -192,7 +192,7 @@
       "write_your_whatsapp_message_c08f21f": "Write your WhatsApp message...",
       "notifications": "Notifications",
       "notifications_with_count": "Notifications ({count})",
-      "a11y_mark_notification_read": "Mark notification as read",
+      "a11y_mark_notification_read": "Mark {title} as read",
       "a11y_unread_notifications": "Unread notifications",
       "all": "All",
       "email": "Email",

@@ -131,6 +131,7 @@
     },
     "table": {
       "loadError": "Could not load blacklist records.",
+      "loadingBranches": "Loading branches…",
       "retry": "Retry"
     },
     "AdminRepair": {

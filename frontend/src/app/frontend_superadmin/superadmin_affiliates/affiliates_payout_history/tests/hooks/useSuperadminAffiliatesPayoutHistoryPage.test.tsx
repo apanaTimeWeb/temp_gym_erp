@@ -12,16 +12,24 @@ import { useSuperadminAffiliatesPayoutHistoryPage } from '@/app/frontend_superad
 import { SuperadminAffiliatesFormatCurrency } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/utils/SuperadminAffiliatesPayoutHistoryFormatCurrency';
 
 let params: Record<string, string> = {};
-const setParamMock = vi.fn();
+const replaceMock = vi.fn();
 
-vi.mock('@/hooks/useUrlState', () => ({
-  useUrlState: () => ({
-    getParam: (key: string, fallback = '') => params[key] ?? fallback,
-    setParam: (key: string, value: string) => {
-      params[key] = value;
-      setParamMock(key, value);
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/frontend_superadmin/superadmin_affiliates/affiliates_payout_history',
+  useRouter: () => ({
+    replace: (url: string, opts?: unknown) => {
+      replaceMock(url, opts);
+      const qIdx = url.indexOf('?');
+      params = {};
+      if (qIdx >= 0) {
+        const sp = new URLSearchParams(url.slice(qIdx + 1));
+        sp.forEach((v, k) => {
+          params[k] = v;
+        });
+      }
     },
   }),
+  useSearchParams: () => new URLSearchParams(params),
 }));
 vi.mock('@/hooks/useDebouncedValue', () => ({ useDebouncedValue: (val: string) => val }));
 vi.mock('@/lib/usePermissions', () => ({
@@ -78,7 +86,7 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
       page: '2',
       limit: '25',
     };
-    const { result } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
+    const { result, rerender } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isPending).toBe(false));
 
     const expectedParams = {
@@ -104,9 +112,19 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
     act(() => {
       result.current.clearFilters();
     });
-    expect(setParamMock).toHaveBeenCalledWith('search', '');
-    expect(setParamMock).toHaveBeenCalledWith('status', 'ALL');
-    expect(setParamMock).toHaveBeenCalledWith('page', '1');
+    expect(replaceMock).toHaveBeenLastCalledWith(
+      '/frontend_superadmin/superadmin_affiliates/affiliates_payout_history?status=ALL&page=1&limit=25',
+      { scroll: false },
+    );
+
+    rerender();
+    act(() => {
+      result.current.setStatusFilter(SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES.PENDING);
+    });
+    expect(replaceMock).toHaveBeenLastCalledWith(
+      '/frontend_superadmin/superadmin_affiliates/affiliates_payout_history?status=PENDING&page=1&limit=25',
+      { scroll: false },
+    );
   });
 
   it('surfaces masked error state on 5xx !response.success without returning fake records or leaking SQL details', async () => {
@@ -118,7 +136,7 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
       message: 'PrismaClientKnownRequestError: SQL failure',
       requestId: 'req-err',
     });
-    const { result } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
+    const { result, rerender } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.payouts).toEqual([]);
     expect(result.current.error?.message).toBe('The request could not be completed.');
@@ -131,7 +149,7 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
 
   it('clamps oversized URL limit query parameter to backend ceiling of 100', async () => {
     params = { page: '1', limit: '500' };
-    const { result } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
+    const { result, rerender } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isPending).toBe(false));
     expect(affiliatesPayoutHistoryApi.fetchPayoutHistory).toHaveBeenCalledWith({ page: '1', limit: '100' });
     expect(result.current.pageSize).toBe(100);

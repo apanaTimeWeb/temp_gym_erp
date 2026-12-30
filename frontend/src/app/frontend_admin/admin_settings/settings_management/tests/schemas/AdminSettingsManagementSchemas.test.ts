@@ -2,7 +2,7 @@
 // DATA FLOW: test setup and controlled fixtures → owning module under test → assertions and cleanup (admin_settings/settings_management/tests/schemas/AdminSettingsManagementSchemas.test.ts)
 
 import { describe, expect, it } from 'vitest';
-import { AdminSettingsUpdateSchema, GstTaxSettingsSchema, GeneralSettingsSchema, GeneralSettingsFormSchema } from '@/app/frontend_admin/admin_settings/settings_management/schemas/AdminSettingsManagementSchemas';
+import { AdminSettingsResponseSchema, AdminSettingsUpdateSchema, GstTaxSettingsSchema, GeneralSettingsSchema, GeneralSettingsFormSchema, GymProfileSchema } from '@/app/frontend_admin/admin_settings/settings_management/schemas/AdminSettingsManagementSchemas';
 
 describe('AdminSettings fixed-option schemas', () => {
   it('accepts configured GST rate and state options', () => {
@@ -31,5 +31,11 @@ describe('AdminSettings fixed-option schemas', () => {
     for (const patch of [{ timezone: 'Mars/Olympus' }, { language: 'fr' }, { dateFormat: 'YYYY-DD-MM' }, { backupFrequency: 'hourly' }]) {
       expect(GeneralSettingsSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
     }
+  });
+
+  it('accepts unconfigured empty profile strings on GET response while keeping form validation strict (BUG-0170)', () => {
+    const emptyProfile = { gymName: '', ownerName: '', phone: '', email: '', address: '', city: '', state: '', postalCode: '', gstNumber: '' };
+    expect(AdminSettingsResponseSchema.safeParse({ success: true, message: '', data: { profile: emptyProfile } }).success).toBe(true);
+    expect(GymProfileSchema.safeParse(emptyProfile).success).toBe(false);
   });
 });

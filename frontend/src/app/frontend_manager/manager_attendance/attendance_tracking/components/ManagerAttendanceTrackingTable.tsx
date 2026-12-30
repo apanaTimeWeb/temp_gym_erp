@@ -82,13 +82,13 @@ export default function ManagerAttendanceTrackingTable() {
           <ManagerAttendanceTrackingResponsiveTable labels={tableHeaders}>
             <table className="w-full text-sm" aria-label={t('TEXT_ATTENDANCE_TABLE_LABEL')}>
               <thead>
-                <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                <tr className="sticky top-0 z-10 bg-floating border-b border-border">
                   {TABLE_HEADER_KEYS.map((key, hIdx) => (
                     <th
                       key={key}
                       scope="col"
-                      className={`text-start text-table-header font-bold text-text-secondary uppercase tracking-wider px-2.5 py-3.5 whitespace-nowrap ${
-                        hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      className={`text-start text-table-header font-bold text-text-secondary uppercase tracking-wider px-2.5 py-3.5 whitespace-nowrap bg-floating ${
+                        hIdx === 0 ? 'sticky start-0 z-10 border-e border-border' : ''
                       }`}
                     >
                       {t(key)}

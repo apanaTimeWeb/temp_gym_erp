@@ -51,7 +51,8 @@
       "text_cf765512cc": "Sending…",
       "auto_94fe6d906b": "Upgrade",
       "auto_0757510097": "Request Contact",
-      "customPrice": "Custom"
+      "customPrice": "Custom",
+      "perYear": "/ year"
     },
     "AdminUsagePlans": {
       "starter": {

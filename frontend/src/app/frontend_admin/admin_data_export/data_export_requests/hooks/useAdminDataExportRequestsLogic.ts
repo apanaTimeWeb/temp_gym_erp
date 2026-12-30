@@ -2,19 +2,19 @@
 // RESPONSIBILITY: Owns form state, date validation, intent-scoped Idempotency-Key lifecycle, safe error redaction, and live export submission for Admin Data Export.
 // DATA FLOW: user controls -> useAdminDataExportRequestsLogic -> AdminDataExportApi -> backend response / safe localized error state.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { format, subDays } from 'date-fns';
 import { useTranslations } from 'next-intl';
 import {
   ADMIN_DATA_EXPORT_PRESET_DATASETS,
   type AdminDataExportDataType,
   type AdminDataExportFormat,
-  type AdminDataExportTargetGym,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
 import { AdminDataExportApi } from '@/app/frontend_admin/admin_data_export/data_export_requests/api/admin_data_export_requests_api';
 import {
   adminDataExportRequestSchema,
   isValidExportDateRange,
+  type AdminDataExportBranch,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/schemas/AdminDataExportRequestsSchemas';
 import { isSafeExportDownloadUrl, triggerDownload } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportDownloadUtils';
 import { resolveAdminDataExportSafeErrorMessage } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportRequestsSafeError';
@@ -34,7 +34,9 @@ export function useAdminDataExportRequestsLogic() {
 
   const [selectedDataType, setSelectedDataType] = useState<AdminDataExportDataType>('Members');
   const [selectedFormat, setSelectedFormat] = useState<AdminDataExportFormat>('CSV');
-  const [selectedGym, setSelectedGym] = useState<AdminDataExportTargetGym>('All Gyms');
+  const [selectedBranchId, setSelectedBranchId] = useState<string>('');
+  const [branches, setBranches] = useState<AdminDataExportBranch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState<boolean>(true);
   const [fromDate, setFromDate] = useState(defaults.from);
   const [toDate, setToDate] = useState(defaults.to);
   const [isExporting, setIsExporting] = useState(false);
@@ -47,6 +49,33 @@ export function useAdminDataExportRequestsLogic() {
   const isDateRangeValid = isValidExportDateRange(fromDate, toDate);
   const isBusy = isExporting || downloadingPreset !== null;
 
+  useEffect(() => {
+    let active = true;
+    const loadBranches = async () => {
+      setBranchesLoading(true);
+      try {
+        const res = await AdminDataExportApi.listBranches();
+        if (active && Array.isArray(res.data)) {
+          setBranches(res.data);
+        }
+      } catch {
+        // Leave All Gyms available even if branch list fails temporarily.
+        if (active) setBranches([]);
+      } finally {
+        if (active) setBranchesLoading(false);
+      }
+    };
+    void loadBranches();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedGym = useMemo(() => {
+    if (!selectedBranchId) return 'All Gyms';
+    return branches.find((b) => b.id === selectedBranchId)?.name ?? 'All Gyms';
+  }, [branches, selectedBranchId]);
+
   const getOrCreateIntentKey = useCallback((signature: string) => {
     if (!intentRef.current || intentRef.current.signature !== signature) {
       intentRef.current = { signature, key: globalThis.crypto.randomUUID() };
@@ -57,7 +86,7 @@ export function useAdminDataExportRequestsLogic() {
   const clearForm = useCallback(() => {
     setSelectedDataType('Members');
     setSelectedFormat('CSV');
-    setSelectedGym('All Gyms');
+    setSelectedBranchId('');
     setFromDate(defaults.from);
     setToDate(defaults.to);
     setExportSuccess(null);
@@ -67,8 +96,8 @@ export function useAdminDataExportRequestsLogic() {
 
   const executeExport = useCallback(
     async (payload: {
-      dataType: AdminDataExportDataType; format: AdminDataExportFormat; targetGym: AdminDataExportTargetGym;
-      fromDate: string; toDate: string; presetId?: string;
+      dataType: AdminDataExportDataType; format: AdminDataExportFormat; targetGym: string;
+      branchId?: string; fromDate: string; toDate: string; presetId?: string;
     }): Promise<boolean> => {
       const parsed = adminDataExportRequestSchema.safeParse(payload);
       if (!parsed.success || parsed.data.fromDate > parsed.data.toDate) {
@@ -107,11 +136,19 @@ export function useAdminDataExportRequestsLogic() {
   const handleCustomExport = useCallback(async () => {
     setIsExporting(true);
     try {
-      return await executeExport({ dataType: selectedDataType, format: selectedFormat, targetGym: selectedGym, fromDate, toDate });
+      const targetBranch = branches.find((b) => b.id === selectedBranchId);
+      return await executeExport({
+        dataType: selectedDataType,
+        format: selectedFormat,
+        targetGym: targetBranch ? targetBranch.name : 'All Gyms',
+        ...(targetBranch ? { branchId: targetBranch.id } : {}),
+        fromDate,
+        toDate,
+      });
     } finally {
       setIsExporting(false);
     }
-  }, [executeExport, fromDate, selectedDataType, selectedFormat, selectedGym, toDate]);
+  }, [branches, executeExport, fromDate, selectedBranchId, selectedDataType, selectedFormat, toDate]);
 
   const handlePresetExport = useCallback(
     async (presetId: string) => {
@@ -128,7 +165,8 @@ export function useAdminDataExportRequestsLogic() {
   );
 
   return {
-    selectedDataType, setSelectedDataType, selectedFormat, setSelectedFormat, selectedGym, setSelectedGym,
+    selectedDataType, setSelectedDataType, selectedFormat, setSelectedFormat,
+    selectedGym, selectedBranchId, setSelectedBranchId, branches, branchesLoading,
     fromDate, setFromDate, toDate, setToDate, isDateRangeValid, isExporting, isBusy, downloadingPreset,
     exportSuccess, exportError, handleClear: clearForm, handleCustomExport, handlePresetExport,
   };

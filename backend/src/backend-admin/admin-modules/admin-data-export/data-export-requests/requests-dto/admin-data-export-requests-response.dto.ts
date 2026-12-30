@@ -18,3 +18,9 @@ export class DataExportQueuedResponseDto {
   @ApiPropertyOptional({ nullable: true, format: 'uuid' }) branchId!: string | null;
   @ApiProperty({ example: '2026-12-26T09:00:00.000Z' }) expiresAt!: string;
 }
+
+export class DataExportBranchItemDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ example: 'Bandra Flagship' }) name!: string;
+  @ApiProperty({ example: true }) isPrimary!: boolean;
+}

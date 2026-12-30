@@ -85,9 +85,9 @@ export default function AssignedWorkoutPlansMain() {
           <div role="region" tabIndex={0} aria-label={t('AWP_ARIA_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={labels}>
               <table className="w-full text-start">
-                <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                <thead className="sticky top-0 z-10 bg-floating border-b border-border">
                   <tr>
-                    <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-text-secondary whitespace-nowrap">{t('COPY_MEMBER_NAME')}</th>
+                    <th className="sticky start-0 z-10 bg-floating border-e border-border px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-text-secondary whitespace-nowrap">{t('COPY_MEMBER_NAME')}</th>
                     <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-secondary whitespace-nowrap">{t('COPY_ASSIGNED_PLAN')}</th>
                     <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-secondary whitespace-nowrap">{t('COPY_ASSIGNED')}</th>
                     <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-secondary whitespace-nowrap">{t('COPY_START_DATE')}</th>
@@ -96,7 +96,7 @@ export default function AssignedWorkoutPlansMain() {
                 <tbody className="divide-y divide-border">
                   {data.map((row) => (
                     <tr key={row.id} data-testid={`manager-assigned-workout-plans-row-${row.id}`} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary group-hover:bg-surface-hover motion-safe:transition-colors whitespace-nowrap">
+                      <td className="md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border px-4 py-3 text-sm font-medium text-text-primary group-hover:bg-surface-hover motion-safe:transition-colors whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span>{ManagerWorkoutPlansDisplayValue(row.memberName)}</span>
                           <CopyButton value={row.memberName} />

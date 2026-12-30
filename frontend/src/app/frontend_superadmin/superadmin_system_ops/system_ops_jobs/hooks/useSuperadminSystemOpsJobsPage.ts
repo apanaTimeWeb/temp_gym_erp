@@ -5,9 +5,9 @@
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { useUrlState } from '@/hooks/useUrlState';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { jobsApi } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/api/superadmin_system_ops_jobs.api';
@@ -37,7 +37,19 @@ import type { SuperadminSystemOpsJobsPageReturn } from '@/app/frontend_superadmi
 export function useSuperadminSystemOpsJobsPage(): SuperadminSystemOpsJobsPageReturn {
   const t = useTranslations('superadmin_system_ops_jobs');
   const { user } = usePermissions();
-  const { getParam, setParam } = useUrlState();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const getParam = useCallback((key: string, fallback: string) => searchParams.get(key) ?? fallback, [searchParams]);
+  const setParams = useCallback((updates: Record<string, string | null | undefined>) => {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(updates)) {
+      if (value == null || value === '') next.delete(key);
+      else next.set(key, value);
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
   const cacheScope = useMemo(() => ({ userId: user?.id, role: user?.role, tenantId: user?.tenantId }), [user?.id, user?.role, user?.tenantId]);
   const requestedStatusFilter = getParam('statusFilter', SUPERADMIN_JOBS_FILTER_STATUS_CODES.ALL);
   const requestedQueueFilter = getParam('queueFilter', SUPERADMIN_JOBS_FILTER_QUEUE_CODES.ALL);
@@ -56,10 +68,9 @@ export function useSuperadminSystemOpsJobsPage(): SuperadminSystemOpsJobsPageRet
       const safeValue = SUPERADMIN_JOBS_STATUS_FILTER_OPTIONS.some((option) => option.value === value)
         ? value
         : SUPERADMIN_JOBS_FILTER_STATUS_CODES.ALL;
-      setParam('statusFilter', safeValue);
-      setParam('page', '1');
+      setParams({ statusFilter: safeValue, page: '1' });
     },
-    [setParam],
+    [setParams],
   );
 
   const setQueueFilter = useCallback(
@@ -67,13 +78,12 @@ export function useSuperadminSystemOpsJobsPage(): SuperadminSystemOpsJobsPageRet
       const safeValue = SUPERADMIN_JOBS_QUEUE_FILTER_OPTIONS.some((option) => option.value === value)
         ? value
         : SUPERADMIN_JOBS_FILTER_QUEUE_CODES.ALL;
-      setParam('queueFilter', safeValue);
-      setParam('page', '1');
+      setParams({ queueFilter: safeValue, page: '1' });
     },
-    [setParam],
+    [setParams],
   );
 
-  const setCurrentPage = useCallback((page: number) => setParam('page', String(page)), [setParam]);
+  const setCurrentPage = useCallback((page: number) => setParams({ page: String(page) }), [setParams]);
 
   const { selectedJobIds, setSelectedJobIds, inspectJob, setInspectJob, toggleSelection, toggleAll } =
     useSuperadminSystemOpsJobsSelection();

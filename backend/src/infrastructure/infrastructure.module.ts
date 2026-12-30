@@ -3,7 +3,8 @@
 
 import { Global, Module, OnModuleInit } from '@nestjs/common';
 
-import { HealthController } from '@/core/health/health.controller';
+import { JwtAuthGuard } from '@/core/guards/jwt-auth.guard';
+import { HealthRegistryService } from '@/core/health/health-registry.service';
 
 import { DatabaseConfig } from '@/infrastructure/config/database.config';
 import { RedisConfig } from '@/infrastructure/config/redis.config';
@@ -78,16 +79,47 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
 })
 export class InfrastructureModule implements OnModuleInit {
   constructor(
-    private readonly healthController: HealthController,
+    private readonly healthRegistry: HealthRegistryService,
+    private readonly jwtAuthGuard: JwtAuthGuard,
     private readonly masterDb: MasterDataSourceProvider,
     private readonly redisClient: RedisClientService,
   ) {}
 
   /**
-   * Wires MASTER_DB and Redis readiness probes into Core HealthController (Rule 68).
+   * Wires MASTER_DB and Redis readiness probes into Core HealthRegistryService (Rule 68)
+   * and binds authoritative session-revocation checks into JwtAuthGuard (Rule 52).
    */
   onModuleInit(): void {
-    this.healthController.registerCheck('master_db', () => this.masterDb.checkHealth());
-    this.healthController.registerCheck('redis', () => this.redisClient.checkHealth());
+    this.healthRegistry.register('master_db', () => this.masterDb.checkHealth());
+    this.healthRegistry.register('redis', () => this.redisClient.checkHealth());
+    this.jwtAuthGuard.registerSessionValidator(async (sessionId: string): Promise<boolean> => {
+      try {
+        const ds = await this.masterDb.getDataSource();
+        const rows = (await ds.query(
+          `SELECT 1 FROM public.auth_device_sessions WHERE id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL LIMIT 1`,
+          [sessionId],
+        )) as unknown[];
+        return Array.isArray(rows) && rows.length > 0;
+      } catch {
+        return false;
+      }
+    });
+    this.jwtAuthGuard.registerTenantDbResolver(
+      async (gymId: string): Promise<string | undefined> => {
+        try {
+          const ds = await this.masterDb.getDataSource();
+          const rows = (await ds.query(
+            `SELECT db_name FROM public.platform_gyms WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+            [gymId],
+          )) as Array<{ db_name?: unknown }>;
+          const dbName = rows[0]?.db_name;
+          return typeof dbName === 'string' && /^[a-z][a-z0-9_]{2,62}$/.test(dbName)
+            ? dbName
+            : undefined;
+        } catch {
+          return undefined;
+        }
+      },
+    );
   }
 }

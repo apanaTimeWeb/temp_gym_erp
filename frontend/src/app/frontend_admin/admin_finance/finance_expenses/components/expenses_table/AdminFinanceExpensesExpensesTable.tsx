@@ -100,15 +100,15 @@ export default function AdminFinanceOverviewExpensesTable() {
       </div>
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-sidebar">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+            <thead className="sticky top-0 z-10 bg-floating">
               <tr className="border-b border-border">
                 {TABLE_HEADING_KEYS.map((heading, idx) => (
                   <th
                     key={heading}
                     className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-10 bg-sidebar border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     } ${idx === 3 ? 'text-end' : ''}`}
                   >
                     {t(heading)}
@@ -123,7 +123,7 @@ export default function AdminFinanceOverviewExpensesTable() {
                     {['expense-a', 'expense-b', 'expense-c', 'expense-d', 'expense-e', 'expense-f'].map((cell, cIdx) => (
                       <td
                         key={`${key}-${cell}`}
-                        className={`px-4 py-4 ${cIdx === 0 ? 'sticky start-0 bg-card border-e border-border' : ''}`}
+                        className={`px-4 py-4 ${cIdx === 0 ? 'max-md:static sticky start-0 bg-card md:border-e md:border-border' : ''}`}
                       >
                         <div className="h-4 rounded bg-skeleton-base" />
                       </td>
@@ -161,12 +161,12 @@ export default function AdminFinanceOverviewExpensesTable() {
                   );
                   return (
                     <tr key={expense.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
-                      <td className="sticky start-0 bg-card border-e border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap tabular-nums">
+                      <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap tabular-nums">
                         {formatDate(expense.date, locale)}
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${
+                          className={`inline-flex w-fit text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${
                             categoryKey ? FINANCE_EXPENSE_CATEGORY_STYLES[categoryKey] : 'bg-input text-secondary'
                           }`}
                           data-testid="finance-overview-finance-overview-expenses-table-status-badge"
@@ -175,7 +175,7 @@ export default function AdminFinanceOverviewExpensesTable() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-text-primary">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
                           <Link
                             href={`${ADMIN_FINANCE_EXPENSES_ROUTES.gymBranchDirectory}?search=${encodeURIComponent(branchDisplay)}`}
                             className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
@@ -186,20 +186,20 @@ export default function AdminFinanceOverviewExpensesTable() {
                           <CopyButton text={branchDisplay} label={branchDisplay} />
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm font-bold text-danger-text text-end tabular-nums">
+                      <td className="px-4 py-3 text-sm font-bold text-danger-text text-start md:text-end tabular-nums">
                         <div>
                           <span>{AdminFinanceFormatCurrency(expense.amount, expense.currency, locale)}</span>
                           {(expense.status || expense.paymentMode) && (
-                            <div className="flex items-center justify-end gap-1.5 mt-1">
+                            <div className="flex flex-wrap items-center justify-start md:justify-end gap-1.5 mt-1">
                               {expense.status && (
                                 <span
-                                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${getExpenseStatusBadgeClass(expense.status)}`}
+                                  className={`inline-flex w-fit text-xs font-bold px-2 py-0.5 rounded-full ${getExpenseStatusBadgeClass(expense.status)}`}
                                 >
                                   {expense.status}
                                 </span>
                               )}
                               {expense.paymentMode && (
-                                <span className="text-xs px-2 py-0.5 bg-input border border-border rounded text-secondary font-normal">
+                                <span className="inline-flex w-fit text-xs px-2 py-0.5 bg-input border border-border rounded text-secondary font-normal">
                                   {expense.paymentMode}
                                 </span>
                               )}
@@ -207,32 +207,34 @@ export default function AdminFinanceOverviewExpensesTable() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-secondary max-w-xs">
-                        <p className="truncate">{displayValue(expense.notes)}</p>
-                        {(expense.vendor || expense.billNumber || expense.receiptUrl) && (
-                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs">
-                            {expense.vendor && (
-                              <span className="text-secondary font-medium">
-                                {t('finance.admin_finance_expenses_table.vendorLabel', { vendor: expense.vendor })}
-                              </span>
-                            )}
-                            {expense.billNumber && (
-                              <span className="text-secondary">
-                                {t('finance.admin_finance_expenses_table.refLabel', { ref: expense.billNumber })}
-                              </span>
-                            )}
-                            {expense.receiptUrl && isSafeReceiptUrl(expense.receiptUrl) && (
-                              <a
-                                href={expense.receiptUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary-text underline text-xs font-medium hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
-                              >
-                                {t('finance.admin_finance_expenses_table.receiptLink')}
-                              </a>
-                            )}
-                          </div>
-                        )}
+                      <td className="px-4 py-3 text-sm text-secondary md:max-w-xs">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="truncate">{displayValue(expense.notes)}</p>
+                          {(expense.vendor || expense.billNumber || expense.receiptUrl) && (
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                              {expense.vendor && (
+                                <span className="text-secondary font-medium">
+                                  {t('finance.admin_finance_expenses_table.vendorLabel', { vendor: expense.vendor })}
+                                </span>
+                              )}
+                              {expense.billNumber && (
+                                <span className="text-secondary">
+                                  {t('finance.admin_finance_expenses_table.refLabel', { ref: expense.billNumber })}
+                                </span>
+                              )}
+                              {expense.receiptUrl && isSafeReceiptUrl(expense.receiptUrl) && (
+                                <a
+                                  href={expense.receiptUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-primary-text underline text-xs font-medium hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                                >
+                                  {t('finance.admin_finance_expenses_table.receiptLink')}
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary">{displayValue(expense.recordedBy)}</td>
                     </tr>
@@ -242,7 +244,7 @@ export default function AdminFinanceOverviewExpensesTable() {
             </tbody>
           </table>
         </div>
-        <div className="border-t border-border">
+        <div className="border-t border-border bg-floating">
           <AdminNavigationLayoutPagination
             currentPage={expensePage}
             totalPages={Math.max(1, Math.ceil(totalExpenses / FINANCE_EXPENSE_ITEMS_PER_PAGE))}

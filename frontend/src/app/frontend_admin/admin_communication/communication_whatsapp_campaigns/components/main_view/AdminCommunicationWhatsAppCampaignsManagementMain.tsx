@@ -97,7 +97,7 @@ export default function AdminCommunicationWhatsAppCampaignsManagementMain() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 text-base sm:text-lg font-bold text-on-primary shadow-card hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-subtle disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_campaigns-admin_campaigns-main-click-2">
             <Send size={18} aria-hidden="true" strokeWidth={2} />
-            {logic.recipientsStatus === 'pending' ? t('campaigns.admin_campaigns_main.auto_97714fe58d') : t('campaigns.admin_campaigns_main.auto_296c7e0ba8')}
+            {logic.audienceId && logic.recipientsStatus === 'pending' ? t('campaigns.admin_campaigns_main.auto_97714fe58d') : t('campaigns.admin_campaigns_main.auto_296c7e0ba8')}
           </button>
         </div>
       </div>

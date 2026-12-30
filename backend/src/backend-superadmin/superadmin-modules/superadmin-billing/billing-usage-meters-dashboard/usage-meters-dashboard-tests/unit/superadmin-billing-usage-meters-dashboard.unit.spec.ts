@@ -9,7 +9,10 @@ import {
 import { SuperadminUsageMeterInvalidRangeException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-exceptions/superadmin-billing-usage-meters-dashboard.exceptions';
 import { mapUsageMetersToRag } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-mappers/superadmin-billing-usage-meters-dashboard-rag.mapper';
 import { mapUsageMeterRowToWire } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-mappers/superadmin-billing-usage-meters-dashboard.mapper';
+import { SuperadminBillingUsageMetersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-repositories/superadmin-billing-usage-meters-read.repository';
 import { createUsageMetersTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-tests/harness/superadmin-billing-usage-meters-dashboard.harness';
+
+import type { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 
 import type { RawUsageMeterAggregateRow } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-types/superadmin-billing-usage-meters-dashboard.types';
 
@@ -80,5 +83,19 @@ describe('billing-usage-meters-dashboard domain & mappers', () => {
     const empty = await h.queryService.listUsageMeters({ page: 1, limit: 50, range: 'this_month' });
     expect(empty.data).toEqual([]);
     expect(empty.meta.totalPages).toBe(0);
+  });
+
+  it('casts billing_cycle_end in explicit UTC to avoid session timezone drift (BUG-0031)', async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValueOnce([{ total: '1' }])
+      .mockResolvedValueOnce([SAMPLE_ROW]);
+    const provider = { getDataSource: jest.fn().mockResolvedValue({ query }) } as unknown as MasterDataSourceProvider;
+    const repo = new SuperadminBillingUsageMetersReadRepository(provider);
+    await repo.listAggregated({ fromDate: '2026-12-01', toDate: '2026-12-31' }, 1, 50);
+    const dataSql = String(query.mock.calls[1]?.[0] ?? '');
+    expect(dataSql).toContain(`(sub."expires_at" AT TIME ZONE 'UTC')::date`);
+    expect(dataSql).toContain(`(NOW() AT TIME ZONE 'UTC')::date`);
+    expect(dataSql).not.toContain('CURRENT_DATE');
   });
 });

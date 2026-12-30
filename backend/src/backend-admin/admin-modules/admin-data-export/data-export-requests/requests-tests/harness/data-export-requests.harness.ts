@@ -2,12 +2,14 @@
 // FLOW: Jest spec -> createDataExportHarness() -> stubs TenantContext, TenantDbManager, UnitOfWork (local hooks), IdempotencyService, and repos.
 
 import { AdminDataExportRequestsCommandController } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-controllers/admin-data-export-requests-command.controller';
+import { AdminDataExportRequestsQueryController } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-controllers/admin-data-export-requests-query.controller';
 import { AdminDataExportRequestsReadRepository } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-repositories/admin-data-export-requests-read.repository';
 import { AdminDataExportRequestsWriteRepository } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-repositories/admin-data-export-requests-write.repository';
 import { AdminDataExportRequestsOrchestratorService } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-services/admin-data-export-requests-orchestrator.service';
 
 import type {
   DataExportAuditEventInput,
+  DataExportBranchView,
   DataExportInsertInput,
 } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-types/admin-data-export-requests.types';
 import type { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -18,10 +20,14 @@ import type { DataSource, EntityManager } from 'typeorm';
 
 export interface DataExportHarness {
   readonly controller: AdminDataExportRequestsCommandController;
+  readonly queryController: AdminDataExportRequestsQueryController;
   readonly orchestrator: AdminDataExportRequestsOrchestratorService;
   readonly inserted: DataExportInsertInput[];
   readonly eventsAndAudits: DataExportAuditEventInput[];
-  readonly readRepo: { existsActiveBranch: jest.Mock<Promise<boolean>, [string, string]> };
+  readonly readRepo: {
+    existsActiveBranch: jest.Mock<Promise<boolean>, [string, string]>;
+    listActiveBranches: jest.Mock<Promise<DataExportBranchView[]>, [string]>;
+  };
   readonly writeRepo: {
     insertRequest: jest.Mock<Promise<void>, [EntityManager, DataExportInsertInput]>;
     recordEventAndAudit: jest.Mock<Promise<void>, [EntityManager, DataExportAuditEventInput]>;
@@ -75,6 +81,7 @@ export function createDataExportHarness(gymId: string, requestId: string): DataE
 
   const readRepo = {
     existsActiveBranch: jest.fn<Promise<boolean>, [string, string]>(async () => true),
+    listActiveBranches: jest.fn<Promise<DataExportBranchView[]>, [string]>(async () => []),
   };
 
   const writeRepo = {
@@ -95,6 +102,10 @@ export function createDataExportHarness(gymId: string, requestId: string): DataE
     writeRepo as unknown as AdminDataExportRequestsWriteRepository,
   );
   const controller = new AdminDataExportRequestsCommandController(orchestrator);
+  const queryController = new AdminDataExportRequestsQueryController(
+    tenantContext,
+    readRepo as unknown as AdminDataExportRequestsReadRepository,
+  );
 
-  return { controller, orchestrator, inserted, eventsAndAudits, readRepo, writeRepo, idempotency };
+  return { controller, queryController, orchestrator, inserted, eventsAndAudits, readRepo, writeRepo, idempotency };
 }

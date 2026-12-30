@@ -30,7 +30,7 @@ describe('useSuperadminGymsDirectoryTable', () => {
     const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
     const { result } = renderHook(() => useSuperadminGymsDirectoryTable(), { wrapper });
     await waitFor(() => expect(result.current.isPending).toBe(false));
-    expect(gymsApi.fetchGyms).toHaveBeenCalledWith({ sortBy: 'createdAt', order: 'desc', page: '1', limit: '20' });
+    expect(gymsApi.fetchGyms).toHaveBeenCalledWith({ sortBy: 'createdAt', sortOrder: 'desc', page: '1', limit: '20' });
     expect(result.current.filteredGyms).toHaveLength(1);
     act(() => result.current.setCurrentPage(2));
     expect(setParam).toHaveBeenCalledWith('page', '2');

@@ -31,11 +31,15 @@ export function useSuperadminBillingInvoicesManagementPage() {
     : SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE;
   const committedSearch = getParam('search', '');
   const { search, setSearch } = useSuperadminBillingInvoicesManagementSearchDebounce(committedSearch, setParam);
-  const statusFilter = getParam('statusFilter', '');
+  const statusFilter = getParam('statusFilter', '') || getParam('status', '');
   const currentPage = normalizePositiveSafeInteger(getParam('page', '1'), 1);
   const pageLimit = normalizePositiveSafeInteger(getParam('limit', String(SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE)), SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE);
 
-  const setStatusFilter = (value: string | null) => { setParam('statusFilter', value ?? ''); setParam('page', '1'); };
+  const setStatusFilter = (value: string | null) => {
+    setParam('statusFilter', value ?? '');
+    if (getParam('status', '')) setParam('status', '');
+    setParam('page', '1');
+  };
   const setPage = (page: number) => setParam('page', String(page));
   const setPageSize = (size: number) => { setParam('limit', String(size)); setParam('page', '1'); };
 

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { Loader2, X } from 'lucide-react';
 import { useAdminBlacklistModalForm } from '@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementModalForm';
-import { BLACKLIST_GYM_OPTIONS } from '@/app/frontend_admin/admin_members/members_blacklist_management/constants/AdminMembersBlacklistManagementConstants';
+import { useAdminBlacklistBranchReference } from '@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementBranchReference';
 
 /**
  * AdminMembersBlacklistManagementModal renders the admin blacklist modal UI surface and coordinates only the state or handlers required by its owning module.
@@ -20,6 +20,8 @@ export default function AdminMembersBlacklistManagementModal() {
   const getValidationMessage = (message: unknown) => typeof message === 'string' && message.startsWith('__i18n:') ? t(message.slice(7)) : String(message ?? '');
 
   const { showModal, saving, register, handleSubmit, errors, scope, selectedGyms, toggleGym, setScope, handleClose, saveBlacklist } = useAdminBlacklistModalForm();
+  const branchQuery = useAdminBlacklistBranchReference();
+  const branchOptions = branchQuery.data ?? [];
 
   if (!showModal) return null;
 
@@ -79,12 +81,14 @@ export default function AdminMembersBlacklistManagementModal() {
             <div>
               <label id="admin-blacklist-gym-scope-label" className="block text-sm font-medium text-secondary mb-2">{t('blacklist.admin_blacklist_modal.text_e787b8cb73')}<span className="text-danger-text">*</span></label>
               <div className="flex flex-wrap gap-2" role="group" aria-labelledby="admin-blacklist-gym-scope-label" aria-describedby={errors.assignedGyms ? 'admin-blacklist-gyms-error' : undefined}>
-                {BLACKLIST_GYM_OPTIONS.filter(o => o.value !== 'all').map((opt, __testIdIndex80) => {
-                  const isSelected = selectedGyms.includes(opt.value);
+                {branchQuery.isPending && <span role="status" className="text-xs text-secondary">{t('blacklist.table.loadingBranches')}</span>}
+                {branchQuery.isError && <button type="button" onClick={() => void branchQuery.refetch()} className="min-h-11 rounded px-2 text-xs text-danger-text underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('blacklist.table.retry')}</button>}
+                {!branchQuery.isPending && !branchQuery.isError && branchOptions.map((branch, __testIdIndex80) => {
+                  const isSelected = selectedGyms.includes(branch.id);
                   return (
-                    <button key={opt.value} type="button" aria-pressed={isSelected} onClick={() => toggleGym(opt.value)}
+                    <button key={branch.id} type="button" aria-pressed={isSelected} onClick={() => toggleGym(branch.id)}
                       className={`motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page px-3 py-1.5 rounded-lg text-sm font-medium border motion-safe:transition-all ${isSelected ? 'bg-danger text-on-danger border-border' : 'bg-input text-secondary border-border hover:border-border'}`} data-testid={`admin_blacklist-admin_blacklist-modal-click-4-map80-${__testIdIndex80}-1`}>
-                      {t(opt.labelKey)}
+                      {branch.name}
                     </button>
                   );
                 })}

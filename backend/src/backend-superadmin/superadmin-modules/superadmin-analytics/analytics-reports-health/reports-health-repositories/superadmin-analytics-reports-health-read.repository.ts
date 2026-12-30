@@ -31,7 +31,7 @@ export class SuperadminAnalyticsReportsHealthReadRepository {
       params.push(`%${escapeLikePattern(filter.search)}%`);
       const idx = params.length;
       clauses.push(
-        `(COALESCE(g."gym_name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(sub."plan_name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(g."plan_label", '') ILIKE $${idx} ESCAPE '\\')`,
+        `(COALESCE(g."gym_name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(NULLIF(TRIM(sub."plan_name"), ''), NULLIF(TRIM(g."plan_label"), ''), '') ILIKE $${idx} ESCAPE '\\')`,
       );
     }
 
@@ -39,7 +39,7 @@ export class SuperadminAnalyticsReportsHealthReadRepository {
       params.push(`%${escapeLikePattern(filter.plan)}%`);
       const idx = params.length;
       clauses.push(
-        `(COALESCE(sub."plan_name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(sub."plan_code", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(g."plan_label", '') ILIKE $${idx} ESCAPE '\\')`,
+        `(COALESCE(NULLIF(TRIM(sub."plan_name"), ''), NULLIF(TRIM(g."plan_label"), ''), '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(sub."plan_code", '') ILIKE $${idx} ESCAPE '\\')`,
       );
     }
 

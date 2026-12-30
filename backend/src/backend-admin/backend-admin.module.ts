@@ -24,11 +24,12 @@ import { AdminSettingsModule } from '@/backend-admin/admin-modules/admin-setting
   imports: [
     AdminCoreModule,
     AdminAttendanceModule,
+    // Register AdminFinanceModule before AdminBillingModule so static GET /admin/plans/fetchPlanRevenue binds before wildcard GET /admin/plans/:id (BUG-0124).
+    AdminFinanceModule,
     AdminBillingModule,
     AdminCommunicationModule,
     AdminDashboardModule,
     AdminDataExportModule,
-    AdminFinanceModule,
     AdminGymsModule,
     AdminHrModule,
     AdminMembersModule,

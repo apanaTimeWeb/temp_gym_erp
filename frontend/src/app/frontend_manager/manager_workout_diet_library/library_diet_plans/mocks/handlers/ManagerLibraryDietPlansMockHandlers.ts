@@ -5,17 +5,14 @@ import { http, HttpResponse } from 'msw';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 import { MOCK_MANAGER_DIET_PLANS } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/mocks/fixtures/ManagerLibraryDietPlansDietMockData';
-import { MOCK_MANAGER_EXERCISES } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/mocks/fixtures/ManagerLibraryDietPlansMockData';
-import type { Exercise, DietPlan } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
+import type { DietPlan } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
 
-let mockExercises = structuredClone(MOCK_MANAGER_EXERCISES);
 let mockDietPlans = structuredClone(MOCK_MANAGER_DIET_PLANS);
 export let mockExerciseIdCounter = 1000;
 let mockDietPlanIdCounter = 1000;
 const idempotencyResponses = new Map<string, { fingerprint: string; status: number; body: unknown }>();
 
 export function resetManagerLibraryDietPlansMockState(): void {
-  mockExercises = structuredClone(MOCK_MANAGER_EXERCISES);
   mockDietPlans = structuredClone(MOCK_MANAGER_DIET_PLANS);
   mockExerciseIdCounter = 1000;
   mockDietPlanIdCounter = 1000;
@@ -57,74 +54,6 @@ function saveIdempotency(request: Request, fingerprint: string, status: number, 
 }
 
 export const managerLibraryHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE), ({ request }) => {
-    const url = new URL(request.url);
-    const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
-    const page = positiveInt(url.searchParams.get('page'), 1);
-    const limit = positiveInt(url.searchParams.get('limit'), 12);
-    const results = search
-      ? mockExercises.filter((e) => e.name.toLowerCase().includes(search) || Boolean(e.category?.toLowerCase().includes(search)))
-      : mockExercises;
-    const total = results.length;
-    const start = (page - 1) * limit;
-    return HttpResponse.json({
-      requestId: crypto.randomUUID(),
-      success: true,
-      message: 'Exercises fetched',
-      data: { exercises: structuredClone(results.slice(start, start + limit)), total },
-      meta: buildMeta(total, page, limit),
-    });
-  }),
-
-  http.post(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE), async ({ request }) => {
-    let body: Partial<Exercise>;
-    try {
-      body = (await request.json()) as Partial<Exercise>;
-    } catch {
-      return fail('Malformed JSON payload', 'EXERCISE.INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
-    }
-    const fingerprint = `POST:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
-    const replay = replayIfPresent(request, fingerprint);
-    if (replay) return replay;
-    const name = String(body.name ?? '').trim();
-    if (!name) return fail('Exercise name is required.', 'EXERCISE.VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
-    const newExercise: Exercise = { ...body, id: `ex-${mockExerciseIdCounter++}`, name, muscleGroup: body.muscleGroup || [], category: body.category || '', difficulty: body.difficulty || 'BEGINNER', isActive: body.isActive !== undefined ? body.isActive : true };
-    mockExercises = [newExercise, ...mockExercises];
-    const envelope = { requestId: crypto.randomUUID(), success: true, message: 'Exercise created successfully', data: structuredClone(newExercise) };
-    saveIdempotency(request, fingerprint, StatusCodes.CREATED, envelope);
-    return HttpResponse.json(envelope, { status: StatusCodes.CREATED });
-  }),
-
-  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE}/:id`), async ({ request, params }) => {
-    let body: Partial<Exercise>;
-    try {
-      body = (await request.json()) as Partial<Exercise>;
-    } catch {
-      return fail('Malformed JSON payload', 'EXERCISE.INVALID_PAYLOAD', StatusCodes.BAD_REQUEST);
-    }
-    const fingerprint = `PATCH:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
-    const replay = replayIfPresent(request, fingerprint);
-    if (replay) return replay;
-    const index = mockExercises.findIndex((e) => e.id === params.id);
-    if (index === -1) return fail('Exercise not found', 'NOT_FOUND', StatusCodes.NOT_FOUND);
-    mockExercises[index] = { ...mockExercises[index]!, ...body, id: mockExercises[index]!.id } as Exercise;
-    const envelope = { requestId: crypto.randomUUID(), success: true, message: 'Exercise updated successfully', data: structuredClone(mockExercises[index]) };
-    saveIdempotency(request, fingerprint, StatusCodes.OK, envelope);
-    return HttpResponse.json(envelope);
-  }),
-
-  http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE}/:id`), ({ request, params }) => {
-    const fingerprint = `DELETE:${new URL(request.url).pathname}`;
-    const replay = replayIfPresent(request, fingerprint);
-    if (replay) return replay;
-    const before = mockExercises.length;
-    mockExercises = mockExercises.filter((e) => e.id !== params.id);
-    if (mockExercises.length === before) return fail('Exercise not found', 'NOT_FOUND', StatusCodes.NOT_FOUND);
-    const envelope = { requestId: crypto.randomUUID(), success: true, message: 'Exercise deleted successfully', data: { id: String(params.id) } };
-    saveIdempotency(request, fingerprint, StatusCodes.OK, envelope);
-    return HttpResponse.json(envelope);
-  }),
-
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE), ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();

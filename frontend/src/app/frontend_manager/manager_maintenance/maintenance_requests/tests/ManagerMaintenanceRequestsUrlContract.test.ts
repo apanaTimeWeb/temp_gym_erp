@@ -4,6 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 
 describe('manager_maintenance API URL contract', () => {
-  it('matches the feature API contract for BASE', () => { expect(MANAGER_MAINTENANCE_REQUESTS_API.BASE).toBe("/manager/maintenance"); });
-  it('matches the feature API contract for RESOLVE', () => { expect(MANAGER_MAINTENANCE_REQUESTS_API.RESOLVE('sample-id')).toBe("/manager/maintenance/sample-id/resolve"); });
+  it('matches the feature API contract for BASE', () => { expect(MANAGER_MAINTENANCE_REQUESTS_API.BASE).toBe("/api/v1/manager/maintenance"); });
+  it('matches the feature API contract for RESOLVE', () => { expect(MANAGER_MAINTENANCE_REQUESTS_API.RESOLVE('sample-id')).toBe("/api/v1/manager/maintenance/sample-id/resolve"); });
 });

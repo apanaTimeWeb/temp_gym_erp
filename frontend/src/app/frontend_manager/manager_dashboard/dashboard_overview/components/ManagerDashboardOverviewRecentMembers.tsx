@@ -184,14 +184,14 @@ export default function ManagerDashboardOverviewRecentMembers() {
       <div className="hidden max-w-full max-h-160 overflow-auto md:block" tabIndex={0} role="region" aria-label={t('COPY_RECENT_MEMBERS_TABLE_LABEL')} data-testid="manager_dashboard-dashboard-recent-members-desktop-table">
         <table className="w-full text-sm">
           <caption className="sr-only">{t('COPY_RECENT_MEMBERS_TABLE_LABEL')}</caption>
-          <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+          <thead className="sticky top-0 z-10 bg-floating border-b border-border">
             <tr>
               {RECENT_MEMBERS_HEADERS.map((h, hIdx) => (
                 <th
                   key={h}
                   scope="col"
                   className={`text-start text-xs font-semibold uppercase tracking-wider px-6 py-3 text-text-secondary whitespace-nowrap ${
-                    hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                    hIdx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                   }`}
                 >
                   {t(h)}

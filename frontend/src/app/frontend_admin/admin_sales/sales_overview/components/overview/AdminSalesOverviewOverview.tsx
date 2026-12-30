@@ -37,29 +37,38 @@ export default function AdminSalesAnalyticsOverview() {
 
   if (isCustomRangeBlocked) return <div role="status" className="rounded-xl border border-border bg-card p-5 text-secondary" data-testid="admin_sales-overview-invalid-range">{t('sales.AdminSalesDateFilterDropdown.customRangeHelp')}</div>;
 
+  const getMinorDivisor = (currencyCode?: string) => {
+    if (!currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) return 100;
+    try {
+      const fractionDigits = new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode }).resolvedOptions().maximumFractionDigits ?? 2;
+      return 10 ** fractionDigits;
+    } catch {
+      return 100;
+    }
+  };
   const months = overviewData.map((item) => item.date);
-  const revenue = overviewData.map((item) => item.revenue);
+  const revenue = overviewData.map((item) => item.revenue / getMinorDivisor(item.currency));
   const members = overviewData.map((item) => item.newMembers);
   const pieLabels = referralData.map((item) => item.source);
-  const pieSeries = referralData.map((item) => item.revenue);
+  const pieSeries = referralData.map((item) => item.revenue / getMinorDivisor(item.currency));
 
   return <div className="space-y-6">
     {overviewStatus === 'pending' ? skeleton : overviewStatus === 'error' ? errorState(overviewError || t('sales.admin_sales_overview.text_41bdcad919'), retryOverview) : overviewData.length === 0 ? <p className="rounded-xl border border-border bg-card p-5 text-center text-secondary" role="status" data-testid="admin_sales-overview-empty">{t('sales.admin_sales_overview.auto_noOverviewData')}</p> : (
       <>
-        <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card p-5 shadow-card">
           <h2 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_762e600e5f')}</h2>
-          <ReactApexChart type="bar" height={288} options={{ chart: { toolbar: { show: false } }, xaxis: { categories: months, labels: { style: { colors: ADMIN_CHART_THEME.textSecondary } } }, yaxis: { labels: { formatter: (value: number) => formatKPI(value, locale) } }, dataLabels: { enabled: false }, grid: { borderColor: ADMIN_CHART_THEME.border }, tooltip: { y: { formatter: (value: number, opts?: { dataPointIndex?: number }) => AdminSalesFormatCurrency(value, overviewData[opts?.dataPointIndex ?? 0]?.currency ?? overviewData[0]?.currency, locale) } } }} series={[{ name: t('sales.admin_sales_overview.series_revenue'), data: revenue }]} />
+          <ReactApexChart type="bar" height={288} width="100%" options={{ chart: { toolbar: { show: false } }, xaxis: { categories: months, labels: { style: { colors: ADMIN_CHART_THEME.textSecondary } } }, yaxis: { labels: { formatter: (value: number) => formatKPI(value, locale), style: { colors: ADMIN_CHART_THEME.textSecondary } } }, dataLabels: { enabled: false }, grid: { borderColor: ADMIN_CHART_THEME.border }, tooltip: { y: { formatter: (value: number, opts?: { dataPointIndex?: number }) => { const currency = overviewData[opts?.dataPointIndex ?? 0]?.currency ?? overviewData[0]?.currency; return AdminSalesFormatCurrency(Math.round(value * getMinorDivisor(currency)), currency, locale); } } } }} series={[{ name: t('sales.admin_sales_overview.series_revenue'), data: revenue }]} />
         </div>
-        <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card p-5 shadow-card">
           <h2 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_c7474256e3')}</h2>
-          <ReactApexChart type="area" height={256} options={{ chart: { toolbar: { show: false } }, xaxis: { categories: months }, dataLabels: { enabled: false }, stroke: { curve: 'smooth', width: 3 }, fill: { opacity: 0.25 }, grid: { borderColor: ADMIN_CHART_THEME.border }, tooltip: { y: { formatter: (value: number) => formatKPI(value, locale) } } }} series={[{ name: t('sales.admin_sales_overview.remaining_newMembers'), data: members }]} />
+          <ReactApexChart type="area" height={256} width="100%" options={{ chart: { toolbar: { show: false } }, xaxis: { categories: months, labels: { style: { colors: ADMIN_CHART_THEME.textSecondary } } }, yaxis: { labels: { style: { colors: ADMIN_CHART_THEME.textSecondary } } }, dataLabels: { enabled: false }, stroke: { curve: 'smooth', width: 3 }, fill: { opacity: 0.25 }, grid: { borderColor: ADMIN_CHART_THEME.border }, tooltip: { y: { formatter: (value: number) => formatKPI(value, locale) } } }} series={[{ name: t('sales.admin_sales_overview.remaining_newMembers'), data: members }]} />
         </div>
       </>
     )}
-    <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card p-5 shadow-card">
       <h2 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_6f62ec7108')}</h2>
       {referralStatus === 'pending' ? <div className="h-56 rounded-lg bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" aria-busy="true" /> : referralStatus === 'error' ? errorState(referralError || t('sales.admin_sales_overview.text_41bdcad919'), retryReferrals) : referralData.length === 0 ? <p className="py-10 text-center text-secondary">{t('sales.admin_sales_overview.auto_noReferralData')}</p> : (
-        <ReactApexChart type="donut" height={256} options={{ labels: pieLabels, chart: { toolbar: { show: false } }, legend: { position: 'bottom' }, dataLabels: { enabled: false }, tooltip: { y: { formatter: (value: number, opts?: { dataPointIndex?: number }) => AdminSalesFormatCurrency(value, referralData[opts?.dataPointIndex ?? 0]?.currency ?? referralData[0]?.currency, locale) } } }} series={pieSeries} />
+        <ReactApexChart type="donut" height={256} width="100%" options={{ labels: pieLabels, chart: { toolbar: { show: false } }, legend: { position: 'bottom', labels: { colors: ADMIN_CHART_THEME.textSecondary } }, dataLabels: { enabled: false }, tooltip: { y: { formatter: (value: number, opts?: { dataPointIndex?: number }) => { const currency = referralData[opts?.dataPointIndex ?? 0]?.currency ?? referralData[0]?.currency; return AdminSalesFormatCurrency(Math.round(value * getMinorDivisor(currency)), currency, locale); } } } }} series={pieSeries} />
       )}
     </div>
   </div>;

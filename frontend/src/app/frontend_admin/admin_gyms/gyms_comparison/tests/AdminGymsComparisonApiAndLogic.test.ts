@@ -12,6 +12,7 @@ import {
 import {
   calculateComparisonMarginPercent,
   computeBranchComparisonHighlights,
+  formatComparisonCurrency,
 } from '@/app/frontend_admin/admin_gyms/gyms_comparison/utils/AdminGymsComparisonFormatCurrency';
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
@@ -87,5 +88,12 @@ describe('gyms_comparison API & KPI derivation contracts', () => {
   it('guards margin calculation against zero revenue and formats route queries safely', () => {
     expect(calculateComparisonMarginPercent(0, 5000)).toBe(0);
     expect(ADMIN_GYMS_COMPARISON_ROUTES.branchSearch('Andheri & Co')).toContain('search=Andheri%20%26%20Co');
+  });
+
+  it('converts minor-unit INR amounts exactly once without 100x inflation (BUG-0099)', () => {
+    expect(formatComparisonCurrency(300000, 'en-IN', 'INR')).toContain('3,000.00');
+    expect(formatComparisonCurrency(300000, 'en-IN', 'INR')).not.toContain('3,00,000');
+    expect(formatComparisonCurrency(550050, 'en-IN', 'INR')).toContain('5,500.50');
+    expect(formatComparisonCurrency(550050, 'en-IN', 'INR')).not.toContain('5,50,050');
   });
 });

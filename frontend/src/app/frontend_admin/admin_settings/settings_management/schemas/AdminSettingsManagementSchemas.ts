@@ -107,11 +107,24 @@ export const GeneralSettingsSchema = z.object({
 // 2FA status belongs to its dedicated security lifecycle, not the generic settings form.
 export const GeneralSettingsFormSchema = GeneralSettingsSchema.omit({ twoFactorAuth: true });
 
+// Permissive read schema so brand-new / unconfigured tenants with empty profile strings can load Settings and fill them in.
+const GymProfileResponseSchema = z.object({
+  gymName: z.string().default(''),
+  ownerName: z.string().default(''),
+  phone: z.string().default(''),
+  email: z.string().default(''),
+  address: z.string().optional().default(''),
+  city: z.string().default(''),
+  state: z.string().optional().default(''),
+  postalCode: z.string().optional().default(''),
+  gstNumber: z.string().optional().default(''),
+});
+
 export const AdminSettingsResponseSchema = z.object({
   success: z.boolean().default(true),
   message: z.string().default(''),
   data: z.object({
-    profile: GymProfileSchema.optional().default({ gymName: '', ownerName: '', phone: '', email: '', address: '', city: '', state: '', postalCode: '', gstNumber: '' }),
+    profile: GymProfileResponseSchema.optional().default({ gymName: '', ownerName: '', phone: '', email: '', address: '', city: '', state: '', postalCode: '', gstNumber: '' }),
     notifications: NotificationsSettingsSchema.optional().default({
       sms: false, email: false, whatsapp: false,
       smsonJoin: false, emailonJoin: false, whatsapponJoin: false,

@@ -4,8 +4,6 @@
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import Tooltip from '@/components/ui/Tooltip';
-
 import type { SuperadminSystemOpsCacheManagementFlushTenantModalTenantListProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/types/superadmin_system_ops_cache_management_flush_tenant_modal_tenant_list.types';
 
 /** @description Scrollable tenant checklist inside the tenant cache flush modal with loading/error/empty states. */
@@ -68,17 +66,15 @@ export default function SuperadminSystemOpsCacheManagementFlushTenantModalTenant
               type="button"
               aria-pressed={selected}
               onClick={() => onToggle(tenant.id)}
-              className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-start text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 cursor-pointer ${
+              className={`flex min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-md border px-4 py-2.5 text-start text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 cursor-pointer ${
                 selected
                   ? 'border-border-focus bg-primary-subtle text-primary-text'
                   : 'border-transparent text-text-primary hover:bg-surface-hover'
               }`}
               data-testid={`superadmin_system_ops_cache_management-flush-tenant-modal-action5-${index}`}
             >
-              <Tooltip content={tenant.name}>
-                <span className="truncate font-medium">{tenant.name}</span>
-              </Tooltip>
-              <span className="shrink-0 text-xs text-text-secondary">{tenant.id}</span>
+              <span className="w-full truncate font-medium" title={tenant.name}>{tenant.name}</span>
+              <span className="w-full break-all font-mono text-xs text-text-secondary">{tenant.id}</span>
             </button>
           );
         })}

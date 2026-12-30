@@ -68,6 +68,19 @@ describe('finance_expenses FE/BE parity & sticky z-index', () => {
     };
     expect(expenseSchema.safeParse({ ...base, amountMinor: 8500000, taxAmountMinor: 1530000 }).success).toBe(true);
     expect(expenseSchema.safeParse({ ...base, amountMinor: '8500000', taxAmountMinor: '1530000' }).success).toBe(true);
+    // Live BE payload with nullable optional fields (BUG-0111)
+    expect(expenseSchema.safeParse({
+      ...base,
+      title: null,
+      notes: null,
+      recordedByUserId: null,
+      vendor: null,
+      billNumber: null,
+      approvedBy: null,
+      receiptUrl: null,
+      paymentMode: null,
+      status: 'APPROVED',
+    }).success).toBe(true);
   });
 
   it('maps uppercase BE categories, Rule 118 status badges, explicit currency anti-100x, and sticky z-index', () => {

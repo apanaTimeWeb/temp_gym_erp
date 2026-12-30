@@ -165,7 +165,7 @@
       "write_your_whatsapp_message_c08f21f": "अपना WhatsApp संदेश लिखें…",
       "notifications": "सूचनाएँ",
       "notifications_with_count": "सूचनाएँ ({count})",
-      "a11y_mark_notification_read": "सूचना को पढ़ा हुआ चिह्नित करें",
+      "a11y_mark_notification_read": "सूचना {title} को पढ़ा हुआ चिह्नित करें",
       "a11y_unread_notifications": "अपठित सूचनाएँ",
       "all": "सभी",
       "email": "ईमेल",

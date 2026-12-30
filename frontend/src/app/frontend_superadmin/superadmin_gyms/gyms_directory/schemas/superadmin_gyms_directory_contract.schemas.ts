@@ -20,6 +20,7 @@ export const UsageStatsSchema = z.object({
 });
 export const TenantSchema = z.object({
     id: z.string(),
+    code: z.string().optional(),
     name: z.string(),
     ownerName: z.string(),
     adminEmail: z.string().email(),

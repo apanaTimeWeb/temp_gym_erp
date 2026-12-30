@@ -83,7 +83,7 @@ export default function SuperadminAffiliatesManagementTable({
               <th scope="col" className="w-28 px-6 py-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-start">
                 {t('ui.status_1b84b5c')}
               </th>
-              <th scope="col" className="w-20 px-6 py-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-end">
+              <th scope="col" className="w-auto whitespace-nowrap px-6 py-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-end">
                 {t('ui.actions_56ec880')}
               </th>
             </tr>

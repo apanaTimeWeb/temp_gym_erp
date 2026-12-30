@@ -65,9 +65,9 @@ export default function AdminMembersDirectoryToolbar() {
   ];
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
-      <div className="relative flex-1 min-w-0 sm:min-w-48">
-        <span className="absolute inset-y-0 start-3 flex items-center"><Search size={18} className="text-secondary pointer-events-none"  strokeWidth={2}/></span>
+    <div className="flex flex-col sm:flex-row sm:items-start gap-3 flex-wrap">
+      <div className="relative h-11 flex-1 self-start w-full sm:w-auto min-w-0 sm:min-w-64">
+        <span className="absolute inset-y-0 start-3 flex items-center pointer-events-none"><Search size={18} className="text-secondary pointer-events-none"  strokeWidth={2}/></span>
         <input
           type="text"
           placeholder={t('members.admin_members_toolbar.text_9fd6edc02a')}

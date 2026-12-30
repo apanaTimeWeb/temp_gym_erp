@@ -67,7 +67,7 @@ export default function AdminFinanceStaffDuesManagementDueTable() {
           <div>
             <h2 className="font-semibold text-warning-text text-sm">{t('hr.admin_hr_due_table.text_afcfe5d61e')}</h2>
             <p className="text-sm text-secondary mt-1">
-              {t('hr.admin_hr_due_table.text_799c9f2a12')}{staffWithDueCount} {t('hr.admin_hr_due_table.text_0f3f0bbd43')}<strong className="ml-1 text-text-primary tabular-nums">{AdminFinanceStaffDuesManagementFormatCurrency(totalDueMinor, ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, locale)}</strong>
+              {t('hr.admin_hr_due_table.text_799c9f2a12')} {staffWithDueCount} {t('hr.admin_hr_due_table.text_0f3f0bbd43')}<strong className="ms-1 text-text-primary tabular-nums">{AdminFinanceStaffDuesManagementFormatCurrency(totalDueMinor, ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, locale)}</strong>
             </p>
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function AdminFinanceStaffDuesManagementDueTable() {
               <option value="" disabled data-testid="admin_hr-admin_hr-due-table-control-2">{t('hr.admin_hr_due_table.text_137fc8d360')}</option>
               {staff.map((member) => (
                 <option key={member.id} value={member.id} data-testid={`admin_hr-admin_hr-due-table-option-${member.id}`}>
-                  {member.name} ({member.role}{t('hr.admin_hr_due_table.text_a54b6d2020')}{AdminFinanceStaffDuesManagementFormatCurrency(member.currentDue || 0, ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, locale)})
+                  {member.name} ({member.role}{t('hr.admin_hr_due_table.text_a54b6d2020')} {AdminFinanceStaffDuesManagementFormatCurrency(member.currentDue || 0, ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, locale)}
                 </option>
               ))}
             </select>

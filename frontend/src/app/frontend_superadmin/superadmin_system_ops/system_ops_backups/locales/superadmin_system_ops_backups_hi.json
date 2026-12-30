@@ -61,7 +61,7 @@
       "automated_backup_schedule_0cb2af4": "स्वचालित बैकअप शेड्यूल",
       "configure_when_automated_global_database_snapshots_r_97b4a65": "निर्धारित करें कि स्वचालित ग्लोबल डेटाबेस स्नैपशॉट कब चलें और कितने समय तक रखे जाएँ।",
       "cron_expression_fcb4a03": "क्रॉन एक्सप्रेशन",
-      "example_0_2_runs_every_day_at_02_00_ac76b9f": "उदाहरण: `0 2 * * *` हर दिन 02:00 बजे चलता है।",
+      "example_0_2_runs_every_day_at_02_00_ac76b9f": "उदाहरण: 0 2 * * * हर दिन 02:00 UTC बजे चलता है।",
       "retention_period_days_91be806": "रखरखाव अवधि (दिन)",
       "saving_6f3b48a": "सहेजा जा रहा है…",
       "save_schedule_b52bdb0": "शेड्यूल सहेजें",

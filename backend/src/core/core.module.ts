@@ -12,6 +12,7 @@ import { CoreFeatureFlagService } from '@/core/feature-flags/core-feature-flag.s
 import { ValidationExceptionFilter } from '@/core/filters/validation-exception.filter';
 import { JwtAuthGuard } from '@/core/guards/jwt-auth.guard';
 import { RolesGuard } from '@/core/guards/roles.guard';
+import { HealthRegistryService } from '@/core/health/health-registry.service';
 import { HealthController } from '@/core/health/health.controller';
 import { ResponseInterceptor } from '@/core/interceptors/response.interceptor';
 import { RequestContextMiddleware } from '@/core/middleware/request-context.middleware';
@@ -36,8 +37,9 @@ import { CircuitBreakerService } from '@/core/resilience/circuit-breaker.service
     AppConfigService,
     CoreFeatureFlagService,
     CircuitBreakerService,
-    HealthController,
-    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    HealthRegistryService,
+    JwtAuthGuard,
+    { provide: APP_GUARD, useExisting: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
     { provide: APP_FILTER, useClass: ValidationExceptionFilter },
@@ -47,7 +49,8 @@ import { CircuitBreakerService } from '@/core/resilience/circuit-breaker.service
     CoreFeatureFlagService,
     CircuitBreakerService,
     JwtModule,
-    HealthController,
+    HealthRegistryService,
+    JwtAuthGuard,
   ],
 })
 export class CoreModule implements NestModule {

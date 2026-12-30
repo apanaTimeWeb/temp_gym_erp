@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 
 const NAV_ITEMS = [
   { href: '/frontend_admin/admin_members/members_directory', labelKey: 'admin_navigation.AdminNavigation.membersTabs.directory' },
-  { href: '/frontend_admin/admin_members/members_blacklist_management', labelKey: 'admin_navigation.AdminNavigation.membersTabs.blacklist', badge: '12' },
+  { href: '/frontend_admin/admin_members/members_blacklist_management', labelKey: 'admin_navigation.AdminNavigation.membersTabs.blacklist' },
 ] as const;
 
 export default function AdminMembersDomainLayout({ children }: { children: ReactNode }) {
@@ -31,11 +31,6 @@ export default function AdminMembersDomainLayout({ children }: { children: React
                 }`}
               >
                 <span>{t(item.labelKey)}</span>
-                {'badge' in item && item.badge && (
-                  <span className="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-danger-bg text-danger-text border border-danger/30">
-                    {item.badge}
-                  </span>
-                )}
               </Link>
             );
           })}

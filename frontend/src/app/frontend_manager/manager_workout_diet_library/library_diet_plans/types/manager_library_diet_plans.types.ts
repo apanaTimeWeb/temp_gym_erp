@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Defines Manager Library domain records, view state, and UI-facing server-state contracts.
 import type { ManagerToastType } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/ManagerLibraryDietPlansLocalToastTypes';
 
-export type LibraryView = 'diet' | 'exercises' | 'deletion_requests';
+export type LibraryView = 'diet' | 'deletion_requests';
 export type ManagerLibraryDietPlansNutrientKey = 'calories' | 'protein' | 'carbs' | 'fats';
 
 

@@ -32,7 +32,7 @@ export function resolveIntegrationStatus(
   isEnabled: boolean,
   configJson: Record<string, unknown> | null,
 ): string {
-  if (!isEnabled) return 'REVOKED';
+  if (!isEnabled) return 'DISABLED';
   const configured = configJson?.status;
   if (configured === 'DEGRADED' || configured === 'FAILED' || configured === 'CONNECTED') {
     return configured;

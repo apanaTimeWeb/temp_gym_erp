@@ -42,10 +42,21 @@ vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
 }));
 
+const LIVE_BRANCHES = [
+  { id: 'b1000000-0000-4000-8000-000000000001', name: 'Bandra Flagship', isPrimary: true },
+  { id: 'b1000000-0000-4000-8000-000000000002', name: 'Andheri Express', isPrimary: false },
+];
+
 describe('AdminDataExportMain', () => {
   beforeEach(() => {
     activeLocale = 'en';
     vi.clearAllMocks();
+    vi.mocked(apiFetch).mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/api/v1/admin/data-export/branches') {
+        return { success: true, message: 'ok', requestId: 'req-branches', data: LIVE_BRANCHES } as never;
+      }
+      return { success: true, message: 'Queued', requestId: 'req-1', data: { requestId: 'exp-123', status: 'QUEUED' } } as never;
+    });
   });
 
   it('renders New Export form and dataset options in English and Hindi', () => {
@@ -62,49 +73,63 @@ describe('AdminDataExportMain', () => {
     expect(screen.getByRole('heading', { name: hiMessages['data-export'].AdminDataExportPage.newExport })).toBeTruthy();
   });
 
-  it('calls live backend export endpoint with Idempotency-Key and surfaces queued status', async () => {
-    vi.mocked(apiFetch).mockResolvedValueOnce({
-      success: true,
-      message: 'Queued',
-      requestId: 'req-1',
-      data: { requestId: 'exp-123', status: 'QUEUED' },
-    } as never);
-
+  it('loads live branches and sends real branchId on export submission', async () => {
     render(<AdminDataExportMain />);
 
+    const bandraButton = await screen.findByRole('button', { name: 'Bandra Flagship' });
+    expect(screen.getByRole('button', { name: 'Andheri Express' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Powai' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Thane' })).toBeNull();
+
+    fireEvent.click(bandraButton);
     fireEvent.click(screen.getByRole('button', { name: 'Generate & Download CSV' }));
 
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
-    const [endpoint, init] = vi.mocked(apiFetch).mock.calls[0] ?? [];
+    await waitFor(() => {
+      const postCalls = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+      expect(postCalls).toHaveLength(1);
+    });
+    const postCall = vi.mocked(apiFetch).mock.calls.find(([ep]) => ep === '/api/v1/admin/data-export/requests');
+    const [endpoint, init] = postCall ?? [];
     expect(endpoint).toBe('/api/v1/admin/data-export/requests');
     expect((init?.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy();
+    const parsedBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    expect(parsedBody['branchId']).toBe('b1000000-0000-4000-8000-000000000001');
+    expect(parsedBody['targetGym']).toBe('Bandra Flagship');
     expect(await screen.findByRole('status')).toHaveTextContent('exp-123');
   });
 
   it('reuses Idempotency-Key on retry of same payload and generates a new key when intent changes', async () => {
-    vi.mocked(apiFetch)
-      .mockResolvedValueOnce({
+    const postResponses = [
+      {
         success: false,
         message: 'Export service offline',
         data: null,
         errorCode: 'SERVICE_UNAVAILABLE',
         statusCode: StatusCodes.SERVICE_UNAVAILABLE,
         requestId: 'req-retry-1',
-      } as never)
-      .mockResolvedValueOnce({
+      },
+      {
         success: false,
         message: 'Still unavailable',
         data: null,
         errorCode: 'SERVICE_UNAVAILABLE',
         statusCode: StatusCodes.SERVICE_UNAVAILABLE,
         requestId: 'req-retry-2',
-      } as never)
-      .mockResolvedValueOnce({
+      },
+      {
         success: true,
         message: 'Queued',
         requestId: 'req-new-intent',
         data: { requestId: 'exp-999', status: 'QUEUED' },
-      } as never);
+      },
+    ];
+    let postIdx = 0;
+    vi.mocked(apiFetch).mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/api/v1/admin/data-export/branches') {
+        return { success: true, message: 'ok', requestId: 'req-branches', data: LIVE_BRANCHES } as never;
+      }
+      return postResponses[postIdx++] as never;
+    });
 
     render(<AdminDataExportMain />);
 
@@ -113,36 +138,52 @@ describe('AdminDataExportMain', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(enMessages['data-export'].AdminDataExportPage.exportFailedFallback);
 
     fireEvent.click(submitButton);
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
-    const key1 = (vi.mocked(apiFetch).mock.calls[0]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
-    const key2 = (vi.mocked(apiFetch).mock.calls[1]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
+    await waitFor(() => {
+      const postCalls = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+      expect(postCalls).toHaveLength(2);
+    });
+    const postCalls2 = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+    const key1 = (postCalls2[0]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
+    const key2 = (postCalls2[1]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
     expect(key2).toBe(key1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Payments' }));
     fireEvent.click(submitButton);
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(3));
-    const key3 = (vi.mocked(apiFetch).mock.calls[2]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
+    await waitFor(() => {
+      const postCalls = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+      expect(postCalls).toHaveLength(3);
+    });
+    const postCalls3 = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+    const key3 = (postCalls3[2]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
     expect(key3).not.toBe(key1);
   });
 
   it('surfaces safe 4xx domain message while redacting 5xx and sensitive failure messages', async () => {
-    vi.mocked(apiFetch)
-      .mockResolvedValueOnce({
+    const postResponses = [
+      {
         success: false,
         message: 'Date range exceeds the 90-day export limit.',
         data: null,
         errorCode: 'EXPORT_LIMIT_EXCEEDED',
         statusCode: StatusCodes.BAD_REQUEST,
         requestId: 'req-400',
-      } as never)
-      .mockResolvedValueOnce({
+      },
+      {
         success: false,
         message: 'SELECT * FROM members WHERE password=secret',
         data: null,
         errorCode: 'ERR_BAD_REQUEST',
         statusCode: StatusCodes.BAD_REQUEST,
         requestId: 'req-sql',
-      } as never);
+      },
+    ];
+    let postIdx = 0;
+    vi.mocked(apiFetch).mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/api/v1/admin/data-export/branches') {
+        return { success: true, message: 'ok', requestId: 'req-branches', data: LIVE_BRANCHES } as never;
+      }
+      return postResponses[postIdx++] as never;
+    });
 
     render(<AdminDataExportMain />);
     const submitButton = screen.getByRole('button', { name: 'Generate & Download CSV' });
@@ -151,7 +192,10 @@ describe('AdminDataExportMain', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Date range exceeds the 90-day export limit.');
 
     fireEvent.click(submitButton);
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
+    await waitFor(() => {
+      const postCalls = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+      expect(postCalls).toHaveLength(2);
+    });
     expect(await screen.findByRole('alert')).toHaveTextContent(enMessages['data-export'].AdminDataExportPage.exportFailedFallback);
   });
 
@@ -171,6 +215,7 @@ describe('AdminDataExportMain', () => {
     fireEvent.click(submitButton);
 
     expect(document.activeElement).toBe(fromInput);
-    expect(apiFetch).not.toHaveBeenCalled();
+    const postCalls = vi.mocked(apiFetch).mock.calls.filter(([ep]) => ep === '/api/v1/admin/data-export/requests');
+    expect(postCalls).toHaveLength(0);
   });
 });

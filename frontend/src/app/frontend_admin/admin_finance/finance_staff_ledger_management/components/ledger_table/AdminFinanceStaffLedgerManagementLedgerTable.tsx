@@ -116,18 +116,18 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
       )}
 
       <div className="border border-border rounded-2xl overflow-hidden bg-card shadow-card">
-        <div className="overflow-x-auto max-h-96 overflow-y-auto custom-scrollbar">
-          <table data-admin-responsive-table className="w-full min-w-200 text-left border-collapse">
-            <thead className="sticky top-0 z-10 bg-card border-b border-border">
-              <tr className="border-b border-border text-sm bg-surface-highlight">
+        <div className="md:overflow-x-auto md:max-h-96 md:overflow-y-auto custom-scrollbar">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
+              <tr className="border-b border-border text-sm bg-floating">
                 {ledgerColumns.map((column, __testIdIndex88) => {
                   const active = column.key !== null && sortKey === column.key;
                   return (
                     <th
                       key={column.label}
                       className={`p-4 font-medium text-secondary whitespace-nowrap ${
-                        __testIdIndex88 === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''
-                      } ${column.key ? 'select-none' : ''} ${column.key === 'balance' || column.key === 'credit' || column.key === 'debit' ? 'text-right' : ''}`}
+                        __testIdIndex88 === 0 ? 'max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border' : ''
+                      } ${column.key ? 'select-none' : ''} ${column.key === 'balance' || column.key === 'credit' || column.key === 'debit' ? 'text-end' : ''}`}
                       aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     >
                       {column.key ? (
@@ -154,17 +154,17 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
               ) : (
                 sortedLedger.map((entry , __testIdIndex109) => (
                   <tr key={entry.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                    <td className="sticky start-0 bg-card border-e border-border p-4 text-text-primary whitespace-nowrap">
+                    <td data-label={t('hr.AdminAuditRepair.date')} className="max-md:static md:sticky md:start-0 bg-card md:border-e md:border-border p-4 text-text-primary whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <span>{formatDate(entry.date, locale)}</span>
                         <CopyButton text={formatDate(entry.date, locale)} label={formatDate(entry.date, locale)} />
                       </div>
                     </td>
-                    <td className="p-4"><span className={`inline-flex items-center px-2 py-0.5 rounded-full text-badge font-medium whitespace-nowrap ${ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES[entry.type] ?? 'bg-input text-secondary'}`} data-testid={`admin_hr-adminhrledgertable-status-1-map109-${__testIdIndex109}-1`}>{entry.type}</span></td>
-                    <td className="p-4 text-secondary max-w-48 truncate" title={entry.notes}>{displayValue(entry.notes)}</td>
-                    <td className="p-4 text-success-text text-right tabular-nums whitespace-nowrap">{entry.credit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.credit, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
-                    <td className="p-4 text-danger-text text-right tabular-nums whitespace-nowrap">{entry.debit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.debit, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
-                    <td className="p-4 text-text-primary font-semibold text-right tabular-nums whitespace-nowrap">{AdminFinanceStaffLedgerManagementFormatCurrency(entry.balance, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</td>
+                    <td data-label={t('hr.AdminAuditRepair.transactionType')} className="p-4"><span className={`inline-flex w-fit items-center px-2 py-0.5 rounded-full text-badge font-medium whitespace-nowrap ${ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES[entry.type] ?? 'bg-input text-secondary'}`} data-testid={`admin_hr-adminhrledgertable-status-1-map109-${__testIdIndex109}-1`}>{entry.type}</span></td>
+                    <td data-label={t('hr.AdminAuditRepair.notes')} className="p-4 text-secondary md:max-w-48 md:truncate" title={entry.notes}>{displayValue(entry.notes)}</td>
+                    <td data-label={t('hr.AdminAuditRepair.credit')} className="p-4 text-success-text text-end tabular-nums whitespace-nowrap">{entry.credit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.credit, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
+                    <td data-label={t('hr.AdminAuditRepair.debit')} className="p-4 text-danger-text text-end tabular-nums whitespace-nowrap">{entry.debit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.debit, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
+                    <td data-label={t('hr.AdminAuditRepair.balance')} className="p-4 text-text-primary font-semibold text-end tabular-nums whitespace-nowrap">{AdminFinanceStaffLedgerManagementFormatCurrency(entry.balance, entry.currency ?? ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</td>
                   </tr>
                 ))
               )}

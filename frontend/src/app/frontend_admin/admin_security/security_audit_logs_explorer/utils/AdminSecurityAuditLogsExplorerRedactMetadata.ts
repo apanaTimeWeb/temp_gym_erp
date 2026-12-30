@@ -16,16 +16,24 @@ export function redactAdminAuditMetadata(value: unknown): unknown {
   return value;
 }
 
+const UUID_PATTERN = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+
 /** Redacts secrets in unstructured audit text before it reaches any display/export surface. @description Implements redactAdminAuditText for the owning feature’s explicitly typed data. @param value - Input used by this utility as declared by the signature. @returns The typed result declared by the function signature. */
 export function redactAdminAuditText(value: string): string {
-  return value
+  const preservedUuids: string[] = [];
+  const withPlaceholders = value.replace(UUID_PATTERN, (match) => {
+    const idx = preservedUuids.push(match) - 1;
+    return `__AUDIT_UUID_${idx}__`;
+  });
+  return withPlaceholders
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]')
     .replace(/(?<!\d)(?:\+?\d[\s().-]*){10,15}(?!\d)/g, '[REDACTED_PHONE]')
     .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/-]+=*/gi, '$1 [REDACTED]')
     .replace(/\beyJ[A-Za-z0-9_-]{6,}\.eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]+\b/g, '[REDACTED_TOKEN]')
     .replace(/([\"'])(password|secret|token|apiKey|privateKey|otp|pin|cvv|cvc)\1(\s*:\s*)([\"'])[^\"']*\4/gi, '$1$2$1$3$4[REDACTED]$4')
     .replace(/\b(password|secret|token|api[_ -]?key)\s*[:=]\s*([^\s,;]+)/gi, '$1=[REDACTED]')
-    .replace(/(?<!\d)(?:\d[ -]*?){13,19}(?!\d)/g, '[REDACTED_CARD]');
+    .replace(/(?<!\d)(?:\d[ -]*?){13,19}(?!\d)/g, '[REDACTED_CARD]')
+    .replace(/__AUDIT_UUID_(\d+)__/g, (_, idx) => preservedUuids[Number(idx)] ?? '');
 }
 
 /** @description Implements redactAdminAuditIp for the owning feature’s explicitly typed data. @param value - Input used by this utility as declared by the signature. @returns The typed result declared by the function signature. */

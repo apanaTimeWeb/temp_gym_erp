@@ -15,13 +15,16 @@ export const memberStatusSchema = z.preprocess((v) => {
   return v;
 }, z.enum(['active', 'expired', 'pending', 'frozen']));
 export const adminMemberGenderSchema = z.preprocess((v) => {
+  if (v === null || v === undefined) return '';
   if (typeof v !== 'string') return v;
-  const u = v.toUpperCase();
+  const trimmed = v.trim();
+  if (!trimmed) return '';
+  const u = trimmed.toUpperCase();
   if (u === 'MALE') return 'Male';
   if (u === 'FEMALE') return 'Female';
   if (u === 'OTHER') return 'Other';
   return v;
-}, z.enum(['Male', 'Female', 'Other']));
+}, z.enum(['Male', 'Female', 'Other', '']));
 
 export const adminMemberEmergencyContactSchema = z.object({
   name: z.string(),
@@ -58,9 +61,14 @@ export const adminMemberSchema = z.object({
   emergencyContact: adminMemberEmergencyContactSchema.optional(),
 });
 
-export const adminMembersBranchReferenceSchema = z.object({
-  items: z.array(z.object({ id: z.string(), name: z.string() })),
-});
+const adminMembersBranchReferenceItemSchema = z.object({ id: z.string(), name: z.string() });
+
+export const adminMembersBranchReferenceSchema = z
+  .union([
+    z.object({ items: z.array(adminMembersBranchReferenceItemSchema) }),
+    z.array(adminMembersBranchReferenceItemSchema),
+  ])
+  .transform((value) => (Array.isArray(value) ? { items: value } : value));
 
 export const adminMembersSummarySchema = z.object({
   totalMembers: z.number(),

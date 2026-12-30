@@ -5,6 +5,7 @@ import { HttpStatus } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
 
 import {
   deriveUsagePlanTier,
@@ -75,9 +76,37 @@ describe('billing-usage-analytics Service & Controllers', () => {
     expect(roundGb(null)).toBe(0);
   });
 
-  it('serves GET /usage JSON with Redis cache hit, real counts, minor units, and local RAG projection', async () => {
+  it('serves GET /usage JSON with Redis cache hit, live plans, real counts, minor units, and @RagResponse metadata', async () => {
     const h = createUsageAnalyticsHarness(GYM_ID, REQ_ID);
     h.readRepo.findActiveSubscription.mockResolvedValue(ACTIVE_SUB);
+    h.readRepo.fetchActivePlans.mockResolvedValue([
+      {
+        id: '77777777-7777-4777-8777-777777777771',
+        code: 'GROWTH_MONTHLY',
+        name: 'Growth Plan',
+        price_minor: '499900',
+        currency: 'INR',
+        billing_cycle: 'MONTHLY',
+        member_limit: 500,
+        max_staff: 25,
+        branch_limit: 5,
+        db_limit_gb: '10',
+        binary_limit_gb: '15.5',
+      },
+      {
+        id: '77777777-7777-4777-8777-777777777773',
+        code: 'SA-DASH-ENT',
+        name: 'Enterprise Annual',
+        price_minor: '11999900',
+        currency: 'INR',
+        billing_cycle: 'ANNUAL',
+        member_limit: 5000,
+        max_staff: 50,
+        branch_limit: 25,
+        db_limit_gb: null,
+        binary_limit_gb: null,
+      },
+    ]);
     h.readRepo.fetchUsageMeters.mockResolvedValue([
       { metric_key: 'SMS_SENT', metric_value: '850', period_date: '2026-12-24' },
       { metric_key: 'SMS_LIMIT', metric_value: '1000', period_date: '2026-12-24' },
@@ -108,6 +137,18 @@ describe('billing-usage-analytics Service & Controllers', () => {
     expect(typed.data.usageHistory).toHaveLength(2);
     expect(typed.data.usageHistory[0]?.date).toBe('2026-12-23');
     expect(typed.data.usageHistory[1]?.storageUsedGb).toBe(15);
+    expect(typed.data.plans).toHaveLength(2);
+    expect(typed.data.plans[0]?.isCurrent).toBe(true);
+    expect(typed.data.plans[1]?.planTier).toBe('ENTERPRISE');
+    expect(typed.data.plans[1]?.billingCycle).toBe('ANNUAL');
+    expect(typed.data.plans[1]?.priceMinor).toBe(11999900);
+
+    const ragMapper = Reflect.getMetadata(
+      RAG_RESPONSE_METADATA_KEY,
+      h.queryController.fetchMyUsage,
+    ) as ((payload: unknown) => string) | undefined;
+    expect(typeof ragMapper).toBe('function');
+    expect(ragMapper?.(typed)).toContain('# Tenant Usage Analytics — Growth Plan (GROWTH)');
 
     const r2 = makeRes();
     const ragRes = await h.queryController.fetchMyUsage(ACTOR, { format: 'rag' }, r2.res);

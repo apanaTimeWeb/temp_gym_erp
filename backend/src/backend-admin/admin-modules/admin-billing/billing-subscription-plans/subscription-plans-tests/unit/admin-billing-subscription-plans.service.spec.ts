@@ -50,6 +50,8 @@ describe('admin-billing/billing-subscription-plans Service & Domain', () => {
     expect(derivePlanTier('GROWTH_MONTHLY')).toBe('GROWTH');
     expect(derivePlanTier('PRO_ANNUAL')).toBe('PRO');
     expect(derivePlanTier('ENTERPRISE')).toBe('ENTERPRISE');
+    expect(derivePlanTier('SA-DASH-ENT')).toBe('ENTERPRISE');
+    expect(derivePlanTier('MANAGEMENT_BASIC')).toBe('STARTER');
     expect(derivePlanTier('BASIC')).toBe('STARTER');
     expect(assertPlanUuid(PLAN_PRO)).toBe(PLAN_PRO);
     expect(() => assertPlanUuid('plan_pro')).toThrow(SubPlansInvalidIdException);

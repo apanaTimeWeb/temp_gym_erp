@@ -80,6 +80,8 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
       position: 'top',
       horizontalAlign: 'right',
       labels: { colors: ADMIN_CHART_THEME.textSecondary },
+      markers: { offsetX: -4 },
+      itemMargin: { horizontal: 10 },
       fontSize: '12px',
       fontFamily: CHART_FONT,
     },
@@ -113,6 +115,8 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
     legend: {
       position: 'bottom',
       labels: { colors: ADMIN_CHART_THEME.textSecondary },
+      markers: { offsetX: -4 },
+      itemMargin: { horizontal: 10 },
       fontSize: '12px',
       fontFamily: CHART_FONT,
     },
@@ -122,6 +126,18 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
           size: '65%',
           labels: {
             show: true,
+            value: {
+              show: true,
+              color: ADMIN_CHART_THEME.textPrimary,
+              fontSize: '18px',
+              fontWeight: 700,
+              fontFamily: CHART_FONT,
+              formatter: (val: string) => {
+                const n = Number(val);
+                if (!Number.isFinite(n)) return val;
+                return n >= 10000000 ? formatCompactMinorUnitKPI(n, locale) : AdminFinanceFormatCurrency(n, profitCurrency, locale);
+              },
+            },
             total: {
               show: true,
               label: t('finance.AdminAuditRepair.totalProfit'),

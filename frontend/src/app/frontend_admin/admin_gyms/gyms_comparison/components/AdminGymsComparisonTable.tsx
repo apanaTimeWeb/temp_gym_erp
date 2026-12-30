@@ -36,19 +36,20 @@ export function AdminGymsComparisonTable({
       </div>
 
       <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-input">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
-              <th scope="col" className="sticky start-0 z-10 bg-input border-e border-border p-4 text-xs font-bold uppercase tracking-wider text-secondary w-64">
+              <th scope="col" className="sticky start-0 z-10 bg-floating border-e border-border p-4 text-start text-xs font-bold uppercase tracking-wider text-secondary w-64">
                 {t('admin_gyms_comparison.table_metric_col')}
               </th>
               {branches.map((branch) => (
-                <th scope="col" key={branch.id} className="p-4 text-sm font-bold text-text-primary min-w-48">
+                <th scope="col" key={branch.id} className="p-4 text-start text-sm font-bold text-text-primary min-w-48">
                   <div className="flex items-center gap-1.5">
                     <Building2 size={18} strokeWidth={2} className="text-primary shrink-0" aria-hidden="true" />
                     <span>{branch.name}</span>
                     <CopyButton text={branch.name} label={branch.name} />
                   </div>
+                  {' · '}
                   <span className="text-xs font-normal text-secondary">
                     {branch.location} ({branch.branchCode || '—'})
                   </span>
@@ -58,7 +59,7 @@ export function AdminGymsComparisonTable({
           </thead>
           <tbody className="divide-y divide-border text-sm">
             <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-              <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+              <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                 {t('admin_gyms_comparison.row_status')}
               </td>
               {branches.map((branch) => {
@@ -79,7 +80,7 @@ export function AdminGymsComparisonTable({
             {(metricFilter === COMPARISON_METRIC_FILTER.ALL || metricFilter === COMPARISON_METRIC_FILTER.FINANCIAL) && (
               <>
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group bg-card">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_revenue')}
                   </td>
                   {branches.map((branch) => (
@@ -90,7 +91,7 @@ export function AdminGymsComparisonTable({
                 </tr>
 
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_expenses')}
                   </td>
                   {branches.map((branch) => (
@@ -100,8 +101,8 @@ export function AdminGymsComparisonTable({
                   ))}
                 </tr>
 
-                <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group bg-surface-highlight">
-                  <td className="sticky start-0 bg-input border-e border-border p-4 font-semibold text-text-primary">
+                <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group bg-floating">
+                  <td className="max-md:static sticky start-0 bg-floating md:border-e md:border-border p-4 font-semibold text-text-primary">
                     {t('admin_gyms_comparison.row_net_profit')}
                   </td>
                   {branches.map((branch) => (
@@ -112,7 +113,7 @@ export function AdminGymsComparisonTable({
                 </tr>
 
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_margin')}
                   </td>
                   {branches.map((branch) => {
@@ -138,18 +139,18 @@ export function AdminGymsComparisonTable({
             {(metricFilter === COMPARISON_METRIC_FILTER.ALL || metricFilter === COMPARISON_METRIC_FILTER.OPERATIONS) && (
               <>
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_active_members')}
                   </td>
                   {branches.map((branch) => (
                     <td key={branch.id} className="p-4 font-bold text-text-primary tabular-nums">
-                      {t('admin_gyms_comparison.kpi_members_value', { count: branch.studentsCount })}
+                      {t(branch.studentsCount === 1 ? 'admin_gyms_comparison.kpi_members_value_one' : 'admin_gyms_comparison.kpi_members_value', { count: branch.studentsCount })}
                     </td>
                   ))}
                 </tr>
 
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_staff')}
                   </td>
                   {branches.map((branch) => (
@@ -160,7 +161,7 @@ export function AdminGymsComparisonTable({
                 </tr>
 
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_equipment')}
                   </td>
                   {branches.map((branch) => (
@@ -171,7 +172,7 @@ export function AdminGymsComparisonTable({
                 </tr>
 
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_occupancy')}
                   </td>
                   {branches.map((branch) => {
@@ -188,7 +189,7 @@ export function AdminGymsComparisonTable({
                 </tr>
 
                 <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border p-4 font-semibold text-secondary">
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border p-4 font-semibold text-secondary">
                     {t('admin_gyms_comparison.row_hours')}
                   </td>
                   {branches.map((branch) => (

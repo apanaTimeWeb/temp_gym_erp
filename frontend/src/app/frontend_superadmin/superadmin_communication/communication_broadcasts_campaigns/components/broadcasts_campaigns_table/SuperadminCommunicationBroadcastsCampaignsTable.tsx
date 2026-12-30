@@ -83,9 +83,9 @@ export default function SuperadminCommunicationBroadcastsCampaignsTable({
 
       <div className="hidden flex-1 overflow-x-auto md:block">
         <table className="w-full border-collapse text-start">
-          <thead className="sticky top-0 z-10 border-b border-border bg-surface-highlight">
+          <thead className="sticky top-0 z-10 border-b border-border bg-floating">
             <tr className="border-b border-border">
-              <th className="sticky start-0 z-10 border-b border-e border-border bg-surface-highlight px-6 py-3.5 text-start text-table-header font-semibold uppercase tracking-wider text-text-secondary">
+              <th className="sticky start-0 z-10 border-b border-e border-border bg-floating px-6 py-3.5 text-start text-table-header font-semibold uppercase tracking-wider text-text-secondary">
                 {t('ui.title_b78a3223')}
               </th>
               <th className="border-b border-border px-6 py-3.5 text-start text-table-header font-semibold uppercase tracking-wider text-text-secondary">

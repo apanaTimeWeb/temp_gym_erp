@@ -16,7 +16,7 @@ export function assertPlanUuid(raw: string): string {
 /** Derives canonical uppercase tier label from plan code without inventing unknown tiers. */
 export function derivePlanTier(code: string): SaasPlanTier {
   const upper = code.trim().toUpperCase();
-  if (upper.includes('ENTERPRISE')) return 'ENTERPRISE';
+  if (upper.includes('ENTERPRISE') || /(?:^|[_-])ENT(?:$|[_-])/.test(upper)) return 'ENTERPRISE';
   if (upper.includes('PRO')) return 'PRO';
   if (upper.includes('GROWTH')) return 'GROWTH';
   return 'STARTER';

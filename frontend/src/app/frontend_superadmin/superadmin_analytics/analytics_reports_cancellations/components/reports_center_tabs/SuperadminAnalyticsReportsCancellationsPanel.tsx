@@ -70,7 +70,12 @@ export function SuperadminAnalyticsReportsCancellationsPanel({
       CHART_COLORS.SUCCESS,
     ],
     labels: Object.keys(cancellationsReasonCounts),
-    legend: { labels: { colors: CHART_COLORS.TEXT_SECONDARY }, position: 'bottom' as const },
+    legend: {
+      labels: { colors: CHART_COLORS.TEXT_SECONDARY },
+      position: 'bottom' as const,
+      itemMargin: { horizontal: 10 },
+      markers: { offsetX: -3 },
+    },
     theme: { mode: theme },
     tooltip: { theme },
     dataLabels: { style: { colors: [CHART_COLORS.WHITE] } },

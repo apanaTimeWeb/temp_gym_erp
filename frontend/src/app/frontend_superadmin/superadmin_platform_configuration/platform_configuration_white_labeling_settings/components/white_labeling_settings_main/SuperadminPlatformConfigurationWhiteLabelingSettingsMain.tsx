@@ -60,7 +60,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsMain
         <div className="min-w-0">
           <h1 className="flex items-center gap-2.5 text-page-title font-bold text-text-primary">
             <span className="p-2 rounded-xl border border-border bg-primary-subtle text-primary-text shrink-0" aria-hidden="true"><Globe size={18} strokeWidth={2} /></span>
-            <span className="truncate">{t('ui.white_labeling_amp_domains_742e46bf')}</span>
+            <span className="leading-tight">{t('ui.white_labeling_amp_domains_742e46bf')}</span>
           </h1>
           <p className="mt-1 text-sm text-text-secondary">{t('ui.manage_custom_domains_and_branding_for_tenan_26c96fd4')}</p>
         </div>

@@ -25,7 +25,10 @@ export const staffSchema = z.object({
     joinDate: z.string(),
     joiningDate: z.string().optional(),
     isActive: z.boolean(),
-    salaryType: z.union([z.literal("Monthly"), z.literal("Daily")]).optional(),
+    salaryType: z.preprocess(
+        (v) => (typeof v === 'string' ? (v.toUpperCase() === 'DAILY' ? 'Daily' : v.toUpperCase() === 'MONTHLY' ? 'Monthly' : v) : v),
+        z.union([z.literal('Monthly'), z.literal('Daily')]),
+    ).optional(),
     paymentCycle: z.string().optional(),
     currentDue: z.number().int().nonnegative().optional(),
     assignedBranches: z.array(z.string()).optional(),

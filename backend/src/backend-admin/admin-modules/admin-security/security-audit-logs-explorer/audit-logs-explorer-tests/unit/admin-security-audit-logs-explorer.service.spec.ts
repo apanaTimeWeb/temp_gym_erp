@@ -11,9 +11,10 @@ import {
 } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-exceptions/admin-security-audit-logs-explorer.exceptions';
 import { buildAuditLogsHarness } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-tests/harness/security-audit-logs-explorer.harness';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
+import { AdminSecurityAuditLogsExplorerQueryController } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-controllers/admin-security-audit-logs-explorer-query.controller';
 import type { AuditLogsHarness } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-tests/harness/security-audit-logs-explorer.harness';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
 
 const ACTOR: AuthenticatedActor = {
   userId: '99999999-9999-4999-8999-999999999999',
@@ -76,11 +77,15 @@ describe('AdminSecurityAuditLogsExplorerQueryService', () => {
         },
       ],
     });
-    const setHeader = jest.fn();
-    const rag = await harness.controller.fetchAuditLogs(ACTOR, { format: 'rag' }, { setHeader } as unknown as Response);
-    expect(setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+    const mapper = Reflect.getMetadata(
+      RAG_RESPONSE_METADATA_KEY,
+      AdminSecurityAuditLogsExplorerQueryController.prototype.fetchAuditLogs,
+    ) as ((payload: unknown) => string) | undefined;
+    expect(typeof mapper).toBe('function');
+    const rag = await harness.controller.fetchAuditLogs(ACTOR, { format: 'rag' });
     expect(rag).toContain('# Audit Logs (1 of 1, page 1/1)');
     expect(rag).toContain('[HIGH]');
+    expect(mapper?.(rag)).toBe(rag);
 
     harness.readRepo.fetchKpis.mockResolvedValueOnce({ totalLogs: 2, actionsToday: 1, uniqueActors: 2, criticalEvents: 1 });
     const kpis = await harness.controller.fetchAuditKpis(ACTOR);

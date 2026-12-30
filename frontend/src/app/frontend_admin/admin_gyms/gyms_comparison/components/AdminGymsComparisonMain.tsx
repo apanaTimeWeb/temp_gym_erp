@@ -152,7 +152,7 @@ export default function AdminGymsComparisonMain() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1 border border-border rounded-xl p-1 bg-surface-highlight overflow-x-auto max-w-full">
+                <div className="flex items-center gap-1 border border-border rounded-xl p-1 bg-floating overflow-x-auto max-w-full">
                   {COMPARISON_METRIC_FILTER_OPTIONS.map((option) => (
                     <button
                       key={option.value}
@@ -191,7 +191,7 @@ export default function AdminGymsComparisonMain() {
                       className={`inline-flex min-h-11 min-w-11 items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                         isChecked
                           ? 'border-primary bg-primary text-on-primary shadow-sm'
-                          : 'border-border bg-surface-highlight text-secondary hover:text-primary hover:border-primary'
+                          : 'border-border bg-floating text-secondary hover:text-primary hover:border-primary'
                       }`}
                     >
                       <Building2 size={14} strokeWidth={2} aria-hidden="true" />

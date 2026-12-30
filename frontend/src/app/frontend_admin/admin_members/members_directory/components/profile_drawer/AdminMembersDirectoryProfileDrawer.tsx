@@ -152,7 +152,7 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
             </div>
             <div className="flex items-center gap-3">
               <User size={18} className="text-secondary flex-shrink-0"  strokeWidth={2}/>
-              <span className="text-sm text-text-primary">{member.gender}</span>
+              <span className="text-sm text-text-primary">{displayValue(member.gender)}</span>
             </div>
             {member.dateOfBirth && (
               <div className="flex items-center gap-3">
@@ -184,7 +184,7 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
             <div className="flex items-center gap-3">
               <Calendar size={18} className="text-secondary flex-shrink-0"  strokeWidth={2}/>
               <div>
-                <span className="text-sm text-text-primary">{member.planName}</span>
+                <span className="text-sm text-text-primary">{displayValue(member.planName)}</span>
                 <p className="text-xs text-secondary mt-0.5">
                   {formatDate(member.joinDate, locale)} → {formatDate(member.expiryDate, locale)}
                 </p>

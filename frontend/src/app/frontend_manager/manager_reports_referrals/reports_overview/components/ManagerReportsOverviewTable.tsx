@@ -33,7 +33,7 @@ export default function ManagerReportsOverviewTable() {
 
   return (
     <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-card">
-      <div className="px-4 sm:px-5 py-3.5 border-b border-border bg-surface-highlight">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-border bg-floating">
         <p className="text-sm font-bold text-text-primary">{t(TAB_TITLE_KEY[tab])} — {t("COPY_DATA")}</p>
       </div>
       <div className="overflow-x-auto">

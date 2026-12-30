@@ -17,20 +17,27 @@ let mockUser: { id: string; name: string; email: string; role: string; tenantId?
   role: 'SUPERADMIN',
   tenantId: 'platform',
 };
-const setParamMock = vi.fn();
+const replaceMock = vi.fn();
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => false, user: mockUser }),
 }));
-vi.mock('@/hooks/useUrlState', () => ({
-  useUrlState: () => ({
-    getParam: (key: string, fallback = '') => params[key] ?? fallback,
-    setParam: (key: string, value: string) => {
-      params[key] = value;
-      setParamMock(key, value);
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations',
+  useRouter: () => ({
+    replace: (url: string, opts?: unknown) => {
+      replaceMock(url, opts);
+      const qIdx = url.indexOf('?');
+      params = {};
+      if (qIdx >= 0) {
+        new URLSearchParams(url.slice(qIdx + 1)).forEach((v, k) => {
+          params[k] = v;
+        });
+      }
     },
   }),
+  useSearchParams: () => new URLSearchParams(params),
 }));
 vi.mock('@/hooks/useDebouncedValue', () => ({ useDebouncedValue: (val: string) => val }));
 vi.mock(
@@ -113,8 +120,10 @@ describe('useSuperadminAnalyticsReportsCancellationsPage', () => {
     act(() => {
       result.current.clearFilters();
     });
-    expect(setParamMock).toHaveBeenCalledWith('search', '');
-    expect(setParamMock).toHaveBeenCalledWith('planFilter', 'ALL');
+    expect(replaceMock).toHaveBeenLastCalledWith(
+      '/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations?planFilter=ALL&preset=LAST_MONTH',
+      { scroll: false },
+    );
   });
 
   it('does not leak cached rows across different actor/tenant scopes via placeholderData', async () => {

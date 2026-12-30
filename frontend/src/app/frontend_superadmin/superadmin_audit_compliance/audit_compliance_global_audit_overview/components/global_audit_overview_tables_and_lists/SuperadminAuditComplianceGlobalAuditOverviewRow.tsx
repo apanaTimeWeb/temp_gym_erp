@@ -41,7 +41,7 @@ export function SuperadminAuditComplianceGlobalAuditOverviewRow({
         <p className="text-sm font-bold text-text-primary">{displayValue(log.action)}</p>
         <div className="mt-1 flex items-center gap-1.5">
           <span className="font-mono text-xs text-text-primary">{displayValue(log.resource)}</span>
-          {log.resource ? (
+          {log.resource && log.resource.trim() !== '—' ? (
             <CopyButton
               value={log.resource}
               label={t('ui.copy_resource_label', { resource: log.resource })}
@@ -61,7 +61,7 @@ export function SuperadminAuditComplianceGlobalAuditOverviewRow({
         </div>
         <div className="mt-1 flex items-center gap-1.5">
           <span className="font-mono text-xs text-text-secondary">{displayValue(log.ipAddress)}</span>
-          {log.ipAddress ? (
+          {log.ipAddress && log.ipAddress.trim() !== '—' ? (
             <CopyButton value={log.ipAddress} label={t('ui.copy_ip_label', { ip: log.ipAddress })} />
           ) : null}
         </div>

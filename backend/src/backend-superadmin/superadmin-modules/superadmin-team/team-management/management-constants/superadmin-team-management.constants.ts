@@ -52,4 +52,15 @@ export const PLATFORM_PERMISSION_CATALOG = [
   { key: 'settings.edit', description: 'Update tenant gym settings and integrations' },
   { key: 'store.view', description: 'View branch retail store catalog and orders' },
   { key: 'store.manage', description: 'Manage branch retail store products and orders' },
+  { key: 'manager.access', description: 'Access the branch manager operational workspace' },
+  { key: 'trainer.view', description: 'Access the trainer coaching workspace' },
 ] as const;
+
+/** Baseline verified workspace-entry grants per system role (Rule 83 — least privilege). */
+export const PLATFORM_ROLE_PERMISSION_GRANTS: ReadonlyArray<{
+  readonly roleCode: string;
+  readonly permissionKeys: readonly string[];
+}> = [
+  { roleCode: 'MANAGER', permissionKeys: ['manager.access'] },
+  { roleCode: 'TRAINER', permissionKeys: ['trainer.view'] },
+];

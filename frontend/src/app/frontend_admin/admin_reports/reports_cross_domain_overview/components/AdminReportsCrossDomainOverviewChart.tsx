@@ -90,6 +90,8 @@ export default function AdminReportsCrossDomainOverviewChart({
     legend: {
       position: 'top',
       labels: { colors: ADMIN_REPORTS_CHART_THEME.textSecondary },
+      markers: { offsetX: -4 },
+      itemMargin: { horizontal: 10 },
     },
     xaxis: {
       categories,

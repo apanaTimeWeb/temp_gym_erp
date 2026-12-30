@@ -116,7 +116,7 @@ export default function SuperadminAffiliatesManagementTableRow({
       </td>
 
       <td className="border-b border-border px-6 py-4 whitespace-nowrap text-end text-sm" data-mobile-label={t('ui.actions_56ec880')}>
-        <div className="flex flex-wrap items-center justify-end gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
+        <div className="inline-flex flex-nowrap items-center justify-end gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
           <button
             type="button"
             onClick={(e) => {

@@ -28,6 +28,19 @@ import {
 } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/ManagerExpenseRegisterAndReportingFormatters';
 
 const TABLE_COLUMN_COUNT = 7;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatExpenseIdDisplay(id: string): string {
+  return UUID_PATTERN.test(id) ? `#${id.slice(-6)}` : id;
+}
+
+function formatCategoryFallback(category: string): string {
+  return category
+    .trim()
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 function getSafeReceiptHref(url: string | undefined): string | null {
   if (!url) return null;
@@ -93,12 +106,12 @@ export default function ManagerExpenseRegisterAndReportingTable() {
             <ManagerInfrastructureResponsiveTable labels={tableHeaders}>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                  <tr className="sticky top-0 z-10 bg-floating border-b border-border">
                     {tableHeaders.map((headerLabel, hIdx) => (
                       <th
                         key={headerLabel}
                         className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap ${
-                          hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                          hIdx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                         }`}
                       >
                         {headerLabel}
@@ -112,13 +125,18 @@ export default function ManagerExpenseRegisterAndReportingTable() {
                       bg: 'bg-input',
                       text: 'text-text-secondary',
                     };
-                    const categoryKey = EXPENSE_CATEGORY_LABEL_KEYS[expense.category] ?? 'COPY_CATEGORY_MISCELLANEOUS';
+                    const categoryKey = EXPENSE_CATEGORY_LABEL_KEYS[expense.category];
+                    const categoryLabel = categoryKey
+                      ? t(categoryKey)
+                      : expense.category?.trim()
+                        ? formatCategoryFallback(expense.category)
+                        : t('COPY_CATEGORY_MISCELLANEOUS');
 
                     return (
                       <tr key={expense.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                        <td className="px-3 py-3 text-sm font-bold text-text-primary whitespace-nowrap sticky start-0 z-10 bg-card border-e border-border tabular-nums">
-                          <div className="flex items-center gap-1.5">
-                            <span>{expense.id}</span>
+                        <td className="px-3 py-3 text-sm font-bold font-mono text-text-primary whitespace-nowrap md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border tabular-nums">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span title={String(expense.id)} className="truncate">{formatExpenseIdDisplay(String(expense.id))}</span>
                             <CopyButton value={String(expense.id)} label={t('COPY_COPY_ID')} />
                           </div>
                         </td>
@@ -144,7 +162,7 @@ export default function ManagerExpenseRegisterAndReportingTable() {
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-3 text-sm text-text-secondary whitespace-nowrap">{t(categoryKey)}</td>
+                        <td className="px-3 py-3 text-sm text-text-secondary whitespace-nowrap">{categoryLabel}</td>
                         <td className="px-3 py-3 text-sm font-bold text-text-primary whitespace-nowrap tabular-nums">
                           {ManagerExpenseRegisterAndReportingFormatCurrency(expense.amount, ManagerEnvConfig.currencyCode, locale)}
                         </td>

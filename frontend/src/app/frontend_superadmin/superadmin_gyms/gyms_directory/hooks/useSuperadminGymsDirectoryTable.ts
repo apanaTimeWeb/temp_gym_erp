@@ -61,7 +61,7 @@ export function useSuperadminGymsDirectoryTable() {
         ...(planFilter !== 'All' && { plan: planFilter }),
         ...(segmentId && { segmentId }),
         sortBy,
-        order: sortOrder,
+        sortOrder,
         page: String(currentPage),
         limit: String(pageLimit),
     };

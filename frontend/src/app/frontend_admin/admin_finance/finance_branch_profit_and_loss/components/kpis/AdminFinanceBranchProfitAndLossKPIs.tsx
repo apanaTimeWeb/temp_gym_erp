@@ -102,9 +102,9 @@ export default function AdminFinanceBranchProfitAndLossKPIs({
             <div className={`w-9 h-9 rounded-xl border border-border flex items-center justify-center mb-3 ${k.iconBg}`}>
               <k.icon size={18} strokeWidth={2} aria-hidden="true" className={k.iconColor} />
             </div>
-            <p className="text-xs font-semibold text-secondary uppercase tracking-wider truncate">{k.label}</p>
-            <p className={`text-xl font-extrabold tabular-nums mt-0.5 truncate ${isActive ? k.iconColor : 'text-text-primary'}`}>{k.value}</p>
-            <p className="text-xs text-secondary mt-0.5 truncate">{k.subtext}</p>
+            <p className="text-xs font-semibold text-secondary uppercase tracking-wider leading-snug">{k.label}</p>
+            <p className={`text-xl font-extrabold tabular-nums mt-0.5 break-words ${isActive ? k.iconColor : 'text-text-primary'}`}>{k.value}</p>
+            <p className="text-xs text-secondary mt-0.5 leading-snug">{k.subtext}</p>
           </>
         );
         const cardClass = `relative overflow-hidden text-start rounded-2xl p-4 border shadow-card bg-card ${isActive ? 'border-primary ring-2 ring-focus-ring' : k.activeBorder} ${isInteractive ? 'hover:border-primary motion-safe:hover:-translate-y-0.5' : ''}`;

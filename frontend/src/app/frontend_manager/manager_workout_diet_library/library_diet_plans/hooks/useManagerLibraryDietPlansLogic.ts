@@ -13,13 +13,13 @@ import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager
 
 import { useManagerLibraryDietPlansUrlState } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansUrlState';
 import { useManagerLibraryDietPlansMutations } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansMutations';
-import { useManagerLibraryDietPlansQuery, useManagerLibraryDietPlansExercisesQuery } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansQueries';
+import { useManagerLibraryDietPlansQuery } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansQueries';
 import { useManagerLibraryDietPlansUiStore } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/state/useManagerLibraryDietPlansUiStore';
-import type { DietPlan, Exercise, ManagerLibraryDietPlansViewModel } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
+import type { DietPlan, ManagerLibraryDietPlansViewModel } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
 
 
 /**
- * @description Coordinates diet plan & exercise library URL state, TanStack Query fetches, and idempotent CRUD/deletion-request mutations.
+ * @description Coordinates diet plan library URL state, TanStack Query fetches, and idempotent CRUD/deletion-request mutations.
  * @dependencies Uses useManagerLibraryDietPlansUrlState, useManagerLibraryDietPlansMutations, useManagerLibraryDietPlansQueries, useManagerLibraryDietPlansUiStore, and ManagerConfirmProvider.
  * @edge-case Fingerprints Idempotency-Keys across identical retries, surfaces errors via toast/form state, and syncs search/view/page in the URL.
  */
@@ -32,14 +32,12 @@ export function useManagerLibraryDietPlansLogic(): ManagerLibraryDietPlansViewMo
   const debouncedSearch = useManagerInfrastructureDebounce(search, 300);
   const params = useMemo(() => ({ search: debouncedSearch, page: String(currentPage), limit: String(MANAGER_ITEMS_PER_PAGE) }), [currentPage, debouncedSearch]);
   const dietQuery = useManagerLibraryDietPlansQuery(params);
-  const exerciseQuery = useManagerLibraryDietPlansExercisesQuery(params);
   const mutations = useManagerLibraryDietPlansMutations();
   const deletionIdempotencyKeys = useRef(new Map<string, string>());
   const saveDietKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
-  const saveExerciseKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const clearDietIntentKey = useCallback(() => { saveDietKeyRef.current = null; }, []);
-  const clearExerciseIntentKey = useCallback(() => { saveExerciseKeyRef.current = null; }, []);
+  const clearExerciseIntentKey = useCallback(() => undefined, []);
 
   const saveDietPlan = useCallback(async (data: Partial<DietPlan>) => {
     const fingerprint = JSON.stringify({ id: ui.editDietId ?? 'create', ...data });
@@ -62,27 +60,8 @@ export function useManagerLibraryDietPlansLogic(): ManagerLibraryDietPlansViewMo
       ui.showToast(response.message, 'success');
     } catch (error) { ui.showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); }
   }, [confirm, mutations.removeDiet, t, ui]);
-  const saveExercise = useCallback(async (data: Partial<Exercise>) => {
-    const fingerprint = JSON.stringify({ id: ui.editExerciseId ?? 'create', ...data });
-    const idempotencyKey = saveExerciseKeyRef.current?.fingerprint === fingerprint ? saveExerciseKeyRef.current.key : ManagerInfrastructureIdempotency();
-    saveExerciseKeyRef.current = { fingerprint, key: idempotencyKey };
-    const response = await mutations.saveExercise.mutateAsync({ id: ui.editExerciseId, data, idempotencyKey });
-    saveExerciseKeyRef.current = null;
-    ui.setShowExerciseModal(false);
-    ui.showToast(response.message, 'success');
-  }, [mutations.saveExercise, ui]);
-  const deleteExercise = useCallback(async (id: string) => {
-    const ok = await confirm({ title: t('DELETE_EXERCISE_TITLE'), message: t('DELETE_EXERCISE_MESSAGE'), confirmText: t('DELETE'), type: 'danger' });
-    if (!ok) return;
-    const keyId = `exercise:${id}`;
-    const idempotencyKey = deletionIdempotencyKeys.current.get(keyId) ?? ManagerInfrastructureIdempotency();
-    deletionIdempotencyKeys.current.set(keyId, idempotencyKey);
-    try {
-      const response = await mutations.removeExercise.mutateAsync({ id, idempotencyKey });
-      deletionIdempotencyKeys.current.delete(keyId);
-      ui.showToast(response.message, 'success');
-    } catch (error) { ui.showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); }
-  }, [confirm, mutations.removeExercise, t, ui]);
+  const saveExercise = useCallback(async () => undefined, []);
+  const deleteExercise = useCallback(async () => undefined, []);
 
   const allDietPlans = useMemo(() => dietQuery.data?.data?.dietPlans ?? [], [dietQuery.data?.data?.dietPlans]);
   const pendingDeletions = useMemo(() => allDietPlans.filter((p) => Boolean(p.deletionRequested)), [allDietPlans]);
@@ -115,20 +94,19 @@ export function useManagerLibraryDietPlansLogic(): ManagerLibraryDietPlansViewMo
     } catch (error) { ui.showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); }
   }, [allDietPlans, confirm, mutations.saveDiet, t, ui]);
 
-  const activeQuery = view === 'exercises' ? exerciseQuery : dietQuery;
   return {
     view, setView,
     dietPlans: allDietPlans, totalDietPlans: dietQuery.data?.data?.total ?? 0,
-    exercises: exerciseQuery.data?.data?.exercises ?? [], totalExercises: exerciseQuery.data?.data?.total ?? 0,
+    exercises: [], totalExercises: 0,
     pendingDeletions, approveDeletion, rejectDeletion,
-    isPending: activeQuery.isPending, isFetching: activeQuery.isFetching, isError: activeQuery.isError,
-    errorMessage: activeQuery.error ? ManagerInfrastructureGetErrorMessage(activeQuery.error, t('TEXT_GENERIC_ERROR')) : '',
-    saving: mutations.saveDiet.isPending || mutations.removeDiet.isPending || mutations.saveExercise.isPending || mutations.removeExercise.isPending,
+    isPending: dietQuery.isPending, isFetching: dietQuery.isFetching, isError: dietQuery.isError,
+    errorMessage: dietQuery.error ? ManagerInfrastructureGetErrorMessage(dietQuery.error, t('TEXT_GENERIC_ERROR')) : '',
+    saving: mutations.saveDiet.isPending || mutations.removeDiet.isPending,
     toast: ui.toast, search, debouncedSearch, setSearch, clearFilters, currentPage, setCurrentPage,
-    showToast: ui.showToast, hideToast: ui.hideToast, loadAll: async () => { await activeQuery.refetch(); },
+    showToast: ui.showToast, hideToast: ui.hideToast, loadAll: async () => { await dietQuery.refetch(); },
     showDietModal: ui.showDietModal, setShowDietModal: ui.setShowDietModal, editDietId: ui.editDietId, editDietData: ui.editDietData,
     openAddDiet: ui.openAddDiet, openEditDiet: ui.openEditDiet, saveDietPlan, deleteDietPlan, clearDietIntentKey,
-    showExerciseModal: ui.showExerciseModal, setShowExerciseModal: ui.setShowExerciseModal, editExerciseId: ui.editExerciseId, editExerciseData: ui.editExerciseData,
+    showExerciseModal: false, setShowExerciseModal: ui.setShowExerciseModal, editExerciseId: null, editExerciseData: null,
     openAddExercise: ui.openAddExercise, openEditExercise: ui.openEditExercise, saveExercise, deleteExercise, clearExerciseIntentKey,
   };
 }

@@ -48,6 +48,7 @@ export const saaSPlanSchema = z.object({
     name: z.string(),
     tier: planTierSchema,
     currency: z.string().length(3).optional(),
+    billingCycle: billingCycle.optional(),
     monthlyPrice: z.number(),
     monthlyPriceMinor: z.string().optional(),
     annualPrice: z.number(),

@@ -1831,7 +1831,15 @@ export const ENDPOINT_SLA_REGISTRY: readonly EndpointSlaEntry[] = [
     idempotencyRequired: false,
   },
 
-  // Verified backend-admin data-export-requests endpoint
+  // Verified backend-admin data-export-requests endpoints
+  {
+    method: 'GET',
+    path: '/api/v1/admin/data-export/branches',
+    owner: 'admin-data-export/data-export-requests',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: false,
+  },
   {
     method: 'POST',
     path: '/api/v1/admin/data-export/requests',

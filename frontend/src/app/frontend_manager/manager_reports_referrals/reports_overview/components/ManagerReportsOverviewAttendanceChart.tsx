@@ -16,9 +16,9 @@ const CHART_BASE = {
   chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
   grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
   tooltip: {},
-  xaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } }, axisBorder: { show: false }, axisTicks: { show: false } },
-  yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } } },
-  legend: { labels: { colors: 'var(--text-secondary)' } } };
+  xaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: '12px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+  yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: '12px' } } },
+  legend: { labels: { colors: 'var(--text-secondary)' }, markers: { offsetX: -4 }, itemMargin: { horizontal: 12, vertical: 4 } } };
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false, loading: () => (
   <div className="h-64 rounded-xl bg-card motion-safe:animate-pulse" aria-hidden="true" />

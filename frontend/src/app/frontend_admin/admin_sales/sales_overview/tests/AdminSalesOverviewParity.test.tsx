@@ -10,7 +10,7 @@ import {
 } from '@/app/frontend_admin/admin_sales/sales_overview/schemas/AdminSalesOverviewSchemas';
 import { useAdminSalesLogic } from '@/app/frontend_admin/admin_sales/sales_overview/hooks/useAdminSalesOverviewLogic';
 
-const capturedCharts: Array<{ type: string; options: { tooltip: { y: { formatter: (val: number, opts?: { dataPointIndex?: number }) => string } } } }> = [];
+const capturedCharts: Array<{ type: string; series: number[] | Array<{ data: number[] }>; options: { tooltip: { y: { formatter: (val: number, opts?: { dataPointIndex?: number }) => string } } } }> = [];
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -18,7 +18,7 @@ vi.mock('next-intl', () => ({
 }));
 
 vi.mock('next/dynamic', () => ({
-  default: () => function MockApexChart(props: { type: string; options: { tooltip: { y: { formatter: (val: number, opts?: { dataPointIndex?: number }) => string } } } }) {
+  default: () => function MockApexChart(props: { type: string; series: number[] | Array<{ data: number[] }>; options: { tooltip: { y: { formatter: (val: number, opts?: { dataPointIndex?: number }) => string } } } }) {
     capturedCharts.push(props);
     return <div data-testid={`mock-chart-${props.type}`} />;
   },
@@ -51,8 +51,10 @@ describe('sales_overview tooltip currency formatting & BE parity', () => {
     const barChart = capturedCharts.find((c) => c.type === 'bar');
     const donutChart = capturedCharts.find((c) => c.type === 'donut');
 
-    expect(barChart?.options.tooltip.y.formatter(45000, { dataPointIndex: 0 })).toBe('$450.00');
-    expect(donutChart?.options.tooltip.y.formatter(12000, { dataPointIndex: 0 })).toBe('$120.00');
+    expect(barChart?.series).toEqual([{ name: 'sales.admin_sales_overview.series_revenue', data: [450] }]);
+    expect(donutChart?.series).toEqual([120]);
+    expect(barChart?.options.tooltip.y.formatter(450, { dataPointIndex: 0 })).toBe('$450.00');
+    expect(donutChart?.options.tooltip.y.formatter(120, { dataPointIndex: 0 })).toBe('$120.00');
   });
 
   it('validates live BE overview and referral-source data points against Zod schemas', () => {

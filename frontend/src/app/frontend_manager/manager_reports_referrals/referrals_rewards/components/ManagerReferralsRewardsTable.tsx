@@ -107,9 +107,9 @@ export default function ManagerReferralsRewardsTable() {
         ) : (
           <ManagerInfrastructureResponsiveTable labels={[t('COPY_REFERRER_MEMBER'), t('COPY_REFEREE_INQUIRY'), t('COPY_DATE'), t('COPY_INQUIRY_STATUS'), t('COPY_REWARD_STATUS'), t('COPY_ACTION')]}>
             <table className="w-full text-start text-sm whitespace-nowrap border-collapse">
-              <thead className="sticky top-0 bg-surface-highlight border-b border-border text-text-secondary font-bold text-xs uppercase z-10">
+              <thead className="sticky top-0 bg-floating border-b border-border text-text-secondary font-bold text-xs uppercase z-10">
                 <tr>
-                  <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border px-6 py-4">{t("COPY_REFERRER_MEMBER")}</th>
+                  <th className="sticky start-0 z-10 bg-floating border-e border-border px-6 py-4">{t("COPY_REFERRER_MEMBER")}</th>
                   <th className="px-6 py-4">{t("COPY_REFEREE_INQUIRY")}</th>
                   <th className="px-6 py-4">{t("COPY_DATE")}</th>
                   <th className="px-6 py-4">{t("COPY_INQUIRY_STATUS")}</th>
@@ -125,7 +125,7 @@ export default function ManagerReferralsRewardsTable() {
 
                   return (
                     <tr key={ref.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-6 py-4">
+                      <td className="md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border px-6 py-4">
                         <div className="flex items-center gap-2">
                           <div>
                             <Link

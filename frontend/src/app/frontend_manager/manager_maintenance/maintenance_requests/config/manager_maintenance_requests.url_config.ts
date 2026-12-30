@@ -5,9 +5,9 @@
  * @edge-case Dynamic resource paths preserve the supplied identifier/query string exactly.
  */
 const MANAGER_MAINTENANCE_REQUESTS_PAGES_HOME_URL = '/frontend_manager/manager_maintenance/maintenance_requests';
-const MANAGER_MAINTENANCE_REQUESTS_BACKEND_API_BASE_URL = '/manager/maintenance';
+const MANAGER_MAINTENANCE_REQUESTS_BACKEND_API_BASE_URL = '/api/v1/manager/maintenance';
 const MANAGER_MAINTENANCE_REQUESTS_BACKEND_API_RESOLVE_URL = (id: string) =>
-  `/manager/maintenance/${encodeURIComponent(id)}/resolve`;
+  `/api/v1/manager/maintenance/${encodeURIComponent(id)}/resolve`;
 
 export const MANAGER_MAINTENANCE_REQUESTS_ROUTES = {
   PAGES: {

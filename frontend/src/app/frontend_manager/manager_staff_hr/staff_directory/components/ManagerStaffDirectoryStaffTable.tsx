@@ -54,9 +54,9 @@ export default function ManagerStaffDirectoryStaffTable() {
             >
               <ManagerInfrastructureResponsiveTable labels={[...translatedHeaders, t('COPY_ACTIONS_3')]}>
                 <table className="w-full">
-                  <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                  <thead className="sticky top-0 z-10 bg-floating border-b border-border">
                     <tr>
-                      {translatedHeaders.map((header, index) => <th key={STAFF_TABLE_HEADERS[index]} className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 ${index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''} ${index === 4 || index === 5 ? 'text-end' : 'text-start'}`}>{header}</th>)}
+                      {translatedHeaders.map((header, index) => <th key={STAFF_TABLE_HEADERS[index]} className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 ${index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''} ${index === 4 || index === 5 ? 'text-end' : 'text-start'}`}>{header}</th>)}
                       <th className="text-end text-xs font-semibold uppercase tracking-wider px-4 py-3">{t('COPY_ACTIONS_3')}</th>
                     </tr>
                   </thead>
@@ -64,7 +64,7 @@ export default function ManagerStaffDirectoryStaffTable() {
                     {STAFF_LOADING_ROWS.map((rowKey) => (
                       <tr key={rowKey} className="motion-safe:animate-pulse">
                         {Array.from({ length: STAFF_TABLE_HEADERS.length + 1 }, (_, cellIndex) => (
-                          <td key={`${rowKey}-cell-${cellIndex}`} className={`px-4 py-4 ${cellIndex === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}><div className="h-4 rounded bg-input w-24" /></td>
+                          <td key={`${rowKey}-cell-${cellIndex}`} className={`px-4 py-4 ${cellIndex === 0 ? 'md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border' : ''}`}><div className="h-4 rounded bg-input w-24" /></td>
                         ))}
                       </tr>
                     ))}

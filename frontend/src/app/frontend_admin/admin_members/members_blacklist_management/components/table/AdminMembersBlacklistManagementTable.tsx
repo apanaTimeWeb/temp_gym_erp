@@ -74,8 +74,8 @@ export default function AdminMembersBlacklistManagementTable() {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
-          <thead className="sticky top-0 z-10 bg-surface-highlight">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border">
               {HEADER_KEYS.map((h, idx) => {
                 const field = sortableFields[h];
@@ -86,7 +86,7 @@ export default function AdminMembersBlacklistManagementTable() {
                     scope="col"
                     aria-sort={field ? ariaSort : undefined}
                     className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {field ? (
@@ -116,7 +116,7 @@ export default function AdminMembersBlacklistManagementTable() {
                     </Link>
                     <CopyButton text={m.memberName} label={m.memberName} />
                   </div>
-                  <p className="text-xs text-secondary">{t('blacklist.admin_blacklist_table.text_d789a1e992')}{m.memberId}</p>
+                  <p className="text-xs text-secondary break-all">{t('blacklist.admin_blacklist_table.text_d789a1e992')}{' '}{m.memberId}</p>
                 </td>
                 <td className="px-4 py-3">
                   <p className="text-sm text-text-primary">{maskSensitiveData(m.memberPhone)}</p>
@@ -126,7 +126,7 @@ export default function AdminMembersBlacklistManagementTable() {
                   <p className="text-sm text-text-primary line-clamp-2">{m.reason}</p>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${m.scope === 'global' ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`} data-testid={`admin_blacklist-adminblacklisttable-status-1-map41-${__testIdIndex41}-1`}>
+                  <span className={`inline-flex w-fit items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${m.scope === 'global' ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`} data-testid={`admin_blacklist-adminblacklisttable-status-1-map41-${__testIdIndex41}-1`}>
                     {m.scope === BLACKLIST_SCOPE_VALUES.GLOBAL ? <Globe size={18}  strokeWidth={2}/> : <Building2 size={18}  strokeWidth={2}/>}
                     {m.scope === BLACKLIST_SCOPE_VALUES.GLOBAL ? t('blacklist.admin_blacklist_table.auto_4666088d01') : m.assignedGymNames.join(', ')}
                   </span>
@@ -134,12 +134,12 @@ export default function AdminMembersBlacklistManagementTable() {
                 <td className="px-4 py-3 text-sm text-secondary">{m.blacklistedBy}</td>
                 <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${BLACKLIST_STATUS_STYLES[m.isActive ? 'active' : 'inactive']}`} data-testid={`admin_blacklist-adminblacklisttable-status-2-map41-${__testIdIndex41}-2`}>
+                  <span className={`inline-flex w-fit px-2.5 py-0.5 rounded-full text-xs font-semibold ${BLACKLIST_STATUS_STYLES[m.isActive ? 'active' : 'inactive']}`} data-testid={`admin_blacklist-adminblacklisttable-status-2-map41-${__testIdIndex41}-2`}>
                     {m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity">
+                  <div className="flex items-center gap-1 opacity-100 motion-safe:transition-opacity">
                     <button type="button" onClick={() => toggleBlacklist(m.id)} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-input text-secondary hover:text-primary motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('blacklist.admin_blacklist_table.text_e922812370')} data-testid={`admin_blacklist-admin_blacklist-table-click-map41-${__testIdIndex41}-3`}>
                       {m.isActive ? <ToggleRight size={18} className="text-danger-text"  strokeWidth={2}/> : <ToggleLeft size={18}  strokeWidth={2}/>}
                     </button>
@@ -153,7 +153,7 @@ export default function AdminMembersBlacklistManagementTable() {
           </tbody>
         </table>
       </div>
-      <div className="border-t border-border p-4 bg-surface-highlight">
+      <div className="border-t border-border p-4 bg-floating">
         <AdminNavigationLayoutPagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} totalItems={totalItems} itemsPerPage={10} />
       </div>
     </div>

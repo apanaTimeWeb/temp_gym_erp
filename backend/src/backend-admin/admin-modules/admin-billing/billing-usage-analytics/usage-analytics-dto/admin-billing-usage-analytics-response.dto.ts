@@ -10,8 +10,26 @@ export class UsageHistoryPointDto {
   @ApiProperty() smsUsed!: number;
 }
 
+export class UsagePlanCatalogItemDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() code!: string;
+  @ApiProperty() name!: string;
+  @ApiProperty({ enum: ['STARTER', 'GROWTH', 'PRO', 'ENTERPRISE'] }) planTier!: string;
+  @ApiProperty() billingCycle!: string;
+  @ApiProperty() priceMinor!: number;
+  @ApiProperty() priceMinorString!: string;
+  @ApiProperty({ example: 'INR' }) currency!: string;
+  @ApiProperty() memberLimit!: number;
+  @ApiProperty() staffLimit!: number;
+  @ApiProperty() branchLimit!: number;
+  @ApiProperty() storageLimitGb!: number;
+  @ApiProperty() isCurrent!: boolean;
+}
+
 export class UsageAnalyticsResponseDto {
   @ApiProperty({ format: 'uuid' }) tenantId!: string;
+  @ApiProperty({ format: 'uuid', required: false }) planId?: string;
+  @ApiProperty({ required: false }) planCode?: string;
   @ApiProperty() planName!: string;
   @ApiProperty({ enum: ['STARTER', 'GROWTH', 'PRO', 'ENTERPRISE'] }) planTier!: string;
   @ApiProperty() billingCycleEnd!: string;
@@ -32,6 +50,7 @@ export class UsageAnalyticsResponseDto {
   @ApiProperty() apiCallsToday!: number;
   @ApiProperty() apiCallsLimit!: number;
   @ApiProperty({ type: [UsageHistoryPointDto] }) usageHistory!: UsageHistoryPointDto[];
+  @ApiProperty({ type: [UsagePlanCatalogItemDto] }) plans!: UsagePlanCatalogItemDto[];
 }
 
 export class UsageUpgradeRequestResponseDto {

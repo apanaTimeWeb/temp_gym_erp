@@ -18,7 +18,6 @@ import {
 import {
   ADMIN_DATA_EXPORT_DATA_TYPES,
   ADMIN_DATA_EXPORT_FORMATS,
-  ADMIN_DATA_EXPORT_TARGET_GYMS,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
 import { AdminDataExportRequestsPresets } from '@/app/frontend_admin/admin_data_export/data_export_requests/components/presets/AdminDataExportRequestsPresets';
 import { AdminDataExportRequestsSectionErrorBoundary } from '@/app/frontend_admin/admin_data_export/data_export_requests/components/shell/AdminDataExportRequestsSectionErrorBoundary';
@@ -129,14 +128,27 @@ export default function AdminDataExportRequestsMain() {
               {t('AdminDataExportPage.targetGymsLabel')} <span className="text-danger-text">*</span>
             </p>
             <div className="flex flex-wrap gap-2">
-              {ADMIN_DATA_EXPORT_TARGET_GYMS.map((gym) => {
-                const active = logic.selectedGym === gym;
+              <button
+                type="button"
+                aria-pressed={logic.selectedBranchId === ''}
+                onClick={() => logic.setSelectedBranchId('')}
+                className={`inline-flex min-h-11 min-w-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ${
+                  logic.selectedBranchId === ''
+                    ? 'border-primary bg-primary text-on-primary shadow-card'
+                    : 'border-border-input bg-surface-highlight text-text-primary hover:bg-surface-hover'
+                }`}
+              >
+                <Building2 size={18} aria-hidden="true" strokeWidth={2} />
+                <span>{t('AdminDataExportPage.allGymsOption')}</span>
+              </button>
+              {logic.branches.map((branch) => {
+                const active = logic.selectedBranchId === branch.id;
                 return (
                   <button
-                    key={gym}
+                    key={branch.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => logic.setSelectedGym(gym)}
+                    onClick={() => logic.setSelectedBranchId(branch.id)}
                     className={`inline-flex min-h-11 min-w-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ${
                       active
                         ? 'border-primary bg-primary text-on-primary shadow-card'
@@ -144,7 +156,7 @@ export default function AdminDataExportRequestsMain() {
                     }`}
                   >
                     <Building2 size={18} aria-hidden="true" strokeWidth={2} />
-                    <span>{gym}</span>
+                    <span>{branch.name}</span>
                   </button>
                 );
               })}

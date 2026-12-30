@@ -46,6 +46,12 @@ export default function SuperadminSupportTicketsManagementTable({
   const router = useRouter();
 
   const getSlaStatus = (ticket: SupportTicket) => {
+    if (
+      ticket.status === SUPERADMIN_SUPPORT_TICKETS_STATUS_CODES.RESOLVED ||
+      ticket.status === SUPERADMIN_SUPPORT_TICKETS_STATUS_CODES.CLOSED
+    ) {
+      return { label: displayValue(null), color: 'text-text-secondary', icon: null };
+    }
     if (!ticket.slaDeadline) {
       return { label: t('ui.sla_no_sla'), color: 'text-text-secondary', icon: null };
     }

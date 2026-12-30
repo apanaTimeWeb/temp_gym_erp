@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { getVerifiedSessionUser } from '@/lib/session_identity';
 import { subscribeSessionInvalidated } from '@/lib/session_events';
@@ -9,13 +9,19 @@ import type { UserProfile } from '@/lib/session_identity';
 
 export type UserSessionData = UserProfile;
 
+const PERMISSION_KEY_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+
 /**
- * Session identity is read from the existing same-origin server handler.
- * Permissions remain fail-closed: the source-verified AuthUser schema does
- * not expose grants. Never infer capabilities from roles or profile fields.
+ * Session identity and capability keys are read from the same-origin server handler.
+ * Permissions remain strictly fail-closed: only exact non-wildcard keys returned by
+ * GET /api/v1/auth/me (backed by MASTER_DB RBAC tables) evaluate to true.
+ * Never infer capabilities from roles, cookies, or browser storage.
  */
-function denyUnverifiedPermission(): boolean {
-  return false;
+function hasVerifiedPermission(user: UserSessionData | null, permission: string): boolean {
+  if (!user || !PERMISSION_KEY_PATTERN.test(permission) || !Array.isArray(user.permissions)) {
+    return false;
+  }
+  return user.permissions.includes(permission);
 }
 
 export function usePermissions(): {
@@ -62,7 +68,9 @@ export function usePermissions(): {
     };
   }, []);
 
-  return { can: denyUnverifiedPermission, user };
+  const can = useCallback((permission: string) => hasVerifiedPermission(user, permission), [user]);
+
+  return { can, user };
 }
 
 export default usePermissions;

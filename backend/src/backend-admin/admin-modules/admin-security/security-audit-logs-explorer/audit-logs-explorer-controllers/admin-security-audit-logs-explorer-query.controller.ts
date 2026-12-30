@@ -1,11 +1,12 @@
 // RESPONSIBILITY: Thin read-only controller for GET /api/v1/admin/audit-logs{,/kpis,/actors,/:id} (Gate 7 HttpStatus enum).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, HttpStatus, Param, ParseUUIDPipe, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { RagResponse } from '@/core/decorators/rag-response.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
@@ -20,6 +21,7 @@ import {
   AuditLogsInvalidIdException,
   AuditLogsUnauthenticatedException,
 } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-exceptions/admin-security-audit-logs-explorer.exceptions';
+import { formatAuditLogsAsRag } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-mappers/admin-security-audit-logs-explorer-rag.mapper';
 import { AdminSecurityAuditLogsExplorerQueryService } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-services/admin-security-audit-logs-explorer-query.service';
 
 import type {
@@ -29,7 +31,6 @@ import type {
   AuditLogsListResult,
 } from '@/backend-admin/admin-modules/admin-security/security-audit-logs-explorer/audit-logs-explorer-types/admin-security-audit-logs-explorer.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
 
 /** Query controller owning strictly `GET /api/v1/admin/audit-logs{,/kpis,/actors,/:id}` (static routes before `:id`). */
 @ApiTags('Admin — Security Audit Logs Explorer')
@@ -40,6 +41,11 @@ export class AdminSecurityAuditLogsExplorerQueryController {
   constructor(private readonly queryService: AdminSecurityAuditLogsExplorerQueryService) {}
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @RagResponse<AuditLogsListResult | string>((payload) =>
+    typeof payload === 'string'
+      ? payload
+      : formatAuditLogsAsRag(payload.data, payload.meta),
+  )
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch paginated gym-scoped audit logs (supports ?format=rag)' })
@@ -47,12 +53,9 @@ export class AdminSecurityAuditLogsExplorerQueryController {
   async fetchAuditLogs(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: AuditLogsQueryDto,
-    @Res({ passthrough: true }) res: Response,
   ): Promise<AuditLogsListResult | string> {
     if (!actor) throw new AuditLogsUnauthenticatedException();
-    const result = await this.queryService.fetchAuditLogs(query);
-    if (query.format === 'rag') res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-    return result;
+    return this.queryService.fetchAuditLogs(query);
   }
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)

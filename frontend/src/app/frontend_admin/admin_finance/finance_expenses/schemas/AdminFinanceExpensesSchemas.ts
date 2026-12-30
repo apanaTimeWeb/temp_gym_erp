@@ -57,6 +57,7 @@ export const financeSummarySchema = z.object({
 
 export const expenseSchema = z.object({
     id: z.string(),
+    title: z.string().nullable().optional().transform((v) => v ?? undefined),
     currency: z.string().length(3).optional(),
     amount: z.number().int().nonnegative(),
     amountMinor: z.union([z.string(), z.number().int().nonnegative()]).optional(),
@@ -68,14 +69,15 @@ export const expenseSchema = z.object({
     branchId: z.string(),
     branchName: z.string().nullable().optional().transform((v) => v ?? undefined),
     date: z.string(),
-    notes: z.string().optional(),
+    notes: z.string().nullable().optional().transform((v) => v ?? undefined),
     recordedBy: z.string().nullable().transform((v) => v ?? ''),
-    vendor: z.string().optional(),
-    billNumber: z.string().optional(),
+    recordedByUserId: z.string().nullable().optional().transform((v) => v ?? undefined),
+    vendor: z.string().nullable().optional().transform((v) => v ?? undefined),
+    billNumber: z.string().nullable().optional().transform((v) => v ?? undefined),
     approvedBy: z.string().nullable().optional().transform((v) => v ?? undefined),
     receiptUrl: z.string().nullable().optional().transform((v) => v ?? undefined),
-    paymentMode: z.string().optional(),
-    status: z.string().optional(),
+    paymentMode: z.string().nullable().optional().transform((v) => v ?? undefined),
+    status: z.string().nullable().optional().transform((v) => v ?? undefined),
     taxAmount: z.number().int().optional(),
 });
 

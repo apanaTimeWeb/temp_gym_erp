@@ -101,7 +101,7 @@ export class SuperadminBillingUsageMetersReadRepository {
          COALESCE(sub."member_limit", 0)::integer AS "member_limit",
          COALESCE(sub."max_staff", 0)::integer AS "staff_limit",
          COALESCE(sub."storage_limit_gb", 0)::numeric(10, 2) AS "storage_limit_gb",
-         COALESCE(sub."expires_at"::date, c."max_period_date", CURRENT_DATE)::text AS "billing_cycle_end"
+         COALESCE((sub."expires_at" AT TIME ZONE 'UTC')::date, c."max_period_date", (NOW() AT TIME ZONE 'UTC')::date)::text AS "billing_cycle_end"
        FROM counters c
        INNER JOIN "platform_gyms" g ON g."id" = c."gym_id" AND g."deleted_at" IS NULL
        LEFT JOIN gauges ga ON ga."gym_id" = c."gym_id"

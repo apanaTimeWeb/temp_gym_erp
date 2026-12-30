@@ -133,6 +133,7 @@ export default function SuperadminAuditComplianceGlobalAuditOverviewMain() {
             setSearch={vm.setSearch}
             setSeverityFilter={vm.setSeverityFilter}
             setActorTypeFilter={vm.setActorTypeFilter}
+            onResetFilters={vm.resetFilters}
           />
           <SuperadminAuditComplianceGlobalAuditTable logs={vm.logs} />
           <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">

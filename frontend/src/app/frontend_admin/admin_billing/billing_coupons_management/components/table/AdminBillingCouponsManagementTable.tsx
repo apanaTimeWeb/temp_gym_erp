@@ -67,9 +67,9 @@ export default function AdminBillingCouponsManagementTable() {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse text-xs sm:text-sm">
-          <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border">
-            <tr className="bg-surface-highlight">
+        <table data-admin-responsive-table className="w-full text-start border-collapse text-xs sm:text-sm max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating border-b border-border">
+            <tr className="bg-floating">
               {COUPON_TABLE_HEADER_KEYS.map((key, index) => {
                 const isFirst = index === 0;
                 return (
@@ -77,7 +77,7 @@ export default function AdminBillingCouponsManagementTable() {
                     key={key}
                     scope="col"
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      isFirst ? 'sticky start-0 z-10 bg-surface-zebra border-e border-border' : ''
+                      isFirst ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {t(key)}
@@ -95,39 +95,45 @@ export default function AdminBillingCouponsManagementTable() {
                   className="hover:bg-surface-hover motion-safe:transition-colors group motion-safe:duration-base"
                   data-testid={`admin_coupons-admin_coupons-table-row-${rowIndex}`}
                 >
-                  <td className="sticky start-0 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-4">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(coupon)}
-                        disabled={isExpiredOrEnded}
-                        aria-label={t('admin_coupons_table.auto_editCoupon', { code: coupon.code })}
-                        className="font-mono text-sm font-bold text-primary-text bg-primary-subtle px-2.5 py-1 rounded min-h-11 underline-offset-2 hover:underline disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-                        data-testid={`admin_coupons-admin_coupons-table-edit-code-${rowIndex}`}
-                      >
-                        {coupon.code}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); void handleCopy(coupon.code); }}
-                        className="min-h-11 min-w-11 inline-flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 focus-visible:opacity-100 text-secondary hover:text-primary-text motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded-lg"
-                        aria-label={t('coupons.admin_coupons_table.text_45312a0aa0')}
-                        data-testid={`admin_coupons-admin_coupons-table-click-2-map54-${rowIndex}-2`}
-                      >
-                        <Copy size={18} strokeWidth={2} aria-hidden="true" />
-                      </button>
+                  <td className="max-md:static sticky start-0 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-5 py-4">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(coupon)}
+                          disabled={isExpiredOrEnded}
+                          aria-label={t('admin_coupons_table.auto_editCoupon', { code: coupon.code })}
+                          className="font-mono text-sm font-bold text-primary-text bg-primary-subtle px-2.5 py-1 rounded min-h-11 underline-offset-2 hover:underline disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                          data-testid={`admin_coupons-admin_coupons-table-edit-code-${rowIndex}`}
+                        >
+                          {coupon.code}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); void handleCopy(coupon.code); }}
+                          className="min-h-11 min-w-11 inline-flex items-center justify-center opacity-100 text-secondary hover:text-primary-text motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded-lg"
+                          aria-label={t('coupons.admin_coupons_table.text_45312a0aa0')}
+                          data-testid={`admin_coupons-admin_coupons-table-click-2-map54-${rowIndex}-2`}
+                        >
+                          <Copy size={18} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-secondary truncate max-w-48">{displayValue(coupon.description)}</p>
                     </div>
-                    <p className="text-xs text-secondary mt-1 truncate max-w-48">{displayValue(coupon.description)}</p>
                   </td>
                   <td className="px-5 py-4 text-sm font-semibold text-text-primary whitespace-nowrap tabular-nums">
-                    {coupon.type === 'percentage'
-                      ? `${coupon.value}% ${t('coupons.AdminCouponsCatalog.off')}`
-                      : `${AdminCouponsFormatCurrency(coupon.value, locale, coupon.currency)} ${t('coupons.AdminCouponsCatalog.off')}`}
-                    {coupon.minOrderAmount > 0 && (
-                      <p className="text-xs text-secondary font-normal tabular-nums">
-                        {t('coupons.admin_coupons_table.text_21be6e4ee3')} {AdminCouponsFormatCurrency(coupon.minOrderAmount, locale, coupon.currency)}
-                      </p>
-                    )}
+                    <div className="min-w-0">
+                      <div>
+                        {coupon.type === 'percentage'
+                          ? `${coupon.value}% ${t('coupons.AdminCouponsCatalog.off')}`
+                          : `${AdminCouponsFormatCurrency(coupon.value, locale, coupon.currency)} ${t('coupons.AdminCouponsCatalog.off')}`}
+                      </div>
+                      {coupon.minOrderAmount > 0 && (
+                        <p className="text-xs text-secondary font-normal tabular-nums">
+                          {t('coupons.admin_coupons_table.text_21be6e4ee3')} {AdminCouponsFormatCurrency(coupon.minOrderAmount, locale, coupon.currency)}
+                        </p>
+                      )}
+                    </div>
                   </td>
                   <td className="px-5 py-4 text-sm text-text-primary">
                     <div className="flex flex-wrap gap-1">
@@ -150,31 +156,33 @@ export default function AdminBillingCouponsManagementTable() {
                     </div>
                   </td>
                   <td className="px-5 py-4">
-                    {coupon.usageLimit ? (
-                      <>
-                        <div className="text-sm text-text-primary tabular-nums">{coupon.usedCount} / {coupon.usageLimit} {t('coupons.admin_coupons_table.text_02c0e4a1da')}</div>
-                        <div className="mt-1 w-20">
-                          <AdminNavigationLayoutProgressBar
-                            value={coupon.usageLimit > 0 ? (coupon.usedCount / coupon.usageLimit) * 100 : 0}
-                            label={t('admin_coupons_table.auto_couponUsage', { code: coupon.code })}
-                          />
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-sm text-text-primary tabular-nums">{coupon.usedCount} {t('coupons.admin_coupons_table.text_11f5c0dfb7')}</div>
-                    )}
+                    <div className="min-w-0 space-y-1">
+                      {coupon.usageLimit ? (
+                        <>
+                          <div className="text-sm text-text-primary tabular-nums">{coupon.usedCount} / {coupon.usageLimit} {t('coupons.admin_coupons_table.text_02c0e4a1da')}</div>
+                          <div className="w-20">
+                            <AdminNavigationLayoutProgressBar
+                              value={coupon.usageLimit > 0 ? (coupon.usedCount / coupon.usageLimit) * 100 : 0}
+                              label={t('admin_coupons_table.auto_couponUsage', { code: coupon.code })}
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-sm text-text-primary tabular-nums">{coupon.usedCount} {t('coupons.admin_coupons_table.text_11f5c0dfb7')}</div>
+                      )}
+                    </div>
                   </td>
                   <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">{formatDate(coupon.validUntil)}</td>
                   <td className="px-5 py-4">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${COUPON_STATUS_STYLES[coupon.status] ?? 'bg-input text-secondary border border-border'}`}
+                      className={`inline-flex w-fit items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${COUPON_STATUS_STYLES[coupon.status] ?? 'bg-input text-secondary border border-border'}`}
                       data-testid={`coupons-management-coupons-management-table-status-badge-${coupon.id}`}
                     >
                       {t(COUPON_STATUS_LABEL_KEYS[coupon.status] as string)}
                     </span>
                   </td>
                   <td className="px-5 py-4">
-                    <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
+                    <div className="flex items-center gap-1 opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); toggleCoupon(coupon.id); }}

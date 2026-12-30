@@ -2,7 +2,7 @@
   "data-export": {
     "AdminDataExportPage": {
       "text_title": "Data Export",
-      "text_description": "Export creation and export-job history are documented for this route.",
+      "text_description": "Create and download CSV, Excel, or PDF exports for your gym data.",
       "text_blocked": "BLOCKED BY SUPPLIED SCOPE",
       "text_no_invented": "No invented export controls are exposed.",
       "text_scope_gap": "The supplied Admin feature map specifies export creation, export history, API integration, and MSW support, but it does not provide the export request/response contract, field definitions, status model, or mock transport.",
@@ -12,6 +12,7 @@
       "dataTypeLabel": "Data Type",
       "exportFormatLabel": "Export Format",
       "targetGymsLabel": "Target Gyms",
+      "allGymsOption": "All Gyms",
       "fromDateLabel": "From Date",
       "toDateLabel": "To Date",
       "clear": "Clear",

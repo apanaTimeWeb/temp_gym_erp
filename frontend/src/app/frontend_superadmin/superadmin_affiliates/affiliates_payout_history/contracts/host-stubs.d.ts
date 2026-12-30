@@ -87,16 +87,16 @@ declare module '@/hooks/useUrlState' {
 }
 
 declare module '@/components/ui/Feedback/ConfirmProvider' {
-export interface ConfirmOptions {
+  export interface ConfirmOptions {
     title: string;
     message: string;
     confirmText?: string;
     cancelText?: string;
     type?: 'danger' | 'warning' | 'info' | 'default';
   }
-export interface ConfirmContextValue {
+  export interface ConfirmContextValue {
     confirm: (options: ConfirmOptions) => Promise<boolean>;
   }
-export const ConfirmProvider: import('react').ComponentType<{ children: import('react').ReactNode }>;
-export function useConfirm(): ConfirmContextValue;
+  export const ConfirmProvider: import('react').ComponentType<{ children: import('react').ReactNode }>;
+  export function useConfirm(): ConfirmContextValue;
 }

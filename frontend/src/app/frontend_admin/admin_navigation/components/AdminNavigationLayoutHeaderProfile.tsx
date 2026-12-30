@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useState, useRef, useEffect, useId, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ChevronDown, LogOut, Settings, User } from 'lucide-react';
 import Link from 'next/link';
-import { getUser, logout } from '@/lib/api';
+import { logout } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import AdminNavigationLayoutLogoutModal from '@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutLogoutModal';
 import type { AdminNavigationLayoutHeaderProfileProps } from '@/app/frontend_admin/admin_navigation/types/AdminNavigationLayoutHeaderProfilePropsTypes';
 
@@ -27,7 +28,7 @@ export default function AdminNavigationLayoutHeaderProfile({ profileHref, settin
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
-  const user = getUser();
+  const { user } = usePermissions();
 
   useEffect(() => {
     const timer = window.setTimeout(() => { setMounted(true); setHour(new Date().getHours()); }, 0);

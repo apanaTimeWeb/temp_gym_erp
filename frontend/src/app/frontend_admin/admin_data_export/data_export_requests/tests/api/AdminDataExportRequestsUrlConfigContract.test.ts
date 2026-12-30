@@ -12,5 +12,6 @@ describe('AdminDataExportRequests Rule 11 URL contract', () => {
     expect(ADMIN_DATA_EXPORT_ROUTES.root).toBe('/frontend_admin/admin_data_export/data_export_requests');
     expect(ADMIN_DATA_EXPORT_ROUTES.dashboard).toBe('/frontend_admin/admin_dashboard/dashboard_overview');
     expect(ADMIN_DATA_EXPORT_API.requests).toBe('/api/v1/admin/data-export/requests');
+    expect(ADMIN_DATA_EXPORT_API.branches).toBe('/api/v1/admin/data-export/branches');
   });
 });

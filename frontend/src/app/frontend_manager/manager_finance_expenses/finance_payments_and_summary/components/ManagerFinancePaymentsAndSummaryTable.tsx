@@ -20,6 +20,11 @@ import { useManagerFinancePaymentsAndSummaryUiStore } from '@/app/frontend_manag
 import { ManagerFinancePaymentsAndSummaryDisplayValue, ManagerFinancePaymentsAndSummaryFormatCurrency, ManagerFinancePaymentsAndSummaryFormatDate, ManagerFinancePaymentsAndSummaryMaskSensitiveData } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/utils/ManagerFinancePaymentsAndSummaryFormatters';
 
 const TABLE_COLUMN_COUNT = 8;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatInvoiceDisplay(invoiceNumber: string): string {
+  return UUID_PATTERN.test(invoiceNumber) ? `#${invoiceNumber.slice(-6)}` : invoiceNumber;
+}
 
 /** @description Renders the ManagerFinancePaymentsAndSummaryTable component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (7 documented module/import dependencies).. @edge-case Preserves empty state. */
 export default function ManagerFinancePaymentsAndSummaryTable() {
@@ -37,13 +42,13 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_PAYMENTS')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable labels={tableHeaders}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
               <tr>
                 {tableHeaders.map((headerLabel, index) => (
                   <th
                     key={PAYMENTS_TABLE_HEADER_KEYS[index]}
                     className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                      index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}
@@ -64,9 +69,9 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
                   const statusStyle = FINANCE_STATUS_STYLES[p.status] ?? { bg: 'bg-danger-bg', text: 'text-danger-text' };
                   return (
                     <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-text-primary">{p.invoiceNumber}</span>
+                      <td className="md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border px-4 py-3 whitespace-nowrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span title={p.invoiceNumber} className="text-sm font-bold font-mono text-text-primary truncate">{formatInvoiceDisplay(p.invoiceNumber)}</span>
                           <CopyButton value={p.invoiceNumber} label={t('COPY_COPY_INVOICE_NUMBER')} />
                         </div>
                       </td>

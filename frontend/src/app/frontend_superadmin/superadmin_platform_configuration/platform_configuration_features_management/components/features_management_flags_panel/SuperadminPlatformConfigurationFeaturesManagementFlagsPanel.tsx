@@ -44,7 +44,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFlagsPa
           <button
             type="button"
             onClick={handleCreate}
-            className="flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="flex min-h-11 w-full shrink-0 whitespace-nowrap sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
             data-testid="superadmin_platform_configuration_features-create-flag-button"
           >
             <Plus size={18} strokeWidth={2} aria-hidden="true" />
@@ -100,9 +100,25 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFlagsPa
                   aria-label={t('ui.a11y_toggle_feature', { name: flag.name })}
                   aria-pressed={flag.isGlobalEnabled}
                   onClick={() => void onToggle(flag)}
-                  className={`min-h-11 min-w-11 w-12 rounded-full px-1.5 py-1 relative cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 ${flag.isGlobalEnabled ? 'bg-success-bg' : 'bg-surface-highlight'}`}
-                  data-testid={`superadmin_platform_configuration_features-flags-panel-toggle-${flag.id}`}>
-                  <span className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border border-border bg-card motion-safe:transition-all ${flag.isGlobalEnabled ? 'end-1' : 'start-1'}`} aria-hidden="true" />
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95"
+                  data-testid={`superadmin_platform_configuration_features-flags-panel-toggle-${flag.id}`}
+                >
+                  <span
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full border motion-safe:transition-colors ${
+                      flag.isGlobalEnabled
+                        ? 'border-success-text bg-success-text'
+                        : 'border-border-input bg-input'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <span
+                      className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full shadow-card motion-safe:transition-all ${
+                        flag.isGlobalEnabled
+                          ? 'end-1 bg-on-primary'
+                          : 'start-1 bg-text-secondary'
+                      }`}
+                    />
+                  </span>
                 </button>
                 <span className="text-xs font-medium text-text-secondary">
                   {flag.isGlobalEnabled ? t('ui.globally_enabled_0026bf0') : t('ui.globally_disabled_1addd15')}

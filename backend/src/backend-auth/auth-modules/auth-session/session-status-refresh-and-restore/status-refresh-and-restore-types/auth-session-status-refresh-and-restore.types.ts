@@ -10,6 +10,7 @@ export interface AuthSessionPublicUser {
   readonly email: string;
   readonly role: UserRole;
   readonly tenantId?: string;
+  readonly permissions?: readonly string[];
 }
 
 /** Rotated token pair returned by POST /api/v1/auth/refresh (matches AuthBackendRefreshDataSchema 1:1). */

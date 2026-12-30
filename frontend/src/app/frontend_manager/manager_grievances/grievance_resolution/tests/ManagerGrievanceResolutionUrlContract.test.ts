@@ -11,6 +11,6 @@ describe('manager_grievance API URL contract (Rule 11)', () => {
     expect(MANAGER_GRIEVANCE_RESOLUTION_ROUTES.PAGES.HOME).toBe('/frontend_manager/manager_grievances/grievance_resolution');
   });
 
-  it('matches the feature API contract for BASE', () => { expect(MANAGER_GRIEVANCE_RESOLUTION_API.BASE).toBe('/manager/grievance'); });
-  it('matches the feature API contract for RESOLVE', () => { expect(MANAGER_GRIEVANCE_RESOLUTION_API.RESOLVE('sample-id')).toBe('/manager/grievance/sample-id/resolve'); });
+  it('matches the feature API contract for BASE', () => { expect(MANAGER_GRIEVANCE_RESOLUTION_API.BASE).toBe('/api/v1/manager/grievance'); });
+  it('matches the feature API contract for RESOLVE', () => { expect(MANAGER_GRIEVANCE_RESOLUTION_API.RESOLVE('sample-id')).toBe('/api/v1/manager/grievance/sample-id/resolve'); });
 });

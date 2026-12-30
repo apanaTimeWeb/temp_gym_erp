@@ -10,6 +10,12 @@ import { ManagerFinancePaymentsAndSummaryFormatCurrency, ManagerFinancePaymentsA
 import CopyButton from '@/components/ui/CopyButton';
 import { FINANCE_STATUS_STYLES } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary_shared.constants';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatInvoiceDisplay(invoiceNumber: string): string {
+  return UUID_PATTERN.test(invoiceNumber) ? `#${invoiceNumber.slice(-6)}` : invoiceNumber;
+}
+
 const COLLECTION_HEADER_KEYS = [
   'TABLE_HEADER_INVOICE_NO',
   'TABLE_HEADER_MEMBER',
@@ -37,7 +43,7 @@ export default function ManagerFinancePaymentsAndSummaryDailyCollectionReport() 
     <div className="relative bg-card border border-border rounded-2xl shadow-card overflow-hidden" data-testid="manager_finance-daily-collection-report">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-success" />
       {/* Header */}
-      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-highlight">
+      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-floating">
         <div>
           <h2 className="text-base font-bold text-text-primary">{t('COPY_DAILY_COLLECTION_TITLE')}</h2>
           <p className="text-xs text-text-secondary mt-0.5">{t('COPY_DAILY_COLLECTION_SUBTITLE')}</p>
@@ -106,13 +112,13 @@ export default function ManagerFinancePaymentsAndSummaryDailyCollectionReport() 
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_DAILY_COLLECTION_TITLE')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableHeaders}>
           <table className="w-full text-start text-sm">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
               <tr>
                 {tableHeaders.map((headerLabel, hIdx) => (
                   <th
                     key={COLLECTION_HEADER_KEYS[hIdx]}
                     className={`px-5 py-3 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                      hIdx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}
@@ -133,7 +139,7 @@ export default function ManagerFinancePaymentsAndSummaryDailyCollectionReport() 
                 <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
                   <td className="px-5 py-3.5 text-sm font-mono font-bold text-text-primary whitespace-nowrap sticky start-0 z-10 bg-card border-e border-border">
                     <div className="flex items-center gap-1.5">
-                      <span>{p.invoiceNumber}</span>
+                      <span title={p.invoiceNumber}>{formatInvoiceDisplay(p.invoiceNumber)}</span>
                       <CopyButton value={p.invoiceNumber} label={t('COPY_COPY_INVOICE_NUMBER')} />
                     </div>
                   </td>

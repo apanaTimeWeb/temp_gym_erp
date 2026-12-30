@@ -4,7 +4,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import AdminSalesMembershipGrowthReportMembership from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/components/membership/AdminSalesMembershipGrowthReportMembership';
-import { AdminSalesMembershipGrowthReportApi } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/api/admin_sales_membership_growth_report_api';
+import {
+  AdminSalesMembershipGrowthReportApi,
+  AdminSalesMembershipGrowthReportBinaryExportContractError,
+} from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/api/admin_sales_membership_growth_report_api';
 import { reportMembershipDataSchema } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/schemas/AdminSalesMembershipGrowthReportSchemas';
 import { useAdminSalesMembershipGrowthReportLogic } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/hooks/useAdminSalesMembershipGrowthReportLogic';
 
@@ -110,5 +113,46 @@ describe('sales_membership_growth_report sticky layering, parity & CSV safety', 
     });
     const text = await blob.text();
     expect(text).toContain('"\'=SUM(A1:A2)"');
+  });
+
+  it('blocks pdf export instead of emitting csv bytes under a .pdf extension (BUG-0096)', async () => {
+    await expect(
+      AdminSalesMembershipGrowthReportApi.exportReport({
+        type: 'membership',
+        format: 'pdf',
+        from: '2026-12-01',
+        to: '2026-12-31',
+      }),
+    ).rejects.toBeInstanceOf(AdminSalesMembershipGrowthReportBinaryExportContractError);
+  });
+
+  it('renders 0 instead of -0 when branch exits are zero (BUG-0097)', () => {
+    vi.mocked(useAdminSalesMembershipGrowthReportLogic).mockReturnValue({
+      reportData: {
+        membershipGrowth: [
+          {
+            gymId: '11111111-1111-4111-8111-111111111102',
+            gymName: 'Zero Exit Branch',
+            newMembers: 2,
+            renewals: 0,
+            exits: 0,
+            netGrowth: 2,
+            activeMembers: 2,
+          },
+        ],
+      },
+      status: 'success',
+      queryError: null,
+      retryReport: vi.fn(),
+      isDateRangeValid: true,
+      dateRange: 'this_month',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      exportStatus: 'idle',
+      handleExport: vi.fn(),
+    });
+
+    const { container } = render(<AdminSalesMembershipGrowthReportMembership />);
+    expect(container.textContent).not.toContain('-0');
   });
 });

@@ -49,8 +49,8 @@ export function ManagerFinancePaymentsAndSummaryKpiCard({ label, value, icon, co
     <div className={`relative overflow-hidden rounded-2xl border p-5 shadow-card flex items-start justify-between gap-3 motion-safe:transition-[border-color,transform] motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${accent.surface} ${accent.border}`}>
       <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${accent.topBar}`} />
       <div className="relative min-w-0 flex-1">
-        <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{label}</p>
-        <p className="text-2xl font-extrabold text-text-primary tabular-nums mt-1.5 truncate">{value}</p>
+        <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider leading-tight">{label}</p>
+        <p className="text-2xl font-extrabold text-text-primary tabular-nums mt-1.5 whitespace-nowrap">{value}</p>
       </div>
       <div className={`relative w-10 h-10 rounded-xl border border-border flex items-center justify-center shrink-0 shadow-card ${color}`}>{icon}</div>
     </div>

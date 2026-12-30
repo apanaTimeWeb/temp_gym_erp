@@ -18,6 +18,7 @@ interface ManagerMembersDirectoryTableRowProps {
   m: Member;
   mapIndex: number;
   locale: string;
+  resolvedPlanName?: string;
   openMemberProfile: (m: Member) => void;
   setSelectedMember: (m: Member) => void;
   setShowPaymentModal: (val: boolean) => void;
@@ -31,6 +32,7 @@ export default function ManagerMembersDirectoryTableRow({
   m,
   mapIndex,
   locale,
+  resolvedPlanName,
   openMemberProfile,
   setSelectedMember,
   setShowPaymentModal,
@@ -51,9 +53,11 @@ export default function ManagerMembersDirectoryTableRow({
       onClick={() => { openMemberProfile(m); }}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMemberProfile(m); } }}
     >
-      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5 whitespace-nowrap">
+      <td className="sticky start-0 z-10 bg-card border-e border-border px-3 py-3.5 whitespace-nowrap">
         <div className="flex items-center gap-1.5">
-          <span className="font-mono font-bold text-text-primary text-xs">#{m.id}</span>
+          <span className="font-mono font-bold text-text-primary text-xs" title={String(m.id)}>
+            #{String(m.id).length > 8 ? String(m.id).slice(-6) : String(m.id)}
+          </span>
           <CopyButton value={String(m.id)} />
         </div>
       </td>
@@ -90,7 +94,7 @@ export default function ManagerMembersDirectoryTableRow({
       <td className="px-4 py-3.5 text-xs whitespace-nowrap">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-text-primary">{ManagerMembersDirectoryDisplayValue(m.plan?.name)}</span>
+            <span className="font-semibold text-text-primary">{ManagerMembersDirectoryDisplayValue(m.plan?.name ?? resolvedPlanName)}</span>
             <span className="inline-block px-1.5 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-primary-subtle text-primary-text border border-border">
               {m.billingCycle ? m.billingCycle.toUpperCase() : t('COPY_STANDARD')}
             </span>

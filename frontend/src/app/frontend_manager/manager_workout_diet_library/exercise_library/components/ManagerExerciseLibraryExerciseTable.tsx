@@ -103,13 +103,13 @@ export default function ManagerExerciseLibraryExerciseTable() {
           <div className="max-h-160 overflow-auto" role="region" tabIndex={0} aria-label={exerciseT('EXLIB_ARIA_TABLE')}>
             <ManagerInfrastructureResponsiveTable labels={headers}>
               <table className="w-full">
-                <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                <thead className="sticky top-0 z-10 bg-floating border-b border-border">
                   <tr>
                     {headers.map((header, index) => (
                       <th
                         key={header}
                         className={`px-4 py-3.5 text-start text-xs font-bold uppercase tracking-wider text-text-secondary ${
-                          index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                          index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                         }`}
                       >
                         {header}
@@ -130,7 +130,7 @@ export default function ManagerExerciseLibraryExerciseTable() {
                         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openEditEx(exercise); }
                       }}
                     >
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary group-hover:bg-surface-hover motion-safe:transition-colors whitespace-nowrap">
+                      <td className="md:sticky md:start-0 md:z-10 bg-card md:border-e md:border-border px-4 py-3 text-sm font-medium text-text-primary group-hover:bg-surface-hover motion-safe:transition-colors whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span>{exercise.name}</span>
                           <CopyButton value={exercise.name} />

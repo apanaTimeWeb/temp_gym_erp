@@ -10,7 +10,7 @@ import { SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS } from '@/app/frontend_s
 import { useSuperadminAnalyticsReportsHealthPage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/hooks/useSuperadminAnalyticsReportsHealthPage';
 import { SuperadminAnalyticsReportsHealthDomainError } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/utils/SuperadminAnalyticsReportsHealthFeedback';
 
-const setParam = vi.fn();
+const replaceMock = vi.fn();
 let urlParams: Record<string, string> = {};
 let mockUser: { id: string; name: string; email: string; role: string; tenantId?: string } | null = {
   id: 'sa-1',
@@ -24,11 +24,21 @@ vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => false, user: mockUser }),
 }));
 
-vi.mock('@/hooks/useUrlState', () => ({
-  useUrlState: () => ({
-    getParam: (key: string, fallback = '') => urlParams[key] ?? fallback,
-    setParam,
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/frontend_superadmin/superadmin_analytics/analytics_reports_health',
+  useRouter: () => ({
+    replace: (url: string, opts?: unknown) => {
+      replaceMock(url, opts);
+      const qIdx = url.indexOf('?');
+      urlParams = {};
+      if (qIdx >= 0) {
+        new URLSearchParams(url.slice(qIdx + 1)).forEach((v, k) => {
+          urlParams[k] = v;
+        });
+      }
+    },
   }),
+  useSearchParams: () => new URLSearchParams(urlParams),
 }));
 
 vi.mock('@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/api/superadmin_analytics_reports_health.api', () => ({
@@ -193,8 +203,16 @@ describe('useSuperadminAnalyticsReportsHealthPage', () => {
 
     vi.useFakeTimers();
     act(() => result.current.setSearch('Zen'));
-    expect(setParam).not.toHaveBeenCalled();
+    expect(replaceMock).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(300));
-    expect(setParam).toHaveBeenCalledWith('search', 'Zen');
+    expect(replaceMock).toHaveBeenCalledWith(
+      '/frontend_superadmin/superadmin_analytics/analytics_reports_health?preset=THIS_MONTH&startDate=2026-09-01&endDate=2026-09-30&search=Zen&planFilter=PRO',
+      { scroll: false },
+    );
+    act(() => result.current.handlePresetChange('LAST_3_MONTHS', '2026-09-30', '2026-12-30'));
+    expect(replaceMock).toHaveBeenLastCalledWith(
+      '/frontend_superadmin/superadmin_analytics/analytics_reports_health?preset=LAST_3_MONTHS&startDate=2026-09-30&endDate=2026-12-30&search=Iron&planFilter=PRO',
+      { scroll: false },
+    );
   });
 });

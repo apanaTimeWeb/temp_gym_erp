@@ -47,7 +47,7 @@ export class ManagerGrievanceResolutionReadRepository {
 
   /** Queries paginated, filtered, and allowlist-sorted grievances scoped to (gymId, branchId). */
   async findPaginated(input: GrievanceListFilterInput): Promise<{ entities: GrievanceEntity[]; total: number }> {
-    const params: unknown[] = [input.gymId, input.branchId, input.timezone];
+    const params: unknown[] = [input.gymId, input.branchId];
     const where: string[] = ['g."gym_id" = $1::uuid', 'g."branch_id" = $2::uuid', 'g."deleted_at" IS NULL'];
 
     if (input.search) {
@@ -63,13 +63,17 @@ export class ManagerGrievanceResolutionReadRepository {
       params.push(input.category);
       where.push(`g."category" = $${params.length}::"grievances_category_enum"`);
     }
-    if (input.startDate) {
-      params.push(input.startDate);
-      where.push(`(g."created_at" AT TIME ZONE $3)::date >= $${params.length}::date`);
-    }
-    if (input.endDate) {
-      params.push(input.endDate);
-      where.push(`(g."created_at" AT TIME ZONE $3)::date <= $${params.length}::date`);
+    if (input.startDate || input.endDate) {
+      params.push(input.timezone);
+      const tzIdx = params.length;
+      if (input.startDate) {
+        params.push(input.startDate);
+        where.push(`(g."created_at" AT TIME ZONE $${tzIdx})::date >= $${params.length}::date`);
+      }
+      if (input.endDate) {
+        params.push(input.endDate);
+        where.push(`(g."created_at" AT TIME ZONE $${tzIdx})::date <= $${params.length}::date`);
+      }
     }
 
     const whereSql = where.join(' AND ');
@@ -123,15 +127,19 @@ export class ManagerGrievanceResolutionReadRepository {
     endDate?: string,
     timezone: string = GRIEVANCE_LIMITS.DEFAULT_TIMEZONE,
   ): Promise<RawGrievanceStatsRow> {
-    const params: unknown[] = [gymId, branchId, timezone];
+    const params: unknown[] = [gymId, branchId];
     const where: string[] = ['"gym_id" = $1::uuid', '"branch_id" = $2::uuid', '"deleted_at" IS NULL'];
-    if (startDate) {
-      params.push(startDate);
-      where.push(`("created_at" AT TIME ZONE $3)::date >= $${params.length}::date`);
-    }
-    if (endDate) {
-      params.push(endDate);
-      where.push(`("created_at" AT TIME ZONE $3)::date <= $${params.length}::date`);
+    if (startDate || endDate) {
+      params.push(timezone);
+      const tzIdx = params.length;
+      if (startDate) {
+        params.push(startDate);
+        where.push(`("created_at" AT TIME ZONE $${tzIdx})::date >= $${params.length}::date`);
+      }
+      if (endDate) {
+        params.push(endDate);
+        where.push(`("created_at" AT TIME ZONE $${tzIdx})::date <= $${params.length}::date`);
+      }
     }
     const sql = `
       SELECT

@@ -55,6 +55,15 @@ export const blacklistKpiDataSchema = z.object({
     addedThisMonth: z.number()
 });
 
+const blacklistBranchReferenceItemSchema = z.object({ id: z.string(), name: z.string() });
+
+export const blacklistBranchReferenceSchema = z
+  .union([
+    z.object({ items: z.array(blacklistBranchReferenceItemSchema) }),
+    z.array(blacklistBranchReferenceItemSchema),
+  ])
+  .transform((value) => (Array.isArray(value) ? { items: value } : value));
+
 export const blacklistFormSchema = z.object({
   memberId: z.string().trim().min(1, '__i18n:blacklist.validation.memberIdRequired'),
   memberName: z.string().trim().min(2, '__i18n:blacklist.validation.nameRequired'),

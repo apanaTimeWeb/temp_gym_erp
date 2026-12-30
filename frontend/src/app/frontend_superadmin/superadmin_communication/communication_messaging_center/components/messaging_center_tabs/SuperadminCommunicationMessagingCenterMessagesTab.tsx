@@ -62,7 +62,7 @@ export function SuperadminCommunicationMessagingCenterMessagesTab({ search, setS
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <label className="relative block w-full max-w-md">
+        <label className="relative block w-full max-w-xs">
           <span className="sr-only">{t('ui.search_tenant_messages_41b6f66')}</span>
           <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" strokeWidth={2} aria-hidden="true"/>
           <input
@@ -86,7 +86,7 @@ export function SuperadminCommunicationMessagingCenterMessagesTab({ search, setS
           )}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 xl:flex-nowrap">
             {([SUPERADMIN_COMMUNICATION_MESSAGING_ALL_FILTER, SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.EMAIL, SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.SMS, SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.WHATSAPP, SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.IN_APP] as const).map((channel, index) => (
               <button
                 key={channel}
@@ -109,8 +109,8 @@ export function SuperadminCommunicationMessagingCenterMessagesTab({ search, setS
           <table className={`w-full text-sm ${MOBILE_CARD_TABLE_CLASSES}`}>
             <caption className="sr-only">{t('ui.superadmin_tenant_messages_eb44d48')}</caption>
             <thead>
-              <tr className="border-b border-border bg-surface-highlight" data-testid="superadmin_communication_messaging-superadmin-messaging-messages-tab-messages-tab-action-1">
-                <th scope="col" className="sticky start-0 z-20 bg-surface-highlight border-e border-border px-4 py-3 text-start text-table-header font-bold uppercase tracking-wider text-text-secondary">{t('ui.tenant_67c84ad')}</th>
+              <tr className="border-b border-border bg-floating" data-testid="superadmin_communication_messaging-superadmin-messaging-messages-tab-messages-tab-action-1">
+                <th scope="col" className="sticky start-0 z-20 bg-floating border-e border-border px-4 py-3 text-start text-table-header font-bold uppercase tracking-wider text-text-secondary">{t('ui.tenant_67c84ad')}</th>
                 <th scope="col" className="px-4 py-3 text-start text-table-header font-bold uppercase tracking-wider text-text-secondary">{t('ui.channel_eaf60de')}</th>
                 <th scope="col" className="px-4 py-3 text-start text-table-header font-bold uppercase tracking-wider text-text-secondary">{t('ui.subject_0a48a61')}</th>
                 <th scope="col" className="px-4 py-3 text-start text-table-header font-bold uppercase tracking-wider text-text-secondary">{t('ui.status_523019d')}</th>
@@ -125,15 +125,15 @@ export function SuperadminCommunicationMessagingCenterMessagesTab({ search, setS
                   <tr key={message.id} className="motion-safe:transition-colors hover:bg-surface-hover group" data-testid={`superadmin_communication_messaging-messaging-messages-tab-item-message-id-2-${String(message.id)}`}>
                     <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 font-medium text-text-primary transition-colors" data-mobile-label={t('ui.mobile_tenant')}>{superadminMessagingDisplayValue(message.tenantName)}</td>
                     <td className="px-4 py-3" data-mobile-label={t('ui.mobile_channel')}>
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${CHANNEL_STYLES[message.channel]}`}>
+                      <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${CHANNEL_STYLES[message.channel]}`}>
                         {message.channel === SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.EMAIL && <Mail size={18} strokeWidth={2} aria-hidden="true"/>}
                         {(message.channel === SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.SMS || message.channel === SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.WHATSAPP) && <MessageSquare size={18} strokeWidth={2} aria-hidden="true"/>}
                         {message.channel === SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.IN_APP && <Bell size={18} strokeWidth={2} aria-hidden="true"/>}
                         {t(ROW_CHANNEL_LABEL_KEYS[message.channel])}
                       </span>
                     </td>
-                    <td className="max-w-xs px-4 py-3 text-text-secondary" data-mobile-label={t('ui.mobile_subject')}><Tooltip content={superadminMessagingDisplayValue(message.subject)}><span className="block max-w-full truncate">{superadminMessagingDisplayValue(message.subject)}</span></Tooltip></td>
-                    <td className="px-4 py-3" data-mobile-label={t('ui.mobile_status')}><span data-testid={`superadmin_communication_messaging-message-status-${message.id}`} className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${MESSAGE_STATUS_STYLES[message.status]}`}>{t(MESSAGE_STATUS_LABEL_KEYS[message.status])}</span></td>
+                    <td className="max-w-xs px-4 py-3 text-text-secondary" data-mobile-label={t('ui.mobile_subject')}><Tooltip content={superadminMessagingDisplayValue(message.subject)}><span className="block max-w-full truncate max-md:whitespace-normal max-md:break-words">{superadminMessagingDisplayValue(message.subject)}</span></Tooltip></td>
+                    <td className="px-4 py-3" data-mobile-label={t('ui.mobile_status')}><span data-testid={`superadmin_communication_messaging-message-status-${message.id}`} className={`inline-flex w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${MESSAGE_STATUS_STYLES[message.status]}`}>{t(MESSAGE_STATUS_LABEL_KEYS[message.status])}</span></td>
                     <td className="px-4 py-3 text-xs text-text-secondary tabular-nums" data-mobile-label={t('ui.mobile_sent_at')}>{message.sentAt ? formatDateTime(message.sentAt, locale) : superadminMessagingDisplayValue(null)}</td>
                   </tr>
                 ))

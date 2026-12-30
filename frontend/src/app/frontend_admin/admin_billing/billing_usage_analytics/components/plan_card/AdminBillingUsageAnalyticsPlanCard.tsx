@@ -36,18 +36,25 @@ export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, currency
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {planTiers.map((plan: AdminUsagePlanTier, __testIdIndex34) => {
           const isPending = pendingUpgradePlan === plan.name;
+          const displayCurrency = plan.currency ?? currency;
+          const cycleSuffix = plan.billingCycle === 'ANNUAL'
+            ? t('usage.admin_usage_plan_card.perYear')
+            : t('usage.admin_usage_main.text_f7fa5df80f');
+          const featureItems = plan.featureLabels && plan.featureLabels.length > 0
+            ? plan.featureLabels.map((label) => ({ key: label, text: label }))
+            : plan.features.map((feature) => ({ key: feature, text: t(feature) }));
           return (
-            <div key={plan.name} className={`rounded-xl border p-4 space-y-3 motion-safe:transition-all motion-safe:duration-base ${plan.isCurrent ? 'border-primary bg-primary-subtle' : 'border-border bg-input hover:border-border-hover'}`}>
+            <div key={plan.id ?? plan.name} className={`rounded-xl border p-4 space-y-3 motion-safe:transition-all motion-safe:duration-base ${plan.isCurrent ? 'border-primary bg-primary-subtle' : 'border-border bg-input hover:border-border-hover'}`}>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold text-text-primary">{t(plan.nameKey)}</p>
+                <p className="text-sm font-bold text-text-primary">{plan.displayName ?? t(plan.nameKey)}</p>
                 {plan.isCurrent && <span className="text-xs font-bold text-primary-text bg-primary-subtle border border-border px-2 py-0.5 rounded-full" data-testid="usage-analytics-usage-analytics-plan-card-status-badge">{t('usage.admin_usage_plan_card.text_4fc0e2bc80')}</span>}
               </div>
-              <p className="text-xl font-bold text-text-primary tabular-nums">{plan.price === 0 ? t('usage.admin_usage_plan_card.customPrice') : `${AdminUsageFormatCurrency(plan.price, currency, locale)} ${t('usage.admin_usage_main.text_f7fa5df80f')}`}</p>
+              <p className="text-xl font-bold text-text-primary tabular-nums">{plan.price === 0 ? t('usage.admin_usage_plan_card.customPrice') : `${AdminUsageFormatCurrency(plan.price, displayCurrency, locale)} ${cycleSuffix}`}</p>
               <ul className="space-y-1.5">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2 text-xs text-secondary">
+                {featureItems.map((item) => (
+                  <li key={item.key} className="flex items-center gap-2 text-xs text-secondary">
                     <Check size={18} className="text-success-text shrink-0" aria-hidden="true" strokeWidth={2} />
-                    {t(feature)}
+                    {item.text}
                   </li>
                 ))}
               </ul>

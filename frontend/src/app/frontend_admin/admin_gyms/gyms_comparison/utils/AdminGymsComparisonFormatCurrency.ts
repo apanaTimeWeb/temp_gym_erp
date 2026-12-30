@@ -8,19 +8,31 @@ import type {
   ComparisonBranchHighlights,
 } from '@/app/frontend_admin/admin_gyms/gyms_comparison/types/AdminGymsComparisonTypes';
 
-/** Formats currency values using Intl.NumberFormat with the active locale and explicit currency code. */
+function getCurrencyMinorDigits(locale: string, currencyCode: string): number {
+  return (
+    new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: currencyCode,
+    }).resolvedOptions().maximumFractionDigits ?? 2
+  );
+}
+
+/** Formats minor-unit currency values using Intl.NumberFormat with the active locale and explicit currency code. */
 export function formatComparisonCurrency(
-  amount: number,
+  amountMinor: number,
   locale: string,
   currencyCode: string = DEFAULT_COMPARISON_CURRENCY_CODE,
 ): string {
-  if (!Number.isFinite(amount) || !currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) return '—';
+  if (!Number.isFinite(amountMinor) || !currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) return '—';
   try {
+    const minorDigits = getCurrencyMinorDigits(locale, currencyCode);
+    const divisor = 10 ** minorDigits;
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currencyCode,
-      maximumFractionDigits: 0,
-    }).format(amount);
+      minimumFractionDigits: minorDigits,
+      maximumFractionDigits: minorDigits,
+    }).format(amountMinor / divisor);
   } catch {
     return '—';
   }
@@ -75,7 +87,12 @@ function escapeCsvCell(value: string): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-/** Serializes selected branches into a formula-safe CSV file and triggers download. */
+function formatMinorForCsv(amountMinor: number, currencyCode: string): string {
+  const minorDigits = getCurrencyMinorDigits('en', currencyCode);
+  return `${currencyCode} ${(amountMinor / 10 ** minorDigits).toFixed(minorDigits)}`;
+}
+
+/** Serializes selected branches into a formula-safe CSV file (major-unit money) and triggers download. */
 export function exportComparisonBranchesCsv(
   branches: ReadonlyArray<ComparisonBranch>,
   labels: Record<'metric' | 'status' | 'revenue' | 'expenses' | 'netProfit' | 'margin' | 'members' | 'staff' | 'equipment' | 'occupancy', string>,
@@ -83,9 +100,9 @@ export function exportComparisonBranchesCsv(
   const headers = [labels.metric, ...branches.map((b) => b.name)];
   const rows = [
     [labels.status, ...branches.map((b) => b.status)],
-    [labels.revenue, ...branches.map((b) => `${b.currencyCode ?? DEFAULT_COMPARISON_CURRENCY_CODE} ${b.revenue}`)],
-    [labels.expenses, ...branches.map((b) => `${b.currencyCode ?? DEFAULT_COMPARISON_CURRENCY_CODE} ${b.expenses}`)],
-    [labels.netProfit, ...branches.map((b) => `${b.currencyCode ?? DEFAULT_COMPARISON_CURRENCY_CODE} ${b.revenue - b.expenses}`)],
+    [labels.revenue, ...branches.map((b) => formatMinorForCsv(b.revenue, b.currencyCode ?? DEFAULT_COMPARISON_CURRENCY_CODE))],
+    [labels.expenses, ...branches.map((b) => formatMinorForCsv(b.expenses, b.currencyCode ?? DEFAULT_COMPARISON_CURRENCY_CODE))],
+    [labels.netProfit, ...branches.map((b) => formatMinorForCsv(b.revenue - b.expenses, b.currencyCode ?? DEFAULT_COMPARISON_CURRENCY_CODE))],
     [labels.margin, ...branches.map((b) => `${Math.round(calculateComparisonMarginPercent(b.revenue, b.expenses))}%`)],
     [labels.members, ...branches.map((b) => String(b.studentsCount))],
     [labels.staff, ...branches.map((b) => String(b.staffCount))],

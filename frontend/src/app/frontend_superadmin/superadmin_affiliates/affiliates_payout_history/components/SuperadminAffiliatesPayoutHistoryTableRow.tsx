@@ -41,19 +41,21 @@ export default function SuperadminAffiliatesPayoutHistoryTableRow({ payout }: { 
       </td>
 
       <td className="border-b border-border p-4" data-mobile-label={t('ui.affiliate_774d70b')}>
-        <Link
-          href={`${SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES.AFFILIATES_MANAGEMENT}?search=${encodeURIComponent(payout.affiliateName)}`}
-          className="font-medium text-primary-text hover:underline motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded block"
-          title={t('ui.view_affiliate_details')}
-        >
-          {displayValue(payout.affiliateName)}
-        </Link>
-        <div className="flex items-center gap-1.5 mt-0.5" onClick={(e) => e.stopPropagation()}>
-          <span className="text-xs text-text-secondary">{displayValue(payout.affiliateId)}</span>
-          <CopyButton
-            value={payout.affiliateId}
-            label={t('ui.a11y_copy_affiliate_id', { id: payout.affiliateId })}
-          />
+        <div className="min-w-0">
+          <Link
+            href={`${SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES.AFFILIATES_MANAGEMENT}?search=${encodeURIComponent(payout.affiliateName)}`}
+            className="font-medium text-primary-text hover:underline motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded block"
+            title={t('ui.view_affiliate_details')}
+          >
+            {displayValue(payout.affiliateName)}
+          </Link>
+          <div className="flex items-center gap-1.5 mt-0.5 min-w-0" onClick={(e) => e.stopPropagation()}>
+            <span className="text-xs text-text-secondary break-all">{displayValue(payout.affiliateId)}</span>
+            <CopyButton
+              value={payout.affiliateId}
+              label={t('ui.a11y_copy_affiliate_id', { id: payout.affiliateId })}
+            />
+          </div>
         </div>
       </td>
 
@@ -91,7 +93,7 @@ export default function SuperadminAffiliatesPayoutHistoryTableRow({ payout }: { 
         {payout.status === SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES.COMPLETED ? (
           <span
             data-testid={`superadmin_affiliates-payout-status-completed-${payout.id}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text"
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text"
           >
             <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
             {t('ui.completed_75e218a')}
@@ -99,7 +101,7 @@ export default function SuperadminAffiliatesPayoutHistoryTableRow({ payout }: { 
         ) : (
           <span
             data-testid={`superadmin_affiliates-payout-status-pending-${payout.id}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning-text"
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning-text"
           >
             <Clock size={18} strokeWidth={2} aria-hidden="true" />
             {t('ui.pending_6d3d6c6')}

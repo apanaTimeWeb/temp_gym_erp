@@ -88,10 +88,15 @@ export class ManagerFinancePaymentsAndSummarySummaryRepository {
     const refDateExpr = `to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM-DD')`;
     const payParams: unknown[] = [gymId, branchId, timezone, currentMonth, settledPay];
     const refParams: unknown[] = [gymId, branchId, timezone, currentMonth, settledRef];
-    const methodParams: unknown[] = [gymId, branchId, timezone, settledPay];
+    const methodParams: unknown[] = [gymId, branchId, settledPay];
     const payDateSql = appendDateBounds(payDateExpr, payParams, dateFrom, dateTo);
     const refDateSql = appendDateBounds(refDateExpr, refParams, dateFrom, dateTo);
-    const methodDateSql = appendDateBounds(payDateExpr, methodParams, dateFrom, dateTo);
+    let methodDateSql = '';
+    if (dateFrom || dateTo) {
+      methodParams.push(timezone);
+      const methodExpr = `to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $${methodParams.length}, 'YYYY-MM-DD')`;
+      methodDateSql = appendDateBounds(methodExpr, methodParams, dateFrom, dateTo);
+    }
 
     const [payRaw, refRaw, dueRaw, methodRaw, paySeriesRaw, refSeriesRaw, expSeriesRaw, defRaw] = await this.withRunner(async (q) => {
       const pRaw = await q(
@@ -116,7 +121,7 @@ export class ManagerFinancePaymentsAndSummarySummaryRepository {
       );
       const mRaw = await q(
         `SELECT p."method", COALESCE(SUM(p."amount_minor"), 0)::bigint AS "gross" FROM "payments" p
-         WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL AND p."status"::text = ANY($4::text[]) ${methodDateSql}
+         WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL AND p."status"::text = ANY($3::text[]) ${methodDateSql}
          GROUP BY p."method"`,
         methodParams,
       );

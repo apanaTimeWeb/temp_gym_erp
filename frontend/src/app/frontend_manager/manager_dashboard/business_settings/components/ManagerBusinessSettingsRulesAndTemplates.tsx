@@ -137,6 +137,11 @@ export default function ManagerBusinessSettingsRulesAndTemplates({
         </div>
 
         <div className="space-y-4">
+          {(settings?.notificationTemplates ?? []).length === 0 && (
+            <p className="rounded-xl border border-border bg-input p-6 text-center text-sm text-text-secondary" data-testid="manager_settings-templates-empty">
+              {t('TEXT_NOTIFICATION_TEMPLATES_EMPTY')}
+            </p>
+          )}
           {(settings?.notificationTemplates ?? []).map((tpl, index) => {
             const templateLabel = tpl.type in TEMPLATE_TYPE_LABEL_KEYS ? t(TEMPLATE_TYPE_LABEL_KEYS[tpl.type as keyof typeof TEMPLATE_TYPE_LABEL_KEYS]) : tpl.type.replaceAll('_', ' ');
             const subjectError = errors.notificationTemplates?.[index]?.subject?.message;

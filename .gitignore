@@ -1,0 +1,10 @@
+# Local QA runs, screenshots, verification evidence & bug registries
+qa_phase1/
+qa/
+
+# Logs & OS/temp artifacts
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

@@ -60,15 +60,15 @@ export default function AdminFinancePlanRevenueAnalyticsKPIs({ aggregates }: Adm
       {kpis.map((kpi) => {
         const Icon = kpi.icon;
         return (
-          <div key={kpi.label} className="relative overflow-hidden rounded-2xl p-5 shadow-card border border-border bg-card flex items-center justify-between gap-3">
+          <div key={kpi.label} className="relative overflow-hidden rounded-2xl p-5 shadow-card border border-border bg-card space-y-2">
             <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${kpi.topBar}`} />
-            <div className="min-w-0 overflow-hidden">
-              <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-1 truncate">{kpi.label}</p>
-              <p className="text-kpi font-extrabold text-text-primary tabular-nums truncate" title={kpi.value.toString()}>{kpi.value}</p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-semibold text-secondary uppercase tracking-wider leading-snug">{kpi.label}</p>
+              <div className={`p-2 rounded-xl border flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
+                <Icon size={18} strokeWidth={2} className={kpi.iconColor} aria-hidden="true" />
+              </div>
             </div>
-            <div className={`p-2.5 rounded-xl border flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
-              <Icon size={18} strokeWidth={2} className={kpi.iconColor} aria-hidden="true" />
-            </div>
+            <p className="text-2xl font-extrabold text-text-primary tabular-nums leading-tight break-words" title={kpi.value.toString()}>{kpi.value}</p>
           </div>
         );
       })}

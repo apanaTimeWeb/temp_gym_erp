@@ -11,6 +11,7 @@ import {
   hashApiSecret,
   mintDeveloperApiSecret,
   normalizeKeyScopes,
+  resolveIntegrationStatus,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-domain/superadmin-integrations-management.domain';
 import {
   SuperadminIntegrationDuplicateKeyException,
@@ -146,5 +147,11 @@ describe('SuperadminIntegrationsManagement unit', () => {
     expect(md).toContain('Stripe \\| Pay Line2');
     expect(md).toContain('Active API Keys: 1');
     expect(md).not.toContain('SECRET_LABEL');
+  });
+
+  it('resolves disabled integrations to DISABLED instead of REVOKED (BUG-0052)', () => {
+    expect(resolveIntegrationStatus(false, { status: 'CONNECTED' })).toBe('DISABLED');
+    expect(resolveIntegrationStatus(true, { status: 'DEGRADED' })).toBe('DEGRADED');
+    expect(resolveIntegrationStatus(true, null)).toBe('CONNECTED');
   });
 });

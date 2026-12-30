@@ -68,6 +68,16 @@ describe('analytics-reports-cancellations contract & DI suite', () => {
     await expect(
       pipe.transform({ extra: 'x' }, { type: 'query', metatype: SuperadminCancellationsQueryDto }),
     ).rejects.toThrow();
+
+    const ragValid = (await pipe.transform(
+      { format: 'RAG' },
+      { type: 'query', metatype: SuperadminCancellationsQueryDto },
+    )) as SuperadminCancellationsQueryDto;
+    expect(ragValid.format).toBe('rag');
+
+    await expect(
+      pipe.transform({ format: 'xml' }, { type: 'query', metatype: SuperadminCancellationsQueryDto }),
+    ).rejects.toThrow();
   });
 
   it('exposes complete 8-state mock catalog matching ApiSuccess/ApiFailure contracts', () => {

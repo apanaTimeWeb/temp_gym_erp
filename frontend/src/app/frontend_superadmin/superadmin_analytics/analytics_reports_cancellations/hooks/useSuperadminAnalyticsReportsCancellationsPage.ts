@@ -7,9 +7,9 @@ import { useCallback, useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useUrlState } from '@/hooks/useUrlState';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminReportsCancellationsApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/api/superadmin_analytics_reports_cancellations.api';
@@ -35,13 +35,31 @@ function createCancellationsApiError(message: string): Error {
 
 /**
  * @description Coordinates URL search/plan/date filters and scoped server-backed cancellations report queries.
- * @dependencies Uses usePermissions, useUrlState, useDebouncedValue (300ms), superadminReportsCancellationsApi, and query keys.
- * @edge-case Retains previous rows only within the same actor/tenant scope and masks 5xx/SQL/stack failure messages.
+ * @dependencies Uses usePermissions, atomic next/navigation URL updates, useDebouncedValue (300ms), superadminReportsCancellationsApi, and query keys.
+ * @edge-case Clears search/plan/date atomically (BUG-0039), retains previous rows only within the same actor/tenant scope, and masks 5xx/SQL/stack failure messages.
  */
 export function useSuperadminAnalyticsReportsCancellationsPage() {
   const t = useTranslations('superadmin_analytics_reports');
   const { user } = usePermissions();
-  const { getParam, setParam } = useUrlState();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const getParam = useCallback(
+    (key: string, fallback = '') => searchParams.get(key) ?? fallback,
+    [searchParams],
+  );
+  const setParams = useCallback(
+    (updates: Record<string, string>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === '') next.delete(key);
+        else next.set(key, value);
+      }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
   const searchQuery = getParam('search', '');
   const planFilter = getParam('planFilter', SUPERADMIN_REPORT_FILTER_ALL);
   const rawPreset = getParam('preset', 'THIS_MONTH').trim().toUpperCase();
@@ -63,14 +81,16 @@ export function useSuperadminAnalyticsReportsCancellationsPage() {
     [scope],
   );
 
-  const setSearchQuery = useCallback((value: string) => setParam('search', value), [setParam]);
-  const setPlanFilter = useCallback((value: string) => setParam('planFilter', value), [setParam]);
+  const setSearchQuery = useCallback((value: string) => setParams({ search: value }), [setParams]);
+  const setPlanFilter = useCallback((value: string) => setParams({ planFilter: value }), [setParams]);
   const clearFilters = useCallback(() => {
-    setParam('search', '');
-    setParam('planFilter', SUPERADMIN_REPORT_FILTER_ALL);
-    setParam('startDate', '');
-    setParam('endDate', '');
-  }, [setParam]);
+    setParams({
+      search: '',
+      planFilter: SUPERADMIN_REPORT_FILTER_ALL,
+      startDate: '',
+      endDate: '',
+    });
+  }, [setParams]);
 
   const queryParams = useMemo(() => {
     const params: Record<string, string> = { preset };

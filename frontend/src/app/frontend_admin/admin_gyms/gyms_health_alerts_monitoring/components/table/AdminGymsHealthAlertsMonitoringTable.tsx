@@ -82,7 +82,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
       <th
         scope="col"
         aria-sort={active ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-        className={`px-4 py-3 ${key === 'severity' ? 'sticky start-0 z-10 bg-input border-e border-border' : ''}`}
+        className={`px-4 py-3 ${key === 'severity' ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''}`}
       >
         <button
           type="button"
@@ -104,7 +104,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
 
   return (
     <section className="rounded-2xl border border-border bg-card shadow-card overflow-hidden" aria-label={t('gym-health-alerts.admin_gym_health_alerts_table.text_b969680a49')}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 bg-surface-highlight">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 bg-floating">
         <p className="text-sm text-secondary" aria-live="polite" data-testid="gym-health-alerts-monitoring-gym-health-alerts-monitoring-table-live-region">{t('gym-health-alerts.admin_gym_health_alerts_table.paginationSummary', { start: startRecord, end: endRecord, total: sortedAlerts.length })}</p>
         <label className="flex items-center gap-2 text-sm text-secondary">{t('gym-health-alerts.admin_gym_health_alerts_table.rowsPerPage')}
           <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="min-h-11 rounded-md border border-border bg-input px-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('gym-health-alerts.admin_gym_health_alerts_table.rowsPerPage')} data-testid="gym-health-alerts-monitoring-gym-health-alerts-monitoring-table-set-page-size">
@@ -113,8 +113,8 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
         </label>
       </div>
       <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table className="w-full min-w-200 text-start border-collapse" data-admin-responsive-table>
-          <thead className="sticky top-0 z-10 bg-input">
+        <table className="w-full md:min-w-200 text-start border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start" data-admin-responsive-table>
+          <thead className="sticky top-0 z-10 bg-floating">
             <tr className="border-b border-border text-xs uppercase tracking-wider text-secondary">
               {renderSortHeader('severity', t('gym-health-alerts.admin_gym_health_alerts_table.text_de314fa0c9'))}
               {renderSortHeader('title', t('gym-health-alerts.admin_gym_health_alerts_table.text_b969680a49'))}
@@ -129,16 +129,18 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
               const href = resolveActionUrl(alert.actionKey);
               return (
                 <tr key={alert.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
-                  <td className="sticky start-0 bg-card border-e border-border px-5 py-4">
-                    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold uppercase ${GYM_HEALTH_ALERT_SEVERITY_STYLES[alert.severity]}`} data-testid={`admin_gym_health_alerts-admin_gym_health_alerts-table-severity-${alert.id}`}>{t(GYM_HEALTH_ALERT_SEVERITY_LABEL_KEYS[alert.severity])}</span>
+                  <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-5 py-4">
+                    <span className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold uppercase ${GYM_HEALTH_ALERT_SEVERITY_STYLES[alert.severity]}`} data-testid={`admin_gym_health_alerts-admin_gym_health_alerts-table-severity-${alert.id}`}>{t(GYM_HEALTH_ALERT_SEVERITY_LABEL_KEYS[alert.severity])}</span>
                   </td>
                   <td className="px-4 py-4">
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-sm font-semibold text-text-primary">{alert.title}</p>
-                      <CopyButton text={alert.title} label={alert.title} />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-semibold text-text-primary">{alert.title}</p>
+                        <CopyButton text={alert.title} label={alert.title} />
+                      </div>
+                      <p className="text-xs text-secondary">{alert.description}</p>
+                      <p className="text-xs text-secondary">{alert.metric} {t('gym-health-alerts.admin_gym_health_alerts_table.text_e7d139364f')}{' '}{alert.threshold}</p>
                     </div>
-                    <p className="mt-1 text-xs text-secondary">{alert.description}</p>
-                    <p className="mt-1 text-xs text-secondary">{alert.metric} {t('gym-health-alerts.admin_gym_health_alerts_table.text_e7d139364f')}{alert.threshold}</p>
                   </td>
                   <td className="px-4 py-4 text-sm text-text-primary">
                     <Link
@@ -158,7 +160,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
           </tbody>
         </table>
       </div>
-      <nav aria-label={t('gym-health-alerts.admin_gym_health_alerts_table.paginationNavigation')} className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-3 bg-surface-highlight">
+      <nav aria-label={t('gym-health-alerts.admin_gym_health_alerts_table.paginationNavigation')} className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-3 bg-floating">
         <button type="button" disabled={activePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="min-h-11 min-w-11 inline-flex items-center gap-1 rounded-md border border-border px-3 text-sm text-text-primary disabled:cursor-not-allowed disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="gym-health-alerts-monitoring-gym-health-alerts-monitoring-table-set-page"><ChevronLeft size={16} aria-hidden="true" />{t('gym-health-alerts.admin_gym_health_alerts_table.previousPage')}</button>
         <span className="min-w-20 text-center text-sm text-secondary" aria-live="polite" data-testid="gym-health-alerts-monitoring-gym-health-alerts-monitoring-table-live-region-2">{t('gym-health-alerts.admin_gym_health_alerts_table.pageSummary', { page: activePage, pages: totalPages })}</span>
         <button type="button" disabled={activePage >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} className="min-h-11 min-w-11 inline-flex items-center gap-1 rounded-md border border-border px-3 text-sm text-text-primary disabled:cursor-not-allowed disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="gym-health-alerts-monitoring-gym-health-alerts-monitoring-table-set-page-2">{t('gym-health-alerts.admin_gym_health_alerts_table.nextPage')}<ChevronRight size={16} aria-hidden="true" /></button>

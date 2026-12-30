@@ -8,6 +8,8 @@ import { validate } from 'class-validator';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
+
 import {
   buildRevenueDateWindow,
   computeRevenueTrend,
@@ -22,7 +24,6 @@ import {
 import { createRevenueReportHarness } from '@/backend-admin/admin-modules/admin-finance/finance-revenue-report/revenue-report-tests/harness/finance-revenue-report.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
 
 const GYM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const BR_ID = '11111111-1111-4111-8111-111111111111';
@@ -33,15 +34,6 @@ const ACTOR: AuthenticatedActor = {
   deviceSessionId: '55555555-5555-4555-8555-555555555551',
   permVersion: 1,
 };
-
-function makeRes(): { res: Response; headers: Record<string, string> } {
-  const headers: Record<string, string> = {};
-  const res = {
-    status: jest.fn(() => res),
-    setHeader: jest.fn((k: string, v: string) => { headers[k] = v; return res; }),
-  } as unknown as Response;
-  return { res, headers };
-}
 
 describe('finance-revenue-report Service & Controller', () => {
   it('validates date windows and computes canonical UP/DOWN/FLAT trends', () => {
@@ -83,8 +75,7 @@ describe('finance-revenue-report Service & Controller', () => {
     ]);
     h.readRepo.listBranchReferences.mockResolvedValue([{ id: BR_ID, name: 'Downtown Main', code: 'B1' }]);
 
-    const r1 = makeRes();
-    const res1 = await h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r1.res);
+    const res1 = await h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' });
     const typed = res1 as Exclude<typeof res1, string>;
     expect(typed.data.revenueByGym[0]?.revenueMinor).toBe('180000');
     expect(typed.data.revenueByGym[0]?.expensesMinor).toBe('80000');
@@ -95,10 +86,11 @@ describe('finance-revenue-report Service & Controller', () => {
     expect(typed.data.monthlyRevenue[0]?.profitMinor).toBe('100000');
     expect(typed.data.kpis.netProfitMinor).toBe('100000');
 
-    const r2 = makeRes();
-    const rag = await h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', format: 'rag' }, r2.res);
+    const rag = await h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', format: 'rag' });
     expect(h.readRepo.fetchRevenueByGym).toHaveBeenCalledTimes(1);
-    expect(r2.headers['Content-Type']).toBe('text/markdown; charset=utf-8');
+    const ragMapper = Reflect.getMetadata(RAG_RESPONSE_METADATA_KEY, h.queryController.fetchRevenueReport) as ((v: unknown) => string) | undefined;
+    expect(typeof ragMapper).toBe('function');
+    expect(ragMapper?.(res1)).toContain('# Revenue Report (INR)');
     expect(rag as string).toContain('# Revenue Report (INR)');
     expect(rag as string).toContain('UPI=120000(2), CASH=80000(1)');
 
@@ -108,15 +100,14 @@ describe('finance-revenue-report Service & Controller', () => {
 
   it('rejects unauthenticated (401), foreign branch (404), and masks unexpected query errors (500)', async () => {
     const h = createRevenueReportHarness(GYM_ID, REQ_ID);
-    const r = makeRes();
-    await expect(h.queryController.fetchRevenueReport(undefined, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(RevenueReportUnauthenticatedException);
+    await expect(h.queryController.fetchRevenueReport(undefined, { from: '2026-12-01', to: '2026-12-31' })).rejects.toThrow(RevenueReportUnauthenticatedException);
     await expect(h.queryController.listBranchReferences(undefined)).rejects.toThrow(RevenueReportUnauthenticatedException);
 
     h.readRepo.existsBranch.mockResolvedValueOnce(false);
-    await expect(h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', branchId: BR_ID }, r.res)).rejects.toThrow(RevenueReportBranchNotFoundException);
+    await expect(h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31', branchId: BR_ID })).rejects.toThrow(RevenueReportBranchNotFoundException);
 
     h.readRepo.fetchRevenueByGym.mockRejectedValueOnce(new Error('pg fail'));
-    await expect(h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' }, r.res)).rejects.toThrow(RevenueReportQueryFailedException);
+    await expect(h.queryController.fetchRevenueReport(ACTOR, { from: '2026-12-01', to: '2026-12-31' })).rejects.toThrow(RevenueReportQueryFailedException);
     expect(new RevenueReportQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
   });
 

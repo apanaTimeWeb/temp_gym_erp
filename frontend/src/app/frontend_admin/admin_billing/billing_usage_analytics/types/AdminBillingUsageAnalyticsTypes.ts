@@ -10,8 +10,26 @@ export interface AdminUsageHistoryPoint {
   smsUsed: number;
 }
 
+export interface AdminUsagePlanCatalogItem {
+  id: string;
+  code: string;
+  name: string;
+  planTier: AdminUsagePlanTierName;
+  billingCycle: string;
+  priceMinor: number;
+  priceMinorString?: string;
+  currency: string;
+  memberLimit: number;
+  staffLimit: number;
+  branchLimit: number;
+  storageLimitGb: number;
+  isCurrent: boolean;
+}
+
 export interface AdminUsageData {
   tenantId: string;
+  planId?: string;
+  planCode?: string;
   planName: string;
   planTier: AdminUsagePlanTierName;
   billingCycleEnd: string;
@@ -32,6 +50,7 @@ export interface AdminUsageData {
   apiCallsToday: number;
   apiCallsLimit: number;
   usageHistory: AdminUsageHistoryPoint[];
+  plans?: AdminUsagePlanCatalogItem[];
 }
 
 export interface AdminUsageMetric {
@@ -44,10 +63,15 @@ export interface AdminUsageMetric {
 }
 
 export interface AdminUsagePlanTier {
+  id?: string;
   name: string;
   nameKey: string;
+  displayName?: string;
   price: number;
+  currency?: string;
+  billingCycle?: string;
   features: readonly string[];
+  featureLabels?: readonly string[];
   isCurrent: boolean;
 }
 

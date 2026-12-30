@@ -92,14 +92,14 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-sm max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
             <thead>
-              <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+              <tr className="sticky top-0 z-10 bg-floating border-b border-border">
                 {HEADER_KEYS.map((h, hIdx) => {
                   const field = sortableFields[h];
                   const ariaSort = field !== sortKey ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
                   const isFirst = hIdx === 0;
-                  return <th key={h} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${isFirst ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''}`}>
+                  return <th key={h} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${isFirst ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''}`}>
                     {field ? <button type="button" onClick={() => activateSort(field)} className="min-h-11 inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(h)} data-testid="blacklist-management-blacklist-management-cross-gym-view-button">{t(h)}<ArrowUpDown size={14} aria-hidden="true" /></button> : t(h)}
                   </th>;
                 })}
@@ -118,7 +118,7 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
                         >
                           {m.memberName}
                         </Link>
-                        <p className="text-xs text-secondary">{t('blacklist.admin_blacklist_cross_gym_view.text_d789a1e992')}{m.memberId}</p>
+                        <p className="text-xs text-secondary break-all">{t('blacklist.admin_blacklist_cross_gym_view.text_d789a1e992')}{' '}{m.memberId}</p>
                       </div>
                       <CopyButton text={m.memberId || m.memberName} label={t('admin_members_blacklist_management_links.copyMemberId')} />
                     </div>
@@ -142,9 +142,9 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
                   </td>
                   <td className="px-4 py-3 text-sm text-secondary">{m.blacklistedBy}</td>
                   <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
-                  <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${m.isActive ? 'bg-success-bg text-success-text' : 'bg-surface-highlight text-secondary'}`} data-testid="blacklist-management-blacklist-management-cross-gym-view-status-badge">{m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}</span></td>
+                  <td className="px-4 py-3"><span className={`inline-flex w-fit rounded-full px-2 py-1 text-xs font-semibold ${m.isActive ? 'bg-success-bg text-success-text' : 'bg-input text-secondary'}`} data-testid="blacklist-management-blacklist-management-cross-gym-view-status-badge">{m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}</span></td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
+                    <div className="flex items-center gap-1 opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
                       <button type="button"
                         onClick={() => propagateToAllBranches(m.id, m.memberName)}
                         disabled={propagating || !m.isActive}

@@ -10,6 +10,7 @@ import {
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import { buildHrPerfWindow } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-domain/admin-hr-performance-analytics.domain';
@@ -19,7 +20,7 @@ import { buildHrPerfHarness } from '@/backend-admin/admin-modules/admin-hr/hr-pe
 import type { HrPerfHarness } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-tests/harness/hr-performance-analytics.harness';
 import type { HrPerfResult } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-types/admin-hr-performance-analytics.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
+import { AdminHrPerformanceAnalyticsQueryController } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-controllers/admin-hr-performance-analytics-query.controller';
 
 const ACTOR: AuthenticatedActor = {
   userId: '99999999-9999-4999-8999-999999999991',
@@ -77,11 +78,9 @@ describe('AdminHrPerformanceAnalyticsQueryService & Controller', () => {
   });
 
   it('computes honest performance metrics without fake rating/membersAdded and caches hit', async () => {
-    const res = { setHeader: jest.fn() } as unknown as Response;
     const result = (await harness.controller.fetchStaffPerformance(
       ACTOR,
       { branchId: 'all', period: 'THIS_MONTH' },
-      res,
     )) as HrPerfResult;
 
     expect(result.success).toBe(true);
@@ -110,18 +109,16 @@ describe('AdminHrPerformanceAnalyticsQueryService & Controller', () => {
     expect(buildHrPerfWindow('THIS_QUARTER', 'Asia/Kolkata', now)).toMatchObject({ startDate: '2026-10-01', endDate: '2026-12-31' });
   });
 
-  it('supports ?format=rag Markdown projection with text/markdown content type', async () => {
-    const res = { setHeader: jest.fn() } as unknown as Response;
-    const md = (await harness.controller.fetchStaffPerformance(ACTOR, { format: 'rag' }, res)) as string;
-    expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+  it('supports ?format=rag Markdown projection via @RagResponse decorator', async () => {
+    const md = (await harness.controller.fetchStaffPerformance(ACTOR, { format: 'rag' })) as string;
+    expect(Reflect.getMetadata(RAG_RESPONSE_METADATA_KEY, AdminHrPerformanceAnalyticsQueryController.prototype.fetchStaffPerformance)).toBeDefined();
     expect(md).toContain('# Staff Performance Analytics (3 staff)');
     expect(md).toContain('rating=4.5/5(n=2) membersAdded=3');
     expect(md).toContain('rating=N/A membersAdded=0');
   });
 
   it('rejects unauthenticated caller with 401 and foreign/missing branch with 404', async () => {
-    const res = { setHeader: jest.fn() } as unknown as Response;
-    await expect(harness.controller.fetchStaffPerformance(undefined, {}, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(harness.controller.fetchStaffPerformance(undefined, {})).rejects.toBeInstanceOf(UnauthorizedException);
     harness.readRepo.existsBranch.mockResolvedValueOnce(false);
     await expect(
       harness.service.fetchStaffPerformance({ branchId: '33333333-3333-4333-8333-333333333333' }),

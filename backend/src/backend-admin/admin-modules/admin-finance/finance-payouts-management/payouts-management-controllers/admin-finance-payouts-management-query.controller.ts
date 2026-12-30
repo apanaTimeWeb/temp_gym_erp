@@ -30,11 +30,8 @@ import {
 import { AdminFinancePayoutsManagementQueryService } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-services/admin-finance-payouts-management-query.service';
 
 import type {
-  PayoutDetailResult,
-  PayoutsKpiResult,
   PayoutsKpiWire,
   PayoutsListResult,
-  PayoutsPnlResult,
   PayoutWire,
   PnLEntryWire,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-types/admin-finance-payouts-management.types';
@@ -69,9 +66,9 @@ export class AdminFinancePayoutsManagementQueryController {
   async fetchPnL(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: AdminPayoutsPnlQueryDto,
-  ): Promise<PayoutsPnlResult> {
+  ): Promise<PnLEntryWire[]> {
     if (!actor) throw new PayoutsUnauthenticatedException();
-    return this.queryService.fetchPnL(query);
+    return (await this.queryService.fetchPnL(query)).data;
   }
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
@@ -82,9 +79,9 @@ export class AdminFinancePayoutsManagementQueryController {
   async fetchKpis(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: AdminPayoutsKpisQueryDto,
-  ): Promise<PayoutsKpiResult> {
+  ): Promise<PayoutsKpiWire> {
     if (!actor) throw new PayoutsUnauthenticatedException();
-    return this.queryService.fetchKpis(query);
+    return (await this.queryService.fetchKpis(query)).data;
   }
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
@@ -96,8 +93,8 @@ export class AdminFinancePayoutsManagementQueryController {
   async fetchPayoutById(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('id') id: string,
-  ): Promise<PayoutDetailResult> {
+  ): Promise<PayoutWire> {
     if (!actor) throw new PayoutsUnauthenticatedException();
-    return this.queryService.fetchPayoutById(id);
+    return (await this.queryService.fetchPayoutById(id)).data;
   }
 }

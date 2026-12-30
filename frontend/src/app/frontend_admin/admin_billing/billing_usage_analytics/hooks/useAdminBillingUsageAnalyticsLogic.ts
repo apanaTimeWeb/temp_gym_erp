@@ -12,7 +12,7 @@ import { AdminUsageApi } from '@/app/frontend_admin/admin_billing/billing_usage_
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsConfirm';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/state/useAdminBillingUsageAnalyticsToastStore';
 import { PLAN_TIERS, USAGE_WARNING_THRESHOLD, USAGE_CRITICAL_THRESHOLD } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/constants/AdminBillingUsageAnalyticsConstants';
-import type { AdminUsageData, AdminUsageMetric } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/types/AdminBillingUsageAnalyticsTypes';
+import type { AdminUsageData, AdminUsageMetric, AdminUsagePlanTier } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/types/AdminBillingUsageAnalyticsTypes';
 import { useAdminUsageMutations } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsMutations';
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsIdempotencyIntentStore';
 import { extractSafeUsageErrorMessage } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsSafeError';
@@ -65,10 +65,38 @@ export function useAdminUsageLogic() {
     ];
   }, [data, t]);
 
+  const planTiers = useMemo<AdminUsagePlanTier[]>(() => {
+    if (data?.plans && data.plans.length > 0) {
+      return data.plans.map((plan) => {
+        const featureLabels: string[] = [
+          `${plan.branchLimit.toLocaleString()} ${t('usage.admin_usage_main.auto_unitBranches')}`,
+          `${plan.memberLimit.toLocaleString()} ${t('usage.admin_usage_main.auto_unitMembers')}`,
+          `${plan.staffLimit.toLocaleString()} ${t('usage.admin_usage_main.auto_staffSeats')}`,
+        ];
+        if (plan.storageLimitGb > 0) {
+          featureLabels.push(`${plan.storageLimitGb} ${t('usage.admin_usage_main.auto_unitGb')}`);
+        }
+        return {
+          id: plan.id,
+          name: plan.planTier,
+          nameKey: `usage.AdminUsagePlans.${plan.planTier.toLowerCase()}.name`,
+          displayName: plan.name,
+          price: plan.priceMinor,
+          currency: plan.currency,
+          billingCycle: plan.billingCycle,
+          features: [],
+          featureLabels,
+          isCurrent: plan.isCurrent || plan.id === data.planId || plan.planTier === data.planTier,
+        };
+      });
+    }
+    return PLAN_TIERS.map((plan) => ({ ...plan, isCurrent: plan.name === data?.planTier }));
+  }, [data, t]);
+
   const requestUpgrade = async (planName: string): Promise<void> => {
     // Only known strictly higher tiers may submit an upgrade intent; server remains authoritative.
-    const currentIndex = PLAN_TIERS.findIndex((plan) => plan.name === data?.planTier);
-    const targetIndex = PLAN_TIERS.findIndex((plan) => plan.name === planName);
+    const currentIndex = planTiers.findIndex((plan) => plan.isCurrent);
+    const targetIndex = planTiers.findIndex((plan) => plan.name === planName);
     if (!data || currentIndex < 0 || targetIndex <= currentIndex || upgradeInFlightRef.current) return;
     upgradeInFlightRef.current = true;
     const intentId = `upgrade-request:${planName}`;
@@ -97,7 +125,7 @@ export function useAdminUsageLogic() {
   return {
     data: data ?? null,
     metrics,
-    planTiers: PLAN_TIERS.map((plan) => ({ ...plan, isCurrent: plan.name === data?.planTier })),
+    planTiers,
     status: query.status,
     isFetching: query.isFetching,
     error: query.error ? extractSafeUsageErrorMessage(query.error, t('usage.admin_usage_main.loadError')) : '',

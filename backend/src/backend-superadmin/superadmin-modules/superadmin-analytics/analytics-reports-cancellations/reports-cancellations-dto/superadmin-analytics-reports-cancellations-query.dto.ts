@@ -54,4 +54,12 @@ export class SuperadminCancellationsQueryDto {
   @IsString()
   @MaxLength(60)
   plan?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

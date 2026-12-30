@@ -31,6 +31,17 @@ export function SuperadminAnalyticsReportsCenterRevenueTab({
     return <SuperadminAnalyticsReportsCenterEmptyState />;
   }
 
+  const currencyCode = currency.trim().toUpperCase();
+  const fractionDigits = (() => {
+    if (!/^[A-Z]{3}$/.test(currencyCode)) return 2;
+    try {
+      return new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode }).resolvedOptions().maximumFractionDigits ?? 2;
+    } catch {
+      return 2;
+    }
+  })();
+  const minorDivisor = 10 ** fractionDigits;
+
   const revenueChartOptions = {
     chart: { type: 'area' as const, toolbar: { show: false }, background: 'transparent' },
     colors: [CHART_COLORS.PRIMARY, CHART_COLORS.DANGER],
@@ -40,6 +51,7 @@ export function SuperadminAnalyticsReportsCenterRevenueTab({
     },
     dataLabels: { enabled: false },
     stroke: { curve: 'smooth' as const, width: 2 },
+    markers: { size: revenueData.length === 1 ? 5 : 3, strokeWidth: 2, hover: { size: 6 } },
     xaxis: {
       categories: revenueData.map((row) => row.month),
       axisBorder: { show: false },
@@ -57,14 +69,21 @@ export function SuperadminAnalyticsReportsCenterRevenueTab({
       labels: { colors: CHART_COLORS.TEXT_SECONDARY },
       position: 'top' as const,
       horizontalAlign: 'left' as const,
+      itemMargin: { horizontal: 12 },
+      markers: { offsetX: -4 },
     },
     theme: { mode: theme },
-    tooltip: { theme },
+    tooltip: {
+      theme,
+      y: {
+        formatter: (value: number) => formatCurrency(Math.round(value * minorDivisor), currency, locale),
+      },
+    },
   };
 
   const revenueChartSeries = [
-    { name: t('ui.table_monthly_income'), data: revenueData.map((row) => row.mrr) },
-    { name: t('ui.lost_income_4be3f735'), data: revenueData.map((row) => row.cancelledRevenue) },
+    { name: t('ui.table_monthly_income'), data: revenueData.map((row) => row.mrr / minorDivisor) },
+    { name: t('ui.lost_income_4be3f735'), data: revenueData.map((row) => row.cancelledRevenue / minorDivisor) },
   ];
 
   const headers = [

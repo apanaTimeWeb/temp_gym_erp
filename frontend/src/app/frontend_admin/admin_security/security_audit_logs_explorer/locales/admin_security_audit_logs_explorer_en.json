@@ -38,8 +38,8 @@
       "auto_severity": "Severity"
     },
     "admin_audit_logs_toolbar": {
-      "text_70dcc312af": "Search is handled by the backend contract when supported...",
-      "text_30c9e16a86": "Audit log free-text search is not part of the supplied contract",
+      "text_70dcc312af": "Filter by actor ID...",
+      "text_30c9e16a86": "Filter audit logs by actor ID",
       "text_44e196a029": "All Actors",
       "text_902f1999fb": "All Actions",
       "text_235465db3e": "All Entities",

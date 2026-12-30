@@ -26,6 +26,7 @@ interface SuperadminAuditComplianceGlobalAuditFiltersProps {
   setSearch: (value: string) => void;
   setSeverityFilter: (value: AuditSeverityFilter) => void;
   setActorTypeFilter: (value: AuditActorFilter) => void;
+  onResetFilters?: () => void;
 }
 
 export default function SuperadminAuditComplianceGlobalAuditOverviewFilters(
@@ -39,7 +40,7 @@ export default function SuperadminAuditComplianceGlobalAuditOverviewFilters(
   );
 
   return (
-    <div className="flex flex-col items-stretch justify-between gap-4 border-b border-border bg-surface-hover p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-stretch justify-between gap-4 border-b border-border bg-floating p-4 sm:flex-row sm:items-center">
       <div className="relative w-full max-w-md">
         <Search
           size={18}
@@ -99,9 +100,13 @@ export default function SuperadminAuditComplianceGlobalAuditOverviewFilters(
           <button
             type="button"
             onClick={() => {
-              props.setSearch('');
-              props.setSeverityFilter(SUPERADMIN_AUDIT_FILTER_ALL);
-              props.setActorTypeFilter(SUPERADMIN_AUDIT_FILTER_ALL);
+              if (props.onResetFilters) {
+                props.onResetFilters();
+              } else {
+                props.setSearch('');
+                props.setSeverityFilter(SUPERADMIN_AUDIT_FILTER_ALL);
+                props.setActorTypeFilter(SUPERADMIN_AUDIT_FILTER_ALL);
+              }
             }}
             className="min-h-11 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-secondary hover:bg-input hover:text-danger-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >

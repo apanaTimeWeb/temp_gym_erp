@@ -4,6 +4,7 @@
 import {
   PLATFORM_PERMISSION_CATALOG,
   PLATFORM_ROLE_CATALOG,
+  PLATFORM_ROLE_PERMISSION_GRANTS,
 } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-constants/superadmin-team-management.constants';
 
 import type { EntityManager } from 'typeorm';
@@ -26,5 +27,20 @@ export async function syncPlatformRbacCatalog(manager: EntityManager): Promise<v
        ON CONFLICT ("permission_key") WHERE "deleted_at" IS NULL DO NOTHING`,
       [perm.key, perm.description],
     );
+  }
+
+  for (const grant of PLATFORM_ROLE_PERMISSION_GRANTS) {
+    for (const permissionKey of grant.permissionKeys) {
+      await manager.query(
+        `INSERT INTO "platform_role_permissions" ("role_id", "permission_id")
+         SELECT r."id", p."id"
+         FROM "platform_roles" r
+         CROSS JOIN "platform_permissions" p
+         WHERE r."code" = $1 AND r."deleted_at" IS NULL
+           AND p."permission_key" = $2 AND p."deleted_at" IS NULL
+         ON CONFLICT ("role_id", "permission_id") DO NOTHING`,
+        [grant.roleCode, permissionKey],
+      );
+    }
   }
 }

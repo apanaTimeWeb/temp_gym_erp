@@ -26,7 +26,7 @@ export class AdminBillingUsageAnalyticsWriteRepository {
       SELECT "id"
       FROM "platform_saas_plans"
       WHERE "is_active" = true AND "is_public" = true AND "deleted_at" IS NULL
-        AND UPPER("code") LIKE $1
+        AND (UPPER("code") LIKE $1 OR UPPER("name") LIKE $1)
       ORDER BY "price_minor" ASC, "id" ASC
       LIMIT 1
     `;

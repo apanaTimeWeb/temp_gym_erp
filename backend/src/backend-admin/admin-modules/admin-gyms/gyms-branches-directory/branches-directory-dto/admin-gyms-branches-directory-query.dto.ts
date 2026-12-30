@@ -91,4 +91,14 @@ export class AdminGymsBranchesDirectoryQueryDto {
   @IsOptional()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag' = 'json';
+
+  /** Optional consumer caller tag passed by sibling Admin reference pickers (members, reports, hr). */
+  @ApiPropertyOptional({
+    enum: ['members', 'reports', 'hr'],
+    description: 'Optional consumer hint passed by Admin reference selectors.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => normalizeEmptyToUndefined(value))
+  @IsIn(['members', 'reports', 'hr'])
+  consumer?: 'members' | 'reports' | 'hr';
 }

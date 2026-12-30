@@ -51,9 +51,9 @@ export function SuperadminDashboardOverviewRecentOnboards({ recentOnboards }: Su
                 data-testid={`superadmin_dashboard-recent-onboards-${tenant.id}-open`}
                 className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-page p-4 text-start hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
               >
-                <div className="min-w-0 flex-1">
-                  <Tooltip content={superadminDashboardDisplayValue(tenant.name)}><h3 className="text-sm font-semibold text-text-primary truncate">{superadminDashboardDisplayValue(tenant.name)}</h3></Tooltip>
-                  <Tooltip content={superadminDashboardDisplayValue(tenant.ownerName)}><p className="text-xs text-text-secondary mt-1 truncate">{superadminDashboardDisplayValue(tenant.ownerName)}</p></Tooltip>
+                <div className="min-w-0 flex-1 flex flex-col items-start gap-1">
+                  <Tooltip content={superadminDashboardDisplayValue(tenant.name)} className="max-w-full"><h3 className="text-sm font-semibold text-text-primary truncate max-w-full">{superadminDashboardDisplayValue(tenant.name)}</h3></Tooltip>
+                  <Tooltip content={superadminDashboardDisplayValue(tenant.ownerName)} className="max-w-full"><p className="text-xs text-text-secondary truncate max-w-full">{superadminDashboardDisplayValue(tenant.ownerName)}</p></Tooltip>
                 </div>
                 <div className="ms-2 text-end flex flex-col items-end shrink-0">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${planClass}`}>

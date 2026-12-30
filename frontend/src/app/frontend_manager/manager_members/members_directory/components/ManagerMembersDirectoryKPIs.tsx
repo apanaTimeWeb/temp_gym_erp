@@ -43,7 +43,7 @@ export default function ManagerMembersDirectoryKPIs() {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
       {MANAGER_MEMBERS_DIRECTORY_KPI_CONFIG.map((s) => {
         const targetStatus = kpiFilterStatusMap[s.key] || 'All';
         const isActive = statusFilter === targetStatus;
@@ -64,7 +64,7 @@ export default function ManagerMembersDirectoryKPIs() {
             }`}
           >
             <div className="relative min-w-0 flex-1">
-              <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider break-words">{t(s.labelKey)}</p>
+              <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider">{t(s.labelKey)}</p>
               {isPending ? (
                 <div aria-label={t("COPY_LOADING")} className="h-7 w-16 rounded bg-skeleton-base motion-safe:animate-pulse mt-1.5" />
               ) : isError || !stats ? (
@@ -88,7 +88,7 @@ export default function ManagerMembersDirectoryKPIs() {
         aria-label={t('COPY_FILTER_BLACKLISTED')}
       >
         <div className="relative min-w-0 flex-1">
-          <p className="text-xs text-danger-text font-semibold uppercase tracking-wider break-words">{t('COPY_BLACKLISTED')}</p>
+          <p className="text-xs text-danger-text font-semibold uppercase tracking-wider">{t('COPY_BLACKLISTED')}</p>
           {isPending ? (
             <div aria-label={t("COPY_LOADING")} className="h-7 w-16 rounded bg-skeleton-base motion-safe:animate-pulse mt-1.5" />
           ) : isError || !stats ? (

@@ -48,7 +48,7 @@ export default function AdminReportsCrossDomainOverviewBranchBenchmarks({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-xs font-bold text-text-primary">{branch.name}</span>
-                <span className="shrink-0 text-xs font-semibold text-success-text tabular-nums">
+                <span className={`shrink-0 text-xs font-semibold tabular-nums ${branch.profitMarginPercent >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
                   {t('branches.netMargin', { percent: formatAdminReportsPercent(branch.profitMarginPercent, locale) })}
                 </span>
               </div>
@@ -68,7 +68,7 @@ export default function AdminReportsCrossDomainOverviewBranchBenchmarks({
               </div>
               <div className="flex flex-wrap items-center justify-between gap-1 border-t border-border pt-1.5 text-xs text-secondary tabular-nums">
                 <span>{t('branches.activeMembers', { count: formatAdminReportsCount(branch.activeMembers, locale) })}</span>
-                <span className="font-medium text-success-text">
+                <span className={`font-medium ${branch.netGrowth >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
                   {t('branches.newGrowth', { count: formatAdminReportsCount(branch.netGrowth, locale, true) })}
                 </span>
                 <span>{t('branches.occupancyCap', { percent: formatAdminReportsPercent(branch.occupancyPercent, locale) })}</span>

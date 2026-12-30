@@ -60,11 +60,11 @@ export default function AdminSalesAnalyticsMembershipReport() {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden" aria-busy="true" aria-label={t('sales.admin_sales_membership_report.text_a873abb3d3')}>
         <div className="max-h-160 overflow-x-auto overflow-y-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
-            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-sm">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
               <tr>
                 {sortableColumns.map(({ key, label }, idx) => (
-                  <th key={key} scope="col" className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''}`}>
+                  <th key={key} scope="col" className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''}`}>
                     {label}
                   </th>
                 ))}
@@ -118,15 +118,15 @@ export default function AdminSalesAnalyticsMembershipReport() {
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="max-h-160 overflow-x-auto overflow-y-auto">
-        <table data-admin-responsive-table className="w-full min-w-200 text-sm">
-          <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-sm max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead className="sticky top-0 z-10 bg-floating border-b border-border">
             <tr>
               {sortableColumns.map(({ key, label }, idx) => (
                 <th
                   key={key}
                   scope="col"
                   aria-sort={sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''}`}
+                  className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''}`}
                 >
                   <button
                     type="button"
@@ -183,8 +183,8 @@ export default function AdminSalesAnalyticsMembershipReport() {
                 </tr>
               );
             })}
-            <tr className="border-t-2 border-border bg-surface-highlight font-semibold">
-              <td className="px-4 py-3 text-sm text-text-primary sticky start-0 bg-surface-highlight border-e border-border">
+            <tr className="border-t-2 border-border bg-floating font-semibold">
+              <td className="px-4 py-3 text-sm text-text-primary sticky start-0 bg-floating border-e border-border">
                 {t('sales.admin_sales_membership_report.text_b25928c699')}
               </td>
               <td className="px-4 py-3 text-sm tabular-nums text-text-primary whitespace-nowrap">

@@ -40,7 +40,9 @@ export function SuperadminAnalyticsDashboardSecondaryMetrics({
             <p className="mt-2 border-t border-border pt-2.5 text-xs font-medium text-text-secondary">
               {metric.helperValue
                 ? `${t(metric.helperKey)} ${metric.helperValue}${t('ui.x_cedfd68')}`
-                : t(metric.helperKey)}
+                : metric.key === 'cac'
+                  ? `${t(metric.helperKey)} —`
+                  : t(metric.helperKey)}
             </p>
           </article>
         );

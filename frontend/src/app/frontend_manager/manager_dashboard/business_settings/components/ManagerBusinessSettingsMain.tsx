@@ -100,7 +100,7 @@ export default function ManagerBusinessSettingsMain() {
       <div data-testid="manager_settings-managersettingsmain-tablist" className="flex max-w-full overflow-x-auto rounded-xl bg-input p-1" role="tablist" aria-label={t('COPY_MANAGER_BUSINESS_SETTINGS_SECTIONS')}>
         {MANAGER_BUSINESS_SETTINGS_TABS.map((tab, mapIndex) => (
           <button
-            className={`min-h-11 min-w-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+            className={`min-h-11 min-w-11 shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-medium motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
               activeTab === tab.id ? 'bg-card text-primary-text shadow-card' : 'text-text-secondary hover:bg-surface-hover hover:text-primary-text'
             }`}
             data-testid={`manager_settings-settings-managersettingsmain-button-app-settings-${mapIndex}`}
@@ -148,7 +148,7 @@ export default function ManagerBusinessSettingsMain() {
                 type="submit"
                 disabled={isSubmitting || saving}
                 aria-busy={isSubmitting || saving}
-                className="flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                className="flex min-h-11 min-w-32 shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               >
                 {isSubmitting || saving ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Save size={18} strokeWidth={2} aria-hidden="true" />}
                 {isSubmitting || saving ? t('TEXT_SAVING') : t('TEXT_SAVE_SETTINGS')}

@@ -47,10 +47,11 @@ export default function ManagerStoreOrderManagementOrderTable() {
   } = useManagerStoreProductsLogic();
 
   const handlePrint = (o: Order) => {
+    const receiptRef = o.orderNumber?.trim() || `ORD-${o.id}`;
     setPrintData({ 
       gymName: GYM_DETAILS.name, 
       gymPhone: GYM_DETAILS.phone, 
-      receiptNo: `ORD-${o.id}`, 
+      receiptNo: receiptRef, 
       date: ManagerStoreProductsFormatDate(o.createdAt, locale), 
       customerName: t('COPY_CUSTOMER'), 
       items: (o.items || []).map((i) => ({ 
@@ -83,7 +84,8 @@ export default function ManagerStoreOrderManagementOrderTable() {
       return `- ${name}\n  ${i.qty} x ${ManagerStoreProductsFormatCurrency(i.price, ManagerEnvConfig.currencyCode, locale)} = ${ManagerStoreProductsFormatCurrency(i.qty * i.price, ManagerEnvConfig.currencyCode, locale)}`;
     }).join('\n');
 
-    const text = `*${GYM_DETAILS.name.toUpperCase()}*\n${t('COPY_PH')} ${GYM_DETAILS.phone}\n\n*${t('COPY_PAYMENT_RECEIPT')}*\n${t('COPY_RECEIPT_NO')} ORD-${o.id}\n${t('COPY_DATE_1')} ${ManagerStoreProductsFormatDate(o.createdAt, locale)}\n\n${itemsText}\n\n*${t('COPY_TOTAL_2')} ${ManagerStoreProductsFormatCurrency(o.total, ManagerEnvConfig.currencyCode, locale)}*\n${t('COPY_PAID_VIA')} ${o.method}\n\n${t('COPY_THANK_YOU')}`;
+    const receiptRef = o.orderNumber?.trim() || `ORD-${o.id}`;
+    const text = `*${GYM_DETAILS.name.toUpperCase()}*\n${t('COPY_PH')} ${GYM_DETAILS.phone}\n\n*${t('COPY_PAYMENT_RECEIPT')}*\n${t('COPY_RECEIPT_NO')} ${receiptRef}\n${t('COPY_DATE_1')} ${ManagerStoreProductsFormatDate(o.createdAt, locale)}\n\n${itemsText}\n\n*${t('COPY_TOTAL_2')} ${ManagerStoreProductsFormatCurrency(o.total, ManagerEnvConfig.currencyCode, locale)}*\n${t('COPY_PAID_VIA')} ${o.method}\n\n${t('COPY_THANK_YOU')}`;
     const url = `${MANAGER_STORE_PRODUCTS_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -133,13 +135,13 @@ export default function ManagerStoreOrderManagementOrderTable() {
         <div role="region" tabIndex={0} aria-label={t('COPY_ORDERS')} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <ManagerInfrastructureResponsiveTable labels={[t('COPY_ORDER_ID'), t('COPY_TOTAL_1'), t('COPY_METHOD'), t('COPY_STATUS'), t('COPY_DATE_2'), t('COPY_RECEIPT')]}>
             <table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+              <thead className="sticky top-0 z-10 bg-floating border-b border-border">
                 <tr>
                   {[t('COPY_ORDER_ID'), t('COPY_TOTAL_1'), t('COPY_METHOD'), t('COPY_STATUS'), t('COPY_DATE_2'), t('COPY_RECEIPT')].map((h, idx) => (
                     <th
                       key={h}
                       className={`text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap ${
-                        idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
+                        idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                       }`}
                     >
                       {h}
@@ -149,17 +151,19 @@ export default function ManagerStoreOrderManagementOrderTable() {
               </thead>
               <tbody className="divide-y divide-border">
                 {orders.map((o, mapIndex) => {
-                  const ordIdStr = `${t("COPY_ORD")}${String(o.id).padStart(4, '0')}`;
+                  const trimmedOrderNumber = o.orderNumber?.trim();
+                  const ordIdStr = trimmedOrderNumber || (o.id.length > 16 ? `${t("COPY_ORD")}#${o.id.slice(-6)}` : `${t("COPY_ORD")}${String(o.id).padStart(4, '0')}`);
+                  const receiptRef = trimmedOrderNumber || `ORD-${o.id}`;
                   return (
                     <tr
                       data-testid={`manager_store-store-managerstoreordertable-row-${o.id}`}
                       key={o.id} 
                       className="hover:bg-surface-hover motion-safe:transition-colors group"
                     >
-                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-mono text-text-primary whitespace-nowrap motion-safe:transition-colors">
-                        <div className="flex items-center gap-2">
-                          <span>{ordIdStr}</span>
-                          <CopyButton value={`ORD-${o.id}`} />
+                      <td className="md:sticky md:start-0 md:z-10 bg-card group-hover:bg-surface-hover md:border-e md:border-border px-4 py-3 text-sm font-mono text-text-primary whitespace-nowrap motion-safe:transition-colors">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span title={receiptRef} className="truncate">{ordIdStr}</span>
+                          <CopyButton value={receiptRef} />
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm font-bold text-success-text whitespace-nowrap">
@@ -185,7 +189,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                               e.stopPropagation();
                               handleWhatsApp(o);
                             }}
-                            aria-label={t("TEXT_WHATSAPP_RECEIPT_ORDER", { value: `ORD-${o.id}` })}
+                            aria-label={t("TEXT_WHATSAPP_RECEIPT_ORDER", { value: receiptRef })}
                             title={t("COPY_SEND_VIA_WHATSAPP")}
                             type="button"
                           >
@@ -198,7 +202,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                               e.stopPropagation();
                               handlePrint(o);
                             }}
-                            aria-label={t("TEXT_PRINT_RECEIPT_ORDER", { value: `ORD-${o.id}` })}
+                            aria-label={t("TEXT_PRINT_RECEIPT_ORDER", { value: receiptRef })}
                             title={t("COPY_PRINT_RECEIPT")}
                             type="button"
                           >

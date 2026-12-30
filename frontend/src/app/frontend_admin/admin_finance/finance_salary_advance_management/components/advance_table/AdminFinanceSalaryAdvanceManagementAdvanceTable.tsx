@@ -68,7 +68,7 @@ export default function AdminFinanceSalaryAdvanceManagementAdvanceTable() {
         </div>
 
         {selectedStaff && (
-          <div className="p-4 bg-surface-highlight rounded-lg border border-border text-sm">
+          <div className="p-4 bg-floating rounded-lg border border-border text-sm">
             <p><strong>{t('hr.admin_hr_advance_table.text_b548806f45')}</strong> {AdminFinanceSalaryAdvanceManagementFormatCurrency(selectedStaff.advanceSalary || 0, ADMIN_FINANCE_SALARY_ADVANCE_DEFAULT_CURRENCY_CODE, locale)}</p>
             <p className="text-secondary text-xs mt-1">{t('hr.admin_hr_advance_table.text_eed46ec191')}</p>
           </div>

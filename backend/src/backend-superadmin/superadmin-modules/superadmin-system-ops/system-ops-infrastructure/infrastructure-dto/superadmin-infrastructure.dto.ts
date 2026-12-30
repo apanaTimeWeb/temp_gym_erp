@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsEnum, IsOptional } from 'class-validator';
+import { IsEnum, IsIn, IsOptional } from 'class-validator';
 
 import { InfrastructureNodeFilter } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-infrastructure/infrastructure-constants/superadmin-infrastructure.enums';
 
@@ -16,4 +16,13 @@ export class SuperadminInfrastructureNodesQueryDto {
   @IsOptional()
   @IsEnum(InfrastructureNodeFilter)
   statusFilter?: InfrastructureNodeFilter;
+
+  @ApiPropertyOptional({
+    enum: ['json', 'rag'],
+    default: 'json',
+    description: 'Output projection format (json or rag markdown).',
+  })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

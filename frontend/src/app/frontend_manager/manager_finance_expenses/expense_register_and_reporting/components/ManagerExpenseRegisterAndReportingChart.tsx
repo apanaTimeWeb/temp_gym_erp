@@ -22,6 +22,15 @@ const Chart = dynamic(() => import('react-apexcharts'), {
   loading: () => <div className="h-64 rounded-xl bg-skeleton-base motion-safe:animate-pulse" aria-hidden="true" />,
 });
 
+function resolveCurrencyDivisor(locale: string, currencyCode: string): number {
+  const digits =
+    new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: currencyCode,
+    }).resolvedOptions().maximumFractionDigits ?? 2;
+  return 10 ** digits;
+}
+
 /** @description Renders the category distribution bar chart and summary totals for the Expenses report tab. @dependencies Dynamic react-apexcharts, expenses query, locale formatters. @edge-case Preserves loading, empty, and retryable error states. */
 export default function ManagerExpenseRegisterAndReportingChart() {
   const t = useTranslations('MANAGER_EXPENSE_REGISTER_AND_REPORTING');
@@ -93,6 +102,8 @@ export default function ManagerExpenseRegisterAndReportingChart() {
   const totalThisMonth = chartData.reduce((acc, curr) => acc + (curr.value || 0), 0);
   const highestCategory = chartData[0] ?? null;
 
+  const currencyDivisor = resolveCurrencyDivisor(locale, ManagerEnvConfig.currencyCode);
+
   const options = {
     chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
     colors: chartData.map((_, i) => MANAGER_EXPENSE_CHART_COLORS[i % MANAGER_EXPENSE_CHART_COLORS.length]) as string[],
@@ -100,17 +111,17 @@ export default function ManagerExpenseRegisterAndReportingChart() {
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
     tooltip: {
       theme: tooltipTheme,
-      y: { formatter: (v: number) => ManagerExpenseRegisterAndReportingFormatCurrency(v, ManagerEnvConfig.currencyCode, locale) },
+      y: { formatter: (v: number) => ManagerExpenseRegisterAndReportingFormatCurrency(Math.round(v * currencyDivisor), ManagerEnvConfig.currencyCode, locale) },
     },
     xaxis: {
       categories: chartData.map((d) => d.name),
-      labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-caption)' } },
+      labels: { style: { colors: 'var(--text-secondary)', fontSize: '12px' } },
       axisBorder: { show: false },
       axisTicks: { show: false },
     },
     yaxis: {
       labels: {
-        style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-caption)' },
+        style: { colors: 'var(--text-secondary)', fontSize: '12px' },
         formatter: (v: number) => ManagerExpenseRegisterAndReportingFormatKpi(v, locale),
       },
     },
@@ -144,7 +155,7 @@ export default function ManagerExpenseRegisterAndReportingChart() {
 
       <p className="sr-only">{t('COPY_EXPENSE_REPORT')}: {chartData.map((item) => `${item.name}: ${item.value ?? 0}`).join(', ')}</p>
       <div className="flex-1 min-h-72 w-full" role="img" aria-label={t('COPY_EXPENSE_REPORT')}>
-        <Chart type="bar" height="100%" options={options} series={[{ name: t('COPY_AMOUNT'), data: chartData.map((d) => d.value || 0) }]} />
+        <Chart type="bar" height="100%" options={options} series={[{ name: t('COPY_AMOUNT'), data: chartData.map((d) => (d.value || 0) / currencyDivisor) }]} />
       </div>
     </div>
   );

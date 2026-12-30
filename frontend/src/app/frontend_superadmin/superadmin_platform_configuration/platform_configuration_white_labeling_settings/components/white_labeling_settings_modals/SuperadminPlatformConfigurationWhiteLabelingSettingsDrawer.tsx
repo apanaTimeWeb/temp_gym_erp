@@ -149,9 +149,9 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsDraw
             <div className="space-y-2 rounded-xl border border-border bg-page p-4 text-sm text-text-secondary">
               <p>{t('ui.the_gym_owner_needs_to_add_the_following_dns_56915fbc')}</p>
               <div className="overflow-x-auto rounded-md border border-border bg-input p-3 font-mono text-xs text-text-primary">
-                <p>{t('ui.type_e659b52e')}{SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordType}</p>
-                <p>{t('ui.name_4e140ba7')}{SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordName}</p>
-                <p>{t('ui.value_acdb802b')}{SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordValue}</p>
+                <p>{`${t('ui.type_e659b52e')} ${SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordType}`}</p>
+                <p>{`${t('ui.name_4e140ba7')} ${SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordName}`}</p>
+                <p>{`${t('ui.value_acdb802b')} ${SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordValue}`}</p>
               </div>
               <p className="text-xs text-text-secondary">{t('ui.dns_propagation_guidance')}</p>
             </div>

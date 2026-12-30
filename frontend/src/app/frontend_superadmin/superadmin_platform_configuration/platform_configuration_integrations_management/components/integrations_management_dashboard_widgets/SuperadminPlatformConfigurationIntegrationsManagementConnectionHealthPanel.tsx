@@ -30,7 +30,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
     {data.integrations.length === 0 ? <SuperadminPlatformConfigurationIntegrationsConnectionsEmptyState /> : data.integrations.map(item => (<div key={item.name} className="rounded-lg border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <PlugZap size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
+            <PlugZap size={18} strokeWidth={2} className="shrink-0 text-primary-text" aria-hidden="true" />
             <div>
               <p className="font-medium text-text-primary">
                 {item.name}

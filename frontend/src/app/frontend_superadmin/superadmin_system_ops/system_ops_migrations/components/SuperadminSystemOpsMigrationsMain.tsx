@@ -181,13 +181,15 @@ export default function SuperadminSystemOpsMigrationsMain() {
                     </div>
                   </td>
                   <td className="border-b border-border px-6 py-4" data-mobile-label={vm.t('ui.description')}>
-                    <p className="text-sm text-text-primary">{displayValue(migration.description)}</p>
-                    {migration.errorLog ? (
-                      <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
-                        <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-                        {vm.t('ui.migration_failed_safe_summary')}
-                      </p>
-                    ) : null}
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="text-sm text-text-primary">{displayValue(migration.description)}</p>
+                      {migration.errorLog ? (
+                        <p className="text-xs text-danger-text flex items-center gap-1">
+                          <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                          <span>{vm.t('ui.migration_failed_safe_summary')}</span>
+                        </p>
+                      ) : null}
+                    </div>
                   </td>
                   <td className="border-b border-border px-6 py-4 text-sm text-text-secondary" data-mobile-label={vm.t('ui.target')}>
                     {displayValue(migration.targetTenants)}

@@ -2,8 +2,9 @@
 // DATA FLOW: URL state → report page query hooks → derived presentation data → Main view; export uses feature mutation hook.
 // RESPONSIBILITY: Owns Reports route-level UI state, derived metrics, export lifecycle, and retry orchestration.
 
+import { useCallback } from 'react';
 
-import { useUrlState } from '@/hooks/useUrlState';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { SUPERADMIN_REPORT_FILTER_ALL, SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS, SUPERADMIN_REPORT_PLAN_OPTIONS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/constants/superadmin_analytics_reports_center.constants';
 import { useSuperadminAnalyticsReportsCenterExportMutation } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/hooks/useSuperadminAnalyticsReportsCenterExportMutation';
@@ -17,11 +18,30 @@ import type { ChangeEvent } from 'react';
 
 /**
  * @description Coordinates report URL state, derived report presentation values, retry behavior, and export actions for the route.
- * @dependencies Composes feature query hooks, URL state, and the Reports export mutation.
- * @edge-case Invalid or missing URL values fall back to documented defaults instead of breaking report rendering.
+ * @dependencies Composes feature query hooks, atomic next/navigation URL updates, and the Reports export mutation.
+ * @edge-case Invalid or missing URL values fall back to documented defaults; preset/date changes update all URL params atomically (BUG-0036).
  */
 export function useSuperadminAnalyticsReportsCenterMain() {
-  const { getParam, setParam } = useUrlState();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const getParam = useCallback(
+    (key: string, fallback = '') => searchParams.get(key) ?? fallback,
+    [searchParams],
+  );
+  const setParams = useCallback(
+    (updates: Record<string, string>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === '') next.delete(key);
+        else next.set(key, value);
+      }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+  const setParam = useCallback((key: string, value: string) => setParams({ [key]: value }), [setParams]);
   const tab = (getParam('tab', 'revenue') === 'cancellations' || getParam('tab', 'revenue') === 'health' ? getParam('tab', 'revenue') : 'revenue') as SuperadminAnalyticsReportsTab;
   const requestedPreset = getParam('preset', 'THIS_MONTH');
   const datePreset = SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS.some((option) => option.value === requestedPreset) ? requestedPreset : 'THIS_MONTH';
@@ -58,12 +78,14 @@ export function useSuperadminAnalyticsReportsCenterMain() {
     const value = event.target.value;
     if (key === 'startDate' && effectiveTo && value > effectiveTo) return;
     if (key === 'endDate' && effectiveFrom && value < effectiveFrom) return;
-    setParam('preset', 'CUSTOM');
-    setParam(key, value);
+    setParams({ preset: 'CUSTOM', [key]: value });
   };
   const handlePresetChange = (preset: string, from?: string, to?: string) => {
-    setParam('preset', preset);
-    if (preset !== 'CUSTOM') { setParam('startDate', from ?? ''); setParam('endDate', to ?? ''); }
+    if (preset === 'CUSTOM') {
+      setParams({ preset });
+      return;
+    }
+    setParams({ preset, startDate: from ?? '', endDate: to ?? '' });
   };
   return {
     tab, setTab: (value: SuperadminAnalyticsReportsTab) => setParam('tab', value), datePreset, dateFrom: effectiveFrom, dateTo: effectiveTo, searchQuery, planFilter,

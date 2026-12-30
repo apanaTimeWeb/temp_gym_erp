@@ -65,12 +65,12 @@ export default function AdminSecurityAuditLogsExplorerTable() {
   return (
     <>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-        <div className="max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-start text-sm">
-            <thead className="sticky top-0 z-10 bg-input border-b border-border">
+        <div className="md:max-h-160 md:overflow-auto">
+          <table data-admin-responsive-table className="w-full md:min-w-200 text-start text-sm">
+            <thead className="sticky top-0 z-10 bg-floating border-b border-border">
               <tr>
                 {['audit_logs.admin_audit_logs_table.auto_timestamp', 'audit_logs.admin_audit_logs_table.auto_action', 'audit_logs.admin_audit_logs_table.auto_actor', 'audit_logs.admin_audit_logs_table.auto_entity', 'audit_logs.admin_audit_logs_table.auto_details', 'audit_logs.admin_audit_logs_table.auto_severity'].map((heading, idx) => (
-                  <th key={heading} scope="col" className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-10 bg-input border-e border-border' : ''}`}>{t(heading)}</th>
+                  <th key={heading} scope="col" className={`px-3 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'max-md:static md:sticky md:start-0 z-10 bg-floating md:border-e md:border-border' : ''}`}>{t(heading)}</th>
                 ))}
               </tr>
             </thead>
@@ -81,8 +81,8 @@ export default function AdminSecurityAuditLogsExplorerTable() {
                   className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group"
                   data-testid={`admin_audit_logs-admin_audit_logs-table-row-${log.id}`}
                 >
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_timestamp')} className="px-4 py-4 text-xs text-secondary whitespace-nowrap sticky start-0 bg-card border-e border-border">
-                    <div className="flex items-center gap-2">
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_timestamp')} className="px-3 py-3 text-xs text-secondary md:whitespace-nowrap max-md:static md:sticky md:start-0 bg-card md:border-e md:border-border">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => openDetail(log.id)}
@@ -95,20 +95,20 @@ export default function AdminSecurityAuditLogsExplorerTable() {
                       <CopyButton text={log.id} label={t('security_audit_logs_explorer.copyLogId')} />
                     </div>
                   </td>
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_action')} className="px-4 py-4">
-                    <div className="flex items-center gap-2.5">
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_action')} className="px-3 py-3 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <span className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-input shrink-0">{getActionIcon(log.action)}</span>
-                      <div>
-                        <p className="text-sm font-semibold text-text-primary">{redactAdminAuditText(log.action.replace(/_/g, ' '))}</p>
-                        <p className="text-xs text-secondary">{redactAdminAuditText(log.entityType)}</p>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-text-primary break-words">{redactAdminAuditText(log.action.replace(/_/g, ' '))}</p>
+                        <p className="text-xs text-secondary break-words">{redactAdminAuditText(log.entityType)}</p>
                       </div>
                     </div>
                   </td>
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_actor')} className="px-4 py-4 text-sm text-text-primary">{redactAdminAuditText(log.actor)}</td>
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_entity')} className="px-4 py-4 text-sm text-secondary">{redactAdminAuditText(`${log.entityType}${log.entityId ? ` · ${log.entityId}` : ''}`)}</td>
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_details')} className="max-w-sm truncate px-4 py-4 text-sm text-secondary" title={redactAdminAuditText(log.details)}>{redactAdminAuditText(log.details)}</td>
-                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_severity')} className="px-4 py-4">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold uppercase ${AUDIT_SEVERITY_STYLES[log.severity]}`} data-testid="audit-logs-explorer-audit-logs-explorer-table-status-badge">{log.severity}</span>
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_actor')} className="px-3 py-3 text-xs text-text-primary font-mono break-all min-w-0 md:max-w-44">{redactAdminAuditText(log.actor)}</td>
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_entity')} className="px-3 py-3 text-xs text-secondary break-all min-w-0 md:max-w-44">{redactAdminAuditText(`${log.entityType}${log.entityId ? ` · ${log.entityId}` : ''}`)}</td>
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_details')} className="px-3 py-3 text-xs text-secondary break-words min-w-0 md:max-w-52 md:truncate" title={redactAdminAuditText(log.details)}>{redactAdminAuditText(log.details)}</td>
+                  <td data-label={t('audit_logs.admin_audit_logs_table.auto_severity')} className="px-3 py-3">
+                    <span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold uppercase whitespace-nowrap ${AUDIT_SEVERITY_STYLES[log.severity]}`} data-testid="audit-logs-explorer-audit-logs-explorer-table-status-badge">{log.severity}</span>
                   </td>
                 </tr>
               ))}

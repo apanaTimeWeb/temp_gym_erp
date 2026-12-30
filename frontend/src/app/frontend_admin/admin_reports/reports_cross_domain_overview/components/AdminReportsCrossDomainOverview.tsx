@@ -73,16 +73,16 @@ export default function AdminReportsCrossDomainOverview() {
         className="space-y-6 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card"
         aria-label={t('reports_cross_domain_overview.executive.sectionAria')}
       >
-        <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-border pb-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <BarChart3 size={18} strokeWidth={2} className="shrink-0 text-primary" aria-hidden="true" />
-            <h2 className="truncate text-base font-bold text-text-primary">
+            <h2 className="text-base font-bold leading-snug text-text-primary">
               {t('reports_cross_domain_overview.executive.heading')}
             </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2 max-w-full">
+          <div className="flex flex-wrap items-center gap-2 max-w-full xl:shrink-0">
             <div
-              className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-border bg-surface-highlight p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface-highlight p-1"
               role="group"
               aria-label={t('reports_cross_domain_overview.chartTabs.groupAria')}
             >

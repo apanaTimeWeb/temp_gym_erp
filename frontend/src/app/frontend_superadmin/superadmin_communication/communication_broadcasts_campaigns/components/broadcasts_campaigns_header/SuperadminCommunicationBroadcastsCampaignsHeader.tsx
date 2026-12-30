@@ -34,7 +34,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsHeader({
           >
             <Megaphone size={18} strokeWidth={2} />
           </span>
-          <span className="truncate">{t('ui.announcements_broadcasts_f72fd168')}</span>
+          <span className="leading-tight">{t('ui.announcements_broadcasts_f72fd168')}</span>
         </h1>
         <p className="mt-1 text-sm text-text-secondary">
           {t('ui.push_notifications_and_announcements_to_all__f1453a1c')}

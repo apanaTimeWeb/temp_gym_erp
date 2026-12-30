@@ -27,6 +27,15 @@ export class SuperadminWhiteLabelListQueryDto {
   @IsOptional()
   @IsIn(['all', 'pending', 'active', 'failed'])
   status?: WhiteLabelStatusFilter;
+
+  @ApiPropertyOptional({
+    enum: ['json', 'rag'],
+    default: 'json',
+    description: 'Output projection format (json or rag markdown).',
+  })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 /** Body DTO for PATCH /api/v1/superadmin/white-labeling/domains/:id/status. */

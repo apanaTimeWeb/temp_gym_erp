@@ -6,12 +6,14 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { RagResponse } from '@/core/decorators/rag-response.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
 import { UsageAnalyticsResponseDto } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-dto/admin-billing-usage-analytics-response.dto';
 import { UsageAnalyticsQueryDto } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-dto/admin-billing-usage-analytics.dto';
 import { UsageUnauthenticatedException } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-exceptions/admin-billing-usage-analytics.exceptions';
+import { formatUsageAnalyticsAsRag } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-mappers/admin-billing-usage-analytics-rag.mapper';
 import { AdminBillingUsageAnalyticsQueryService } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-services/admin-billing-usage-analytics-query.service';
 
 import type { UsageAnalyticsResult } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-types/admin-billing-usage-analytics.types';
@@ -27,6 +29,9 @@ export class AdminBillingUsageAnalyticsQueryController {
   constructor(private readonly queryService: AdminBillingUsageAnalyticsQueryService) {}
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @RagResponse<UsageAnalyticsResult | string>((payload) =>
+    typeof payload === 'string' ? payload : formatUsageAnalyticsAsRag(payload.data),
+  )
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Fetch metered SaaS usage analytics and live resource counts (supports ?format=rag)' })

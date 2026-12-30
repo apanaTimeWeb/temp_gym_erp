@@ -6,9 +6,9 @@
 import { useCallback, useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useUrlState } from '@/hooks/useUrlState';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { affiliatesPayoutHistoryApi } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/api/superadmin_affiliates_payout_history.api';
@@ -24,8 +24,8 @@ import type { AffiliatePayoutStatusFilter } from '@/app/frontend_superadmin/supe
 
 /**
  * @description Executes URL-synced, debounced payout history queries with scope-safe TanStack Query v5 placeholderData.
- * @dependencies Uses usePermissions, useUrlState, useDebouncedValue (300ms), affiliatesPayoutHistoryApi, and query keys.
- * @edge-case Prevents previous tenant/user rows from flashing on scope changes and masks 5xx/internal error messages.
+ * @dependencies Uses usePermissions, next/navigation (atomic multi-param replace), useDebouncedValue (300ms), affiliatesPayoutHistoryApi, and query keys.
+ * @edge-case Prevents stale searchParams overwrites when updating filter + page atomically, prevents previous scope flash, and masks 5xx errors.
  */
 export function useSuperadminAffiliatesPayoutHistoryPage() {
   const { user } = usePermissions();
@@ -33,46 +33,60 @@ export function useSuperadminAffiliatesPayoutHistoryPage() {
     () => ({ tenantId: user?.tenantId, userId: user?.id }),
     [user?.tenantId, user?.id],
   );
-  const { getParam, setParam } = useUrlState();
-  const searchQuery = getParam('search', '');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams.get('search') ?? '';
   const { statusFilter, currentPage, pageLimit } = normalizePayoutHistoryUrlState({
-    status: getParam('status', SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER),
-    page: getParam('page', '1'),
-    limit: getParam('limit', '10'),
+    status: searchParams.get('status') ?? SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER,
+    page: searchParams.get('page') ?? '1',
+    limit: searchParams.get('limit') ?? '10',
   });
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
 
+  const setParams = useCallback(
+    (updates: Record<string, string>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === '') next.delete(key);
+        else next.set(key, value);
+      }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
   const setSearchQuery = useCallback(
     (value: string) => {
-      setParam('search', value);
-      setParam('page', '1');
+      setParams({ search: value, page: '1' });
     },
-    [setParam],
+    [setParams],
   );
 
   const setStatusFilter = useCallback(
     (value: AffiliatePayoutStatusFilter) => {
-      setParam('status', value);
-      setParam('page', '1');
+      setParams({ status: value, page: '1' });
     },
-    [setParam],
+    [setParams],
   );
 
-  const setPage = useCallback((page: number) => setParam('page', String(page)), [setParam]);
+  const setPage = useCallback((page: number) => setParams({ page: String(page) }), [setParams]);
 
   const setPageLimit = useCallback(
     (limit: number) => {
-      setParam('limit', String(limit));
-      setParam('page', '1');
+      setParams({ limit: String(limit), page: '1' });
     },
-    [setParam],
+    [setParams],
   );
 
   const clearFilters = useCallback(() => {
-    setParam('search', '');
-    setParam('status', SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER);
-    setParam('page', '1');
-  }, [setParam]);
+    setParams({
+      search: '',
+      status: SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER,
+      page: '1',
+    });
+  }, [setParams]);
 
   const queryParams = useMemo(
     () =>

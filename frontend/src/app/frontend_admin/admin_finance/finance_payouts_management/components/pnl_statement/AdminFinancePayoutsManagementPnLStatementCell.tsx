@@ -12,7 +12,7 @@ export default function AdminFinancePayoutsManagementPnLStatementCell({ value, c
     ? AdminPayoutsFormatCurrency(value, currency, locale)
     : '—';
   return (
-    <td className={`px-4 py-3 text-sm text-end tabular-nums whitespace-nowrap ${tone}`}>
+    <td className={`px-4 py-3 text-sm text-start md:text-end tabular-nums whitespace-nowrap ${tone}`}>
       <span>{formatted}</span>
     </td>
   );

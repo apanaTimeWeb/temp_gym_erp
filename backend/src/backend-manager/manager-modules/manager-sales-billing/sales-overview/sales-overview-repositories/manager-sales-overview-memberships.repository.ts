@@ -59,11 +59,11 @@ export class ManagerSalesOverviewMembershipsRepository {
   async fetchPendingPayments(
     gymId: string, branchId: string, timezone: string, todayDate: string, search: string, page: number, limit: number,
   ): Promise<SalesPendingPaymentsWireData> {
-    const params: unknown[] = [gymId, branchId, todayDate, timezone];
+    const baseParams: unknown[] = [gymId, branchId];
     let searchClause = '';
     if (search.trim()) {
-      params.push(`%${escapeLikePattern(search.trim())}%`);
-      const i = params.length;
+      baseParams.push(`%${escapeLikePattern(search.trim())}%`);
+      const i = baseParams.length;
       searchClause = ` AND (m."full_name" ILIKE $${i} ESCAPE '\\' OR m."phone" ILIKE $${i} ESCAPE '\\' OR COALESCE(m."email", '') ILIKE $${i} ESCAPE '\\' OR COALESCE(mp."name", '') ILIKE $${i} ESCAPE '\\')`;
     }
     const baseFrom = `
@@ -77,11 +77,15 @@ export class ManagerSalesOverviewMembershipsRepository {
       LEFT JOIN "membership_plans" mp ON mp."id" = sub."plan_id" AND mp."gym_id" = $1::uuid AND mp."deleted_at" IS NULL
       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL AND m."cached_due_minor" > 0${searchClause}`;
 
-    const pageParams = [...params, limit, (page - 1) * limit];
+    const pageParams = [...baseParams, todayDate, timezone, limit, (page - 1) * limit];
+    const todayIdx = baseParams.length + 1;
+    const tzIdx = baseParams.length + 2;
+    const limitIdx = baseParams.length + 3;
+    const offsetIdx = baseParams.length + 4;
     return this.withRunner(async (runner) => {
       const aggRaw: unknown = await runner.query(
         `SELECT COALESCE(SUM(m."cached_due_minor"), 0)::bigint AS "total_due_minor", COUNT(*)::int AS "total_count" ${baseFrom}`,
-        params,
+        baseParams,
       );
       const agg = extractReturningRows<{ total_due_minor: string | number; total_count: number }>(aggRaw)[0];
       const total = toNonNegInt(agg?.total_due_minor);
@@ -90,13 +94,13 @@ export class ManagerSalesOverviewMembershipsRepository {
 
       const rowsRaw: unknown = await runner.query(
         `SELECT m."id", m."full_name", m."email", m."phone", m."gender", m."status",
-                to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $4)::date), 'YYYY-MM-DD') AS "effective_join_date",
+                to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $${tzIdx})::date), 'YYYY-MM-DD') AS "effective_join_date",
                 m."created_at", m."cached_paid_minor", m."cached_due_minor",
                 sub."plan_id", mp."name" AS "plan_name", mp."tier" AS "plan_tier", sub."end_date" AS "sub_end_date",
-                GREATEST(0, ($3::date - COALESCE(sub."start_date", m."joined_date", (m."created_at" AT TIME ZONE $4)::date))::int) AS "days_overdue"
+                GREATEST(0, ($${todayIdx}::date - COALESCE(sub."start_date", m."joined_date", (m."created_at" AT TIME ZONE $${tzIdx})::date))::int) AS "days_overdue"
          ${baseFrom}
          ORDER BY m."cached_due_minor" DESC, m."created_at" DESC
-         LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
         pageParams,
       );
       const members: SalesPendingPaymentMemberWire[] = extractReturningRows<MemberRow>(rowsRaw).map((r) => ({
@@ -115,7 +119,7 @@ export class ManagerSalesOverviewMembershipsRepository {
     gymId: string, branchId: string, timezone: string, todayDate: string, filter: SalesMembershipFilterCanonical,
     search: string, page: number, limit: number, dateFrom?: string, dateTo?: string,
   ): Promise<SalesAllMembershipsWireData> {
-    const params: unknown[] = [gymId, branchId, timezone];
+    const params: unknown[] = [gymId, branchId];
     let clauses = '';
     if (filter === 'ACTIVE') {
       params.push(todayDate);
@@ -128,8 +132,9 @@ export class ManagerSalesOverviewMembershipsRepository {
       clauses += ` AND sub."end_date" BETWEEN $${params.length - 1}::date AND $${params.length}::date`;
     }
     if (dateFrom && dateTo) {
-      params.push(dateFrom, dateTo);
-      clauses += ` AND COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date) BETWEEN $${params.length - 1}::date AND $${params.length}::date`;
+      params.push(timezone, dateFrom, dateTo);
+      const tzWhereIdx = params.length - 2;
+      clauses += ` AND COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $${tzWhereIdx})::date) BETWEEN $${params.length - 1}::date AND $${params.length}::date`;
     }
     if (search.trim()) {
       params.push(`%${escapeLikePattern(search.trim())}%`);
@@ -148,7 +153,10 @@ export class ManagerSalesOverviewMembershipsRepository {
       LEFT JOIN "membership_plans" mp ON mp."id" = sub."plan_id" AND mp."gym_id" = $1::uuid AND mp."deleted_at" IS NULL
       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL${clauses}`;
 
-    const pageParams = [...params, limit, (page - 1) * limit];
+    const pageParams = [...params, timezone, limit, (page - 1) * limit];
+    const tzSelectIdx = params.length + 1;
+    const limitIdx = params.length + 2;
+    const offsetIdx = params.length + 3;
     return this.withRunner(async (runner) => {
       const countRaw: unknown = await runner.query(`SELECT COUNT(*)::int AS "total" ${baseFrom}`, params);
       const total = toNonNegInt(extractReturningRows<{ total: number }>(countRaw)[0]?.total);
@@ -156,12 +164,12 @@ export class ManagerSalesOverviewMembershipsRepository {
 
       const rowsRaw: unknown = await runner.query(
         `SELECT m."id", m."full_name", m."email", m."phone", m."gender", m."status",
-                to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date), 'YYYY-MM-DD') AS "effective_join_date",
+                to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $${tzSelectIdx})::date), 'YYYY-MM-DD') AS "effective_join_date",
                 m."created_at", m."cached_paid_minor", m."cached_due_minor",
                 sub."plan_id", mp."name" AS "plan_name", mp."tier" AS "plan_tier", sub."end_date" AS "sub_end_date"
          ${baseFrom}
          ORDER BY m."created_at" DESC, m."full_name" ASC
-         LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
+         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
         pageParams,
       );
       const members: SalesMemberSnapshotWire[] = extractReturningRows<MemberRow>(rowsRaw).map((r) => ({

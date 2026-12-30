@@ -1,12 +1,12 @@
 'use client';
 // DATA FLOW: URL searchParams & session scope -> TanStack Query fetchHealthReports -> filtered/sorted health rows + URL filter handlers.
 // RESPONSIBILITY: Owns Tenant Health actor/tenant-scoped server state, URL parameter synchronization, and safe error classification.
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { useUrlState } from '@/hooks/useUrlState';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminReportsHealthApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/api/superadmin_analytics_reports_health.api';
@@ -37,7 +37,26 @@ import type { ChangeEvent } from 'react';
  */
 export function useSuperadminAnalyticsReportsHealthPage() {
   const { user } = usePermissions();
-  const { getParam, setParam } = useUrlState();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const getParam = useCallback(
+    (key: string, fallback = '') => searchParams.get(key) ?? fallback,
+    [searchParams],
+  );
+  const setParams = useCallback(
+    (updates: Record<string, string>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === '') next.delete(key);
+        else next.set(key, value);
+      }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+  const setParam = useCallback((key: string, value: string) => setParams({ [key]: value }), [setParams]);
   const scope = useMemo(
     () => ({
       tenantId: user?.tenantId ?? null,
@@ -109,16 +128,15 @@ export function useSuperadminAnalyticsReportsHealthPage() {
       const value = event.target.value;
       if (field === 'startDate' && effectiveTo && value > effectiveTo) return;
       if (field === 'endDate' && effectiveFrom && value < effectiveFrom) return;
-      setParam('preset', 'CUSTOM');
-      setParam(field, value);
+      setParams({ preset: 'CUSTOM', [field]: value });
     };
 
   const handlePresetChange = (preset: string, from?: string, to?: string) => {
-    setParam('preset', preset);
-    if (preset !== 'CUSTOM') {
-      setParam('startDate', from ?? '');
-      setParam('endDate', to ?? '');
+    if (preset === 'CUSTOM') {
+      setParams({ preset });
+      return;
     }
+    setParams({ preset, startDate: from ?? '', endDate: to ?? '' });
   };
 
   const sortedHealthData = [...(query.data ?? [])].sort((a, b) => a.score - b.score);

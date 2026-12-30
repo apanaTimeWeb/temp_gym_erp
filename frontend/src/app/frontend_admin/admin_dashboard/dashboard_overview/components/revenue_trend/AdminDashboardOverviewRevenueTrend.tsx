@@ -27,9 +27,20 @@ export default function AdminDashboardOverviewRevenueTrend() {
   const { stats } = useAdminDashboardLogic();
   if (!stats?.revenueTrend) return null;
 
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: stats.currency || 'INR',
+  });
+  const exponent = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+  const minorDivisor = 10 ** exponent;
+  const isLightTheme =
+    typeof document !== 'undefined' &&
+    (document.documentElement.dataset.theme === 'light' ||
+      document.documentElement.classList.contains('light'));
+
   const months = stats.revenueTrend.map((d) => formatAdminDashboardMonthLabel(d.month, locale));
-  const revenues = stats.revenueTrend.map((d) => d.revenue);
-  const profits = stats.revenueTrend.map((d) => d.profit);
+  const revenues = stats.revenueTrend.map((d) => (d.revenue ?? 0) / minorDivisor);
+  const profits = stats.revenueTrend.map((d) => (d.profit ?? 0) / minorDivisor);
 
   const options: ApexCharts.ApexOptions = {
     chart: {
@@ -68,16 +79,18 @@ export default function AdminDashboardOverviewRevenueTrend() {
       xaxis: { lines: { show: false } },
     },
     tooltip: {
-      theme: 'dark',
+      theme: isLightTheme ? 'light' : 'dark',
       y: {
         formatter: (v) =>
-          AdminDashboardFormatCurrency(v ?? 0, stats.currency, locale),
+          AdminDashboardFormatCurrency(Math.round((v ?? 0) * minorDivisor), stats.currency, locale),
       },
     },
     legend: {
       labels: { colors: ADMIN_CHART_THEME.textSecondary },
       position: 'top',
       horizontalAlign: 'right',
+      itemMargin: { horizontal: 12, vertical: 4 },
+      markers: { offsetX: -4 },
     },
   };
 

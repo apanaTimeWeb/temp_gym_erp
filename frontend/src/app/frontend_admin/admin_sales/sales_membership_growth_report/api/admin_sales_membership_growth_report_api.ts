@@ -33,6 +33,9 @@ export const AdminSalesMembershipGrowthReportApi = {
       { method: 'GET', dataSchema: reportMembershipDataSchema },
     ),
   exportReport: async (params: AdminSalesMembershipGrowthReportExportParams): Promise<Blob> => {
+    if (params.format !== 'csv') {
+      throw new AdminSalesMembershipGrowthReportBinaryExportContractError();
+    }
     const report = await AdminSalesMembershipGrowthReportApi.fetchMembershipReport({
       from: params.from,
       to: params.to,

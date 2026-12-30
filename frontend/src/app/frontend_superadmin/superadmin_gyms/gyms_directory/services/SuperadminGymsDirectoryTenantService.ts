@@ -32,7 +32,7 @@ function toListQuery(params?: ListParams): Record<string, string> {
     page: String(params?.page ?? DEFAULT_PAGE),
     limit: String(params?.limit ?? DEFAULT_LIMIT),
     sortBy: params?.sortBy ?? 'createdAt',
-    order: params?.sortOrder ?? 'desc',
+    sortOrder: params?.sortOrder ?? 'desc',
   };
   if (params?.search) query.search = params.search;
   if (params?.status && params.status !== 'All') query.status = params.status;

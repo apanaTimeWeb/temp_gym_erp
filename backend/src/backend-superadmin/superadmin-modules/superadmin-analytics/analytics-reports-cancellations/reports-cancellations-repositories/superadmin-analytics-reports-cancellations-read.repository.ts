@@ -44,7 +44,7 @@ export class SuperadminAnalyticsReportsCancellationsReadRepository {
       params.push(`%${escapeLikePattern(filter.plan)}%`);
       const idx = params.length;
       clauses.push(
-        `(COALESCE(p."name", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(p."code", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(g."plan_label", '') ILIKE $${idx} ESCAPE '\\')`,
+        `(COALESCE(NULLIF(TRIM(p."name"), ''), NULLIF(TRIM(g."plan_label"), ''), '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(p."code", '') ILIKE $${idx} ESCAPE '\\')`,
       );
     }
 

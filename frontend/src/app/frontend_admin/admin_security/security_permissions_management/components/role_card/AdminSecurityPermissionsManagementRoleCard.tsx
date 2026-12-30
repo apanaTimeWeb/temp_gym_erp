@@ -37,7 +37,7 @@ export default function AdminSecurityPermissionsManagementRoleCard({ role }: Adm
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-text-primary capitalize">{roleLabel}</p>
-        <p className="text-xs text-secondary mt-0.5 tabular-nums">{enabled} {t('permissions.admin_permissions_role_card.text_de04fa0e29')}{total} {t('permissions.admin_permissions_role_card.text_4a93eb442a')}</p>
+        <p className="text-xs text-secondary mt-0.5 tabular-nums">{enabled} {t('permissions.admin_permissions_role_card.text_de04fa0e29')}{' '}{total} {t('permissions.admin_permissions_role_card.text_4a93eb442a')}</p>
         <div className="mt-2">
           <AdminNavigationLayoutProgressBar value={total ? (enabled / total) * 100 : 0} label={t('admin_permissions_role_card.auto_permissionsEnabled', { role: roleLabel })} />
         </div>

@@ -154,17 +154,17 @@ export default function AdminSalesAnalyticsAllMemberships() {
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <div className="max-h-160 overflow-x-auto overflow-y-auto">
-          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
-            <thead>
-              <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
-                {tableHeaders.map((heading, headingIndex) => (
-                  <th
-                    key={heading}
-                    scope="col"
-                    className={`text-start text-xs font-semibold text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                      headingIndex === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
-                    }`}
-                  >
+        <table data-admin-responsive-table className="w-full md:min-w-200 text-sm max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
+          <thead>
+            <tr className="sticky top-0 z-10 bg-floating border-b border-border">
+              {tableHeaders.map((heading, headingIndex) => (
+                <th
+                  key={heading}
+                  scope="col"
+                  className={`text-start text-xs font-semibold text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
+                    headingIndex === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
+                  }`}
+                >
                     {heading}
                   </th>
                 ))}
@@ -205,14 +205,17 @@ export default function AdminSalesAnalyticsAllMemberships() {
                     <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatDate(row.expiryDate, locale)}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
+                        className={`inline-flex w-fit text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                           row.status?.toLowerCase() === ADMIN_SALES_MEMBERSHIP_STATUS.ACTIVE
                             ? 'bg-success-bg text-success-text'
                             : 'bg-danger-bg text-danger-text'
                         }`}
                         data-testid={`admin_sales-adminsalesallmemberships-status-1-map151-${rowIndex}-1`}
                       >
-                        {t(ADMIN_SALES_MEMBERSHIP_STATUS_LABEL_KEYS[row.status] ?? row.status)}
+                        {(() => {
+                          const statusKey = ADMIN_SALES_MEMBERSHIP_STATUS_LABEL_KEYS[row.status?.toLowerCase() ?? ''];
+                          return statusKey ? t(statusKey) : displayValue(row.status);
+                        })()}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm tabular-nums font-medium text-text-primary whitespace-nowrap">

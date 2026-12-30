@@ -5,7 +5,6 @@ import { z } from 'zod';
 import {
   ADMIN_DATA_EXPORT_DATA_TYPES,
   ADMIN_DATA_EXPORT_FORMATS,
-  ADMIN_DATA_EXPORT_TARGET_GYMS,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
 
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -33,10 +32,21 @@ export function isValidExportDateRange(fromDate: string, toDate: string): boolea
   return diffCalendarDays(fromDate, toDate) <= MAX_EXPORT_RANGE_DAYS;
 }
 
+export const adminDataExportBranchSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  isPrimary: z.boolean(),
+});
+
+export const adminDataExportBranchesSchema = z.array(adminDataExportBranchSchema);
+
+export type AdminDataExportBranch = z.infer<typeof adminDataExportBranchSchema>;
+
 export const adminDataExportRequestSchema = z.object({
   dataType: z.enum(ADMIN_DATA_EXPORT_DATA_TYPES),
   format: z.enum(ADMIN_DATA_EXPORT_FORMATS),
-  targetGym: z.enum(ADMIN_DATA_EXPORT_TARGET_GYMS),
+  branchId: z.string().uuid().optional(),
+  targetGym: z.string().min(1).max(80),
   fromDate: isoCalendarDateSchema,
   toDate: isoCalendarDateSchema,
   presetId: z.string().min(1).optional(),

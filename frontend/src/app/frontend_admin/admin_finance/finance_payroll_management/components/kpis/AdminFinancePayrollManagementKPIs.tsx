@@ -3,7 +3,7 @@
 // DATA FLOW: feature data/state → AdminFinancePayrollManagementKPIs → semantic-token KPI cards & route links
 
 import Link from 'next/link';
-import { DollarSign, FileText, RefreshCw, UserCheck } from 'lucide-react';
+import { FileText, IndianRupee, RefreshCw, UserCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ADMIN_FINANCE_PAYROLL_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payroll_management/config/admin_finance_payroll_management.url_config';
 import { ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants';
@@ -51,7 +51,7 @@ export default function AdminFinancePayrollManagementKPIs() {
     {
       label: t('hr.AdminAuditRepair.totalSalaryGenerated'),
       value: AdminFinancePayrollManagementFormatCurrency(summary.totalSalaryThisMonth, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale),
-      icon: DollarSign,
+      icon: IndianRupee,
       colorClass: 'text-primary-text',
       bgClass: 'bg-primary-subtle',
       borderClass: 'border-border',
@@ -80,7 +80,7 @@ export default function AdminFinancePayrollManagementKPIs() {
     {
       label: t('hr.AdminAuditRepair.advanceGiven'),
       value: AdminFinancePayrollManagementFormatCurrency(summary.totalAdvanceGiven, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale),
-      icon: DollarSign,
+      icon: IndianRupee,
       colorClass: 'text-danger-text',
       bgClass: 'bg-danger-bg',
       borderClass: 'border-border hover:border-danger',
@@ -92,17 +92,17 @@ export default function AdminFinancePayrollManagementKPIs() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" data-testid="admin_hr-adminhrkpis-summary">
       {kpis.map((k) => {
-        const cardClass = `relative overflow-hidden rounded-2xl p-5 bg-card shadow-card border ${k.borderClass} flex items-center justify-between gap-3`;
+        const cardClass = `relative overflow-hidden rounded-2xl p-5 bg-card shadow-card border ${k.borderClass} space-y-2`;
         const content = (
           <>
             <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${k.topBarClass}`} />
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-secondary truncate">{k.label}</p>
-              <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-1 truncate">{k.value}</p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-secondary leading-snug">{k.label}</p>
+              <div className={`p-2 rounded-xl border border-border shrink-0 flex items-center justify-center ${k.bgClass}`}>
+                <k.icon size={18} strokeWidth={2} className={k.colorClass} aria-hidden="true" />
+              </div>
             </div>
-            <div className={`p-2.5 rounded-xl border border-border shrink-0 flex items-center justify-center ${k.bgClass}`}>
-              <k.icon size={18} strokeWidth={2} className={k.colorClass} aria-hidden="true" />
-            </div>
+            <p className="text-2xl font-extrabold text-text-primary tabular-nums leading-tight break-words">{k.value}</p>
           </>
         );
         if (!k.href) {

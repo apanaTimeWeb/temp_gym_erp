@@ -31,8 +31,6 @@ export default function ManagerAttendanceTrackingToolbar() {
     setSearch,
     dateFilter,
     setDateFilter,
-    range,
-    setRange,
     statusFilter,
     setStatusFilter,
     exportAttendance,
@@ -55,7 +53,7 @@ export default function ManagerAttendanceTrackingToolbar() {
     <div className="border-b border-border flex flex-col">
       <div className="p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between w-full">
         <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center flex-1 min-w-0">
-          <div className="relative w-full sm:w-auto sm:min-w-52">
+          <div className="relative w-full sm:w-auto sm:min-w-64">
             <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ps-9 pe-3 py-2 min-h-11 border border-border-input bg-input text-text-primary rounded-lg text-sm w-full"
@@ -91,23 +89,6 @@ export default function ManagerAttendanceTrackingToolbar() {
                 { label: t('COPY_LEAVE_1'), value: MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE },
               ]}
               placeholder={t('COPY_STATUS_1')}
-            />
-          </div>
-
-          <div className="w-full sm:w-40">
-            <ManagerSearchableDropdown
-              dataTestId="manager_attendance-managerattendancetoolbar-range-dropdown"
-              value={range}
-              onChange={(v) => setRange(String(v))}
-              options={[
-                { label: t('TEXT_THIS_MONTH'), value: 'this_month' },
-                { label: t('TEXT_LAST_MONTH'), value: 'last_month' },
-                { label: t('TEXT_LAST_3_MONTHS'), value: 'last_3_months' },
-                { label: t('TEXT_THIS_YEAR'), value: 'this_year' },
-                { label: t('TEXT_CUSTOM'), value: 'custom' },
-              ]}
-              placeholder={t('COPY_PERIOD')}
-              ariaLabel={t('TEXT_PERIOD_FILTER_LABEL')}
             />
           </div>
         </div>

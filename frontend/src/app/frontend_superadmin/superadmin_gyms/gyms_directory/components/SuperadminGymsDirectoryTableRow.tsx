@@ -54,7 +54,17 @@ export function SuperadminGymsDirectoryTableRow({
   const planIdentifier =
     gym.planId || (gym as unknown as { plan?: string }).plan || 'basic';
   const planObj = findPlan(planIdentifier) || PLANS_MASTER.find((p) => p.id === 'basic');
-  const mrrAmount = getMrr(gym, PLANS_MASTER);
+  const isRevenueActive =
+    gym.accessStatus !== 'INACTIVE' &&
+    gym.subscriptionState !== 'TRIAL' &&
+    gym.subscriptionState !== 'EXPIRED' &&
+    gym.subscriptionState !== 'CANCELLED';
+  const mrrAmount =
+    typeof gym.monthlyRevenue === 'number'
+      ? isRevenueActive
+        ? gym.monthlyRevenue / 100
+        : 0
+      : getMrr(gym, PLANS_MASTER);
   const gymDisplayName =
     gym.gymName || (gym as unknown as { name?: string }).name || 'Unnamed Gym';
   const ownerDisplayName = gym.ownerName || '—';

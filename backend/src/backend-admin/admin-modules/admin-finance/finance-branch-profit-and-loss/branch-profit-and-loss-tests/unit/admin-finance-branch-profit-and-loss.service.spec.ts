@@ -6,6 +6,7 @@ import { HttpStatus } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
@@ -21,7 +22,7 @@ import {
 import { createBranchPnlHarness } from '@/backend-admin/admin-modules/admin-finance/finance-branch-profit-and-loss/branch-profit-and-loss-tests/harness/finance-branch-profit-and-loss.harness';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
+import { AdminFinanceBranchProfitAndLossQueryController } from '@/backend-admin/admin-modules/admin-finance/finance-branch-profit-and-loss/branch-profit-and-loss-controllers/admin-finance-branch-profit-and-loss-query.controller';
 
 const GYM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const REQ_ID = '88888888-8888-4888-8888-888888888830';
@@ -31,15 +32,6 @@ const ACTOR: AuthenticatedActor = {
   deviceSessionId: '55555555-5555-4555-8555-555555555551',
   permVersion: 1,
 };
-
-function makeRes(): { res: Response; headers: Record<string, string> } {
-  const headers: Record<string, string> = {};
-  const res = {
-    status: jest.fn(() => res),
-    setHeader: jest.fn((k: string, v: string) => { headers[k] = v; return res; }),
-  } as unknown as Response;
-  return { res, headers };
-}
 
 describe('finance-branch-profit-and-loss Service & Controller', () => {
   it('resolves period windows, clamps margins [-100,100], and classifies statuses', () => {
@@ -104,8 +96,7 @@ describe('finance-branch-profit-and-loss Service & Controller', () => {
       },
     ]);
 
-    const r1 = makeRes();
-    const res1 = await h.queryController.fetchBranchPnl(ACTOR, { period: 'THIS_MONTH', sortKey: 'netProfit', sortDir: 'desc' }, r1.res);
+    const res1 = await h.queryController.fetchBranchPnl(ACTOR, { period: 'THIS_MONTH', sortKey: 'netProfit', sortDir: 'desc' });
     const typed1 = res1 as Exclude<typeof res1, string>;
     expect(typed1.data).toHaveLength(2);
     expect(typed1.data[0]?.branchName).toBe('Downtown Main');
@@ -116,10 +107,9 @@ describe('finance-branch-profit-and-loss Service & Controller', () => {
     expect(typed1.data[0]?.revenueBreakdown.other).toBe(15000);
     expect(typed1.data[1]?.status).toBe('LOSS');
 
-    const r2 = makeRes();
-    const rag = await h.queryController.fetchBranchPnl(ACTOR, { period: 'THIS_MONTH', status: 'LOSS', format: 'rag' }, r2.res);
+    const rag = await h.queryController.fetchBranchPnl(ACTOR, { period: 'THIS_MONTH', status: 'LOSS', format: 'rag' });
     expect(h.readRepo.fetchBranchPnlRows).toHaveBeenCalledTimes(1);
-    expect(r2.headers['Content-Type']).toBe('text/markdown; charset=utf-8');
+    expect(Reflect.getMetadata(RAG_RESPONSE_METADATA_KEY, AdminFinanceBranchProfitAndLossQueryController.prototype.fetchBranchPnl)).toBeDefined();
     expect(rag as string).toContain('# Branch Profit & Loss Report');
     expect(rag as string).toContain('Westside Gym (Pune): status=LOSS');
     expect(rag as string).not.toContain('Downtown Main');
@@ -127,10 +117,9 @@ describe('finance-branch-profit-and-loss Service & Controller', () => {
 
   it('rejects unauthenticated (401) and masks unexpected query failures (500)', async () => {
     const h = createBranchPnlHarness(GYM_ID, REQ_ID);
-    const r = makeRes();
-    await expect(h.queryController.fetchBranchPnl(undefined, {}, r.res)).rejects.toThrow(BranchPnlUnauthenticatedException);
+    await expect(h.queryController.fetchBranchPnl(undefined, {})).rejects.toThrow(BranchPnlUnauthenticatedException);
     h.readRepo.fetchBranchPnlRows.mockRejectedValueOnce(new Error('db down'));
-    await expect(h.queryController.fetchBranchPnl(ACTOR, {}, r.res)).rejects.toThrow(BranchPnlQueryFailedException);
+    await expect(h.queryController.fetchBranchPnl(ACTOR, {})).rejects.toThrow(BranchPnlQueryFailedException);
     expect(new BranchPnlQueryFailedException().getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
   });
 

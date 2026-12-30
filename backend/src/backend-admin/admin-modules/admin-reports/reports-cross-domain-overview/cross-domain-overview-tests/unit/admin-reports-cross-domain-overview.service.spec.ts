@@ -12,14 +12,15 @@ import { validate } from 'class-validator';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
 import { formatPeakWindowLabel } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-domain/admin-reports-cross-domain-overview.domain';
 import { CrossDomainOverviewQueryDto } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-dto/admin-reports-cross-domain-overview.dto';
+import { AdminReportsCrossDomainOverviewQueryController } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-controllers/admin-reports-cross-domain-overview-query.controller';
 import { buildCrossDomainHarness } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-tests/harness/reports-cross-domain-overview.harness';
 
 import type { CrossDomainHarness } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-tests/harness/reports-cross-domain-overview.harness';
 import type { CrossDomainOverviewResult } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-types/admin-reports-cross-domain-overview.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
 
 const ACTOR: AuthenticatedActor = {
   userId: '99999999-9999-4999-8999-999999999991',
@@ -56,8 +57,7 @@ describe('AdminReportsCrossDomainOverviewQueryService & Controller', () => {
   });
 
   it('maps executive summary, Rule 118 profit, peak window, and caches hit', async () => {
-    const res = { setHeader: jest.fn() } as unknown as Response;
-    const result = (await harness.controller.fetchOverview(ACTOR, { branchId: 'all', months: 6 }, res)) as CrossDomainOverviewResult;
+    const result = (await harness.controller.fetchOverview(ACTOR, { branchId: 'all', months: 6 })) as CrossDomainOverviewResult;
 
     expect(result.success).toBe(true);
     expect(result.data.summary.totalMonthlyCollectionsMinor).toBe(100000);
@@ -78,17 +78,20 @@ describe('AdminReportsCrossDomainOverviewQueryService & Controller', () => {
     expect(formatPeakWindowLabel(23)).toBe('23:00-00:00');
   });
 
-  it('supports ?format=rag Markdown projection with text/markdown content type', async () => {
-    const res = { setHeader: jest.fn() } as unknown as Response;
-    const md = (await harness.controller.fetchOverview(ACTOR, { format: 'rag' }, res)) as string;
-    expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+  it('supports ?format=rag Markdown projection with @RagResponse metadata', async () => {
+    const mapper = Reflect.getMetadata(
+      RAG_RESPONSE_METADATA_KEY,
+      AdminReportsCrossDomainOverviewQueryController.prototype.fetchOverview,
+    ) as ((payload: unknown) => string) | undefined;
+    expect(typeof mapper).toBe('function');
+    const md = (await harness.controller.fetchOverview(ACTOR, { format: 'rag' })) as string;
     expect(md).toContain('# Cross-Domain Executive Overview (INR)');
     expect(md).toContain('Peak 18:00-19:00');
+    expect(mapper?.(md)).toBe(md);
   });
 
   it('rejects unauthenticated caller with 401 and foreign/missing branch with 404', async () => {
-    const res = { setHeader: jest.fn() } as unknown as Response;
-    await expect(harness.controller.fetchOverview(undefined, {}, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(harness.controller.fetchOverview(undefined, {})).rejects.toBeInstanceOf(UnauthorizedException);
     harness.readRepo.existsBranch.mockResolvedValueOnce(false);
     await expect(harness.service.fetchOverview({ branchId: '33333333-3333-4333-8333-333333333333' })).rejects.toBeInstanceOf(NotFoundException);
   });

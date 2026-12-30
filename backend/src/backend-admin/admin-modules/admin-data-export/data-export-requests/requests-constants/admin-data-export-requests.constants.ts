@@ -32,6 +32,7 @@ export const DATA_EXPORT_ERROR_CODES = {
 
 export const DATA_EXPORT_MESSAGES = {
   QUEUED: 'Data export request queued successfully.',
+  BRANCHES_FETCHED: 'Branches loaded successfully.',
   ERR_UNAUTHENTICATED: 'Authentication required to request a data export.',
   ERR_INVALID_ID: 'Branch identifier must be a valid UUID.',
   ERR_INVALID_DATES: 'Export fromDate/toDate must be valid calendar dates with span <= 366 days.',

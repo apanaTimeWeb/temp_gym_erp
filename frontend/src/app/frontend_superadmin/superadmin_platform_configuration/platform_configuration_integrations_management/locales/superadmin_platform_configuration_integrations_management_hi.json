@@ -95,6 +95,7 @@
       "status_connected": "कनेक्ट है",
       "status_degraded": "स्थिति कमजोर",
       "status_delivered": "पहुंचाया गया",
+      "status_disabled": "अक्षम",
       "status_failed": "विफल",
       "status_revoked": "रद्द",
       "validation_label_min": "कम से कम 3 अक्षर दर्ज करें।",

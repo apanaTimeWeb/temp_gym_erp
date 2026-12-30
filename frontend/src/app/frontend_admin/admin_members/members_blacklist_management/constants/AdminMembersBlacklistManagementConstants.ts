@@ -17,14 +17,6 @@ export const BLACKLIST_TAB_OPTIONS: { value: BlacklistActiveTab; labelKey: strin
   { value: 'cross-branch', labelKey: 'blacklist.admin_blacklist_tabs.crossBranchView' },
 ];
 
-export const BLACKLIST_GYM_OPTIONS = [
-  { value: 'all', labelKey: 'blacklist.admin_blacklist_filters.allGyms' },
-  { value: '11111111-1111-4111-8111-111111111101', labelKey: 'blacklist.admin_blacklist_filters.gymAndheriEast' },
-  { value: '11111111-1111-4111-8111-111111111102', labelKey: 'blacklist.admin_blacklist_filters.gymBandraWest' },
-  { value: '11111111-1111-4111-8111-111111111103', labelKey: 'blacklist.admin_blacklist_filters.gymPowai' },
-  { value: '11111111-1111-4111-8111-111111111104', labelKey: 'blacklist.admin_blacklist_filters.gymThane' },
-];
-
 export const BLACKLIST_SCOPE_OPTIONS = [
   { value: 'all', labelKey: 'blacklist.admin_blacklist_filters.allScopes' },
   { value: 'global', labelKey: 'blacklist.admin_blacklist_filters.globalBan' },

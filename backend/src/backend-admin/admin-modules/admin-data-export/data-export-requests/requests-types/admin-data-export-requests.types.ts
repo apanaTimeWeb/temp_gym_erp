@@ -48,3 +48,16 @@ export type DataExportQueuedResult = {
   readonly data: DataExportQueuedPayload;
   readonly requestId: string;
 };
+
+export interface DataExportBranchView {
+  readonly id: string;
+  readonly name: string;
+  readonly isPrimary: boolean;
+}
+
+export type DataExportBranchesResult = {
+  readonly success: true;
+  readonly message: string;
+  readonly data: DataExportBranchView[];
+  readonly requestId: string;
+};

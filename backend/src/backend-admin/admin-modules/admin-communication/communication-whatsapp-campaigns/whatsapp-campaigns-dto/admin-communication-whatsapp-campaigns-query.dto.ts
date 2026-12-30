@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 import {
   CAMPAIGNS_LIMITS,
@@ -36,4 +36,8 @@ export class CampaignRecipientsQueryDto {
   @ApiPropertyOptional({ default: 50, minimum: 1, maximum: CAMPAIGNS_LIMITS.MAX_LIMIT })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(CAMPAIGNS_LIMITS.MAX_LIMIT)
   limit: number = CAMPAIGNS_LIMITS.DEFAULT_LIMIT;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'], default: 'json', description: 'Optional response format projection.' })
+  @IsOptional() @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)) @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

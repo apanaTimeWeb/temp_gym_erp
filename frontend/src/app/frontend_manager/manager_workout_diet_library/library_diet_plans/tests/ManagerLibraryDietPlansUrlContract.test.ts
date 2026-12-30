@@ -7,7 +7,7 @@ describe('manager_library API URL contract', () => {
   it('matches the feature API contract for DIET_PLANS_BASE', () => { expect(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE).toBe("/api/v1/manager/library/diet-plans"); });
   it('matches the feature API contract for DIET_PLAN_DELETE', () => { expect(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLAN_DELETE('sample-id')).toBe("/api/v1/manager/library/diet-plans/sample-id"); });
   it('matches the feature API contract for DIET_PLAN_UPDATE', () => { expect(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLAN_UPDATE('sample-id')).toBe("/api/v1/manager/library/diet-plans/sample-id"); });
-  it('matches the feature API contract for EXERCISES_BASE', () => { expect(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE).toBe("/api/v1/manager/library/exercises"); });
-  it('matches the feature API contract for EXERCISE_DELETE', () => { expect(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISE_DELETE('sample-id')).toBe("/api/v1/manager/library/exercises/sample-id"); });
-  it('matches the feature API contract for EXERCISE_UPDATE', () => { expect(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISE_UPDATE('sample-id')).toBe("/api/v1/manager/library/exercises/sample-id"); });
+  it('does not declare a duplicate library exercises API route (canonical owner is exercise_library)', () => {
+    expect('EXERCISES_BASE' in MANAGER_LIBRARY_DIET_PLANS_API).toBe(false);
+  });
 });

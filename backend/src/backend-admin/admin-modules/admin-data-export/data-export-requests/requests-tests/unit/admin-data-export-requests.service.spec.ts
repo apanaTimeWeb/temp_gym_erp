@@ -184,4 +184,20 @@ describe('admin-data-export/data-export-requests Service & Domain', () => {
     expect(errors.some((e) => e.property === 'fromDate' && Boolean(e.constraints?.matches))).toBe(true);
     expect(errors.some((e) => e.property === 'toDate' && Boolean(e.constraints?.matches))).toBe(true);
   });
+
+  it('lists active tenant branches on GET /branches, blocks unauthenticated, and masks DB failures', async () => {
+    const harness = createDataExportHarness(GYM_A, REQ_ID);
+    await expect(harness.queryController.listBranches(undefined)).rejects.toThrow(DataExportUnauthenticatedException);
+
+    harness.readRepo.listActiveBranches.mockResolvedValueOnce([
+      { id: BR_A, name: 'Bandra Flagship', isPrimary: true },
+    ]);
+    const ok = await harness.queryController.listBranches(ACTOR);
+    expect(ok.success).toBe(true);
+    expect(ok.data).toEqual([{ id: BR_A, name: 'Bandra Flagship', isPrimary: true }]);
+    expect(harness.readRepo.listActiveBranches).toHaveBeenCalledWith(GYM_A);
+
+    harness.readRepo.listActiveBranches.mockRejectedValueOnce(new Error('raw db error'));
+    await expect(harness.queryController.listBranches(ACTOR)).rejects.toThrow(DataExportMutationFailedException);
+  });
 });

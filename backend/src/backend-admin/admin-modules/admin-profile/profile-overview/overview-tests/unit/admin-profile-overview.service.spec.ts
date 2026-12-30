@@ -13,6 +13,8 @@ import { validate } from 'class-validator';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
+import { RAG_RESPONSE_METADATA_KEY } from '@/core/decorators/rag-response.decorator';
+import { AdminProfileOverviewQueryController } from '@/backend-admin/admin-modules/admin-profile/profile-overview/overview-controllers/admin-profile-overview-query.controller';
 import {
   AdminProfileQueryDto,
   UpdateAdminPasswordDto,
@@ -52,18 +54,23 @@ describe('AdminProfileOverview Controllers & Services', () => {
   });
 
   it('fetches profile, caches hit, and masks email/phone in ?format=rag', async () => {
-    const res = { setHeader: jest.fn(), status: jest.fn() } as unknown as Response;
-    const result = (await harness.queryController.fetchProfile(ACTOR, {}, res)) as AdminProfileResult;
+    const result = (await harness.queryController.fetchProfile(ACTOR, {})) as AdminProfileResult;
     expect(result.success).toBe(true);
     expect(result.data.name).toBe('Aarav Mehta');
     expect(result.data.avatarInitial).toBe('A');
     expect(result.data.branchName).toBe('Downtown Main');
 
+    const mapper = Reflect.getMetadata(
+      RAG_RESPONSE_METADATA_KEY,
+      AdminProfileOverviewQueryController.prototype.fetchProfile,
+    ) as ((payload: unknown) => string) | undefined;
+    expect(typeof mapper).toBe('function');
+
     harness.redisCache.get.mockResolvedValueOnce({ status: 'HIT', value: result });
-    const md = (await harness.queryController.fetchProfile(ACTOR, { format: 'rag' }, res)) as string;
-    expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+    const md = (await harness.queryController.fetchProfile(ACTOR, { format: 'rag' })) as string;
     expect(md).not.toContain('aarav@gym.local');
     expect(md).not.toContain('9876543210');
+    expect(mapper?.(md)).toBe(md);
     expect(harness.readRepo.findProfileByUserAndGym).toHaveBeenCalledTimes(1);
   });
 
@@ -121,7 +128,7 @@ describe('AdminProfileOverview Controllers & Services', () => {
 
   it('rejects unauthenticated requests with 401, missing account with 404, and maps DB errors to safe 500', async () => {
     const res = { setHeader: jest.fn(), status: jest.fn() } as unknown as Response;
-    await expect(harness.queryController.fetchProfile(undefined, {}, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(harness.queryController.fetchProfile(undefined, {})).rejects.toBeInstanceOf(UnauthorizedException);
     await expect(harness.commandController.updateProfile(undefined, { name: 'A B', phone: '+91 9876543210' }, undefined, undefined, res)).rejects.toBeInstanceOf(UnauthorizedException);
     await expect(harness.commandController.updatePassword(undefined, { currentPassword: 'a', newPassword: 'Password1', confirmPassword: 'Password1' }, undefined, undefined, res)).rejects.toBeInstanceOf(UnauthorizedException);
 
