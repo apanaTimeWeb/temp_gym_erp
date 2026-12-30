@@ -9,40 +9,40 @@
 
 @source "../**/*.{ts,tsx,js,jsx}";
 
-/* ── 1. LIGHT MODE ────────────────────────────────────────── */
+/* ── 1. LIGHT MODE (visionOS Crystal Glass — Luminous Pastel Aurora + Rich Gold) ── */
 :root {
   /* Core Surface */
   color-scheme: light;
-  --entry-accent-text: #A83A12;
-  --entry-action-text: #111827;
-  --entry-control-border: #71717A;
-  --entry-focus: #A83A12;
-  --primary: #FF5A1F;
-  --primary-hover: #EA580C;
-  --primary-subtle: rgba(255, 90, 31, 0.14);
-  --bg-page: #F4F6FA;
-  --bg-card: #FFFFFF;
-  --bg-sidebar: #F8FAFC;
-  --bg-header: #FFFFFF;
-  --bg-header-translucent: rgba(255, 255, 255, 0.88);
-  --bg-input: #FFFFFF;
+  --entry-accent-text: #854D0E;
+  --entry-action-text: #0F172A;
+  --entry-control-border: rgba(15, 23, 42, 0.28);
+  --entry-focus: #854D0E;
+  --primary: #FACC15;
+  --primary-hover: #EAB308;
+  --primary-subtle: rgba(250, 204, 21, 0.24);
+  --bg-page: #E8EEF9;
+  --bg-card: rgba(255, 255, 255, 0.44);
+  --bg-sidebar: rgba(255, 255, 255, 0.36);
+  --bg-header: rgba(255, 255, 255, 0.42);
+  --bg-header-translucent: rgba(255, 255, 255, 0.34);
+  --bg-input: rgba(255, 255, 255, 0.56);
   --bg-floating: #FFFFFF;
-  --bg-overlay: #F8FAFC;
-  --bg-popover: #FFFFFF;
-  --surface-hover: rgba(255, 90, 31, 0.08);
-  --surface-highlight: rgba(255, 90, 31, 0.05);
-  --surface-zebra: #FAFAFA;
-  --overlay-backdrop: rgba(0, 0, 0, 0.6);
+  --bg-overlay: rgba(255, 255, 255, 0.84);
+  --bg-popover: rgba(255, 255, 255, 0.88);
+  --surface-hover: rgba(255, 255, 255, 0.48);
+  --surface-highlight: rgba(255, 255, 255, 0.32);
+  --surface-zebra: rgba(15, 23, 42, 0.03);
+  --overlay-backdrop: rgba(15, 23, 42, 0.42);
   --focus-ring: var(--entry-focus);
-  --border: #E4E4E7;
-  --border-input: #71717A;
-  --primary-text: #A83A12;
-  --border-focus: #FF5A1F;
+  --border: rgba(255, 255, 255, 0.72);
+  --border-input: rgba(15, 23, 42, 0.24);
+  --primary-text: #854D0E;
+  --border-focus: #CA8A04;
   /* Text */
-  --text-primary: #111111;
-  --text-secondary: #52525B;
-  --text-disabled: #A1A1AA;
-  --text-on-primary: #111827;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-disabled: #64748B;
+  --text-on-primary: #0F172A;
   --text-on-danger: #FFFFFF;
   --text-on-warning: #111111;
   --text-on-success: #FFFFFF;
@@ -75,7 +75,7 @@
   --pay-bank-text: #0369A1;
   --pay-bank-bg: #E0F2FE;
   /* Chart */
-  --chart-primary: #FF5A1F;
+  --chart-primary: #CA8A04;
   --chart-success: #16A34A;
   --chart-danger: #DC2626;
   --chart-warning: #F59E0B;
@@ -83,11 +83,18 @@
   --chart-secondary: #7C3AED;
   --chart-grid: rgba(0, 0, 0, 0.06);
   --chart-tooltip-bg: #FFFFFF;
-  /* Shadows */
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-popover: 0 4px 16px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.06);
-  --shadow-dialog: 0 20px 60px rgba(0,0,0,0.16), 0 8px 16px rgba(0,0,0,0.08);
-  --shadow-toast: 0 8px 24px rgba(0,0,0,0.12);
+  /* Shadows (visionOS Specular Glass Rim + Spatial Depth) */
+  --shadow-card: 0 12px 36px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.70);
+  --shadow-popover: 0 16px 40px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-dialog: 0 28px 72px rgba(15, 23, 42, 0.22), 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-toast: 0 12px 32px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* Glass */
+  --glass-blur: blur(24px) saturate(190%);
+  --glass-blur-heavy: blur(32px) saturate(200%);
+  --glass-border-top: rgba(255, 255, 255, 0.95);
+  --glass-border-left: rgba(255, 255, 255, 0.80);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.0) 100%);
+  --glass-rim: rgba(255, 255, 255, 0.98);
   /* Radius */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -107,67 +114,74 @@
   --drawer-width: 480px;
 }
 
-/* ── 2. DARK MODE (Ultra-Premium Deep Obsidian + Electric Orange Default) ── */
+/* ── 2. DARK MODE (visionOS Smoked Mirror Glass — Vivid Aurora + Champagne Gold) ── */
 .dark {
   color-scheme: dark;
-  --entry-accent-text: #FF9A70;
-  --entry-control-border: #64748B;
-  --entry-focus: #FF9A70;
-  --primary: #FF5A1F;
-  --primary-hover: #FF6E38;
-  --primary-subtle: rgba(255, 90, 31, 0.18);
-  --bg-page: #070B14;
-  --bg-card: #101726;
-  --bg-sidebar: #080C15;
-  --bg-header: #0C121F;
-  --bg-header-translucent: rgba(9, 13, 22, 0.88);
-  --bg-input: #0D1422;
-  --bg-floating: #162034;
-  --bg-overlay: #101726;
-  --bg-popover: #141E30;
-  --surface-hover: rgba(255, 90, 31, 0.12);
-  --surface-highlight: rgba(255, 90, 31, 0.08);
-  --surface-zebra: #0E1523;
+  --entry-accent-text: #FDE047;
+  --entry-control-border: rgba(255, 255, 255, 0.28);
+  --entry-focus: #FACC15;
+  --primary: #FACC15;
+  --primary-hover: #EAB308;
+  --primary-subtle: rgba(250, 204, 21, 0.18);
+  --bg-page: #050918;
+  --bg-card: rgba(255, 255, 255, 0.065);
+  --bg-sidebar: rgba(12, 16, 34, 0.44);
+  --bg-header: rgba(12, 16, 34, 0.42);
+  --bg-header-translucent: rgba(12, 16, 34, 0.36);
+  --bg-input: rgba(255, 255, 255, 0.07);
+  --bg-floating: #111827;
+  --bg-overlay: rgba(14, 19, 38, 0.80);
+  --bg-popover: rgba(16, 22, 44, 0.86);
+  --surface-hover: rgba(255, 255, 255, 0.11);
+  --surface-highlight: rgba(255, 255, 255, 0.06);
+  --surface-zebra: rgba(255, 255, 255, 0.03);
+  --overlay-backdrop: rgba(2, 6, 23, 0.62);
   --focus-ring: var(--entry-focus);
-  --border: rgba(148, 163, 184, 0.18);
-  --border-input: #64748B;
-  --primary-text: #FF9A70;
-  --border-focus: #FF5A1F;
+  --border: rgba(255, 255, 255, 0.16);
+  --border-input: rgba(255, 255, 255, 0.26);
+  --primary-text: #FDE047;
+  --border-focus: #FACC15;
   --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-disabled: #64748B;
-  --text-on-primary: #111827;
-  --skeleton-base: #101726;
-  --skeleton-highlight: #1E293B;
+  --text-secondary: #CBD5E1;
+  --text-disabled: #94A3B8;
+  --text-on-primary: #0B0F1A;
+  --skeleton-base: rgba(255, 255, 255, 0.07);
+  --skeleton-highlight: rgba(255, 255, 255, 0.14);
   --success: #10B981;
-  --success-text: #34D399;
-  --success-bg: rgba(16, 185, 129, 0.16);
+  --success-text: #6EE7B7;
+  --success-bg: rgba(16, 185, 129, 0.20);
   --warning: #F59E0B;
-  --warning-text: #FBBF24;
-  --warning-bg: rgba(245, 158, 11, 0.16);
+  --warning-text: #FCD34D;
+  --warning-bg: rgba(245, 158, 11, 0.20);
   --danger: #F43F5E;
-  --danger-text: #FB7185;
-  --danger-bg: rgba(244, 63, 94, 0.16);
+  --danger-text: #FDA4AF;
+  --danger-bg: rgba(244, 63, 94, 0.20);
   --info: #38BDF8;
-  --info-text: #38BDF8;
-  --info-bg: rgba(56, 189, 248, 0.16);
-  --purple-text: #C084FC;
-  --purple-bg: rgba(168, 85, 247, 0.16);
+  --info-text: #7DD3FC;
+  --info-bg: rgba(56, 189, 248, 0.20);
+  --purple-text: #D8B4FE;
+  --purple-bg: rgba(168, 85, 247, 0.22);
   --pay-cash-text: #5EEAD4;
-  --pay-cash-bg: rgba(20, 184, 166, 0.16);
+  --pay-cash-bg: rgba(20, 184, 166, 0.20);
   --pay-upi-text: #67E8F9;
-  --pay-upi-bg: rgba(6, 182, 212, 0.16);
-  --pay-card-text: #CBD5E1;
-  --pay-card-bg: rgba(148, 163, 184, 0.16);
+  --pay-upi-bg: rgba(6, 182, 212, 0.20);
+  --pay-card-text: #E2E8F0;
+  --pay-card-bg: rgba(148, 163, 184, 0.20);
   --pay-bank-text: #7DD3FC;
-  --pay-bank-bg: rgba(56, 189, 248, 0.16);
-  --chart-primary: #FF5A1F;
-  --chart-grid: rgba(148, 163, 184, 0.14);
-  --chart-tooltip-bg: #101726;
-  --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.6);
-  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.7);
-  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --pay-bank-bg: rgba(56, 189, 248, 0.20);
+  --chart-primary: #FACC15;
+  --chart-grid: rgba(255, 255, 255, 0.10);
+  --chart-tooltip-bg: #111827;
+  --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 1px 0 0 rgba(255, 255, 255, 0.14);
+  --shadow-popover: 0 20px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --shadow-dialog: 0 32px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --shadow-toast: 0 14px 36px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --glass-blur: blur(24px) saturate(190%);
+  --glass-blur-heavy: blur(32px) saturate(200%);
+  --glass-border-top: rgba(255, 255, 255, 0.34);
+  --glass-border-left: rgba(255, 255, 255, 0.22);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.035) 40%, rgba(255, 255, 255, 0.0) 100%);
+  --glass-rim: rgba(255, 255, 255, 0.44);
 }
 
 /* ── 3. TAILWIND TOKEN MAPPING (@theme inline) ─────────────── */
@@ -291,13 +305,139 @@ body {
   letter-spacing: -0.025em;
 }
 
+/* ── 4c. VISIONOS AURORA CANVAS, TRUE MIRROR GLASS & SPECULAR BEZELS ── */
+/* Vivid multi-orb luminous mesh + crisp micro-dot grid behind transparent frosted layers */
+body,
+.trainer-aurora-canvas,
+.superadmin-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.34) 0%, transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(14, 165, 233, 0.36) 0%, transparent 44%),
+    radial-gradient(circle at 48% 36%, rgba(250, 204, 21, 0.30) 0%, transparent 40%),
+    radial-gradient(circle at 18% 82%, rgba(16, 185, 129, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 85% 84%, rgba(168, 85, 247, 0.30) 0%, transparent 44%);
+  background-size: 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+.dark body,
 .dark .trainer-aurora-canvas,
 .dark .superadmin-aurora-canvas {
   background-color: var(--bg-page);
   background-image:
-    radial-gradient(ellipse 65% 42% at 15% 0%, rgba(255, 90, 31, 0.09), transparent 70%),
-    radial-gradient(ellipse 50% 38% at 88% 8%, rgba(56, 189, 248, 0.07), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(168, 85, 247, 0.06), transparent 70%);
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 10% 12%, rgba(79, 70, 229, 0.56) 0%, transparent 44%),
+    radial-gradient(circle at 86% 10%, rgba(6, 182, 212, 0.42) 0%, transparent 42%),
+    radial-gradient(circle at 42% 38%, rgba(245, 158, 11, 0.30) 0%, transparent 38%),
+    radial-gradient(circle at 16% 85%, rgba(16, 185, 129, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(168, 85, 247, 0.44) 0%, transparent 46%);
+  background-size: 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* True frosted mirror glass on shell chrome */
+aside.bg-sidebar,
+.superadmin-sidebar,
+.manager-sidebar,
+.trainer-sidebar,
+header.bg-header,
+header.bg-header-translucent,
+.bg-header-translucent {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  background-image: var(--glass-sheen);
+}
+
+.bg-popover {
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: var(--glass-blur-heavy);
+}
+
+/* True visionOS mirror cards with diagonal gloss + brighter top/left light bezel */
+article.bg-card,
+section.bg-card,
+a.bg-card,
+.bg-card.shadow-card {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  background-image: var(--glass-sheen);
+  border-top-color: var(--glass-border-top);
+  border-left-color: var(--glass-border-left);
+}
+
+/* Crisp specular top-edge sheen line on positioned glass cards */
+article.bg-card.relative::before,
+section.bg-card.relative::before,
+a.bg-card.relative::before,
+.bg-card.shadow-card.relative::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, var(--glass-rim) 22%, var(--glass-rim) 78%, transparent 100%);
+  opacity: 0.92;
+  z-index: 1;
+}
+
+/* Tactile mirror sheen brightening on interactive cards */
+@media (prefers-reduced-motion: no-preference) {
+  article.bg-card:hover,
+  section.bg-card:hover,
+  a.bg-card:hover,
+  .bg-card.shadow-card:hover {
+    border-top-color: var(--glass-rim);
+  }
+}
+
+/* Reduce Transparency accessibility fallback (WCAG / OS preference) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bg-card: #FFFFFF;
+    --bg-sidebar: #FAFAFA;
+    --bg-header: #FFFFFF;
+    --bg-header-translucent: #FFFFFF;
+    --bg-input: #FFFFFF;
+    --bg-overlay: #FAFAFA;
+    --bg-popover: #FFFFFF;
+  }
+  .dark {
+    --bg-card: #111113;
+    --bg-sidebar: #0A0A0B;
+    --bg-header: #0A0A0B;
+    --bg-header-translucent: #0A0A0B;
+    --bg-input: #0D0D0F;
+    --bg-overlay: #121214;
+    --bg-popover: #18181B;
+  }
+  aside.bg-sidebar,
+  .superadmin-sidebar,
+  .manager-sidebar,
+  .trainer-sidebar,
+  header.bg-header,
+  header.bg-header-translucent,
+  .bg-header-translucent,
+  .bg-popover,
+  article.bg-card,
+  section.bg-card,
+  a.bg-card,
+  .bg-card.shadow-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+  }
+  body,
+  .dark body,
+  .trainer-aurora-canvas,
+  .superadmin-aurora-canvas,
+  .dark .trainer-aurora-canvas,
+  .dark .superadmin-aurora-canvas {
+    background-image: none;
+  }
 }
 @utility max-h-dialog-desktop {
   max-height: min(calc(100dvh - 2rem), 85vh);
@@ -330,7 +470,7 @@ select:not([multiple]) {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23CA8A04' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 14px 14px;
@@ -338,7 +478,7 @@ select:not([multiple]) {
 }
 
 .dark select:not([multiple]) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF5A1F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FACC15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .dark input[type="date"],
