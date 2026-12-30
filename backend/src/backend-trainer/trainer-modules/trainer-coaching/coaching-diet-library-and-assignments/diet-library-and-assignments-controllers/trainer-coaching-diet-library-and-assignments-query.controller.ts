@@ -26,7 +26,6 @@ import type {
   TrainerDietAssignedMemberWireData,
   TrainerDietPaginatedResult,
   TrainerDietPlanListWireData,
-  TrainerDietSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-types/trainer-coaching-diet-library-and-assignments.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -57,7 +56,7 @@ export class TrainerDietQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: [TrainerDietAssignedMemberResponseDto] })
   async listAssignedMembers(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<TrainerDietSimpleResult<TrainerDietAssignedMemberWireData[]>> {
+  ): Promise<TrainerDietAssignedMemberWireData[]> {
     if (!actor) throw new TrainerDietUnauthenticatedException();
     return this.queryService.listAssignedMembers(actor);
   }

@@ -27,7 +27,6 @@ import type {
   ProgressEntriesListWireData,
   ProgressMemberBasicWireData,
   ProgressPaginatedResult,
-  ProgressSimpleResult,
   ProgressSummaryWireData,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-types/trainer-coaching-individual-progress.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -47,7 +46,7 @@ export class TrainerProgressQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: [ProgressMemberBasicResponseDto] })
   async listMembers(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<ProgressSimpleResult<ProgressMemberBasicWireData[]>> {
+  ): Promise<ProgressMemberBasicWireData[]> {
     if (!actor) throw new TrainerProgressUnauthenticatedException();
     return this.queryService.listMembers(actor);
   }
@@ -72,7 +71,7 @@ export class TrainerProgressQueryController {
   async getSummary(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('memberId', ParseUUIDPipe) memberId: string,
-  ): Promise<ProgressSimpleResult<ProgressSummaryWireData>> {
+  ): Promise<ProgressSummaryWireData> {
     if (!actor) throw new TrainerProgressUnauthenticatedException();
     return this.queryService.getSummary(actor, memberId);
   }

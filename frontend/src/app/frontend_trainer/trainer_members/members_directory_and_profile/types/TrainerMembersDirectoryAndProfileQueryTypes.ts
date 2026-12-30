@@ -6,7 +6,7 @@ export interface TrainerMembersQueryParams {
   status: string;
   progressStatus: string;
   page: number;
-  pageSize: number;
+  limit: number;
   sortBy?: TrainerMembersSortField;
   sortDirection?: TrainerMembersSortDirection;
 }

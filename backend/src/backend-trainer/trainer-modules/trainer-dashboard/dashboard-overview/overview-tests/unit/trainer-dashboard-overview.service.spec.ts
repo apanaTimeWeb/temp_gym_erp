@@ -34,15 +34,16 @@ function makeService(): { readRepo: jest.Mocked<TrainerDashboardReadRepository>;
 }
 
 describe('TrainerDashboardQueryService', () => {
-  it('assembles real DB slices without fabricating trend data', async () => {
+  it('assembles real DB slices without fabricating trend data or double-wrapping the ApiSuccess envelope', async () => {
     const { queryService } = makeService();
     const res = await queryService.getStats(ACTOR, { range: 'this_month', format: 'json' });
-    expect(res.data.todaysSessions).toBe(4);
-    expect(res.data.memberGoalCompletionRate).toBe(75);
-    expect(res.data.goalCompletionTrend).toEqual([]);
-    expect(res.data.recentMemberProgress[0]?.detail).toBe('Weight logged: 72.5 kg');
-    expect(res.data.upcomingSessions[0]?.time).toBe('14:00');
-    expect(res.data.trainerProfile).toEqual({ id: STAFF_ID, name: 'Aarav Trainer', shiftStart: '06:00', shiftEnd: '14:00' });
+    expect(res.todaysSessions).toBe(4);
+    expect(res.memberGoalCompletionRate).toBe(75);
+    expect(res.goalCompletionTrend).toEqual([]);
+    expect(res.recentMemberProgress[0]?.detail).toBe('Weight logged: 72.5 kg');
+    expect(res.upcomingSessions[0]?.time).toBe('14:00');
+    expect(res.trainerProfile).toEqual({ id: STAFF_ID, name: 'Aarav Trainer', shiftStart: '06:00', shiftEnd: '14:00' });
+    expect('data' in res).toBe(false);
   });
 
   it('throws 404 when trainer staff row missing and 400 on reversed custom date range', async () => {

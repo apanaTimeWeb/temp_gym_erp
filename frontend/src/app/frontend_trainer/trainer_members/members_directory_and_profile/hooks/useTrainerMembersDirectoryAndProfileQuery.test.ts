@@ -36,7 +36,7 @@ describe('useTrainerMembersQuery', () => {
       status: 'ACTIVE',
       progressStatus: 'ALL',
       page: 1,
-      pageSize: 10,
+      limit: 10,
     };
     renderHook(() => useTrainerMembersQuery(params));
 
@@ -52,7 +52,7 @@ describe('useTrainerMembersQuery', () => {
       status: 'ACTIVE',
       progressStatus: 'ALL',
       page: '1',
-      pageSize: '10',
+      limit: '10',
     });
   });
 });

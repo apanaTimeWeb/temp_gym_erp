@@ -26,7 +26,6 @@ import type {
   TrainerWorkoutAssignedMemberWireData,
   TrainerWorkoutPlanListWireData,
   TrainerWorkoutPlanPaginatedResult,
-  TrainerWorkoutPlanSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-types/trainer-coaching-workout-plans.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -57,7 +56,7 @@ export class TrainerWorkoutPlanQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: [TrainerWorkoutAssignedMemberResponseDto] })
   async listAssignedMembers(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<TrainerWorkoutPlanSimpleResult<TrainerWorkoutAssignedMemberWireData[]>> {
+  ): Promise<TrainerWorkoutAssignedMemberWireData[]> {
     if (!actor) throw new TrainerWorkoutPlanUnauthenticatedException();
     return this.queryService.listAssignedMembers(actor);
   }

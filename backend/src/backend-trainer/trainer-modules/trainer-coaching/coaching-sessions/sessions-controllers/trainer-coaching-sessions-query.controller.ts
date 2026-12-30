@@ -26,7 +26,6 @@ import { TrainerSessionQueryService } from '@/backend-trainer/trainer-modules/tr
 import type {
   TrainerBookingRequestWireData,
   TrainerSessionMemberWireData,
-  TrainerSessionSimpleResult,
   TrainerSessionWireData,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-types/trainer-coaching-sessions.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -47,7 +46,7 @@ export class TrainerSessionQueryController {
   async listSessions(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: TrainerSessionsListQueryDto,
-  ): Promise<TrainerSessionSimpleResult<TrainerSessionWireData[]>> {
+  ): Promise<TrainerSessionWireData[]> {
     if (!actor) throw new TrainerSessionUnauthenticatedException();
     return this.queryService.listSessions(actor, query);
   }
@@ -58,7 +57,7 @@ export class TrainerSessionQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: [TrainerSessionMemberResponseDto] })
   async listMembers(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<TrainerSessionSimpleResult<TrainerSessionMemberWireData[]>> {
+  ): Promise<TrainerSessionMemberWireData[]> {
     if (!actor) throw new TrainerSessionUnauthenticatedException();
     return this.queryService.listMembers(actor);
   }
@@ -69,7 +68,7 @@ export class TrainerSessionQueryController {
   @ApiResponse({ status: HttpStatus.OK })
   async listBookingRequests(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<TrainerSessionSimpleResult<TrainerBookingRequestWireData[]>> {
+  ): Promise<TrainerBookingRequestWireData[]> {
     if (!actor) throw new TrainerSessionUnauthenticatedException();
     return this.queryService.listBookingRequests(actor);
   }

@@ -51,7 +51,8 @@ describe('TrainerWorkoutPlan Services', () => {
     });
     h.readRepo.findAssignedMembers.mockResolvedValueOnce([{ id: HARNESS_WORKOUT_MEMBER_ID, full_name: 'Aarav Sharma' }]);
     const ok = await service.listAssignedMembers(h.actor);
-    expect(ok.data).toEqual([{ id: HARNESS_WORKOUT_MEMBER_ID, name: 'Aarav Sharma' }]);
+    expect(Array.isArray(ok)).toBe(true);
+    expect(ok).toEqual([{ id: HARNESS_WORKOUT_MEMBER_ID, name: 'Aarav Sharma' }]);
   });
 
   it('creates a workout plan preserving All Levels label and normalizing tags', async () => {

@@ -44,9 +44,3 @@ export interface ComparisonMemberSnapshotWireData {
   totalEntries: number;
   trend: ComparisonTrend;
 }
-
-/** Simple envelope payload consumed by ResponseInterceptor. */
-export interface ComparisonSimpleResult<T> {
-  message: string;
-  data: T;
-}

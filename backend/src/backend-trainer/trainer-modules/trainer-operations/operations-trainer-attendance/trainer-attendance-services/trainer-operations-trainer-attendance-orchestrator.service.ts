@@ -103,7 +103,7 @@ export class TrainerAttendanceOrchestratorService {
     dto: CreateTrainerAttendanceDto,
   ): Promise<{ statusCode: number; body: TrainerAttendanceCommandEnvelope<null> }> {
     if (!dto.staffId) throw new TrainerAttendanceInvalidPayloadException('staffId is required for self check-in.');
-    if (dto.staffId !== staff.id) throw new TrainerAttendanceForbiddenScopeException();
+    if (dto.staffId !== staff.id && dto.staffId !== actor.userId) throw new TrainerAttendanceForbiddenScopeException();
     const now = new Date();
     const today = getTenantLocalDate(now, staff.branch_timezone);
     const existing = await this.readRepo.findLatestStaffAttendance(gymId, staff.id, today);
@@ -166,7 +166,7 @@ export class TrainerAttendanceOrchestratorService {
     let memberMeta: { name: string; phone: string } | null = null;
     if (subjectType === 'STAFF') {
       if (!dto.staffId) throw new TrainerAttendanceInvalidPayloadException('staffId is required for STAFF attendance.');
-      if (dto.staffId !== staff.id) throw new TrainerAttendanceForbiddenScopeException();
+      if (dto.staffId !== staff.id && dto.staffId !== actor.userId) throw new TrainerAttendanceForbiddenScopeException();
       subjectId = staff.id;
     } else {
       if (!dto.memberId) throw new TrainerAttendanceInvalidPayloadException('memberId is required for MEMBER attendance.');
@@ -243,7 +243,7 @@ export class TrainerAttendanceOrchestratorService {
       async () => {
         const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
         if (!staff) throw new TrainerAttendanceStaffMissingException();
-        if (staffId !== staff.id) throw new TrainerAttendanceForbiddenScopeException();
+        if (staffId !== staff.id && staffId !== actor.userId) throw new TrainerAttendanceForbiddenScopeException();
         const openRow = await this.readRepo.findOpenStaffAttendance(gymId, staff.id);
         if (!openRow) {
           const today = getTenantLocalDate(new Date(), staff.branch_timezone);

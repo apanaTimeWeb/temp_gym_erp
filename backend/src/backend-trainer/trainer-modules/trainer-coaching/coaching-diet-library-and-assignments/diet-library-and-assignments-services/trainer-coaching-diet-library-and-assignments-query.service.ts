@@ -20,7 +20,6 @@ import type { TrainerDietListQueryDto } from '@/backend-trainer/trainer-modules/
 import type {
   TrainerDietAssignedMemberWireData,
   TrainerDietPaginatedResult,
-  TrainerDietSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-types/trainer-coaching-diet-library-and-assignments.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -54,18 +53,15 @@ export class TrainerDietQueryService {
     };
   }
 
-  /** Lists active trainer-assigned members with their active assignedDietPlanId. */
+  /** Lists active trainer-assigned members with their active assignedDietPlanId (unwrapped for ResponseInterceptor). */
   async listAssignedMembers(
     actor: AuthenticatedActor,
-  ): Promise<TrainerDietSimpleResult<TrainerDietAssignedMemberWireData[]>> {
+  ): Promise<TrainerDietAssignedMemberWireData[]> {
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getTenantScope().branchId ?? null;
     const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
     if (!staff) throw new TrainerDietStaffMissingException();
     const rows = await this.readRepo.findAssignedMembers(gymId, branchId, staff.id);
-    return {
-      message: TRAINER_DIET_MESSAGES.ASSIGNED_MEMBERS_LOADED,
-      data: rows.map(mapDietAssignedMemberToWire),
-    };
+    return rows.map(mapDietAssignedMemberToWire);
   }
 }

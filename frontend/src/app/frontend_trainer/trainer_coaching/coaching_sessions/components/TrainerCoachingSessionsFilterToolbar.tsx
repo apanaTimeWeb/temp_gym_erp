@@ -1,4 +1,5 @@
 "use client";
+// RESPONSIBILITY: Renders Trainer Coaching Sessions search, filter, sort, date, export, refresh, and schedule toolbar controls.
 
 import { ArrowDown, ArrowUp, Calendar as CalendarIcon, Download, Filter, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -68,7 +69,7 @@ export function TrainerCoachingSessionsFilterToolbar({
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-w-0">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 flex-1 min-w-0">
           {/* Search box */}
-          <div className="relative w-full sm:col-span-2 lg:w-60 min-w-0">
+          <div className="relative w-full sm:col-span-2 lg:w-80 min-w-0">
             <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
             <input
               type="text"

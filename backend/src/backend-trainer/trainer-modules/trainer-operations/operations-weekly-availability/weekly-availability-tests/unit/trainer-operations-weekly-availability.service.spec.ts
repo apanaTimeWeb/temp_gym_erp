@@ -31,11 +31,11 @@ describe('TrainerWeeklyAvailability Services', () => {
       { id: 'lr-1', staff_id: HARNESS_AVAIL_STAFF_ID, start_date: '2026-12-30', end_date: '2026-12-31', reason: 'Travel', status: 'PENDING', created_at: '2026-12-20T00:00:00.000Z' },
     ]);
     const res = await svc.getSchedule(h.actor);
-    expect(res.data.availability).toHaveLength(7);
-    expect(res.data.availability[0]?.day).toBe('Monday');
-    expect(res.data.availability[6]?.day).toBe('Sunday');
-    expect(res.data.leaves).toHaveLength(1);
-    expect(res.data.leaves[0]?.leaveType).toBe('Other');
+    expect(res.availability).toHaveLength(7);
+    expect(res.availability[0]?.day).toBe('Monday');
+    expect(res.availability[6]?.day).toBe('Sunday');
+    expect(res.leaves).toHaveLength(1);
+    expect(res.leaves[0]?.leaveType).toBe('Other');
   });
 
   it('replaces 7-day schedule atomically normalizing off-day 00:00..00:00 for PG CHECK constraint', async () => {

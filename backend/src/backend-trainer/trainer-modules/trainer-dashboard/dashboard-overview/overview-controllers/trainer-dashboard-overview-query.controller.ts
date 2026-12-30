@@ -16,10 +16,7 @@ import { TrainerDashboardUnauthenticatedException } from '@/backend-trainer/trai
 import { mapDashboardStatsToRag } from '@/backend-trainer/trainer-modules/trainer-dashboard/dashboard-overview/overview-mappers/trainer-dashboard-overview-rag.mapper';
 import { TrainerDashboardQueryService } from '@/backend-trainer/trainer-modules/trainer-dashboard/dashboard-overview/overview-services/trainer-dashboard-overview-query.service';
 
-import type {
-  TrainerDashboardSimpleResult,
-  TrainerDashboardStatsWire,
-} from '@/backend-trainer/trainer-modules/trainer-dashboard/dashboard-overview/overview-types/trainer-dashboard-overview.types';
+import type { TrainerDashboardStatsWire } from '@/backend-trainer/trainer-modules/trainer-dashboard/dashboard-overview/overview-types/trainer-dashboard-overview.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
 /** Read-only controller matching FE trainer_dashboard_overview.url_config.ts 1:1. */
@@ -38,7 +35,7 @@ export class TrainerDashboardQueryController {
   async getStats(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: TrainerDashboardStatsQueryDto,
-  ): Promise<TrainerDashboardSimpleResult<TrainerDashboardStatsWire>> {
+  ): Promise<TrainerDashboardStatsWire> {
     if (!actor) throw new TrainerDashboardUnauthenticatedException();
     return this.queryService.getStats(actor, query);
   }

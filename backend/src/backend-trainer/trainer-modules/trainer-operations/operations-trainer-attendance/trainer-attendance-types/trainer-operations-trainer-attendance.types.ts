@@ -100,11 +100,6 @@ export interface TrainerAttendancePaginatedResult {
   message: string;
 }
 
-export interface TrainerAttendanceSimpleResult<T> {
-  data: T;
-  message: string;
-}
-
 export interface AttendanceDateBounds {
   today: string;
   startDate: string | null;

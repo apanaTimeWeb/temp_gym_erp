@@ -29,7 +29,6 @@ import type { MemberAttendanceListQueryDto } from '@/backend-trainer/trainer-mod
 import type {
   MemberAttendanceBasicWire,
   MemberAttendancePaginatedResult,
-  MemberAttendanceSimpleResult,
   MemberAttendanceStatsWire,
   RawMemberAttendanceStaffRow,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-types/trainer-operations-member-attendance.types';
@@ -88,19 +87,19 @@ export class MemberAttendanceQueryService {
   async getStats(
     actor: AuthenticatedActor,
     dateFilter?: MemberAttendanceDateFilter,
-  ): Promise<MemberAttendanceSimpleResult<MemberAttendanceStatsWire>> {
+  ): Promise<MemberAttendanceStatsWire> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
     const bounds = resolveMemberAttendanceDateBounds(dateFilter ?? 'TODAY', new Date(), staff.branch_timezone);
     const row = await this.readRepo.findStats(gymId, branchId, staff.id, bounds.startDate, bounds.endDate);
-    return { data: mapMemberStatsRowToWire(row), message: MEMBER_ATTENDANCE_MESSAGES.STATS_FETCHED };
+    return mapMemberStatsRowToWire(row);
   }
 
   /** Returns masked basic lookup of active PT-assigned members. */
   async listMembersBasic(
     actor: AuthenticatedActor,
-  ): Promise<MemberAttendanceSimpleResult<MemberAttendanceBasicWire[]>> {
+  ): Promise<MemberAttendanceBasicWire[]> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
     const rows = await this.readRepo.findAssignedMembersBasic(gymId, branchId, staff.id);
-    return { data: rows.map(mapMemberAttendanceBasicToWire), message: MEMBER_ATTENDANCE_MESSAGES.MEMBERS_FETCHED };
+    return rows.map(mapMemberAttendanceBasicToWire);
   }
 }

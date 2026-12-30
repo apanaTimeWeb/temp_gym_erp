@@ -65,12 +65,6 @@ export interface NormalizedAvailabilityWriteSlot {
   isAvailable: boolean;
 }
 
-/** Simple envelope payload consumed by ResponseInterceptor. */
-export interface AvailabilitySimpleResult<T> {
-  message: string;
-  data: T;
-}
-
 /** Canonical command envelope. */
 export type AvailabilityCommandEnvelope<T> = {
   success: true;

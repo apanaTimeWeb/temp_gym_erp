@@ -103,9 +103,10 @@ describe('TrainerAttendance Services', () => {
   it('maps stats counters and masks members-basic lookup', async () => {
     const { queryService } = makeDeps();
     const stats = await queryService.getStats(ACTOR, 'TODAY');
-    expect(stats.data).toEqual({ totalCheckIns: 3, memberCheckIns: 2, staffCheckIns: 1 });
+    expect(stats).toEqual({ totalCheckIns: 3, memberCheckIns: 2, staffCheckIns: 1 });
     const members = await queryService.listMembersBasic(ACTOR);
-    expect(members.data[0]?.phone).toBe('******6789');
+    expect(Array.isArray(members)).toBe(true);
+    expect(members[0]?.phone).toBe('******6789');
   });
 
   it('records self check-in atomically with outbox event and rejects duplicate/impersonated check-in', async () => {

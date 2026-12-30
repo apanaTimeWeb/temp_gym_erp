@@ -40,7 +40,7 @@ export const TRAINER_WORKOUT_WORKOUT_TAB_OPTIONS = [
   { value: 'exercises', labelKey: 'TEXT_EXERCISE_LIBRARY' },
 ] as const;
 export const TRAINER_WORKOUT_EXERCISE_TABLE_HEADERS = [
-  { value: 'TrainerWorkoutExercise', labelKey: 'TEXT_EXERCISE' }, { value: 'Primary Muscle', labelKey: 'TEXT_PRIMARY_MUSCLE' },
+  { value: 'TrainerWorkoutExercise', labelKey: 'TEXT_EXERCISE' }, { value: 'Primary Muscle', labelKey: 'TEXT_PRIMARY_MUSCLE_HEADER' },
   { value: 'Equipment', labelKey: 'TEXT_EQUIPMENT' }, { value: 'Difficulty', labelKey: 'TEXT_DIFFICULTY' },
   { value: 'Actions', labelKey: 'TEXT_ACTIONS' },
 ] as const;

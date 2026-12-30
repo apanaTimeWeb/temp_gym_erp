@@ -79,7 +79,7 @@ export default function TrainerEarningsKPIs() {
               <path d="M0 36 Q28 30 56 24 T106 16 T150 8" fill="none" className={accent.stroke} strokeWidth="2.5" strokeLinecap="round" />
             </svg>
             <div className="relative flex items-start justify-between gap-3">
-              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{getKpiTitle(key, labelKey)}</p>
+              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider leading-tight">{getKpiTitle(key, labelKey)}</p>
               <div className={`p-2 rounded-xl border border-border flex items-center justify-center shrink-0 ${bg}`}>
                 <Icon size={18} strokeWidth={2} className={color} aria-hidden="true" />
               </div>

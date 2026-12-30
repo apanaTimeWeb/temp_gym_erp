@@ -89,11 +89,6 @@ export interface TrainerEarningsPaginatedResult<T> {
   message: string;
 }
 
-export interface TrainerEarningsSimpleResult<T> {
-  data: T;
-  message: string;
-}
-
 export type TrainerEarningsCommandEnvelope<T> = {
   success: true;
   message: string;

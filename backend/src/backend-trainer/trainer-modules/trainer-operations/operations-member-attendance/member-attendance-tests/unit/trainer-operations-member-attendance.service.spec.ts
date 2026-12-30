@@ -90,8 +90,10 @@ describe('MemberAttendance Services', () => {
 
   it('returns stats and masked members-basic lookup', async () => {
     const { queryService } = makeDeps();
-    expect((await queryService.getStats(ACTOR, 'TODAY')).data).toEqual({ totalCheckIns: 3, memberCheckIns: 2, staffCheckIns: 1 });
-    expect((await queryService.listMembersBasic(ACTOR)).data[0]?.phone).toBe('******6789');
+    expect(await queryService.getStats(ACTOR, 'TODAY')).toEqual({ totalCheckIns: 3, memberCheckIns: 2, staffCheckIns: 1 });
+    const basics = await queryService.listMembersBasic(ACTOR);
+    expect(Array.isArray(basics)).toBe(true);
+    expect(basics[0]?.phone).toBe('******6789');
   });
 
   it('marks member attendance atomically with outbox event and maps 23505 to 409', async () => {

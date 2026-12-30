@@ -97,11 +97,6 @@ export interface MemberAttendancePaginatedResult {
   message: string;
 }
 
-export interface MemberAttendanceSimpleResult<T> {
-  data: T;
-  message: string;
-}
-
 export interface MemberAttendanceDateBounds {
   today: string;
   startDate: string | null;

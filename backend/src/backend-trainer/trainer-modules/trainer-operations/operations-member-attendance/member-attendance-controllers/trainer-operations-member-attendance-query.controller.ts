@@ -32,7 +32,6 @@ import type {
   MemberAttendanceBasicWire,
   MemberAttendanceListWire,
   MemberAttendancePaginatedResult,
-  MemberAttendanceSimpleResult,
   MemberAttendanceStatsWire,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-member-attendance/member-attendance-types/trainer-operations-member-attendance.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -65,7 +64,7 @@ export class MemberAttendanceQueryController {
   async getStats(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: MemberAttendanceStatsQueryDto,
-  ): Promise<MemberAttendanceSimpleResult<MemberAttendanceStatsWire>> {
+  ): Promise<MemberAttendanceStatsWire> {
     if (!actor) throw new MemberAttendanceUnauthenticatedException();
     return this.queryService.getStats(actor, query.date ?? query.range);
   }
@@ -77,7 +76,7 @@ export class MemberAttendanceQueryController {
   async getTodayStats(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() _query: MemberAttendanceFormatQueryDto,
-  ): Promise<MemberAttendanceSimpleResult<MemberAttendanceStatsWire>> {
+  ): Promise<MemberAttendanceStatsWire> {
     if (!actor) throw new MemberAttendanceUnauthenticatedException();
     return this.queryService.getStats(actor, 'TODAY');
   }
@@ -89,7 +88,7 @@ export class MemberAttendanceQueryController {
   async listMembersBasic(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() _query: MemberAttendanceFormatQueryDto,
-  ): Promise<MemberAttendanceSimpleResult<MemberAttendanceBasicWire[]>> {
+  ): Promise<MemberAttendanceBasicWire[]> {
     if (!actor) throw new MemberAttendanceUnauthenticatedException();
     return this.queryService.listMembersBasic(actor);
   }

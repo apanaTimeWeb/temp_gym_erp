@@ -25,7 +25,6 @@ import { TrainerComparisonQueryService } from '@/backend-trainer/trainer-modules
 import type {
   ComparisonMemberSnapshotWireData,
   ComparisonMemberWireData,
-  ComparisonSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-types/trainer-coaching-progress-comparison.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -44,7 +43,7 @@ export class TrainerComparisonQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: [ComparisonMemberResponseDto] })
   async listMembers(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<ComparisonSimpleResult<ComparisonMemberWireData[]>> {
+  ): Promise<ComparisonMemberWireData[]> {
     if (!actor) throw new TrainerComparisonUnauthenticatedException();
     return this.queryService.listMembers(actor);
   }
@@ -56,7 +55,7 @@ export class TrainerComparisonQueryController {
   async getSnapshots(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() query: ComparisonSnapshotsQueryDto,
-  ): Promise<ComparisonSimpleResult<ComparisonMemberSnapshotWireData[]>> {
+  ): Promise<ComparisonMemberSnapshotWireData[]> {
     if (!actor) throw new TrainerComparisonUnauthenticatedException();
     return this.queryService.getSnapshots(actor, query.memberIds);
   }

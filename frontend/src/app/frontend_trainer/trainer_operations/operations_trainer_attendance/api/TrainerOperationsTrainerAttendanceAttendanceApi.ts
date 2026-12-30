@@ -3,7 +3,10 @@ import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 
-import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
+import {
+  TRAINER_ATTENDANCE_DATE_FILTER_OPTIONS,
+  TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE,
+} from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 import {
   TrainerAttendanceMemberBasicSchema,
   TrainerAttendanceRecordSchema,
@@ -98,9 +101,14 @@ export async function fetchAllTrainerAttendanceRecords(
   return uniqueRecords;
 }
 
+const SUPPORTED_STATS_RANGES = new Set<string>(
+  TRAINER_ATTENDANCE_DATE_FILTER_OPTIONS.map((option) => option.value),
+);
+
 export async function fetchTrainerAttendanceStats(range?: string): Promise<TrainerAttendanceStats> {
-  const url = range
-    ? `${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.STATS}?range=${encodeURIComponent(range)}`
+  const normalized = range ? range.trim().toUpperCase() : '';
+  const url = normalized && SUPPORTED_STATS_RANGES.has(normalized)
+    ? `${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.STATS}?range=${encodeURIComponent(normalized)}`
     : TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.STATS;
   const raw = await apiFetch<unknown>(url);
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceStatsSchema).parse(raw);

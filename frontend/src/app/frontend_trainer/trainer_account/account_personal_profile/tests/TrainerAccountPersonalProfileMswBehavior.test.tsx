@@ -193,9 +193,11 @@ describe('Trainer account_personal_profile MSW behavior', () => {
 
     server.resetHandlers(...defaultHandlers);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByTestId('trainer_profile-trainerprofilemain-input_4')).toHaveValue(
-      TRAINER_PROFILE_MOCK_TRAINER_PROFILE.name,
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId('trainer_profile-trainerprofilemain-input_4')).toHaveValue(
+        TRAINER_PROFILE_MOCK_TRAINER_PROFILE.name,
+      );
+    });
   });
 
   it('maps server 400 validationErrors inline onto fields and displays root alert', async () => {

@@ -35,7 +35,6 @@ import type {
   TrainerEarningsKpisWire,
   TrainerEarningsPaginatedResult,
   TrainerEarningsPendingPayoutWire,
-  TrainerEarningsSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-earnings/earnings-overview-and-ledger/overview-and-ledger-types/trainer-earnings-overview-and-ledger.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -67,7 +66,7 @@ export class TrainerEarningsQueryController {
   async getKpis(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() _query: TrainerEarningsFormatQueryDto,
-  ): Promise<TrainerEarningsSimpleResult<TrainerEarningsKpisWire>> {
+  ): Promise<TrainerEarningsKpisWire> {
     if (!actor) throw new TrainerEarningsUnauthenticatedException();
     return this.queryService.getKpis(actor);
   }
@@ -79,7 +78,7 @@ export class TrainerEarningsQueryController {
   async getPending(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query() _query: TrainerEarningsFormatQueryDto,
-  ): Promise<TrainerEarningsSimpleResult<TrainerEarningsPendingPayoutWire[]>> {
+  ): Promise<TrainerEarningsPendingPayoutWire[]> {
     if (!actor) throw new TrainerEarningsUnauthenticatedException();
     return this.queryService.getPending(actor);
   }

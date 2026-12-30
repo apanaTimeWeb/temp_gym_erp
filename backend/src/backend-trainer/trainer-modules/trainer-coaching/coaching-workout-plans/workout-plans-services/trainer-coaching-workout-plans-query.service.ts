@@ -20,7 +20,6 @@ import type { TrainerWorkoutPlanListQueryDto } from '@/backend-trainer/trainer-m
 import type {
   TrainerWorkoutAssignedMemberWireData,
   TrainerWorkoutPlanPaginatedResult,
-  TrainerWorkoutPlanSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-types/trainer-coaching-workout-plans.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -57,15 +56,12 @@ export class TrainerWorkoutPlanQueryService {
   /** Lists active members assigned to the authenticated trainer for the Assign modal. */
   async listAssignedMembers(
     actor: AuthenticatedActor,
-  ): Promise<TrainerWorkoutPlanSimpleResult<TrainerWorkoutAssignedMemberWireData[]>> {
+  ): Promise<TrainerWorkoutAssignedMemberWireData[]> {
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getTenantScope().branchId ?? null;
     const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
     if (!staff) throw new TrainerWorkoutPlanStaffMissingException();
     const rows = await this.readRepo.findAssignedMembers(gymId, branchId, staff.id);
-    return {
-      message: TRAINER_WORKOUT_PLAN_MESSAGES.ASSIGNED_MEMBERS_LOADED,
-      data: rows.map(mapAssignedMemberRowToWire),
-    };
+    return rows.map(mapAssignedMemberRowToWire);
   }
 }

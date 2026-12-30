@@ -5,10 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 
-import {
-  TRAINER_COMPARISON_BOUNDS,
-  TRAINER_COMPARISON_MESSAGES,
-} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-constants/trainer-coaching-progress-comparison.constants';
+import { TRAINER_COMPARISON_BOUNDS } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-constants/trainer-coaching-progress-comparison.constants';
 import {
   buildComparisonSnapshot,
   parseMemberIdList,
@@ -24,7 +21,6 @@ import { TrainerComparisonReadRepository } from '@/backend-trainer/trainer-modul
 import type {
   ComparisonMemberSnapshotWireData,
   ComparisonMemberWireData,
-  ComparisonSimpleResult,
   RawComparisonLogRow,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-progress-comparison/progress-comparison-types/trainer-coaching-progress-comparison.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -38,20 +34,20 @@ export class TrainerComparisonQueryService {
   ) {}
 
   /** Lists assigned members eligible for comparison. */
-  async listMembers(actor: AuthenticatedActor): Promise<ComparisonSimpleResult<ComparisonMemberWireData[]>> {
+  async listMembers(actor: AuthenticatedActor): Promise<ComparisonMemberWireData[]> {
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getTenantScope().branchId ?? null;
     const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
     if (!staff) throw new TrainerComparisonStaffMissingException();
     const rows = await this.readRepo.findAssignedMembers(gymId, branchId, staff.id);
-    return { message: TRAINER_COMPARISON_MESSAGES.MEMBERS_LOADED, data: rows.map(mapComparisonMemberToWire) };
+    return rows.map(mapComparisonMemberToWire);
   }
 
   /** Builds side-by-side comparison snapshots verifying every requested memberId is trainer-assigned. */
   async getSnapshots(
     actor: AuthenticatedActor,
     rawMemberIds: string,
-  ): Promise<ComparisonSimpleResult<ComparisonMemberSnapshotWireData[]>> {
+  ): Promise<ComparisonMemberSnapshotWireData[]> {
     const memberIds = parseMemberIdList(rawMemberIds);
     if (memberIds.length < TRAINER_COMPARISON_BOUNDS.MIN_MEMBERS || memberIds.length > TRAINER_COMPARISON_BOUNDS.MAX_MEMBERS) {
       throw new TrainerComparisonInvalidMemberIdsException();
@@ -72,9 +68,8 @@ export class TrainerComparisonQueryService {
       bucket.push(row);
       grouped.set(row.member_id, bucket);
     }
-    const snapshots = memberIds.map((id) =>
+    return memberIds.map((id) =>
       buildComparisonSnapshot(id, nameMap.get(id) ?? 'Member', grouped.get(id) ?? []),
     );
-    return { message: TRAINER_COMPARISON_MESSAGES.SNAPSHOTS_LOADED, data: snapshots };
   }
 }

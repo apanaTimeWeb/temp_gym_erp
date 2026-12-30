@@ -7,6 +7,9 @@ import { useTrainerMembersFilters } from '@/app/frontend_trainer/trainer_members
 
 // DATA FLOW: Toolbar input/URL state -> local toolbar behavior -> parent Members list/filter/export callbacks.
 
+const TRAINER_MEMBERS_EXPORT_PAGE = '1';
+const TRAINER_MEMBERS_EXPORT_LIMIT = '100';
+
 /**
  * Manages TrainerMembersToolbar state, debounced search, refresh invalidation, and CSV export through TrainerMembersApi.
  */
@@ -39,7 +42,10 @@ export function useTrainerMembersToolbar() {
   const handleExportCsv = useCallback(async () => {
     setExportingCsv(true);
     try {
-      const params: Record<string, string> = { page: '1', limit: '200' };
+      const params: Record<string, string> = {
+        page: TRAINER_MEMBERS_EXPORT_PAGE,
+        limit: TRAINER_MEMBERS_EXPORT_LIMIT,
+      };
       if (localSearch.trim()) params.search = localSearch.trim();
       if (statusFilter !== 'All') params.status = statusFilter;
       if (progressStatusFilter !== 'All') params.progressStatus = progressStatusFilter;

@@ -3,7 +3,10 @@ import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 
-import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
+import {
+  TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE,
+  TRAINER_ATTENDANCE_RECORD_TYPE,
+} from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
 import {
   TrainerAttendanceMemberBasicSchema,
   TrainerAttendanceRecordSchema,
@@ -48,7 +51,9 @@ function throwAttendanceApiFailure(response: unknown, fallbackCode: string): nev
 export async function fetchTrainerAttendanceRecords(params: TrainerAttendanceFetchParams): Promise<TrainerAttendanceListResult> {
   const queryParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined) queryParams.set(key, String(value));
+    if (value !== undefined && !(key === 'type' && value === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER)) {
+      queryParams.set(key, String(value));
+    }
   });
   const q = queryParams.toString();
   const raw = await apiFetch<unknown>(`${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE}?${q}`);

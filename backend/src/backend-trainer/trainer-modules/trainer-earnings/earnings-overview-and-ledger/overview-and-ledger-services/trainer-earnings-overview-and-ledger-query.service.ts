@@ -29,7 +29,6 @@ import type {
   TrainerEarningsKpisWire,
   TrainerEarningsPaginatedResult,
   TrainerEarningsPendingPayoutWire,
-  TrainerEarningsSimpleResult,
 } from '@/backend-trainer/trainer-modules/trainer-earnings/earnings-overview-and-ledger/overview-and-ledger-types/trainer-earnings-overview-and-ledger.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -98,23 +97,20 @@ export class TrainerEarningsQueryService {
   }
 
   /** Serves standalone KPI summary slice. */
-  async getKpis(actor: AuthenticatedActor): Promise<TrainerEarningsSimpleResult<TrainerEarningsKpisWire>> {
+  async getKpis(actor: AuthenticatedActor): Promise<TrainerEarningsKpisWire> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
     const [kpiRow, sessionsCompleted] = await Promise.all([
       this.readRepo.findEarningsKpis(gymId, branchId, staff.id, null, null),
       this.readRepo.countCompletedSessions(gymId, branchId, staff.id, null, null),
     ]);
-    return {
-      data: mapEarningsKpisToWire(kpiRow, sessionsCompleted, staff.currency, staff.has_bank_account),
-      message: TRAINER_EARNINGS_MESSAGES.KPIS_FETCHED,
-    };
+    return mapEarningsKpisToWire(kpiRow, sessionsCompleted, staff.currency, staff.has_bank_account);
   }
 
   /** Serves standalone pending payouts slice. */
-  async getPending(actor: AuthenticatedActor): Promise<TrainerEarningsSimpleResult<TrainerEarningsPendingPayoutWire[]>> {
+  async getPending(actor: AuthenticatedActor): Promise<TrainerEarningsPendingPayoutWire[]> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
     const rows = await this.readRepo.findPendingPayrolls(gymId, branchId, staff.id);
-    return { data: rows.map(mapPendingPayrollToWire), message: TRAINER_EARNINGS_MESSAGES.PENDING_FETCHED };
+    return rows.map(mapPendingPayrollToWire);
   }
 
   /** Serves standalone paginated ledger history slice. */

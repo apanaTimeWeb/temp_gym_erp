@@ -149,12 +149,6 @@ export interface TrainerDietPaginatedResult {
   meta: PaginationMeta;
 }
 
-/** Simple envelope payload consumed by ResponseInterceptor. */
-export interface TrainerDietSimpleResult<T> {
-  message: string;
-  data: T;
-}
-
 /** Canonical command envelope. */
 export interface TrainerDietCommandEnvelope<T> {
   success: true;

@@ -1,4 +1,5 @@
 "use client";
+// RESPONSIBILITY: Renders Trainer Leave Requests status pills, leave-type filter, search box, refresh, and CSV export toolbar controls.
 
 import { Download, RefreshCw, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -104,7 +105,7 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
           ))}
         </select>
 
-        <div className="relative w-full sm:w-auto sm:min-w-48">
+        <div className="relative w-full sm:w-80">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
           <input
             type="text"
@@ -112,6 +113,7 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('TEXT_SEARCH_LEAVES')}
+            aria-label={t('TEXT_SEARCH_LEAVES')}
             className="h-11 min-h-11 w-full ps-10 pe-12 py-2 bg-input border border-border-input rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {searchQuery && (
@@ -121,7 +123,7 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
               className="min-w-11 min-h-11 inline-flex items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary-text p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={t('TEXT_LR_CLEAR_SEARCH')}
             >
-              <X size={16} strokeWidth={2} aria-hidden="true" />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>

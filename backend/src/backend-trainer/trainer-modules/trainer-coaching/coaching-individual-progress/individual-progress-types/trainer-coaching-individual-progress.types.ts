@@ -95,12 +95,6 @@ export interface ProgressSummaryWireData {
   bmiChange: number;
 }
 
-/** Simple envelope payload consumed by ResponseInterceptor. */
-export interface ProgressSimpleResult<T> {
-  message: string;
-  data: T;
-}
-
 /** Paginated response consumed by ResponseInterceptor. */
 export interface ProgressPaginatedResult {
   message: string;

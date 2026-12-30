@@ -62,11 +62,6 @@ export interface TrainerDashboardStatsWire {
   trainerProfile: { id: string; name: string; shiftStart?: string; shiftEnd?: string };
 }
 
-export interface TrainerDashboardSimpleResult<T> {
-  data: T;
-  message: string;
-}
-
 export interface DashboardDateWindow {
   today: string;
   todayDow: number;

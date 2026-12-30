@@ -15,10 +15,7 @@ import { TrainerAvailabilityUnauthenticatedException } from '@/backend-trainer/t
 import { mapScheduleToRag } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-mappers/trainer-operations-weekly-availability-rag.mapper';
 import { TrainerAvailabilityQueryService } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-services/trainer-operations-weekly-availability-query.service';
 
-import type {
-  AvailabilitySimpleResult,
-  TrainerScheduleWireData,
-} from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-types/trainer-operations-weekly-availability.types';
+import type { TrainerScheduleWireData } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-types/trainer-operations-weekly-availability.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
 /** Read-only controller owning trainer schedule & recurring availability read. */
@@ -36,7 +33,7 @@ export class TrainerAvailabilityQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: TrainerScheduleResponseDto })
   async getSchedule(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ): Promise<AvailabilitySimpleResult<TrainerScheduleWireData>> {
+  ): Promise<TrainerScheduleWireData> {
     if (!actor) throw new TrainerAvailabilityUnauthenticatedException();
     return this.queryService.getSchedule(actor);
   }

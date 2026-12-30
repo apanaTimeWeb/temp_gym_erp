@@ -40,9 +40,9 @@ describe('TrainerIndividualProgress Services', () => {
     h.readRepo.findSummaryRows.mockResolvedValue({ total: 2, first, latest });
 
     const res = await svc.getSummary(h.actor, HARNESS_PROG_MEMBER_ID);
-    expect(res.data.totalEntries).toBe(2);
-    expect(res.data.weightChangeKg).toBe(-4.5);
-    expect(res.data.bmiChange).toBeLessThan(0);
+    expect(res.totalEntries).toBe(2);
+    expect(res.weightChangeKg).toBe(-4.5);
+    expect(res.bmiChange).toBeLessThan(0);
   });
 
   it('encrypts notes, redacts idempotency payload digest, and stores integer grams/bps on create', async () => {

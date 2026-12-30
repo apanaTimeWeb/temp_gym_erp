@@ -34,14 +34,20 @@ describe('TrainerCoachingSessions Services', () => {
     h.readRepo.findSessionsForTrainer.mockResolvedValueOnce(buildSeedSessionRows());
 
     const pt = await svc.listSessions(h.actor, { date: '2026-12-28', filter: 'All' });
-    expect(pt.data).toHaveLength(1);
-    expect(pt.data[0]?.status).toBe('Upcoming');
+    expect(Array.isArray(pt)).toBe(true);
+    expect(pt).toHaveLength(1);
+    expect(pt[0]?.status).toBe('Upcoming');
 
     const grp = await svc.listSessions(h.actor, { date: '2026-12-28', filter: 'Group' });
-    expect(grp.data).toEqual([]);
+    expect(grp).toEqual([]);
+
+    h.readRepo.findAssignedMembers.mockResolvedValueOnce([]);
+    const members = await svc.listMembers(h.actor);
+    expect(Array.isArray(members)).toBe(true);
+    expect(members).toEqual([]);
 
     const reqs = await svc.listBookingRequests(h.actor);
-    expect(reqs.data).toEqual([]);
+    expect(reqs).toEqual([]);
   });
 
   it('enforces memberId required, assignment check, and slot overlap conflict on create', async () => {

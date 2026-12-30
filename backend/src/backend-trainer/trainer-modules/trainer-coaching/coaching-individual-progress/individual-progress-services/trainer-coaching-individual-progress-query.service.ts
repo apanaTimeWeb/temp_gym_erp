@@ -24,7 +24,6 @@ import type { ProgressEntriesQueryDto } from '@/backend-trainer/trainer-modules/
 import type {
   ProgressMemberBasicWireData,
   ProgressPaginatedResult,
-  ProgressSimpleResult,
   ProgressSummaryWireData,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-types/trainer-coaching-individual-progress.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -38,14 +37,14 @@ export class TrainerProgressQueryService {
     private readonly readRepo: TrainerProgressReadRepository,
   ) {}
 
-  /** Lists members assigned to authenticated trainer. */
-  async listMembers(actor: AuthenticatedActor): Promise<ProgressSimpleResult<ProgressMemberBasicWireData[]>> {
+  /** Lists members assigned to authenticated trainer (unwrapped for ResponseInterceptor). */
+  async listMembers(actor: AuthenticatedActor): Promise<ProgressMemberBasicWireData[]> {
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getTenantScope().branchId ?? null;
     const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
     if (!staff) throw new TrainerProgressStaffMissingException();
     const rows = await this.readRepo.findAssignedMembers(gymId, branchId, staff.id);
-    return { message: TRAINER_PROGRESS_MESSAGES.MEMBERS_LOADED, data: rows.map(mapProgressMemberToWire) };
+    return rows.map(mapProgressMemberToWire);
   }
 
   /** Queries paginated progress entries strictly for an assigned member. */
@@ -76,11 +75,11 @@ export class TrainerProgressQueryService {
     };
   }
 
-  /** Computes progress summary deltas from earliest and latest real entries. */
+  /** Computes progress summary deltas from earliest and latest real entries (unwrapped for ResponseInterceptor). */
   async getSummary(
     actor: AuthenticatedActor,
     memberId: string,
-  ): Promise<ProgressSimpleResult<ProgressSummaryWireData>> {
+  ): Promise<ProgressSummaryWireData> {
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getTenantScope().branchId ?? null;
     const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
@@ -91,16 +90,13 @@ export class TrainerProgressQueryService {
     const firstEntry = first ? mapProgressRowToWire(first, this.safeDecrypt(first.medical_notes_encrypted)) : null;
     const latestEntry = latest ? mapProgressRowToWire(latest, this.safeDecrypt(latest.medical_notes_encrypted)) : null;
     return {
-      message: TRAINER_PROGRESS_MESSAGES.SUMMARY_LOADED,
-      data: {
-        memberId: member.id,
-        memberName: member.full_name,
-        totalEntries: total,
-        firstEntry,
-        latestEntry,
-        weightChangeKg: firstEntry && latestEntry ? roundDelta(latestEntry.weightKg, firstEntry.weightKg) : 0,
-        bmiChange: firstEntry && latestEntry ? roundDelta(latestEntry.bmi, firstEntry.bmi) : 0,
-      },
+      memberId: member.id,
+      memberName: member.full_name,
+      totalEntries: total,
+      firstEntry,
+      latestEntry,
+      weightChangeKg: firstEntry && latestEntry ? roundDelta(latestEntry.weightKg, firstEntry.weightKg) : 0,
+      bmiChange: firstEntry && latestEntry ? roundDelta(latestEntry.bmi, firstEntry.bmi) : 0,
     };
   }
 

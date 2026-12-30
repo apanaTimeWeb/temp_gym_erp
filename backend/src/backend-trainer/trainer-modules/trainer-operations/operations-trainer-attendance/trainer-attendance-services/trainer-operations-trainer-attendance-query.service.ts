@@ -32,7 +32,6 @@ import type {
   RawAttendanceStaffRow,
   TrainerAttendanceMemberBasicWire,
   TrainerAttendancePaginatedResult,
-  TrainerAttendanceSimpleResult,
   TrainerAttendanceStatsWire,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-trainer-attendance/trainer-attendance-types/trainer-operations-trainer-attendance.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -63,7 +62,7 @@ export class TrainerAttendanceQueryService {
     query: TrainerAttendanceListQueryDto,
   ): Promise<TrainerAttendancePaginatedResult> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
-    if (query.staffId && query.staffId !== staff.id) {
+    if (query.staffId && query.staffId !== staff.id && query.staffId !== actor.userId) {
       throw new TrainerAttendanceForbiddenScopeException();
     }
     const page = query.page ?? TRAINER_ATTENDANCE_DEFAULT_PAGE;
@@ -93,25 +92,19 @@ export class TrainerAttendanceQueryService {
   async getStats(
     actor: AuthenticatedActor,
     range?: TrainerAttendanceDateFilter,
-  ): Promise<TrainerAttendanceSimpleResult<TrainerAttendanceStatsWire>> {
+  ): Promise<TrainerAttendanceStatsWire> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
     const bounds = resolveAttendanceDateBounds(range ?? 'TODAY', new Date(), staff.branch_timezone);
     const row = await this.readRepo.findStats(gymId, branchId, staff.id, bounds.startDate, bounds.endDate);
-    return {
-      data: mapStatsRowToWire(row),
-      message: TRAINER_ATTENDANCE_MESSAGES.STATS_FETCHED,
-    };
+    return mapStatsRowToWire(row);
   }
 
   /** Returns basic masked lookup list of active PT-assigned members. */
   async listMembersBasic(
     actor: AuthenticatedActor,
-  ): Promise<TrainerAttendanceSimpleResult<TrainerAttendanceMemberBasicWire[]>> {
+  ): Promise<TrainerAttendanceMemberBasicWire[]> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
     const rows = await this.readRepo.findAssignedMembersBasic(gymId, branchId, staff.id);
-    return {
-      data: rows.map(mapMemberBasicRowToWire),
-      message: TRAINER_ATTENDANCE_MESSAGES.MEMBERS_FETCHED,
-    };
+    return rows.map(mapMemberBasicRowToWire);
   }
 }

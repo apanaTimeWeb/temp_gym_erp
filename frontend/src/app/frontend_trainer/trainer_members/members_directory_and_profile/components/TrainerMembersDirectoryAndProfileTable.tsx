@@ -24,7 +24,7 @@ export default function TrainerMembersTable({ onOpenMember }: TrainerMembersTabl
   const openMsg = useTrainerMembersStore((state) => state.openMsg);
   const { data, isPending, isError, isFetching, refetch } = useTrainerMembersQuery({
     page: currentPage,
-    pageSize: TRAINER_INFRASTRUCTURE_ITEMS_PER_PAGE,
+    limit: TRAINER_INFRASTRUCTURE_ITEMS_PER_PAGE,
     search: debouncedSearch,
     status: statusFilter,
     progressStatus: progressStatusFilter,

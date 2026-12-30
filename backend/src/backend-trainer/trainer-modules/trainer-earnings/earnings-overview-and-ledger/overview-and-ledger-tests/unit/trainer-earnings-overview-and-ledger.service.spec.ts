@@ -79,6 +79,17 @@ describe('TrainerEarnings Services', () => {
     expect(res.meta.total).toBe(1);
   });
 
+  it('returns unwrapped KPIs and pending payouts slices matching ResponseInterceptor contract', async () => {
+    const { queryService } = makeDeps();
+    const kpis = await queryService.getKpis(ACTOR);
+    expect(kpis.totalEarnings).toBe(4_500_000);
+    expect(kpis.currency).toBe('INR');
+
+    const pending = await queryService.getPending(ACTOR);
+    expect(Array.isArray(pending)).toBe(true);
+    expect(pending).toHaveLength(1);
+  });
+
   it('rejects reversed date filter window cleanly (400)', async () => {
     const { queryService } = makeDeps();
     await expect(queryService.getEarningsData(ACTOR, { page: 1, limit: 10, format: 'json', startDate: '2026-12-31', endDate: '2026-01-01' })).rejects.toThrow(TrainerEarningsInvalidDateRangeException);

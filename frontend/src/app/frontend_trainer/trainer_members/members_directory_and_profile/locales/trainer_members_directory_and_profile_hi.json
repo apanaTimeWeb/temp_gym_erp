@@ -216,6 +216,7 @@
     "TEXT_BILLING_QUARTERLY": "त्रैमासिक",
     "TEXT_BILLING_YEARLY": "वार्षिक",
     "TEXT_UNABLE_TO_LOAD_MEMBER_STATISTICS": "सदस्य आँकड़े लोड नहीं हो सके।",
+    "TEXT_UNABLE_TO_LOAD_MEMBERS_PLEASE_RETRY": "सदस्य लोड नहीं हो सके। कृपया फिर से प्रयास करें।",
     "TEXT_RETRY": "फिर प्रयास करें",
     "TEXT_GENERIC_REQUEST_ERROR": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
     "TEXT_HANDOFF_STARTED": "बाहरी ऐप में प्रक्रिया शुरू हुई। भेजने के लिए उसी ऐप में जारी रखें।",

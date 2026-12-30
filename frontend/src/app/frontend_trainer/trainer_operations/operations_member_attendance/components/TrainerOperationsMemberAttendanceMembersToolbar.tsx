@@ -40,7 +40,7 @@ export default function TrainerOperationsMemberAttendanceMembersToolbar({
     <div className="rounded-2xl border border-border bg-card p-4 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
         <label htmlFor="trainer-member-attendance-search" className="sr-only">{t('TEXT_SEARCH_PLACEHOLDER')}</label>
-        <div className="relative min-w-0 w-full sm:w-64">
+        <div className="relative min-w-0 w-full sm:w-80">
           <Search size={18} strokeWidth={2} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" />
           <input id="trainer-member-attendance-search" type="search" maxLength={120} value={search}
             onChange={(event) => setSearch(event.target.value)} placeholder={t('TEXT_SEARCH_PLACEHOLDER')}

@@ -177,12 +177,6 @@ export interface TrainerWorkoutPlanPaginatedResult {
   meta: PaginationMeta;
 }
 
-/** Simple envelope payload handed to ResponseInterceptor. */
-export interface TrainerWorkoutPlanSimpleResult<T> {
-  message: string;
-  data: T;
-}
-
 /** Idempotent command envelope matching canonical ApiSuccess<T>. */
 export interface TrainerWorkoutPlanCommandEnvelope<T> {
   success: true;

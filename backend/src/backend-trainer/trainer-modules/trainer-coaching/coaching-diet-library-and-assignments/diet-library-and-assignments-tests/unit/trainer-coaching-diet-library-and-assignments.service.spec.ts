@@ -47,7 +47,7 @@ describe('TrainerDietLibrary Services', () => {
       { id: HARNESS_DIET_MEMBER_ID, full_name: 'Aarav', assigned_diet_plan_id: HARNESS_DIET_PLAN_ID },
     ]);
     const ok = await svc.listAssignedMembers(h.actor);
-    expect(ok.data).toEqual([{ id: HARNESS_DIET_MEMBER_ID, name: 'Aarav', assignedDietPlanId: HARNESS_DIET_PLAN_ID }]);
+    expect(ok).toEqual([{ id: HARNESS_DIET_MEMBER_ID, name: 'Aarav', assignedDietPlanId: HARNESS_DIET_PLAN_ID }]);
   });
 
   it('creates a diet plan with 201 and blocks duplicate titles with 409', async () => {
