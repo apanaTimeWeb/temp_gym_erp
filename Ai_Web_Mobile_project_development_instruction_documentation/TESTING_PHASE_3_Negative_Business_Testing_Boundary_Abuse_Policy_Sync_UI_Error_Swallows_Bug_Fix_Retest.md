@@ -5,7 +5,7 @@
 > **How Phase 3 differs from Phase 1 & Phase 2:**
 > - **Phase 1** verifies *screen-by-screen happy paths, screenshots, UI/API/DB wiring, and missing features*.
 > - **Phase 2** verifies *end-to-end cross-module business simulation, lifecycles, finance math, time-travel, and concurrency*.
-> - **Phase 3 (THIS PROMPT)** tries **deliberately to BREAK every business rule, invariant, guard, state machine, DB constraint, security policy, and error UI** — catching the critical bugs that happy-path and lifecycle tests miss (e.g., silent UI error-swallows, half-locked sibling writers, policy-in-DB-but-dead-at-runtime, create-vs-consume conflicts, missing `revision` `HTTP 500` crashes on negative paths, fail-open overrides, and `CHECK` constraint drift).
+> - **Phase 3 (THIS PROMPT)** tries **deliberately to BREAK every business rule, invariant, guard, state machine, DB constraint, security policy, and error UI** — catching the critical bugs that happy-path and lifecycle tests miss (e.g., silent UI error-swallows, half-locked sibling writers **and** drifted read/preview/simulator/filter projections, incomplete new-enum/tier propagation, policy-in-DB-but-dead-at-runtime, sparse-DB virtual-default inheritance bugs, create-vs-consume conflicts, missing `revision` `HTTP 500` crashes on negative paths, fail-open defaults & loose substring normalizers, FE↔BE logic drift, stale UI honesty badges, clipping/touch-target traps, and `CHECK` constraint drift).
 
 ---
 
@@ -59,10 +59,10 @@ Before sending a single test request, deeply audit the **entire codebase** (`Sup
 2. **Dedicated `"Khaas: Code Audit Mein Mile Asli Gaps"` Watchlist** listing every spot found statically where a rule *looks* weak, missing, inconsistent, fail-open, or un-enforced — so live testing targets those exact traps first!
 3. **One master tracker** mapping every single numbered flow (`1..Y`) and every watched gap (`Gap 1..G`) with zero skipped IDs.
 
-### Gate N2 — Sibling-Writer Symmetry Audit (ZERO Half-Locked Rules!)
-Whenever a rule guards a shared table, resource, or side effect, **programmatically grep the entire repository** for **every** `INSERT`/`UPDATE`/`DELETE`/service/endpoint that writes to it, and build a symmetry matrix:
+### Gate N2 — Sibling-Writer, Reader, Preview, Simulator & Enum-Exhaustiveness Audit (ZERO Half-Locked Rules!)
+Whenever a rule, tier, status, expiry, or override guards a shared table, resource, or side effect, **programmatically grep the entire repository** for **every** writer (`INSERT`/`UPDATE`/`DELETE`/service/endpoint) **AND** every **reader/projection** (lookup/preview queries, guard simulators, UI filters, KPI summaries, exports, and `?format=rag` mappers), and build a symmetry matrix:
 
-| Rule / Invariant | Canonical Check | All Writers Found (`file:line`) | Covered? | Missing Sibling Writers |
+| Rule / Invariant | Canonical Check | All Writers & Read Projections (`file:line`) | Covered? | Missing Sibling Paths |
 |---|---|---|---|---|
 
 Classic traps that Gate N2 catches:
@@ -72,8 +72,10 @@ Classic traps that Gate N2 catches:
 - **Currency match** checked on `payment`, **forgotten** on `linked fines`, `deposit refund`, or `promo preview`!
 - **Plan quota (`storage`, `seats`, `lockers`, `branches`, `members`, `staff`, `admins`)** checked on `create`, **forgotten** on `edit branch capacity`, `plan downgrade`, `bulk import`, or `file upload`!
 - **Member eligibility (`BLOCKED`/`SUSPENDED`/`EXPIRED`/`BLACKLISTED`)** checked on `issue ID card` or `manager allocate`, **forgotten** on `print ID card`, `admin allocate`, or `graduate`!
+- **Read / preview / simulator / filter / KPI / RAG drift:** Canonical resolver honors `CUSTOM` tier, `expires_at`, or parent inheritance, while a **branch-lookup preview SQL**, **API guard simulator**, **UI plan filter**, **KPI summary**, or **RAG mapper** omits the column/field or shows stale counts!
+- **New Enum / Tier / Status Exhaustiveness Sweep:** Whenever the system adds a new enum/tier/status value (e.g., `CUSTOM` alongside `STARTER`/`PROFESSIONAL`/`ENTERPRISE`, or `PAUSED`/`HOLD`/`ARCHIVED`), grep **all** occurrences of the older sibling values repo-wide (`SQL`, `catalog`, `sync helper`, `DTO`, `schema`, `API wrapper`, `UI defaults`, `filters`, `KPIs`, `RAG`, `tests`). Prefer exhaustive `Record<Enum, ...>` maps so TypeScript catches omissions at compile time.
 
-**Strict Rule:** A multi-writer rule is **`PARTIAL`** until **every** sibling writer in the matrix is covered and tested (or explicitly justified `N/A`).
+**Strict Rule:** A multi-writer or multi-projection rule is **`PARTIAL`** until **every** sibling writer, reader/preview/simulator/filter, KPI/RAG projection, and enum branch in the matrix is covered and tested (or explicitly justified `N/A`).
 
 ### Gate N3 — Create-vs-Consume, Single-vs-Bulk & Cross-Role Conflict Audit
 Compare validation rules side-by-side across paired paths:
@@ -93,18 +95,39 @@ Mandatory checks:
 - **MFA policy ON** → unenrolled user login MUST be blocked (`403`), **NOT** warning-only!
 - **Password policy** (`minLength`, `upper`, `lowercase`, `numbers`, `symbol`, `prevent_history_count = N`, `expiry_days`) → enforced on **reset/change** (last `N` history table, not just current hash!) AND **expiry** enforced on **login** (safely handling legacy `NULL` `password_changed_at` if contracted).
 - **Override PINs / dual-control secrets** (e.g., `QR_OVERRIDE_PIN`, `CONFIRM-RESTORE`) → verified via constant-time compare (`timingSafeEqual`); when unset/empty, **fail-closed (`403`)**, NOT fail-open to role-only!
-- **Killswitch & expired overrides** → global killswitch MUST beat tenant `Force_Enabled`; expired `expires_at` override MUST fail closed; core modules MUST reject disablement.
+- **Killswitch & expired overrides** → global killswitch MUST beat tenant `Force_Enabled`; expired `expires_at` override MUST fail closed (date-only `YYYY-MM-DD` expires end-of-day UTC, unparseable dates fail-closed as expired); core modules MUST reject disablement.
+- **Fail-Open Default & Loose Normalizer Static Scan:** Grep access, entitlement, quota, and capability code for:
+  - `COALESCE(.*,\s*true)`, `?? true`, and `let .*(Allowed|Entitled|Authorized).* = true` (every entitlement/probe/lookup default MUST fail-closed unless explicitly contracted otherwise!).
+  - Loose `.includes(...)` substring matching inside role/plan/status normalizers (e.g., `'APPROVAL PLAN'.includes('PRO')` → wrongly mapped to `'Professional'`; `'UNPAID'.includes('PAID')`; `'INACTIVE'.includes('ACTIVE')`). Require exact match or `\b...\b` word boundaries and test trap strings explicitly!
+- **Sparse DB / Virtual Catalog Default / Parent–Child Inheritance Matrix:** Whenever runtime merges sparse DB rows with in-code catalog defaults and parent/child inheritance, track `isPersisted` explicitly and verify **all 4 combinations** across resolver, preview, simulator, and UI filter:
+  1. Parent persisted **ON** + child **not in DB** (virtual default `false` MUST NOT override parent `true`!).
+  2. Parent persisted **OFF** + child persisted **ON** (L1 killswitch still beats; plan override precedence follows contract).
+  3. **Global-scope** filter view (`ON Only` / `OFF Only`) matches effective inherited state.
+  4. **Tenant-scoped** view matches effective state returned by the backend resolver.
+- **FE ↔ BE Pure-Logic Parity Check:** For every rule evaluated on **both** frontend and backend (`expiresAt` parsing, `normalize*` tier/status mapping, `isCore` locking, parent-child inheritance, subscription standing), run the **same** fixture table (`date-only`, `invalid date`, `NULL`, `0`, `false`, trap substrings) on both sides and assert identical outputs.
 - **Suspended/deleted tenant** → existing active JWT/session revoked immediately AND fresh login blocked (`401`/`403`).
 - **Env template hygiene** → every newly required security env var documented (with empty placeholder, zero real secret!) in `.env.example`.
 
 ### Gate N5 — Silent UI Error-Swallow & Modal UX Trap Gate (Dual-Channel Rule!)
 An API returning `400`, `403`, `404`, or `409` does **NOT** mean the bug is fixed for users! On **every** screen/modal with a negative validation case, exercise it in a **real browser (`LIVE_BROWSER_UI`)** and assert ALL of the following:
-- [ ] **No silent swallow:** Submit triggers a clear, visible inline `role="alert"` (linked via `aria-invalid="true"` + `aria-describedby`) and/or a visible Sonner/toast displaying the actual server/validation message (preserving generic messages only for auth/enumeration endpoints).
+- [ ] **No silent swallow (and NO generic fallback swallow!):** Submit triggers a clear, visible inline `role="alert"` (linked via `aria-invalid="true"` + `aria-describedby`) and/or a visible Sonner/toast displaying the **actual specific server/validation message** — a generic `"Unable to ... Please try again."` toast when the backend returned a concrete HTTP `400`/`409` reason counts as **`FAIL` (`OPEN` error swallow)**! (Preserve generic messages only for auth/enumeration endpoints.)
+- [ ] **Populated-State UI Rule (No Empty-Table Sign-Off!):** Never mark a grid/table/drawer/dropdown/modal `PASS` from an empty `0`-row state! Populate `>= 1` real row (plus `>= 2` occupants on a shared resource, `>= 1` uploaded photo/file, `>= 1` **unused** configured shift/category with `0` linked records, and `>= 1` non-UTC timestamped row where applicable) before running the browser assertion.
+- [ ] **Media, Outbound Message & Dropdown Parity:**
+  - Every uploaded photo/file MUST render in **real browser `<img>` (`naturalWidth > 0`)** across **every** consuming screen & role (Directory, Detail/KYC, ID Card, Admin view) — catch `401` Bearer-only image URLs and fake hardcoded `"Photo Verified"` badges!
+  - Decode every generated `wa.me/?text=...` / SMS / email / receipt share text and reconcile amounts (fees vs deposits vs partial payments) and critical fields (join/expiry/ID/branch) against the itemized UI invoice & card.
+  - Open **every** dropdown (`shift`, `category`, `member`, `assigned seat/locker`) with at least **1 unused configured option** (`0` linked rows) to catch derived-from-loaded-rows bugs, free-text inputs where an API dropdown is expected, raw UUID text inputs where a searchable selector belongs, missing search boxes, silent `LIMIT` caps, and `.strict()` schema failures swallowing options into `[]`.
+  - On Edit modals holding an **occupied** resource `X`, switch dropdown `X → Y` and verify **`X` stays selectable to revert**. For multi-select controls (e.g., multiple shifts), select `2+` values → save → reload → confirm ALL persisted (never silently truncated to the first item!) and single selection never displays `"Multi-*"`.
 - [ ] **No off-screen / clipped alert:** When a modal body scrolls or an input holds focus, the error banner/alert and confirmation `alertdialog` (e.g., `"Discard changes?"` on `X` click!) MUST be pinned/visible in the viewport — never hidden above the fold or at the bottom of a long modal.
 - [ ] **No misleading live preview:** Invalid ranges (e.g., `06:00 → 06:00` shift, `comparePrice < price`, `validFrom > validUntil`, `50 → 10` bulk range) MUST show invalid state (`INVALID (0H)`), **NOT** `"24H SLOT"` or enabled submit buttons.
 - [ ] **No bogus POST bursts:** Client-blocked bulk/form submissions fire **`0` network POSTs** (or short-circuit on the first quota failure instead of firing 20 failing requests).
-- [ ] **No HTML5 masking / nested `<form>` / React warnings / stale copy:** Check browser console for nested `<form>`, hydration warnings, missing i18n keys, and stale placeholder copy (inspect **both** module locale files AND any merged/compiled runtime locale JSON bundles!).
-- [ ] **Exact Proof-Layer Tagging:** Never mark a UI control `PASS` from `LIVE_HTTP` alone! Tag every assertion with `LIVE_BROWSER_UI` | `LIVE_HTTP` | `LIVE_DB_TX` | `LIVE_SWEEP_FN` | `UNIT_MOCKED` | `STATIC_ONLY`.
+- [ ] **No HTML5 masking / nested `<form>` / React warnings / stale copy:** Check browser console for nested `<form>`, hydration warnings, missing i18n keys, hardcoded non-locale text (e.g., untranslated Hinglish/English copy inside modals/alerts), and stale placeholder copy (inspect **both** module locale files AND any merged/compiled runtime locale JSON bundles!).
+- [ ] **UI Honesty Badge Parity:** Every `"Plan Flag Only"`, `"Display Metadata Only"`, or `"Unwired"` badge/notice MUST be checked against live backend callers (e.g., capability services, sync helpers, middleware) so enforced features are never mislabeled as dead/unwired — and truly unwired toggles remain honestly marked.
+- [ ] **DOM Geometry, Row Clipping, Action Parity & Touch-Target Check (Desktop + Mobile):** On every modal, **populated** data grid/table, card grid, and action bar touched by negative cases, assert in live browser DOM:
+  - No clipped buttons/selects/footers (`childRect.right <= containerRect.right + 1`, modal card uses `overflow-hidden` with `min-w-0` on flex children).
+  - Data-grid action cells never overflow fixed `rowHeight` (`btnRect.bottom <= rowRect.bottom + 1` with `>= 1` rendered row!), and mobile cards keep **action parity** with desktop (no missing `Reverse`/`Delete` button!).
+  - No truncated toggle/tier/action pills (`el.scrollWidth <= el.clientWidth + 1`).
+  - Interactive icon/action buttons (close `X`, delete trash, filter chips) meet `>= 44×44px` (`min-h-11 min-w-11`) with visible `focus-visible:ring-2`.
+- [ ] **No `LIVE_HTTP`-Only UI Sign-Off (Hard Anti-Shortcut Rule!):** Tag every assertion with `LIVE_BROWSER_UI` | `LIVE_HTTP` | `LIVE_DB_TX` | `LIVE_SWEEP_FN` | `UNIT_MOCKED` | `STATIC_ONLY`. **A flow that owns a UI form/modal/grid/dropdown MUST NOT be marked `[x] PASS` or counted in `flows_passed` if `LIVE_BROWSER_UI` was NOT executed** — keep it `[ ] PARTIAL` with `ui_checks_pending` listed loudly in the dashboard & checkpoint!
 
 ### Gate N6 — Anti-False-Positive Negative Assertion Rule
 Every negative API test MUST assert **all four** conditions:
@@ -163,7 +186,10 @@ Scan the codebase and mark **every** applicable scenario in the project's **Numb
 3. **Feature Flags, Killswitches, Overrides & Tenant Suspension**
    - Disabling a core module via global killswitch, plan toggle, or tenant override.
    - Global killswitch OFF + tenant `Force_Enabled` (killswitch MUST still block!).
-   - Custom plan without extra module access; expired tenant override (`expires_at < now`).
+   - Custom plan without extra module access (default fail-closed Core-only until explicitly enabled; verify propagation across catalog, sync helper, DB preview SQL, guard simulator, UI filter, KPI summary, and RAG mapper!).
+   - Sparse-DB inheritance: parent bundle persisted ON while child submodule row is absent from DB — verify `preview`, `simulator`, `global filter`, and `tenant view` all inherit consistently.
+   - Expired tenant override (`expires_at < now`, date-only `YYYY-MM-DD` UTC end-of-day, and unparseable `expires_at` fail-closed) verified on **both** BE resolver AND FE display/filter (plus `Expired` indicator).
+   - Capability/API-access probe on no-subscription (`plan: NONE`), expired, or suspended tenant fails closed (`403`, never default `true`).
    - Suspended/expired/cancelled subscription blocking operations while keeping profile/support/billing-recovery open.
    - Suspending/deleting a tenant revokes existing active tokens immediately AND blocks fresh logins.
 
@@ -182,6 +208,7 @@ Scan the codebase and mark **every** applicable scenario in the project's **Numb
    - Double allotment (2nd locker to same member, or booked locker to 2nd member); cross-branch seat/shift/locker mismatch.
    - **Shift/slot overlap:** Same start/end time (`06:00 → 06:00`), negative fee, closing/deleting shift with active members, lowering capacity below active count, **overlapping time windows under different names** (`06:00–12:00` vs `09:00–14:00`, incl. overnight `22:00–06:00` wrap!) on **both** create AND allocation/admission against legacy DB rows!
    - **Full-Day exclusivity & shift-wise vacancy:** Full Day + Morning combined together MUST block; seat occupied in `Morning` blocks `Morning`/`Full Day` **and MUST stay available in vacant `Evening`** (across admission, matrix allocate, and seat grid filter!).
+   - **Multi-occupant shared-resource UI & Edit-modal roundtrip:** Seed **`2+` occupants in different shifts on the SAME seat/resource** — verify the Grid/Table renders the resource **ONCE** (no duplicate cards/rows/counts!), ONLY occupied shift chips show red while free shifts stay green, individual shift chips reveal THAT shift's occupant while clicking the card shows ALL occupants; and in Edit modal, changing assigned resource `X → Y` keeps `X` selectable to revert, adding a 2nd shift persists both (never `.split('+')[0]` drop!), and conflicting shift shows occupant name + vacant alternatives.
    - Swap negatives: same seat, broken/maintenance/reserved seat, empty source seat, **shared multi-occupant seat swap/release**.
    - Past locker/slot expiry date; lost key on `FREE` locker; duplicate lost-key report (`fine = 0` included!); releasing locker with unresolved lost-key report; releasing already `FREE` locker.
    - Natural numeric sort check (`S-1..S-9, S-10, S-11..S-99, S-100`, NEVER lexicographical `1, 10, 100, 11, 2`).
@@ -194,7 +221,8 @@ Scan the codebase and mark **every** applicable scenario in the project's **Numb
    - Admission date/promise guards: future `dob`, past `promiseDueDate`, `due > 0` without `promiseDueDate`.
    - Upload validation: photo `> max`, doc `> max`, count `> max`, spoofed extension (text renamed to `.png`/`.pdf` — magic bytes!).
    - Enquiry guards: re-converting converted enquiry, cross-branch convert, duplicate open enquiry, editing/deleting converted enquiry, direct status `CONVERTED`, follow-up on `LOST` enquiry.
-   - Member directory edits: dup phone, blacklisted phone, occupied seat/locker, **silent free upgrade to pricier plan without fee-delta confirmation**, `expiryDate < joinDate`.
+   - Member directory edits: dup phone, blacklisted phone, occupied seat/locker, **silent free upgrade to pricier plan without fee-delta confirmation**, `expiryDate < joinDate` (check **EVERY** role's update route — Admin AND Manager — plus DB `CHECK` constraint and FE `min={joinDate}`!), **and verify financial/validity/status edits write full `old_value`/`new_value` diffs + surface to Admin/owner notifications (not just generic `"Updated"`)**.
+   - Empty prerequisite config check: when a required dropdown table has `0` rows (e.g., expense categories) and no preset/seed or self-serve creation exists, verify whether subordinates are completely blocked without guidance!
    - Allocating seat to `BLOCKED`/`SUSPENDED`/`EXPIRED` member (MUST NOT silently flip `EXPIRED → ACTIVE`!).
    - Graduation/alumni/delete: pending dues or held deposit blocking refund/delete, blocked/suspended member graduate, **double alumni** (beware `ON CONFLICT DO UPDATE` silently overwriting!), **missing `revision` column `HTTP 500` crash**.
    - Blacklist rules: branch-specific ban without branch, double revoke, **2 active bans → revoke 1 keeps member `BLOCKED`**.
@@ -251,17 +279,26 @@ Scan the codebase and mark **every** applicable scenario in the project's **Numb
     - Restore without exact confirmation token (`CONFIRM-RESTORE`).
     - Unarchiving a legal-hold record; committing import batch with validation errors; downloading export before `READY`.
     - Rotating a revoked API key; SSRF webhook URLs (localhost, `127.0.0.1`, private CIDRs, non-HTTPS `http://`).
+    - **Inbound webhook / payment callback abuse** *(if present)*: invalid/missing signature rejected (`401`/`403`), duplicate delivery ID deduplicated (zero double-credit/double-fulfill), and out-of-order events (e.g., `refunded` before `captured`) handled safely without corrupting ledger/state.
 
 14. **Concurrency, Idempotency & Race Conditions**
     - Same `Idempotency-Key` replay returns consistent result; **same key + mutated payload → `409`**.
     - Simultaneous requests on last seat/slot/locker/coupon/refund → strictly 1 winner + `409` losers, zero negative balances/double occupancy.
     - Stale `revision` / `If-Match` edit across two tabs → `409` conflict (never silent overwrite).
+    - **Rapid double/triple submit & dropped-request retry:** Clicking Pay/Save/Approve/Delete repeatedly or retrying after simulated timeout MUST NOT create duplicate charges or records.
 
-15. **Frontend Validation, Silent Swallows & UX Traps** (Gate N5)
-16. **Date, Timezone, Calendar, Minor-Unit & Case-Sensitivity Boundaries**
+15. **Frontend Validation, Silent Swallows, Browser Chaos & UX Traps** (Gate N5)
+    - **Two-tab & navigation chaos:** Log out or switch role in Tab 2, then submit an open stale modal in Tab 1 (no leak, clean `401`/`403` redirect); browser Back button after logout/delete; direct URL address-bar ID tampering to another tenant/branch/record.
+    - **Pagination, search & sort abuse:** `page=0`, `page=-1`, `page=999999`, `limit=0`, `limit=100000`, SQL/regex wildcards (`%`, `_`, `\`, `'`), and invalid `sortBy` names (strict allowlist, zero `HTTP 500`!).
+16. **Date, Timezone, Calendar, Minor-Unit, Normalizer & Case-Sensitivity Boundaries**
     - Invalid leap dates, UTC vs tenant-TZ off-by-one, overnight wraps, `0` vs `NULL` vs `false`, `INT4`/`BIGINT` bounds, minor-unit vs major-unit mismatch, case-insensitive duplicates (`utrReference`, email, promo/coupon code).
+    - **Wall-clock timestamp roundtrip & re-save drift (non-UTC):** Save `09:00` local (`+05:30` IST) → stored UTC `03:30Z` → verify UI displays `09:00` (NOT raw regex-sliced UTC `03:30`!) → re-open Edit modal & re-save → verify **zero** extra `-05:30` shift! Check `12h` vs `24h` formatting consistency across list, detail, and edit views.
+    - **Multi-currency KPI / summary safety:** Ensure dashboard/ledger KPI cards never sum amounts from mixed currencies into one misleading total.
+    - Loose substring normalizer traps (`"Approval Plan"` vs `"PRO"`, `"Unpaid"` vs `"Paid"`, `"Inactive"` vs `"Active"`, `"Non-Custom"` vs `"Custom"`).
+    - Fail-open default audit (`COALESCE(..., true)`, `?? true`, optimistic `let entitled = true`) across all entitlement, quota, and probe queries.
+    - **Hostile / weird input fuzzing & mass-assignment:** whitespace-only `"   "`, zero-width chars, oversized text (`50,000+` chars), emoji/Unicode/RTL, decimals on integer/minor-unit fields (`100.999`), `NaN`/`Infinity`/`1e9`/`"100abc"`, XSS (`<script>`/`<img onerror=...>`), CSV/Excel formula prefixes (`=CMD|...`, `+`, `-`, `@`), and extra server-owned fields smuggled into `POST`/`PATCH` (`role`, `tenantId`, `branchId`, `price`, `isPaid`, `status`).
 17. **Direct DB Schema & Constraint Checks** (`information_schema`, `pg_constraint`, `CHECK`, partial unique indexes, missing columns).
-18. **Clean Repo & Deployment Readiness Notes** (`.env.example` docs, exact forward-only migration list, zero leftover scratch rows/files/QA users).
+18. **Clean Repo & Deployment Readiness Notes** (`.env.example` docs, exact forward-only migration list, zero leftover scratch rows/files/QA users, and explicit check for stray staged QA/report files before commit/push).
 
 ---
 
@@ -277,7 +314,7 @@ Create `qa_phase3/runs/<run-id>/` (relative paths below; shared bug registry is 
      - **Flows:** `X/Y tested · pass <n> · fail <n> · unstarted <n> · partial <n> · blocked <n>` (list unfinished IDs).
      - **Bugs:** `F/B fixed & live-verified` (`B-F remaining` — `OPEN`, `AWAITING_RETEST`, `FAILED`, `BLOCKED`)
      - **Khaas Gaps:** `C/G closed` (`P partial`, `O open`, `M mitigated/N/A`)
-     - **UI Error Swallows:** `U open`
+     - **UI Error Swallows:** `U open` · **UI Checks Pending (`LIVE_BROWSER_UI` not yet run):** `U_UI`
      - **Cleanup (this run):** `PENDING` (remaining fixture IDs/reasons in checkpoint) | `VERIFIED_ZERO` (Gate N8 evidence)
      - **Next Exact Step:** `<FLOW-ID or BUG-ID + actor + action>`
      ```
@@ -293,14 +330,14 @@ Create `qa_phase3/runs/<run-id>/` (relative paths below; shared bug registry is 
      - [ ] **GAP-01 — <Short name>:** <exact file:line weakness> | `Status: OPEN` | `Fix: pending` | `Retest: pending`
      - [x] **GAP-02 — <Short name>:** ... | `Status: CLOSED` | `API: 409` · `DB: checked` · `UI: PASS`
      ```
-   - **Section 4 — Sibling-Writer Symmetry Matrix (Gate N2), Create-vs-Consume Conflict Table (Gate N3), and Policy-Sync Matrix (Gate N4).**
+   - **Section 4 — Symmetry & Parity Matrices:** Sibling Writer/Reader/Preview/Simulator/Filter/KPI/RAG Matrix + Enum/Tier/Status Exhaustiveness Sweep (Gate N2), Create-vs-Consume Conflict Table (Gate N3), and Policy-Sync + Sparse-DB Inheritance + Fail-Open/Normalizer + FE↔BE Parity Matrix (Gate N4).
    - **Section 5 — Confirmed bugs for this run** (each entry links to its canonical shared `BUG-XXXX`):
      ```markdown
      - [ ] **BUG-0001 | HIGH | BE | OPEN** — <plain summary> | `file:line` | `Impact: ...` | `Fix: pending` | `Retest: pending` | `second_ai: pending`
      - [x] **BUG-0002 | MEDIUM | FE | FIXED_VERIFIED** — <plain summary> | `file:line` | `Proof: API+DB+CDP PASS` | `second_ai: pending`
      ```
    - **Counting rules for dashboard, checkpoint and replies:**
-     - Flow `[x]` means all required checks on the assessed build have evidenced outcomes. `FAIL` if any check failed, otherwise `PASS`. An open bug can coexist with a tested flow. Keep `[ ]` for `UNSTARTED`, `PARTIAL` (checks still runnable) or `BLOCKED` (a prerequisite prevents further required checks). Preserve failures already observed on unfinished flows. Invalid attempts stay in history and leave the check outstanding.
+     - **Flow `[x]` means ALL required checks — including `LIVE_BROWSER_UI` for UI-backed flows — on the assessed build have evidenced outcomes.** `FAIL` if any check failed, otherwise `PASS`. An open bug can coexist with a tested flow. Keep `[ ]` for `UNSTARTED`, `PARTIAL` (checks still runnable, **incl. skipped `LIVE_BROWSER_UI` when only `LIVE_HTTP` ran!**) or `BLOCKED` (a prerequisite prevents further required checks). Preserve failures already observed on unfinished flows. Invalid attempts stay in history and leave the check outstanding.
      - `X = pass + fail`; `Y = X + unstarted + partial + blocked` for distinct in-scope flow IDs. List justified `N/A` outside Y. Retests update the same row and retain earlier outcomes. Before changing Y, check for an existing flow and report old → new total, affected ID and reason.
      - Count bugs and gaps from their own sections. Tick a bug only after its fix passes applicable live retests; tick a gap only when verified closed across applicable paths. Record mitigated/N/A separately. Recompute all counts from IDs and evidence.
    - **Section 6 — Phase-Wise Summary Table (`A–F`):** Flows, API Status, Browser Status, Pass, Fail/Gap, Remaining.
@@ -342,6 +379,7 @@ Create `qa_phase3/runs/<run-id>/` (relative paths below; shared bug registry is 
        "bugs_confirmed": 0,
        "bugs_fixed_and_live_verified": 0,
        "ui_error_swallows_open": 0,
+       "ui_checks_pending": 0,
        "cleanup_verified": false
      },
      "current_group": "<A|B|C|D|E|F|FIX_BATCH>",
@@ -390,7 +428,7 @@ Use the saved repair mode and approval boundaries in §0. A broader repair batch
    - Forward-only migrations for missing columns/tables/`CHECK` constraints (`synchronize: false`, never rewrite applied migrations). Update migration-registry count tests.
    - Update **both** module locales AND merged/compiled runtime locale bundles for UI messages.
    - Document any required new env var cleanly in `.env.example` (empty placeholder, zero secret) and fail-closed when unset.
-2. **Build & Migrate Gate:** Run backend build, `db:migrate`, migration-registry tests, SQL-parity tests, unit tests for touched modules, and frontend `tsc --noEmit` — **0 errors** required.
+2. **Build & Migrate Gate:** Run backend build, `db:migrate`, migration-registry tests, SQL-parity tests, **ALL** co-located unit **and** existing audit/regression/parity tests for touched modules (`*AuditRegressions*`, `*Parity*`, `*Fixes*`, error-message leak checks such as zero raw `res.message`), and frontend `tsc --noEmit` — **0 errors** required.
 3. **Restart Servers on Fresh `dist/`** (confirm listener ports & verify temporary test env vars are handled cleanly).
 4. **Re-run Live Verification Across ALL Affected Channels & Tick `[x]` One-By-One:**
    - Replay the original failing case on the rebuilt artifact using every applicable proof layer, including the expected persistence effects and a valid comparison case where applicable.
@@ -400,7 +438,9 @@ Use the saved repair mode and approval boundaries in §0. A broader repair batch
 
 ### Stage 4 — Deep Honest Re-Audit Gate (BEFORE Saying "All Done"!)
 Before ever claiming `"all done"`, perform one **final skeptical self-audit** against your **entire** Stage 1 catalog & `Khaas Gaps` watchlist:
-- Re-grep **every** newly added guard (`SETTLED_DAY_LOCKED`, `valid_from`, `password_history`, `overridePin`, etc.) across the repo to ensure **zero** sibling writers were missed.
+- Re-grep **every** newly added guard (`SETTLED_DAY_LOCKED`, `valid_from`, `password_history`, `overridePin`, etc.) **AND** every sibling reader/preview/simulator/filter/KPI/RAG/enum branch across the repo to ensure **zero** sibling writers or read projections were missed.
+- Run **FE ↔ BE pure-logic parity** check and live **DOM geometry/truncation/44×44 touch-target** sanity check (Gate N5) on all repaired screens/modals.
+- Run a **diff architecture & hygiene check** (`git diff --cached` / working diff) verifying project line ceilings (e.g., helper/mapper/util, service, repo, component), zero raw `throw new Error`, zero `res.message`/secret leaks, zero BOM/mojibake, icon specs, exact locale parity (module + merged bundles), and zero stray staged QA/temp files.
 - Re-read every `- [ ]`, `PARTIAL`, `CODE_VERIFIED`, or `NOT_RUN` line in the tracker — either close & live-verify it now (if safe & authorized) OR report it **loudly and honestly** as `PARTIAL` / `OPEN` / `BLOCKED_BY_INFRA` / `N/A`.
 - Confirm **every** migration, `.env.example` key, and production deploy requirement is listed clearly for the owner.
 - Report scoped Phase 3 verification complete only when all applicable flows pass, required gaps and confirmed defects are resolved, required build checks pass and cleanup is verified. If a required check is blocked, report “available checks complete” only if all runnable work is finished; list the unverified behavior, blocker and impact. A scoped result alone cannot clear the application for release.
@@ -434,7 +474,7 @@ Keep every owner update standalone, simple, and free of unexplained jargon:
 5. **Mandatory Final Progress Line (exact last non-empty line):**
 
 ```
-scope=<scope> | INFRA_MODE=<FULL or DEGRADED(...)> | negative flows tested <X>/<Y> (pass <n>, fail <n>, unstarted <n>, partial <n>, blocked <n>) | bugs fixed <F>/<B> | khaas gaps closed <C>/<G> (partial <p>, open <o>, mitigated/na <m>) | ui error-swallows open <u> | cleanup=<VERIFIED_ZERO or PENDING> | migrations=<applied list or none> | next: <named flow, authorized batch, blocked prerequisite or scoped closeout>
+scope=<scope> | INFRA_MODE=<FULL or DEGRADED(...)> | negative flows tested <X>/<Y> (pass <n>, fail <n>, unstarted <n>, partial <n>, blocked <n>) | bugs fixed <F>/<B> | khaas gaps closed <C>/<G> (partial <p>, open <o>, mitigated/na <m>) | ui error-swallows open <u> | ui checks pending <u_ui> | cleanup=<VERIFIED_ZERO or PENDING> | migrations=<applied list or none> | next: <named flow, authorized batch, blocked prerequisite or scoped closeout>
 ```
 
 ---
