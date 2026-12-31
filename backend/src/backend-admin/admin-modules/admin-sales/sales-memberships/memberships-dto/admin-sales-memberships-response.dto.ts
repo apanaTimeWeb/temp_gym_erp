@@ -23,6 +23,7 @@ export class SalesMembershipItemDto {
   @ApiProperty({ example: 'INR' }) currencyCode!: string;
   @ApiProperty({ example: 'ACTIVE' }) status!: string;
   @ApiProperty({ example: '2026-12-01' }) joinDate!: string;
+  @ApiPropertyOptional({ example: '2026-12-01' }) startDate?: string;
   @ApiProperty({ example: '2027-11-30' }) expiryDate!: string;
   @ApiProperty({ example: 120000 }) paidAmount!: number;
   @ApiProperty({ example: '120000' }) paidAmountMinor!: string;

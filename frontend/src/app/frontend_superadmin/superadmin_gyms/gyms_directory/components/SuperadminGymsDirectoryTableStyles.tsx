@@ -13,9 +13,9 @@ export function SuperadminGymsDirectoryTableStyles() {
   return (
     <style>{`
       .gym-table-container {
-        --table-bg-normal: var(--bg-card);
+        --table-bg-normal: var(--bg-floating);
         --table-bg-hover: var(--bg-floating);
-        --table-header-bg: var(--bg-card);
+        --table-header-bg: var(--bg-floating);
         --table-header-text: var(--text-secondary);
         --table-header-border: var(--border);
       }

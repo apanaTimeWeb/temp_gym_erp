@@ -170,13 +170,18 @@ export class ManagerMembershipLifecycleOrchestratorService {
             const priorDueMinor = latest ? Math.max(0, Math.trunc(Number(latest.dueMinor))) : 0;
             const totalMinor = baseMinor + priorDueMinor;
 
+            if (latest && latest.status === MemberSubscriptionStatus.ACTIVE) {
+              await this.subsRepo.supersedeSubscriptionOnRenew(session.manager, gymId, branchId, latest.id, dto.memberId, totalMinor);
+            }
             const subId = await this.subsRepo.insertSubscription(session.manager, {
               gymId, branchId, memberId: dto.memberId, planId: plan.id, couponId: null,
               totalMinor, paidMinor: 0, dueMinor: totalMinor, currency: plan.currency,
               startDate, endDate: dto.newExpiryDate, freezeFrom: null, freezeUntil: null,
               actorId: actor.userId, status: MemberSubscriptionStatus.ACTIVE,
             });
-            await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE');
+            if (!latest || latest.status !== MemberSubscriptionStatus.ACTIVE) {
+              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE');
+            }
             await this.subsRepo.recordEventAndAudit(session.manager, {
               eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.SUBSCRIPTION_RENEWED,
               entityType: MEMBERSHIP_AUDIT_ENTITIES.SUBSCRIPTION, gymId, branchId, aggregateId: subId,

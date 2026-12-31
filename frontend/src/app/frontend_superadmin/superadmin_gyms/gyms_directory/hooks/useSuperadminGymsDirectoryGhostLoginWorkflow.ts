@@ -16,9 +16,9 @@ import { resolveSuperadminGymsDirectoryFeedback } from '@/app/frontend_superadmi
 type GhostLoginGym = { id: string; name: string; plan: string; adminEmail: string };
 
 const fallbackQueryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-type GhostLoginIntent = { gymId: string; impersonateKey: string; cookieKey: string };
+type GhostLoginIntent = { gymId: string; impersonateKey: string };
 
-/** The single authoritative two-step Ghost Login workflow for every Gym entry point. */
+/** The single authoritative Ghost Login workflow — cookies are issued server-side by /impersonate (BUG-0255). */
 export function useSuperadminGymsDirectoryGhostLoginWorkflow() {
  const feedback = useFeedbackTranslations('superadmin_gyms');
 
@@ -26,13 +26,11 @@ export function useSuperadminGymsDirectoryGhostLoginWorkflow() {
   // Read context unconditionally to satisfy Rules of Hooks while tolerating provider-less tests.
   const queryClient = useContext(QueryClientContext) ?? fallbackQueryClient;
   const startGhostLoginState = useSuperadminGymsDirectoryGymGhostLoginStore((state) => state.startGhostLogin);
-  const keysByGym = useRef(new Map<string, { impersonateKey: string; cookieKey: string }>());
+  const keysByGym = useRef(new Map<string, string>());
   const mutation = useMutation({
-    mutationFn: async ({ gymId, impersonateKey, cookieKey }: GhostLoginIntent) => {
+    mutationFn: async ({ gymId, impersonateKey }: GhostLoginIntent) => {
       const response = await gymsApi.impersonateTenant(gymId, impersonateKey);
       if (!response.success || !response.data?.token) throw new Error(response.message || t('ui.action_failed_retry'));
-      const cookieResponse = await gymsApi.setGhostLoginCookie(response.data.token, cookieKey);
-      if (!cookieResponse.success) throw new Error(cookieResponse.message || t('ui.action_failed_retry'));
       return { gymId, response };
     },
     onSuccess: async ({ gymId, response }: { gymId: string; response: { message: string } }) => {
@@ -46,9 +44,9 @@ export function useSuperadminGymsDirectoryGhostLoginWorkflow() {
   }, queryClient);
   const startGhostLogin = (gym: GhostLoginGym) => {
     // Business identity stays on the server-issued cookie; only transient UI state is kept in memory.
-    const keys = keysByGym.current.get(gym.id) ?? { impersonateKey: crypto.randomUUID(), cookieKey: crypto.randomUUID() };
-    keysByGym.current.set(gym.id, keys);
-    mutation.mutate({ gymId: gym.id, ...keys });
+    const impersonateKey = keysByGym.current.get(gym.id) ?? crypto.randomUUID();
+    keysByGym.current.set(gym.id, impersonateKey);
+    mutation.mutate({ gymId: gym.id, impersonateKey });
   };
   return { startGhostLogin, isStartingGhostLogin: mutation.isPending, activeGymId: mutation.variables?.gymId ?? null };
 }

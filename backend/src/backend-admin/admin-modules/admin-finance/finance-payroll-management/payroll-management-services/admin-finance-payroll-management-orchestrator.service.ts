@@ -109,16 +109,35 @@ export class AdminFinancePayrollManagementOrchestratorService {
               currency, status: amounts.status, paidAt, paymentMode: dto.paymentMode ?? null, notes, referenceCode,
             });
             const snapshot = { id, staffId: staff.id, branchId: staff.primary_branch_id, month: dto.month, ...amounts, currency, paymentMode: dto.paymentMode ?? null };
+            let genJournalId = generateUuidV4();
+            if (amounts.totalMinor > 0) {
+              genJournalId = await this.writeRepo.postBalancedJournal(session.manager, {
+                gymId, branchId: staff.primary_branch_id,
+                debitCode: 'SALARY_EXPENSE', debitName: 'Staff Salary Expense', debitType: 'EXPENSE',
+                creditCode: 'STAFF_PAYABLE', creditName: 'Staff Salaries Payable', creditType: 'LIABILITY',
+                debitStaffId: null, creditStaffId: staff.id, amountMinor: amounts.totalMinor, currency,
+                entryType: 'SALARY_GENERATED', referenceType: 'PAYROLL', referenceId: id,
+                paymentMethod: null, narration: `Payroll created for ${dto.month}`,
+              });
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: staff.primary_branch_id, actorId: actor.userId, actorRole: actor.role,
               aggregateId: id, correlationId: requestId, eventName: PAYROLL_EVENTS.CREATED,
-              eventPayload: { ...snapshot, journalId: generateUuidV4(), entryType: 'SALARY_GENERATED' }, oldValue: null, newValue: snapshot,
+              eventPayload: { ...snapshot, journalId: genJournalId, entryType: 'SALARY_GENERATED' }, oldValue: null, newValue: snapshot,
             });
             if (amounts.paidDeltaMinor > 0) {
+              const paidJournalId = await this.writeRepo.postBalancedJournal(session.manager, {
+                gymId, branchId: staff.primary_branch_id,
+                debitCode: 'STAFF_PAYABLE', debitName: 'Staff Salaries Payable', debitType: 'LIABILITY',
+                creditCode: 'CASH_BANK', creditName: 'Cash and Bank Clearing', creditType: 'ASSET',
+                debitStaffId: staff.id, creditStaffId: null, amountMinor: amounts.paidDeltaMinor, currency,
+                entryType: 'SALARY_PAID', referenceType: 'PAYROLL', referenceId: id,
+                paymentMethod: dto.paymentMode ?? null, narration: `Initial salary payment for ${dto.month}`,
+              });
               await this.writeRepo.recordEventAndAudit(session.manager, {
                 gymId, branchId: staff.primary_branch_id, actorId: actor.userId, actorRole: actor.role,
                 aggregateId: id, correlationId: requestId, eventName: PAYROLL_EVENTS.PAID,
-                eventPayload: { ...snapshot, journalId: generateUuidV4(), entryType: 'SALARY_PAID', paidDeltaMinor: amounts.paidDeltaMinor }, oldValue: null, newValue: snapshot,
+                eventPayload: { ...snapshot, journalId: paidJournalId, entryType: 'SALARY_PAID', paidDeltaMinor: amounts.paidDeltaMinor }, oldValue: null, newValue: snapshot,
               });
             }
             session.onAfterCommit(() => this.bumpCacheVersion(gymId));
@@ -170,10 +189,18 @@ export class AdminFinancePayrollManagementOrchestratorService {
               oldValue, newValue,
             });
             if (amounts.paidDeltaMinor > 0) {
+              const paidJournalId = await this.writeRepo.postBalancedJournal(session.manager, {
+                gymId, branchId: existing.branchId,
+                debitCode: 'STAFF_PAYABLE', debitName: 'Staff Salaries Payable', debitType: 'LIABILITY',
+                creditCode: 'CASH_BANK', creditName: 'Cash and Bank Clearing', creditType: 'ASSET',
+                debitStaffId: existing.staffId, creditStaffId: null, amountMinor: amounts.paidDeltaMinor, currency: existing.currency,
+                entryType: 'SALARY_PAID', referenceType: 'PAYROLL', referenceId: id,
+                paymentMethod: paymentMode ?? null, narration: `Payroll payment update (${existing.periodMonth})`,
+              });
               await this.writeRepo.recordEventAndAudit(session.manager, {
                 gymId, branchId: existing.branchId, actorId: actor.userId, actorRole: actor.role,
                 aggregateId: id, correlationId: requestId, eventName: PAYROLL_EVENTS.PAID,
-                eventPayload: { id, staffId: existing.staffId, branchId: existing.branchId, month: existing.periodMonth, currency: existing.currency, journalId: generateUuidV4(), entryType: 'SALARY_PAID', paidDeltaMinor: amounts.paidDeltaMinor, paymentMode },
+                eventPayload: { id, staffId: existing.staffId, branchId: existing.branchId, month: existing.periodMonth, currency: existing.currency, journalId: paidJournalId, entryType: 'SALARY_PAID', paidDeltaMinor: amounts.paidDeltaMinor, paymentMode },
                 oldValue, newValue,
               });
             }

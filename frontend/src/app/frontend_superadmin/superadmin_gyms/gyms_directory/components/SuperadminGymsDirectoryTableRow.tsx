@@ -89,7 +89,7 @@ export function SuperadminGymsDirectoryTableRow({
     >
       {/* 1. Gym Name (Sticky Start, responsive width, Center-aligned) */}
       <td
-        className={`sticky-left-cell z-10 p-3 sm:p-3.5 text-center border-b border-e border-border w-44 sm:w-60 md:w-64 min-w-40 sm:min-w-60 max-w-64 bg-card transition-shadow ${
+        className={`sticky-left-cell z-10 p-3 text-center border-b border-e border-border w-44 min-w-44 max-w-56 bg-floating motion-safe:transition-shadow motion-safe:duration-fast ${
           scrolledLeft ? 'shadow-card' : ''
         }`}
       >
@@ -106,9 +106,9 @@ export function SuperadminGymsDirectoryTableRow({
         </div>
       </td>
 
-      {/* 2. Owner (width 210px) */}
+      {/* 2. Owner */}
       {isColVisible('owner') && (
-        <td className="p-3.5 border-b border-border w-[210px] min-w-[200px] hidden md:table-cell">
+        <td className="p-3 border-b border-border w-44 min-w-40 hidden md:table-cell">
           <p className="text-text-primary font-medium truncate" title={ownerDisplayName}>
             {ownerDisplayName}
           </p>
@@ -118,16 +118,16 @@ export function SuperadminGymsDirectoryTableRow({
         </td>
       )}
 
-      {/* 3. Plan (width 110px) */}
+      {/* 3. Plan */}
       {isColVisible('plan') && (
-        <td className="p-3.5 border-b border-border w-[110px] min-w-[110px] hidden md:table-cell">
+        <td className="p-3 border-b border-border w-20 min-w-20 hidden md:table-cell">
           <PlanBadge planIdOrName={planIdentifier} />
         </td>
       )}
 
-      {/* 4. Status (Single Merged Badge, width 130px) */}
+      {/* 4. Status (Single Merged Badge) */}
       {isColVisible('status') && (
-        <td className="p-3.5 border-b border-border w-[130px] min-w-[125px]">
+        <td className="p-3 border-b border-border w-26 min-w-24">
           {gym.accessStatus === 'INACTIVE' ? (
             <StatusBadge type="access" status="INACTIVE" />
           ) : (
@@ -139,24 +139,24 @@ export function SuperadminGymsDirectoryTableRow({
         </td>
       )}
 
-      {/* 5. Members (Right-aligned, width 110px) */}
+      {/* 5. Members (Right-aligned) */}
       {isColVisible('members') && (
-        <td className="p-3.5 border-b border-border text-end w-[110px] min-w-[105px] font-mono tabular-nums hidden md:table-cell">
+        <td className="p-3 border-b border-border text-end w-24 min-w-24 font-mono tabular-nums hidden md:table-cell">
           <span className="font-semibold text-text-primary">{gym.memberCount ?? 0}</span>
           <span className="text-text-secondary text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
         </td>
       )}
 
-      {/* 6. MRR (Right-aligned, width 120px) */}
+      {/* 6. MRR (Right-aligned) */}
       {isColVisible('mrr') && (
-        <td className="p-3.5 border-b border-border text-end w-[120px] min-w-[115px] font-mono tabular-nums text-success-text font-semibold hidden md:table-cell">
+        <td className="p-3 border-b border-border text-end w-26 min-w-24 font-mono tabular-nums text-success-text font-semibold hidden md:table-cell">
           {formatCurrency(mrrAmount)}
         </td>
       )}
 
-      {/* 7. Expiry (Stacked Date + DaysLeft badge, width 180px) */}
+      {/* 7. Expiry (Stacked Date + DaysLeft badge) */}
       {isColVisible('expiry') && (
-        <td className="p-3.5 border-b border-border w-[180px] min-w-[175px] hidden md:table-cell">
+        <td className="p-3 border-b border-border w-32 min-w-32 hidden md:table-cell">
           <div className="flex flex-col items-start gap-1">
             <span
               className="text-text-secondary text-xs whitespace-nowrap"

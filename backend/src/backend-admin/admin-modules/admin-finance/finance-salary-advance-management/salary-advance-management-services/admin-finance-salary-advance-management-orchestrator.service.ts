@@ -104,10 +104,15 @@ export class AdminFinanceSalaryAdvanceManagementOrchestratorService {
               status: SalaryAdvanceStatus.DISBURSED, disbursedAt: disbursedAt.toISOString(),
               referenceCode,
             };
+            const journalId = await this.writeRepo.postAdvanceLedgerJournal(session.manager, {
+              gymId, branchId: staff.primary_branch_id, staffId: staff.id, advanceId: id,
+              amountMinor, currency, paymentMethod: dto.paymentMode ?? null,
+              narration: notes ?? reason ?? 'Salary advance disbursed',
+            });
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: staff.primary_branch_id, actorId: actor.userId, actorRole: actor.role,
               aggregateId: id, correlationId: requestId, eventName: SALARY_ADVANCE_EVENTS.CREATED,
-              eventPayload: { ...snapshot, journalId: generateUuidV4(), entryType: 'ADVANCE_GIVEN', narration: notes ?? reason },
+              eventPayload: { ...snapshot, journalId, entryType: 'ADVANCE_GIVEN', narration: notes ?? reason },
               newValue: snapshot,
             });
             session.onAfterCommit(() => this.bumpCacheVersion(gymId));

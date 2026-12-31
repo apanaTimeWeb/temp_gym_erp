@@ -63,10 +63,14 @@ export class AdminFinanceBranchProfitAndLossReadRepository {
             WHERE r."gym_id" = $1::uuid AND r."branch_id" = b."id" AND r."deleted_at" IS NULL
               AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
               AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $6)::date BETWEEN $2::date AND $3::date) AS "refunds_minor",
-          (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
+          ((SELECT COALESCE(SUM(e."amount_minor"), 0) FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
               AND e."status" = 'APPROVED'::"expenses_status_enum"
-              AND e."expense_date" BETWEEN $2::date AND $3::date) AS "expenses_minor",
+              AND e."expense_date" BETWEEN $2::date AND $3::date
+              AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%')
+           + (SELECT COALESCE(SUM(pr."paid_minor"), 0) FROM "payrolls" pr
+            WHERE pr."gym_id" = $1::uuid AND pr."branch_id" = b."id" AND pr."deleted_at" IS NULL
+              AND pr."period_month" BETWEEN to_char($2::date, 'YYYY-MM') AND to_char($3::date, 'YYYY-MM')))::text AS "expenses_minor",
           (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
             WHERE p."gym_id" = $1::uuid AND p."branch_id" = b."id" AND p."deleted_at" IS NULL
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
@@ -75,10 +79,14 @@ export class AdminFinanceBranchProfitAndLossReadRepository {
             WHERE r."gym_id" = $1::uuid AND r."branch_id" = b."id" AND r."deleted_at" IS NULL
               AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
               AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $6)::date BETWEEN $4::date AND $5::date) AS "prev_refunds_minor",
-          (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
+          ((SELECT COALESCE(SUM(e."amount_minor"), 0) FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
               AND e."status" = 'APPROVED'::"expenses_status_enum"
-              AND e."expense_date" BETWEEN $4::date AND $5::date) AS "prev_expenses_minor",
+              AND e."expense_date" BETWEEN $4::date AND $5::date
+              AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%')
+           + (SELECT COALESCE(SUM(pr."paid_minor"), 0) FROM "payrolls" pr
+            WHERE pr."gym_id" = $1::uuid AND pr."branch_id" = b."id" AND pr."deleted_at" IS NULL
+              AND pr."period_month" BETWEEN to_char($4::date, 'YYYY-MM') AND to_char($5::date, 'YYYY-MM')))::text AS "prev_expenses_minor",
           (SELECT COALESCE(SUM(ms."paid_minor"), 0)::text FROM "member_subscriptions" ms
             WHERE ms."gym_id" = $1::uuid AND ms."branch_id" = b."id" AND ms."deleted_at" IS NULL
               AND ms."status" IN ('ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum", 'EXPIRED'::"member_subs_status_enum")
@@ -95,10 +103,9 @@ export class AdminFinanceBranchProfitAndLossReadRepository {
             WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
               AND e."status" = 'APPROVED'::"expenses_status_enum" AND e."expense_date" BETWEEN $2::date AND $3::date
               AND UPPER(e."category") LIKE '%RENT%') AS "rent_minor",
-          (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
-            WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
-              AND e."status" = 'APPROVED'::"expenses_status_enum" AND e."expense_date" BETWEEN $2::date AND $3::date
-              AND (UPPER(e."category") LIKE '%SALAR%' OR UPPER(e."category") LIKE '%PAYROLL%')) AS "salaries_minor",
+          (SELECT COALESCE(SUM(pr."paid_minor"), 0)::text FROM "payrolls" pr
+            WHERE pr."gym_id" = $1::uuid AND pr."branch_id" = b."id" AND pr."deleted_at" IS NULL
+              AND pr."period_month" BETWEEN to_char($2::date, 'YYYY-MM') AND to_char($3::date, 'YYYY-MM')) AS "salaries_minor",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
               AND e."status" = 'APPROVED'::"expenses_status_enum" AND e."expense_date" BETWEEN $2::date AND $3::date

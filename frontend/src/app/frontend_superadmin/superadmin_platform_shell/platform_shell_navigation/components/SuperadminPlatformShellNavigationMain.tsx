@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import SuperadminPlatformShellNavigationHeader from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationHeader';
+import SuperadminPlatformShellNavigationRoleGuard from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationRoleGuard';
 import SuperadminPlatformShellNavigationSidebar from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationSidebar';
 import { SuperadminPlatformShellNavigationTopLoader } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationTopLoader';
 
@@ -52,7 +53,7 @@ export default function SuperadminPlatformShellNavigationMain({ children }: Supe
   };
 
   return (
-    <>
+    <SuperadminPlatformShellNavigationRoleGuard>
       <SuperadminPlatformShellNavigationTopLoader />
       <div className="min-h-screen bg-page text-text-primary superadmin-aurora-canvas">
         <a
@@ -89,6 +90,6 @@ export default function SuperadminPlatformShellNavigationMain({ children }: Supe
           </div>
         </main>
       </div>
-    </>
+    </SuperadminPlatformShellNavigationRoleGuard>
   );
 }

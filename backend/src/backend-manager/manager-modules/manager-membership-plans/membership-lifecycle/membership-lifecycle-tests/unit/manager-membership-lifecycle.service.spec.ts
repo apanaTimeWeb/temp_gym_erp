@@ -98,6 +98,14 @@ describe('ManagerMembershipLifecycle', () => {
       IDEM_KEY,
     );
     expect(res.statusCode).toBe(HttpStatus.OK);
+    expect(h.subsRepo.supersedeSubscriptionOnRenew).toHaveBeenCalledWith(
+      expect.anything(),
+      HARNESS_GYM_ID,
+      HARNESS_BRANCH_ID,
+      HARNESS_SUB_ID,
+      HARNESS_MEMBER_ID,
+      400000,
+    );
     expect(h.subsRepo.insertSubscription).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ totalMinor: 400000, dueMinor: 400000, startDate: '2026-12-31', endDate: '2027-01-31' }),

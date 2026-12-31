@@ -110,7 +110,8 @@ export class AdminFinanceRevenueReportReadRepository {
               AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $9)::date BETWEEN $5::date AND $6::date) AS "prev_refunds_minor",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
-              AND e."status" = 'APPROVED'::"expenses_status_enum" AND e."expense_date" BETWEEN $3::date AND $4::date) AS "approved_expenses_minor",
+              AND e."status" = 'APPROVED'::"expenses_status_enum" AND e."expense_date" BETWEEN $3::date AND $4::date
+              AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%') AS "approved_expenses_minor",
           (SELECT COALESCE(SUM(pr."paid_minor"), 0)::text FROM "payrolls" pr
             WHERE pr."gym_id" = $1::uuid AND pr."branch_id" = b."id" AND pr."deleted_at" IS NULL
               AND pr."period_month" BETWEEN $7 AND $8) AS "paid_payroll_minor"

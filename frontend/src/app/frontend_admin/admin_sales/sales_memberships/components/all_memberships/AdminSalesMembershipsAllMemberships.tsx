@@ -58,7 +58,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
     t('sales.AdminAuditRepair.start'),
     t('sales.AdminAuditRepair.endDate'),
     t('sales.AdminAuditRepair.status'),
-    t('sales.AdminAuditRepair.amount'),
+    t('sales_memberships.paidAmountHeader'),
     t('sales.AdminAuditRepair.daysLeft'),
   ] as const;
 
@@ -72,7 +72,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
   const totalPages = Math.ceil(allMembershipsTotal / SALES_ITEMS_PER_PAGE) || 1;
 
   const kpiCards = [
-    { filter: ADMIN_SALES_MEMBERSHIP_FILTER.ALL as MembershipFilter, label: t('sales.AdminAuditRepair.totalMembers'), count: counts.All, icon: Users, color: 'text-primary-text', bg: 'bg-primary-subtle', activeBorder: 'border-focus' },
+    { filter: ADMIN_SALES_MEMBERSHIP_FILTER.ALL as MembershipFilter, label: t('sales_memberships.totalMembershipsLabel'), count: counts.All, icon: Users, color: 'text-primary-text', bg: 'bg-primary-subtle', activeBorder: 'border-focus' },
     { filter: ADMIN_SALES_MEMBERSHIP_FILTER.ACTIVE as MembershipFilter, label: t('sales.AdminAuditRepair.active'), count: counts.Active, icon: CheckCircle, color: 'text-success-text', bg: 'bg-success-bg', activeBorder: 'border-primary' },
     { filter: ADMIN_SALES_MEMBERSHIP_FILTER.EXPIRING_SOON as MembershipFilter, label: t('sales.AdminAuditRepair.expiringSoon'), count: counts['Expiring Soon'], icon: AlertTriangle, color: 'text-warning-text', bg: 'bg-warning-bg', activeBorder: 'border-primary' },
     { filter: ADMIN_SALES_MEMBERSHIP_FILTER.EXPIRED as MembershipFilter, label: t('sales.AdminAuditRepair.expired'), count: counts.Expired, icon: XCircle, color: 'text-danger-text', bg: 'bg-danger-bg', activeBorder: 'border-primary' },
@@ -201,7 +201,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                     <td className="px-4 py-3 text-sm text-secondary">
                       {displayValue(row.plan?.name ?? t('sales_memberships.planFallback', { id: row.planId }))}
                     </td>
-                    <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatDate(row.joinDate, locale)}</td>
+                    <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatDate(row.startDate || row.joinDate, locale)}</td>
                     <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatDate(row.expiryDate, locale)}</td>
                     <td className="px-4 py-3">
                       <span

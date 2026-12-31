@@ -32,6 +32,7 @@ export interface FinancePayrollHarness {
     lockActiveById: jest.Mock;
     insertPayroll: jest.Mock;
     updatePayroll: jest.Mock;
+    postBalancedJournal: jest.Mock;
     recordEventAndAudit: jest.Mock;
   };
   readonly idempotency: { executeOnce: jest.Mock };
@@ -53,6 +54,7 @@ export async function createFinancePayrollHarness(
     lockActiveById: jest.fn().mockResolvedValue(null),
     insertPayroll: jest.fn().mockResolvedValue('77777777-7777-4777-8777-777777777771'),
     updatePayroll: jest.fn().mockResolvedValue(undefined),
+    postBalancedJournal: jest.fn().mockResolvedValue('jrn-payroll-test'),
     recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
   };
   const idempotency = {

@@ -44,6 +44,7 @@ export async function createMembershipLifecycleHarness(): Promise<MembershipLife
     countActiveSubscriptionsForPlan: jest.fn(),
     lockMemberById: jest.fn(),
     lockLatestSubscriptionForMember: jest.fn(),
+    supersedeSubscriptionOnRenew: jest.fn().mockResolvedValue(undefined),
     insertSubscription: jest.fn(),
     freezeSubscriptionById: jest.fn(),
     updateMemberStatus: jest.fn(),

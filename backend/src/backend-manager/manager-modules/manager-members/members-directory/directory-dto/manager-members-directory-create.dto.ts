@@ -18,6 +18,18 @@ const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const trimStr = ({ value }: { value: unknown }): unknown => (typeof value === 'string' ? value.trim() : value);
 const emptyToUndef = ({ value }: { value: unknown }): unknown => (typeof value === 'string' && value.trim() === '' ? undefined : typeof value === 'string' ? value.trim() : value);
 
+const normalizeMemberBillingCycle = ({ value }: { value: unknown }): unknown => {
+  if (typeof value !== 'string') return value;
+  const up = value.trim().toUpperCase();
+  const aliases: Record<string, string> = {
+    ONE_MONTH: 'MONTHLY',
+    THREE_MONTHS: 'QUARTERLY',
+    SIX_MONTHS: 'HALF_YEARLY',
+    TWELVE_MONTHS: 'YEARLY',
+  };
+  return aliases[up] ?? up;
+};
+
 /** Create member payload enforcing integer minor-unit money, Aadhaar format, and DB length bounds. */
 export class CreateManagerMemberDto {
   @ApiProperty({ minLength: 2, maxLength: MANAGER_MEMBERS_LIMITS.NAME_MAX })
@@ -73,6 +85,7 @@ export class CreateManagerMemberDto {
   planId?: string;
 
   @ApiPropertyOptional({ enum: MANAGER_BILLING_CYCLES })
+  @Transform(normalizeMemberBillingCycle)
   @IsOptional()
   @IsIn(MANAGER_BILLING_CYCLES)
   billingCycle?: ManagerBillingCycle;

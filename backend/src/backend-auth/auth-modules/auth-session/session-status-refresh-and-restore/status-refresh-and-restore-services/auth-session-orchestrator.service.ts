@@ -25,7 +25,7 @@ import type {
   AuthSessionRefreshPayload,
   StoredRefreshTokenRow,
 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-types/auth-session-status-refresh-and-restore.types';
-import type { CompactJwtPayload } from '@/core/types/tenant-context.types';
+import type { AuthenticatedActor, CompactJwtPayload } from '@/core/types/tenant-context.types';
 
 interface RefreshJwtClaims {
   sub?: unknown;
@@ -52,14 +52,32 @@ export class AuthSessionOrchestratorService {
     private readonly writeRepo: AuthSessionWriteRepository,
   ) {}
 
-  /** Returns sanitized active profile for the authenticated actor. */
-  async getCurrentUser(userId: string): Promise<AuthSessionPublicUser> {
+  /** Returns sanitized active profile for the authenticated actor (including server-verified ghost metadata for F-007). */
+  async getCurrentUser(
+    userId: string,
+    actor?: AuthenticatedActor,
+  ): Promise<AuthSessionPublicUser> {
     const profile = await this.readRepo.findActiveUserProfile(userId);
     if (!profile) {
       throw new AuthSessionRefreshRejectedException(
         AUTH_SESSION_ERROR_CODES.USER_NOT_FOUND,
         'Authenticated user account is no longer active.',
       );
+    }
+    if (actor?.impersonatedBy) {
+      const meta = await this.readRepo.findActiveImpersonationMeta?.(actor.deviceSessionId);
+      return {
+        ...profile,
+        isGhost: true,
+        ...(meta
+          ? {
+              tenantId: meta.targetGymId,
+              ghostGymName: meta.gymName,
+              ghostGymCode: meta.gymCode,
+              impersonationSessionId: meta.impersonationSessionId,
+            }
+          : {}),
+      };
     }
     return profile;
   }

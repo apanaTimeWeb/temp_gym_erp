@@ -59,6 +59,8 @@ function buildHarness(replayed = false): BuiltPayrollHarness {
     ensureSystemAccount: jest.fn().mockResolvedValue('acc-1'),
     postBalancedJournal: jest.fn().mockResolvedValue('jrn-1'),
     insertDisbursedAdvance: jest.fn().mockResolvedValue('adv-1'),
+    lockOpenDuesByStaff: jest.fn().mockResolvedValue([]),
+    updateSettledDueRow: jest.fn().mockResolvedValue(undefined),
     lockPendingPayrollsByStaff: jest.fn().mockResolvedValue([SEED_PAYROLL_ROW]),
     insertSettledDueRecord: jest.fn().mockResolvedValue('due-1'),
   } as unknown as jest.Mocked<ManagerPayrollAndLedgerLedgerWriteRepository>;

@@ -6,6 +6,10 @@ export interface UserProfile {
   role?: string;
   tenantId?: string;
   permissions?: string[];
+  isGhost?: boolean;
+  ghostGymName?: string;
+  ghostGymCode?: string;
+  impersonationSessionId?: string;
 }
 
 /**
@@ -51,7 +55,18 @@ function parseSessionIdentity(payload: unknown): UserProfile | null {
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.requestId) ||
       !isRecord(payload.data) || payload.data.authenticated !== true ||
       !isRecord(payload.data.user)) return null;
-  const { id, name, email, role, tenantId, permissions } = payload.data.user;
+  const {
+    id,
+    name,
+    email,
+    role,
+    tenantId,
+    permissions,
+    isGhost,
+    ghostGymName,
+    ghostGymCode,
+    impersonationSessionId,
+  } = payload.data.user;
   if (typeof id !== 'string' || !id.trim() ||
       typeof name !== 'string' || !name.trim() ||
       typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
@@ -65,6 +80,12 @@ function parseSessionIdentity(payload: unknown): UserProfile | null {
     role,
     ...(typeof tenantId === 'string' ? { tenantId } : {}),
     ...(verifiedPermissions ? { permissions: verifiedPermissions } : {}),
+    ...(isGhost === true ? { isGhost: true } : {}),
+    ...(typeof ghostGymName === 'string' && ghostGymName.trim() ? { ghostGymName } : {}),
+    ...(typeof ghostGymCode === 'string' && ghostGymCode.trim() ? { ghostGymCode } : {}),
+    ...(typeof impersonationSessionId === 'string' && impersonationSessionId.trim()
+      ? { impersonationSessionId }
+      : {}),
   };
 }
 

@@ -12,6 +12,7 @@
       "notificationsEmptyHint": "अलर्ट और शाखा अपडेट सूचना केंद्र में दिखाई देते हैं।",
       "viewAllNotifications": "सभी सूचनाएँ देखें",
       "ghostLoginBannerPrefix": "घोस्ट लॉगिन सक्रिय: आप इनका एडमिन पोर्टल देख रहे हैं",
+      "ghostLoginFallbackGym": "टेनेंट जिम",
       "exitImpersonation": "इम्पर्सोनेशन से बाहर निकलें"
     },
     "AdminNavigationLayoutHeaderProfile": {

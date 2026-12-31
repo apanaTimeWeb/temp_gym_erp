@@ -96,13 +96,15 @@ export class AdminFinanceSummaryReadRepository {
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")) AS "total_payments",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
-              AND e."status" = 'APPROVED'::"expenses_status_enum") AS "total_approved_expenses_minor",
+              AND e."status" = 'APPROVED'::"expenses_status_enum"
+              AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%') AS "total_approved_expenses_minor",
           (SELECT COALESCE(SUM(pr."paid_minor"), 0)::text FROM "payrolls" pr
             WHERE pr."gym_id" = $1::uuid AND ($2::uuid IS NULL OR pr."branch_id" = $2::uuid) AND pr."deleted_at" IS NULL) AS "total_paid_payroll_minor",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
               AND e."status" = 'APPROVED'::"expenses_status_enum"
-              AND ($3::date IS NULL OR e."expense_date" BETWEEN $3::date AND $4::date)) AS "period_approved_expenses_minor",
+              AND ($3::date IS NULL OR e."expense_date" BETWEEN $3::date AND $4::date)
+              AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%') AS "period_approved_expenses_minor",
           (SELECT COALESCE(SUM(pr."paid_minor"), 0)::text FROM "payrolls" pr
             WHERE pr."gym_id" = $1::uuid AND ($2::uuid IS NULL OR pr."branch_id" = $2::uuid) AND pr."deleted_at" IS NULL
               AND ($5::text IS NULL OR pr."period_month" BETWEEN $5::text AND $6::text)) AS "period_paid_payroll_minor"

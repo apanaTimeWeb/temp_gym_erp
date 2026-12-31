@@ -12,6 +12,7 @@
       "notificationsEmptyHint": "Alerts and branch updates appear in Notifications Center.",
       "viewAllNotifications": "View All Notifications",
       "ghostLoginBannerPrefix": "Ghost Login Active: Viewing Admin Portal for",
+      "ghostLoginFallbackGym": "Tenant Gym",
       "exitImpersonation": "Exit Impersonation"
     },
     "AdminNavigationLayoutHeaderProfile": {

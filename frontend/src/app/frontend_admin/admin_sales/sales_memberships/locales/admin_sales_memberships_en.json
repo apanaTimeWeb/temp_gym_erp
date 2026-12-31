@@ -143,6 +143,8 @@
     "copyName": "Copy name",
     "duesLabel": "Dues",
     "pendingDuesTitle": "Pending: {amount} - Click to collect dues",
-    "daysLeftShort": "{days}d"
+    "daysLeftShort": "{days}d",
+    "totalMembershipsLabel": "Total Memberships",
+    "paidAmountHeader": "Paid Amount"
   }
 }

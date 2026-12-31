@@ -141,6 +141,27 @@ export class ManagerMembershipSubscriptionsRepository {
     return extractReturningRows<{ id: string }>(raw).length;
   }
 
+  /** Supersedes prior ACTIVE subscription and syncs cached_due_minor on renewal (BUG-0267). */
+  async supersedeSubscriptionOnRenew(
+    manager: EntityManager,
+    gymId: string,
+    branchId: string,
+    subscriptionId: string,
+    memberId: string,
+    newDueMinor: number,
+  ): Promise<void> {
+    await manager.query(
+      `UPDATE "member_subscriptions" SET "status" = 'EXPIRED'::"member_subs_status_enum", "due_minor" = 0, "updated_at" = now()
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "status" = 'ACTIVE'::"member_subs_status_enum" AND "deleted_at" IS NULL`,
+      [subscriptionId, gymId, branchId],
+    );
+    await manager.query(
+      `UPDATE "members" SET "cached_due_minor" = $4::int, "status" = 'ACTIVE'::"members_status_enum", "updated_at" = now()
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL`,
+      [memberId, gymId, branchId, newDueMinor],
+    );
+  }
+
   /** Updates a member status (e.g. ACTIVE/FROZEN) scoped strictly to caller branch inside TX. */
   async updateMemberStatus(manager: EntityManager, gymId: string, branchId: string, memberId: string, status: 'ACTIVE' | 'FROZEN'): Promise<void> {
     await manager.query(

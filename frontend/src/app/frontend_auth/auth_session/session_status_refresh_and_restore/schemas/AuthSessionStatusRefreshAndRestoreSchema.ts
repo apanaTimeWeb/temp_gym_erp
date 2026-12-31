@@ -34,6 +34,10 @@ export const AuthUserSchema = z.object({
   role: AuthRoleSchema,
   tenantId: z.string().min(1).optional(),
   permissions: z.array(AuthPermissionKeySchema).max(200).optional(),
+  isGhost: z.boolean().optional(),
+  ghostGymName: z.string().min(1).optional(),
+  ghostGymCode: z.string().min(1).optional(),
+  impersonationSessionId: z.string().min(1).optional(),
 });
 
 export const AuthLoginCredentialsSchema = z.object({

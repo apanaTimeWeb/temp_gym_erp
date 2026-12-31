@@ -7,6 +7,7 @@ import { SuperadminGymsCommandController } from '@/backend-superadmin/superadmin
 import { SuperadminGymsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-controllers/superadmin-gyms-query.controller';
 import { SuperadminGymsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/superadmin-gyms-read.repository';
 import { SuperadminGymsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/superadmin-gyms-write.repository';
+import { SuperadminGymImpersonationService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
 import { SuperadminGymsLifecycleService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-lifecycle.service';
 import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-orchestrator.service';
 
@@ -17,6 +18,7 @@ import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadm
     SuperadminGymsReadRepository,
     SuperadminGymsWriteRepository,
     SuperadminGymsLifecycleService,
+    SuperadminGymImpersonationService,
     SuperadminGymsOrchestratorService,
   ],
 })

@@ -271,5 +271,12 @@
   },
   "components/searchable_dropdown": {
     "text_defaultPlaceholder": "Option select karein..."
+  },
+  "AdminRoleGuard": {
+    "loading": "कार्यक्षेत्र सत्र की जाँच हो रही है...",
+    "accessDenied": "पहुँच अस्वीकृत",
+    "noPermission": "आपके खाते को एडमिन कार्यक्षेत्र तक पहुँचने की अनुमति नहीं है।",
+    "backToSignIn": "साइन इन पर वापस जाएँ",
+    "exitGhostFailed": "अभी घोस्ट-लॉगिन सत्र समाप्त नहीं हो पा रहा है।"
   }
 }

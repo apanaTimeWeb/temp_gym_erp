@@ -8,8 +8,6 @@ import { CheckCircle2, Coffee, TrendingUp, XCircle } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
-import { usePermissions } from '@/lib/usePermissions';
-
 import { TRAINER_ATTENDANCE_RECORD_TYPE } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 
 import type { TrainerAttendanceSummaryCardProps } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceSummaryCardProps';
@@ -33,7 +31,6 @@ import type { TrainerAttendanceSummaryCardProps } from '@/app/frontend_trainer/t
  */
 export default function TrainerAttendanceSummaryCard({ records }: TrainerAttendanceSummaryCardProps) {
   const t = useTranslations('TRAINER_ATTENDANCE');
-  const { user } = usePermissions();
   const searchParams = useSearchParams();
   const range = searchParams.get('range') || 'this_month';
 
@@ -66,8 +63,7 @@ export default function TrainerAttendanceSummaryCard({ records }: TrainerAttenda
           if (
             d.getFullYear() === tYear &&
             d.getMonth() === tMonth &&
-            record.type === TRAINER_ATTENDANCE_RECORD_TYPE.STAFF &&
-            (!user?.id || String(record.staffId) === String(user.id) || String(record.staff?.id) === String(user.id))
+            record.type === TRAINER_ATTENDANCE_RECORD_TYPE.STAFF
           ) {
             pSet.add(d.getDate());
           }
@@ -108,8 +104,7 @@ export default function TrainerAttendanceSummaryCard({ records }: TrainerAttenda
       if (
         date.getFullYear() === targetYear &&
         date.getMonth() === targetMonth &&
-        record.type === TRAINER_ATTENDANCE_RECORD_TYPE.STAFF &&
-        (!user?.id || String(record.staffId) === String(user.id) || String(record.staff?.id) === String(user.id))
+        record.type === TRAINER_ATTENDANCE_RECORD_TYPE.STAFF
       ) {
         presentDaysSet.add(date.getDate());
       }
@@ -126,7 +121,7 @@ export default function TrainerAttendanceSummaryCard({ records }: TrainerAttenda
     const totalTracked = presentDays + absentDays;
     const attendancePct = totalTracked > 0 ? Math.round((presentDays / totalTracked) * 100) : 0;
     return { presentDays, absentDays, weeklyOffDays, attendancePct };
-  }, [records, user, range]);
+  }, [records, range]);
 
   const presentLabel =
     range === 'last_month'

@@ -17,26 +17,22 @@ import {
 } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/utils/SuperadminGymsDetailFeedback';
 
 type GhostLoginGym = { id: string; name: string; plan: string; adminEmail: string };
-type GhostLoginIntent = { gymId: string; impersonateKey: string; cookieKey: string };
+type GhostLoginIntent = { gymId: string; impersonateKey: string };
 
-/** The single authoritative two-step Ghost Login workflow for every Gym entry point. */
+/** The single authoritative Ghost Login workflow — cookies are issued server-side by /impersonate (BUG-0255). */
 export function useSuperadminGymsDetailGhostLoginWorkflow() {
   const t = useTranslations('superadmin_gyms');
   const queryClient = useQueryClient();
   const startGhostLoginState = useSuperadminGymsDetailGymGhostLoginStore((state) => state.startGhostLogin);
-  const keysByGym = useRef(new Map<string, { impersonateKey: string; cookieKey: string }>());
+  const keysByGym = useRef(new Map<string, string>());
   const mutation = useMutation({
-    mutationFn: async ({ gymId, impersonateKey, cookieKey }: GhostLoginIntent) => {
+    mutationFn: async ({ gymId, impersonateKey }: GhostLoginIntent) => {
       const response = await gymsApi.impersonateTenant(gymId, impersonateKey);
       if (!response.success || !response.data?.token) {
         throw createSuperadminGymsDetailFormApiError(
           response.success ? { message: undefined } : response,
           t('ui.action_failed_retry'),
         );
-      }
-      const cookieResponse = await gymsApi.setGhostLoginCookie(response.data.token, cookieKey);
-      if (!cookieResponse.success) {
-        throw createSuperadminGymsDetailFormApiError(cookieResponse, t('ui.action_failed_retry'));
       }
       return { gymId, response };
     },
@@ -58,12 +54,9 @@ export function useSuperadminGymsDetailGhostLoginWorkflow() {
     if (mutation.isPending) return;
     // Business identity stays on the server-issued cookie; only transient UI state is kept in memory.
     startGhostLoginState(gym.id);
-    const keys = keysByGym.current.get(gym.id) ?? {
-      impersonateKey: crypto.randomUUID(),
-      cookieKey: crypto.randomUUID(),
-    };
-    keysByGym.current.set(gym.id, keys);
-    mutation.mutate({ gymId: gym.id, ...keys });
+    const impersonateKey = keysByGym.current.get(gym.id) ?? crypto.randomUUID();
+    keysByGym.current.set(gym.id, impersonateKey);
+    mutation.mutate({ gymId: gym.id, impersonateKey });
   };
   return { startGhostLogin, isStartingGhostLogin: mutation.isPending, activeGymId: mutation.variables?.gymId ?? null };
 }

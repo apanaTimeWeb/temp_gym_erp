@@ -9,6 +9,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
+import { types as pgTypes } from 'pg';
 import { DataSource } from 'typeorm';
 
 import { AppConfigService } from '@/core/config/app-config.service';
@@ -16,6 +17,9 @@ import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes
 
 import { DatabaseConfig } from '@/infrastructure/config/database.config';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+
+// BUG-0258: Keep PostgreSQL DATE (OID 1082) as exact civil YYYY-MM-DD strings across all tenant pools & tests.
+pgTypes.setTypeParser(1082, (value: string): string => value);
 
 interface CachedTenantPool {
   dataSource: DataSource;

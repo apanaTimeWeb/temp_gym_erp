@@ -26,6 +26,7 @@ import { SuperadminMessagesAddChannelStatusAndSubjectColumns1766478700000 } from
 import { SuperadminNotificationsCreateNotificationsTable1766477740000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-migrations/1766477740000-SuperadminNotifications-CreateNotificationsTable';
 import { SuperadminNotificationsAddTypeColumn1766478760000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-migrations/1766478760000-SuperadminNotifications-AddTypeColumn';
 import { SuperadminGymsDirectoryCreatePlatformGymsTables1766477140000 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-migrations/1766477140000-SuperadminGymsDirectory-CreatePlatformGymsTables';
+import { SuperadminGymsDirectoryCreateImpersonationSessionsTable1766499000000 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-migrations/1766499000000-SuperadminGymsDirectory-CreateImpersonationSessionsTable';
 import { SuperadminFeaturesCreateFeatureFlagsTable1766477800000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-features-management/features-management-migrations/1766477800000-SuperadminFeatures-CreateFeatureFlagsTable';
 import { SuperadminIntegrationsCreateIntegrationTables1766477860000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-migrations/1766477860000-SuperadminIntegrations-CreateIntegrationTables';
 import { SuperadminIntegrationsAddTenantScopesAndUsageColumns1766478820000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-migrations/1766478820000-SuperadminIntegrations-AddTenantScopesAndUsageColumns';
@@ -42,7 +43,7 @@ import { SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000 } from '@/
 import { SuperadminTeamCreateRbacAndAlertTables1766477200000 } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-migrations/1766477200000-SuperadminTeam-CreateRbacAndAlertTables';
 
 /**
- * Authoritative host-level ordered MASTER_DB migrations registry (38 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered MASTER_DB migrations registry (39 migrations total; ZERO globs — Rule 24A).
  */
 export const MASTER_RUNTIME_MIGRATIONS = [
   ...CORE_MASTER_MIGRATIONS,
@@ -83,4 +84,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminWhiteLabelAddSslAndBrandingColumns1766478940000,
   SuperadminSupportAddMessagesAndSlaColumns1766479000000,
   SuperadminBackupsAddRestoreRunsAndArtifactMetadata1766479060000,
+  SuperadminGymsDirectoryCreateImpersonationSessionsTable1766499000000,
 ] as const;

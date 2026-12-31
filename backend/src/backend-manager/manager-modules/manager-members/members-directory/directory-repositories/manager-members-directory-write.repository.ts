@@ -57,6 +57,11 @@ export class ManagerMembersDirectoryWriteRepository {
   /** Inserts member + optional initial subscription + optional initial payment + outbox + redacted audit. */
   async createMember(manager: EntityManager, input: CreateMemberWriteInput): Promise<string> {
     const now = new Date();
+    const staffRaw: unknown = await manager.query(
+      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [input.gymId, input.actorId],
+    );
+    const addedByStaffId = extractReturningRows<{ id: string }>(staffRaw)[0]?.id ?? null;
     const raw: unknown = await manager.query(
       `INSERT INTO "members" (
          "gym_id","branch_id","member_code","full_name","email","phone","gender","date_of_birth",
@@ -68,7 +73,7 @@ export class ManagerMembersDirectoryWriteRepository {
         input.gymId, input.branchId, input.memberCode, input.fullName, input.email, input.phone,
         input.gender, input.dateOfBirth, input.address, input.aadhaarEncrypted, input.medicalHistory,
         input.joinedDate, input.status, input.paidMinor, input.dueMinor,
-        MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, input.actorId, now,
+        MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, addedByStaffId, now,
       ],
     );
     const memberId = extractReturningRows<{ id: string }>(raw)[0]?.id ?? '';

@@ -23,7 +23,7 @@ import {
 export interface FinanceSalaryAdvanceHarness {
   readonly commandController: AdminFinanceSalaryAdvanceManagementCommandController;
   readonly readRepo: { findActiveStaffOwner: jest.Mock };
-  readonly writeRepo: { insertAdvance: jest.Mock; recordEventAndAudit: jest.Mock };
+  readonly writeRepo: { insertAdvance: jest.Mock; postAdvanceLedgerJournal: jest.Mock; recordEventAndAudit: jest.Mock };
   readonly idempotency: { executeOnce: jest.Mock };
   readonly redisCache: { buildKey: jest.Mock; get: jest.Mock; set: jest.Mock; delMany: jest.Mock };
 }
@@ -35,6 +35,7 @@ export async function createFinanceSalaryAdvanceHarness(
   const readRepo = { findActiveStaffOwner: jest.fn().mockResolvedValue(null) };
   const writeRepo = {
     insertAdvance: jest.fn().mockResolvedValue(FIXTURE_ADVANCE_ID),
+    postAdvanceLedgerJournal: jest.fn().mockResolvedValue('jrn-adv-test'),
     recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
   };
   const idempotency = {

@@ -14,6 +14,7 @@ export const memberSchema = z.object({
   billingCycle: z.string(),
   status: z.string(),
   joinDate: z.string(),
+  startDate: z.string().optional(),
   expiryDate: z.string(),
   currencyCode: z.string().length(3).optional(),
   paidAmount: z.number().int().nonnegative(),

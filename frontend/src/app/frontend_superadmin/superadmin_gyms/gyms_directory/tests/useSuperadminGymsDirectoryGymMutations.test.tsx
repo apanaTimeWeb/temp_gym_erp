@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin_gyms_directory.api', () => ({
-  gymsApi: { impersonateTenant: vi.fn(), setGhostLoginCookie: vi.fn(), updateGymStatus: vi.fn() },
+  gymsApi: { impersonateTenant: vi.fn(), updateGymStatus: vi.fn() },
 }));
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: mocks.confirm }) }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string, values?: Record<string, unknown>) => (values?.name ? `${key}:${values.name}` : key) }));

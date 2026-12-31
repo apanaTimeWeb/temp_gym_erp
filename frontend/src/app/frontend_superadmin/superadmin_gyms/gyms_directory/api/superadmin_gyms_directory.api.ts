@@ -34,7 +34,14 @@ export const gymsApi = {
   updateGymStatus: (gymId: string, status: Tenant['status'], idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.STATUS(gymId), {
     method: 'PATCH', body: JSON.stringify({ status }), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: TenantSchema,
   }),
-  impersonateTenant: (gymId: string, idempotencyKey: string) => apiFetch<{ token: string }>(SUPERADMIN_GYMS_MANAGEMENT_API.IMPERSONATE_GYM(gymId), {
+  impersonateTenant: (gymId: string, idempotencyKey: string) => apiFetch<{
+    token: string;
+    impersonationSessionId?: string;
+    gymId?: string;
+    gymName?: string;
+    gymCode?: string;
+    expiresAt?: string;
+  }>(SUPERADMIN_GYMS_MANAGEMENT_API.IMPERSONATE_GYM(gymId), {
     method: 'POST', dataSchema: SuperadminGymsImpersonateTokenSchema, headers: { 'Idempotency-Key': idempotencyKey },
   }),
   deleteGym: (gymId: string, idempotencyKey: string) => apiFetch<void>(SUPERADMIN_GYMS_MANAGEMENT_API.BY_ID(gymId), {
@@ -50,10 +57,7 @@ export const gymsApi = {
   provisionGym: (body: Record<string, unknown>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.PROVISION, {
     method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: TenantSchema,
   }),
-  exitGhostLogin: (idempotencyKey: string) => apiFetch<null>(SUPERADMIN_GYMS_MANAGEMENT_API.GHOST_LOGIN.EXIT_GHOST_LOGIN_PROXY, {
+  exitGhostLogin: (idempotencyKey: string) => apiFetch<{ restored: boolean; cookiesRestored?: boolean; impersonationSessionId?: string | null; endedAt?: string } | null>(SUPERADMIN_GYMS_MANAGEMENT_API.GHOST_LOGIN.EXIT_GHOST_LOGIN_PROXY, {
     method: 'POST', dataSchema: SuperadminGymsNullResponseSchema, headers: { 'Idempotency-Key': idempotencyKey },
-  }),
-  setGhostLoginCookie: (token: string, idempotencyKey: string) => apiFetch<null>(SUPERADMIN_GYMS_MANAGEMENT_API.GHOST_LOGIN.SET_COOKIE_PROXY, {
-    method: 'POST', body: JSON.stringify({ token }), dataSchema: SuperadminGymsNullResponseSchema, headers: { 'Idempotency-Key': idempotencyKey },
   }),
 };

@@ -4,21 +4,20 @@ import { gymsApi } from '@/app/frontend_superadmin/superadmin_gyms/gyms_director
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 
-describe('gymsApi.setGhostLoginCookie', () => {
+describe('gymsApi.exitGhostLogin', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('sends only the server-issued token and idempotency key, never synthesized identity claims', async () => {
+  it('posts exit-ghost-login with an idempotency key and zero client-supplied identity claims', async () => {
     const okResponse: Awaited<ReturnType<typeof apiFetch>> = { success: true, message: 'ok', data: null, requestId: 'test-request-id' };
     vi.mocked(apiFetch).mockResolvedValue(okResponse);
 
-    await gymsApi.setGhostLoginCookie('server-issued-token', 'cookie-intent-key');
+    await gymsApi.exitGhostLogin('exit-intent-key');
 
     expect(apiFetch).toHaveBeenCalledWith(
-      expect.any(String),
+      '/api/v1/auth/exit-ghost-login',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ token: 'server-issued-token' }),
-        headers: { 'Idempotency-Key': 'cookie-intent-key' },
+        headers: { 'Idempotency-Key': 'exit-intent-key' },
       }),
     );
   });

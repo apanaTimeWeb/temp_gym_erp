@@ -132,8 +132,6 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
     <div
       className="relative"
       ref={profileRef}
-      onMouseEnter={() => setShowProfile(true)}
-      onMouseLeave={() => setShowProfile(false)}
     >
       <button
         ref={triggerRef}

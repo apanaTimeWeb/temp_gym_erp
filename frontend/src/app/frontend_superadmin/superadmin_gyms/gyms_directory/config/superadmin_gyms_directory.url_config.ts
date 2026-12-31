@@ -40,8 +40,7 @@ export const SUPERADMIN_GYMS_DIRECTORY_API = {
   PROVISION: '/api/v1/superadmin/gyms/provision',
   SUBSCRIPTION_PLANS: '/api/v1/superadmin/gyms/plans',
   GHOST_LOGIN: {
-    SET_COOKIE_PROXY: '/auth/set-cookie',
-    EXIT_GHOST_LOGIN_PROXY: '/auth/exit-ghost-login',
+    EXIT_GHOST_LOGIN_PROXY: '/api/v1/auth/exit-ghost-login',
   },
   BUSINESS_CONTROLS: { BACKEND_API: { BASE: '/api/v1/superadmin/gyms/business-controls' } },
 } as const),

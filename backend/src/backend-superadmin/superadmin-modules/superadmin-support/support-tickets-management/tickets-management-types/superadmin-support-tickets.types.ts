@@ -14,6 +14,7 @@ export interface SupportTicketMessageWire {
   readonly senderName: string;
   readonly senderRole: PlatformSupportSenderRole;
   readonly content: string;
+  readonly isInternalNote: boolean;
   readonly attachments?: string[];
   readonly createdAt: string;
 }

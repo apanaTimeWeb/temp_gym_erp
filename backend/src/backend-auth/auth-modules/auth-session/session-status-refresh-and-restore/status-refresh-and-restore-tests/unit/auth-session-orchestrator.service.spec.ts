@@ -50,6 +50,50 @@ describe('AuthSessionOrchestratorService', () => {
     await expect(service.getCurrentUser(profile.id)).resolves.toEqual(profile);
   });
 
+  it('enriches getCurrentUser() with server-verified impersonation metadata for ghost sessions (F-007)', async () => {
+    const profile = {
+      id: '550e8400-e29b-41d4-a716-446655440110',
+      name: 'Vikram Rao',
+      email: 'owner@demo.gym',
+      role: UserRole.ADMIN,
+    };
+    const meta = {
+      impersonationSessionId: '550e8400-e29b-41d4-a716-446655440555',
+      targetGymId: '550e8400-e29b-41d4-a716-446655440666',
+      gymName: 'Iron Pulse Gym',
+      gymCode: 'IRON01',
+    };
+    const findActiveImpersonationMeta = jest.fn().mockResolvedValue(meta);
+    const moduleRef = await createAuthSessionTestHarness({
+      readRepo: {
+        findActiveUserProfile: jest.fn().mockResolvedValue(profile),
+        findActiveImpersonationMeta,
+      },
+      writeRepo: {},
+    });
+    const service = moduleRef.get(AuthSessionOrchestratorService);
+
+    await expect(
+      service.getCurrentUser(profile.id, {
+        userId: profile.id,
+        role: UserRole.ADMIN,
+        deviceSessionId: '550e8400-e29b-41d4-a716-446655440777',
+        permVersion: 1,
+        impersonatedBy: '550e8400-e29b-41d4-a716-446655440888',
+      }),
+    ).resolves.toEqual({
+      ...profile,
+      isGhost: true,
+      tenantId: meta.targetGymId,
+      ghostGymName: meta.gymName,
+      ghostGymCode: meta.gymCode,
+      impersonationSessionId: meta.impersonationSessionId,
+    });
+    expect(findActiveImpersonationMeta).toHaveBeenCalledWith(
+      '550e8400-e29b-41d4-a716-446655440777',
+    );
+  });
+
   it('rotates a valid refresh token without storing raw tokens in idempotency_keys', async () => {
     const rawToken = await signRefresh();
     const rotateRefreshToken = jest.fn().mockResolvedValue(undefined);

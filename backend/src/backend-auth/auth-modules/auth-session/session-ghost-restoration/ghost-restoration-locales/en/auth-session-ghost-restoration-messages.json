@@ -3,12 +3,13 @@
     "auth_ghost": {
       "idempotencyRequired": "Idempotency-Key header is required to exit ghost login.",
       "idempotencyInvalid": "Idempotency-Key must be a valid UUIDv4 value.",
-      "noOriginalSession": "No original session available for restoration."
+      "noOriginalSession": "No original session available for restoration.",
+      "notImpersonating": "Active session is not an impersonation ghost session."
     }
   },
   "messages": {
     "auth_ghost": {
-      "restoredStub": "Ghost-session restoration acknowledged (stub pending Wave 2 impersonation audit)."
+      "restored": "Exited ghost-login impersonation session successfully."
     }
   }
 }

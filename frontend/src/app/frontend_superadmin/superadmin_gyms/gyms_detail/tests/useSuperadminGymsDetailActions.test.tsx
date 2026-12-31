@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 
 
 
-vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail.api', () => ({ gymsApi: { impersonateTenant: vi.fn(), setGhostLoginCookie: vi.fn() } }));
+vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail.api', () => ({ gymsApi: { impersonateTenant: vi.fn() } }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_detail/state/useSuperadminGymsDetailGymGhostLoginStore', () => ({ useSuperadminGymsDetailGymGhostLoginStore: (selector: (state: { startGhostLogin: (tenantId: string) => void }) => unknown) => selector({ startGhostLogin: vi.fn() }) }));
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 

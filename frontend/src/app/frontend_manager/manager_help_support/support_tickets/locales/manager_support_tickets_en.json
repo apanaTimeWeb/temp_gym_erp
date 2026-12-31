@@ -30,6 +30,8 @@
     "EMPTY_TITLE": "No support tickets found matching the selected filters.",
     "EMPTY_DESCRIPTION": "Create a new support ticket to escalate operational issues to Head Admin.",
     "TABLE_HEADER_TICKET_SUBJECT": "Ticket # & Subject",
+    "TABLE_HEADER_CATEGORY": "Category",
+    "TABLE_HEADER_PRIORITY": "Priority",
     "TABLE_HEADER_STATUS": "Status",
     "TABLE_HEADER_MESSAGES": "Messages",
     "TABLE_HEADER_LAST_UPDATED": "Last Updated",

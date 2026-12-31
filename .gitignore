@@ -1,5 +1,7 @@
 # Local QA runs, screenshots, verification evidence & bug registries
 qa_phase1/
+qa_phase2/
+qa_forensic/
 qa/
 
 # Logs & OS/temp artifacts

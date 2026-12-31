@@ -41,6 +41,18 @@ const normalizeOptionalDigits = ({ value }: { value: unknown }): unknown => {
   return stripped.length === 0 ? undefined : stripped;
 };
 
+const normalizeBillingCycle = ({ value }: { value: unknown }): unknown => {
+  if (typeof value !== 'string') return value;
+  const up = value.trim().toUpperCase();
+  const aliases: Record<string, string> = {
+    MONTHLY: InquiryBillingCycle.ONE_MONTH,
+    QUARTERLY: InquiryBillingCycle.THREE_MONTHS,
+    HALF_YEARLY: InquiryBillingCycle.SIX_MONTHS,
+    YEARLY: InquiryBillingCycle.TWELVE_MONTHS,
+  };
+  return aliases[up] ?? up;
+};
+
 /**
  * Request DTO for POST /api/v1/manager/inquiries/:id/convert.
  * Monetary fields use strict integer minor units + ISO-4217 currency (Rule 109).
@@ -84,6 +96,7 @@ export class ConvertInquiryLeadDto {
   gender!: InquiryLeadGender;
 
   @ApiProperty({ enum: InquiryBillingCycle })
+  @Transform(normalizeBillingCycle)
   @IsEnum(InquiryBillingCycle)
   billingCycle!: InquiryBillingCycle;
 

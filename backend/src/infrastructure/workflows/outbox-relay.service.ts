@@ -39,6 +39,12 @@ export class OutboxRelayService {
     dataSource: DataSource,
     batchSize: number = DEFAULT_BATCH_SIZE,
   ): Promise<OutboxRelaySummary> {
+    // BUG-0268: Pause cleanly when Redis is disabled (non-prod degraded mode) so valid PENDING rows never poison to FAILED.
+    if (!this.streamPublisher.isEnabled()) {
+      this.logger.debug('Outbox relay paused: Redis Streams disabled.');
+      return { scanned: 0, published: 0, failed: 0 };
+    }
+
     const repo = dataSource.getRepository(EventsOutboxEntity);
     const pending = await repo.find({
       where: { status: OutboxEventStatus.PENDING },

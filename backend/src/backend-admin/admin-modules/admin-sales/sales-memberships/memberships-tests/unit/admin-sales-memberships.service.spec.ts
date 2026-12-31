@@ -69,6 +69,7 @@ describe('AdminSalesMembershipsQueryService', () => {
       expect(m?.email).toBe('k***@test.local');
       expect(m?.phone).toBe('••••••3212');
       expect(m?.status).toBe('EXPIRED');
+      expect(m?.startDate).toBe('2026-11-01');
       expect(m?.gender).toBe('MALE');
       expect(m?.billingCycle).toBe('QUARTERLY');
       expect(res.data.meta).toEqual({ page: 1, limit: 10, total: 1, totalPages: 1 });

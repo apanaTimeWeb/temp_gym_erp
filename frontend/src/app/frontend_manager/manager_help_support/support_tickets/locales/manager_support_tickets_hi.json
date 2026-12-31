@@ -30,6 +30,8 @@
     "EMPTY_TITLE": "चयनित फ़िल्टर से मेल खाने वाले कोई सहायता टिकट नहीं मिले।",
     "EMPTY_DESCRIPTION": "हेड एडमिन को संचालन संबंधी समस्याओं को भेजने के लिए नया टिकट बनाएं।",
     "TABLE_HEADER_TICKET_SUBJECT": "टिकट # और विषय",
+    "TABLE_HEADER_CATEGORY": "श्रेणी",
+    "TABLE_HEADER_PRIORITY": "प्राथमिकता",
     "TABLE_HEADER_STATUS": "स्थिति",
     "TABLE_HEADER_MESSAGES": "संदेश",
     "TABLE_HEADER_LAST_UPDATED": "अंतिम अपडेट",

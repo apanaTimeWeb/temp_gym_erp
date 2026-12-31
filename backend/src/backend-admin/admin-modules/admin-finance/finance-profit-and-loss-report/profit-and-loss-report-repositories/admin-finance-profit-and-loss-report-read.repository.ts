@@ -115,7 +115,8 @@ export class AdminFinanceProfitAndLossReportReadRepository {
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND e."branch_id" = b."id" AND e."deleted_at" IS NULL
               AND e."status" = 'APPROVED'::"expenses_status_enum"
-              AND e."expense_date" BETWEEN $3::date AND $4::date) AS "operational_cost_minor"
+              AND e."expense_date" BETWEEN $3::date AND $4::date
+              AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%') AS "operational_cost_minor"
         FROM "branches" b
         WHERE b."gym_id" = $1::uuid AND ($2::uuid IS NULL OR b."id" = $2::uuid) AND b."deleted_at" IS NULL
         ORDER BY b."name" ASC

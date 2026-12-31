@@ -143,6 +143,8 @@
     "copyName": "नाम कॉपी करें",
     "duesLabel": "बकाया",
     "pendingDuesTitle": "बकाया: {amount} - भुगतान लेने के लिए क्लिक करें",
-    "daysLeftShort": "{days} दिन"
+    "daysLeftShort": "{days} दिन",
+    "totalMembershipsLabel": "कुल सदस्यताएँ",
+    "paidAmountHeader": "भुगतान राशि"
   }
 }

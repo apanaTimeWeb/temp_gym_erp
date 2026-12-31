@@ -271,5 +271,12 @@
   },
   "components/searchable_dropdown": {
     "text_defaultPlaceholder": "Select an option..."
+  },
+  "AdminRoleGuard": {
+    "loading": "Verifying workspace session...",
+    "accessDenied": "Access Denied",
+    "noPermission": "Your account does not have permission to access the Admin workspace.",
+    "backToSignIn": "Back to Sign in",
+    "exitGhostFailed": "Unable to exit ghost-login session right now."
   }
 }

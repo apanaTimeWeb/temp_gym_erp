@@ -25,7 +25,6 @@ let mockGymsList: Tenant[] = [...MOCK_GYMS];
 type CachedMutationResponse = { fingerprint: string; response: Response };
 const idempotencyResponses = new Map<string, CachedMutationResponse>();
 const emailOwnerPayloadSchema = emailOwnerSchema;
-const ghostCookiePayloadSchema = z.object({ token: z.string().min(1) });
 function readIdempotencyKey(request: Request): string | null { return request.headers.get('Idempotency-Key'); }
 function mockFailure(message: string, errorCode: string, statusCode: number): Response {
     return HttpResponse.json(
@@ -236,18 +235,6 @@ export const superadminGymsHandlers = [
         if (replay) return replay;
         if (!mockGymsList.some((gym) => gym.id === targetId)) return mockFailure('Gym not found.', 'NOT_FOUND', StatusCodes.NOT_FOUND);
         return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Owner email queued.', data: null, requestId: crypto.randomUUID()}));
-    }),
-    http.post('*' + SUPERADMIN_GYMS_MANAGEMENT_API.GHOST_LOGIN.SET_COOKIE_PROXY, async ({ request }) => {
-        let rawBody: unknown;
-        try { rawBody = await request.json(); } catch { return mockFailure('Invalid JSON body.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST); }
-        const parsed = ghostCookiePayloadSchema.safeParse(rawBody);
-        if (!parsed.success) return mockFailure('Ghost-login token is required.', 'VALIDATION_ERROR', StatusCodes.BAD_REQUEST);
-        const key = readIdempotencyKey(request);
-        if (!key) return missingIdempotencyKey();
-        const fingerprint = mutationFingerprint(request, parsed.data);
-        const replay = getIdempotentReplay(key, fingerprint);
-        if (replay) return replay;
-        return cacheIdempotentResponse(key, fingerprint, HttpResponse.json({ success: true, message: 'Ghost-login cookie configured.', data: null, requestId: crypto.randomUUID()}));
     }),
     http.post('*' + SUPERADMIN_GYMS_MANAGEMENT_API.GHOST_LOGIN.EXIT_GHOST_LOGIN_PROXY, async ({ request }) => {
         const key = readIdempotencyKey(request);

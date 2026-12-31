@@ -38,6 +38,6 @@ export class AuthSessionQueryController {
         statusCode: HttpStatus.UNAUTHORIZED,
       });
     }
-    return this.orchestrator.getCurrentUser(actor.userId);
+    return this.orchestrator.getCurrentUser(actor.userId, actor);
   }
 }

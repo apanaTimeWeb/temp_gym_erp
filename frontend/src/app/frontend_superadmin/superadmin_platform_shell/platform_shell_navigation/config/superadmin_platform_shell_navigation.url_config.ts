@@ -1,5 +1,6 @@
 /** Feature-owned navigation routes and frozen wire endpoints. Only these two contracts are exported. */
 export const SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES = {
+  LOGIN: '/frontend_auth/auth_login/login_credentials_and_demo_access',
   DASHBOARD: '/frontend_superadmin/superadmin_dashboard',
   SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES: {
     // Primary domain entry points (one clickable sidebar destination per business domain).

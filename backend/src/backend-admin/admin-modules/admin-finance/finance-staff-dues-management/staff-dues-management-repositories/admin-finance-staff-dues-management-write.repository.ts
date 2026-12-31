@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Transactional TENANT_DB FIFO row locking and updates for staff_dues, events_outbox, and audit_logs (zero sibling writes — Rules 0A.2, 8A.1, 30, 50, 99).
-// FLOW: Orchestrator -> UnitOfWork -> WriteRepo -> TENANT_DB.
+// RESPONSIBILITY: Transactional TENANT_DB FIFO row locking/updates for staff_dues, payroll sync, double-entry ledger, events_outbox, and audit_logs (Rules 8A.1, 30, 50, 99, 119).
+// FLOW: Orchestrator -> UnitOfWork -> WriteRepo -> TENANT_DB (canonical staff -> staff_dues -> payrolls lock order — BUG-0261/BUG-0262).
 
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, InternalServerErrorException } from '@nestjs/common';
 
+import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -26,6 +27,90 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 /** Write repository executing strictly inside caller-owned UnitOfWork transaction. */
 @Injectable()
 export class AdminFinanceStaffDuesManagementWriteRepository {
+  /** Canonical lock root: locks staff row FOR UPDATE first to serialize Admin & Manager due payments (BUG-0262). */
+  async lockStaffRow(manager: EntityManager, gymId: string, staffId: string): Promise<boolean> {
+    const raw: unknown = await manager.query(
+      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL FOR UPDATE`,
+      [gymId, staffId],
+    );
+    return extractReturningRows<{ id: string }>(raw).length === 1;
+  }
+
+  /** Settles matching pending payroll rows FIFO inside same TX so Admin & Manager stay synchronized (BUG-0262). */
+  async settlePendingPayrollsFifo(
+    manager: EntityManager,
+    gymId: string,
+    staffId: string,
+    amountMinor: number,
+    paymentMode: StaffDuePaymentMode | null,
+  ): Promise<void> {
+    const raw: unknown = await manager.query(
+      `SELECT "id", "total_minor", "paid_minor", "pending_minor", "payment_mode"
+       FROM "payrolls"
+       WHERE "gym_id" = $1::uuid AND "staff_id" = $2::uuid AND "pending_minor" > 0 AND "deleted_at" IS NULL
+       ORDER BY "period_month" ASC, "id" ASC FOR UPDATE`,
+      [gymId, staffId],
+    );
+    let remaining = amountMinor;
+    for (const p of extractReturningRows<{ id: string; total_minor: number; paid_minor: number; pending_minor: number; payment_mode: string | null }>(raw)) {
+      if (remaining <= 0) break;
+      const take = Math.min(Number(p.pending_minor ?? 0), remaining);
+      remaining -= take;
+      const nextPaid = Number(p.paid_minor ?? 0) + take;
+      const nextPending = Number(p.total_minor ?? 0) - nextPaid;
+      await manager.query(
+        `UPDATE "payrolls" SET "paid_minor" = $3::int, "pending_minor" = $4::int,
+           "status" = $5::payrolls_status_enum, "paid_at" = now(),
+           "payment_mode" = COALESCE($6, "payment_mode"), "updated_at" = now()
+         WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
+        [p.id, gymId, nextPaid, nextPending, nextPending === 0 ? 'PAID' : 'PARTIAL', paymentMode],
+      );
+    }
+  }
+
+  /** Posts balanced DUE_PAID double-entry journal inside caller transaction (Rule 119, BUG-0261). */
+  async postDuePaidLedgerJournal(
+    manager: EntityManager,
+    input: {
+      gymId: string; branchId: string; staffId: string; dueId: string;
+      amountMinor: number; currency: string; paymentMethod: string | null; narration: string | null;
+    },
+  ): Promise<string> {
+    const ensure = async (code: string, name: string, type: 'ASSET' | 'LIABILITY'): Promise<string> => {
+      await manager.query(
+        `INSERT INTO "ledger_accounts" ("gym_id","code","name","account_type","is_system")
+         VALUES ($1::uuid,$2,$3,$4::"ledger_account_type_enum",true)
+         ON CONFLICT ("gym_id","code") WHERE "deleted_at" IS NULL DO NOTHING`,
+        [input.gymId, code, name, type],
+      );
+      const rows = extractReturningRows<{ id: string }>(
+        await manager.query(
+          `SELECT "id" FROM "ledger_accounts" WHERE "gym_id" = $1::uuid AND "code" = $2 AND "deleted_at" IS NULL LIMIT 1`,
+          [input.gymId, code],
+        ),
+      );
+      if (!rows[0]?.id) {
+        throw new InternalServerErrorException({
+          message: `Required ledger account "${code}" could not be resolved.`,
+          error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+          errorCode: CORE_ERROR_CODES.SYSTEM_INTERNAL_ERROR,
+          statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        });
+      }
+      return rows[0].id;
+    };
+    const [payAccId, cashAccId] = await Promise.all([
+      ensure('STAFF_PAYABLE', 'Staff Salaries Payable', 'LIABILITY'),
+      ensure('CASH_BANK', 'Cash and Bank Clearing', 'ASSET'),
+    ]);
+    const journalId = generateUuidV4();
+    const legSql = `INSERT INTO "ledger_entries" ("gym_id","branch_id","journal_id","account_id","direction","amount_minor","currency","entry_type","reference_type","reference_id","staff_id","payment_method","narration")
+      VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::"ledger_entry_direction_enum",$6::bigint,$7,'DUE_PAID','STAFF_DUE',$8::uuid,$9::uuid,$10,$11)`;
+    await manager.query(legSql, [input.gymId, input.branchId, journalId, payAccId, 'DEBIT', String(input.amountMinor), input.currency, input.dueId, input.staffId, input.paymentMethod, input.narration]);
+    await manager.query(legSql, [input.gymId, input.branchId, journalId, cashAccId, 'CREDIT', String(input.amountMinor), input.currency, input.dueId, null, input.paymentMethod, input.narration]);
+    return journalId;
+  }
+
   /** Locks open/partial staff dues FOR UPDATE in deterministic FIFO order (`created_at ASC, id ASC`). */
   async lockOpenDuesForStaff(
     manager: EntityManager,

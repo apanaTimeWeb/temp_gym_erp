@@ -54,6 +54,7 @@ export interface SalesMembershipItemView {
   readonly currencyCode: string;
   readonly status: string;
   readonly joinDate: string;
+  readonly startDate?: string;
   readonly expiryDate: string;
   readonly paidAmount: number;
   readonly paidAmountMinor: string;

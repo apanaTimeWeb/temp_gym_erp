@@ -60,6 +60,7 @@ export function mapSalesMemberships(
       currencyCode: r.currencyCode || SALES_MEMBERSHIPS_DEFAULTS.CURRENCY,
       status: effectiveStatus,
       joinDate: r.joinDate,
+      startDate: r.startDate,
       expiryDate: r.expiryDate,
       paidAmount: toSafeInt(paid),
       paidAmountMinor: paid.toString(),

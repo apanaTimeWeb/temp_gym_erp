@@ -35,9 +35,10 @@ export default function TrainerAttendanceKPIs({ stats, isPending, isError, onRet
     if (configKey === 'totalCheckIns') {
       if (range === 'last_month') return t('TEXT_CHECK_INS_LAST_MONTH');
       if (range === 'last_3_months') return t('TEXT_CHECK_INS_LAST_3_MONTHS');
+      if (range === 'this_month') return t('TEXT_CHECK_INS_THIS_MONTH');
       if (range === 'this_year') return t('TEXT_CHECK_INS_THIS_YEAR');
       if (range === 'custom') return t('TEXT_TOTAL_CHECK_INS_PERIOD');
-      return t('TEXT_TODAYS_CHECK_INS');
+      return t('TEXT_CHECK_INS_THIS_MONTH');
     }
     return t(defaultLabelKey);
   };

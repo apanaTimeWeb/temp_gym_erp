@@ -93,12 +93,20 @@ export class AdminFinanceStaffDuesManagementOrchestratorService {
           if (!staff) throw new StaffDuesStaffNotFoundException();
 
           await this.unitOfWork.execute(dataSource, async (session) => {
+            const exists = await this.writeRepo.lockStaffRow(session.manager, gymId, staff.id);
+            if (!exists) throw new StaffDuesStaffNotFoundException();
             const locked = await this.writeRepo.lockOpenDuesForStaff(session.manager, gymId, staff.id, currency);
             const plan = planFifoDueSettlement(locked, amountMinor);
             await this.writeRepo.applyDueAllocations(session.manager, gymId, plan.allocations, {
               paidAt, paymentMode: dto.paymentMode ?? null, notes, referenceCode, actorId: actor.userId,
             });
+            await this.writeRepo.settlePendingPayrollsFifo(session.manager, gymId, staff.id, amountMinor, dto.paymentMode ?? null);
             const primaryDueId = plan.allocations[0]?.dueId ?? staff.id;
+            const journalId = await this.writeRepo.postDuePaidLedgerJournal(session.manager, {
+              gymId, branchId: staff.primary_branch_id, staffId: staff.id, dueId: primaryDueId,
+              amountMinor, currency, paymentMethod: dto.paymentMode ?? null,
+              narration: notes ?? 'Staff due settled',
+            });
             const snapshot = {
               staffId: staff.id, branchId: staff.primary_branch_id, amountMinor, currency,
               paymentMode: dto.paymentMode ?? null, paidAt: paidAt.toISOString(),
@@ -107,7 +115,7 @@ export class AdminFinanceStaffDuesManagementOrchestratorService {
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: staff.primary_branch_id, actorId: actor.userId, actorRole: actor.role,
               aggregateId: primaryDueId, correlationId: requestId, eventName: STAFF_DUES_EVENTS.PAID,
-              eventPayload: { ...snapshot, journalId: generateUuidV4(), entryType: 'DUE_PAID', narration: notes },
+              eventPayload: { ...snapshot, journalId, entryType: 'DUE_PAID', narration: notes },
               oldValue: { remainingDueMinor: plan.totalDueRemainingBefore },
               newValue: snapshot,
             });

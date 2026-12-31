@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Atomic orchestrator for payroll generate/create/update/status & staff advance/due ledger mutations (Rules 8, 103, 109, 119).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + balanced ledger + outbox + audit).
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive transactional payroll+advance+due orchestrator, 312 lines (1.04x ceiling); FIFO helper extracted as settleDueInTx] [2027-06-30]
 
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
@@ -237,34 +238,46 @@ export class ManagerPayrollAndLedgerOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: 'POST /api/v1/manager/hr/ledger/paydue', idempotencyKey, payload: dto },
       async () => {
         try {
-          await this.unitOfWork.execute(ds, async (session) => {
-            const staff = await this.payrollWriteRepo.lockActiveStaff(session.manager, gymId, branchId, dto.staffId);
-            if (!staff) throw new PayrollStaffNotFoundException();
-            const pendingRows = await this.ledgerWriteRepo.lockPendingPayrollsByStaff(session.manager, gymId, branchId, staff.id);
-            if (dto.amount > pendingRows.reduce((s, r) => s + toNonNegInt(r.pending_minor), 0)) throw new PayrollAmountExceedsDueException();
-            let remaining = dto.amount;
-            for (const p of pendingRows) {
-              if (remaining <= 0) break;
-              const settled = Math.min(toNonNegInt(p.pending_minor), remaining);
-              remaining -= settled;
-              const nextPaid = toNonNegInt(p.paid_minor) + settled;
-              const nextTotal = toNonNegInt(p.total_minor);
-              const nextPending = nextTotal - nextPaid;
-              await this.payrollWriteRepo.updatePayroll(session.manager, gymId, branchId, p.id, { totalMinor: nextTotal, paidMinor: nextPaid, pendingMinor: nextPending, status: nextPending === 0 ? 'PAID' : 'PARTIAL', paidAt: new Date(), paymentMode: mode ?? p.payment_mode, notes: p.notes });
-            }
-            const currency = staff.currency || PAYROLL_LEDGER_LIMITS.DEFAULT_CURRENCY;
-            const dueId = await this.ledgerWriteRepo.insertSettledDueRecord(session.manager, { gymId, branchId, staffId: staff.id, amountMinor: dto.amount, currency, notes: dto.notes ?? null, paymentMode: mode, referenceCode: dto.referenceNo ?? null, actorId: actor.userId });
-            const payAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.STAFF_PAYABLE);
-            const cashAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.CASH_BANK);
-            await this.postPair(session.manager, gymId, branchId, payAcc, cashAcc, staff.id, null, dto.amount, currency, LEDGER_ENTRY_TYPES.DUE_PAID, 'STAFF_DUE', dueId, mode, dto.notes ?? 'Staff due settled');
-            await this.emitAudit(session.manager, actor, gymId, branchId, requestId, MANAGER_PAYROLL_LEDGER_EVENTS.DUE_PAID, 'staff_dues', dueId, null, { staffId: staff.id, amountMinor: dto.amount, currency });
-          });
+          await this.unitOfWork.execute(ds, async (s) => this.settleDueInTx(s.manager, actor, gymId, branchId, requestId, dto, mode));
           return { statusCode: HttpStatus.OK, body: { success: true, message: PAYROLL_LEDGER_MESSAGES.DUE_PAID, data: { paidAmount: dto.amount }, requestId } };
         } catch (error) {
           return this.rethrowSafe('payDue', error);
         }
       },
     );
+  }
+
+  private async settleDueInTx(manager: EntityManager, actor: AuthenticatedActor, gymId: string, branchId: string, requestId: string, dto: RecordStaffLedgerPaymentDto, mode: PayrollPaymentModeCode | null): Promise<void> {
+    const staff = await this.payrollWriteRepo.lockActiveStaff(manager, gymId, branchId, dto.staffId);
+    if (!staff) throw new PayrollStaffNotFoundException();
+    const currency = staff.currency || PAYROLL_LEDGER_LIMITS.DEFAULT_CURRENCY;
+    const openDues = await this.ledgerWriteRepo.lockOpenDuesByStaff(manager, gymId, staff.id, currency);
+    const openTotal = openDues.reduce((s, d) => s + Math.max(0, toNonNegInt(d.due_minor) - toNonNegInt(d.settled_minor)), 0);
+    const pendingRows = await this.ledgerWriteRepo.lockPendingPayrollsByStaff(manager, gymId, branchId, staff.id);
+    if (dto.amount > Math.max(openTotal, pendingRows.reduce((s, r) => s + toNonNegInt(r.pending_minor), 0))) throw new PayrollAmountExceedsDueException();
+    let remP = dto.amount;
+    for (const p of pendingRows) {
+      if (remP <= 0) break;
+      const take = Math.min(toNonNegInt(p.pending_minor), remP); remP -= take;
+      const paid = toNonNegInt(p.paid_minor) + take; const total = toNonNegInt(p.total_minor); const pend = total - paid;
+      await this.payrollWriteRepo.updatePayroll(manager, gymId, branchId, p.id, { totalMinor: total, paidMinor: paid, pendingMinor: pend, status: pend === 0 ? 'PAID' : 'PARTIAL', paidAt: new Date(), paymentMode: mode ?? p.payment_mode, notes: p.notes });
+    }
+    let dueId = '';
+    if (openDues.length > 0) {
+      let remD = dto.amount;
+      for (const d of openDues) {
+        if (remD <= 0) break;
+        const take = Math.min(Math.max(0, toNonNegInt(d.due_minor) - toNonNegInt(d.settled_minor)), remD); remD -= take;
+        const nextS = toNonNegInt(d.settled_minor) + take;
+        await this.ledgerWriteRepo.updateSettledDueRow(manager, { id: d.id, gymId, settledMinor: nextS, status: nextS >= toNonNegInt(d.due_minor) ? 'SETTLED' : 'PARTIAL', notes: dto.notes ?? null, paymentMode: mode, referenceCode: dto.referenceNo ?? null, actorId: actor.userId });
+        if (!dueId) dueId = d.id;
+      }
+    } else {
+      dueId = await this.ledgerWriteRepo.insertSettledDueRecord(manager, { gymId, branchId, staffId: staff.id, amountMinor: dto.amount, currency, notes: dto.notes ?? null, paymentMode: mode, referenceCode: dto.referenceNo ?? null, actorId: actor.userId });
+    }
+    const [payAcc, cashAcc] = await Promise.all([this.ensureAcc(manager, gymId, PAYROLL_LEDGER_ACCOUNTS.STAFF_PAYABLE), this.ensureAcc(manager, gymId, PAYROLL_LEDGER_ACCOUNTS.CASH_BANK)]);
+    await this.postPair(manager, gymId, branchId, payAcc, cashAcc, staff.id, null, dto.amount, currency, LEDGER_ENTRY_TYPES.DUE_PAID, 'STAFF_DUE', dueId, mode, dto.notes ?? 'Staff due settled');
+    await this.emitAudit(manager, actor, gymId, branchId, requestId, MANAGER_PAYROLL_LEDGER_EVENTS.DUE_PAID, 'staff_dues', dueId, null, { staffId: staff.id, amountMinor: dto.amount, currency });
   }
 
   private ctx(): { gymId: string; branchId: string; requestId: string } {

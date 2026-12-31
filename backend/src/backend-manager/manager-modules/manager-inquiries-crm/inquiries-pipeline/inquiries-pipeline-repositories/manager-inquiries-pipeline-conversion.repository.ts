@@ -21,8 +21,13 @@ import type { EntityManager } from 'typeorm';
 /** Concern-split repository executing atomic member, subscription, payment, and ledger inserts inside UnitOfWork. */
 @Injectable()
 export class ManagerInquiriesPipelineConversionRepository {
-  /** Inserts the newly converted active member and returns its generated UUID. */
+  /** Inserts the newly converted active member and returns its generated UUID (resolves TENANT_DB.staff.id for FK_members_added_by_staff). */
   async insertMember(manager: EntityManager, input: ConversionMemberInsertInput): Promise<string> {
+    const staffRaw: unknown = await manager.query(
+      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [input.gymId, input.addedBy],
+    );
+    const addedByStaffId = extractReturningRows<{ id: string }>(staffRaw)[0]?.id ?? null;
     const raw: unknown = await manager.query(
       `INSERT INTO "members" (
          "gym_id", "branch_id", "member_code", "full_name", "email", "phone", "gender",
@@ -34,7 +39,7 @@ export class ManagerInquiriesPipelineConversionRepository {
       [
         input.gymId, input.branchId, input.memberCode, input.fullName, input.email, input.phone,
         input.gender, input.cachedDueMinor, input.cachedPaidMinor, input.currency, input.joinedDate,
-        input.address, input.aadhaarEncrypted, input.medicalHistory, input.referralSource, input.addedBy,
+        input.address, input.aadhaarEncrypted, input.medicalHistory, input.referralSource, addedByStaffId,
       ],
     );
     return String(extractReturningRows<{ id: string }>(raw)[0]?.id ?? '');

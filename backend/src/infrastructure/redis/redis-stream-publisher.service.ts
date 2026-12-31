@@ -18,6 +18,11 @@ import type { DomainEventEnvelope } from '@/core/types/domain-event.types';
 export class RedisStreamPublisherService {
   constructor(private readonly redisClient: RedisClientService) {}
 
+  /** Exposes whether Redis Streams transport is enabled (lets OutboxRelay skip cleanly when disabled — BUG-0268). */
+  isEnabled(): boolean {
+    return this.redisClient.isEnabled();
+  }
+
   /**
    * Appends a validated 8-field DomainEventEnvelope to the target Redis Stream.
    *

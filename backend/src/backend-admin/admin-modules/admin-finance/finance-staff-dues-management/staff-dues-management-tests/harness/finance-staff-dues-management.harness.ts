@@ -23,8 +23,11 @@ export interface FinanceStaffDuesHarness {
   readonly commandController: AdminFinanceStaffDuesManagementCommandController;
   readonly readRepo: { findActiveStaffOwner: jest.Mock };
   readonly writeRepo: {
+    lockStaffRow: jest.Mock;
     lockOpenDuesForStaff: jest.Mock;
     applyDueAllocations: jest.Mock;
+    settlePendingPayrollsFifo: jest.Mock;
+    postDuePaidLedgerJournal: jest.Mock;
     recordEventAndAudit: jest.Mock;
   };
   readonly idempotency: { executeOnce: jest.Mock };
@@ -37,8 +40,11 @@ export async function createFinanceStaffDuesHarness(
   const afterCommitHooks: Array<() => Promise<void> | void> = [];
   const readRepo = { findActiveStaffOwner: jest.fn().mockResolvedValue(null) };
   const writeRepo = {
+    lockStaffRow: jest.fn().mockResolvedValue(true),
     lockOpenDuesForStaff: jest.fn().mockResolvedValue([]),
     applyDueAllocations: jest.fn().mockResolvedValue(undefined),
+    settlePendingPayrollsFifo: jest.fn().mockResolvedValue(undefined),
+    postDuePaidLedgerJournal: jest.fn().mockResolvedValue('jrn-due-test'),
     recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
   };
   const idempotency = {

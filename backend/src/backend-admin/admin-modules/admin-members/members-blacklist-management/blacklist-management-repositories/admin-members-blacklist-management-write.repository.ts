@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Transactional TENANT_DB writes for member_blacklist_entries, audit_logs, and events_outbox (Rules 8A.1, 30, 50, 99).
-// FLOW: Orchestrator -> UnitOfWork -> WriteRepo -> TENANT_DB (never writes directly to sibling members table).
+// FLOW: Orchestrator -> UnitOfWork -> WriteRepo -> TENANT_DB (atomically syncs members.status on GLOBAL blacklist changes — BUG-0265).
 
 import { Injectable } from '@nestjs/common';
 
@@ -99,6 +99,38 @@ export class AdminMembersBlacklistManagementWriteRepository {
       [gymId, entryId, JSON.stringify(history)],
     );
     return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Syncs TENANT_DB.members.status when a GLOBAL blacklist is added/lifted/propagated (BUG-0265). */
+  async syncMemberBlacklistStatus(
+    manager: EntityManager,
+    gymId: string,
+    memberId: string,
+    blacklisted: boolean,
+  ): Promise<void> {
+    if (blacklisted) {
+      await manager.query(
+        `UPDATE "members" SET "status" = 'BLACKLISTED'::"members_status_enum", "updated_at" = now()
+         WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL`,
+        [gymId, memberId],
+      );
+      return;
+    }
+    const remaining = extractReturningRows<{ cnt: number }>(
+      await manager.query(
+        `SELECT COUNT(*)::int AS "cnt" FROM "member_blacklist_entries"
+         WHERE "gym_id" = $1::uuid AND "member_id" = $2::uuid AND "scope" = 'GLOBAL'::"mem_blacklist_scope_enum"
+           AND "is_active" = true AND "deleted_at" IS NULL`,
+        [gymId, memberId],
+      ),
+    )[0]?.cnt ?? 0;
+    if (Number(remaining) === 0) {
+      await manager.query(
+        `UPDATE "members" SET "status" = 'ACTIVE'::"members_status_enum", "updated_at" = now()
+         WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "status" = 'BLACKLISTED'::"members_status_enum" AND "deleted_at" IS NULL`,
+        [gymId, memberId],
+      );
+    }
   }
 
   /** Appends immutable outbox event + redacted audit log record inside the transaction. */

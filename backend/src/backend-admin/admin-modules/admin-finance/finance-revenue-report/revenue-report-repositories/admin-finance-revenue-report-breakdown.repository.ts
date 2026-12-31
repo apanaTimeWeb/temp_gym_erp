@@ -96,7 +96,8 @@ export class AdminFinanceRevenueReportBreakdownRepository {
            (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
              WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
                AND e."status" = 'APPROVED'::"expenses_status_enum"
-               AND date_trunc('month', e."expense_date") = m."month_start") AS "approved_expenses_minor",
+               AND date_trunc('month', e."expense_date") = m."month_start"
+               AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%') AS "approved_expenses_minor",
            (SELECT COALESCE(SUM(pr."paid_minor"), 0)::text FROM "payrolls" pr
              WHERE pr."gym_id" = $1::uuid AND ($2::uuid IS NULL OR pr."branch_id" = $2::uuid) AND pr."deleted_at" IS NULL
                AND pr."period_month" = to_char(m."month_start", 'YYYY-MM')) AS "paid_payroll_minor"

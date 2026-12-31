@@ -3,6 +3,7 @@
 
 export const ADMIN_NAVIGATION_ROUTES = {
   root: '/frontend_admin',
+  login: '/frontend_auth/auth_login/login_credentials_and_demo_access',
   dashboardOverview: '/frontend_admin/admin_dashboard/dashboard_overview',
   profile: '/frontend_admin/admin_profile/profile_overview',
   settings: '/frontend_admin/admin_settings/settings_management',

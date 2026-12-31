@@ -107,6 +107,33 @@ export class ManagerPayrollAndLedgerLedgerWriteRepository {
     return extractReturningRows<PayrollRawRow>(raw);
   }
 
+  /** Locks open/partial staff_dues FIFO FOR UPDATE to serialize against Admin dues/pay (BUG-0262). */
+  async lockOpenDuesByStaff(manager: EntityManager, gymId: string, staffId: string, currency: string): Promise<Array<{ id: string; due_minor: number; settled_minor: number }>> {
+    const raw: unknown = await manager.query(
+      `SELECT "id", "due_minor", "settled_minor" FROM "staff_dues"
+       WHERE "gym_id" = $1::uuid AND "staff_id" = $2::uuid AND "currency" = $3
+         AND "status" <> 'SETTLED'::staff_dues_status_enum AND "deleted_at" IS NULL
+       ORDER BY "created_at" ASC, "id" ASC FOR UPDATE`,
+      [gymId, staffId, currency],
+    );
+    return extractReturningRows<{ id: string; due_minor: number; settled_minor: number }>(raw);
+  }
+
+  /** Settles an existing open/partial staff_dues row atomically (BUG-0262). */
+  async updateSettledDueRow(
+    manager: EntityManager,
+    input: { id: string; gymId: string; settledMinor: number; status: 'PARTIAL' | 'SETTLED'; notes: string | null; paymentMode: PayrollPaymentModeCode | null; referenceCode: string | null; actorId: string },
+  ): Promise<void> {
+    await manager.query(
+      `UPDATE "staff_dues" SET "settled_minor" = $3::int, "status" = $4::staff_dues_status_enum,
+         "last_paid_at" = now(), "recorded_by_user_id" = $5::uuid,
+         "payment_mode" = COALESCE($6, "payment_mode"), "notes" = COALESCE($7, "notes"),
+         "reference_code" = COALESCE($8, "reference_code"), "updated_at" = now()
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL`,
+      [input.id, input.gymId, input.settledMinor, input.status, input.actorId, input.paymentMode, input.notes, input.referenceCode],
+    );
+  }
+
   /** Records a settled staff_dues entry matching DB CHECK settled_minor <= due_minor. */
   async insertSettledDueRecord(
     manager: EntityManager,

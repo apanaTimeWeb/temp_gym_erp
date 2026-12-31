@@ -37,6 +37,11 @@ export function mapFinanceSummaryData(input: {
   const periodPayroll = toMinorBigInt(totals.periodPaidPayrollMinor);
   const periodExp = periodApprovedExp + periodPayroll;
   const periodNet = periodRev - periodExp;
+  // BUG-0263: Align headline expenses/netProfit with the selected period window (Rule 118 P&L parity).
+  const hasPeriodWindow = w.periodStart !== null && w.periodEnd !== null;
+  const headlineExp = hasPeriodWindow ? periodExp : totalExp;
+  const headlineNet = hasPeriodWindow ? periodNet : netProfit;
+  const headlinePayroll = hasPeriodWindow ? periodPayroll : totalPayroll;
 
   const byKey = new Map<string, { amount: bigint; count: number }>();
   for (const row of input.byMethod) {
@@ -82,15 +87,15 @@ export function mapFinanceSummaryData(input: {
     pendingAmount: toSafeMinorNumber(pending),
     pendingAmountMinor: pending.toString(),
     totalPayments: Number(totals.totalPayments ?? 0),
-    totalExpenses: toSafeMinorNumber(totalExp),
-    totalExpensesMinor: totalExp.toString(),
-    approvedExpensesMinor: approvedExp.toString(),
-    totalPayrollMinor: totalPayroll.toString(),
+    totalExpenses: toSafeMinorNumber(headlineExp),
+    totalExpensesMinor: headlineExp.toString(),
+    approvedExpensesMinor: (hasPeriodWindow ? periodApprovedExp : approvedExp).toString(),
+    totalPayrollMinor: headlinePayroll.toString(),
     periodExpensesMinor: periodExp.toString(),
     periodPayrollMinor: periodPayroll.toString(),
     periodNetProfitMinor: periodNet.toString(),
-    netProfit: toSafeMinorNumber(netProfit),
-    netProfitMinor: netProfit.toString(),
+    netProfit: toSafeMinorNumber(headlineNet),
+    netProfitMinor: headlineNet.toString(),
     otherMethodsMinor: otherMethods.toString(),
     revenueByMethod: {
       UPI: toSafeMinorNumber(upi),

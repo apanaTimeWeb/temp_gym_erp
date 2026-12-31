@@ -84,7 +84,7 @@ export default function AdminNavigationLayoutHeaderProfile({ profileHref, settin
   const greetingKey = getGreetingKey(hour);
 
   return (
-    <div className="relative" ref={profileRef} onMouseEnter={() => setShowProfile(true)} onMouseLeave={() => setShowProfile(false)}>
+    <div className="relative" ref={profileRef}>
       <button
         ref={triggerRef}
         type="button"

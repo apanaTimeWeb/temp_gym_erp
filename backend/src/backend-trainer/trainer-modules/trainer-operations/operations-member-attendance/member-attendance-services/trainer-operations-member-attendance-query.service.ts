@@ -83,13 +83,13 @@ export class MemberAttendanceQueryService {
     };
   }
 
-  /** Returns attendance summary stats for the requested date window (default TODAY in branch TZ). */
+  /** Returns attendance summary stats for the requested date window (default ALL_TIME matching FE default). */
   async getStats(
     actor: AuthenticatedActor,
     dateFilter?: MemberAttendanceDateFilter,
   ): Promise<MemberAttendanceStatsWire> {
     const { gymId, branchId, staff } = await this.resolveStaffContext(actor);
-    const bounds = resolveMemberAttendanceDateBounds(dateFilter ?? 'TODAY', new Date(), staff.branch_timezone);
+    const bounds = resolveMemberAttendanceDateBounds(dateFilter ?? 'ALL_TIME', new Date(), staff.branch_timezone);
     const row = await this.readRepo.findStats(gymId, branchId, staff.id, bounds.startDate, bounds.endDate);
     return mapMemberStatsRowToWire(row);
   }

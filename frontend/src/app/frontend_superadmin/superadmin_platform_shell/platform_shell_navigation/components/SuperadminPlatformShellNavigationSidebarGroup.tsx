@@ -74,7 +74,7 @@ export default function SuperadminPlatformShellNavigationSidebarGroup({
             >
               <GroupIcon size={18} strokeWidth={2} />
             </span>
-            <span className={`truncate ${groupColor.textClasses}`}>{translate(group.labelKey)}</span>
+            <span className={`text-start leading-tight ${groupColor.textClasses}`}>{translate(group.labelKey)}</span>
           </span>
           <ChevronDown
             size={18}

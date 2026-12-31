@@ -6,10 +6,18 @@ import { Injectable } from '@nestjs/common';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 
 import type {
+  ActiveImpersonationMeta,
   AuthSessionPublicUser,
   StoredRefreshTokenRow,
 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-types/auth-session-status-refresh-and-restore.types';
 import type { UserRole } from '@/core/constants/auth.roles.constants';
+
+interface RawImpersonationMetaRow {
+  id: string;
+  target_gym_id: string;
+  gym_name: string;
+  gym_code: string;
+}
 
 interface RawUserRow {
   id: string;
@@ -81,6 +89,31 @@ export class AuthSessionReadRepository {
       role: row.role,
       ...(row.gym_id ? { tenantId: row.gym_id } : {}),
       ...(permissions.length > 0 ? { permissions } : {}),
+    };
+  }
+
+  /** Fetches active ghost-login gym metadata bound strictly to the verified deviceSessionId (F-007). */
+  async findActiveImpersonationMeta(
+    ghostSessionId: string,
+  ): Promise<ActiveImpersonationMeta | null> {
+    const ds = await this.masterDb.getDataSource();
+    const rows = (await ds.query(
+      `SELECT s."id", s."target_gym_id", g."gym_name", g."code" AS "gym_code"
+       FROM "platform_impersonation_sessions" s
+       INNER JOIN "platform_gyms" g ON g."id" = s."target_gym_id"
+       WHERE s."ghost_session_id" = $1::uuid
+         AND s."ended_at" IS NULL
+         AND s."expires_at" > now()
+       LIMIT 1`,
+      [ghostSessionId],
+    )) as RawImpersonationMetaRow[];
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      impersonationSessionId: row.id,
+      targetGymId: row.target_gym_id,
+      gymName: row.gym_name,
+      gymCode: row.gym_code,
     };
   }
 

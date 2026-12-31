@@ -53,7 +53,11 @@
       "cancel_action": "रद्द करें",
       "clear_menu_search": "मेनू खोज साफ़ करें",
       "superadmin_workspace_status": "Superadmin कार्यक्षेत्र",
-      "skip_to_main_content": "मुख्य सामग्री पर जाएँ"
+      "skip_to_main_content": "मुख्य सामग्री पर जाएँ",
+      "role_guard_loading": "कार्यक्षेत्र सत्र की जाँच हो रही है...",
+      "role_guard_access_denied": "पहुँच अस्वीकृत",
+      "role_guard_no_permission": "आपके खाते को Superadmin कार्यक्षेत्र तक पहुँचने की अनुमति नहीं है।",
+      "role_guard_back_to_sign_in": "साइन इन पर वापस जाएँ"
     },
     "navigation": {
       "subscriptions_and_tiers": "सदस्यताएँ और स्तर",

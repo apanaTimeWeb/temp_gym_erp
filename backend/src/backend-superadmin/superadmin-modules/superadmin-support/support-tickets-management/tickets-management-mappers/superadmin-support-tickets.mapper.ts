@@ -53,6 +53,7 @@ export class SuperadminSupportTicketsMapper {
       senderName: row.sender_name,
       senderRole: toSenderRole(row.sender_role),
       content: row.content,
+      isInternalNote: Boolean(row.is_internal_note),
       ...(Array.isArray(row.attachments_json) && row.attachments_json.length > 0
         ? { attachments: row.attachments_json }
         : {}),

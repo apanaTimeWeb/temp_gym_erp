@@ -11,10 +11,10 @@ export const AUTH_GHOST_ERROR_CODES = {
   IDEMPOTENCY_REQUIRED: 'IDEMPOTENCY.KEY.REQUIRED',
   IDEMPOTENCY_INVALID: 'IDEMPOTENCY.KEY.INVALID',
   NO_ORIGINAL_SESSION: 'AUTH.GHOST_RESTORE.NO_ORIGINAL_SESSION',
+  NOT_IMPERSONATING: 'AUTH.GHOST_RESTORE.NOT_IMPERSONATING',
 } as const;
 
 /** Canonical user-facing response messages matching frontend AuthSessionGhostRestorationResponseMessages. */
 export const AUTH_GHOST_MESSAGES = {
-  GHOST_RESTORED_STUB:
-    'Ghost-session restoration acknowledged (cookie swap owned by web BFF until Wave 2 impersonation audit lands).',
+  GHOST_RESTORED: 'Exited ghost-login impersonation session successfully.',
 } as const;

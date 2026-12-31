@@ -4,6 +4,7 @@
 import {
   BadRequestException,
   ConflictException,
+  GoneException,
   HttpStatus,
   NotFoundException,
   UnauthorizedException,
@@ -74,6 +75,32 @@ export class SuperadminGymInvalidDbNameException extends BadRequestException {
       error: ERROR_CATEGORIES.VALIDATION_ERROR,
       errorCode: SUPERADMIN_GYMS_ERROR_CODES.INVALID_DB_NAME,
       statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
+/** Raised when impersonating a gym that has no active ADMIN user account in MASTER_DB. */
+export class SuperadminGymAdminNotFoundException extends NotFoundException {
+  constructor(gymId: string) {
+    super({
+      message: `No active admin user found for gym "${gymId}".`,
+      messageKey: 'errors.gyms_directory.adminNotFound',
+      error: ERROR_CATEGORIES.NOT_FOUND,
+      errorCode: SUPERADMIN_GYMS_ERROR_CODES.ADMIN_NOT_FOUND,
+      statusCode: HttpStatus.NOT_FOUND,
+    });
+  }
+}
+
+/** Raised when replaying an idempotent impersonation request for an ended or expired ghost session (F-002). */
+export class SuperadminGymImpersonationExpiredException extends GoneException {
+  constructor() {
+    super({
+      message: 'This ghost-login impersonation session has already ended or expired.',
+      messageKey: 'errors.gyms_directory.impersonationExpired',
+      error: ERROR_CATEGORIES.CONFLICT,
+      errorCode: SUPERADMIN_GYMS_ERROR_CODES.IMPERSONATION_SESSION_EXPIRED,
+      statusCode: HttpStatus.GONE,
     });
   }
 }

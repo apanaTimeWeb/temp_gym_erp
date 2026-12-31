@@ -53,7 +53,11 @@
       "cancel_action": "Cancel",
       "clear_menu_search": "Clear menu search",
       "superadmin_workspace_status": "Superadmin Workspace",
-      "skip_to_main_content": "Skip to main content"
+      "skip_to_main_content": "Skip to main content",
+      "role_guard_loading": "Verifying workspace session...",
+      "role_guard_access_denied": "Access Denied",
+      "role_guard_no_permission": "Your account does not have permission to access the Superadmin workspace.",
+      "role_guard_back_to_sign_in": "Back to Sign in"
     },
     "navigation": {
       "subscriptions_and_tiers": "Subscriptions & Tiers",

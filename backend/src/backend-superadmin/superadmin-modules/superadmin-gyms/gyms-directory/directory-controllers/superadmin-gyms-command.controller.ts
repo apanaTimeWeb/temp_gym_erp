@@ -12,17 +12,21 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Req,
   Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { AppConfigService } from '@/core/config/app-config.service';
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
-import { UserRole } from '@/core/constants/auth.roles.constants';
+import { AUTH_SESSION_COOKIES, UserRole } from '@/core/constants/auth.roles.constants';
 import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 import { Idempotent } from '@/core/decorators/idempotent.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
+import { readCookieValue } from '@/core/utils/cookie.utils';
 
+import { SUPERADMIN_IMPERSONATION_TTL_SECONDS } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
 import { SuperadminGymCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-create.dto';
 import { SuperadminGymEmailOwnerDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-email-owner.dto';
 import {
@@ -31,19 +35,25 @@ import {
   SuperadminGymUpdateDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-mutations.dto';
 import { SuperadminGymUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-exceptions/superadmin-gyms-directory.exceptions';
+import { SuperadminGymImpersonationService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
 import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-orchestrator.service';
 
+import type { ImpersonationStartPayload } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
 import type { SuperadminGymWireRecord } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-types/superadmin-gyms-directory.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 
-/** Command controller managing gym creation, updates, status axes, email queueing, provisioning, soft-delete, and stub impersonate. */
+/** Command controller managing gym creation, updates, status axes, email queueing, provisioning, soft-delete, and audited impersonation. */
 @ApiTags('Superadmin — Gyms Directory')
 @ApiBearerAuth('jwt')
 @Roles(UserRole.SUPERADMIN)
 @Controller('superadmin/gyms')
 export class SuperadminGymsCommandController {
-  constructor(private readonly orchestrator: SuperadminGymsOrchestratorService) {}
+  constructor(
+    private readonly orchestrator: SuperadminGymsOrchestratorService,
+    private readonly impersonation: SuperadminGymImpersonationService,
+    private readonly appConfig: AppConfigService,
+  ) {}
 
   /** Registers a new tenant gym idempotently with encrypted PII and lifecycle trail. */
   @Idempotent()
@@ -140,20 +150,39 @@ export class SuperadminGymsCommandController {
     return this.orchestrator.updateStatus(gymId, dto);
   }
 
-  /** Documented Rule 81 stub until ghost-login token minting & impersonation table are wired. */
+  /** Starts a short-lived, audited ghost-login impersonation session and swaps HttpOnly session cookies atomically (BUG-0255). */
+  @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
   @HttpCode(HttpStatus.OK)
   @Post(':gymId/impersonate')
-  @ApiOperation({ summary: 'Request gym impersonation (documented Rule 81 stub)' })
-  async impersonateStub(
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'RFC-4122 UUIDv4 key' })
+  @ApiOperation({ summary: 'Start an audited short-lived gym admin impersonation session' })
+  async impersonateGym(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('gymId', ParseUUIDPipe) gymId: string,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altIdempotencyKey: string | undefined,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ gymId: string; status: string; stub: true }> {
+  ): Promise<{ success: true; message: string; data: ImpersonationStartPayload; requestId: string }> {
     if (!actor) throw new SuperadminGymUnauthenticatedException();
-    await this.orchestrator.getGymById(gymId);
-    res.setHeader(HTTP_HEADERS.X_STUB_RESPONSE, 'true');
-    return { gymId, status: 'IMPERSONATION_LEDGER_PENDING', stub: true };
+    const result = await this.impersonation.startImpersonation(actor, gymId, idempotencyKey ?? altIdempotencyKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    const secure = this.appConfig.get('NODE_ENV') === 'production';
+    const cookieOpts = { httpOnly: true, secure, sameSite: 'strict' as const, path: '/', maxAge: SUPERADMIN_IMPERSONATION_TTL_SECONDS * 1000 };
+    const origAccess = readCookieValue(req.headers.cookie, AUTH_SESSION_COOKIES.ACCESS_TOKEN);
+    if (origAccess) {
+      const origRefresh = readCookieValue(req.headers.cookie, AUTH_SESSION_COOKIES.REFRESH_TOKEN);
+      const origUser = readCookieValue(req.headers.cookie, AUTH_SESSION_COOKIES.USER);
+      res.cookie(AUTH_SESSION_COOKIES.GHOST_ORIGINAL_ACCESS_TOKEN, origAccess, cookieOpts);
+      if (origRefresh) res.cookie(AUTH_SESSION_COOKIES.GHOST_ORIGINAL_REFRESH_TOKEN, origRefresh, cookieOpts);
+      if (origUser) res.cookie(AUTH_SESSION_COOKIES.GHOST_ORIGINAL_USER, origUser, cookieOpts);
+      res.cookie(AUTH_SESSION_COOKIES.ACCESS_TOKEN, result.body.data.token, cookieOpts);
+      res.clearCookie(AUTH_SESSION_COOKIES.REFRESH_TOKEN, { path: '/', httpOnly: true, secure, sameSite: 'strict' });
+      res.cookie(AUTH_SESSION_COOKIES.USER, JSON.stringify(result.body.data.ghostUser), cookieOpts);
+    }
+    return result.body;
   }
 
   /** Soft-deletes a gym tenant while retaining lifecycle audit history. */

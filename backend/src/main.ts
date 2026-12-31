@@ -8,12 +8,16 @@ import compression from 'compression';
 import { json, urlencoded } from 'express';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
+import { types as pgTypes } from 'pg';
 
 import { AppConfigService } from '@/core/config/app-config.service';
 import { setupSwagger } from '@/core/config/swagger.config';
 import { createGlobalValidationPipe } from '@/core/pipes/global-validation.pipe';
 
 import { AppModule } from '@/app.module';
+
+// BUG-0258: Keep PostgreSQL DATE (OID 1082) as exact civil YYYY-MM-DD strings (never shift via host local TZ).
+pgTypes.setTypeParser(1082, (value: string): string => value);
 
 /**
  * Application bootstrap enforcing Rules 12, 13, 14, 20, 22, 25, 26, 37, 98, and 116.

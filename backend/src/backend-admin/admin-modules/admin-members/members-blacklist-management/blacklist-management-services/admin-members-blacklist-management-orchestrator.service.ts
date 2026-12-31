@@ -130,6 +130,9 @@ export class AdminMembersBlacklistManagementOrchestratorService {
               blacklistedByUserId: actor.userId, blacklistedByLabel: actor.role,
               scope: dto.scope, assignedBranchIds: normalizedBranches, isActive: true, liftedAt: null, history,
             });
+            if (dto.scope === BlacklistScope.GLOBAL) {
+              await this.writeRepo.syncMemberBlacklistStatus(session.manager, gymId, member.id, true);
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: BLACKLIST_EVENTS.ADDED, gymId, branchId: ownerBranchId, aggregateId: id,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId, oldValue: null,
@@ -170,6 +173,9 @@ export class AdminMembersBlacklistManagementOrchestratorService {
             const history = appendBlacklistHistory(locked.history, { action: 'REMOVED', actor: actor.role, timestamp: new Date().toISOString(), note: 'Entry removed' });
             const affected = await this.writeRepo.softDeleteEntry(session.manager, gymId, entryId, history);
             if (affected === 0) throw new BlacklistNotFoundException();
+            if (locked.scope === BlacklistScope.GLOBAL) {
+              await this.writeRepo.syncMemberBlacklistStatus(session.manager, gymId, locked.memberId, false);
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: BLACKLIST_EVENTS.REMOVED, gymId, branchId: locked.branchId, aggregateId: entryId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
@@ -209,6 +215,9 @@ export class AdminMembersBlacklistManagementOrchestratorService {
             const action = nextActive ? 'ACTIVATED' : 'LIFTED';
             const history = appendBlacklistHistory(locked.history, { action, actor: actor.role, timestamp: new Date().toISOString(), note: `Status set to ${nextActive ? 'ACTIVE' : 'INACTIVE'}` });
             await this.writeRepo.updateActiveStatus(session.manager, gymId, entryId, nextActive, nextLifted, history);
+            if (locked.scope === BlacklistScope.GLOBAL) {
+              await this.writeRepo.syncMemberBlacklistStatus(session.manager, gymId, locked.memberId, nextActive);
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: BLACKLIST_EVENTS.TOGGLED, gymId, branchId: locked.branchId, aggregateId: entryId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
@@ -249,6 +258,9 @@ export class AdminMembersBlacklistManagementOrchestratorService {
             if (locked.scope !== BlacklistScope.GLOBAL) {
               const history = appendBlacklistHistory(locked.history, { action: 'PROPAGATED', actor: actor.role, timestamp: new Date().toISOString(), note: 'Propagated to all branches' });
               await this.writeRepo.propagateScope(session.manager, gymId, entryId, BlacklistScope.GLOBAL, [BLACKLIST_LIMITS.ALL_SENTINEL], history);
+              if (locked.isActive) {
+                await this.writeRepo.syncMemberBlacklistStatus(session.manager, gymId, locked.memberId, true);
+              }
               await this.writeRepo.recordEventAndAudit(session.manager, {
                 eventName: BLACKLIST_EVENTS.PROPAGATED, gymId, branchId: locked.branchId, aggregateId: entryId,
                 actorId: actor.userId, actorRole: actor.role, correlationId: requestId,

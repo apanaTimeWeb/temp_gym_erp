@@ -11,6 +11,18 @@ export interface AuthSessionPublicUser {
   readonly role: UserRole;
   readonly tenantId?: string;
   readonly permissions?: readonly string[];
+  readonly isGhost?: boolean;
+  readonly ghostGymName?: string;
+  readonly ghostGymCode?: string;
+  readonly impersonationSessionId?: string;
+}
+
+/** Active ghost-login metadata looked up strictly from MASTER_DB.platform_impersonation_sessions (F-007). */
+export interface ActiveImpersonationMeta {
+  readonly impersonationSessionId: string;
+  readonly targetGymId: string;
+  readonly gymName: string;
+  readonly gymCode: string;
 }
 
 /** Rotated token pair returned by POST /api/v1/auth/refresh (matches AuthBackendRefreshDataSchema 1:1). */

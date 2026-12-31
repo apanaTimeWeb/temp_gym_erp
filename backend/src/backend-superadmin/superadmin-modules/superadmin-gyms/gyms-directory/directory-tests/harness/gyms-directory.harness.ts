@@ -3,6 +3,7 @@
 
 import { Test, type TestingModule } from '@nestjs/testing';
 
+import { AppConfigService } from '@/core/config/app-config.service';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -15,6 +16,7 @@ import { SuperadminGymsCommandController } from '@/backend-superadmin/superadmin
 import { SuperadminGymsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-controllers/superadmin-gyms-query.controller';
 import { SuperadminGymsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/superadmin-gyms-read.repository';
 import { SuperadminGymsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/superadmin-gyms-write.repository';
+import { SuperadminGymImpersonationService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
 import { SuperadminGymsLifecycleService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-lifecycle.service';
 import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-orchestrator.service';
 
@@ -29,6 +31,8 @@ export async function createGymsDirectoryTestHarness(overrides: {
     providers: [
       SuperadminGymsLifecycleService,
       SuperadminGymsOrchestratorService,
+      { provide: SuperadminGymImpersonationService, useValue: { startImpersonation: jest.fn() } },
+      { provide: AppConfigService, useValue: { get: (k: string) => (k === 'NODE_ENV' ? 'test' : 'test-secret') } },
       { provide: SuperadminGymsReadRepository, useValue: overrides.readRepo },
       { provide: SuperadminGymsWriteRepository, useValue: overrides.writeRepo },
       {

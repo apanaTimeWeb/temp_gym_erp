@@ -85,7 +85,8 @@ export class AdminFinancePayoutsManagementPnlReadRepository {
                SUM(CASE WHEN UPPER(e."category") = 'MARKETING' THEN e."amount_minor" ELSE 0 END)::bigint AS "marketing_minor",
                SUM(CASE WHEN UPPER(e."category") NOT IN ('RENT', 'UTILITIES', 'MARKETING') THEN e."amount_minor" ELSE 0 END)::bigint AS "misc_expenses_minor"
         FROM "expenses" e
-        WHERE e."gym_id" = $1::uuid AND e."deleted_at" IS NULL AND e."status" = 'APPROVED'${branchCondExp}
+        WHERE e."gym_id" = $1::uuid AND e."deleted_at" IS NULL AND e."status" = 'APPROVED'
+          AND UPPER(e."category") NOT LIKE '%SALAR%' AND UPPER(e."category") NOT LIKE '%PAYROLL%'${branchCondExp}
         GROUP BY e."branch_id", "month", e."currency"
       ),
       keys AS (
