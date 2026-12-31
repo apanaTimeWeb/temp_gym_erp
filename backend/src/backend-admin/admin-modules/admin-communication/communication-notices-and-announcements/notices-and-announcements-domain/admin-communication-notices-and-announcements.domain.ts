@@ -44,11 +44,32 @@ export function normalizeTargetBranchIds(raw: readonly string[]): string[] {
   return Array.from(dedup);
 }
 
-/** Parses publish/expiry ISO timestamps and enforces `expiresAt >= publishedAt`. */
+const ISO_DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+function parseStrictAnnouncementDate(raw: string): Date | null {
+  const match = ISO_DATE_PREFIX_RE.exec(raw.trim());
+  if (!match) return null;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const civilCheck = new Date(Date.UTC(year, month - 1, day));
+  if (
+    civilCheck.getUTCFullYear() !== year ||
+    civilCheck.getUTCMonth() + 1 !== month ||
+    civilCheck.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return parsed;
+}
+
+/** Parses publish/expiry ISO timestamps rejecting invalid calendar dates and enforcing `expiresAt >= publishedAt`. */
 export function parseAnnouncementWindow(publishedRaw: string, expiresRaw: string): { publishedAt: Date; expiresAt: Date } {
-  const publishedAt = new Date(publishedRaw);
-  const expiresAt = new Date(expiresRaw);
-  if (Number.isNaN(publishedAt.getTime()) || Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() < publishedAt.getTime()) {
+  const publishedAt = parseStrictAnnouncementDate(publishedRaw);
+  const expiresAt = parseStrictAnnouncementDate(expiresRaw);
+  if (!publishedAt || !expiresAt || expiresAt.getTime() < publishedAt.getTime()) {
     throw new AnnouncementsInvalidDatesException();
   }
   return { publishedAt, expiresAt };

@@ -7,6 +7,7 @@ import {
   buildGovernanceBuckets,
   buildUpdatedSettingJson,
   extractSettingDisplayValue,
+  PlatformSettingDomainModel,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-domain/superadmin-settings-general.domain';
 import {
   SuperadminSettingInvalidValueException,
@@ -149,5 +150,37 @@ describe('SuperadminSettingsGeneral unit', () => {
       taxRate: 12,
       value: 12,
     });
+  });
+
+  it('BUG-0270: handles non-object JSONB primitives, arrays, and null without char-index spread or crashes', () => {
+    const primitive = 'initial' as unknown as Record<string, unknown>;
+    const arr = ['a', 'b'] as unknown as Record<string, unknown>;
+    expect(buildUpdatedSettingJson(primitive, 'string', 'updated')).toEqual({ value: 'updated' });
+    expect(buildUpdatedSettingJson(arr, 'number', '42')).toEqual({ value: 42 });
+    expect(buildUpdatedSettingJson(null, 'boolean', 'true')).toEqual({ value: true });
+
+    const primModel = buildPlatformSettingSeed({
+      id: SETTINGS_GENERAL_SEED_IDS.TRIAL_DAYS_ID,
+      key: 'LEGACY_PRIMITIVE',
+      valueJson: primitive,
+      category: 'General',
+      dataType: 'string',
+      isSensitiveFlag: false,
+      hasEncryptedValue: false,
+    });
+    const nullModel = new PlatformSettingDomainModel(
+      SETTINGS_GENERAL_SEED_IDS.TRIAL_DAYS_ID,
+      'LEGACY_NULL',
+      null as unknown as Record<string, unknown>,
+      null,
+      'General',
+      'string',
+      false,
+      false,
+      new Date('2026-12-23T12:00:00.000Z'),
+      new Date('2026-12-23T12:00:00.000Z'),
+    );
+    expect(extractSettingDisplayValue(primModel)).toBe('initial');
+    expect(extractSettingDisplayValue(nullModel)).toBe('');
   });
 });

@@ -15,6 +15,7 @@ import {
   validatePnLDateRange,
 } from '@/backend-admin/admin-modules/admin-finance/finance-profit-and-loss-report/profit-and-loss-report-domain/admin-finance-profit-and-loss-report.domain';
 import { PnLReportQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-profit-and-loss-report/profit-and-loss-report-dto/admin-finance-profit-and-loss-report.dto';
+import { AdminFinanceProfitAndLossReportReadRepository } from '@/backend-admin/admin-modules/admin-finance/finance-profit-and-loss-report/profit-and-loss-report-repositories/admin-finance-profit-and-loss-report-read.repository';
 import {
   PnLReportBranchNotFoundException,
   PnLReportInvalidRangeException,
@@ -125,5 +126,24 @@ describe('finance-profit-and-loss-report Service & Controller', () => {
       gymId: GYM_ID,
     });
     expect((await validate(extra, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
+  });
+
+  it('excludes PENDING subscriptions from membership_revenue_minor in parity with branch-pnl (CMP-006)', async () => {
+    const queries: string[] = [];
+    const runner = {
+      connect: jest.fn(async () => undefined),
+      query: jest.fn(async (sql: string) => { queries.push(sql); return []; }),
+      release: jest.fn(async () => undefined),
+    };
+    const repo = new AdminFinanceProfitAndLossReportReadRepository({
+      getCurrentTenantDataSource: jest.fn(async () => ({ createQueryRunner: () => runner })),
+    } as never);
+
+    await repo.fetchPnLRows(GYM_ID, {
+      from: '2026-12-01', to: '2026-12-31', fromMonth: '2026-12', toMonth: '2026-12', timezone: 'Asia/Kolkata',
+    });
+    const pnlSql = queries.find((q) => q.includes('membership_revenue_minor')) ?? '';
+    expect(pnlSql).toContain(`ms."status" IN ('ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum", 'EXPIRED'::"member_subs_status_enum")`);
+    expect(pnlSql).not.toContain(`ms."status" <> 'CANCELLED'`);
   });
 });

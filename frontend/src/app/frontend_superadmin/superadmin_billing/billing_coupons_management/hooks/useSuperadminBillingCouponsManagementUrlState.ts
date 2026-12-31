@@ -1,6 +1,5 @@
 'use client';
-
-
+// DATA FLOW: Next.js searchParams -> getParam() / atomic setParam() & setParams() -> router.replace() coupon filters.
 
 import { useCallback } from 'react';
 
@@ -25,5 +24,15 @@ export function useSuperadminBillingCouponsManagementUrlState() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
 
-  return { getParam, setParam };
+  const setParams = useCallback((updates: Record<string, string | null>): void => {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+    }
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
+
+  return { getParam, setParam, setParams };
 }

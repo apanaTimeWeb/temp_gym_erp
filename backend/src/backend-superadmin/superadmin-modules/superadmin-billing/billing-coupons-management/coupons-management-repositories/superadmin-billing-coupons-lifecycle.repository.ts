@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Transactional status toggle, soft-delete, and restore mutations on platform_saas_coupons (Rules 7, 30, 70, 100).
 // FLOW: Orchestrator -> UnitOfWork -> LifecycleRepository -> platform_saas_coupons + outbox + audit_logs.
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
@@ -28,11 +28,29 @@ interface AuditMeta {
 /** Lifecycle repository owning status toggle, soft-delete, and restore transitions. */
 @Injectable()
 export class SuperadminBillingCouponsLifecycleRepository {
-  /** Toggles coupon DB status between ACTIVE and DISABLED. */
+  /** Toggles coupon DB status between ACTIVE and DISABLED, blocking reactivation of expired coupons. */
   async updateStatus(
     manager: EntityManager,
     input: AuditMeta & { id: string; dbStatus: 'ACTIVE' | 'DISABLED' },
   ): Promise<RawPlatformCouponRow> {
+    const lockRaw: unknown = await manager.query(
+      `SELECT "id", "status", "valid_until" FROM "platform_saas_coupons" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
+      [input.id],
+    );
+    const existing = extractReturningRows<{ id: string; status: string; valid_until: Date | string | null }>(lockRaw)[0];
+    if (!existing) throw new SuperadminCouponNotFoundException();
+    if (
+      input.dbStatus === 'ACTIVE' &&
+      existing.valid_until &&
+      new Date(existing.valid_until).getTime() < Date.now()
+    ) {
+      throw new ConflictException({
+        message: 'Expired coupon cannot be reactivated.',
+        error: 'CONFLICT',
+        errorCode: 'COUPONS.COUPON.EXPIRED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
     const now = new Date();
     const raw: unknown = await manager.query(
       `UPDATE "platform_saas_coupons" SET "status" = $2, "updated_at" = $3 WHERE "id" = $1 AND "deleted_at" IS NULL RETURNING ${COUPON_RETURNING_COLUMNS}`,

@@ -48,16 +48,16 @@ export const useSuperadminBillingCouponsManagement = () => {
     const t = useTranslations('superadmin_coupons');
     const { user } = usePermissions();
     const scope = useMemo(() => ({ tenantId: user?.tenantId, userId: user?.id }), [user?.tenantId, user?.id]);
-    const { getParam, setParam } = useSuperadminBillingCouponsManagementUrlState();
+    const { getParam, setParams } = useSuperadminBillingCouponsManagementUrlState();
     const committedSearchQuery = getParam('search', '');
-    const { searchQuery, setSearchQuery } = useSuperadminBillingCouponsManagementSearchDebounce(committedSearchQuery, setParam);
+    const { searchQuery, setSearchQuery } = useSuperadminBillingCouponsManagementSearchDebounce(committedSearchQuery, setParams);
     const activeKpi = getParam('kpi', SUPERADMIN_COUPON_STATUS_CODES.ALL) as CouponKpiFilter;
     const statusFilter = getParam('status', SUPERADMIN_COUPON_STATUS_CODES.ALL);
     const startDate = getParam('startDate', '');
     const endDate = getParam('endDate', '');
     const range = getParam('range', SUPERADMIN_COUPON_DEFAULT_DATE_RANGE);
-    const setActiveKpi = (val: CouponKpiFilter) => { setParam('kpi', val); setParam('page', '1'); };
-    const setStatusFilter = (val: string) => { setParam('status', val); setParam('page', '1'); };
+    const setActiveKpi = (val: CouponKpiFilter) => { setParams({ kpi: val, page: '1' }); };
+    const setStatusFilter = (val: string) => { setParams({ status: val, page: '1' }); };
     const queryParams = useMemo(() => {
         const params: Record<string, string> = {};
         if (committedSearchQuery)

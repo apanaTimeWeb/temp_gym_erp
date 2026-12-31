@@ -77,6 +77,7 @@ export class SuperadminPlanUpdateDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   maxMembers?: number;
 
   @ApiPropertyOptional()
@@ -84,6 +85,7 @@ export class SuperadminPlanUpdateDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   maxStaff?: number;
 
   @ApiPropertyOptional()
@@ -91,6 +93,7 @@ export class SuperadminPlanUpdateDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   maxBranches?: number;
 
   @ApiPropertyOptional()
@@ -98,6 +101,7 @@ export class SuperadminPlanUpdateDto {
   @Type(() => Number)
   @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(99999999.99)
   dbLimitGb?: number;
 
   @ApiPropertyOptional()
@@ -105,6 +109,7 @@ export class SuperadminPlanUpdateDto {
   @Type(() => Number)
   @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(99999999.99)
   binaryLimitGb?: number;
 
   @ApiPropertyOptional()

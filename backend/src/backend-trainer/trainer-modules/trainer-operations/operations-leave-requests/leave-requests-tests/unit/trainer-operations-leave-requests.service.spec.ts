@@ -54,6 +54,7 @@ function makeDeps(): {
     findLeaveByIdForGym: jest.fn(),
   } as unknown as jest.Mocked<TrainerLeaveReadRepository>;
   const writeRepo = {
+    lockTrainerStaffRow: jest.fn().mockResolvedValue(undefined),
     insertLeave: jest.fn().mockResolvedValue(SAMPLE_LEAVE),
     softWithdrawPendingLeave: jest.fn().mockResolvedValue({ id: LEAVE_ID }),
     recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
@@ -79,13 +80,14 @@ describe('TrainerLeave Services', () => {
     const { orchestrator, readRepo, writeRepo } = makeDeps();
     const res = await orchestrator.createLeaveRequest(ACTOR, { startDate: '2026-12-30', endDate: '2026-12-31', reason: '<b>Medical</b> rest needed', leaveType: 'Sick Leave' }, 'idem-1');
     expect(res.statusCode).toBe(HttpStatus.CREATED);
+    expect(writeRepo.lockTrainerStaffRow).toHaveBeenCalledTimes(1);
     expect(res.body.data.leaveType).toBe('Sick Leave');
     expect(writeRepo.insertLeave).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ reason: 'Medical rest needed' }));
     expect(writeRepo.recordEventAndAudit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ payload: expect.not.objectContaining({ reason: expect.anything() }) }));
 
     await expect(orchestrator.createLeaveRequest(ACTOR, { startDate: '2026-12-31', endDate: '2026-12-30', reason: 'Invalid date order', leaveType: 'Other' }, 'idem-2')).rejects.toThrow(TrainerLeaveInvalidDateRangeException);
     readRepo.hasOverlappingLeave.mockResolvedValueOnce(true);
-    await expect(orchestrator.createLeaveRequest(ACTOR, { startDate: '2026-12-30', endDate: '2026-12-31', reason: 'Duplicate leave range', leaveType: 'Casual Leave' }, 'idem-3')).rejects.toThrow(TrainerLeaveOverlapException);
+    await expect(orchestrator.createLeaveRequest(ACTOR, { startDate: '2027-01-10', endDate: '2027-01-11', reason: 'Duplicate leave range', leaveType: 'Casual Leave' }, 'idem-3')).rejects.toThrow(TrainerLeaveOverlapException);
   });
 
   it('disambiguates 404/403/409 and soft-withdraws PENDING leave returning data=null', async () => {

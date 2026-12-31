@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Transactional orchestrator handling self check-in, manual attendance create, and self check-out with Rule 103 idempotency (Rules 8A.1, 22, 30, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService.executeOnce -> UnitOfWork(TENANT_DB) -> WriteRepo -> ApiSuccess.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -157,6 +157,10 @@ export class TrainerAttendanceOrchestratorService {
     if (!subjectType) throw new TrainerAttendanceInvalidPayloadException('type is required when not self checking in.');
     if (!dto.date) throw new TrainerAttendanceInvalidPayloadException('date is required for manual attendance.');
     const attendanceDate = assertCivilDate(dto.date);
+    const today = getTenantLocalDate(new Date(), staff.branch_timezone);
+    if (attendanceDate > today) {
+      throw new TrainerAttendanceInvalidPayloadException('Attendance date cannot be in the future.');
+    }
     const checkInAt = parseAttendanceTimestamp(dto.checkIn, attendanceDate, new Date()) ?? new Date();
     const checkOutAt = parseAttendanceTimestamp(dto.checkOut, attendanceDate, null);
     assertValidTimeRange(checkInAt, checkOutAt);
@@ -172,6 +176,14 @@ export class TrainerAttendanceOrchestratorService {
       if (!dto.memberId) throw new TrainerAttendanceInvalidPayloadException('memberId is required for MEMBER attendance.');
       const member = await this.readRepo.findMemberForAttendance(gymId, branchIdFromJwt, staff.id, dto.memberId);
       if (!member) throw new TrainerAttendanceMemberNotFoundException();
+      if (member.status === 'BLACKLISTED') {
+        throw new ConflictException({
+          message: 'Blacklisted members cannot check in.',
+          error: 'CONFLICT',
+          errorCode: 'TRAINER_ATTENDANCE.MEMBER.BLACKLISTED',
+          statusCode: HttpStatus.CONFLICT,
+        });
+      }
       if (!member.is_assigned) throw new TrainerAttendanceMemberNotAssignedException();
       subjectId = member.id;
       branchId = member.branch_id;

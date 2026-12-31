@@ -43,7 +43,13 @@ export async function createAuthSessionTestHarness(overrides: {
       AuthSessionOrchestratorService,
       { provide: JwtService, useValue: new JwtService() },
       { provide: AppConfigService, useValue: { get: (key: string) => TEST_SESSION_CONFIG[key] } },
-      { provide: AuthSessionReadRepository, useValue: overrides.readRepo },
+      {
+        provide: AuthSessionReadRepository,
+        useValue: {
+          isTenantGymActive: async () => true,
+          ...overrides.readRepo,
+        },
+      },
       { provide: AuthSessionWriteRepository, useValue: overrides.writeRepo },
       { provide: IdempotencyService, useValue: overrides.idempotency ?? defaultIdempotency },
       { provide: MasterDataSourceProvider, useValue: { getDataSource: async () => ({}) } },

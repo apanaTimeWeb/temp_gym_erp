@@ -3,10 +3,11 @@
 
 import { createHash } from 'node:crypto';
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { ForbiddenException, HttpStatus, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
 import { AppConfigService } from '@/core/config/app-config.service';
+import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -156,6 +157,14 @@ export class AuthSessionOrchestratorService {
     if (stored.reusedAt || stored.sessionId !== outcome.body.sessionId) {
       throw new AuthSessionRefreshRejectedException();
     }
+    if (stored.gymId && !(await this.readRepo.isTenantGymActive(stored.gymId))) {
+      throw new ForbiddenException({
+        message: 'Tenant workspace is suspended, expired, or unavailable.',
+        error: ERROR_CATEGORIES.FORBIDDEN,
+        errorCode: CORE_ERROR_CODES.TENANT_ACCESS_DENIED,
+        statusCode: HttpStatus.FORBIDDEN,
+      });
+    }
     const signed = await this.signRotatedPair(stored);
     const inserted = await this.unitOfWork.execute(dataSource, (session) =>
       this.writeRepo.insertReplayRefreshToken(session.manager, {
@@ -198,6 +207,14 @@ export class AuthSessionOrchestratorService {
       stored.sessionId !== claims.deviceSessionId
     ) {
       throw new AuthSessionRefreshRejectedException();
+    }
+    if (stored.gymId && !(await this.readRepo.isTenantGymActive(stored.gymId))) {
+      throw new ForbiddenException({
+        message: 'Tenant workspace is suspended, expired, or unavailable.',
+        error: ERROR_CATEGORIES.FORBIDDEN,
+        errorCode: CORE_ERROR_CODES.TENANT_ACCESS_DENIED,
+        statusCode: HttpStatus.FORBIDDEN,
+      });
     }
     return stored;
   }

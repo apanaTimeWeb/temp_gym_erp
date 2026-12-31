@@ -18,6 +18,7 @@ import {
   AuthLoginAccountInactiveException,
   AuthLoginAccountLockedException,
   AuthLoginInvalidCredentialsException,
+  AuthLoginMfaRequiredException,
 } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-exceptions/auth-login-credentials-and-demo-access.exceptions';
 import { AuthLoginUserMapper } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-mappers/auth-login-user.mapper';
 import { AuthLoginReadRepository } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-repositories/auth-login-read.repository';
@@ -188,6 +189,12 @@ export class AuthLoginOrchestratorService {
     const primary = user.memberships[0];
     if (!user.isActive || !primary) {
       throw new AuthLoginAccountInactiveException();
+    }
+    if (primary.gymId && !(await this.readRepo.isTenantGymActive(primary.gymId))) {
+      throw new AuthLoginAccountInactiveException();
+    }
+    if (user.mfaEnabled) {
+      throw new AuthLoginMfaRequiredException();
     }
     return { user, primary };
   }

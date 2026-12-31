@@ -120,7 +120,7 @@ describe('AdminProfileOverview Controllers & Services', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
       harness.orchestrator.updatePassword(ACTOR, { currentPassword: 'Wrong@123', newPassword: 'NewPass@456', confirmPassword: 'NewPass@456' }, '123e4567-e89b-42d3-a456-426614174004'),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    ).rejects.toMatchObject({ status: 401 });
     await expect(
       harness.orchestrator.updatePassword(ACTOR, { currentPassword: 'OldPass@123', newPassword: 'OldPass@123', confirmPassword: 'OldPass@123' }, '123e4567-e89b-42d3-a456-426614174005'),
     ).rejects.toBeInstanceOf(BadRequestException);

@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Atomic TENANT_DB.expenses writes with outbox + redacted audit inside UnitOfWork (Rules 8A.1, 20, 30, 39A, 118).
 // FLOW: Orchestrator -> UnitOfWork(TENANT_DB) -> WriteRepository -> expenses + events_outbox + audit_logs.
+// ARCHITECTURE-EXCEPTION: Rule 75 [atomic expense insert/update/softDelete SQL repo with maker-checker guards, within 1.5x cap] [2027-06-30]
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
@@ -13,7 +14,10 @@ import {
   MANAGER_EXPENSE_BOUNDS,
   MANAGER_EXPENSE_EVENTS,
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-constants/manager-expense-register-and-reporting.constants';
-import { ManagerExpenseNotFoundException } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-exceptions/manager-expense-register-and-reporting.exceptions';
+import {
+  ManagerExpenseConstraintException,
+  ManagerExpenseNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-exceptions/manager-expense-register-and-reporting.exceptions';
 
 import type {
   DbExpensePaymentMode,
@@ -101,14 +105,35 @@ export class ManagerExpenseRegisterAndReportingWriteRepository {
   ): Promise<void> {
     const now = new Date();
     const prevRaw: unknown = await manager.query(
-      `SELECT "status", "amount_minor" FROM "expenses"
+      `SELECT "status", "amount_minor", "tax_amount_minor", "recorded_by_user_id" FROM "expenses"
        WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid
          AND "status" IN ('DRAFT', 'PENDING', 'APPROVED') AND "deleted_at" IS NULL
        FOR UPDATE`,
       [id, scope.gymId, scope.branchId],
     );
-    const prev = extractReturningRows<{ status: DbExpenseStatus; amount_minor: number }>(prevRaw)[0];
+    const prev = extractReturningRows<{ status: DbExpenseStatus; amount_minor: number; tax_amount_minor: number; recorded_by_user_id?: string | null }>(prevRaw)[0];
     if (!prev) throw new ManagerExpenseNotFoundException();
+    if (prev.status === 'APPROVED') {
+      throw new ConflictException({
+        message: 'Approved expenses cannot be edited.',
+        error: 'CONFLICT',
+        errorCode: 'EXPENSES.EXPENSE.APPROVED_IMMUTABLE',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+    if (patch.status === 'APPROVED' && prev.recorded_by_user_id && prev.recorded_by_user_id === scope.actorId) {
+      throw new ForbiddenException({
+        message: 'You cannot approve an expense that you recorded.',
+        error: 'FORBIDDEN',
+        errorCode: 'EXPENSES.EXPENSE.SELF_APPROVAL_FORBIDDEN',
+        statusCode: HttpStatus.FORBIDDEN,
+      });
+    }
+    const nextAmount = patch.amountMinor ?? Number(prev.amount_minor);
+    const nextTax = patch.taxAmountMinor ?? Number(prev.tax_amount_minor ?? 0);
+    if (nextTax > nextAmount) {
+      throw new ManagerExpenseConstraintException('Tax amount cannot exceed expense amount.');
+    }
 
     const sets: string[] = ['"updated_at" = $4'];
     const params: unknown[] = [id, scope.gymId, scope.branchId, now];
@@ -143,9 +168,25 @@ export class ManagerExpenseRegisterAndReportingWriteRepository {
     );
   }
 
-  /** Soft-deletes an active expense in caller gym+branch scope plus outbox + audit atomically. */
+  /** Soft-deletes an active non-approved expense in caller gym+branch scope plus outbox + audit atomically. */
   async softDeleteExpense(manager: EntityManager, scope: AuditScope, id: string): Promise<void> {
     const now = new Date();
+    const lockRaw: unknown = await manager.query(
+      `SELECT "status" FROM "expenses"
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
+       FOR UPDATE`,
+      [id, scope.gymId, scope.branchId],
+    );
+    const locked = extractReturningRows<{ status: DbExpenseStatus }>(lockRaw)[0];
+    if (!locked) throw new ManagerExpenseNotFoundException();
+    if (locked.status === 'APPROVED') {
+      throw new ConflictException({
+        message: 'Approved expenses cannot be deleted.',
+        error: 'CONFLICT',
+        errorCode: 'EXPENSES.EXPENSE.APPROVED_IMMUTABLE',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
     const raw: unknown = await manager.query(
       `UPDATE "expenses" SET "deleted_at" = $4, "updated_at" = $4
        WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL

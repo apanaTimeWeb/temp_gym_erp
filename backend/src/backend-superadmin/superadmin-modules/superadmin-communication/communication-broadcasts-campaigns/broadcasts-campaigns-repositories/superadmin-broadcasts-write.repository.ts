@@ -17,6 +17,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-domain/superadmin-broadcasts-campaigns.domain';
 import {
   SuperadminBroadcastConflictException,
+  SuperadminBroadcastInvalidPayloadException,
   SuperadminBroadcastNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-exceptions/superadmin-broadcasts-campaigns.exceptions';
 import {
@@ -64,6 +65,11 @@ export class SuperadminBroadcastsWriteRepository {
   ): Promise<RawBroadcastRow> {
     const targetGymIds = parseTargetGymIds(dto.targetGymIds);
     await assertTargetGymsExist(manager, targetGymIds);
+    if (dto.status === 'SENT') {
+      throw new SuperadminBroadcastInvalidPayloadException(
+        'Broadcasts must be created as DRAFT or SCHEDULED; direct SENT status is not permitted.',
+      );
+    }
     const scheduledAt = resolveScheduledAtForWrite(dto.status, dto.scheduledDate);
     const now = new Date();
     const channel = dto.channel ?? SUPERADMIN_BROADCASTS_LIMITS.DEFAULT_CHANNEL;
@@ -81,7 +87,7 @@ export class SuperadminBroadcastsWriteRepository {
         audience,
         JSON.stringify(targetGymIds),
         scheduledAt,
-        dto.status === 'SENT' ? now : null,
+        null,
         now,
       ],
     );
@@ -133,6 +139,11 @@ export class SuperadminBroadcastsWriteRepository {
     if (dto.targetGymIds !== undefined) await assertTargetGymsExist(manager, targetGymIds);
 
     const nextWire = dto.status ?? mapDbBroadcastStatusToWire(existing.status);
+    if (nextWire === 'SENT' && existing.status !== 'SENT') {
+      throw new SuperadminBroadcastInvalidPayloadException(
+        'Broadcasts cannot be marked SENT directly without completing delivery.',
+      );
+    }
     const schedIn =
       dto.scheduledDate !== undefined
         ? dto.scheduledDate

@@ -55,12 +55,12 @@ export class ManagerExpenseDuplicateReferenceException extends HttpException {
   }
 }
 
-/** Thrown when custom range omits dates or startDate > endDate. */
+/** Thrown when custom range omits dates, contains an invalid civil date, or startDate > endDate. */
 export class ManagerExpenseInvalidDateRangeException extends HttpException {
-  constructor() {
+  constructor(message = 'Provide valid startDate and endDate where startDate is not after endDate.') {
     super(
       {
-        message: 'Provide valid startDate and endDate where startDate is not after endDate.',
+        message,
         error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: MANAGER_EXPENSE_ERROR_CODES.INVALID_DATE_RANGE,
         i18nKey: 'errors.invalidDateRange',
@@ -119,12 +119,12 @@ export class ManagerExpenseEmptyUpdateException extends HttpException {
   }
 }
 
-/** Thrown when DB rejects a CHECK constraint (PG 23514). */
+/** Thrown when DB rejects a CHECK constraint (PG 23514) or domain invariant (e.g. tax > amount). */
 export class ManagerExpenseConstraintException extends HttpException {
-  constructor() {
+  constructor(message = 'Expense payload violated a database constraint.') {
     super(
       {
-        message: 'Expense payload violated a database constraint.',
+        message,
         error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: MANAGER_EXPENSE_ERROR_CODES.CONSTRAINT_VIOLATION,
         i18nKey: 'errors.constraintViolation',

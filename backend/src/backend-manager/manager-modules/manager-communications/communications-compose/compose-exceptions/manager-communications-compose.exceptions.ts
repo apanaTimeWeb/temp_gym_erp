@@ -50,6 +50,17 @@ export class ComposeSubjectRequiredException extends ComposeDomainException {
   }
 }
 
+export class ComposeInvalidRecipientCountException extends ComposeDomainException {
+  constructor() {
+    super(
+      COMPOSE_ERROR_CODES.INVALID_RECIPIENT_COUNT,
+      'Custom recipient count cannot exceed total branch members.',
+      HttpStatus.BAD_REQUEST,
+      'errors.comm_compose.invalid_recipient_count',
+    );
+  }
+}
+
 export class ComposeQueryFailedException extends ComposeDomainException {
   constructor() {
     super(

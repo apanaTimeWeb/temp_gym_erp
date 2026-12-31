@@ -3,6 +3,8 @@
     "COPY_PERMISSION_DENIED_1": "अनुमति अस्वीकृत",
     "COPY_PERMISSION_DENIED_2": "अनुमति अस्वीकृत",
     "COPY_CURRENT_ROLE_DOES_NOT_HAVE_ACCESS_MANAGER_WORKSPACE": "आपकी वर्तमान भूमिका को इस मैनेजर कार्यक्षेत्र तक पहुँच नहीं है।",
+    "COPY_CHECKING_SESSION": "आपका सत्र सत्यापित किया जा रहा है...",
+    "COPY_BACK_TO_SIGN_IN": "साइन इन पर वापस जाएँ",
     "errors": {
       "network": "कनेक्शन विफल हुआ। कृपया अपना इंटरनेट कनेक्शन जाँचें।",
       "timeout": "अनुरोध का समय समाप्त हो गया। कृपया फिर से प्रयास करें।",

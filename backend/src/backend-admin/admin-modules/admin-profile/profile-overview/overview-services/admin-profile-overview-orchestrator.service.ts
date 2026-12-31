@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic idempotent orchestrator for updateProfile and updatePassword (Rules 8A.1, 35, 52, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService(SHA-256 digests) -> UnitOfWork(MASTER_DB) -> onAfterCommit cache invalidate.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
@@ -146,6 +146,20 @@ export class AdminProfileOverviewOrchestratorService {
       async () => {
         try {
           if (dto.newPassword !== dto.confirmPassword) throw new AdminProfilePasswordMismatchException();
+          if (
+            dto.newPassword.length < 8 ||
+            !/[a-z]/.test(dto.newPassword) ||
+            !/[A-Z]/.test(dto.newPassword) ||
+            !/\d/.test(dto.newPassword) ||
+            !/[^A-Za-z0-9]/.test(dto.newPassword)
+          ) {
+            throw new BadRequestException({
+              message: 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.',
+              error: 'VALIDATION_ERROR',
+              errorCode: 'PASSWORD.POLICY.WEAK',
+              statusCode: HttpStatus.BAD_REQUEST,
+            });
+          }
           const creds = await this.readRepo.findCredentialsByUserAndGym(actor.userId, gymId);
           const valid = await this.cryptoService.verifyPassword(
             dto.currentPassword,
@@ -171,12 +185,7 @@ export class AdminProfileOverviewOrchestratorService {
             body: { success: true, message: ADMIN_PROFILE_MESSAGES.PASSWORD_UPDATED_OK, data: null, requestId },
           };
         } catch (error) {
-          if (
-            error instanceof AdminProfilePasswordMismatchException ||
-            error instanceof AdminProfileNotFoundException ||
-            error instanceof AdminProfileInvalidPasswordException ||
-            error instanceof AdminProfilePasswordUnchangedException
-          ) { throw error; }
+          if (error instanceof HttpException) { throw error; }
           this.logger.error(`Admin password update failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
           throw new AdminProfileOperationFailedException();
         }

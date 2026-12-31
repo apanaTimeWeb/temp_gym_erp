@@ -26,14 +26,14 @@ export interface StaffInsertValues {
 @Injectable()
 export class ManagerStaffDirectoryWriteRepository {
   /** Locks an active branch staff row FOR UPDATE. */
-  async lockActiveById(manager: EntityManager, gymId: string, branchId: string, id: string): Promise<{ id: string; status: string; full_name: string } | null> {
+  async lockActiveById(manager: EntityManager, gymId: string, branchId: string, id: string): Promise<{ id: string; user_id: string | null; status: string; full_name: string } | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "status", "full_name" FROM "staff"
+      `SELECT "id", "user_id", "status", "full_name" FROM "staff"
        WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL
        FOR UPDATE`,
       [gymId, branchId, id],
     );
-    return extractReturningRows<{ id: string; status: string; full_name: string }>(raw)[0] ?? null;
+    return extractReturningRows<{ id: string; user_id: string | null; status: string; full_name: string }>(raw)[0] ?? null;
   }
 
   /** Inserts TENANT_DB.staff row + primary branch_staff junction row atomically. */

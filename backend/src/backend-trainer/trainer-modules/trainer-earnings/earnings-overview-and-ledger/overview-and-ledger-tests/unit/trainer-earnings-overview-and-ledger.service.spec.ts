@@ -47,6 +47,7 @@ function makeDeps(): {
     hasPendingAdvanceRequest: jest.fn().mockResolvedValue(false),
   } as unknown as jest.Mocked<TrainerEarningsReadRepository>;
   const writeRepo = {
+    lockTrainerStaffRow: jest.fn().mockResolvedValue(undefined),
     insertPendingAdvance: jest.fn().mockResolvedValue(ADVANCE_ID),
     recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
   } as unknown as jest.Mocked<TrainerEarningsWriteRepository>;
@@ -99,6 +100,7 @@ describe('TrainerEarnings Services', () => {
     const { orchestrator, readRepo, writeRepo } = makeDeps();
     const res = await orchestrator.requestAdvance(ACTOR, { amount: 300_000, reason: '<b>Medical</b> emergency', needByDate: '2026-12-30' }, 'idem-1');
     expect(res.statusCode).toBe(HttpStatus.CREATED);
+    expect(writeRepo.lockTrainerStaffRow).toHaveBeenCalledTimes(1);
     expect(res.body.data).toBeNull();
     expect(writeRepo.insertPendingAdvance).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ amountMinor: 300_000, currency: 'INR', reason: 'Medical emergency', notes: 'Need by: 2026-12-30' }));
     expect(writeRepo.recordEventAndAudit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ payload: expect.not.objectContaining({ reason: expect.anything() }) }));

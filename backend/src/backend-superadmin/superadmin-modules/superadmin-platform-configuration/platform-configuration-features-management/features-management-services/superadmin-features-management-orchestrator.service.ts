@@ -160,8 +160,14 @@ export class SuperadminFeaturesManagementOrchestratorService {
             dto.name !== undefined
               ? sanitizePlainText(dto.name)
               : resolveFlagDisplayName(locked.config_json, locked.flag_key);
+          const baseConfig =
+            locked.config_json &&
+            typeof locked.config_json === 'object' &&
+            !Array.isArray(locked.config_json)
+              ? locked.config_json
+              : {};
           const nextConfig =
-            dto.name !== undefined ? { ...(locked.config_json ?? {}), name: nextName } : undefined;
+            dto.name !== undefined ? { ...baseConfig, name: nextName } : undefined;
           const nextDesc =
             dto.description !== undefined ? sanitizePlainText(dto.description) || null : undefined;
           await this.writeRepo.updateGlobalFlag(session.manager, flagId, {

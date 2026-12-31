@@ -73,7 +73,11 @@ export class ManagerLibraryDietPlansOrchestratorService {
       : dto.deletionReason !== undefined
         ? toNullableTrimmedString(dto.deletionReason)
         : undefined;
-    const planJson = dto.meals !== undefined ? { ...locked.planJson, meals: normalizeMeals(dto.meals) } : undefined;
+    const existingPlanJson =
+      typeof locked.planJson === 'object' && locked.planJson !== null && !Array.isArray(locked.planJson)
+        ? locked.planJson
+        : {};
+    const planJson = dto.meals !== undefined ? { ...existingPlanJson, meals: normalizeMeals(dto.meals) } : undefined;
     return {
       ...(dto.name !== undefined ? { title: dto.name } : {}),
       ...(dto.goal !== undefined ? { goal: dto.goal } : {}),

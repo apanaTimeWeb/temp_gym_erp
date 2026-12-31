@@ -146,6 +146,21 @@ export class ManagerCommComposeReadRepository {
     return Number((rows as Array<{ total?: number | string }>)[0]?.total ?? 0);
   }
 
+  /** Counts total non-deleted members in caller (gymId, branchId) to bound custom recipientCount spoofing. */
+  async countBranchMembers(
+    manager: EntityManager,
+    gymId: string,
+    branchId: string,
+  ): Promise<number> {
+    const rows: unknown = await manager.query(
+      `SELECT COUNT(*)::int AS "total"
+       FROM "members" m
+       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."deleted_at" IS NULL`,
+      [gymId, branchId],
+    );
+    return Number((rows as Array<{ total?: number | string }>)[0]?.total ?? 0);
+  }
+
   /** Fetches persisted manager_campaigns row strictly scoped to (gymId, branchId, id). */
   async findCampaignById(
     gymId: string,

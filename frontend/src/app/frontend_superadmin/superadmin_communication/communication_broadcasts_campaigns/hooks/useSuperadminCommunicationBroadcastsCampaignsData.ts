@@ -25,7 +25,7 @@ import type { Broadcast, SuperadminCommunicationBroadcastsTenant, BroadcastStatu
  */
 export const useSuperadminCommunicationBroadcastsCampaignsData = () => {
   const { user } = usePermissions();
-  const { getParam, setParam } = useUrlState();
+  const { getParam, setParam, setParams } = useUrlState();
   const scope = useMemo(
     () => ({
       tenantId: user?.tenantId ?? null,
@@ -47,11 +47,10 @@ export const useSuperadminCommunicationBroadcastsCampaignsData = () => {
   useEffect(() => {
     if (draftSearchQuery === committedSearchQuery) return;
     const timeoutId = window.setTimeout(() => {
-      setParam('search', draftSearchQuery.trim().slice(0, 200));
-      setParam('page', '1');
+      setParams({ search: draftSearchQuery.trim().slice(0, 200), page: '1' });
     }, 300);
     return () => window.clearTimeout(timeoutId);
-  }, [draftSearchQuery, committedSearchQuery, setParam]);
+  }, [draftSearchQuery, committedSearchQuery, setParams]);
   const searchQuery = draftSearchQuery;
   const rawStatus = getParam('status', SUPERADMIN_BROADCAST_STATUS_FILTER_CODES.ALL);
   const statusFilter = (Object.values(SUPERADMIN_BROADCAST_STATUS_FILTER_CODES) as string[]).includes(rawStatus)
@@ -61,7 +60,7 @@ export const useSuperadminCommunicationBroadcastsCampaignsData = () => {
   const currentPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
   const pageSize = 10;
   const setSearchQuery = (val: string) => setSearchDraft({ base: committedSearchQuery, value: val.slice(0, 200) });
-  const setStatusFilter = (val: BroadcastStatusFilter) => { setParam('status', val); setParam('page', '1'); };
+  const setStatusFilter = (val: BroadcastStatusFilter) => { setParams({ status: val, page: '1' }); };
   const setCurrentPage = (val: number) => setParam('page', String(Number.isSafeInteger(val) && val > 0 ? val : 1));
   const queryParams = useMemo(() => {
     const params: Record<string, string> = {};

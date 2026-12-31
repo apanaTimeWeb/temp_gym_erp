@@ -13,6 +13,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -33,7 +34,7 @@ export class CreateStaffDto {
   @ApiProperty({ maxLength: 254 }) @IsEmail() @MaxLength(254) email!: string;
   @ApiProperty({ pattern: '^\\d{10}$' }) @IsString() @Matches(HR_STAFF_PATTERNS.PHONE_10) phone!: string;
   @ApiProperty({ minLength: 2, maxLength: 40 }) @IsString() @MinLength(2) @MaxLength(40) role!: string;
-  @ApiProperty({ minimum: 0, description: 'Integer minor units (paise/cents).' }) @IsInt() @Min(0) salary!: number;
+  @ApiProperty({ minimum: 0, description: 'Integer minor units (paise/cents).' }) @IsInt() @Min(0) @Max(2147483647) salary!: number;
   @ApiPropertyOptional({ default: 'INR' }) @IsOptional() @IsString() @Matches(ISO_CURRENCY) currency?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) branch?: string;
   @ApiPropertyOptional({ description: 'Primary branch UUID inside caller gym.' }) @IsOptional() @IsString() @MaxLength(64) primaryBranchId?: string;
@@ -67,7 +68,7 @@ export class UpdateStaffDto {
   @ApiPropertyOptional({ maxLength: 254 }) @IsOptional() @IsEmail() @MaxLength(254) email?: string;
   @ApiPropertyOptional({ pattern: '^\\d{10}$' }) @IsOptional() @IsString() @Matches(HR_STAFF_PATTERNS.PHONE_10) phone?: string;
   @ApiPropertyOptional({ minLength: 2, maxLength: 40 }) @IsOptional() @IsString() @MinLength(2) @MaxLength(40) role?: string;
-  @ApiPropertyOptional({ minimum: 0 }) @IsOptional() @IsInt() @Min(0) salary?: number;
+  @ApiPropertyOptional({ minimum: 0 }) @IsOptional() @IsInt() @Min(0) @Max(2147483647) salary?: number;
   @ApiPropertyOptional() @IsOptional() @IsString() @Matches(ISO_CURRENCY) currency?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) branch?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(64) primaryBranchId?: string;

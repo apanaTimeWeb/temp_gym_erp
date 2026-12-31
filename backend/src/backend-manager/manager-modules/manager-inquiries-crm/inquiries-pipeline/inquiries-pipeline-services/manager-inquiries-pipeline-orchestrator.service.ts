@@ -1,13 +1,15 @@
 // RESPONSIBILITY: Atomic orchestrator for inquiry create, update, soft-delete, and lead conversion (Rules 8, 41, 53, 103, 106, 119).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> onAfterCommit cache invalidation.
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive inquiry CRUD + atomic lead conversion + quota/blacklist guards within 1.5x cap] [2027-06-30]
 
 import { randomBytes } from 'node:crypto';
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
@@ -73,7 +75,51 @@ export class ManagerInquiriesPipelineOrchestratorService {
     private readonly readRepo: ManagerInquiriesPipelineReadRepository,
     private readonly writeRepo: ManagerInquiriesPipelineWriteRepository,
     private readonly conversionRepo: ManagerInquiriesPipelineConversionRepository,
+    @Optional() private readonly masterDb?: MasterDataSourceProvider,
   ) {}
+
+  private async assertMemberQuotaAvailable(
+    tenantManager: { query: (sql: string, params?: unknown[]) => Promise<unknown> },
+    gymId: string,
+  ): Promise<void> {
+    if (!this.masterDb) return;
+    const mds = await this.masterDb.getDataSource();
+    const limitRows = (await mds.query(
+      `SELECT p."member_limit"
+       FROM "platform_saas_subscriptions" s
+       JOIN "platform_saas_plans" p ON p."id" = s."plan_id" AND p."deleted_at" IS NULL
+       WHERE s."gym_id" = $1::uuid AND s."deleted_at" IS NULL AND s."status" IN ('ACTIVE','TRIAL','PAST_DUE')
+       ORDER BY s."expires_at" DESC NULLS LAST, s."created_at" DESC
+       LIMIT 1`,
+      [gymId],
+    )) as Array<{ member_limit?: number | null }>;
+    let memberLimit = limitRows[0]?.member_limit;
+    if (memberLimit === undefined) {
+      const labelRows = (await mds.query(
+        `SELECT p."member_limit"
+         FROM "platform_gyms" g
+         JOIN "platform_saas_plans" p ON (p."id"::text = g."plan_label" OR UPPER(p."code") = UPPER(g."plan_label") OR UPPER(p."name") = UPPER(g."plan_label")) AND p."deleted_at" IS NULL
+         WHERE g."id" = $1::uuid AND g."deleted_at" IS NULL
+         LIMIT 1`,
+        [gymId],
+      )) as Array<{ member_limit?: number | null }>;
+      memberLimit = labelRows[0]?.member_limit;
+    }
+    if (!memberLimit || memberLimit <= 0) return;
+    const countRows = (await tenantManager.query(
+      `SELECT COUNT(*)::int AS "c" FROM "members" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    )) as Array<{ c?: number | string }>;
+    const current = Number(countRows[0]?.c ?? 0);
+    if (current >= memberLimit) {
+      throw new ConflictException({
+        message: `Member quota exceeded for current plan (${current}/${memberLimit}).`,
+        error: 'CONFLICT',
+        errorCode: 'INQUIRIES.QUOTA.EXCEEDED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+  }
 
   private assertUuid(id: string): void {
     if (!INQUIRY_PATTERNS.UUID.test(id)) throw new InquiryInvalidIdException();
@@ -88,15 +134,7 @@ export class ManagerInquiriesPipelineOrchestratorService {
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
-    if (
-      error instanceof InquiryInvalidIdException ||
-      error instanceof InquiryInvalidConversionException ||
-      error instanceof InquiryNotFoundException ||
-      error instanceof InquiryPlanNotFoundException ||
-      error instanceof InquiryPlanPriceMissingException ||
-      error instanceof InquiryAlreadyConvertedException ||
-      error instanceof InquiryMemberAlreadyExistsException
-    ) {
+    if (error instanceof HttpException) {
       throw error;
     }
     if (isPgUniqueViolation(error)) throw new InquiryMemberAlreadyExistsException();
@@ -104,6 +142,47 @@ export class ManagerInquiriesPipelineOrchestratorService {
       `Inquiry ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`,
     );
     throw new InquiryMutationFailedException();
+  }
+
+  private canonicalizeIndianPhone(raw: string): string {
+    const cleaned = raw.replace(/[\s\-()]/g, '');
+    const digits = cleaned.replace(/\D/g, '');
+    if (digits.length === 10) return `+91${digits}`;
+    if (digits.length === 12 && digits.startsWith('91')) return `+${digits}`;
+    return cleaned;
+  }
+
+  private async assertNotBlacklisted(
+    manager: { query: (sql: string, params?: unknown[]) => Promise<unknown> },
+    gymId: string,
+    branchId: string,
+    phone: string,
+  ): Promise<void> {
+    const digits = phone.replace(/\D/g, '');
+    const last10 = digits.length >= 10 ? digits.slice(-10) : null;
+    const rows = (await manager.query(
+      `SELECT 1
+       FROM "member_blacklist_entries" b
+       JOIN "members" m ON m."id" = b."member_id" AND m."gym_id" = b."gym_id"
+       WHERE b."gym_id" = $1::uuid
+         AND b."is_active" = true
+         AND b."deleted_at" IS NULL
+         AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid)
+         AND (
+           ($3::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(m."phone", '\\D', '', 'g'), 10) = $3::text)
+           OR m."phone" = $4::text
+         )
+       LIMIT 1`,
+      [gymId, branchId, last10, phone],
+    )) as unknown[];
+    if (Array.isArray(rows) && rows.length > 0) {
+      throw new ConflictException({
+        message: 'This phone number is blacklisted and cannot be registered.',
+        error: 'CONFLICT',
+        errorCode: 'INQUIRIES.LEAD.BLACKLISTED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
   }
 
   /** Creates a new branch-scoped inquiry atomically with outbox event and audit log. */
@@ -123,8 +202,13 @@ export class ManagerInquiriesPipelineOrchestratorService {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const status = dto.status ?? InquiryStatus.NEW;
+            if (status === InquiryStatus.CONVERTED) {
+              throw new InquiryInvalidConversionException('Inquiries cannot be created directly in CONVERTED status.');
+            }
+            const canonicalPhone = this.canonicalizeIndianPhone(dto.phone);
+            await this.assertNotBlacklisted(session.manager, gymId, branchId, canonicalPhone);
             const id = await this.writeRepo.insertInquiry(session.manager, {
-              gymId, branchId, fullName: dto.name, phone: dto.phone, email: dto.email ?? null,
+              gymId, branchId, fullName: dto.name, phone: canonicalPhone, email: dto.email ?? null,
               interest: dto.interest, source: dto.source ?? null, notes: dto.notes ?? null,
               followUpDate: dto.followUpDate ?? null, followUpLogs: dto.followUpLogs ?? [], status,
             });
@@ -167,9 +251,19 @@ export class ManagerInquiriesPipelineOrchestratorService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new InquiryNotFoundException();
+            if (locked.status === InquiryStatus.CONVERTED || locked.convertedMemberId) {
+              throw new InquiryAlreadyConvertedException();
+            }
+            if (dto.status === InquiryStatus.CONVERTED) {
+              throw new InquiryInvalidConversionException('Use the convert endpoint to mark an inquiry as CONVERTED.');
+            }
+            const patchPhone = dto.phone !== undefined ? this.canonicalizeIndianPhone(dto.phone) : undefined;
+            if (patchPhone !== undefined) {
+              await this.assertNotBlacklisted(session.manager, gymId, branchId, patchPhone);
+            }
             const patch = {
               ...(dto.name !== undefined ? { fullName: dto.name } : {}),
-              ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
+              ...(patchPhone !== undefined ? { phone: patchPhone } : {}),
               ...(dto.email !== undefined ? { email: dto.email } : {}),
               ...(dto.interest !== undefined ? { interest: dto.interest } : {}),
               ...(dto.status !== undefined ? { status: dto.status } : {}),
@@ -220,6 +314,9 @@ export class ManagerInquiriesPipelineOrchestratorService {
           await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new InquiryNotFoundException();
+            if (locked.status === InquiryStatus.CONVERTED || locked.convertedMemberId) {
+              throw new InquiryAlreadyConvertedException();
+            }
             const affected = await this.writeRepo.softDeleteById(session.manager, gymId, branchId, id);
             if (affected === 0) throw new InquiryNotFoundException();
             await this.writeRepo.recordEventAndAudit(session.manager, {
@@ -268,9 +365,27 @@ export class ManagerInquiriesPipelineOrchestratorService {
             if (locked.status === InquiryStatus.CONVERTED || locked.convertedMemberId) {
               throw new InquiryAlreadyConvertedException();
             }
+            const canonicalPhone = this.canonicalizeIndianPhone(dto.phone);
+            await this.assertNotBlacklisted(session.manager, gymId, branchId, canonicalPhone);
+            await this.assertNotBlacklisted(session.manager, gymId, branchId, this.canonicalizeIndianPhone(locked.phone ?? ''));
+            const phoneDigits = canonicalPhone.replace(/\D/g, '');
+            const dupRows = (await session.manager.query(
+              `SELECT 1 FROM "members"
+               WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "deleted_at" IS NULL
+                 AND (
+                   ($3::text IS NOT NULL AND RIGHT(REGEXP_REPLACE("phone", '\\D', '', 'g'), 10) = $3::text)
+                   OR "phone" = $4::text
+                 )
+               LIMIT 1`,
+              [gymId, branchId, phoneDigits.length >= 10 ? phoneDigits.slice(-10) : null, canonicalPhone],
+            )) as unknown[];
+            if (Array.isArray(dupRows) && dupRows.length > 0) {
+              throw new InquiryMemberAlreadyExistsException();
+            }
 
             const plan = await this.readRepo.findActivePlanById(session.manager, gymId, dto.planId);
             if (!plan) throw new InquiryPlanNotFoundException();
+            await this.assertMemberQuotaAvailable(session.manager, gymId);
             const totalMinor = resolvePlanCyclePriceMinor(plan, dto.billingCycle);
             if (totalMinor <= 0) throw new InquiryPlanPriceMissingException();
 
@@ -285,7 +400,7 @@ export class ManagerInquiriesPipelineOrchestratorService {
             const aadhaarEncrypted = dto.aadhaar ? this.encryption.encrypt(dto.aadhaar) : null;
 
             const memberId = await this.conversionRepo.insertMember(session.manager, {
-              gymId, branchId, memberCode, fullName: dto.name, email: dto.email ?? null, phone: dto.phone,
+              gymId, branchId, memberCode, fullName: dto.name, email: dto.email ?? null, phone: canonicalPhone,
               gender: dto.gender, joinedDate: dto.joinDate, address: dto.address ?? null, aadhaarEncrypted,
               medicalHistory: dto.medicalHistory ?? null, referralSource: locked.source,
               cachedDueMinor: dueMinor, cachedPaidMinor: paidMinor, currency, addedBy: actor.userId,

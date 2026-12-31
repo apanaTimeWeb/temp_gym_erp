@@ -146,8 +146,8 @@ export class MemberAttendanceReadRepository {
     const branchClause = branchId ? `AND m."branch_id" = $4::uuid` : '';
     if (branchId) params.push(branchId);
     const rows = (await ds.manager.query(
-      `SELECT m."id", m."branch_id", m."full_name", m."phone",
-              EXISTS (SELECT 1 FROM "pt_assignments" pa WHERE pa."gym_id" = m."gym_id" AND pa."member_id" = m."id" AND pa."trainer_staff_id" = $2::uuid AND pa."deleted_at" IS NULL) AS "is_assigned"
+      `SELECT m."id", m."branch_id", m."full_name", m."phone", m."status"::text AS "status",
+              EXISTS (SELECT 1 FROM "pt_assignments" pa WHERE pa."gym_id" = m."gym_id" AND pa."member_id" = m."id" AND pa."trainer_staff_id" = $2::uuid AND pa."status" = 'ACTIVE' AND pa."remaining_sessions" > 0 AND pa."deleted_at" IS NULL) AS "is_assigned"
        FROM "members" m WHERE m."gym_id" = $1::uuid AND m."id" = $3::uuid AND m."deleted_at" IS NULL ${branchClause} LIMIT 1`,
       params,
     )) as RawMemberAttendanceMemberRow[];

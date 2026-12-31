@@ -65,11 +65,12 @@ export class TrainerEarningsOrchestratorService {
         const needByDate = assertCivilDate(dto.needByDate);
         const reason = sanitizeAdvanceReason(dto.reason);
         if (!reason) throw new TrainerEarningsInvalidReasonException();
-        const hasPending = await this.readRepo.hasPendingAdvanceRequest(gymId, staff.id);
-        if (hasPending) throw new TrainerEarningsPendingAdvanceExistsException();
         const branchId = branchIdFromJwt ?? staff.primary_branch_id;
         const currency = normalizeCurrency(staff.currency);
         await this.unitOfWork.execute(dataSource, async (session) => {
+          await this.writeRepo.lockTrainerStaffRow(session.manager, gymId, staff.id);
+          const hasPending = await this.readRepo.hasPendingAdvanceRequest(gymId, staff.id, session.manager);
+          if (hasPending) throw new TrainerEarningsPendingAdvanceExistsException();
           const advanceId = await this.writeRepo.insertPendingAdvance(session.manager, {
             gymId,
             branchId,

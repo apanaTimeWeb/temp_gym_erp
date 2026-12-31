@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Transactional orchestrator for session scheduling, edits, soft-cancel, and attendance/no-show with Rule 103 idempotency (Rules 8A.1, 22, 30, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService.executeOnce -> UnitOfWork(TENANT_DB) -> Read/WriteRepo -> ApiSuccess.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -71,12 +73,22 @@ export class TrainerSessionOrchestratorService {
           throw new TrainerSessionMemberNotAssignedException();
         }
         const scheduledAt = buildScheduledAtUtc(dto.date, dto.time);
-        const durationMinutes = parseDurationMinutes(dto.duration);
-        if (await this.readRepo.hasOverlappingSession(gymId, staff.id, scheduledAt, durationMinutes)) {
-          throw new TrainerSessionSlotConflictException();
+        const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+        if (dto.date.slice(0, 10) < today) {
+          throw new BadRequestException({
+            message: 'Coaching sessions cannot be scheduled in the past.',
+            error: 'VALIDATION_ERROR',
+            errorCode: 'COACHING.SESSION.PAST_DATE_FORBIDDEN',
+            statusCode: HttpStatus.BAD_REQUEST,
+          });
         }
+        const durationMinutes = parseDurationMinutes(dto.duration);
         const notes = formatLocationNotes(dto.location, dto.room);
         const createdId = await this.unitOfWork.execute(dataSource, async (session) => {
+          await this.writeRepo.lockTrainerStaffRow(session.manager, gymId, staff.id);
+          if (await this.readRepo.hasOverlappingSession(gymId, staff.id, scheduledAt, durationMinutes, undefined, session.manager)) {
+            throw new TrainerSessionSlotConflictException();
+          }
           const id = await this.writeRepo.insertSession(session.manager, {
             gymId, branchId: resolvedBranchId, memberId: dto.memberId!, trainerStaffId: staff.id,
             scheduledAt, durationMinutes, notes,
@@ -110,11 +122,12 @@ export class TrainerSessionOrchestratorService {
         const dateStr = curDt.toISOString().slice(0, 10);
         const scheduledAt = dto.time ? buildScheduledAtUtc(dateStr, dto.time) : curDt;
         const durationMinutes = dto.duration ? parseDurationMinutes(dto.duration) : existing.duration_minutes;
-        if (await this.readRepo.hasOverlappingSession(gymId, staff.id, scheduledAt, durationMinutes, id)) {
-          throw new TrainerSessionSlotConflictException();
-        }
         const notes = dto.location !== undefined || dto.room !== undefined ? formatLocationNotes(dto.location, dto.room) : existing.notes;
         await this.unitOfWork.execute(dataSource, async (session) => {
+          await this.writeRepo.lockTrainerStaffRow(session.manager, gymId, staff.id);
+          if (await this.readRepo.hasOverlappingSession(gymId, staff.id, scheduledAt, durationMinutes, id, session.manager)) {
+            throw new TrainerSessionSlotConflictException();
+          }
           await this.writeRepo.updateSession(session.manager, { gymId, trainerStaffId: staff.id, id, scheduledAt, durationMinutes, notes });
           await this.writeRepo.recordEventAndAudit(session.manager, {
             eventName: TRAINER_SESSION_EVENTS.UPDATED, sessionId: id, gymId, branchId,
@@ -166,6 +179,9 @@ export class TrainerSessionOrchestratorService {
       async () => {
         const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
         if (!staff) throw new TrainerSessionStaffMissingException();
+        const existing = await this.readRepo.findSessionById(gymId, staff.id, id);
+        if (!existing) throw new TrainerSessionNotFoundException();
+        if (existing.status !== 'SCHEDULED') throw new TrainerSessionInvalidStateException();
         await this.unitOfWork.execute(dataSource, async (session) => {
           await this.writeRepo.cancelSession(session.manager, gymId, staff.id, id);
           await this.writeRepo.recordEventAndAudit(session.manager, {

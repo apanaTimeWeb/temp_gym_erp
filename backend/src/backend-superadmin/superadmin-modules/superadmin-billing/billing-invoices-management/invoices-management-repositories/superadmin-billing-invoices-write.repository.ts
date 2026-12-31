@@ -3,7 +3,7 @@
 
 import { randomBytes } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
@@ -69,6 +69,23 @@ export class SuperadminBillingInvoicesWriteRepository {
     );
     const gym = extractReturningRows<GymCheckRow>(gymRaw)[0];
     if (!gym) throw new SuperadminInvoiceGymNotFoundException();
+
+    if (input.referenceNumber && input.referenceNumber.trim().length > 0) {
+      const dupRaw: unknown = await manager.query(
+        `SELECT "id" FROM "platform_saas_invoices"
+         WHERE "deleted_at" IS NULL AND LOWER(TRIM("reference_number")) = LOWER(TRIM($1))
+         LIMIT 1`,
+        [input.referenceNumber.trim()],
+      );
+      if (extractReturningRows<{ id: string }>(dupRaw).length > 0) {
+        throw new ConflictException({
+          message: 'A payment with this reference/UTR number already exists.',
+          error: 'CONFLICT',
+          errorCode: 'INVOICE.PAYMENT.DUPLICATE_REFERENCE',
+          statusCode: HttpStatus.CONFLICT,
+        });
+      }
+    }
 
     const invoiceNumber = buildManualInvoiceNumber(
       input.paymentDate,

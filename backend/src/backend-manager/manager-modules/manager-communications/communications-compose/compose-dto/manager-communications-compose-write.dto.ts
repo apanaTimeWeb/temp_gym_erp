@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
@@ -53,9 +53,10 @@ export class SendCampaignDto {
   @MaxLength(COMPOSE_LIMITS.MAX_SUBJECT_LENGTH)
   subject?: string;
 
-  @ApiProperty({ minimum: 0, description: 'Recomputed authoritatively from DB for non-custom segments.' })
+  @ApiProperty({ minimum: 0, maximum: COMPOSE_LIMITS.MAX_CUSTOM_RECIPIENT_COUNT, description: 'Recomputed authoritatively from DB for non-custom segments; bounded by branch member count for custom.' })
   @IsInt()
   @Min(0)
+  @Max(COMPOSE_LIMITS.MAX_CUSTOM_RECIPIENT_COUNT)
   recipientCount!: number;
 
   @ApiProperty({ minLength: 1, maxLength: COMPOSE_LIMITS.MAX_SEGMENT_LABEL_LENGTH })

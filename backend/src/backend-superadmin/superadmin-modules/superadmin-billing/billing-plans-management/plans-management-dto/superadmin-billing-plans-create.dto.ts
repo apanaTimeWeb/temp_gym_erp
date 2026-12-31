@@ -78,12 +78,14 @@ export class SuperadminPlanCreateDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   maxMembers!: number;
 
   @ApiProperty({ example: 30 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   maxStaff!: number;
 
   @ApiPropertyOptional({ example: 3 })
@@ -91,6 +93,7 @@ export class SuperadminPlanCreateDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   maxBranches?: number;
 
   @ApiPropertyOptional({ example: 25 })
@@ -98,6 +101,7 @@ export class SuperadminPlanCreateDto {
   @Type(() => Number)
   @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(99999999.99)
   dbLimitGb?: number;
 
   @ApiPropertyOptional({ example: 75 })
@@ -105,6 +109,7 @@ export class SuperadminPlanCreateDto {
   @Type(() => Number)
   @IsNumber({ allowInfinity: false, allowNaN: false, maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(99999999.99)
   binaryLimitGb?: number;
 
   @ApiProperty({ example: ['Core App', 'Reports'] })

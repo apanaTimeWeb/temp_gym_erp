@@ -2,7 +2,9 @@
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + balanced ledger + outbox + audit).
 // ARCHITECTURE-EXCEPTION: Rule 75 [cohesive transactional payroll+advance+due orchestrator, 312 lines (1.04x ceiling); FIFO helper extracted as settleDueInTx] [2027-06-30]
 
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+
+import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -120,6 +122,7 @@ export class ManagerPayrollAndLedgerOrchestratorService {
             if (!staff) throw new PayrollStaffNotFoundException();
             const amounts = computePayrollAmounts(dto.netPayable ?? dto.amount ?? toNonNegInt(staff.salary_minor), dto.paidAmount ?? 0);
             if (!amounts) throw new PayrollInvalidAmountException();
+            this.assertNotSelfDisbursement(actor, staff.user_id, amounts.paidMinor > 0, 'Managers cannot self-approve or disburse their own payroll.');
             const currency = staff.currency || PAYROLL_LEDGER_LIMITS.DEFAULT_CURRENCY;
             const id = await this.payrollWriteRepo.insertPayroll(session.manager, {
               gymId, branchId, staffId: staff.id, periodMonth: dto.month,
@@ -165,6 +168,14 @@ export class ManagerPayrollAndLedgerOrchestratorService {
             const prevPaid = toNonNegInt(locked.paid_minor);
             const amounts = computePayrollAmounts(dto.netPayable ?? dto.amount ?? prevTotal, dto.paidAmount ?? prevPaid);
             if (!amounts) throw new PayrollInvalidAmountException();
+            if ((locked.status === 'PAID' && amounts.status !== 'PAID') || amounts.paidMinor < prevPaid) {
+              throw new ConflictException({
+                message: 'Paid payroll amounts cannot be reverted or reduced without a reversal workflow.',
+                error: 'CONFLICT',
+                errorCode: 'PAYROLL.PAYMENT.REVERSAL_REQUIRED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const nextMode = mode !== undefined ? mode : locked.payment_mode;
             const parsedPaidAt = dto.paidAt ? new Date(dto.paidAt) : (locked.paid_at ? new Date(locked.paid_at) : new Date());
             const ok = await this.payrollWriteRepo.updatePayroll(session.manager, gymId, branchId, id, {
@@ -215,6 +226,7 @@ export class ManagerPayrollAndLedgerOrchestratorService {
           await this.unitOfWork.execute(ds, async (session) => {
             const staff = await this.payrollWriteRepo.lockActiveStaff(session.manager, gymId, branchId, dto.staffId);
             if (!staff) throw new PayrollStaffNotFoundException();
+            this.assertNotSelfDisbursement(actor, staff.user_id, true, 'Managers cannot self-disburse their own salary advance.');
             const currency = staff.currency || PAYROLL_LEDGER_LIMITS.DEFAULT_CURRENCY;
             const advId = await this.ledgerWriteRepo.insertDisbursedAdvance(session.manager, { gymId, branchId, staffId: staff.id, amountMinor: dto.amount, currency, notes: dto.notes ?? null, paymentMode: mode, referenceCode: dto.referenceNo ?? null, actorId: actor.userId });
             const advAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.STAFF_ADVANCE);
@@ -278,6 +290,12 @@ export class ManagerPayrollAndLedgerOrchestratorService {
     const [payAcc, cashAcc] = await Promise.all([this.ensureAcc(manager, gymId, PAYROLL_LEDGER_ACCOUNTS.STAFF_PAYABLE), this.ensureAcc(manager, gymId, PAYROLL_LEDGER_ACCOUNTS.CASH_BANK)]);
     await this.postPair(manager, gymId, branchId, payAcc, cashAcc, staff.id, null, dto.amount, currency, LEDGER_ENTRY_TYPES.DUE_PAID, 'STAFF_DUE', dueId, mode, dto.notes ?? 'Staff due settled');
     await this.emitAudit(manager, actor, gymId, branchId, requestId, MANAGER_PAYROLL_LEDGER_EVENTS.DUE_PAID, 'staff_dues', dueId, null, { staffId: staff.id, amountMinor: dto.amount, currency });
+  }
+
+  private assertNotSelfDisbursement(actor: AuthenticatedActor, staffUserId: string | null | undefined, hasDisbursement: boolean, message: string): void {
+    if (actor.role === UserRole.MANAGER && hasDisbursement && staffUserId && staffUserId === actor.userId) {
+      throw new ForbiddenException({ message, error: 'FORBIDDEN', errorCode: 'PAYROLL.SELF_APPROVAL.FORBIDDEN', statusCode: HttpStatus.FORBIDDEN });
+    }
   }
 
   private ctx(): { gymId: string; branchId: string; requestId: string } {

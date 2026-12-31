@@ -38,6 +38,7 @@ export function createExpenseRegisterTestHarness(deps: ExpenseRegisterHarnessDep
     deps.tenantDbManager as unknown as TenantDataSourceManagerService,
     deps.unitOfWork as unknown as UnitOfWorkService,
     deps.idempotency as unknown as IdempotencyService,
+    deps.readRepo,
     deps.writeRepo,
     queryService,
   );

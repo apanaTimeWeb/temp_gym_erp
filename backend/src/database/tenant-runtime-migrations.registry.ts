@@ -21,6 +21,7 @@ import { AdminDataExportCreateExportRequestsTable1766479560000 } from '@/backend
 import { AdminDataExportAddRequestMetadataAndConstraints1766482020000 } from '@/backend-admin/admin-modules/admin-data-export/data-export-requests/requests-migrations/1766482020000-AdminDataExport-AddRequestMetadataAndConstraints';
 import { AdminFinanceExpensesCreateExpensesTable1766479020000 } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-migrations/1766479020000-AdminFinanceExpenses-CreateExpensesTable';
 import { AdminFinanceExpensesAddExpenseMetadataAndConstraints1766481480000 } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-migrations/1766481480000-AdminFinanceExpenses-AddExpenseMetadataAndConstraints';
+import { AdminFinanceExpensesAddAmountGtZeroCheck1766483580000 } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-migrations/1766483580000-AdminFinanceExpenses-AddAmountGtZeroCheck';
 import { AdminFinancePaymentsCreatePaymentTables1766478960000 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1766478960000-AdminFinancePayments-CreatePaymentTables';
 import { AdminFinancePaymentsAddInvoiceAndMetadataColumns1766481420000 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1766481420000-AdminFinancePayments-AddInvoiceAndMetadataColumns';
 import { AdminFinancePaymentsAddSubscriptionAndPlanColumns1766482320000 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1766482320000-AdminFinancePayments-AddSubscriptionAndPlanColumns';
@@ -66,6 +67,7 @@ import { ManagerMaintenanceCreateMaintenanceTable1766479920000 } from '@/backend
 import { ManagerMaintenanceAddVendorCostAndResolution1766482620000 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-migrations/1766482620000-ManagerMaintenance-AddVendorCostAndResolution';
 import { ManagerMembershipLifecycleCreateSubTables1766479680000 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-migrations/1766479680000-ManagerMembershipLifecycle-CreateSubTables';
 import { ManagerMembershipLifecycleAddFreezeAndChangeReqColumns1766482800000 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-migrations/1766482800000-ManagerMembershipLifecycle-AddFreezeAndChangeReqColumns';
+import { ManagerMembershipLifecycleAddPaidLteTotalCheck1766483520000 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-migrations/1766483520000-ManagerMembershipLifecycle-AddPaidLteTotalCheck';
 import { ManagerReferralsCreateReferralsTable1766479980000 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-migrations/1766479980000-ManagerReferrals-CreateReferralsTable';
 import { ManagerReferralsAddStatusRewardAndAuditColumns1766482860000 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-migrations/1766482860000-ManagerReferrals-AddStatusRewardAndAuditColumns';
 import { ManagerStoreOrdersCreateOrdersTables1766480160000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-migrations/1766480160000-ManagerStoreOrders-CreateOrdersTables';
@@ -92,7 +94,7 @@ import { TrainerLeavesCreateLeaveRequestsTable1766480700000 } from '@/backend-tr
 import { TrainerAvailCreateAvailabilityTable1766480760000 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-migrations/1766480760000-TrainerAvail-CreateAvailabilityTable';
 
 /**
- * Authoritative host-level ordered TENANT_DB migrations registry (88 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered TENANT_DB migrations registry (90 migrations total; ZERO globs — Rule 24A).
  */
 export const TENANT_RUNTIME_MIGRATIONS = [
   ...CORE_TENANT_MIGRATIONS,
@@ -183,4 +185,6 @@ export const TENANT_RUNTIME_MIGRATIONS = [
   ManagerCommChurnRecoveryCreateWinBackOutreachTable1766483340000,
   ManagerCommComposeCreateManagerCampaignsTable1766483400000,
   TrainerAccountProfileCreateTrainerProfilesTable1766483460000,
+  ManagerMembershipLifecycleAddPaidLteTotalCheck1766483520000,
+  AdminFinanceExpensesAddAmountGtZeroCheck1766483580000,
 ] as const;

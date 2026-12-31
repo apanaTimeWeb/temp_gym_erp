@@ -94,18 +94,28 @@ export class ManagerAttendanceTrackingLookupRepository {
     return this.withRunner(async (q) => extractReturningRows<RawStaffSnapshotRow>(await q(sql, params)));
   }
 
-  async findActiveMemberOwner(manager: EntityManager, gymId: string, memberId: string): Promise<SubjectOwnerRow | null> {
+  async findActiveMemberOwner(manager: EntityManager, gymId: string, memberId: string, branchId: string): Promise<SubjectOwnerRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "branch_id", "full_name" FROM "members" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
-      [gymId, memberId],
+      `SELECT "id", "branch_id", "full_name", "status"::text AS "status" FROM "members" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [gymId, memberId, branchId],
     );
     return extractReturningRows<SubjectOwnerRow>(raw)[0] ?? null;
   }
 
-  async findActiveStaffOwner(manager: EntityManager, gymId: string, staffId: string): Promise<SubjectOwnerRow | null> {
+  async findActiveStaffOwner(manager: EntityManager, gymId: string, staffId: string, branchId: string): Promise<SubjectOwnerRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "primary_branch_id" AS "branch_id", "full_name", "role_code" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
-      [gymId, staffId],
+      `SELECT s."id", s."primary_branch_id" AS "branch_id", s."full_name", s."role_code"
+       FROM "staff" s
+       WHERE s."gym_id" = $1::uuid AND s."id" = $2::uuid AND s."deleted_at" IS NULL
+         AND (
+           s."primary_branch_id" = $3::uuid
+           OR EXISTS (
+             SELECT 1 FROM "branch_staff" bs
+             WHERE bs."gym_id" = $1::uuid AND bs."staff_id" = s."id" AND bs."branch_id" = $3::uuid AND bs."deleted_at" IS NULL
+           )
+         )
+       LIMIT 1`,
+      [gymId, staffId, branchId],
     );
     return extractReturningRows<SubjectOwnerRow>(raw)[0] ?? null;
   }

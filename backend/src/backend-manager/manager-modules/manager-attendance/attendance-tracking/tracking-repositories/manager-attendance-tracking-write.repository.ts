@@ -40,13 +40,13 @@ export interface InsertAttendanceInput {
 
 @Injectable()
 export class ManagerAttendanceTrackingWriteRepository {
-  async lockRecordById(manager: EntityManager, gymId: string, id: string): Promise<LockedAttendanceRow | null> {
+  async lockRecordById(manager: EntityManager, gymId: string, branchId: string, id: string): Promise<LockedAttendanceRow | null> {
     const raw: unknown = await manager.query(
       `SELECT "id", "branch_id", "subject_type", "subject_id", "status", "check_in_at", "check_out_at"
        FROM "attendance_records"
-       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL
+       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL
        FOR UPDATE`,
-      [gymId, id],
+      [gymId, branchId, id],
     );
     return extractReturningRows<LockedAttendanceRow>(raw)[0] ?? null;
   }
@@ -71,13 +71,13 @@ export class ManagerAttendanceTrackingWriteRepository {
     return extractReturningRows<{ id: string }>(raw)[0]?.id ?? '';
   }
 
-  async checkOutRecordById(manager: EntityManager, gymId: string, id: string): Promise<number> {
+  async checkOutRecordById(manager: EntityManager, gymId: string, branchId: string, id: string): Promise<number> {
     const raw: unknown = await manager.query(
       `UPDATE "attendance_records"
        SET "check_out_at" = GREATEST(COALESCE("check_in_at", now()), now()), "updated_at" = now()
-       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL AND "check_out_at" IS NULL
+       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL AND "check_out_at" IS NULL
        RETURNING "id"`,
-      [gymId, id],
+      [gymId, branchId, id],
     );
     return extractReturningRows<{ id: string }>(raw).length;
   }

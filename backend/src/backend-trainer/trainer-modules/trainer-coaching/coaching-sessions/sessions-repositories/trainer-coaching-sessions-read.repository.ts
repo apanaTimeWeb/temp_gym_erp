@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
+import type { EntityManager } from 'typeorm';
 import type {
   RawTrainerSessionMemberRow,
   RawTrainerSessionRow,
@@ -83,13 +84,14 @@ export class TrainerSessionReadRepository {
     startUtc: Date,
     durationMinutes: number,
     excludeId?: string,
+    manager?: EntityManager,
   ): Promise<boolean> {
     const endUtc = new Date(startUtc.getTime() + durationMinutes * 60_000);
     const values: unknown[] = [gymId, trainerStaffId, startUtc.toISOString(), endUtc.toISOString()];
     const excludeSql = excludeId ? ` AND "id" <> $5::uuid` : '';
     if (excludeId) values.push(excludeId);
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows = (await ds.manager.query(
+    const runner = manager ?? (await this.tenantDbManager.getCurrentTenantDataSource()).manager;
+    const rows = (await runner.query(
       `SELECT 1 FROM "coaching_sessions"
        WHERE "gym_id" = $1::uuid
          AND "trainer_staff_id" = $2::uuid

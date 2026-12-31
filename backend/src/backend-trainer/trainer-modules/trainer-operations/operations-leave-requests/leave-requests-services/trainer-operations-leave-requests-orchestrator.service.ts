@@ -3,6 +3,8 @@
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
+
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
@@ -66,14 +68,19 @@ export class TrainerLeaveOrchestratorService {
         const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
         if (!staff) throw new TrainerLeaveStaffMissingException();
         const { startDate, endDate, totalDays } = validateAndComputeLeaveRange(dto.startDate, dto.endDate);
+        const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+        if (startDate < today && !String(dto.leaveType ?? '').toUpperCase().includes('SICK')) {
+          throw new TrainerLeaveInvalidDateRangeException('Leave startDate cannot be in the past except for Sick Leave.');
+        }
         const sanitizedReason = sanitizeLeaveReason(dto.reason);
         if (sanitizedReason.length < TRAINER_LEAVE_MIN_REASON_LEN) {
           throw new TrainerLeaveInvalidDateRangeException('Reason must contain at least 5 visible characters.');
         }
-        const overlaps = await this.readRepo.hasOverlappingLeave(gymId, staff.id, startDate, endDate);
-        if (overlaps) throw new TrainerLeaveOverlapException();
         const branchId = branchIdFromJwt ?? staff.primary_branch_id;
         const wire = await this.unitOfWork.execute(dataSource, async (session) => {
+          await this.writeRepo.lockTrainerStaffRow(session.manager, gymId, staff.id);
+          const overlaps = await this.readRepo.hasOverlappingLeave(gymId, staff.id, startDate, endDate, session.manager);
+          if (overlaps) throw new TrainerLeaveOverlapException();
           const inserted = await this.writeRepo.insertLeave(session.manager, {
             gymId,
             branchId,

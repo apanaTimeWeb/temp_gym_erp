@@ -51,7 +51,13 @@ export async function createAuthLoginTestHarness(overrides: {
         provide: AppConfigService,
         useValue: { get: (key: string) => CONFIG_VALUES[key] },
       },
-      { provide: AuthLoginReadRepository, useValue: overrides.readRepo },
+      {
+        provide: AuthLoginReadRepository,
+        useValue: {
+          isTenantGymActive: async () => true,
+          ...overrides.readRepo,
+        },
+      },
       { provide: AuthLoginWriteRepository, useValue: overrides.writeRepo },
       { provide: AuthLoginLockoutService, useValue: overrides.lockoutService },
       { provide: IdempotencyService, useValue: overrides.idempotency ?? defaultIdempotency },

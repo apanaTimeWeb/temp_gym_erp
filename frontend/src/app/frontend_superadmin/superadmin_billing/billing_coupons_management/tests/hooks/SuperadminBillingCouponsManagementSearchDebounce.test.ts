@@ -18,7 +18,7 @@ describe('useSuperadminBillingCouponsManagementSearchDebounce', () => {
     act(() => vi.advanceTimersByTime(299));
     expect(setParam).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1));
-    expect(setParam.mock.calls).toEqual([['search', 'launch'], ['page', '1']]);
+    expect(setParam).toHaveBeenCalledWith({ search: 'launch', page: '1' });
   });
 
   it('cancels a stale pending commit when URL search changes externally', () => {

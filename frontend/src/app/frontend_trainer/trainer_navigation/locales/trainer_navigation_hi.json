@@ -80,6 +80,8 @@
     "TEXT_NEXT_PAGE": "अगला पृष्ठ",
     "TEXT_ACCESS_DENIED": "पहुंच अस्वीकृत",
     "TEXT_YOUR_ACCOUNT_DOES_NOT_HAVE_PERMISSION_TO_0555D1E8": "आपके खाते को Trainer workspace तक पहुँचने की अनुमति नहीं है।",
+    "TEXT_CHECKING_SESSION": "आपका सत्र सत्यापित किया जा रहा है...",
+    "TEXT_BACK_TO_SIGN_IN": "साइन इन पर वापस जाएँ",
     "TEXT_SOMETHING_WENT_WRONG": "कुछ गलत हुआ",
     "TEXT_THIS_SECTION_COULD_NOT_BE_LOADED_YOU_CAN_AB1ACB89": "यह सेक्शन लोड नहीं हो सका। आप पेज छोड़े बिना फिर प्रयास कर सकते हैं।",
     "TEXT_RETRY": "फिर प्रयास करें",

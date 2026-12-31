@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import {
   PAYROLL_LIMITS,
@@ -27,11 +27,11 @@ export class CreatePayrollDto {
   month!: string;
 
   @ApiProperty({ minimum: 0, description: 'Total payroll amount in integer minor units.' })
-  @IsInt() @Min(0)
+  @IsInt() @Min(0) @Max(2147483647)
   amount!: number;
 
   @ApiPropertyOptional({ minimum: 0, default: 0, description: 'Initial paid amount in integer minor units.' })
-  @IsOptional() @IsInt() @Min(0)
+  @IsOptional() @IsInt() @Min(0) @Max(2147483647)
   paidAmount?: number;
 
   @ApiPropertyOptional({ example: 'INR', default: 'INR' })
@@ -58,11 +58,11 @@ export class UpdatePayrollDto {
   staffId?: string;
 
   @ApiPropertyOptional({ minimum: 0 })
-  @IsOptional() @IsInt() @Min(0)
+  @IsOptional() @IsInt() @Min(0) @Max(2147483647)
   amount?: number;
 
   @ApiPropertyOptional({ minimum: 0 })
-  @IsOptional() @IsInt() @Min(0)
+  @IsOptional() @IsInt() @Min(0) @Max(2147483647)
   paidAmount?: number;
 
   @ApiPropertyOptional({ enum: PayrollPaymentMode })

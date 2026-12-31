@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Shared SQL column projections, WHERE filter builder, and transactional outbox/audit helpers for billing-invoices-management (Rules 30, 50, 70).
 // FLOW: Invoice Read/Write repositories -> shared safe parameterized helpers.
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive SQL projection + filter + 23505 returning helper within 1.5x cap] [2027-06-30]
+
+import { ConflictException, HttpStatus } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -95,11 +99,26 @@ export async function execInvoiceReturningOne(
     const raw: unknown = await manager.query(sql, params);
     return extractReturningRows<RawPlatformInvoiceRow>(raw)[0];
   } catch (error: unknown) {
-    const code =
-      typeof error === 'object' && error !== null && 'code' in error
-        ? String((error as { code?: unknown }).code)
-        : '';
+    const errObj = typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
+    const driverErr =
+      typeof errObj.driverError === 'object' && errObj.driverError !== null
+        ? (errObj.driverError as Record<string, unknown>)
+        : {};
+    const code = String(driverErr.code ?? errObj.code ?? '');
+    const constraint = String(driverErr.constraint ?? errObj.constraint ?? '');
+    const message = String(errObj.message ?? '');
     if (code === '23505') {
+      if (
+        constraint === 'UQ_plat_saas_inv_ref_norm' ||
+        message.includes('UQ_plat_saas_inv_ref_norm')
+      ) {
+        throw new ConflictException({
+          message: 'A payment with this reference/UTR number already exists.',
+          error: ERROR_CATEGORIES.CONFLICT,
+          errorCode: 'INVOICE.PAYMENT.DUPLICATE_REFERENCE',
+          statusCode: HttpStatus.CONFLICT,
+        });
+      }
       throw new SuperadminInvoiceConflictException('Invoice number already exists.');
     }
     throw error;

@@ -41,9 +41,9 @@ export class AdminProfileInvalidPhoneException extends BadRequestException {
   }
 }
 
-export class AdminProfileInvalidPasswordException extends BadRequestException {
+export class AdminProfileInvalidPasswordException extends UnauthorizedException {
   constructor() {
-    super(err(ADMIN_PROFILE_MESSAGES.ERR_INVALID_PASSWORD, ERROR_CATEGORIES.VALIDATION_ERROR, ADMIN_PROFILE_ERROR_CODES.INVALID_PASSWORD, HttpStatus.BAD_REQUEST));
+    super(err(ADMIN_PROFILE_MESSAGES.ERR_INVALID_PASSWORD, ERROR_CATEGORIES.UNAUTHORIZED, ADMIN_PROFILE_ERROR_CODES.INVALID_PASSWORD, HttpStatus.UNAUTHORIZED));
   }
 }
 

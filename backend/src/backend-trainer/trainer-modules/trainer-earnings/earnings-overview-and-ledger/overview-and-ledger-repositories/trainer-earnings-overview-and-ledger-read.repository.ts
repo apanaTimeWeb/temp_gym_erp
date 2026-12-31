@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
+import type { EntityManager } from 'typeorm';
 import type {
   TrainerEarningsSortDirection,
   TrainerEarningsSortField,
@@ -146,9 +147,9 @@ export class TrainerEarningsReadRepository {
   }
 
   /** Checks whether trainer already has an open PENDING salary advance request. */
-  async hasPendingAdvanceRequest(gymId: string, staffId: string): Promise<boolean> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows = (await ds.manager.query(
+  async hasPendingAdvanceRequest(gymId: string, staffId: string, manager?: EntityManager): Promise<boolean> {
+    const runner = manager ?? (await this.tenantDbManager.getCurrentTenantDataSource()).manager;
+    const rows = (await runner.query(
       `SELECT 1 FROM "salary_advances"
        WHERE "gym_id" = $1::uuid AND "staff_id" = $2::uuid
          AND "status" = 'PENDING'::salary_advances_status_enum AND "deleted_at" IS NULL

@@ -16,6 +16,7 @@ import { useAdminPlansMutations } from '@/app/frontend_admin/admin_billing/billi
 import { AdminPlansApi } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/api/admin_billing_plans_catalog_api';
 import type { AdminPlansQueryTenantScope, Plan, PlanFormValues, PlansContextType } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/types/AdminBillingPlansCatalogTypes';
 import { EMPTY_PLAN_FORM, PLANS_ITEMS_PER_PAGE, TIERS } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/constants/admin_billing_plans_catalog.constants';
+import { adminPlansMajorToMinor, adminPlansMinorToMajor } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogCurrencyUnits';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/hooks/useAdminBillingPlansCatalogConfirm';
 
 /** @description useAdminPlansLogic: Custom hook encapsulating all business logic, state, and API interactions for the Plans module. */
@@ -88,10 +89,11 @@ export function useAdminPlansLogic(): PlansContextType {
     const resolvedTier = (TIERS as readonly string[]).includes(p.tier) ? (p.tier as PlanFormValues['tier']) : 'Gold';
     setForm({
       name: p.name, tier: resolvedTier,
-      price1Month: String(p.price1Month), price3Month: String(p.price3Month),
-      price6Month: String(p.price6Month), price12Month: String(p.price12Month), priceCustom: String(p.priceCustom ?? 0),
+      price1Month: String(adminPlansMinorToMajor(p.price1Month)), price3Month: String(adminPlansMinorToMajor(p.price3Month)),
+      price6Month: String(adminPlansMinorToMajor(p.price6Month)), price12Month: String(adminPlansMinorToMajor(p.price12Month)),
+      priceCustom: String(adminPlansMinorToMajor(p.priceCustom ?? 0)),
       features: p.features.join('\n'), freezeAllowed: Boolean(p.freezeAllowed),
-      joiningFee: p.joiningFee !== undefined ? String(p.joiningFee) : '',
+      joiningFee: p.joiningFee !== undefined ? String(adminPlansMinorToMajor(p.joiningFee)) : '',
       ptSessionsIncluded: p.ptSessionsIncluded !== undefined ? String(p.ptSessionsIncluded) : '',
       taxRate: p.taxRate !== undefined ? String(p.taxRate) : '',
     });
@@ -109,12 +111,13 @@ export function useAdminPlansLogic(): PlansContextType {
   const savePlan = useCallback(async (data: PlanFormValues, onValidationError?: (error: unknown) => void) => runSingleFlight(async () => {
     const payload: Partial<Plan> & { priceCustom?: number } = {
       name: data.name, tier: data.tier,
-      price1Month: Number(data.price1Month), price3Month: Number(data.price3Month),
-      price6Month: Number(data.price6Month), price12Month: Number(data.price12Month), priceCustom: Number(data.priceCustom),
+      price1Month: adminPlansMajorToMinor(Number(data.price1Month)), price3Month: adminPlansMajorToMinor(Number(data.price3Month)),
+      price6Month: adminPlansMajorToMinor(Number(data.price6Month)), price12Month: adminPlansMajorToMinor(Number(data.price12Month)),
+      priceCustom: data.priceCustom && data.priceCustom.trim() !== '' ? adminPlansMajorToMinor(Number(data.priceCustom)) : 0,
       ...(editId ? {} : { isActive: true }),
       features: data.features.split('\n').map((s: string) => s.trim()).filter(Boolean),
       ...(data.freezeAllowed !== undefined ? { freezeAllowed: Boolean(data.freezeAllowed) } : {}),
-      ...(data.joiningFee ? { joiningFee: Number(data.joiningFee) } : {}),
+      ...(data.joiningFee && data.joiningFee.trim() !== '' ? { joiningFee: adminPlansMajorToMinor(Number(data.joiningFee)) } : {}),
       ...(data.ptSessionsIncluded ? { ptSessionsIncluded: Number(data.ptSessionsIncluded) } : {}),
       ...(data.taxRate ? { taxRate: Number(data.taxRate) } : {}),
     };

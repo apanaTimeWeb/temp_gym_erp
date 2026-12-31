@@ -19,6 +19,7 @@ export interface RawMemberAttendanceMemberRow {
   branch_id: string;
   full_name: string;
   phone: string;
+  status?: string;
   is_assigned: boolean;
 }
 

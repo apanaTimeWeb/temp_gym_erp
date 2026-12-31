@@ -11,6 +11,7 @@ import { useSuperadminAffiliatesManagementPage } from '@/app/frontend_superadmin
 
 let params: Record<string, string> = {};
 const setParamMock = vi.fn();
+const setParamsMock = vi.fn();
 
 vi.mock('next-intl', () => ({ useTranslations: vi.fn(() => (key: string) => key) }));
 vi.mock('next/navigation', () => ({
@@ -24,6 +25,10 @@ vi.mock('@/hooks/useUrlState', () => ({
     setParam: (key: string, value: string) => {
       params[key] = value;
       setParamMock(key, value);
+    },
+    setParams: (updates: Record<string, string>) => {
+      Object.assign(params, updates);
+      setParamsMock(updates);
     },
   })),
 }));
@@ -132,8 +137,7 @@ describe('useSuperadminAffiliatesManagementPage', () => {
     act(() => {
       result.current.setPageLimit(25);
     });
-    expect(setParamMock).toHaveBeenCalledWith('limit', '25');
-    expect(setParamMock).toHaveBeenCalledWith('page', '1');
+    expect(setParamsMock).toHaveBeenCalledWith({ limit: '25', page: '1' });
   });
 
   it('surfaces API errors as query error state', async () => {

@@ -27,6 +27,7 @@ vi.mock('@/hooks/useUrlState', () => ({
     useUrlState: vi.fn(() => ({
         getParam: (_key: string, fallback: string) => fallback,
         setParam: vi.fn(),
+        setParams: vi.fn(),
     })),
 }));
 

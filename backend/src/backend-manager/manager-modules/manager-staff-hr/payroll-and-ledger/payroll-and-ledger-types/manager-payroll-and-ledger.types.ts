@@ -76,6 +76,7 @@ export interface PayrollRawRow {
 
 export interface StaffBasicRow {
   id: string;
+  user_id?: string | null;
   full_name: string;
   role_code: string;
   salary_minor: number | string;

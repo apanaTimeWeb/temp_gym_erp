@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Global NestJS InfrastructureModule wiring runtime DB, Redis, BullMQ, S3, encryption, metrics, and outbox.
 // FLOW: AppModule imports CoreModule + InfrastructureModule -> registers readiness checks on HealthController.
+// ARCHITECTURE-EXCEPTION: Rule 75 [global infrastructure DI bootstrap + session/tenant resolvers within 1.5x cap] [2027-06-30]
 
 import { Global, Module, OnModuleInit } from '@nestjs/common';
 
@@ -105,13 +106,13 @@ export class InfrastructureModule implements OnModuleInit {
       }
     });
     this.jwtAuthGuard.registerTenantDbResolver(
-      async (gymId: string): Promise<string | undefined> => {
+      async (gymId: string, allowInactiveStatus = false): Promise<string | undefined> => {
         try {
           const ds = await this.masterDb.getDataSource();
-          const rows = (await ds.query(
-            `SELECT db_name FROM public.platform_gyms WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-            [gymId],
-          )) as Array<{ db_name?: unknown }>;
+          const sql = allowInactiveStatus
+            ? `SELECT db_name FROM public.platform_gyms WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`
+            : `SELECT db_name FROM public.platform_gyms WHERE id = $1::uuid AND deleted_at IS NULL AND access_status = 'ACTIVE' AND subscription_state IN ('ACTIVE', 'TRIAL') LIMIT 1`;
+          const rows = (await ds.query(sql, [gymId])) as Array<{ db_name?: unknown }>;
           const dbName = rows[0]?.db_name;
           return typeof dbName === 'string' && /^[a-z][a-z0-9_]{2,62}$/.test(dbName)
             ? dbName

@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Atomic orchestrator for staff create/update/soft-delete with AES-256-GCM KYC encryption & redaction (Rules 8, 53, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService(redacted payload) -> UnitOfWork(TX + outbox + audit).
 
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
+
+import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -41,6 +43,9 @@ import type {
 import type { StaffWire } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-types/manager-staff-directory.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
+const FORBIDDEN_MANAGER_ASSIGN_ROLES = new Set(['SUPERADMIN', 'SUPER_ADMIN', 'PLATFORM_ADMIN', 'ADMIN']);
+const SAFE_STAFF_ROLE_PATTERN = /^[A-Z][A-Z0-9 _-]{1,39}$/;
+
 type ApiBody<T> = { success: true; message: string; data: T; requestId: string };
 
 /** Coordinates staff CRUD with Rule 53 AES-256-GCM encryption and zero plaintext KYC leakage. */
@@ -56,9 +61,52 @@ export class ManagerStaffDirectoryOrchestratorService {
     private readonly encryption: AesEncryptionService,
     private readonly readRepo: ManagerStaffDirectoryReadRepository,
     private readonly writeRepo: ManagerStaffDirectoryWriteRepository,
+    @Optional() private readonly masterDb?: MasterDataSourceProvider,
   ) {}
 
+  private async assertStaffQuotaAvailable(gymId: string): Promise<void> {
+    if (!this.masterDb) return;
+    const mds = await this.masterDb.getDataSource();
+    const limitRows = (await mds.query(
+      `SELECT p."max_staff"
+       FROM "platform_saas_subscriptions" s
+       JOIN "platform_saas_plans" p ON p."id" = s."plan_id" AND p."deleted_at" IS NULL
+       WHERE s."gym_id" = $1::uuid AND s."deleted_at" IS NULL AND s."status" IN ('ACTIVE','TRIAL','PAST_DUE')
+       ORDER BY s."expires_at" DESC NULLS LAST, s."created_at" DESC
+       LIMIT 1`,
+      [gymId],
+    )) as Array<{ max_staff?: number | null }>;
+    let maxStaff = limitRows[0]?.max_staff;
+    if (maxStaff === undefined) {
+      const labelRows = (await mds.query(
+        `SELECT p."max_staff"
+         FROM "platform_gyms" g
+         JOIN "platform_saas_plans" p ON (p."id"::text = g."plan_label" OR UPPER(p."code") = UPPER(g."plan_label") OR UPPER(p."name") = UPPER(g."plan_label")) AND p."deleted_at" IS NULL
+         WHERE g."id" = $1::uuid AND g."deleted_at" IS NULL
+         LIMIT 1`,
+        [gymId],
+      )) as Array<{ max_staff?: number | null }>;
+      maxStaff = labelRows[0]?.max_staff;
+    }
+    if (!maxStaff || maxStaff <= 0) return;
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const countRows = (await ds.query(
+      `SELECT COUNT(*)::int AS "c" FROM "staff" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    )) as Array<{ c?: number | string }>;
+    const current = Number(countRows[0]?.c ?? 0);
+    if (current >= maxStaff) {
+      throw new ConflictException({
+        message: `Staff quota exceeded for current plan (${current}/${maxStaff}).`,
+        error: 'CONFLICT',
+        errorCode: 'STAFF.QUOTA.EXCEEDED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+  }
+
   async createStaff(actor: AuthenticatedActor, dto: CreateStaffDto, idempotencyKey?: string): Promise<IdempotencyResult<ApiBody<StaffWire>>> {
+    const normalizedRole = this.assertAssignableStaffRole(dto.role);
     const phone = normalizePhone(dto.phone);
     if (!phone) throw new StaffDirInvalidPhoneException();
     const { gymId, branchId, requestId } = this.ctx();
@@ -68,10 +116,11 @@ export class ManagerStaffDirectoryOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: 'POST /api/v1/manager/hr/staff', idempotencyKey, payload: redactedPayload },
       async () => {
         try {
+          await this.assertStaffQuotaAvailable(gymId);
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const id = await this.writeRepo.insertStaffWithBranchLink(session.manager, {
               gymId, branchId, employeeCode: generateEmployeeCode(), fullName: dto.name.trim(),
-              email: dto.email.trim().toLowerCase(), phone, roleCode: dto.role.trim().toUpperCase(),
+              email: dto.email.trim().toLowerCase(), phone, roleCode: normalizedRole,
               gender: normalizeGenderDb(dto.gender), address: dto.address?.trim() ?? null, department: dto.department?.trim() ?? null,
               salaryMinor: dto.salary ?? 0, currency: STAFF_DIR_LIMITS.DEFAULT_CURRENCY,
               salaryType: normalizeSalaryTypeDb(dto.salaryType), paymentCycle: dto.paymentCycle ?? 'Monthly',
@@ -105,6 +154,7 @@ export class ManagerStaffDirectoryOrchestratorService {
 
   async updateStaff(actor: AuthenticatedActor, id: string, dto: UpdateStaffDto, idempotencyKey?: string): Promise<IdempotencyResult<ApiBody<StaffWire>>> {
     if (!STAFF_DIR_PATTERNS.UUID.test(id)) throw new StaffDirInvalidIdException();
+    const normalizedRole = dto.role !== undefined ? this.assertAssignableStaffRole(dto.role) : undefined;
     const normPhone = dto.phone !== undefined ? normalizePhone(dto.phone) : undefined;
     if (dto.phone !== undefined && !normPhone) throw new StaffDirInvalidPhoneException();
     const { gymId, branchId, requestId } = this.ctx();
@@ -114,6 +164,7 @@ export class ManagerStaffDirectoryOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: `PATCH /api/v1/manager/hr/staff/${id}`, idempotencyKey, payload: redactedPayload },
       async () => {
         try {
+          await this.assertStaffQuotaAvailable(gymId);
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new StaffDirNotFoundException();
@@ -121,7 +172,7 @@ export class ManagerStaffDirectoryOrchestratorService {
             if (dto.name !== undefined) patch.full_name = dto.name.trim();
             if (dto.email !== undefined) patch.email = dto.email.trim().toLowerCase();
             if (normPhone !== undefined) patch.phone = normPhone;
-            if (dto.role !== undefined) patch.role_code = dto.role.trim().toUpperCase();
+            if (normalizedRole !== undefined) patch.role_code = normalizedRole;
             if (dto.gender !== undefined) patch.gender = normalizeGenderDb(dto.gender);
             if (dto.address !== undefined) patch.address = dto.address.trim();
             if (dto.department !== undefined) patch.department = dto.department.trim();
@@ -169,6 +220,14 @@ export class ManagerStaffDirectoryOrchestratorService {
           await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new StaffDirNotFoundException();
+            if (locked.user_id && locked.user_id === actor.userId) {
+              throw new ConflictException({
+                message: 'You cannot delete your own linked staff profile.',
+                error: 'CONFLICT',
+                errorCode: 'STAFF.DIRECTORY.SELF_DELETE_FORBIDDEN',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const ok = await this.writeRepo.softDeleteById(session.manager, gymId, branchId, id);
             if (!ok) throw new StaffDirNotFoundException();
             await this.writeRepo.recordEventAndAudit(session.manager, {
@@ -183,6 +242,27 @@ export class ManagerStaffDirectoryOrchestratorService {
         }
       },
     );
+  }
+
+  private assertAssignableStaffRole(rawRole: string): string {
+    const normalized = rawRole.trim().toUpperCase();
+    if (!SAFE_STAFF_ROLE_PATTERN.test(normalized)) {
+      throw new BadRequestException({
+        message: 'Staff role must be 2 to 40 alphanumeric characters.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'STAFF.DIRECTORY.INVALID_ROLE',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
+    if (FORBIDDEN_MANAGER_ASSIGN_ROLES.has(normalized)) {
+      throw new ForbiddenException({
+        message: 'You do not have permission to assign this privileged role.',
+        error: 'FORBIDDEN',
+        errorCode: 'AUTH.ROLE.FORBIDDEN',
+        statusCode: HttpStatus.FORBIDDEN,
+      });
+    }
+    return normalized;
   }
 
   private ctx(): { gymId: string; branchId: string; requestId: string } {

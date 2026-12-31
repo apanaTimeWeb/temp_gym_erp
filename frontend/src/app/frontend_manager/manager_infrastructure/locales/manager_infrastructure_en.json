@@ -3,6 +3,8 @@
     "COPY_PERMISSION_DENIED_1": "Permission denied",
     "COPY_PERMISSION_DENIED_2": "Permission denied",
     "COPY_CURRENT_ROLE_DOES_NOT_HAVE_ACCESS_MANAGER_WORKSPACE": "Your current role does not have access to this Manager workspace.",
+    "COPY_CHECKING_SESSION": "Verifying your session...",
+    "COPY_BACK_TO_SIGN_IN": "Back to Sign In",
     "errors": {
       "network": "Connection failed. Please check your internet connection.",
       "timeout": "The request timed out. Please try again.",

@@ -19,6 +19,14 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 /** Write repository inserting PENDING advance requests only (ledger_entries posted on admin/manager disbursement). */
 @Injectable()
 export class TrainerEarningsWriteRepository {
+  /** Serializes concurrent pending-advance checks for a trainer inside the active transaction. */
+  async lockTrainerStaffRow(manager: EntityManager, gymId: string, staffId: string): Promise<void> {
+    await manager.query(
+      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid FOR UPDATE`,
+      [gymId, staffId],
+    );
+  }
+
   /** Inserts a PENDING salary advance row in integer minor units + ISO-4217 currency. */
   async insertPendingAdvance(manager: EntityManager, input: InsertSalaryAdvanceInput): Promise<string> {
     const rawResult: unknown = await manager.query(

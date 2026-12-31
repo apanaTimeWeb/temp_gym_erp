@@ -6,6 +6,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -65,4 +66,16 @@ export class SuperadminBackupsUpdateScheduleDto {
   @Min(BACKUPS_DEFAULTS.MIN_RETENTION_DAYS)
   @Max(BACKUPS_DEFAULTS.MAX_RETENTION_DAYS)
   retentionDays!: number;
+}
+
+/** Confirmation payload required by POST /api/v1/superadmin/system-ops/backups/:id/restore (BUG-0313). */
+export class SuperadminBackupsRestoreDto {
+  @ApiProperty({
+    description: 'Explicit confirmation phrase ("RESTORE") required before queuing a destructive restore.',
+    example: 'RESTORE',
+  })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsString()
+  @IsIn(['RESTORE'])
+  confirmationPhrase!: string;
 }

@@ -117,6 +117,7 @@ export interface SubjectOwnerRow {
   readonly branch_id: string;
   readonly full_name: string;
   readonly role_code?: string | null;
+  readonly status?: string | null;
 }
 
 export interface LockedAttendanceRow {

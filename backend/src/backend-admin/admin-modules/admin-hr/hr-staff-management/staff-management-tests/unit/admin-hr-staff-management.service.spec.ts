@@ -140,4 +140,59 @@ describe('HrStaffManagement services security & lifecycle behavior', () => {
     }, HR_HARNESS_IDS.IDEM_KEY)).rejects.toThrow(HrStaffBranchNotFoundException);
     await moduleRef.close();
   });
+
+  it('blocks admin staff creation with 409 HR_STAFF.QUOTA.EXCEEDED at max_staff limit while allowing edits/deactivation (CMP-015 / BUG-0283)', async () => {
+    const { moduleRef, stubs } = await createHrStaffTestModule();
+    const readRepo = moduleRef.get(AdminHrStaffManagementReadRepository);
+    const writeRepo = moduleRef.get(AdminHrStaffManagementWriteRepository);
+    const masterQuery = jest.fn(async (sql: string) => {
+      if (sql.includes('platform_saas_subscriptions')) return [{ max_staff: 2 }];
+      return [];
+    });
+    const tenantQuery = jest.fn(async () => [{ c: 2 }]);
+
+    stubs.tenantDbManager.getCurrentTenantDataSource.mockResolvedValue({ query: tenantQuery });
+    stubs.idempotency.executeOnce.mockImplementation(async (_in, action: () => Promise<unknown>) => ({
+      replayed: false, ...(await (action() as Promise<{ statusCode: number; body: Record<string, unknown> }>)),
+    }));
+    stubs.unitOfWork.execute.mockImplementation(async (_ds, work: (s: unknown) => Promise<unknown>) =>
+      work({ manager: {}, onAfterCommit: jest.fn() }),
+    );
+    const orch = new AdminHrStaffManagementOrchestratorService(
+      stubs.tenantContext as never,
+      stubs.tenantDbManager as never,
+      stubs.unitOfWork as never,
+      stubs.idempotency as never,
+      stubs.encryption as never,
+      stubs.redisCache as never,
+      readRepo,
+      writeRepo,
+      { getDataSource: async () => ({ query: masterQuery }) } as never,
+    );
+
+    const insertSpy = jest.spyOn(writeRepo, 'insertStaff');
+    await expect(
+      orch.createStaff({
+        name: 'Over Quota', email: 'over@example.com', phone: '9876543210', role: 'Trainer',
+        salary: 1000, gender: StaffGender.MALE, primaryBranchId: HR_HARNESS_IDS.BRANCH_A,
+      }, HR_HARNESS_IDS.IDEM_KEY),
+    ).rejects.toMatchObject({
+      status: HttpStatus.CONFLICT,
+      response: expect.objectContaining({ errorCode: 'HR_STAFF.QUOTA.EXCEEDED' }),
+    });
+    expect(insertSpy).not.toHaveBeenCalled();
+
+    // Existing staff updates remain allowed at quota (quota counts non-deleted rows; DELETE frees a seat).
+    jest.spyOn(writeRepo, 'lockActiveById').mockResolvedValue({
+      id: HR_HARNESS_IDS.STAFF_1, gymId: HR_HARNESS_IDS.GYM_A, primaryBranchId: HR_HARNESS_IDS.BRANCH_A,
+      status: StaffStatus.ACTIVE, salaryMinor: 5000000,
+      aadhaarEncrypted: null, bankAccountEncrypted: null, upiIdEncrypted: null, panEncrypted: null,
+    } as StaffEntity);
+    jest.spyOn(writeRepo, 'updateStaff').mockResolvedValue();
+    jest.spyOn(writeRepo, 'recordEventAndAudit').mockResolvedValue();
+    jest.spyOn(readRepo, 'findById').mockResolvedValue(makeRawRow({ status: StaffStatus.INACTIVE }));
+    const edited = await orch.updateStaff(HR_HARNESS_IDS.STAFF_1, { isActive: false }, HR_HARNESS_IDS.IDEM_KEY);
+    expect(edited.statusCode).toBe(HttpStatus.OK);
+    await moduleRef.close();
+  });
 });

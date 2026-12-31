@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent trainer password rotation with constant-time verify and session revocation (Rules 8A.1, 8B, 35, 52, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService(MASTER_DB) -> UnitOfWork(MASTER_DB) -> WriteRepo -> ApiSuccess<null>.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
@@ -122,6 +122,20 @@ export class TrainerAccountSecurityOrchestratorService {
   private assertPasswordConstraints(dto: UpdateTrainerAccountSecurityPasswordDto): void {
     if (dto.confirmPassword !== undefined && dto.confirmPassword !== dto.newPassword) {
       throw new TrainerAccountSecurityPasswordMismatchException();
+    }
+    if (
+      dto.newPassword.length < 8 ||
+      !/[a-z]/.test(dto.newPassword) ||
+      !/[A-Z]/.test(dto.newPassword) ||
+      !/\d/.test(dto.newPassword) ||
+      !/[^A-Za-z0-9]/.test(dto.newPassword)
+    ) {
+      throw new BadRequestException({
+        message: 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'PASSWORD.POLICY.WEAK',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
     }
     if (dto.newPassword === dto.currentPassword) {
       throw new TrainerAccountSecurityPasswordUnchangedException();

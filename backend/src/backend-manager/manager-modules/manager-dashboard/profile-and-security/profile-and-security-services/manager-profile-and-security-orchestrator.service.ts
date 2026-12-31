@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent profile updates and password rotation with session revocation (Rules 8A.1, 8B, 35, 46, 52, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService(MASTER_DB) -> UnitOfWork(MASTER_DB) -> WriteRepo -> QueryService.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { normalizePhone, sanitizePlainText } from '@/core/utils/sanitization.utils';
@@ -142,6 +142,7 @@ export class ManagerProfileAndSecurityOrchestratorService {
         if (dto.newPassword !== dto.confirmPassword) {
           throw new ManagerProfilePasswordMismatchException();
         }
+        this.assertPasswordComplexity(dto.newPassword);
         await this.verifyCurrentPassword(actor.userId, gymId, branchId, dto.currentPassword);
         if (dto.newPassword === dto.currentPassword) {
           throw new ManagerProfilePasswordUnchangedException();
@@ -171,6 +172,23 @@ export class ManagerProfileAndSecurityOrchestratorService {
         };
       },
     );
+  }
+
+  private assertPasswordComplexity(password: string): void {
+    const strong =
+      password.length >= 8 &&
+      /[a-z]/.test(password) &&
+      /[A-Z]/.test(password) &&
+      /\d/.test(password) &&
+      /[^A-Za-z0-9]/.test(password);
+    if (!strong) {
+      throw new BadRequestException({
+        message: 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'PASSWORD.POLICY.WEAK',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
   }
 
   private assertNormalizedBounds(name: string, phone: string): void {

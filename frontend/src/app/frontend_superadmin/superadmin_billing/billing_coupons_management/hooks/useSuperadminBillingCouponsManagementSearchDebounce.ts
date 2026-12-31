@@ -1,8 +1,9 @@
 'use client';
+// DATA FLOW: User search input -> 300ms debounced callback -> atomic setParams({ search, page: '1' }) URL update.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-type SetUrlParam = (key: string, value: string) => void;
+type SetUrlParams = (updates: Record<string, string | null>) => void;
 
 /**
  * Keeps the coupons input responsive while limiting URL/query commits to one per 300 ms.
@@ -10,7 +11,7 @@ type SetUrlParam = (key: string, value: string) => void;
  */
 export function useSuperadminBillingCouponsManagementSearchDebounce(
   committedSearch: string,
-  setParam: SetUrlParam,
+  setParams: SetUrlParams,
 ) {
   const [searchQuery, setSearchQueryState] = useState(committedSearch);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -42,10 +43,9 @@ export function useSuperadminBillingCouponsManagementSearchDebounce(
     timerRef.current = setTimeout(() => {
       timerRef.current = null;
       pendingCommitRef.current = value;
-      setParam('search', value);
-      setParam('page', '1');
+      setParams({ search: value, page: '1' });
     }, 300);
-  }, [committedSearch, setParam]);
+  }, [committedSearch, setParams]);
 
   return { searchQuery, setSearchQuery };
 }

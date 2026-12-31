@@ -6,6 +6,7 @@ import { HttpStatus } from '@nestjs/common';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
+  MembersDirectoryConstraintException,
   MembersDirectoryDuplicateException,
   MembersDirectoryEmptyUpdateException,
   MembersDirectoryInvalidDateRangeException,
@@ -13,6 +14,8 @@ import {
   MembersDirectoryPlanNotFoundException,
   MembersDirectoryQueryFailedException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions';
+import { ManagerMembersDirectoryAssignmentsRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-assignments.repository';
+import { ManagerMembersDirectoryWriteRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-write.repository';
 import { MEMBERS_DIR_SEED_IDS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/fixtures/manager-members-directory-mock-scenarios';
 import {
   createMembersDirectoryTestHarness,
@@ -186,5 +189,184 @@ describe('ManagerMembersDirectory — Service & Controller Unit Tests', () => {
     expect((deps.idempotency.executeOnce.mock.calls[0]?.[0] as { tenantScope: string }).tenantScope).toBe(
       `${MEMBERS_DIR_SEED_IDS.GYM_ID}:${MEMBERS_DIR_SEED_IDS.BRANCH_ID}`,
     );
+  });
+
+  it('posts balanced DEBIT/CREDIT ledger_entries on createMember when paidMinor > 0 (CMP-010 / Rule 119)', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: jest.fn(async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('FROM "member_blacklist_entries"') || sql.includes('FROM "members"') || sql.includes('FROM "staff"')) return [];
+        if (sql.includes('INSERT INTO "members"')) return [{ id: '11111111-1111-4111-8111-111111111111' }];
+        if (sql.includes('INSERT INTO "member_subscriptions"')) return [{ id: '22222222-2222-4222-8222-222222222222' }];
+        if (sql.includes('INSERT INTO "payments"')) return [{ id: '33333333-3333-4333-8333-333333333333' }];
+        if (sql.includes('FROM "ledger_accounts"')) return params[1] === 'ASSET_BANK' ? [{ id: '44444444-4444-4444-8444-444444444444' }] : [{ id: '55555555-5555-4555-8555-555555555555' }];
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn(async () => undefined) })),
+    };
+
+    const repo = new ManagerMembersDirectoryWriteRepository();
+    await repo.createMember(manager as never, {
+      gymId: MEMBERS_DIR_SEED_IDS.GYM_ID,
+      branchId: MEMBERS_DIR_SEED_IDS.BRANCH_ID,
+      actorId: MEMBERS_DIR_SEED_IDS.USER_ID,
+      correlationId: MEMBERS_DIR_SEED_IDS.REQUEST_ID,
+      ipAddress: null,
+      memberCode: 'MEM-LEDGER1',
+      fullName: 'Ledger Member',
+      email: null,
+      phone: '+919876543210',
+      gender: 'MALE',
+      dateOfBirth: null,
+      address: null,
+      aadhaarEncrypted: null,
+      medicalHistory: null,
+      joinedDate: '2026-12-31',
+      status: 'ACTIVE',
+      paidMinor: 150000,
+      dueMinor: 150000,
+      planId: MEMBERS_DIR_SEED_IDS.PLAN_ID,
+      startDate: '2026-12-31',
+      endDate: '2027-01-30',
+      totalMinor: 300000,
+      paymentMethod: 'UPI',
+    });
+
+    const payCall = calls.find((c) => c.sql.includes('INSERT INTO "payments"'));
+    expect(payCall?.params[3]).toBe('22222222-2222-4222-8222-222222222222');
+    const ledgerCall = calls.find((c) => c.sql.includes('INSERT INTO "ledger_entries"'));
+    expect(ledgerCall).toBeDefined();
+    expect(ledgerCall?.sql).toContain(`'DEBIT'::"ledger_entry_direction_enum"`);
+    expect(ledgerCall?.sql).toContain(`'CREDIT'::"ledger_entry_direction_enum"`);
+    expect(ledgerCall?.params).toEqual(expect.arrayContaining(['150000', '33333333-3333-4333-8333-333333333333', 'UPI']));
+  });
+
+  it('posts balanced DEBIT/CREDIT ledger_entries on renewMember when paidMinor > 0 (Rule 119)', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: jest.fn(async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('SELECT "status", "cached_due_minor"')) {
+          return [{ status: 'ACTIVE', cached_due_minor: 50000, cached_paid_minor: 100000 }];
+        }
+        if (sql.includes('INSERT INTO "member_subscriptions"')) return [{ id: '22222222-2222-4222-8222-222222222229' }];
+        if (sql.includes('INSERT INTO "payments"')) return [{ id: '33333333-3333-4333-8333-333333333339' }];
+        if (sql.includes('FROM "ledger_accounts"')) return params[1] === 'ASSET_CASH' ? [{ id: '44444444-4444-4444-8444-444444444449' }] : [{ id: '55555555-5555-4555-8555-555555555559' }];
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn(async () => undefined) })),
+    };
+
+    const repo = new ManagerMembersDirectoryWriteRepository();
+    await repo.renewMember(
+      manager as never,
+      {
+        gymId: MEMBERS_DIR_SEED_IDS.GYM_ID,
+        branchId: MEMBERS_DIR_SEED_IDS.BRANCH_ID,
+        actorId: MEMBERS_DIR_SEED_IDS.USER_ID,
+        correlationId: MEMBERS_DIR_SEED_IDS.REQUEST_ID,
+        ipAddress: null,
+      },
+      {
+        memberId: MEMBERS_DIR_SEED_IDS.MEMBER_ID,
+        planId: MEMBERS_DIR_SEED_IDS.PLAN_ID,
+        totalMinor: 300000,
+        paidMinor: 200000,
+        paymentMethod: 'CASH',
+        startDate: '2026-12-31',
+        endDate: '2027-01-30',
+      },
+    );
+
+    const payCall = calls.find((c) => c.sql.includes('INSERT INTO "payments"'));
+    expect(payCall?.params[3]).toBe('22222222-2222-4222-8222-222222222229');
+    const ledgerCall = calls.find((c) => c.sql.includes('INSERT INTO "ledger_entries"'));
+    expect(ledgerCall).toBeDefined();
+    expect(ledgerCall?.sql).toContain(`'DEBIT'::"ledger_entry_direction_enum"`);
+    expect(ledgerCall?.sql).toContain(`'CREDIT'::"ledger_entry_direction_enum"`);
+    expect(ledgerCall?.params).toEqual(expect.arrayContaining(['200000', '33333333-3333-4333-8333-333333333339', 'CASH']));
+  });
+
+  it('posts balanced DEBIT/CREDIT ledger_entries on recordPayment (Rule 119)', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: jest.fn(async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('SELECT "id", "cached_due_minor"')) {
+          return [{ id: MEMBERS_DIR_SEED_IDS.MEMBER_ID, cached_due_minor: 150000, cached_paid_minor: 50000 }];
+        }
+        if (sql.includes('INSERT INTO "payments"')) return [{ id: '33333333-3333-4333-8333-333333333340', amount_minor: 75000 }];
+        if (sql.includes('FROM "ledger_accounts"')) return params[1] === 'ASSET_CASH' ? [{ id: '44444444-4444-4444-8444-444444444440' }] : [{ id: '55555555-5555-4555-8555-555555555540' }];
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn(async () => undefined) })),
+    };
+
+    const repo = new ManagerMembersDirectoryAssignmentsRepository();
+    await repo.recordPayment(
+      manager as never,
+      {
+        gymId: MEMBERS_DIR_SEED_IDS.GYM_ID,
+        branchId: MEMBERS_DIR_SEED_IDS.BRANCH_ID,
+        actorId: MEMBERS_DIR_SEED_IDS.USER_ID,
+        correlationId: MEMBERS_DIR_SEED_IDS.REQUEST_ID,
+        ipAddress: null,
+      },
+      { memberId: MEMBERS_DIR_SEED_IDS.MEMBER_ID, amountMinor: 75000, method: 'CASH', notes: 'Balance due' },
+    );
+
+    const ledgerCall = calls.find((c) => c.sql.includes('INSERT INTO "ledger_entries"'));
+    expect(ledgerCall).toBeDefined();
+    expect(ledgerCall?.sql).toContain(`'DEBIT'::"ledger_entry_direction_enum"`);
+    expect(ledgerCall?.sql).toContain(`'CREDIT'::"ledger_entry_direction_enum"`);
+    expect(ledgerCall?.params).toEqual(expect.arrayContaining(['75000', '33333333-3333-4333-8333-333333333340', 'CASH', 'Balance due']));
+  });
+
+  it('rejects createMember overpayment / paid-without-plan and recordPayment non-positive amounts at repo boundary', async () => {
+    const query = jest.fn(async () => []);
+    const scope = {
+      gymId: MEMBERS_DIR_SEED_IDS.GYM_ID,
+      branchId: MEMBERS_DIR_SEED_IDS.BRANCH_ID,
+      actorId: MEMBERS_DIR_SEED_IDS.USER_ID,
+      correlationId: MEMBERS_DIR_SEED_IDS.REQUEST_ID,
+      ipAddress: null,
+    };
+
+    const writeRepo = new ManagerMembersDirectoryWriteRepository();
+    await expect(
+      writeRepo.createMember({ query } as never, {
+        ...scope,
+        memberCode: 'MEM-OVERPAY',
+        fullName: 'Overpay Member',
+        email: null,
+        phone: '+919876543219',
+        gender: 'MALE',
+        dateOfBirth: null,
+        address: null,
+        aadhaarEncrypted: null,
+        medicalHistory: null,
+        joinedDate: '2026-12-31',
+        status: 'ACTIVE',
+        paidMinor: 50000,
+        dueMinor: 0,
+        planId: null,
+        startDate: '2026-12-31',
+        endDate: '2027-01-30',
+        totalMinor: 0,
+        paymentMethod: 'CASH',
+      }),
+    ).rejects.toThrow(MembersDirectoryConstraintException);
+
+    const assignRepo = new ManagerMembersDirectoryAssignmentsRepository();
+    await expect(
+      assignRepo.recordPayment({ query } as never, scope, {
+        memberId: MEMBERS_DIR_SEED_IDS.MEMBER_ID,
+        amountMinor: 0,
+        method: 'CASH',
+        notes: null,
+      }),
+    ).rejects.toThrow(MembersDirectoryConstraintException);
+    expect(query).not.toHaveBeenCalled();
   });
 });

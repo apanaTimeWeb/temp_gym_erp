@@ -146,7 +146,7 @@ describe('SuperadminBackups unit behavior', () => {
       orchestrator.updateSchedule({ cronExpression: 'bad cron!', retentionDays: 30 }, 'key-1'),
     ).rejects.toThrow(SuperadminBackupInvalidCronException);
     await expect(
-      orchestrator.restoreBackup(BACKUPS_SEED_IDS.BACKUP_FAILED_ID, 'key-2'),
+      orchestrator.restoreBackup(BACKUPS_SEED_IDS.BACKUP_FAILED_ID, 'key-2', 'RESTORE'),
     ).rejects.toThrow(SuperadminBackupRestoreNotReadyException);
   });
 });

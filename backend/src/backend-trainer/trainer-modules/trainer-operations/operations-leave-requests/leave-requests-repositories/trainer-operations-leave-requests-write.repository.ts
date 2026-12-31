@@ -22,6 +22,14 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 /** Write repository owning mutations on TENANT_DB.trainer_leave_requests (zero hard DELETE). */
 @Injectable()
 export class TrainerLeaveWriteRepository {
+  /** Serializes concurrent overlap checks for a trainer inside the active transaction. */
+  async lockTrainerStaffRow(manager: EntityManager, gymId: string, staffId: string): Promise<void> {
+    await manager.query(
+      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid FOR UPDATE`,
+      [gymId, staffId],
+    );
+  }
+
   /** Inserts a new PENDING leave request and returns persisted row. */
   async insertLeave(manager: EntityManager, input: InsertTrainerLeaveInput): Promise<RawTrainerLeaveRow> {
     const rows = (await manager.query(

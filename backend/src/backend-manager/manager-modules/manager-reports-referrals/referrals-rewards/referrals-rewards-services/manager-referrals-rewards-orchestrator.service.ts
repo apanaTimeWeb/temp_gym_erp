@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic orchestrator for referral creation and reward claim mutations (Rules 8, 41, 103, 106, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> afterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
@@ -80,17 +80,7 @@ export class ManagerReferralsRewardsOrchestratorService {
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
-    if (
-      error instanceof ReferralInvalidIdException ||
-      error instanceof ReferralNotFoundException ||
-      error instanceof ReferralReferrerNotFoundException ||
-      error instanceof ReferralReferrerBlacklistedException ||
-      error instanceof ReferralSourceNotFoundException ||
-      error instanceof ReferralDuplicatePhoneException ||
-      error instanceof ReferralNotEligibleForClaimException ||
-      error instanceof ReferralRewardAlreadyClaimedException ||
-      error instanceof ReferralRewardExpiredException
-    ) {
+    if (error instanceof HttpException) {
       throw error;
     }
     if (isPgUniqueViolation(error)) throw new ReferralDuplicatePhoneException();
@@ -132,6 +122,20 @@ export class ManagerReferralsRewardsOrchestratorService {
             );
             if (!referrer) throw new ReferralReferrerNotFoundException();
             if (referrer.status === 'BLACKLISTED') throw new ReferralReferrerBlacklistedException();
+            const refDigits = (referrer.phone ?? '').replace(/\D/g, '');
+            const refereeDigits = phone.replace(/\D/g, '');
+            const samePhone =
+              refDigits.length >= 10 && refereeDigits.length >= 10
+                ? refDigits.slice(-10) === refereeDigits.slice(-10)
+                : refDigits.length > 0 && refDigits === refereeDigits;
+            if (samePhone) {
+              throw new BadRequestException({
+                message: 'A member cannot refer their own phone number.',
+                error: 'VALIDATION_ERROR',
+                errorCode: 'REFERRALS.REFERRAL.SELF_REFERRAL_FORBIDDEN',
+                statusCode: HttpStatus.BAD_REQUEST,
+              });
+            }
 
             if (dto.sourceId) {
               const sourceOk = await this.readRepo.doesReferralSourceExist(

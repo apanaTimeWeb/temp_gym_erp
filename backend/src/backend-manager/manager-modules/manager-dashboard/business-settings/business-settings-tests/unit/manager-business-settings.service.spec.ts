@@ -5,7 +5,10 @@ import { HttpStatus } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
-import { BUSINESS_SETTINGS_SECTION_KEYS } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-constants/manager-business-settings.constants';
+import {
+  ALL_BUSINESS_SETTINGS_SECTION_KEYS,
+  BUSINESS_SETTINGS_SECTION_KEYS,
+} from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-constants/manager-business-settings.constants';
 import { isSafeOptionalHttpUrl } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-domain/manager-business-settings.domain';
 import {
   BusinessSettingsEmptyUpdateException,
@@ -16,6 +19,7 @@ import {
 import { mapBusinessSettingsToRag } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-mappers/manager-business-settings-rag.mapper';
 import { mapRowsToBusinessSettings } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-mappers/manager-business-settings.mapper';
 import { ManagerBusinessSettingsReadRepository } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-repositories/manager-business-settings-read.repository';
+import { ManagerBusinessSettingsWriteRepository } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-repositories/manager-business-settings-write.repository';
 import {
   BUSINESS_SETTINGS_SEED_IDS,
   SAMPLE_BUSINESS_SETTINGS,
@@ -237,5 +241,15 @@ describe('ManagerBusinessSettings — Unit & Orchestrator Tests', () => {
     expect(query.mock.calls[0]?.[0]).toContain('SET statement_timeout');
     expect(query.mock.calls[query.mock.calls.length - 1]?.[0]).toBe('RESET statement_timeout');
     expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it('scopes manager syncBusinessTimezone strictly to manager_* keys (CMP-017)', async () => {
+    const query = jest.fn(async () => []);
+    const writeRepo = new ManagerBusinessSettingsWriteRepository();
+    await writeRepo.syncBusinessTimezone({ query } as never, BUSINESS_SETTINGS_SEED_IDS.GYM_ID, 'UTC');
+    expect(query).toHaveBeenCalledTimes(1);
+    const [sql, params] = query.mock.calls[0] as unknown as [string, unknown[]];
+    expect(sql).toContain(`"setting_key" = ANY($3::text[])`);
+    expect(params).toEqual([BUSINESS_SETTINGS_SEED_IDS.GYM_ID, 'UTC', [...ALL_BUSINESS_SETTINGS_SECTION_KEYS]]);
   });
 });

@@ -135,12 +135,11 @@ describe('ManagerPayrollAndLedger services & controllers', () => {
     ).rejects.toThrow(PayrollInvalidAmountException);
   });
 
-  it('reverses ledger journal cleanly when payroll payment decreases (PAID -> PENDING)', async () => {
+  it('blocks decreasing paidAmount or reverting PAID payroll to PENDING without reversal workflow (BUG-0299)', async () => {
     const { orchestrator, ledgerWriteRepo } = buildHarness();
-    await orchestrator.updatePayrollStatus(SEED_MANAGER_ACTOR, SEED_PAYROLL_ID, { status: 'PENDING' }, SEED_IDEMPOTENCY_KEY);
-    expect(ledgerWriteRepo.postBalancedJournal).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ entryType: 'SALARY_PAID', referenceType: 'PAYROLL_REVERSAL', amountMinor: 1000000 }),
-    );
+    await expect(
+      orchestrator.updatePayrollStatus(SEED_MANAGER_ACTOR, SEED_PAYROLL_ID, { status: 'PENDING' }, SEED_IDEMPOTENCY_KEY),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(ledgerWriteRepo.postBalancedJournal).not.toHaveBeenCalled();
   });
 });

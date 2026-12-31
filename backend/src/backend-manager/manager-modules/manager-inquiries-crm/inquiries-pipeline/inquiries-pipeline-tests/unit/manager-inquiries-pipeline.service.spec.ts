@@ -20,6 +20,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-exceptions/manager-inquiries-pipeline.exceptions';
 import { InquiryStatus } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/inquiry.entity';
 import { ManagerInquiriesPipelineReadRepository } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/manager-inquiries-pipeline-read.repository';
+import { ManagerInquiriesPipelineOrchestratorService } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-services/manager-inquiries-pipeline-orchestrator.service';
 import { createInquiriesPipelineHarness } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-tests/harness/inquiries-pipeline.harness';
 import {
   buildSeededInquiries,
@@ -277,5 +278,67 @@ describe('ManagerInquiriesPipeline', () => {
 
     expect(await repo.findById(HARNESS_GYM_ID, HARNESS_BRANCH_ID, HARNESS_INQUIRY_ID)).toBeNull();
     expect(runner.release).toHaveBeenCalledTimes(4);
+  });
+
+  it('blocks lead conversion with 409 INQUIRIES.QUOTA.EXCEEDED when member_limit is reached (CMP-010 / BUG-0283)', async () => {
+    const h = await createInquiriesPipelineHarness();
+    const [inquiry] = buildSeededInquiries();
+    h.writeRepo.lockActiveById.mockResolvedValue(inquiry!);
+    h.readRepo.findActivePlanById.mockResolvedValue({
+      id: HARNESS_PLAN_ID,
+      name: 'Gold Monthly',
+      price_minor: 300000,
+      price_1_month_minor: 300000,
+      price_3_month_minor: 800000,
+      price_6_month_minor: 1500000,
+      price_12_month_minor: 2800000,
+      price_custom_minor: null,
+      currency: 'INR',
+    });
+    const masterQuery = jest.fn(async (sql: string) => {
+      if (sql.includes('platform_saas_subscriptions')) return [{ member_limit: 10 }];
+      return [];
+    });
+    const tenantQuery = jest.fn(async (sql: string) => {
+      if (sql.includes('COUNT(*)::int AS "c" FROM "members"')) return [{ c: 10 }];
+      return [];
+    });
+    const uow = {
+      execute: jest.fn(async (_ds: unknown, work: (s: unknown) => Promise<unknown>) =>
+        work({ manager: { query: tenantQuery }, onAfterCommit: jest.fn() }),
+      ),
+    };
+    const orch = new ManagerInquiriesPipelineOrchestratorService(
+      { getGymId: () => HARNESS_GYM_ID, getBranchId: () => HARNESS_BRANCH_ID, getRequestId: () => 'req-1' } as never,
+      { getCurrentTenantDataSource: async () => ({}) } as never,
+      uow as never,
+      { executeOnce: async (_o: unknown, fn: () => Promise<unknown>) => ({ ...(await fn() as object), replayed: false }) } as never,
+      { buildKey: () => 'k', delMany: async () => undefined, set: async () => undefined } as never,
+      { encrypt: (v: string) => `enc:${v}` } as never,
+      h.readRepo as never,
+      h.writeRepo as never,
+      h.conversionRepo as never,
+      { getDataSource: async () => ({ query: masterQuery }) } as never,
+    );
+
+    await expect(
+      orch.convertLead(
+        ACTOR,
+        HARNESS_INQUIRY_ID,
+        {
+          name: 'Quota Blocked',
+          phone: '+919876543211',
+          gender: InquiryLeadGender.MALE,
+          billingCycle: InquiryBillingCycle.ONE_MONTH,
+          planId: HARNESS_PLAN_ID,
+          joinDate: '2026-12-26',
+        },
+        IDEM_KEY,
+      ),
+    ).rejects.toMatchObject({
+      status: HttpStatus.CONFLICT,
+      response: expect.objectContaining({ errorCode: 'INQUIRIES.QUOTA.EXCEEDED' }),
+    });
+    expect(h.conversionRepo.insertMember).not.toHaveBeenCalled();
   });
 });

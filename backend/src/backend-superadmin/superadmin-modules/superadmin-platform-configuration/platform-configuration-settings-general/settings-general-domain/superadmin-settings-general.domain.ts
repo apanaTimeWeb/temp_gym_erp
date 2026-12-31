@@ -55,13 +55,17 @@ export function isSettingValueValid(
   return typeof value === 'string';
 }
 
+function isPlainJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /** Converts validated string input into JSONB value while preserving backward-compatible keys (e.g. taxRate). */
 export function buildUpdatedSettingJson(
   existing: Record<string, unknown> | null,
   dataType: PlatformSettingDataType,
   value: string,
 ): Record<string, unknown> {
-  const base = existing ? { ...existing } : {};
+  const base: Record<string, unknown> = isPlainJsonObject(existing) ? { ...existing } : {};
   const typedValue: string | number | boolean =
     dataType === 'number' ? Number(value) : dataType === 'boolean' ? value === 'true' : value;
   const next: Record<string, unknown> = { ...base, value: typedValue };
@@ -74,7 +78,11 @@ export function buildUpdatedSettingJson(
 /** Extracts safe display string for non-sensitive settings; always returns '' for sensitive keys. */
 export function extractSettingDisplayValue(model: PlatformSettingDomainModel): string {
   if (model.isSensitive) return '';
-  const json = model.valueJson;
+  const json: unknown = model.valueJson;
+  if (json === null || json === undefined) return '';
+  if (!isPlainJsonObject(json)) {
+    return Array.isArray(json) ? JSON.stringify(json) : String(json);
+  }
   if (Object.prototype.hasOwnProperty.call(json, 'value') && json.value !== undefined) {
     return json.value === null ? '' : String(json.value);
   }

@@ -145,9 +145,9 @@ export class ManagerReferralsRewardsReadRepository {
   ): Promise<ReferrerMemberLookup | null> {
     const byUuid = REFERRAL_PATTERNS.UUID.test(referrerIdentifier);
     const predicate = byUuid ? '"id" = $3::uuid' : '"member_code" = $3';
-    const rows: Array<{ id: string; full_name: string; member_code: string; status: string }> =
+    const rows: Array<{ id: string; full_name: string; member_code: string; phone: string | null; status: string }> =
       await manager.query(
-        `SELECT "id", "full_name", "member_code", "status"
+        `SELECT "id", "full_name", "member_code", "phone", "status"
          FROM "members"
          WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND ${predicate} AND "deleted_at" IS NULL
          LIMIT 1`,
@@ -155,7 +155,7 @@ export class ManagerReferralsRewardsReadRepository {
       );
     const row = rows[0];
     if (!row) return null;
-    return { id: row.id, fullName: row.full_name, memberCode: row.member_code, status: row.status };
+    return { id: row.id, fullName: row.full_name, memberCode: row.member_code, phone: row.phone, status: row.status };
   }
 
   /** Verifies an optional referral_source UUID exists in caller gym scope (read-only). */

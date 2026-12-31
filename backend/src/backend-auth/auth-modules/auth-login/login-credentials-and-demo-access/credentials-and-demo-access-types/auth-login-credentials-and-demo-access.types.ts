@@ -42,6 +42,7 @@ export interface AuthUserCredentialRecord {
   readonly email: string;
   readonly passwordHash: string;
   readonly fullName: string;
+  readonly mfaEnabled: boolean;
   readonly isActive: boolean;
   readonly memberships: readonly AuthUserMembershipProjection[];
 }

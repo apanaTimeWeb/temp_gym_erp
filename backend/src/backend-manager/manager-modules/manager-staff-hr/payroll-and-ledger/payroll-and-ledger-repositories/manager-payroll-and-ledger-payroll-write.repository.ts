@@ -24,7 +24,7 @@ export class ManagerPayrollAndLedgerPayrollWriteRepository {
   /** Locks one active staff row FOR UPDATE inside caller branch. */
   async lockActiveStaff(manager: EntityManager, gymId: string, branchId: string, staffId: string): Promise<StaffBasicRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "full_name", "role_code", "salary_minor", "currency", "status"
+      `SELECT "id", "user_id", "full_name", "role_code", "salary_minor", "currency", "status"
        FROM "staff"
        WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL
        FOR UPDATE`,

@@ -103,7 +103,7 @@ export class AdminFinanceProfitAndLossReportReadRepository {
               AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $7)::date BETWEEN $3::date AND $4::date) AS "refunds_minor",
           (SELECT COALESCE(SUM(ms."paid_minor"), 0)::text FROM "member_subscriptions" ms
             WHERE ms."gym_id" = $1::uuid AND ms."branch_id" = b."id" AND ms."deleted_at" IS NULL
-              AND ms."status" <> 'CANCELLED'::"member_subs_status_enum"
+              AND ms."status" IN ('ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum", 'EXPIRED'::"member_subs_status_enum")
               AND ms."start_date" BETWEEN $3::date AND $4::date) AS "membership_revenue_minor",
           (SELECT COALESCE(SUM(so."total_minor"), 0)::text FROM "store_orders" so
             WHERE so."gym_id" = $1::uuid AND so."branch_id" = b."id" AND so."deleted_at" IS NULL

@@ -3,6 +3,8 @@
 
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
+
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -112,6 +114,9 @@ export class AdminAttendanceDashboardOrchestratorService {
             const staffId = await this.staffRepo.findStaffOwnerId(session.manager, gymId, dto.staffId, staffName, branchId);
             if (!staffId) throw new AttendanceStaffNotFoundException();
             const tz = await this.memberRepo.getTenantTimezone(gymId, session.manager);
+            if (date > formatDateInTimezone(new Date(), tz)) {
+              throw new AttendanceInvalidDateRangeException();
+            }
             const { status, checkInAt, checkOutAt } = this.resolveTimes(dto, date, tz);
             const id = await this.writeRepo.insertRecord(session.manager, {
               gymId, branchId, subjectType: AttendanceSubjectType.STAFF, subjectId: staffId,
@@ -154,6 +159,9 @@ export class AdminAttendanceDashboardOrchestratorService {
             const branchId = await this.staffRepo.findBranchIdByName(session.manager, gymId, branchName);
             if (!branchId) throw new AttendanceBranchNotFoundException();
             const tz = await this.memberRepo.getTenantTimezone(gymId, session.manager);
+            if (date > formatDateInTimezone(new Date(), tz)) {
+              throw new AttendanceInvalidDateRangeException();
+            }
             const { status, checkInAt, checkOutAt } = this.resolveTimes(dto, date, tz);
             await this.writeRepo.updateRecord(session.manager, gymId, recordId, {
               branchId, attendanceDate: date, status, checkInAt, checkOutAt, staffRoleLabel: dto.role, shiftLabel: dto.shift, adminNotes,

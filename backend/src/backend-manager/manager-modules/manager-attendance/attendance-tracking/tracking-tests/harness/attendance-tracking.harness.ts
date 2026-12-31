@@ -13,6 +13,7 @@ import { ManagerAttendanceTrackingWriteRepository } from '@/backend-manager/mana
 import { ManagerAttendanceTrackingOrchestratorService } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-services/manager-attendance-tracking-orchestrator.service';
 import { ManagerAttendanceTrackingQueryService } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-services/manager-attendance-tracking-query.service';
 import {
+  HARNESS_BRANCH_ID,
   HARNESS_GYM_ID,
   HARNESS_REQUEST_ID,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-tests/harness/attendance-tracking.seed';
@@ -38,7 +39,7 @@ export async function createAttendanceTrackingHarness(): Promise<AttendanceTrack
       { provide: ManagerAttendanceTrackingReadRepository, useValue: readRepo },
       { provide: ManagerAttendanceTrackingLookupRepository, useValue: lookupRepo },
       { provide: ManagerAttendanceTrackingWriteRepository, useValue: writeRepo },
-      { provide: TenantContextService, useValue: { getGymId: () => HARNESS_GYM_ID, getRequestId: () => HARNESS_REQUEST_ID } },
+      { provide: TenantContextService, useValue: { getGymId: () => HARNESS_GYM_ID, getBranchId: () => HARNESS_BRANCH_ID, getRequestId: () => HARNESS_REQUEST_ID } },
       { provide: TenantDataSourceManagerService, useValue: { getCurrentTenantDataSource: jest.fn().mockResolvedValue({}) } },
       {
         provide: UnitOfWorkService,

@@ -81,7 +81,7 @@
     },
     "AdminSubscriptionsConfirm": {
       "upgradeTitle": "Upgrade to {planName}",
-      "upgradeMessage": "You are about to upgrade your subscription to the {planName} plan. Your billing will be updated immediately.",
+      "upgradeMessage": "You are about to submit a request to upgrade your subscription to the {planName} plan. Billing will not change until the request is approved.",
       "upgradeConfirm": "Confirm Upgrade",
       "setDefaultTitle": "Set Default Payment Method",
       "setDefaultMessage": "Set this payment method as the default for subscription billing.",

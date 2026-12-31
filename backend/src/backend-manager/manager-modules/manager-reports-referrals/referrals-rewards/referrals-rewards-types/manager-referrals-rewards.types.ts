@@ -68,6 +68,7 @@ export interface ReferrerMemberLookup {
   readonly id: string;
   readonly fullName: string;
   readonly memberCode: string;
+  readonly phone?: string | null;
   readonly status: string;
 }
 

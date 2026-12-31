@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -79,12 +80,14 @@ export class SuperadminGymCreateDto {
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(2147483647)
   memberCount?: number;
 
   @ApiPropertyOptional({ default: 14 })
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(365)
   trialDays?: number;
 
   @ApiPropertyOptional()

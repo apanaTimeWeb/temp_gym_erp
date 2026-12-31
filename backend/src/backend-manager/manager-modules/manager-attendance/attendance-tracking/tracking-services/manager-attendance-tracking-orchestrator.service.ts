@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Atomic orchestrator for attendance mark & check-out with Rule 103 idempotency, TZ parsing, duplicate 409 & afterCommit cache bump.
 // FLOW: CommandController -> IdempotencyService -> UnitOfWorkService -> Lookup/Write/ReadRepo -> Outbox/Audit -> onAfterCommit cache bump.
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
@@ -69,14 +71,9 @@ export class ManagerAttendanceTrackingOrchestratorService {
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
-    if (
-      error instanceof AttendanceInvalidIdException || error instanceof AttendanceInvalidDateException ||
-      error instanceof AttendanceInvalidTimeException || error instanceof AttendanceInvalidSubjectException ||
-      error instanceof AttendanceNotFoundException || error instanceof AttendanceSubjectNotFoundException ||
-      error instanceof AttendanceDuplicateException || error instanceof AttendanceAlreadyCheckedOutException ||
-      error instanceof AttendanceNotCheckedInException
-    ) { throw error; }
+    if (error instanceof HttpException) { throw error; }
     if (getPgErrorCode(error) === '23505') throw new AttendanceDuplicateException();
+    if (getPgErrorCode(error) === '23503') throw new AttendanceSubjectNotFoundException();
     this.logger.error(`Attendance ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
     throw new AttendanceMutationFailedException();
   }
@@ -90,6 +87,7 @@ export class ManagerAttendanceTrackingOrchestratorService {
     if (!subjectId) throw new AttendanceInvalidSubjectException();
     const date = parseCivilDate(dto.date);
     const gymId = this.tenantContext.getGymId();
+    const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
     const status = normalizeStatusToDb(dto.status) ?? 'PRESENT';
     const adminNotes = dto.notes ? sanitizePlainText(dto.notes) : null;
@@ -101,10 +99,25 @@ export class ManagerAttendanceTrackingOrchestratorService {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const owner = dto.type === 'MEMBER'
-              ? await this.lookupRepo.findActiveMemberOwner(session.manager, gymId, subjectId)
-              : await this.lookupRepo.findActiveStaffOwner(session.manager, gymId, subjectId);
+              ? await this.lookupRepo.findActiveMemberOwner(session.manager, gymId, subjectId, branchId)
+              : await this.lookupRepo.findActiveStaffOwner(session.manager, gymId, subjectId, branchId);
             if (!owner) throw new AttendanceSubjectNotFoundException();
+            if (dto.type === 'MEMBER' && owner.status === 'BLACKLISTED') {
+              throw new ConflictException({
+                message: 'Blacklisted members cannot check in.',
+                error: 'CONFLICT',
+                errorCode: 'ATTENDANCE.MEMBER.BLACKLISTED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
+            if (dto.trainerId) {
+              const trainer = await this.lookupRepo.findActiveStaffOwner(session.manager, gymId, dto.trainerId, branchId);
+              if (!trainer) throw new AttendanceSubjectNotFoundException();
+            }
             const tz = await this.readRepo.getTenantTimezone(gymId, session.manager);
+            if (date > formatDateInTimezone(new Date(), tz)) {
+              throw new AttendanceInvalidDateException();
+            }
             const checkInAt = status === 'ABSENT' || status === 'ON_LEAVE'
               ? null
               : dto.checkIn ? parseCheckInTimestamp(dto.checkIn, date, tz) : new Date();
@@ -138,6 +151,7 @@ export class ManagerAttendanceTrackingOrchestratorService {
   ): Promise<IdempotencyResult<ApiBody<AttendanceWire>>> {
     if (!ATTENDANCE_PATTERNS.UUID.test(id)) throw new AttendanceInvalidIdException();
     const gymId = this.tenantContext.getGymId();
+    const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
@@ -146,11 +160,11 @@ export class ManagerAttendanceTrackingOrchestratorService {
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
-            const locked = await this.writeRepo.lockRecordById(session.manager, gymId, id);
+            const locked = await this.writeRepo.lockRecordById(session.manager, gymId, branchId, id);
             if (!locked) throw new AttendanceNotFoundException();
             if (locked.status === 'ABSENT' || locked.status === 'ON_LEAVE') throw new AttendanceNotCheckedInException();
             if (locked.check_out_at) throw new AttendanceAlreadyCheckedOutException();
-            const affected = await this.writeRepo.checkOutRecordById(session.manager, gymId, id);
+            const affected = await this.writeRepo.checkOutRecordById(session.manager, gymId, branchId, id);
             if (affected === 0) throw new AttendanceAlreadyCheckedOutException();
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: MANAGER_ATTENDANCE_TRACKING_EVENTS.CHECKED_OUT, gymId, branchId: locked.branch_id, aggregateId: id,

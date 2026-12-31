@@ -212,4 +212,41 @@ describe('billing-usage-analytics Service & Controllers', () => {
     h.writeRepo.insertUpgradeRequest.mockRejectedValueOnce(new Error('db write boom'));
     await expect(h.commandController.requestUpgrade(ACTOR, { planName: 'PRO' }, 'k4', undefined, r.res)).rejects.toThrow(UsageMutationFailedException);
   });
+
+  it('blocks downgrade upgrade-request with 409 USAGE.QUOTA.EXCEEDED when current tenant usage exceeds target plan limits (CMP-005 / BUG-0283)', async () => {
+    const h = createUsageAnalyticsHarness(GYM_ID, REQ_ID);
+    const r = makeRes();
+    const masterQuery = jest.fn(async (sql: string) => {
+      if (sql.includes('platform_saas_plans')) {
+        return [{ member_limit: 50, max_staff: 5, branch_limit: 1 }];
+      }
+      return [];
+    });
+    const tenantQuery = jest.fn(async () => [{ members: 62, staff: 4, branches: 1 }]);
+    const uow = {
+      execute: jest.fn(async (_ds: unknown, work: (s: unknown) => Promise<unknown>) =>
+        work({ manager: { query: masterQuery }, onAfterCommit: jest.fn() }),
+      ),
+    };
+    const orch = new (h.orchestrator.constructor as new (...args: unknown[]) => typeof h.orchestrator)(
+      { getGymId: () => GYM_ID, getRequestId: () => REQ_ID },
+      { getDataSource: async () => ({}) },
+      uow,
+      { executeOnce: async (_o: unknown, fn: () => Promise<unknown>) => ({ ...(await fn() as object), replayed: false }) },
+      h.writeRepo,
+      h.redisCache,
+      { getCurrentTenantDataSource: async () => ({ query: tenantQuery }) },
+    );
+
+    await expect(orch.requestUpgrade(ACTOR, { planName: 'STARTER' }, 'k-quota-1')).rejects.toMatchObject({
+      status: HttpStatus.CONFLICT,
+      response: expect.objectContaining({ errorCode: 'USAGE.QUOTA.EXCEEDED' }),
+    });
+    expect(h.insertedUpgrades).toHaveLength(0);
+
+    tenantQuery.mockResolvedValueOnce([{ members: 40, staff: 5, branches: 1 }]);
+    const okRes = await orch.requestUpgrade(ACTOR, { planName: 'STARTER' }, 'k-quota-2');
+    expect(okRes.statusCode).toBe(HttpStatus.CREATED);
+    expect(h.insertedUpgrades).toHaveLength(1);
+  });
 });

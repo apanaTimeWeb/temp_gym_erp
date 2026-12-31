@@ -22,7 +22,10 @@ import { Idempotent } from '@/core/decorators/idempotent.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
-import { SuperadminBackupsUpdateScheduleDto } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-dto/superadmin-backups.dto';
+import {
+  SuperadminBackupsRestoreDto,
+  SuperadminBackupsUpdateScheduleDto,
+} from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-dto/superadmin-backups.dto';
 import { SuperadminBackupsUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-exceptions/superadmin-backups.exceptions';
 import { SuperadminBackupsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-services/superadmin-backups-orchestrator.service';
 
@@ -95,12 +98,13 @@ export class SuperadminBackupsCommandController {
   async restoreBackup(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SuperadminBackupsRestoreDto,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
     @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ success: true; message: string; data: null; requestId: string }> {
     if (!actor) throw new SuperadminBackupsUnauthenticatedException();
-    const result = await this.orchestrator.restoreBackup(id, key ?? altKey);
+    const result = await this.orchestrator.restoreBackup(id, key ?? altKey, dto.confirmationPhrase);
     res.status(result.statusCode);
     if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return result.body;

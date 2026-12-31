@@ -15,6 +15,7 @@ export function buildAuthLoginHarnessUser(
     email: 'owner@demo.gym',
     passwordHash,
     fullName: 'Vikram Rao',
+    mfaEnabled: false,
     isActive: true,
     memberships: [
       {

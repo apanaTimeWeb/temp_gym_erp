@@ -20,6 +20,7 @@ import {
   toSegmentCode,
 } from '@/backend-manager/manager-modules/manager-communications/communications-compose/compose-domain/manager-communications-compose.domain';
 import {
+  ComposeInvalidRecipientCountException,
   ComposeMutationFailedException,
   ComposeSubjectRequiredException,
 } from '@/backend-manager/manager-modules/manager-communications/communications-compose/compose-exceptions/manager-communications-compose.exceptions';
@@ -83,16 +84,22 @@ export class ManagerCommComposeOrchestratorService {
             const safeTz = isValidIanaTimezone(rawTz) ? rawTz : COMPOSE_DEFAULTS.TIMEZONE;
             const todayDate = formatDateInTimezone(new Date(), safeTz);
 
-            const authoritativeCount =
-              dto.segment === 'custom'
-                ? dto.recipientCount
-                : await this.readRepo.countSegmentRecipients(
-                    session.manager,
-                    gymId,
-                    branchId,
-                    dto.segment,
-                    todayDate,
-                  );
+            let authoritativeCount: number;
+            if (dto.segment === 'custom') {
+              const branchMemberTotal = await this.readRepo.countBranchMembers(session.manager, gymId, branchId);
+              if (dto.recipientCount > branchMemberTotal) {
+                throw new ComposeInvalidRecipientCountException();
+              }
+              authoritativeCount = dto.recipientCount;
+            } else {
+              authoritativeCount = await this.readRepo.countSegmentRecipients(
+                session.manager,
+                gymId,
+                branchId,
+                dto.segment,
+                todayDate,
+              );
+            }
 
             const now = new Date();
             const channelEnum = toChannelCode(dto.channel) as ManagerCampaignChannel;
@@ -158,7 +165,12 @@ export class ManagerCommComposeOrchestratorService {
             },
           };
         } catch (error) {
-          if (error instanceof ComposeSubjectRequiredException) throw error;
+          if (
+            error instanceof ComposeSubjectRequiredException ||
+            error instanceof ComposeInvalidRecipientCountException
+          ) {
+            throw error;
+          }
           this.logger.error(
             `Compose campaign failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`,
           );

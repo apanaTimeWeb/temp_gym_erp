@@ -9,6 +9,7 @@ import {
   AuthLoginAccountInactiveException,
   AuthLoginAccountLockedException,
   AuthLoginInvalidCredentialsException,
+  AuthLoginMfaRequiredException,
 } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-exceptions/auth-login-credentials-and-demo-access.exceptions';
 import { AuthLoginWriteRepository } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-repositories/auth-login-write.repository';
 import { AuthLoginCryptoService } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-services/auth-login-crypto.service';
@@ -269,5 +270,61 @@ describe('AuthLoginOrchestratorService', () => {
     await expect(
       service.login({ email: 'owner@demo.gym', password: 'Secret123' }, VALID_IDEMPOTENCY_KEY),
     ).rejects.toThrow(AuthLoginAccountInactiveException);
+  });
+
+  it('fails closed with 403 AUTH.LOGIN.MFA_REQUIRED when mfa_enabled=true (BUG-0253)', async () => {
+    const passwordHash = await crypto.hashPassword('Secret123');
+    const createSessionWithRefreshToken = jest.fn();
+    const moduleRef = await createAuthLoginTestHarness({
+      readRepo: {
+        findCredentialsByEmail: jest
+          .fn()
+          .mockResolvedValue(buildAuthLoginHarnessUser(passwordHash, { mfaEnabled: true })),
+      },
+      writeRepo: { createSessionWithRefreshToken },
+      lockoutService: { isLocked: jest.fn().mockResolvedValue(false), recordFailure: jest.fn() },
+    });
+    const service = moduleRef.get(AuthLoginOrchestratorService);
+
+    await expect(
+      service.login({ email: 'owner@demo.gym', password: 'Secret123' }, VALID_IDEMPOTENCY_KEY),
+    ).rejects.toThrow(AuthLoginMfaRequiredException);
+    expect(createSessionWithRefreshToken).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on idempotent replay too if mfa_enabled was turned on after initial session creation', async () => {
+    const passwordHash = await crypto.hashPassword('Secret123');
+    const insertRefreshTokenForSession = jest.fn();
+    const moduleRef = await createAuthLoginTestHarness({
+      readRepo: {
+        findCredentialsByEmail: jest
+          .fn()
+          .mockResolvedValue(buildAuthLoginHarnessUser(passwordHash, { mfaEnabled: true })),
+        isSessionActive: jest.fn().mockResolvedValue(true),
+      },
+      writeRepo: { insertRefreshTokenForSession },
+      lockoutService: { isLocked: jest.fn().mockResolvedValue(false) },
+      idempotency: {
+        executeOnce: jest.fn().mockResolvedValue({
+          replayed: true,
+          statusCode: 200,
+          body: {
+            sessionId: EXISTING_SESSION_ID,
+            user: {
+              id: '550e8400-e29b-41d4-a716-446655440110',
+              name: 'Vikram Rao',
+              email: 'owner@demo.gym',
+              role: UserRole.ADMIN,
+            },
+          },
+        }),
+      },
+    });
+    const service = moduleRef.get(AuthLoginOrchestratorService);
+
+    await expect(
+      service.login({ email: 'owner@demo.gym', password: 'Secret123' }, VALID_IDEMPOTENCY_KEY),
+    ).rejects.toThrow(AuthLoginMfaRequiredException);
+    expect(insertRefreshTokenForSession).not.toHaveBeenCalled();
   });
 });

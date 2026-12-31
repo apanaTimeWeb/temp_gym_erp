@@ -80,6 +80,8 @@
     "TEXT_NEXT_PAGE": "Next page",
     "TEXT_ACCESS_DENIED": "Access denied",
     "TEXT_YOUR_ACCOUNT_DOES_NOT_HAVE_PERMISSION_TO_0555D1E8": "Your account does not have permission to access the Trainer workspace.",
+    "TEXT_CHECKING_SESSION": "Verifying your session...",
+    "TEXT_BACK_TO_SIGN_IN": "Back to Sign In",
     "TEXT_SOMETHING_WENT_WRONG": "Something went wrong",
     "TEXT_THIS_SECTION_COULD_NOT_BE_LOADED_YOU_CAN_AB1ACB89": "This section could not be loaded. You can retry without leaving the page.",
     "TEXT_RETRY": "Retry",

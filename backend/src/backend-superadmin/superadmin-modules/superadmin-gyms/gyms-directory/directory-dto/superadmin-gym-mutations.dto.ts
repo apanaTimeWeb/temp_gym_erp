@@ -11,6 +11,7 @@ import {
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -55,6 +56,7 @@ export class SuperadminGymUpdateDto {
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(2147483647)
   memberCount?: number;
 
   @ApiPropertyOptional()

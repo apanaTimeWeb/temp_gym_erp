@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import {
   PAYROLL_LEDGER_LIMITS,
@@ -20,19 +20,19 @@ export class GeneratePayrollsDto {
 
 class PayrollMutableFieldsDto {
   @ApiPropertyOptional({ description: 'Gross/total salary in integer minor units.' })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0)
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(2147483647)
   amount?: number;
 
   @ApiPropertyOptional({ description: 'Net payable minor units.' })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0)
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(2147483647)
   netPayable?: number;
 
   @ApiPropertyOptional({ default: 0 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0)
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(2147483647)
   paidAmount?: number;
 
   @ApiPropertyOptional()
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0)
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(2147483647)
   pendingAmount?: number;
 
   @ApiPropertyOptional()
@@ -77,7 +77,7 @@ export class RecordStaffLedgerPaymentDto {
   staffId!: string;
 
   @ApiProperty({ description: 'Positive amount in integer minor units.' })
-  @Type(() => Number) @IsInt() @Min(1)
+  @Type(() => Number) @IsInt() @Min(1) @Max(2147483647)
   amount!: number;
 
   @ApiPropertyOptional({ example: 'BANK_TRANSFER' })

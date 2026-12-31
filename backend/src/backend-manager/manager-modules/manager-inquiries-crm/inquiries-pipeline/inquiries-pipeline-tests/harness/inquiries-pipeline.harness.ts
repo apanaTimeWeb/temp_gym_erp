@@ -76,7 +76,7 @@ export async function createInquiriesPipelineHarness(): Promise<InquiriesPipelin
         useValue: {
           execute: jest.fn(async (_ds: unknown, work: (s: { manager: unknown; onAfterCommit: (fn: () => void) => void }) => Promise<unknown>) => {
             const hooks: Array<() => void> = [];
-            const res = await work({ manager: {}, onAfterCommit: (fn) => hooks.push(fn) });
+            const res = await work({ manager: { query: jest.fn().mockResolvedValue([]) }, onAfterCommit: (fn) => hooks.push(fn) });
             for (const h of hooks) h();
             return res;
           }),

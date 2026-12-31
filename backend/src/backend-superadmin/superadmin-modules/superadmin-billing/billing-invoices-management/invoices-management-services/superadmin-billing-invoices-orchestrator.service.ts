@@ -48,6 +48,12 @@ export class SuperadminBillingInvoicesOrchestratorService {
   ): Promise<IdempotencyResult<InvoiceSuccessEnvelope<InvoiceWireItem>>> {
     const ds = await this.masterDb.getDataSource();
     const currency = (dto.currency ?? SUPERADMIN_INVOICES_LIMITS.DEFAULT_CURRENCY).toUpperCase();
+    const trimmedRef = dto.referenceNumber?.trim() || undefined;
+    if (dto.paymentMethod === 'BANK_TRANSFER' && !trimmedRef) {
+      throw new SuperadminInvoiceInvalidPayloadException(
+        'Reference/UTR number is required for bank transfer payments.',
+      );
+    }
     const amountMinor = convertMajorToMinorUnits(dto.amount, currency);
     const paymentDate = this.parsePaymentDate(dto.paymentDate);
     const ctx = getCurrentRequestContext();
@@ -80,7 +86,7 @@ export class SuperadminBillingInvoicesOrchestratorService {
             currency,
             planName: dto.planName,
             paymentMethod: dto.paymentMethod,
-            referenceNumber: dto.referenceNumber,
+            referenceNumber: trimmedRef,
             notes: dto.notes,
             paymentDate,
             actorId,

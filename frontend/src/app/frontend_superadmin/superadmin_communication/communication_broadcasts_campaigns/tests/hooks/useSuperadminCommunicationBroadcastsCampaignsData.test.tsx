@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 
 const params: Record<string, string> = {};
 const setParam = vi.fn((key: string, value: string) => { params[key] = value; });
+const setParams = vi.fn((updates: Record<string, string>) => { Object.assign(params, updates); });
 let mockUser: { id: string; name: string; email: string; role: string; tenantId?: string } | null = {
   id: 'sa-1',
   name: 'Root Admin',
@@ -24,7 +25,7 @@ let mockUser: { id: string; name: string; email: string; role: string; tenantId?
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => false, user: mockUser }),
 }));
-vi.mock('@/hooks/useUrlState', () => ({ useUrlState: () => ({ getParam: (key: string, fallback: string) => params[key] ?? fallback, setParam }) }));
+vi.mock('@/hooks/useUrlState', () => ({ useUrlState: () => ({ getParam: (key: string, fallback: string) => params[key] ?? fallback, setParam, setParams }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.api', () => ({ broadcastsApi: { fetchBroadcasts: vi.fn(), fetchTenants: vi.fn() } }));
 
 describe('useSuperadminCommunicationBroadcastsCampaignsData', () => {

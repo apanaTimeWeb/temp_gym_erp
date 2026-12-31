@@ -56,7 +56,9 @@ describe('SuperadminBackups contract', () => {
     await expect(c.triggerBackup(undefined, k, undefined, res)).rejects.toThrow(
       SuperadminBackupsUnauthenticatedException,
     );
-    await expect(c.restoreBackup(undefined, bid, k, undefined, res)).rejects.toThrow(
+    await expect(
+      c.restoreBackup(undefined, bid, { confirmationPhrase: 'RESTORE' }, k, undefined, res),
+    ).rejects.toThrow(
       SuperadminBackupsUnauthenticatedException,
     );
   });

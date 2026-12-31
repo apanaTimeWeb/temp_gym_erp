@@ -51,6 +51,7 @@ export async function createSessionsHarness(): Promise<SessionsHarness> {
     isMemberAssignedToTrainer: jest.fn(),
   } as unknown as jest.Mocked<TrainerSessionReadRepository>;
   const writeRepo = {
+    lockTrainerStaffRow: jest.fn().mockResolvedValue(undefined),
     insertSession: jest.fn(),
     updateSession: jest.fn(),
     updateSessionStatus: jest.fn(),

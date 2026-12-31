@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
+import type { EntityManager } from 'typeorm';
 import type { TrainerLeaveWireStatus } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-constants/trainer-operations-leave-requests.constants';
 import type {
   RawLeaveStaffRow,
@@ -69,9 +70,9 @@ export class TrainerLeaveReadRepository {
   }
 
   /** Checks for any active PENDING/APPROVED leave overlapping [startDate, endDate]. */
-  async hasOverlappingLeave(gymId: string, staffId: string, startDate: string, endDate: string): Promise<boolean> {
-    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    const rows = (await ds.manager.query(
+  async hasOverlappingLeave(gymId: string, staffId: string, startDate: string, endDate: string, manager?: EntityManager): Promise<boolean> {
+    const runner = manager ?? (await this.tenantDbManager.getCurrentTenantDataSource()).manager;
+    const rows = (await runner.query(
       `SELECT 1 FROM "trainer_leave_requests"
        WHERE "gym_id" = $1::uuid AND "staff_id" = $2::uuid AND "deleted_at" IS NULL
          AND "status" IN ('PENDING'::tr_leaves_status_enum, 'APPROVED'::tr_leaves_status_enum)

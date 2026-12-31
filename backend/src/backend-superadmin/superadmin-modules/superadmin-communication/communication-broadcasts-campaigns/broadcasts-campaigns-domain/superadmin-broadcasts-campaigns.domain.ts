@@ -67,7 +67,28 @@ export function normalizeOptionalIsoInput(value: unknown): unknown {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-/** Enforces that SCHEDULED broadcasts carry a valid timestamp and parses ISO input safely. */
+const ISO_DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+function parseStrictScheduledDate(raw: string): Date | null {
+  const match = ISO_DATE_PREFIX_RE.exec(raw.trim());
+  if (!match) return null;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const civilCheck = new Date(Date.UTC(year, month - 1, day));
+  if (
+    civilCheck.getUTCFullYear() !== year ||
+    civilCheck.getUTCMonth() + 1 !== month ||
+    civilCheck.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return parsed;
+}
+
+/** Enforces that SCHEDULED broadcasts carry a valid real-calendar timestamp and parses ISO input safely. */
 export function resolveScheduledAtForWrite(
   status: BroadcastWireStatus,
   scheduledDate: string | null | undefined,
@@ -78,15 +99,18 @@ export function resolveScheduledAtForWrite(
         'A valid scheduledDate is required when status is SCHEDULED.',
       );
     }
-    const parsed = new Date(scheduledDate);
-    if (Number.isNaN(parsed.getTime())) {
+    const parsed = parseStrictScheduledDate(scheduledDate);
+    if (!parsed) {
       throw new SuperadminBroadcastInvalidPayloadException('Invalid scheduledDate timestamp.');
+    }
+    if (parsed.getTime() < Date.now() - 60_000) {
+      throw new SuperadminBroadcastInvalidPayloadException('scheduledDate cannot be in the past.');
     }
     return parsed;
   }
   if (!scheduledDate) return null;
-  const parsed = new Date(scheduledDate);
-  if (Number.isNaN(parsed.getTime())) {
+  const parsed = parseStrictScheduledDate(scheduledDate);
+  if (!parsed) {
     throw new SuperadminBroadcastInvalidPayloadException('Invalid scheduledDate timestamp.');
   }
   return parsed;

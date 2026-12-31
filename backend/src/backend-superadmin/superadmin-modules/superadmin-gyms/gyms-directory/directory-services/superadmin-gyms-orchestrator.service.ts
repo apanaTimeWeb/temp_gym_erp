@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Orchestrates gym directory queries, plans lookup, idempotent creation/email, lifecycle transitions, and soft-delete (Rules 8A.1, 8B, 39, 75, 103).
 // FLOW: Controllers -> SuperadminGymsOrchestratorService -> LifecycleService / ReadRepo / IdempotencyService / UnitOfWork / WriteRepo.
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive gym directory + quota guard orchestrator within 1.5x cap] [2027-06-30]
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
@@ -51,7 +54,55 @@ export class SuperadminGymsOrchestratorService {
     private readonly lifecycle: SuperadminGymsLifecycleService,
     private readonly readRepo: SuperadminGymsReadRepository,
     private readonly writeRepo: SuperadminGymsWriteRepository,
+    @Optional() private readonly tenantDbManager?: TenantDataSourceManagerService,
   ) {}
+
+  private async assertPlanQuotaFitsTenantUsage(
+    masterDs: { query: (sql: string, params?: unknown[]) => Promise<unknown> },
+    gym: { id: string; dbName: string; provisioningStatus: string },
+    planIdentifier: string,
+  ): Promise<void> {
+    if (!this.tenantDbManager || !gym.dbName || gym.provisioningStatus === 'REQUESTED') return;
+    const planRows = (await masterDs.query(
+      `SELECT "member_limit", "max_staff", "branch_limit"
+       FROM "platform_saas_plans"
+       WHERE "deleted_at" IS NULL
+         AND ("id"::text = $1 OR UPPER("code") = UPPER($1) OR UPPER("name") = UPPER($1))
+       LIMIT 1`,
+      [planIdentifier.trim()],
+    )) as Array<{ member_limit?: number | null; max_staff?: number | null; branch_limit?: number | null }>;
+    const plan = planRows[0];
+    if (!plan) return;
+    const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName).catch(() => null);
+    if (!tds) return;
+    const counts = (await tds.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM "members" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL) AS "members",
+         (SELECT COUNT(*)::int FROM "staff" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL) AS "staff",
+         (SELECT COUNT(*)::int FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL) AS "branches"`,
+      [gym.id],
+    )) as Array<{ members: number; staff: number; branches: number }>;
+    const u = counts[0];
+    if (!u) return;
+    const exceeded: string[] = [];
+    if (plan.member_limit && plan.member_limit > 0 && Number(u.members) > plan.member_limit) {
+      exceeded.push(`members ${u.members}/${plan.member_limit}`);
+    }
+    if (plan.max_staff && plan.max_staff > 0 && Number(u.staff) > plan.max_staff) {
+      exceeded.push(`staff ${u.staff}/${plan.max_staff}`);
+    }
+    if (plan.branch_limit && plan.branch_limit > 0 && Number(u.branches) > plan.branch_limit) {
+      exceeded.push(`branches ${u.branches}/${plan.branch_limit}`);
+    }
+    if (exceeded.length > 0) {
+      throw new ConflictException({
+        message: `Target plan limits are below current usage (${exceeded.join(', ')}).`,
+        error: 'CONFLICT',
+        errorCode: 'GYMS.PLAN.QUOTA_EXCEEDED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+  }
 
   /** Returns paginated sanitized gym records and PaginationMeta. */
   async listGyms(
@@ -160,6 +211,9 @@ export class SuperadminGymsOrchestratorService {
 
     const patch = this.lifecycle.buildUpdatePatch(dto);
     const dataSource = await this.masterDb.getDataSource();
+    if (dto.planId !== undefined) {
+      await this.assertPlanQuotaFitsTenantUsage(dataSource, existing, dto.planId);
+    }
     const updated = await this.unitOfWork.execute(dataSource, async (session) => {
       const row = await this.writeRepo.updateGymFields(session.manager, gymId, patch);
       if (!row) throw new SuperadminGymNotFoundException(gymId);

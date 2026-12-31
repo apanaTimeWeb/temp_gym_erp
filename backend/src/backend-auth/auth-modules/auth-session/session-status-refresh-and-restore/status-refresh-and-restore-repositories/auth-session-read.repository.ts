@@ -153,4 +153,19 @@ export class AuthSessionReadRepository {
       sessionRevokedAt: row.session_revoked_at ? new Date(row.session_revoked_at) : null,
     };
   }
+
+  /** Verifies that a tenant gym exists, is not soft-deleted, and has active access & subscription status (BUG-0286). */
+  async isTenantGymActive(gymId: string): Promise<boolean> {
+    const ds = await this.masterDb.getDataSource();
+    const rows = (await ds.query(
+      `SELECT 1 FROM "platform_gyms"
+       WHERE "id" = $1::uuid
+         AND "deleted_at" IS NULL
+         AND "access_status" = 'ACTIVE'
+         AND "subscription_state" IN ('ACTIVE', 'TRIAL')
+       LIMIT 1`,
+      [gymId],
+    )) as unknown[];
+    return Array.isArray(rows) && rows.length > 0;
+  }
 }

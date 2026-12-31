@@ -1,11 +1,13 @@
 // RESPONSIBILITY: Orchestrates idempotent, PII-encrypted, audited staff CRUD & bulk deactivate inside UnitOfWork (Rules 8A.1, 8B, 53, 103, 106).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork -> WriteRepo -> afterCommit cache invalidation.
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive staff CRUD + bulk deactivate + quota guard orchestrator within 1.5x cap] [2027-06-30]
 
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
@@ -54,6 +56,8 @@ import type {
 import type { EntityManager } from 'typeorm';
 
 const SENSITIVE_IDEM_FIELDS = new Set(['temporaryPassword', 'aadhaar', 'upiId', 'bankAccountNumber', 'panNumber']);
+const FORBIDDEN_ADMIN_ASSIGN_ROLES = new Set(['SUPERADMIN', 'SUPER_ADMIN', 'PLATFORM_ADMIN']);
+const SAFE_ADMIN_STAFF_ROLE_PATTERN = /^[A-Z][A-Z0-9 _-]{1,39}$/;
 
 /** Transactional orchestrator enforcing idempotency, branch ownership, AES encryption, and redacted auditing. */
 @Injectable()
@@ -69,10 +73,53 @@ export class AdminHrStaffManagementOrchestratorService {
     private readonly redisCache: RedisCacheService,
     private readonly readRepo: AdminHrStaffManagementReadRepository,
     private readonly writeRepo: AdminHrStaffManagementWriteRepository,
+    @Optional() private readonly masterDb?: MasterDataSourceProvider,
   ) {}
+
+  private async assertStaffQuotaAvailable(gymId: string): Promise<void> {
+    if (!this.masterDb) return;
+    const mds = await this.masterDb.getDataSource();
+    const limitRows = (await mds.query(
+      `SELECT p."max_staff"
+       FROM "platform_saas_subscriptions" s
+       JOIN "platform_saas_plans" p ON p."id" = s."plan_id" AND p."deleted_at" IS NULL
+       WHERE s."gym_id" = $1::uuid AND s."deleted_at" IS NULL AND s."status" IN ('ACTIVE','TRIAL','PAST_DUE')
+       ORDER BY s."expires_at" DESC NULLS LAST, s."created_at" DESC
+       LIMIT 1`,
+      [gymId],
+    )) as Array<{ max_staff?: number | null }>;
+    let maxStaff = limitRows[0]?.max_staff;
+    if (maxStaff === undefined) {
+      const labelRows = (await mds.query(
+        `SELECT p."max_staff"
+         FROM "platform_gyms" g
+         JOIN "platform_saas_plans" p ON (p."id"::text = g."plan_label" OR UPPER(p."code") = UPPER(g."plan_label") OR UPPER(p."name") = UPPER(g."plan_label")) AND p."deleted_at" IS NULL
+         WHERE g."id" = $1::uuid AND g."deleted_at" IS NULL
+         LIMIT 1`,
+        [gymId],
+      )) as Array<{ max_staff?: number | null }>;
+      maxStaff = labelRows[0]?.max_staff;
+    }
+    if (!maxStaff || maxStaff <= 0) return;
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const countRows = (await ds.query(
+      `SELECT COUNT(*)::int AS "c" FROM "staff" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    )) as Array<{ c?: number | string }>;
+    const current = Number(countRows[0]?.c ?? 0);
+    if (current >= maxStaff) {
+      throw new ConflictException({
+        message: `Staff quota exceeded for current plan (${current}/${maxStaff}).`,
+        error: 'CONFLICT',
+        errorCode: 'HR_STAFF.QUOTA.EXCEEDED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+  }
 
   /** Creates a new staff record and multi-branch assignments atomically with idempotency. */
   async createStaff(dto: CreateStaffDto, idempotencyKey: string | undefined): Promise<IdempotentStaffResult<StaffWire>> {
+    this.assertAssignableStaffRole(dto.role);
     const actor = this.tenantContext.requireActor();
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -87,6 +134,7 @@ export class AdminHrStaffManagementOrchestratorService {
           payload: this.fingerprintPayload(dto as unknown as Record<string, unknown>),
         },
         async () => {
+          await this.assertStaffQuotaAvailable(gymId);
           const created = await this.unitOfWork.execute(dataSource, async (session) => {
             const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch, dto.assignedBranches);
             const employeeCode = dto.employeeId ? sanitizePlainText(dto.employeeId).toUpperCase() : generateEmployeeCode();
@@ -115,6 +163,7 @@ export class AdminHrStaffManagementOrchestratorService {
 
   /** Partially updates one staff record preserving masked PII placeholders and rejecting Finance fields. */
   async updateStaff(staffId: string, dto: UpdateStaffDto, idempotencyKey: string | undefined): Promise<IdempotentStaffResult<StaffWire>> {
+    if (dto.role !== undefined) this.assertAssignableStaffRole(dto.role);
     const actor = this.tenantContext.requireActor();
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -179,6 +228,16 @@ export class AdminHrStaffManagementOrchestratorService {
         { dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: `DELETE /api/v1/admin/hr/staff/${staffId}`, idempotencyKey, payload: { id: staffId } },
         async () => {
           await this.unitOfWork.execute(dataSource, async (session) => {
+            const existing = await this.writeRepo.lockActiveById(session.manager, gymId, staffId);
+            if (!existing) throw new HrStaffNotFoundException();
+            if (existing.userId && existing.userId === actor.userId) {
+              throw new ConflictException({
+                message: 'You cannot delete your own linked staff profile.',
+                error: 'CONFLICT',
+                errorCode: 'HR_STAFF.DELETE.SELF_DELETE_FORBIDDEN',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const affected = await this.writeRepo.softDeleteStaff(session.manager, gymId, staffId);
             if (affected === 0) throw new HrStaffNotFoundException();
             await this.writeRepo.recordEventAndAudit(session.manager, {
@@ -244,6 +303,26 @@ export class AdminHrStaffManagementOrchestratorService {
       out[k] = SENSITIVE_IDEM_FIELDS.has(k) && typeof v === 'string' ? hashSensitiveForIdempotency(v) : v;
     }
     return out;
+  }
+
+  private assertAssignableStaffRole(rawRole: string): void {
+    const normalized = rawRole.trim().toUpperCase();
+    if (!SAFE_ADMIN_STAFF_ROLE_PATTERN.test(normalized)) {
+      throw new BadRequestException({
+        message: 'Staff role must be 2 to 40 alphanumeric characters.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'HR_STAFF.ROLE.INVALID',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
+    if (FORBIDDEN_ADMIN_ASSIGN_ROLES.has(normalized)) {
+      throw new ForbiddenException({
+        message: 'You do not have permission to assign a platform-privileged role.',
+        error: 'FORBIDDEN',
+        errorCode: 'AUTH.ROLE.FORBIDDEN',
+        statusCode: HttpStatus.FORBIDDEN,
+      });
+    }
   }
 
   private assertUuid(id: string): void {

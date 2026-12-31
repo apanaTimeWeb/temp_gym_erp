@@ -39,6 +39,7 @@ export const TRAINER_NAVIGATION_URL_CONFIG = {
     SESSIONS: TRAINER_COACHING_SESSIONS_ROUTES.LIST,
     WORKOUT: TRAINER_COACHING_WORKOUT_PLANS_ROUTES.LIST,
     EXERCISES: TRAINER_COACHING_EXERCISE_MANAGEMENT_ROUTES.LIST,
+    LOGIN: '/frontend_auth/auth_login/login_credentials_and_demo_access',
   } as const,
   API: {} as const,
 } as const;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent password rotation (revoking other sessions) and 2FA toggle (Rules 8A.1, 8B, 35, 52, 54, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService (digests only) -> ReadRepo -> Crypto -> UnitOfWork -> WriteRepo.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
@@ -86,6 +86,20 @@ export class SuperadminAccountSecurityOrchestratorService {
         payload: fingerprint,
       },
       async () => {
+        if (
+          dto.newPassword.length < 8 ||
+          !/[a-z]/.test(dto.newPassword) ||
+          !/[A-Z]/.test(dto.newPassword) ||
+          !/\d/.test(dto.newPassword) ||
+          !/[^A-Za-z0-9]/.test(dto.newPassword)
+        ) {
+          throw new BadRequestException({
+            message: 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.',
+            error: 'VALIDATION_ERROR',
+            errorCode: 'PASSWORD.POLICY.WEAK',
+            statusCode: HttpStatus.BAD_REQUEST,
+          });
+        }
         await this.verifyPassword(userId, dto.currentPassword);
         if (dto.newPassword === dto.currentPassword) {
           throw new SuperadminAccountSecurityPasswordUnchangedException();

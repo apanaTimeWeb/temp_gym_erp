@@ -135,7 +135,7 @@ export class ManagerTrainerScheduleReadRepository {
     const rows: Array<{ exists: boolean }> = await manager.query(
       `SELECT EXISTS(
          SELECT 1 FROM "branch_staff" bs
-         INNER JOIN "staff" s ON s."id" = bs."staff_id" AND s."gym_id" = bs."gym_id" AND s."deleted_at" IS NULL
+         INNER JOIN "staff" s ON s."id" = bs."staff_id" AND s."gym_id" = bs."gym_id" AND s."deleted_at" IS NULL AND s."status" <> 'TERMINATED'
          WHERE bs."gym_id" = $1::uuid AND bs."branch_id" = $2::uuid AND s."id" = $3::uuid AND bs."deleted_at" IS NULL
        ) AS "exists"`,
       [gymId, branchId, staffId],
@@ -158,7 +158,6 @@ export class ManagerTrainerScheduleReadRepository {
   ): Promise<boolean> {
     const sqlParams: unknown[] = [
       params.gymId,
-      params.branchId,
       params.staffId,
       params.dayOfWeek,
       params.startTime,
@@ -167,16 +166,16 @@ export class ManagerTrainerScheduleReadRepository {
     let excludeSql = '';
     if (params.excludeId) {
       sqlParams.push(params.excludeId);
-      excludeSql = `AND "id" <> $7::uuid`;
+      excludeSql = `AND "id" <> $6::uuid`;
     }
     const rows: Array<{ exists: boolean }> = await manager.query(
       `SELECT EXISTS(
          SELECT 1 FROM "trainer_shifts"
-         WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid
-           AND "staff_id" = $3::uuid AND "day_of_week" = $4::integer
+         WHERE "gym_id" = $1::uuid
+           AND "staff_id" = $2::uuid AND "day_of_week" = $3::integer
            AND "status" = 'ACTIVE'::trainer_shifts_status_enum
            AND "deleted_at" IS NULL
-           AND "start_time" < $6 AND "end_time" > $5
+           AND "start_time" < $5 AND "end_time" > $4
            ${excludeSql}
        ) AS "exists"`,
       sqlParams,

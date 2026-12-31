@@ -28,7 +28,7 @@ const DEFAULT_FORM_VALUES: AffiliateFormData = {
 
 /** Coordinates server queries, URL-synced filters/pagination, modal state, and RHF v7 form submission. */
 export const useSuperadminAffiliatesManagementPage = () => {
-  const { getParam, setParam } = useUrlState();
+  const { getParam, setParam, setParams } = useUrlState();
   const searchQuery = getParam('search', '');
   const { statusFilter, startDate, endDate, currentPage, pageLimit } = normalizeSuperadminAffiliatesUrlState({
     status: getParam('status', SUPERADMIN_AFFILIATE_ALL_FILTER),
@@ -39,12 +39,12 @@ export const useSuperadminAffiliatesManagementPage = () => {
   });
   const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
 
-  const setSearchQuery = useCallback((val: string) => { setParam('search', val); setParam('page', '1'); }, [setParam]);
-  const setStatusFilter = useCallback((val: AffiliateStatusFilter) => { setParam('status', val); setParam('page', '1'); }, [setParam]);
-  const setStartDate = useCallback((val: string) => { setParam('startDate', val); setParam('page', '1'); }, [setParam]);
-  const setEndDate = useCallback((val: string) => { setParam('endDate', val); setParam('page', '1'); }, [setParam]);
+  const setSearchQuery = useCallback((val: string) => { setParams({ search: val, page: '1' }); }, [setParams]);
+  const setStatusFilter = useCallback((val: AffiliateStatusFilter) => { setParams({ status: val, page: '1' }); }, [setParams]);
+  const setStartDate = useCallback((val: string) => { setParams({ startDate: val, page: '1' }); }, [setParams]);
+  const setEndDate = useCallback((val: string) => { setParams({ endDate: val, page: '1' }); }, [setParams]);
   const setPage = useCallback((page: number) => setParam('page', String(page)), [setParam]);
-  const setPageLimit = useCallback((limit: number) => { setParam('limit', String(limit)); setParam('page', '1'); }, [setParam]);
+  const setPageLimit = useCallback((limit: number) => { setParams({ limit: String(limit), page: '1' }); }, [setParams]);
 
   const { affiliates, total, totalPages, status, isError, retryAffiliates } =
     useSuperadminAffiliatesManagementPageQueries({

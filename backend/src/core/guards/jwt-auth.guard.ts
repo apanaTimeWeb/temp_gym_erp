@@ -4,6 +4,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   HttpStatus,
   Injectable,
   UnauthorizedException,
@@ -27,7 +28,10 @@ const VALID_ROLES = new Set<string>(Object.values(UserRole));
 export type SessionActiveValidator = (sessionId: string) => Promise<boolean>;
 
 /** Optional server-side callback resolving a tenant gymId strictly from MASTER_DB (Rule 39). */
-export type TenantDbKeyResolver = (gymId: string) => Promise<string | undefined>;
+export type TenantDbKeyResolver = (
+  gymId: string,
+  allowInactiveStatus?: boolean,
+) => Promise<string | undefined>;
 
 /**
  * Extracts raw JWT access token from Authorization Bearer header first, falling back to HttpOnly cookie.
@@ -125,8 +129,16 @@ export class JwtAuthGuard implements CanActivate {
     }
     const resolvedTenantDbKey =
       payload.gymId && this.tenantDbResolver
-        ? await this.tenantDbResolver(payload.gymId)
+        ? await this.tenantDbResolver(payload.gymId, Boolean(payload.impersonatedBy))
         : undefined;
+    if (payload.gymId && this.tenantDbResolver && !resolvedTenantDbKey) {
+      throw new ForbiddenException({
+        message: 'Tenant workspace is suspended, expired, or unavailable.',
+        error: ERROR_CATEGORIES.FORBIDDEN,
+        errorCode: CORE_ERROR_CODES.TENANT_ACCESS_DENIED,
+        statusCode: HttpStatus.FORBIDDEN,
+      });
+    }
     this.populateContext(payload, resolvedTenantDbKey);
     return true;
   }

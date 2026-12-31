@@ -87,8 +87,25 @@ export class IdempotencyService {
         status: record.status,
         expiresAt: record.expiresAt,
       };
-      const inserted = await repo.insert(insertPayload);
-      const insertedId = String(inserted.identifiers[0]?.id ?? record.id);
+      let insertedId: string;
+      try {
+        const inserted = await repo.insert(insertPayload);
+        insertedId = String(inserted.identifiers[0]?.id ?? record.id);
+      } catch (insertError) {
+        if (this.isUniqueViolation(insertError)) {
+          const raced = await this.findExisting(repo, input, key);
+          if (raced) {
+            return this.resolveExisting<T>(raced, requestHash);
+          }
+          throw new ConflictException({
+            message: 'A request with this Idempotency-Key is currently in progress.',
+            error: ERROR_CATEGORIES.CONFLICT,
+            errorCode: CORE_ERROR_CODES.IDEMPOTENCY_IN_PROGRESS,
+            statusCode: HttpStatus.CONFLICT,
+          });
+        }
+        throw insertError;
+      }
 
       try {
         const result = await action();
@@ -106,6 +123,14 @@ export class IdempotencyService {
     } finally {
       await this.distributedLock.release(lock);
     }
+  }
+
+  private isUniqueViolation(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+      return false;
+    }
+    const candidate = error as { code?: unknown; driverError?: { code?: unknown } };
+    return candidate.code === '23505' || candidate.driverError?.code === '23505';
   }
 
   private validateKey(rawKey: string | undefined): string {

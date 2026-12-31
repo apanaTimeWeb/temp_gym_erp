@@ -3,6 +3,7 @@
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
@@ -17,6 +18,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-constants/manager-expense-register-and-reporting.constants';
 import {
   isSafeHttpReceiptUrl,
+  isValidExpenseCivilDate,
   mapWirePaymentModeToDb,
   mapWireStatusToDb,
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-domain/manager-expense-register-and-reporting.domain';
@@ -24,9 +26,11 @@ import {
   ManagerExpenseConstraintException,
   ManagerExpenseDuplicateReferenceException,
   ManagerExpenseEmptyUpdateException,
+  ManagerExpenseInvalidDateRangeException,
   ManagerExpenseInvalidPaymentModeException,
   ManagerExpenseInvalidReceiptUrlException,
 } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-exceptions/manager-expense-register-and-reporting.exceptions';
+import { ManagerExpenseRegisterAndReportingReadRepository } from '@/backend-manager/manager-modules/manager-finance-expenses/expense-register-and-reporting/expense-register-and-reporting-repositories/manager-expense-register-and-reporting-read.repository';
 import {
   ManagerExpenseRegisterAndReportingWriteRepository,
   type UpdateExpensePatchInput,
@@ -61,6 +65,7 @@ export class ManagerExpenseRegisterAndReportingOrchestratorService {
     private readonly tenantDbManager: TenantDataSourceManagerService,
     private readonly unitOfWork: UnitOfWorkService,
     private readonly idempotency: IdempotencyService,
+    private readonly readRepo: ManagerExpenseRegisterAndReportingReadRepository,
     private readonly writeRepo: ManagerExpenseRegisterAndReportingWriteRepository,
     private readonly queryService: ManagerExpenseRegisterAndReportingQueryService,
   ) {}
@@ -77,6 +82,10 @@ export class ManagerExpenseRegisterAndReportingOrchestratorService {
     const ipAddress = getCurrentRequestContext()?.client.ipAddress ?? null;
     const paymentMode = this.resolvePaymentMode(dto.paymentMode);
     this.assertReceiptUrl(dto.receiptUrl);
+    await this.assertValidExpenseDate(gymId, dto.date);
+    if ((dto.taxAmount ?? 0) > dto.amount) {
+      throw new ManagerExpenseConstraintException('Tax amount cannot exceed expense amount.');
+    }
 
     const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
     const outcome = await this.idempotency.executeOnce<StoredExpenseIdempotencyMeta>(
@@ -132,6 +141,12 @@ export class ManagerExpenseRegisterAndReportingOrchestratorService {
     const ipAddress = getCurrentRequestContext()?.client.ipAddress ?? null;
     const patch = this.buildPatchInput(dto);
     if (Object.keys(patch).length === 0) throw new ManagerExpenseEmptyUpdateException();
+    if (dto.date !== undefined) {
+      await this.assertValidExpenseDate(gymId, dto.date);
+    }
+    if (dto.amount !== undefined && dto.taxAmount !== undefined && dto.taxAmount > dto.amount) {
+      throw new ManagerExpenseConstraintException('Tax amount cannot exceed expense amount.');
+    }
 
     const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
     const outcome = await this.idempotency.executeOnce<StoredExpenseIdempotencyMeta>(
@@ -224,13 +239,24 @@ export class ManagerExpenseRegisterAndReportingOrchestratorService {
     if (receiptUrl && !isSafeHttpReceiptUrl(receiptUrl)) throw new ManagerExpenseInvalidReceiptUrlException();
   }
 
+  private async assertValidExpenseDate(gymId: string, dateValue: string): Promise<void> {
+    if (!isValidExpenseCivilDate(dateValue)) {
+      throw new ManagerExpenseInvalidDateRangeException('Expense date must be a valid calendar date (YYYY-MM-DD).');
+    }
+    const tz = await this.readRepo.findBusinessTimezone(gymId);
+    const today = formatDateInTimezone(new Date(), tz);
+    if (dateValue > today) {
+      throw new ManagerExpenseInvalidDateRangeException('Expense date cannot be in the future.');
+    }
+  }
+
   private async runWithPgMapping<T>(work: () => Promise<T>): Promise<T> {
     try {
       return await work();
     } catch (error) {
       const code = readPgErrorCode(error);
       if (code === '23505') throw new ManagerExpenseDuplicateReferenceException();
-      if (code === '23514') throw new ManagerExpenseConstraintException();
+      if (code === '23514' || code === '22007' || code === '22008') throw new ManagerExpenseConstraintException();
       throw error;
     }
   }

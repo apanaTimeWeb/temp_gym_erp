@@ -53,7 +53,7 @@ describe('TrainerCoachingSessions Services', () => {
   it('enforces memberId required, assignment check, and slot overlap conflict on create', async () => {
     const h = await createSessionsHarness();
     const orch = h.moduleRef.get(TrainerSessionOrchestratorService);
-    const base = { date: '2026-12-28', time: '09:00', duration: '60m', type: 'PT' as const };
+    const base = { date: '2027-01-10', time: '09:00', duration: '60m', type: 'PT' as const };
 
     await expect(orch.createSession(h.actor, base, 'k1')).rejects.toThrow(TrainerSessionMemberRequiredException);
 
@@ -85,10 +85,11 @@ describe('TrainerCoachingSessions Services', () => {
 
     const res = await orch.createSession(
       h.actor,
-      { memberId: HARNESS_SESSION_MEMBER_ID, date: '2026-12-28', time: '09:00 AM', duration: '60m', type: 'PT', location: 'Studio A' },
+      { memberId: HARNESS_SESSION_MEMBER_ID, date: '2027-01-10', time: '09:00 AM', duration: '60m', type: 'PT', location: 'Studio A' },
       'k4',
     );
     expect(res.statusCode).toBe(HttpStatus.CREATED);
+    expect(h.writeRepo.lockTrainerStaffRow).toHaveBeenCalledTimes(1);
     expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalledTimes(1);
   });
 
@@ -124,6 +125,7 @@ describe('TrainerCoachingSessions Services', () => {
       primary_branch_id: HARNESS_SESSION_BRANCH_ID,
     });
 
+    h.readRepo.findSessionById.mockResolvedValueOnce(buildSeedSessionRows()[0]!);
     const cancelled = await orch.cancelSession(h.actor, HARNESS_SESSION_ID, 'k8');
     expect(cancelled.body.data).toBeNull();
     expect(h.writeRepo.cancelSession).toHaveBeenCalledTimes(1);

@@ -104,6 +104,7 @@ declare module '@/hooks/useUrlState' {
   export function useUrlState(): {
     getParam: (key: string, fallback?: string) => string;
     setParam: (key: string, value: string) => void;
+    setParams: (updates: Record<string, string>) => void;
   };
   export default useUrlState;
 }

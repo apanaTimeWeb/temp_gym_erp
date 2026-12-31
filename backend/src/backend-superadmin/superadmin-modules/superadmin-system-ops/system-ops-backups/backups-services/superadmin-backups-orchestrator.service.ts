@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command orchestrator protecting schedule update, snapshot trigger, and restore queue with durable PG idempotency (Rules 8A.1, 75, 103, 113).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork -> ReadRepo/WriteRepo.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
@@ -153,7 +153,16 @@ export class SuperadminBackupsOrchestratorService {
   async restoreBackup(
     backupId: string,
     idempotencyKey: string | undefined,
+    confirmationPhrase?: string,
   ): Promise<IdempotentBackupResult<null>> {
+    if (confirmationPhrase !== 'RESTORE') {
+      throw new BadRequestException({
+        message: 'Explicit confirmationPhrase "RESTORE" is required to queue a backup restore.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'BACKUP.RESTORE.CONFIRMATION_REQUIRED',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();

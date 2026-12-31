@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Atomic orchestrator for PT assignment creation and session completion (Rules 8, 41, 103, 106, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> afterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -73,17 +75,7 @@ export class ManagerPtAssignmentsOrchestratorService {
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
-    if (
-      error instanceof PtInvalidIdException ||
-      error instanceof PtAssignmentNotFoundException ||
-      error instanceof PtMemberNotFoundException ||
-      error instanceof PtMemberBlacklistedException ||
-      error instanceof PtTrainerNotFoundException ||
-      error instanceof PtTrainerInactiveException ||
-      error instanceof PtPackageNotFoundException ||
-      error instanceof PtAssignmentNotActiveException ||
-      error instanceof PtNoSessionsRemainingException
-    ) {
+    if (error instanceof HttpException) {
       throw error;
     }
     this.logger.error(`PT ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
@@ -113,6 +105,14 @@ export class ManagerPtAssignmentsOrchestratorService {
             ]);
             if (!member) throw new PtMemberNotFoundException();
             if (member.status === 'BLACKLISTED') throw new PtMemberBlacklistedException();
+            if (member.status !== 'ACTIVE') {
+              throw new ConflictException({
+                message: 'PT packages can only be assigned to active members.',
+                error: 'CONFLICT',
+                errorCode: 'PT.MEMBER.NOT_ACTIVE',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             if (!trainer) throw new PtTrainerNotFoundException();
             if (trainer.status !== 'ACTIVE') throw new PtTrainerInactiveException();
             if (!pkg) throw new PtPackageNotFoundException();
@@ -165,6 +165,16 @@ export class ManagerPtAssignmentsOrchestratorService {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new PtAssignmentNotFoundException();
             assertCanCompletePtSession(locked.status, locked.remainingSessions);
+            const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+            const endDateStr = locked.endDate ? String(locked.endDate).slice(0, 10) : '';
+            if (endDateStr && endDateStr < today) {
+              throw new ConflictException({
+                message: 'Cannot complete a session for an expired PT assignment.',
+                error: 'CONFLICT',
+                errorCode: 'PT.ASSIGNMENT.EXPIRED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const affected = await this.writeRepo.completeOneSessionConditionally(session.manager, gymId, branchId, id, actor.userId);
             if (affected === 0) throw new PtNoSessionsRemainingException();
             const nextRemaining = locked.remainingSessions - 1;

@@ -131,11 +131,20 @@ export class SuperadminGymsLifecycleService {
       patch.accessStatus = GymAccessStatus.ACTIVE;
       patch.subscriptionState = GymSubscriptionState.EXPIRED;
     } else if (dto.status === 'CANCELLED') {
-      patch.accessStatus = GymAccessStatus.ACTIVE;
+      patch.accessStatus = GymAccessStatus.INACTIVE;
       patch.subscriptionState = GymSubscriptionState.CANCELLED;
     }
     if (dto.accessStatus) patch.accessStatus = dto.accessStatus;
     if (dto.subscriptionState) patch.subscriptionState = dto.subscriptionState;
+    if (
+      patch.subscriptionState === GymSubscriptionState.TRIAL &&
+      existing.subscriptionState !== GymSubscriptionState.TRIAL
+    ) {
+      throw new SuperadminGymInvalidTransitionException(
+        existing.subscriptionState,
+        GymSubscriptionState.TRIAL,
+      );
+    }
     const row = await this.writeRepo.updateGymFields(manager, existing.id, patch);
     if (!row) throw new SuperadminGymNotFoundException(existing.id);
     await this.writeRepo.appendLifecycleEvent(manager, {

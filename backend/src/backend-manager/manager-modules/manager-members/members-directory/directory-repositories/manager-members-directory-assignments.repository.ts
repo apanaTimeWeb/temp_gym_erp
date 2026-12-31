@@ -14,10 +14,12 @@ import {
   MANAGER_MEMBERS_LIMITS,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants';
 import {
+  MembersDirectoryConstraintException,
   MembersDirectoryDietNotFoundException,
   MembersDirectoryNotFoundException,
   MembersDirectoryWorkoutNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions';
+import { postBalancedMembershipLedger } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-ledger.utils';
 
 import type { MemberAuditScope } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-write.repository';
 import type {
@@ -37,6 +39,9 @@ export class ManagerMembersDirectoryAssignmentsRepository {
     input: { memberId: string; amountMinor: number; method: DbPaymentMethod; notes: string | null },
   ): Promise<RawPaymentRow> {
     const now = new Date();
+    if (input.amountMinor <= 0) {
+      throw new MembersDirectoryConstraintException();
+    }
     const lockRaw: unknown = await manager.query(
       `SELECT "id", "cached_due_minor", "cached_paid_minor" FROM "members"
        WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL FOR UPDATE`,
@@ -55,6 +60,13 @@ export class ManagerMembersDirectoryAssignmentsRepository {
     const payment = extractReturningRows<RawPaymentRow>(insertRaw)[0] as RawPaymentRow;
     const newPaid = Math.max(0, Number(locked.cached_paid_minor ?? 0)) + input.amountMinor;
     const newDue = Math.max(0, Number(locked.cached_due_minor ?? 0) - input.amountMinor);
+    if (input.amountMinor > 0 && payment.id) {
+      await postBalancedMembershipLedger(manager, {
+        gymId: scope.gymId, branchId: scope.branchId, memberId: input.memberId, paymentId: payment.id,
+        amountMinor: input.amountMinor, currency: MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY,
+        method: input.method, narration: input.notes ?? `Payment receipt ${invoiceNo}`,
+      });
+    }
 
     await manager.query(
       `UPDATE "members" SET "cached_paid_minor" = $4::int, "cached_due_minor" = $5::int, "updated_at" = $6

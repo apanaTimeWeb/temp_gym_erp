@@ -56,3 +56,17 @@ export class AuthLoginAccountInactiveException extends ForbiddenException {
     });
   }
 }
+
+/** Thrown fail-closed when mfa_enabled=true until OTP/TOTP challenge verification is completed (BUG-0253). */
+export class AuthLoginMfaRequiredException extends ForbiddenException {
+  constructor() {
+    super({
+      message:
+        'Multi-factor authentication is required for this account, but MFA verification is not configured on this server.',
+      error: ERROR_CATEGORIES.FORBIDDEN,
+      errorCode: AUTH_LOGIN_ERROR_CODES.MFA_REQUIRED,
+      messageKey: AUTH_LOGIN_I18N_KEYS.MFA_REQUIRED,
+      statusCode: HttpStatus.FORBIDDEN,
+    });
+  }
+}

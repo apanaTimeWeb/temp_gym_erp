@@ -38,6 +38,7 @@ export class AuthLoginReadRepository {
       email: user.email,
       passwordHash: user.passwordHash,
       fullName: user.fullName,
+      mfaEnabled: Boolean(user.mfaEnabled),
       isActive: user.isActive,
       memberships: memberships.map((m) => ({
         membershipId: m.id,
@@ -60,5 +61,20 @@ export class AuthLoginReadRepository {
       [sessionId],
     )) as Array<{ revoked_at: Date | null }>;
     return rows.length === 1 && rows[0]?.revoked_at === null;
+  }
+
+  /** Verifies that a tenant gym exists, is not soft-deleted, and has active access & subscription status (BUG-0286). */
+  async isTenantGymActive(gymId: string): Promise<boolean> {
+    const dataSource = await this.masterDb.getDataSource();
+    const rows = (await dataSource.query(
+      `SELECT 1 FROM "platform_gyms"
+       WHERE "id" = $1::uuid
+         AND "deleted_at" IS NULL
+         AND "access_status" = 'ACTIVE'
+         AND "subscription_state" IN ('ACTIVE', 'TRIAL')
+       LIMIT 1`,
+      [gymId],
+    )) as unknown[];
+    return Array.isArray(rows) && rows.length > 0;
   }
 }

@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Transactional orchestrator handling MEMBER attendance marking and check-out with Rule 103 idempotency (Rules 8A.1, 22, 30, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService.executeOnce -> UnitOfWork(TENANT_DB) -> WriteRepo -> ApiSuccess.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, Injectable } from '@nestjs/common';
+
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -84,11 +86,28 @@ export class MemberAttendanceOrchestratorService {
         const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
         if (!staff) throw new MemberAttendanceStaffMissingException();
         const attendanceDate = assertMemberAttendanceDate(dto.date);
+        const today = formatDateInTimezone(new Date(), staff.branch_timezone || 'Asia/Kolkata');
+        if (attendanceDate > today) {
+          throw new BadRequestException({
+            message: 'Attendance date cannot be in the future.',
+            error: 'VALIDATION_ERROR',
+            errorCode: 'MEMBER_ATTENDANCE.DATE.FUTURE_FORBIDDEN',
+            statusCode: HttpStatus.BAD_REQUEST,
+          });
+        }
         const checkInAt = parseMemberAttendanceTimestamp(dto.checkIn, attendanceDate, new Date()) ?? new Date();
         const checkOutAt = parseMemberAttendanceTimestamp(dto.checkOut, attendanceDate, null);
         assertMemberAttendanceTimeRange(checkInAt, checkOutAt);
         const member = await this.readRepo.findMemberForMarking(gymId, branchIdFromJwt, staff.id, dto.memberId);
         if (!member) throw new MemberAttendanceMemberNotFoundException();
+        if (member.status === 'BLACKLISTED') {
+          throw new ConflictException({
+            message: 'Blacklisted members cannot check in.',
+            error: 'CONFLICT',
+            errorCode: 'MEMBER_ATTENDANCE.MEMBER.BLACKLISTED',
+            statusCode: HttpStatus.CONFLICT,
+          });
+        }
         if (!member.is_assigned) throw new MemberAttendanceMemberNotAssignedException();
         let wire: MemberAttendanceRecordWire;
         try {

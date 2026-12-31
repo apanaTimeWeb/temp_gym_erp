@@ -39,6 +39,14 @@ export interface SessionUpdateInput {
 /** Write repository enforcing tenant & trainer ownership predicates and Rule 29 soft deletes. */
 @Injectable()
 export class TrainerSessionWriteRepository {
+  /** Serializes concurrent overlap checks for a trainer inside the active transaction. */
+  async lockTrainerStaffRow(manager: EntityManager, gymId: string, staffId: string): Promise<void> {
+    await manager.query(
+      `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid FOR UPDATE`,
+      [gymId, staffId],
+    );
+  }
+
   /** Inserts a new coaching session row returning its UUID. */
   async insertSession(manager: EntityManager, input: SessionInsertInput): Promise<string> {
     const raw: unknown = await manager.query(

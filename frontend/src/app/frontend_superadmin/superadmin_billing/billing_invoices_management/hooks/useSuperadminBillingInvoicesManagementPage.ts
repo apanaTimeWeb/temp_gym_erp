@@ -22,7 +22,7 @@ export function useSuperadminBillingInvoicesManagementPage() {
   const t = useTranslations('superadmin_billing_invoices');
   const { user } = usePermissions();
   const scope = useMemo(() => ({ tenantId: user?.tenantId, userId: user?.id }), [user?.tenantId, user?.id]);
-  const { getParam, setParam } = useUrlState();
+  const { getParam, setParam, setParams } = useUrlState();
   const startDate = getParam('startDate', '');
   const endDate = getParam('endDate', '');
   const rawRange = getParam('range', SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE);
@@ -30,18 +30,20 @@ export function useSuperadminBillingInvoicesManagementPage() {
     ? rawRange
     : SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE;
   const committedSearch = getParam('search', '');
-  const { search, setSearch } = useSuperadminBillingInvoicesManagementSearchDebounce(committedSearch, setParam);
+  const { search, setSearch } = useSuperadminBillingInvoicesManagementSearchDebounce(committedSearch, setParams);
   const statusFilter = getParam('statusFilter', '') || getParam('status', '');
   const currentPage = normalizePositiveSafeInteger(getParam('page', '1'), 1);
   const pageLimit = normalizePositiveSafeInteger(getParam('limit', String(SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE)), SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE);
 
   const setStatusFilter = (value: string | null) => {
-    setParam('statusFilter', value ?? '');
-    if (getParam('status', '')) setParam('status', '');
-    setParam('page', '1');
+    setParams({
+      statusFilter: value ?? '',
+      ...(getParam('status', '') ? { status: '' } : {}),
+      page: '1',
+    });
   };
   const setPage = (page: number) => setParam('page', String(page));
-  const setPageSize = (size: number) => { setParam('limit', String(size)); setParam('page', '1'); };
+  const setPageSize = (size: number) => { setParams({ limit: String(size), page: '1' }); };
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [gymSearchTerm, setGymSearchTerm] = useState('');

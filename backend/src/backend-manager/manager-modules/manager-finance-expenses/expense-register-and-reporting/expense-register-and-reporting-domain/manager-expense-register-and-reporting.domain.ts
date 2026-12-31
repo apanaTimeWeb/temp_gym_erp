@@ -83,9 +83,12 @@ export function resolveExpenseDateRange(
   endDate?: string,
   now: Date = new Date(),
 ): { from?: string; to?: string; invalid?: boolean } {
+  if (startDate !== undefined && !isValidExpenseCivilDate(startDate)) return { invalid: true };
+  if (endDate !== undefined && !isValidExpenseCivilDate(endDate)) return { invalid: true };
+  if (startDate !== undefined && endDate !== undefined && startDate > endDate) return { invalid: true };
   if (range === 'all') return {};
   if (range === 'custom') {
-    if (!startDate || !endDate || !isValidExpenseCivilDate(startDate) || !isValidExpenseCivilDate(endDate) || startDate > endDate) {
+    if (!startDate || !endDate) {
       return { invalid: true };
     }
     return { from: startDate, to: endDate };

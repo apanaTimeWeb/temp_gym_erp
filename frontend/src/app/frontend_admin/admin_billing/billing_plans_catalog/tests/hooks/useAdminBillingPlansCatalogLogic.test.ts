@@ -62,33 +62,33 @@ describe('useAdminPlansLogic', () => {
     expect(setShowModal).toHaveBeenCalledWith(true);
   });
 
-  it('maps a submitted form into the create mutation contract', async () => {
+  it('maps a submitted major-unit form into integer minor units for the create mutation contract', async () => {
     const { result } = renderHook(() => useAdminPlansLogic());
-    await act(async () => result.current.savePlan({ name: 'Gold', tier: 'Gold', price1Month: '100', price3Month: '270', price6Month: '500', price12Month: '900', priceCustom: '1200', features: 'A\nB' }));
+    await act(async () => result.current.savePlan({ name: 'Gold', tier: 'Gold', price1Month: '199.99', price3Month: '270', price6Month: '500', price12Month: '900', priceCustom: '1200', features: 'A\nB' }));
 
     expect(createPlan).toHaveBeenCalledWith({
       payload: {
-        name: 'Gold', tier: 'Gold', price1Month: 100, price3Month: 270, price6Month: 500, price12Month: 900, priceCustom: 1200, isActive: true, features: ['A', 'B'],
+        name: 'Gold', tier: 'Gold', price1Month: 19999, price3Month: 27000, price6Month: 50000, price12Month: 90000, priceCustom: 120000, isActive: true, features: ['A', 'B'],
       },
       idempotencyKey: 'intent:create-plan',
     });
   });
 
-  it('populates advanced plan fields on openEdit and maps them on save', async () => {
+  it('converts minor-unit plan fields to major units on openEdit and back to minor units on save', async () => {
     const { result } = renderHook(() => useAdminPlansLogic());
     act(() => result.current.openEdit({
       id: '33333333-3333-4333-8333-333333333302',
       name: 'Platinum',
       tier: 'Gold',
-      price1Month: 200,
-      price3Month: 500,
-      price6Month: 900,
-      price12Month: 1600,
-      priceCustom: 2000,
+      price1Month: 20000,
+      price3Month: 50000,
+      price6Month: 90000,
+      price12Month: 160000,
+      priceCustom: 200000,
       features: ['Pool', 'Sauna'],
       isActive: true,
       freezeAllowed: true,
-      joiningFee: 500,
+      joiningFee: 50050,
       ptSessionsIncluded: 4,
       taxRate: 18,
     }));
@@ -104,7 +104,7 @@ describe('useAdminPlansLogic', () => {
       priceCustom: '2000',
       features: 'Pool\nSauna',
       freezeAllowed: true,
-      joiningFee: '500',
+      joiningFee: '500.5',
       ptSessionsIncluded: '4',
       taxRate: '18',
     });
@@ -120,7 +120,7 @@ describe('useAdminPlansLogic', () => {
       priceCustom: '2000',
       features: 'Pool\nSauna',
       freezeAllowed: true,
-      joiningFee: '500',
+      joiningFee: '500.5',
       ptSessionsIncluded: '4',
       taxRate: '18',
     }));
@@ -129,15 +129,15 @@ describe('useAdminPlansLogic', () => {
       payload: {
         name: 'Platinum',
         tier: 'Gold',
-        price1Month: 200,
-        price3Month: 500,
-        price6Month: 900,
-        price12Month: 1600,
-        priceCustom: 2000,
+        price1Month: 20000,
+        price3Month: 50000,
+        price6Month: 90000,
+        price12Month: 160000,
+        priceCustom: 200000,
         isActive: true,
         features: ['Pool', 'Sauna'],
         freezeAllowed: true,
-        joiningFee: 500,
+        joiningFee: 50050,
         ptSessionsIncluded: 4,
         taxRate: 18,
       },

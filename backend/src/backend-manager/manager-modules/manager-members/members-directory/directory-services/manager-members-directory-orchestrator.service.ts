@@ -1,13 +1,15 @@
 // RESPONSIBILITY: Orchestrates idempotent member CRUD, renewal, payments, and diet/workout assignments (Rules 8A.1, 46, 53, 103, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> AesEncryption -> UnitOfWork -> WriteRepo/AssignmentsRepo.
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive 7-mutation member orchestrator + quota guard within 1.5x cap] [2027-06-30]
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 import { normalizeEmail, normalizePhone, sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
+import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
@@ -76,6 +78,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     private readonly writeRepo: ManagerMembersDirectoryWriteRepository,
     private readonly assignRepo: ManagerMembersDirectoryAssignmentsRepository,
     private readonly queryService: ManagerMembersDirectoryQueryService,
+    @Optional() private readonly masterDb?: MasterDataSourceProvider,
   ) {}
 
   private assertCivilDatesValid(dates: Array<string | undefined>): void {
@@ -83,6 +86,55 @@ export class ManagerMembersDirectoryOrchestratorService {
       if (dateVal && !isValidMemberCivilDate(dateVal)) {
         throw new MembersDirectoryInvalidDateRangeException();
       }
+    }
+  }
+
+  private canonicalizeIndianPhone(raw: string): string {
+    const cleaned = normalizePhone(raw).replace(/[()]/g, '');
+    const digits = cleaned.replace(/\D/g, '');
+    if (digits.length === 10) return `+91${digits}`;
+    if (digits.length === 12 && digits.startsWith('91')) return `+${digits}`;
+    return cleaned;
+  }
+
+  private async assertMemberQuotaAvailable(gymId: string): Promise<void> {
+    if (!this.masterDb) return;
+    const mds = await this.masterDb.getDataSource();
+    const limitRows = (await mds.query(
+      `SELECT p."member_limit"
+       FROM "platform_saas_subscriptions" s
+       JOIN "platform_saas_plans" p ON p."id" = s."plan_id" AND p."deleted_at" IS NULL
+       WHERE s."gym_id" = $1::uuid AND s."deleted_at" IS NULL AND s."status" IN ('ACTIVE','TRIAL','PAST_DUE')
+       ORDER BY s."expires_at" DESC NULLS LAST, s."created_at" DESC
+       LIMIT 1`,
+      [gymId],
+    )) as Array<{ member_limit?: number | null }>;
+    let memberLimit = limitRows[0]?.member_limit;
+    if (memberLimit === undefined) {
+      const labelRows = (await mds.query(
+        `SELECT p."member_limit"
+         FROM "platform_gyms" g
+         JOIN "platform_saas_plans" p ON (p."id"::text = g."plan_label" OR UPPER(p."code") = UPPER(g."plan_label") OR UPPER(p."name") = UPPER(g."plan_label")) AND p."deleted_at" IS NULL
+         WHERE g."id" = $1::uuid AND g."deleted_at" IS NULL
+         LIMIT 1`,
+        [gymId],
+      )) as Array<{ member_limit?: number | null }>;
+      memberLimit = labelRows[0]?.member_limit;
+    }
+    if (!memberLimit || memberLimit <= 0) return;
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const countRows = (await ds.query(
+      `SELECT COUNT(*)::int AS "c" FROM "members" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    )) as Array<{ c?: number | string }>;
+    const current = Number(countRows[0]?.c ?? 0);
+    if (current >= memberLimit) {
+      throw new ConflictException({
+        message: `Member quota exceeded for current plan (${current}/${memberLimit}).`,
+        error: 'CONFLICT',
+        errorCode: 'MEMBERS.QUOTA.EXCEEDED',
+        statusCode: HttpStatus.CONFLICT,
+      });
     }
   }
 
@@ -94,6 +146,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     const outcome = await this.idempotency.executeOnce<{ memberId: string }>(
       { dataSource: ds, actorId: actor.userId, tenantScope: `${scope.gymId}:${scope.branchId}`, endpoint: MANAGER_MEMBERS_ENDPOINTS.CREATE, idempotencyKey: key, payload: safePayload },
       async () => {
+        await this.assertMemberQuotaAvailable(scope.gymId);
         const tz = await this.readRepo.findBusinessTimezone(scope.gymId);
         const startDate = dto.joinDate ?? formatDateInTimezone(new Date(), tz);
         const plan = dto.planId ? await this.lookupsRepo.findPlanById(scope.gymId, dto.planId) : null;
@@ -106,7 +159,7 @@ export class ManagerMembersDirectoryOrchestratorService {
             memberCode: `MEM-${generateUuidV4().slice(0, 8).toUpperCase()}`,
             fullName: sanitizePlainText(dto.name),
             email: dto.email ? normalizeEmail(dto.email) : null,
-            phone: normalizePhone(dto.phone),
+            phone: this.canonicalizeIndianPhone(dto.phone),
             gender: dto.gender ?? null,
             dateOfBirth: dto.dateOfBirth ?? null,
             address: dto.address ? sanitizePlainText(dto.address) : null,
@@ -239,7 +292,7 @@ export class ManagerMembersDirectoryOrchestratorService {
     const fields: Record<string, unknown> = {};
     if (dto.name !== undefined) fields.full_name = sanitizePlainText(dto.name);
     if (dto.email !== undefined) fields.email = dto.email ? normalizeEmail(dto.email) : null;
-    if (dto.phone !== undefined) fields.phone = normalizePhone(dto.phone);
+    if (dto.phone !== undefined) fields.phone = this.canonicalizeIndianPhone(dto.phone);
     if (dto.gender !== undefined) fields.gender = dto.gender;
     if (dto.address !== undefined) fields.address = dto.address ? sanitizePlainText(dto.address) : null;
     if (dto.aadhaar !== undefined) fields.aadhaar_encrypted = dto.aadhaar ? this.aes.encrypt(dto.aadhaar) : null;

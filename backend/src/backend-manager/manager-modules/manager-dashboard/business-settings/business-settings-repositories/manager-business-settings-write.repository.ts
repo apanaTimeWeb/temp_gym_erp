@@ -9,6 +9,7 @@ import { getCurrentRequestContext } from '@/core/middleware/request-context-stor
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import {
+  ALL_BUSINESS_SETTINGS_SECTION_KEYS,
   BUSINESS_SETTINGS_AUDIT_ENTITY,
   BUSINESS_SETTINGS_EVENT_NAME,
 } from '@/backend-manager/manager-modules/manager-dashboard/business-settings/business-settings-constants/manager-business-settings.constants';
@@ -66,7 +67,7 @@ export class ManagerBusinessSettingsWriteRepository {
     );
   }
 
-  /** Propagates authoritative business_timezone across all active settings rows for the gym (Rule 71). */
+  /** Propagates manager business_timezone strictly across manager-namespaced rows (never overwrites admin 'general'). */
   async syncBusinessTimezone(
     manager: EntityManager,
     gymId: string,
@@ -75,8 +76,10 @@ export class ManagerBusinessSettingsWriteRepository {
     await manager.query(
       `UPDATE "tenant_settings"
        SET "business_timezone" = $2::varchar, "updated_at" = now()
-       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
-      [gymId, timezone],
+       WHERE "gym_id" = $1::uuid
+         AND "setting_key" = ANY($3::text[])
+         AND "deleted_at" IS NULL`,
+      [gymId, timezone, [...ALL_BUSINESS_SETTINGS_SECTION_KEYS]],
     );
   }
 
