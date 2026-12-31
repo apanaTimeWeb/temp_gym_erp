@@ -2,7 +2,6 @@
 
 > ⛔⛔⛔ **AI AGENT — MANDATORY ENFORCEMENT HEADER — READ BEFORE ANYTHING ELSE** ⛔⛔⛔
 >
-
 > **VIOLATION OF ANY RULE IN THIS DOCUMENT = ARCHITECTURE NON-COMPLIANCE.**
 > The violation MUST be explicitly recorded and handled according to the Failure Handling Protocol: audit it in Audit Mode, repair it within the approved writable scope in Repair Mode, or mark it `BLOCKED_BY_SUPPLIED_SCOPE`, `SOURCE_CONFLICT`, or `CONTRACT_CONFLICT` where applicable.
 
