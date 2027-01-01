@@ -3,6 +3,7 @@
 
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -28,6 +29,7 @@ import {
   BlacklistBranchNotFoundException,
   BlacklistInvalidIdException,
   BlacklistInvalidMemberIdException,
+  BlacklistInvalidReasonException,
   BlacklistInvalidScopeBranchesException,
   BlacklistMemberNotFoundException,
   BlacklistMutationFailedException,
@@ -76,6 +78,7 @@ export class AdminMembersBlacklistManagementOrchestratorService {
     if (
       error instanceof BlacklistInvalidIdException ||
       error instanceof BlacklistInvalidMemberIdException ||
+      error instanceof BlacklistInvalidReasonException ||
       error instanceof BlacklistInvalidScopeBranchesException ||
       error instanceof BlacklistNotFoundException ||
       error instanceof BlacklistMemberNotFoundException ||
@@ -98,6 +101,10 @@ export class AdminMembersBlacklistManagementOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<BlacklistedMemberWire>>> {
     this.assertUuid(dto.memberId, true);
+    const cleanReason = sanitizePlainText(dto.reason).trim();
+    if (cleanReason.length < BLACKLIST_LIMITS.MIN_REASON_LENGTH) {
+      throw new BlacklistInvalidReasonException();
+    }
     const normalizedBranches = normalizeScopeBranches(dto.scope, dto.assignedGyms);
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -110,7 +117,7 @@ export class AdminMembersBlacklistManagementOrchestratorService {
         tenantScope: gymId,
         endpoint: 'POST /api/v1/admin/blacklist',
         idempotencyKey,
-        payload: { memberId: dto.memberId, reason: dto.reason, scope: dto.scope, assignedGyms: [...normalizedBranches].sort() },
+        payload: { memberId: dto.memberId, reason: cleanReason, scope: dto.scope, assignedGyms: [...normalizedBranches].sort() },
       },
       async () => {
         try {
@@ -123,10 +130,10 @@ export class AdminMembersBlacklistManagementOrchestratorService {
             }
 
             const nowIso = new Date().toISOString();
-            const history = [{ action: 'ADDED', actor: actor.role, timestamp: nowIso, note: dto.reason }];
+            const history = [{ action: 'ADDED', actor: actor.role, timestamp: nowIso, note: cleanReason }];
             const ownerBranchId = dto.scope === BlacklistScope.SPECIFIC ? (normalizedBranches[0] ?? member.branch_id) : member.branch_id;
             const id = await this.writeRepo.insertEntry(session.manager, {
-              gymId, branchId: ownerBranchId, memberId: member.id, reason: dto.reason,
+              gymId, branchId: ownerBranchId, memberId: member.id, reason: cleanReason,
               blacklistedByUserId: actor.userId, blacklistedByLabel: actor.role,
               scope: dto.scope, assignedBranchIds: normalizedBranches, isActive: true, liftedAt: null, history,
             });

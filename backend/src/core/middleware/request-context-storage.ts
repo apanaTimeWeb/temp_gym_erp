@@ -18,3 +18,28 @@ export const requestContextStorage = new AsyncLocalStorage<RequestExecutionConte
 export function getCurrentRequestContext(): RequestExecutionContext | undefined {
   return requestContextStorage.getStore();
 }
+
+/** Completion telemetry emitted once per HTTP response after final statusCode is flushed (Rule 32). */
+export interface HttpCompletionEvent {
+  readonly method: string;
+  readonly route: string;
+  readonly statusCode: number;
+  readonly durationMs: number;
+}
+
+type HttpCompletionListener = (event: HttpCompletionEvent) => void;
+let completionListener: HttpCompletionListener | null = null;
+
+/**
+ * Registers an infrastructure metrics observer without introducing a core -> infrastructure dependency.
+ */
+export function registerHttpCompletionListener(listener: HttpCompletionListener): void {
+  completionListener = listener;
+}
+
+/**
+ * Emits a completed HTTP response sample to the registered observer, if any.
+ */
+export function emitHttpCompletion(event: HttpCompletionEvent): void {
+  completionListener?.(event);
+}

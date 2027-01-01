@@ -20,14 +20,13 @@ import type {
   UsageSubscriptionRawRow,
 } from '@/backend-admin/admin-modules/admin-billing/billing-usage-analytics/usage-analytics-types/admin-billing-usage-analytics.types';
 
+const EXPLICIT_TIER_NEG_RE = /(?:^|[^A-Z0-9])(?:NON|NOT|NO)[- _]+(?:ENTERPRISE|ENT|PRO|GROWTH)(?:$|[^A-Z0-9])/;
+
 function resolveCatalogPlanTier(code: string, name: string): UsagePlanTier {
   const fromCode = deriveUsagePlanTier(code);
   if (fromCode !== 'STARTER') return fromCode;
-  const upperName = name.trim().toUpperCase();
-  if (upperName.includes('ENTERPRISE')) return 'ENTERPRISE';
-  if (upperName.includes('PRO')) return 'PRO';
-  if (upperName.includes('GROWTH')) return 'GROWTH';
-  return 'STARTER';
+  if (EXPLICIT_TIER_NEG_RE.test(code.trim().toUpperCase())) return 'STARTER';
+  return deriveUsagePlanTier(name);
 }
 
 function toDateOnly(value: string | Date): string {

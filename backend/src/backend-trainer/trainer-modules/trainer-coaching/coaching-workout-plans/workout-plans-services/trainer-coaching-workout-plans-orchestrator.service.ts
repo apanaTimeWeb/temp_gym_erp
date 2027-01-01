@@ -3,6 +3,8 @@
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 
+import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
+
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
@@ -23,8 +25,10 @@ import {
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-workout-plans/workout-plans-domain/trainer-coaching-workout-plans.domain';
 import {
   TrainerWorkoutPlanDuplicateTitleException,
+  TrainerWorkoutPlanEmptyUpdateException,
   TrainerWorkoutPlanExercisesRequiredException,
   TrainerWorkoutPlanInactiveException,
+  TrainerWorkoutPlanInUseException,
   TrainerWorkoutPlanMemberNotAssignedException,
   TrainerWorkoutPlanNotFoundException,
   TrainerWorkoutPlanStaffMissingException,
@@ -135,6 +139,21 @@ export class TrainerWorkoutPlanOrchestratorService {
     return this.idempotency.executeOnce(
       { dataSource, actorId: actor.userId, tenantScope: gymId, endpoint: TRAINER_WORKOUT_PLAN_ENDPOINTS.UPDATE(id), idempotencyKey, payload: { id, ...dto } },
       async () => {
+        const hasField =
+          dto.name !== undefined ||
+          dto.level !== undefined ||
+          dto.days !== undefined ||
+          dto.exercises !== undefined ||
+          dto.focus !== undefined ||
+          dto.duration !== undefined ||
+          dto.tags !== undefined ||
+          dto.goal !== undefined ||
+          dto.startDate !== undefined ||
+          dto.endDate !== undefined ||
+          dto.instructions !== undefined ||
+          dto.assignedMemberId !== undefined ||
+          dto.workoutExercises !== undefined;
+        if (!hasField) throw new TrainerWorkoutPlanEmptyUpdateException();
         const existingRow = await this.readRepo.findPlanById(gymId, id);
         if (!existingRow) throw new TrainerWorkoutPlanNotFoundException();
         const cur = mapWorkoutPlanRowToDomain(existingRow);
@@ -191,8 +210,14 @@ export class TrainerWorkoutPlanOrchestratorService {
         if (!staff) throw new TrainerWorkoutPlanStaffMissingException();
         const authorizedIds = await this.readRepo.findAuthorizedMemberIds(gymId, branchId, staff.id, uniqueMemberIds);
         if (authorizedIds.length !== uniqueMemberIds.length) throw new TrainerWorkoutPlanMemberNotAssignedException();
-        const today = new Date().toISOString().slice(0, 10);
         await this.unitOfWork.execute(dataSource, async (session) => {
+          const tzRows = (await session.manager.query(
+            `SELECT "business_timezone" FROM "tenant_settings" WHERE "gym_id" = $1::uuid AND "setting_key" = 'general' AND "deleted_at" IS NULL LIMIT 1`,
+            [gymId],
+          )) as Array<{ business_timezone?: string | null }>;
+          const rawTz = tzRows[0]?.business_timezone?.trim();
+          const tz = rawTz && isValidIanaTimezone(rawTz) ? rawTz : 'Asia/Kolkata';
+          const today = formatDateInTimezone(new Date(), tz);
           await this.writeRepo.upsertMemberAssignments(session.manager, gymId, branchId, id, uniqueMemberIds, today);
           await this.writeRepo.recordEventAndAudit(session.manager, {
             eventName: TRAINER_WORKOUT_PLAN_EVENTS.ASSIGNED, entityType: TRAINER_WORKOUT_PLAN_AUDIT_ENTITY.ASSIGNMENT,
@@ -220,6 +245,11 @@ export class TrainerWorkoutPlanOrchestratorService {
       { dataSource, actorId: actor.userId, tenantScope: gymId, endpoint: TRAINER_WORKOUT_PLAN_ENDPOINTS.DELETE(id), idempotencyKey, payload: { id } },
       async () => {
         await this.unitOfWork.execute(dataSource, async (session) => {
+          const usageRows = (await session.manager.query(
+            `SELECT COUNT(*)::int AS "cnt" FROM "assigned_workout_plans" WHERE "gym_id" = $1::uuid AND "workout_plan_id" = $2::uuid AND "deleted_at" IS NULL`,
+            [gymId, id],
+          )) as Array<{ cnt?: number }>;
+          if (Number(usageRows[0]?.cnt ?? 0) > 0) throw new TrainerWorkoutPlanInUseException();
           await this.writeRepo.softDeletePlan(session.manager, gymId, actor.userId, id);
           await this.writeRepo.recordEventAndAudit(session.manager, {
             eventName: TRAINER_WORKOUT_PLAN_EVENTS.DELETED, entityType: TRAINER_WORKOUT_PLAN_AUDIT_ENTITY.PLAN,

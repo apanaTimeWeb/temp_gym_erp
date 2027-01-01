@@ -51,4 +51,24 @@ describe('useSuperadminCommunicationBroadcastsCampaignsMutations all-gyms recipi
     expect(setQueueRecipients).toHaveBeenCalledWith([]);
     expect(setQueueModalOpen).toHaveBeenCalledWith(true);
   });
+
+  it('opens the queue modal after persisting as DRAFT when openQueueOnSuccess is true', async () => {
+    mocks.createBroadcast.mockResolvedValue({ success: true, message: 'Created', data: { id: 'broadcast-draft', title: 'Draft queue', content: 'Notice', status: 'DRAFT', targetGymIds: ['gym-1'], scheduledDate: null, totalRecipients: 1, deliveredCount: 0, failedCount: 0 } });
+    const setQueueRecipients = vi.fn();
+    const setQueueBroadcastId = vi.fn();
+    const setQueueModalOpen = vi.fn();
+    const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsMutations({ setIsModalOpen: vi.fn(), setEditingId: vi.fn(), form, gyms, setQueueRecipients, setQueueBroadcastId, setQueueTitle: vi.fn(), setQueueModalOpen }), { wrapper });
+    await act(async () => { await result.current.createMutation.mutateAsync({ data: { title: 'Draft queue', content: 'Notice', targetGymIds: ['gym-1'], status: 'DRAFT', scheduledDate: null } as BroadcastFormData, idempotencyKey: 'intent-draft-queue', openQueueOnSuccess: true }); });
+    expect(setQueueBroadcastId).toHaveBeenCalledWith('broadcast-draft');
+    expect(setQueueRecipients).toHaveBeenCalledWith([{ id: 'gym-1', name: 'Gym One', phone: '900000001' }]);
+    expect(setQueueModalOpen).toHaveBeenCalledWith(true);
+  });
+
+  it('does not reopen the queue modal when openQueueOnSuccess is explicitly false for an already-SENT edit', async () => {
+    mocks.updateBroadcast.mockResolvedValue({ success: true, message: 'Updated', data: { id: 'broadcast-sent', title: 'Sent update', content: 'Fixed typo', status: 'SENT', targetGymIds: ['gym-1'], scheduledDate: null, totalRecipients: 1, deliveredCount: 1, failedCount: 0 } });
+    const setQueueModalOpen = vi.fn();
+    const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsMutations({ setIsModalOpen: vi.fn(), setEditingId: vi.fn(), form, gyms, setQueueRecipients: vi.fn(), setQueueBroadcastId: vi.fn(), setQueueTitle: vi.fn(), setQueueModalOpen }), { wrapper });
+    await act(async () => { await result.current.updateMutation.mutateAsync({ id: 'broadcast-sent', data: { title: 'Sent update', status: 'SENT' } as Partial<BroadcastFormData>, idempotencyKey: 'intent-sent-edit', openQueueOnSuccess: false }); });
+    expect(setQueueModalOpen).not.toHaveBeenCalled();
+  });
 });

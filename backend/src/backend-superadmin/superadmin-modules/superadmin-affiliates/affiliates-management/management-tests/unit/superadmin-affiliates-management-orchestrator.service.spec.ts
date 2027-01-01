@@ -142,9 +142,9 @@ describe('SuperadminAffiliatesManagement unit suite', () => {
       }),
     ).rejects.toBeInstanceOf(SuperadminAffiliateDuplicateException);
 
-    const statusQuery = jest.fn().mockResolvedValueOnce([[], 0]);
+    const statusNotFoundQuery = jest.fn().mockResolvedValueOnce([[], 0]);
     await expect(
-      repo.updateStatus(makeManager(statusQuery), {
+      repo.updateStatus(makeManager(statusNotFoundQuery), {
         id: AFF_ID,
         status: 'INACTIVE',
         actorId: ACTOR_ID,
@@ -152,7 +152,21 @@ describe('SuperadminAffiliatesManagement unit suite', () => {
         ipAddress: null,
       }),
     ).rejects.toBeInstanceOf(SuperadminAffiliateNotFoundException);
-    expect(statusQuery).toHaveBeenCalledWith(
+
+    const statusQuery = jest
+      .fn()
+      .mockResolvedValueOnce([[{ id: AFF_ID, status: 'ACTIVE' }], 1])
+      .mockResolvedValueOnce([[], 0]);
+    await expect(
+      repo.updateStatus(makeManager(statusQuery), {
+        id: AFF_ID,
+        status: 'INACTIVE',
+        actorId: ACTOR_ID,
+        correlationId: 'req-status-update-404',
+        ipAddress: null,
+      }),
+    ).rejects.toBeInstanceOf(SuperadminAffiliateNotFoundException);
+    expect(statusQuery).toHaveBeenLastCalledWith(
       expect.stringContaining('::plat_aff_status_enum'),
       [AFF_ID, 'INACTIVE', expect.any(Date)],
     );

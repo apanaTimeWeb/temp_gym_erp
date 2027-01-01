@@ -48,8 +48,8 @@ export const couponsApi = {
       responseSchema: createSuperadminBillingCouponsApiResponseSchema(CouponRecordSchema),
     });
   },
-  updateCoupon: (id: string, body: Partial<CouponFormData>, idempotencyKey: string) => {
-    const currency = SUPERADMIN_COUPON_DEFAULT_CURRENCY;
+  updateCoupon: (id: string, body: Partial<CouponFormData>, idempotencyKey: string, existingCurrency?: string) => {
+    const currency = existingCurrency?.trim().toUpperCase() || SUPERADMIN_COUPON_DEFAULT_CURRENCY;
     const payload = {
       ...body,
       ...(body.discountType === 'EXACT' && typeof body.discountValue === 'number'

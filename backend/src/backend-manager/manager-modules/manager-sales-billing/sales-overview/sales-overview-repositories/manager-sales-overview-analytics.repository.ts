@@ -64,28 +64,51 @@ export class ManagerSalesOverviewAnalyticsRepository {
     });
   }
 
-  /** Computes monthly settled net revenue, PAID storeRevenue, and newMembers strictly in caller scope. */
+  /** Computes monthly settled net revenue, PAID storeRevenue, and newMembers strictly in caller scope and primary currency. */
   async fetchMonthlyOverview(gymId: string, branchId: string, timezone: string, from: string, to: string): Promise<SalesOverviewWireData> {
     const payStatuses = [...SALES_SETTLED_PAYMENT_STATUSES];
     const refStatuses = [...SALES_SETTLED_REFUND_STATUSES];
-    const [payRaw, refRaw, storeRaw, memRaw] = await this.withRunner(async (runner) => {
+    const [currencyRowsRaw, payRaw, refRaw, storeRaw, memRaw] = await this.withRunner(async (runner) => {
+      const currencies: unknown = await runner.query(
+        `SELECT src."currency", COALESCE(SUM(src."amt"), 0)::text AS "revenue_minor", SUM(src."cnt")::int AS "transaction_count"
+         FROM (
+           SELECT p."currency", p."amount_minor"::bigint AS "amt", 1::int AS "cnt"
+           FROM "payments" p WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
+             AND p."status"::text = ANY($6::text[]) AND to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5
+           UNION ALL
+           SELECT r."currency", (0 - r."amount_minor")::bigint AS "amt", 1::int AS "cnt"
+           FROM "payment_refunds" r WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL
+             AND r."status"::text = ANY($7::text[]) AND to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5
+           UNION ALL
+           SELECT o."currency", o."total_minor"::bigint AS "amt", 1::int AS "cnt"
+           FROM "store_orders" o WHERE o."gym_id" = $1::uuid AND o."branch_id" = $2::uuid AND o."deleted_at" IS NULL
+             AND o."status"::text = $8 AND to_char(o."created_at" AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5
+         ) src
+         GROUP BY src."currency" ORDER BY SUM(src."amt") DESC, src."currency" ASC`,
+        [gymId, branchId, timezone, from, to, payStatuses, refStatuses, SALES_SETTLED_STORE_ORDER_STATUS],
+      );
+      const parsedCurrencies = extractReturningRows<{ currency: string; revenue_minor: string; transaction_count: number }>(currencies);
+      const activeCurrency = parsedCurrencies[0]?.currency?.trim() || 'INR';
       const pay: unknown = await runner.query(
         `SELECT to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym", COALESCE(SUM(p."amount_minor"), 0)::bigint AS "amt"
          FROM "payments" p WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
+           AND p."currency" = $7
            AND p."status"::text = ANY($6::text[]) AND to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5 GROUP BY "ym"`,
-        [gymId, branchId, timezone, from, to, payStatuses],
+        [gymId, branchId, timezone, from, to, payStatuses, activeCurrency],
       );
       const ref: unknown = await runner.query(
         `SELECT to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym", COALESCE(SUM(r."amount_minor"), 0)::bigint AS "amt"
          FROM "payment_refunds" r WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL
+           AND r."currency" = $7
            AND r."status"::text = ANY($6::text[]) AND to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5 GROUP BY "ym"`,
-        [gymId, branchId, timezone, from, to, refStatuses],
+        [gymId, branchId, timezone, from, to, refStatuses, activeCurrency],
       );
       const store: unknown = await runner.query(
         `SELECT to_char(o."created_at" AT TIME ZONE $3, 'YYYY-MM') AS "ym", COALESCE(SUM(o."total_minor"), 0)::bigint AS "amt"
          FROM "store_orders" o WHERE o."gym_id" = $1::uuid AND o."branch_id" = $2::uuid AND o."deleted_at" IS NULL
+           AND o."currency" = $7
            AND o."status"::text = $6 AND to_char(o."created_at" AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5 GROUP BY "ym"`,
-        [gymId, branchId, timezone, from, to, SALES_SETTLED_STORE_ORDER_STATUS],
+        [gymId, branchId, timezone, from, to, SALES_SETTLED_STORE_ORDER_STATUS, activeCurrency],
       );
       const mem: unknown = await runner.query(
         `SELECT to_char(COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date), 'YYYY-MM') AS "ym", COUNT(*)::int AS "amt"
@@ -93,7 +116,7 @@ export class ManagerSalesOverviewAnalyticsRepository {
            AND COALESCE(m."joined_date", (m."created_at" AT TIME ZONE $3)::date) BETWEEN $4::date AND $5::date GROUP BY "ym"`,
         [gymId, branchId, timezone, from, to],
       );
-      return [pay, ref, store, mem] as const;
+      return [{ parsedCurrencies, activeCurrency }, pay, ref, store, mem] as const;
     });
 
     const payMap = toMonthMap(payRaw);
@@ -106,16 +129,35 @@ export class ManagerSalesOverviewAnalyticsRepository {
       storeRevenue: storeMap.get(month) ?? 0,
       newMembers: memMap.get(month) ?? 0,
     }));
-    return { monthlyRevenue };
+    return {
+      monthlyRevenue,
+      currency: currencyRowsRaw.activeCurrency,
+      hasMixedCurrencies: currencyRowsRaw.parsedCurrencies.length > 1,
+      currencyTotals: currencyRowsRaw.parsedCurrencies.map((c) => ({
+        currency: String(c.currency),
+        revenueMinor: String(c.revenue_minor ?? '0'),
+        transactionCount: Number(c.transaction_count ?? 0),
+      })),
+    };
   }
 
-  /** Computes per-plan receivables, received, remaining, and refunds with full-range totals and pagination. */
+  /** Computes per-plan receivables, received, remaining, and refunds in primary currency with full-range totals and pagination. */
   async fetchMembershipReport(
     gymId: string, branchId: string, timezone: string, from: string, to: string,
     search: string, page: number, limit: number,
   ): Promise<SalesMembershipReportWireData> {
     const refStatuses = [...SALES_SETTLED_REFUND_STATUSES];
-    const [subRaw, refByPlanRaw, totalRefRaw] = await this.withRunner(async (runner) => {
+    const [currencyMeta, subRaw, refByPlanRaw, totalRefRaw] = await this.withRunner(async (runner) => {
+      const curRaw: unknown = await runner.query(
+        `SELECT ms."currency", COALESCE(SUM(ms."total_minor"), 0)::text AS "revenue_minor", COUNT(*)::int AS "transaction_count"
+         FROM "member_subscriptions" ms
+         WHERE ms."gym_id" = $1::uuid AND ms."branch_id" = $2::uuid AND ms."deleted_at" IS NULL
+           AND ms."start_date" BETWEEN $3::date AND $4::date
+         GROUP BY ms."currency" ORDER BY SUM(ms."total_minor") DESC, ms."currency" ASC`,
+        [gymId, branchId, from, to],
+      );
+      const parsedCurrencies = extractReturningRows<{ currency: string; revenue_minor: string; transaction_count: number }>(curRaw);
+      const activeCurrency = parsedCurrencies[0]?.currency?.trim() || 'INR';
       const sub: unknown = await runner.query(
         `SELECT ms."plan_id", COALESCE(mp."name", $5) AS "plan_name",
                 COUNT(DISTINCT ms."member_id")::int AS "total_members",
@@ -126,9 +168,10 @@ export class ManagerSalesOverviewAnalyticsRepository {
          FROM "member_subscriptions" ms
          LEFT JOIN "membership_plans" mp ON mp."id" = ms."plan_id" AND mp."gym_id" = $1::uuid AND mp."deleted_at" IS NULL
          WHERE ms."gym_id" = $1::uuid AND ms."branch_id" = $2::uuid AND ms."deleted_at" IS NULL
+           AND ms."currency" = $6
            AND ms."start_date" BETWEEN $3::date AND $4::date
          GROUP BY ms."plan_id", mp."name" ORDER BY "receivable" DESC, "plan_name" ASC`,
-        [gymId, branchId, from, to, SALES_UNASSIGNED_PLAN_LABEL],
+        [gymId, branchId, from, to, SALES_UNASSIGNED_PLAN_LABEL, activeCurrency],
       );
       const refByPlan: unknown = await runner.query(
         `SELECT COALESCE(p."plan_id", ms."plan_id") AS "plan_id", COALESCE(SUM(r."amount_minor"), 0)::bigint AS "refund_minor"
@@ -136,20 +179,22 @@ export class ManagerSalesOverviewAnalyticsRepository {
          INNER JOIN "payments" p ON p."id" = r."payment_id" AND p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
          LEFT JOIN "member_subscriptions" ms ON ms."id" = p."subscription_id" AND ms."gym_id" = $1::uuid AND ms."branch_id" = $2::uuid AND ms."deleted_at" IS NULL
          WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL
+           AND r."currency" = $7
            AND r."status"::text = ANY($6::text[])
            AND to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5
          GROUP BY COALESCE(p."plan_id", ms."plan_id")`,
-        [gymId, branchId, timezone, from, to, refStatuses],
+        [gymId, branchId, timezone, from, to, refStatuses, activeCurrency],
       );
       const totalRef: unknown = await runner.query(
         `SELECT COALESCE(SUM(r."amount_minor"), 0)::bigint AS "refund_minor"
          FROM "payment_refunds" r
          WHERE r."gym_id" = $1::uuid AND r."branch_id" = $2::uuid AND r."deleted_at" IS NULL
+           AND r."currency" = $7
            AND r."status"::text = ANY($6::text[])
            AND to_char(COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3, 'YYYY-MM-DD') BETWEEN $4 AND $5`,
-        [gymId, branchId, timezone, from, to, refStatuses],
+        [gymId, branchId, timezone, from, to, refStatuses, activeCurrency],
       );
-      return [sub, refByPlan, totalRef] as const;
+      return [{ parsedCurrencies, activeCurrency }, sub, refByPlan, totalRef] as const;
     });
 
     const refMap = new Map<string, number>();
@@ -183,6 +228,19 @@ export class ManagerSalesOverviewAnalyticsRepository {
       totalReceived, remaining: allItems.reduce((s, i) => s + i.remaining, 0), refunds: totalRefunds,
     };
     const start = (page - 1) * limit;
-    return { report: allItems.slice(start, start + limit), totals, total: allItems.length, page, limit };
+    return {
+      report: allItems.slice(start, start + limit),
+      totals,
+      total: allItems.length,
+      page,
+      limit,
+      currency: currencyMeta.activeCurrency,
+      hasMixedCurrencies: currencyMeta.parsedCurrencies.length > 1,
+      currencyTotals: currencyMeta.parsedCurrencies.map((c) => ({
+        currency: String(c.currency),
+        revenueMinor: String(c.revenue_minor ?? '0'),
+        transactionCount: Number(c.transaction_count ?? 0),
+      })),
+    };
   }
 }

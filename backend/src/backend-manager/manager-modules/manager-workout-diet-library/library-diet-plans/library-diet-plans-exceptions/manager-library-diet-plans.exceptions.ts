@@ -35,6 +35,12 @@ export class DietPlanInvalidValueException extends DietPlanDomainException {
   }
 }
 
+export class DietPlanEmptyUpdateException extends DietPlanDomainException {
+  constructor() {
+    super(HttpStatus.BAD_REQUEST, 'At least one field must be provided to update a diet plan.', DIET_PLAN_ERROR_CODES.EMPTY_UPDATE, DIET_PLAN_I18N_KEYS.EMPTY_UPDATE);
+  }
+}
+
 export class DietPlanNotFoundException extends DietPlanDomainException {
   constructor() {
     super(HttpStatus.NOT_FOUND, 'Diet plan not found.', DIET_PLAN_ERROR_CODES.NOT_FOUND, DIET_PLAN_I18N_KEYS.NOT_FOUND);

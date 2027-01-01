@@ -65,6 +65,7 @@ describe('SuperadminWhiteLabelSettings unit', () => {
           gym_id: WHITE_LABEL_SEED_IDS.GYM_ID,
           domain: 'pending.example.test',
           status: PlatformDomainStatus.PENDING,
+          ssl_status: PlatformDomainSslStatus.PENDING,
         }),
         updateStatus,
         recordEventAndAudit,
@@ -98,5 +99,64 @@ describe('SuperadminWhiteLabelSettings unit', () => {
         '550e8400-e29b-41d4-a716-446655442502',
       ),
     ).rejects.toThrow(SuperadminWhiteLabelDomainNotFoundException);
+  });
+
+  it('BUG-0354: short-circuits repeat active->active and DISABLED->failed without duplicate events or clobbering DISABLED', async () => {
+    const updateStatus = jest.fn(async () => undefined);
+    const recordEventAndAudit = jest.fn(async () => undefined);
+    const activeRef = await createWhiteLabelTestHarness({
+      readRepo: { findActiveById: async () => buildCustomDomainSeed() },
+      writeRepo: {
+        lockActiveById: async () => ({
+          id: WHITE_LABEL_SEED_IDS.DOMAIN_PENDING_ID,
+          gym_id: WHITE_LABEL_SEED_IDS.GYM_ID,
+          domain: 'active.example.test',
+          status: PlatformDomainStatus.VERIFIED,
+          ssl_status: PlatformDomainSslStatus.ISSUED,
+        }),
+        updateStatus,
+        recordEventAndAudit,
+      },
+    });
+    await activeRef
+      .get(SuperadminWhiteLabelOrchestratorService)
+      .updateDomainStatus(
+        WHITE_LABEL_SEED_IDS.DOMAIN_PENDING_ID,
+        { status: 'active' },
+        '550e8400-e29b-41d4-a716-446655442503',
+      );
+    expect(updateStatus).not.toHaveBeenCalled();
+    expect(recordEventAndAudit).not.toHaveBeenCalled();
+
+    const disabledRef = await createWhiteLabelTestHarness({
+      readRepo: {
+        findActiveById: async () =>
+          buildCustomDomainSeed({
+            id: WHITE_LABEL_SEED_IDS.DOMAIN_DISABLED_ID,
+            status: PlatformDomainStatus.DISABLED,
+            sslStatus: PlatformDomainSslStatus.FAILED,
+          }),
+      },
+      writeRepo: {
+        lockActiveById: async () => ({
+          id: WHITE_LABEL_SEED_IDS.DOMAIN_DISABLED_ID,
+          gym_id: WHITE_LABEL_SEED_IDS.GYM_ID,
+          domain: 'disabled.example.test',
+          status: PlatformDomainStatus.DISABLED,
+          ssl_status: PlatformDomainSslStatus.FAILED,
+        }),
+        updateStatus,
+        recordEventAndAudit,
+      },
+    });
+    await disabledRef
+      .get(SuperadminWhiteLabelOrchestratorService)
+      .updateDomainStatus(
+        WHITE_LABEL_SEED_IDS.DOMAIN_DISABLED_ID,
+        { status: 'failed' },
+        '550e8400-e29b-41d4-a716-446655442504',
+      );
+    expect(updateStatus).not.toHaveBeenCalled();
+    expect(recordEventAndAudit).not.toHaveBeenCalled();
   });
 });

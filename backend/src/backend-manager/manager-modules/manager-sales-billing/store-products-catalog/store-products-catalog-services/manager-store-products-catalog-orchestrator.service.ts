@@ -26,6 +26,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-domain/manager-store-products-catalog.domain';
 import {
   StoreProductDuplicateSkuException,
+  StoreProductEmptyUpdateException,
   StoreProductInvalidIdException,
   StoreProductInvalidImageUrlException,
   StoreProductMutationFailedException,
@@ -78,6 +79,7 @@ export class ManagerStoreProductsCatalogOrchestratorService {
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
       error instanceof StoreProductInvalidIdException ||
+      error instanceof StoreProductEmptyUpdateException ||
       error instanceof StoreProductInvalidImageUrlException ||
       error instanceof StoreProductNotFoundException ||
       error instanceof StoreProductDuplicateSkuException
@@ -147,6 +149,23 @@ export class ManagerStoreProductsCatalogOrchestratorService {
   ): Promise<IdempotencyResult<ApiBody<StoreProductWire>>> {
     if (!STORE_PRODUCT_PATTERNS.UUID.test(id)) throw new StoreProductInvalidIdException();
     if (!isSafeProductImageUrl(dto.imageUrl)) throw new StoreProductInvalidImageUrlException();
+    if (
+      dto.name === undefined &&
+      dto.category === undefined &&
+      dto.price === undefined &&
+      dto.stock === undefined &&
+      dto.currency === undefined &&
+      dto.sku === undefined &&
+      dto.description === undefined &&
+      dto.imageUrl === undefined &&
+      dto.isActive === undefined &&
+      dto.unit === undefined &&
+      dto.barcode === undefined &&
+      dto.costPrice === undefined &&
+      dto.reorderThreshold === undefined
+    ) {
+      throw new StoreProductEmptyUpdateException();
+    }
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -159,34 +178,39 @@ export class ManagerStoreProductsCatalogOrchestratorService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new StoreProductNotFoundException();
+            const normalizedSku = dto.sku !== undefined ? resolveProductSku(dto.sku) : undefined;
             const patch = {
-              ...(dto.name !== undefined ? { name: dto.name } : {}),
-              ...(dto.category !== undefined ? { category: dto.category } : {}),
-              ...(dto.price !== undefined ? { priceMinor: dto.price } : {}),
-              ...(dto.stock !== undefined ? { stockQty: dto.stock } : {}),
-              ...(dto.currency !== undefined ? { currency: dto.currency } : {}),
-              ...(dto.sku !== undefined ? { sku: resolveProductSku(dto.sku) } : {}),
-              ...(dto.description !== undefined ? { description: dto.description } : {}),
-              ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
-              ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-              ...(dto.unit !== undefined ? { unit: dto.unit } : {}),
-              ...(dto.barcode !== undefined ? { barcode: dto.barcode } : {}),
-              ...(dto.costPrice !== undefined ? { costPriceMinor: dto.costPrice } : {}),
-              ...(dto.reorderThreshold !== undefined ? { reorderThreshold: dto.reorderThreshold } : {}),
-              updatedById: actor.userId,
+              ...(dto.name !== undefined && dto.name !== locked.name ? { name: dto.name } : {}),
+              ...(dto.category !== undefined && dto.category !== locked.category ? { category: dto.category } : {}),
+              ...(dto.price !== undefined && dto.price !== locked.priceMinor ? { priceMinor: dto.price } : {}),
+              ...(dto.stock !== undefined && dto.stock !== locked.stockQty ? { stockQty: dto.stock } : {}),
+              ...(dto.currency !== undefined && dto.currency !== locked.currency ? { currency: dto.currency } : {}),
+              ...(normalizedSku !== undefined && normalizedSku !== locked.sku ? { sku: normalizedSku } : {}),
+              ...(dto.description !== undefined && dto.description !== locked.description ? { description: dto.description } : {}),
+              ...(dto.imageUrl !== undefined && dto.imageUrl !== locked.imageUrl ? { imageUrl: dto.imageUrl } : {}),
+              ...(dto.isActive !== undefined && dto.isActive !== locked.isActive ? { isActive: dto.isActive } : {}),
+              ...(dto.unit !== undefined && dto.unit !== locked.unit ? { unit: dto.unit } : {}),
+              ...(dto.barcode !== undefined && dto.barcode !== locked.barcode ? { barcode: dto.barcode } : {}),
+              ...(dto.costPrice !== undefined && dto.costPrice !== locked.costPriceMinor ? { costPriceMinor: dto.costPrice } : {}),
+              ...(dto.reorderThreshold !== undefined && dto.reorderThreshold !== locked.reorderThreshold ? { reorderThreshold: dto.reorderThreshold } : {}),
             };
-            const affected = await this.writeRepo.updateProductById(session.manager, gymId, branchId, id, patch);
-            if (affected === 0) throw new StoreProductNotFoundException();
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: MANAGER_STORE_PRODUCTS_EVENTS.UPDATED, gymId, branchId, aggregateId: id,
-              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
-              oldValue: { priceMinor: locked.priceMinor, stockQty: locked.stockQty, isActive: locked.isActive },
-              newValue: { priceMinor: dto.price ?? locked.priceMinor, stockQty: dto.stock ?? locked.stockQty, isActive: dto.isActive ?? locked.isActive },
-              eventPayload: { productId: id, priceMinor: dto.price ?? locked.priceMinor, stockQty: dto.stock ?? locked.stockQty, isActive: dto.isActive ?? locked.isActive },
-            });
+            if (Object.keys(patch).length > 0) {
+              const affected = await this.writeRepo.updateProductById(session.manager, gymId, branchId, id, {
+                ...patch,
+                updatedById: actor.userId,
+              });
+              if (affected === 0) throw new StoreProductNotFoundException();
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: MANAGER_STORE_PRODUCTS_EVENTS.UPDATED, gymId, branchId, aggregateId: id,
+                actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+                oldValue: { priceMinor: locked.priceMinor, stockQty: locked.stockQty, isActive: locked.isActive },
+                newValue: { priceMinor: dto.price ?? locked.priceMinor, stockQty: dto.stock ?? locked.stockQty, isActive: dto.isActive ?? locked.isActive },
+                eventPayload: { productId: id, priceMinor: dto.price ?? locked.priceMinor, stockQty: dto.stock ?? locked.stockQty, isActive: dto.isActive ?? locked.isActive },
+              });
+              session.onAfterCommit(() => this.invalidateListCache(gymId, branchId));
+            }
             const updated = await this.readRepo.findById(gymId, branchId, id, session.manager);
             if (!updated) throw new StoreProductNotFoundException();
-            session.onAfterCommit(() => this.invalidateListCache(gymId, branchId));
             return toStoreProductWire(toStoreProductDomain(updated));
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: STORE_PRODUCT_MESSAGES.UPDATED, data, requestId } };

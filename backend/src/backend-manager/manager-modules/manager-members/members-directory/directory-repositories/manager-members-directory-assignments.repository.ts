@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Concern-split TENANT_DB writes for member payments, diet assignments, and workout assignments (Rules 7, 8A.1, 20, 30).
 // FLOW: Orchestrator -> UnitOfWork(TENANT_DB) -> AssignmentsRepository -> payments / assigned_diet_plans / assigned_workout_plans.
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
@@ -43,27 +43,77 @@ export class ManagerMembersDirectoryAssignmentsRepository {
       throw new MembersDirectoryConstraintException();
     }
     const lockRaw: unknown = await manager.query(
-      `SELECT "id", "cached_due_minor", "cached_paid_minor" FROM "members"
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL FOR UPDATE`,
+      `SELECT m."id", m."status", m."currency", m."cached_due_minor", m."cached_paid_minor",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $2::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."lifted_at" IS NULL AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = $3::uuid OR b."assigned_branch_ids" @> jsonb_build_array($3::text))
+              )) AS "is_blacklisted"
+       FROM "members" m
+       WHERE m."id" = $1::uuid AND m."gym_id" = $2::uuid AND m."branch_id" = $3::uuid AND m."deleted_at" IS NULL FOR UPDATE`,
       [input.memberId, scope.gymId, scope.branchId],
     );
-    const locked = extractReturningRows<{ cached_due_minor: number; cached_paid_minor: number }>(lockRaw)[0];
+    const locked = extractReturningRows<{
+      status: string;
+      currency: string | null;
+      cached_due_minor: number;
+      cached_paid_minor: number;
+      is_blacklisted?: boolean;
+    }>(lockRaw)[0];
     if (!locked) throw new MembersDirectoryNotFoundException();
+    if (locked.status === 'BLACKLISTED' || Boolean(locked.is_blacklisted)) {
+      throw new ConflictException({
+        message: 'Payments cannot be recorded for blacklisted members.',
+        error: 'CONFLICT',
+        errorCode: 'MEMBERS.MEMBER.BLACKLISTED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+    const currentDueMinor = Math.max(0, Number(locked.cached_due_minor ?? 0));
+    if (input.amountMinor > currentDueMinor) {
+      throw new MembersDirectoryConstraintException();
+    }
+
+    // Settle open member_subscriptions FIFO so Admin sales/pending-payments stays in sync (BUG-0416).
+    const openSubs = extractReturningRows<{ id: string; due_minor: number; paid_minor: number; currency: string | null }>(
+      await manager.query(
+        `SELECT "id", "due_minor", "paid_minor", "currency" FROM "member_subscriptions"
+         WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "member_id" = $3::uuid
+           AND "deleted_at" IS NULL AND "status" <> 'CANCELLED'::"member_subs_status_enum" AND "due_minor" > 0
+         ORDER BY "created_at" ASC, "id" ASC FOR UPDATE`,
+        [scope.gymId, scope.branchId, input.memberId],
+      ),
+    );
+    const authoritativeCurrency = openSubs[0]?.currency?.trim() || locked.currency?.trim() || MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY;
+    let remaining = input.amountMinor;
+    const primarySubId = openSubs[0]?.id ?? null;
+    for (const sub of openSubs) {
+      if (remaining <= 0) break;
+      const subDue = Math.max(0, Number(sub.due_minor ?? 0));
+      const applied = Math.min(remaining, subDue);
+      remaining -= applied;
+      await manager.query(
+        `UPDATE "member_subscriptions" SET "paid_minor" = "paid_minor" + $4::int, "due_minor" = GREATEST(0, "due_minor" - $4::int), "updated_at" = $5
+         WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid`,
+        [sub.id, scope.gymId, scope.branchId, applied, now],
+      );
+    }
 
     const invoiceNo = `PAY-${generateUuidV4().slice(0, 8).toUpperCase()}`;
     const insertRaw: unknown = await manager.query(
-      `INSERT INTO "payments" ("gym_id","branch_id","member_id","amount_minor","currency","method","status","invoice_number","notes","paid_at","created_at","updated_at")
-       VALUES ($1::uuid,$2::uuid,$3::uuid,$4::int,$5,$6::"payments_method_enum",'PAID',$7,$8,$9,$9,$9)
+      `INSERT INTO "payments" ("gym_id","branch_id","member_id","subscription_id","amount_minor","currency","method","status","invoice_number","notes","paid_at","created_at","updated_at")
+       VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::int,$6,$7::"payments_method_enum",'PAID',$8,$9,$10,$10,$10)
        RETURNING "id","amount_minor","paid_at","created_at","method","status","invoice_number"`,
-      [scope.gymId, scope.branchId, input.memberId, input.amountMinor, MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, input.method, invoiceNo, input.notes, now],
+      [scope.gymId, scope.branchId, input.memberId, primarySubId, input.amountMinor, authoritativeCurrency, input.method, invoiceNo, input.notes, now],
     );
     const payment = extractReturningRows<RawPaymentRow>(insertRaw)[0] as RawPaymentRow;
     const newPaid = Math.max(0, Number(locked.cached_paid_minor ?? 0)) + input.amountMinor;
-    const newDue = Math.max(0, Number(locked.cached_due_minor ?? 0) - input.amountMinor);
+    const newDue = Math.max(0, currentDueMinor - input.amountMinor);
     if (input.amountMinor > 0 && payment.id) {
       await postBalancedMembershipLedger(manager, {
         gymId: scope.gymId, branchId: scope.branchId, memberId: input.memberId, paymentId: payment.id,
-        amountMinor: input.amountMinor, currency: MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY,
+        amountMinor: input.amountMinor, currency: authoritativeCurrency,
         method: input.method, narration: input.notes ?? `Payment receipt ${invoiceNo}`,
       });
     }

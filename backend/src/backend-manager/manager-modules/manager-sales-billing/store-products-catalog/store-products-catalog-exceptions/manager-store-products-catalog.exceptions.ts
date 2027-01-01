@@ -44,6 +44,18 @@ export class StoreProductInvalidIdException extends ManagerStoreProductsBaseExce
   }
 }
 
+/** Thrown when a PATCH body contains no fields to update. */
+export class StoreProductEmptyUpdateException extends ManagerStoreProductsBaseException {
+  constructor() {
+    super(
+      HttpStatus.BAD_REQUEST,
+      STORE_PRODUCT_ERROR_CODES.EMPTY_UPDATE,
+      STORE_PRODUCT_I18N_KEYS.EMPTY_UPDATE,
+      'At least one product field must be provided for update.',
+    );
+  }
+}
+
 /** Thrown when a product row does not exist inside caller tenant/branch scope. */
 export class StoreProductNotFoundException extends ManagerStoreProductsBaseException {
   constructor() {

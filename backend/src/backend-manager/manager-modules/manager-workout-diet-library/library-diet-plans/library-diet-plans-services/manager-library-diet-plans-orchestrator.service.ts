@@ -23,6 +23,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-domain/manager-library-diet-plans.domain';
 import {
   DietPlanDuplicateTitleException,
+  DietPlanEmptyUpdateException,
   DietPlanInUseException,
   DietPlanInvalidIdException,
   DietPlanInvalidValueException,
@@ -98,6 +99,7 @@ export class ManagerLibraryDietPlansOrchestratorService {
     if (
       error instanceof DietPlanInvalidIdException ||
       error instanceof DietPlanInvalidValueException ||
+      error instanceof DietPlanEmptyUpdateException ||
       error instanceof DietPlanNotFoundException ||
       error instanceof DietPlanDuplicateTitleException ||
       error instanceof DietPlanInUseException
@@ -157,6 +159,29 @@ export class ManagerLibraryDietPlansOrchestratorService {
     );
   }
 
+  private hasActualChange(locked: DietPlanEntity, dto: UpdateDietPlanDto): boolean {
+    if (dto.name !== undefined && dto.name !== locked.title) return true;
+    if (dto.goal !== undefined && dto.goal !== locked.goal) return true;
+    if (dto.calories !== undefined && dto.calories !== locked.caloriesTarget) return true;
+    if (dto.protein !== undefined && dto.protein !== locked.proteinG) return true;
+    if (dto.carbs !== undefined && dto.carbs !== locked.carbsG) return true;
+    if (dto.fats !== undefined && dto.fats !== locked.fatsG) return true;
+    if (dto.description !== undefined && toNullableTrimmedString(dto.description) !== locked.description) return true;
+    if (dto.isActive !== undefined && dto.isActive !== locked.isActive) return true;
+    const nextDeletionRequested = dto.deletionRequested ?? locked.deletionRequested;
+    if (dto.deletionRequested !== undefined && dto.deletionRequested !== locked.deletionRequested) return true;
+    if (dto.deletionRequested === false && locked.deletionReason !== null) return true;
+    if (dto.deletionReason !== undefined && nextDeletionRequested !== false && toNullableTrimmedString(dto.deletionReason) !== locked.deletionReason) return true;
+    if (dto.meals !== undefined) {
+      const curMeals =
+        typeof locked.planJson === 'object' && locked.planJson !== null && !Array.isArray(locked.planJson)
+          ? (locked.planJson as { meals?: unknown }).meals ?? []
+          : [];
+      if (JSON.stringify(normalizeMeals(dto.meals)) !== JSON.stringify(curMeals)) return true;
+    }
+    return false;
+  }
+
   async updateDietPlan(
     actor: AuthenticatedActor,
     id: string,
@@ -173,9 +198,23 @@ export class ManagerLibraryDietPlansOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH /api/v1/manager/library/diet-plans/${id}`, idempotencyKey, payload: { id, ...dto } },
       async () => {
         try {
+          const hasField =
+            dto.name !== undefined ||
+            dto.goal !== undefined ||
+            dto.calories !== undefined ||
+            dto.protein !== undefined ||
+            dto.carbs !== undefined ||
+            dto.fats !== undefined ||
+            dto.description !== undefined ||
+            dto.meals !== undefined ||
+            dto.isActive !== undefined ||
+            dto.deletionRequested !== undefined ||
+            dto.deletionReason !== undefined;
+          if (!hasField) throw new DietPlanEmptyUpdateException();
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, id);
             if (!locked) throw new DietPlanNotFoundException();
+            if (!this.hasActualChange(locked, dto)) return toDietPlanWire(locked);
             const affected = await this.writeRepo.updateDietPlanById(session.manager, gymId, id, this.buildUpdatePatch(locked, dto, actor.userId));
             if (affected === 0) throw new DietPlanNotFoundException();
             await this.writeRepo.recordEventAndAudit(session.manager, {

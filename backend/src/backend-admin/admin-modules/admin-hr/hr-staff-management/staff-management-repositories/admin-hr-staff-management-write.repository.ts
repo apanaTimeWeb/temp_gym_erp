@@ -107,7 +107,27 @@ export class AdminHrStaffManagementWriteRepository {
     return extractReturningRows<{ id: string }>(raw).length;
   }
 
-  /** Bulk-deactivates matching active staff strictly within gymId; returns affected row count. */
+  /** Returns true when any requested staff UUID is linked to the caller's own userId. */
+  async containsLinkedUser(
+    manager: EntityManager,
+    gymId: string,
+    staffIds: readonly string[],
+    userId: string,
+  ): Promise<boolean> {
+    const raw: unknown = await manager.query(
+      `SELECT 1 AS "ok"
+       FROM "staff"
+       WHERE "gym_id" = $1::uuid
+         AND "id" = ANY($2::uuid[])
+         AND "user_id" = $3::uuid
+         AND "deleted_at" IS NULL
+       LIMIT 1`,
+      [gymId, [...staffIds], userId],
+    );
+    return extractReturningRows<{ ok: number }>(raw).length > 0;
+  }
+
+  /** Bulk-deactivates matching active staff strictly within gymId; returns affected row IDs. */
   async bulkDeactivate(
     manager: EntityManager,
     gymId: string,
@@ -119,6 +139,7 @@ export class AdminHrStaffManagementWriteRepository {
        WHERE "gym_id" = $1::uuid
          AND "id" = ANY($2::uuid[])
          AND "deleted_at" IS NULL
+         AND "status" <> 'INACTIVE'
        RETURNING "id"`,
       [gymId, [...staffIds]],
     );

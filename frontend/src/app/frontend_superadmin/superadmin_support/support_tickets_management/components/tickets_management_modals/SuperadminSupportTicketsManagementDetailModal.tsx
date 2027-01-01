@@ -105,8 +105,19 @@ export default function SuperadminSupportTicketsManagementDetailModal({
             <h3 className="text-sm font-semibold text-text-primary">{t('ui.conversation')}</h3>
             <ol className="mt-2 max-h-48 space-y-3 overflow-y-auto">
               {ticket.messages.map((message) => (
-                <li key={message.id} className="rounded-lg border border-border bg-page p-3">
-                  <p className="text-xs font-semibold text-text-primary">{displayValue(message.senderName)}</p>
+                <li
+                  key={message.id}
+                  data-testid={message.isInternalNote ? 'superadmin_support_tickets-message-internal' : 'superadmin_support_tickets-message-public'}
+                  className={message.isInternalNote ? 'rounded-lg border border-warning bg-warning-bg p-3' : 'rounded-lg border border-border bg-page p-3'}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-text-primary">{displayValue(message.senderName)}</p>
+                    {message.isInternalNote ? (
+                      <span className="inline-flex rounded px-2 py-0.5 text-badge font-semibold bg-warning-bg text-warning-text border border-warning">
+                        {t('ui.internal_note_badge')}
+                      </span>
+                    ) : null}
+                  </div>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-text-secondary">{displayValue(message.content)}</p>
                 </li>
               ))}
@@ -129,8 +140,8 @@ export default function SuperadminSupportTicketsManagementDetailModal({
       <section className="relative my-auto flex max-h-dialog-desktop w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-overlay shadow-dialog">
         <header className="shrink-0 flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6 bg-card">
           <div>
-            <h2 id="superadmin-ticket-detail-title" className="text-lg font-bold text-text-primary">
-              {t('ui.ticket_details')} · {ticketId}
+            <h2 id="superadmin-ticket-detail-title" className="text-lg font-bold text-text-primary" title={ticketId}>
+              {t('ui.ticket_details')} · #{ticketId.slice(0, 8).toUpperCase()}
             </h2>
             {ticket && typeof ticket === 'object' && 'subject' in ticket ? (
               <p className="mt-1 text-sm text-text-secondary">{ticket.subject}</p>

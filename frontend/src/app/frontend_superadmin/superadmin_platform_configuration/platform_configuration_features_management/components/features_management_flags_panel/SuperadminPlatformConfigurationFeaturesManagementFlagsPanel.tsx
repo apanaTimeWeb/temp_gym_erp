@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminPlatformConfigurationFeaturesFlagsPanel within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Renders feature-flag search, status rows, rollout actions, history actions, and toggle controls from parent-owned state.
-import { Clock, Edit3, Plus, Search, ToggleLeft, Users } from 'lucide-react';
+import { AlertTriangle, Clock, Edit3, Plus, Search, ToggleLeft, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { SuperadminPlatformConfigurationFeaturesFlagsPanelProps } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/types/superadmin_platform_configuration_features_management_flags_panel.types';
@@ -51,6 +51,15 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFlagsPa
             <span>{t('ui.create_feature_flag')}</span>
           </button>
         </div>
+      </div>
+
+      <div
+        role="note"
+        data-testid="superadmin_platform_configuration_features-runtime-notice"
+        className="flex items-start gap-2.5 border-b border-warning bg-warning-bg px-6 py-3 text-xs font-medium text-warning-text"
+      >
+        <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+        <span>{t('ui.runtime_enforcement_notice')}</span>
       </div>
 
       {filteredFlags.length === 0 ? (

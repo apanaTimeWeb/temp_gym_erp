@@ -30,6 +30,8 @@ export const TRAINER_EXERCISE_ERROR_CODES = {
   NOT_FOUND: 'TRAINER_EXERCISES.ITEM.NOT_FOUND',
   DUPLICATE_NAME: 'TRAINER_EXERCISES.ITEM.DUPLICATE_NAME',
   INVALID_DIFFICULTY: 'TRAINER_EXERCISES.FIELD.INVALID_DIFFICULTY',
+  INVALID_CONTENT: 'TRAINER_EXERCISES.FIELD.INVALID_CONTENT',
+  EMPTY_UPDATE: 'TRAINER_EXERCISES.PAYLOAD.EMPTY_UPDATE',
 } as const;
 
 /** Field length and pagination bounds aligned with PG column sizes & FE Zod (Rule 3). */
@@ -58,6 +60,8 @@ export const TRAINER_EXERCISE_MESSAGES = {
   NOT_FOUND: 'Exercise not found.',
   DUPLICATE_NAME: 'An active exercise with this name already exists.',
   INVALID_DIFFICULTY: 'Difficulty must be Beginner, Intermediate, or Advanced.',
+  INVALID_CONTENT: 'Exercise name and muscle group must contain valid plain text.',
+  EMPTY_UPDATE: 'At least one field must be provided to update an exercise.',
 } as const;
 
 /** Audit entity name recorded in immutable audit_logs (Rule 30). */

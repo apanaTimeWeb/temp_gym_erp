@@ -77,8 +77,9 @@ export function useManagerStoreProductsOrder(
           receiptNo,
           date: ManagerStoreProductsFormatDate(serverOrder?.createdAt ?? new Date().toISOString(), locale),
           customerName: ui.customerPhone || t('TEXT_WALK_IN'),
-          items: lineItems.map((item) => ({ name: item.name, price: item.price, amount: item.amount })),
+          items: lineItems.map((item) => ({ name: item.name, qty: item.qty, price: item.price, amount: item.amount })),
           total: authoritativeTotal,
+          currency,
           paymentMethod: authoritativeMethod,
         });
         window.setTimeout(() => { if (typeof window.print === 'function') window.print(); }, 100);

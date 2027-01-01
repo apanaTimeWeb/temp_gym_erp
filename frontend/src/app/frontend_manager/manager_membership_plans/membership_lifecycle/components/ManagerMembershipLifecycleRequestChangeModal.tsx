@@ -27,6 +27,14 @@ export default function ManagerMembershipLifecycleRequestChangeModal() {
   const isDirty = note.trim().length > 0;
   useManagerInfrastructureUnsavedChangesGuard(isDirty);
 
+  const [prevPlanId, setPrevPlanId] = useState<string | null>(requestModalPlan?.id ?? null);
+  const currentPlanId = requestModalPlan?.id ?? null;
+  if (currentPlanId !== prevPlanId) {
+    setPrevPlanId(currentPlanId);
+    setNote('');
+    setNoteError(null);
+  }
+
   const handleClose = useCallback(async () => {
     if (isDirty) {
       const isConfirmed = await confirm({
@@ -55,7 +63,6 @@ export default function ManagerMembershipLifecycleRequestChangeModal() {
     }
     setNoteError(null);
     await submitChangeRequest(note);
-    setNote('');
   };
 
   return (
@@ -73,7 +80,7 @@ export default function ManagerMembershipLifecycleRequestChangeModal() {
         <form data-testid="manager_plans-managerplansrequestchangemodal-form-1" noValidate onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 custom-scrollbar">
           <div>
             <label htmlFor="manager-managerplansrequestchangemodal-field-1" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">{t("COPY_DESCRIBE_CHANGE_NEEDED")}</label>
-            <textarea id="manager-managerplansrequestchangemodal-field-1" maxLength={500} className={`w-full px-3 py-2.5 text-sm bg-input border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary resize-none ${noteError ? 'border-danger' : 'border-border-input'}`} data-testid="manager_plans-manager-plans-main-textarea-message-input"
+            <textarea id="manager-managerplansrequestchangemodal-field-1" maxLength={300} className={`w-full px-3 py-2.5 text-sm bg-input border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary resize-none ${noteError ? 'border-danger' : 'border-border-input'}`} data-testid="manager_plans-manager-plans-main-textarea-message-input"
               value={note}
               aria-invalid={noteError ? 'true' : 'false'}
               aria-describedby={noteError ? 'manager-plans-request-note-error' : undefined}

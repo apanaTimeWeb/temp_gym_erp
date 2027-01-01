@@ -127,7 +127,7 @@ export default function SuperadminTeamManagementRolesAndAlertPreferencesPanel({ 
         ) : null}
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || data.alerts.length === 0}
           aria-busy={saving}
           onClick={() => void handleSave()}
           className="mt-4 inline-flex min-w-36 max-w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 cursor-pointer motion-safe:transition-colors motion-safe:duration-base"

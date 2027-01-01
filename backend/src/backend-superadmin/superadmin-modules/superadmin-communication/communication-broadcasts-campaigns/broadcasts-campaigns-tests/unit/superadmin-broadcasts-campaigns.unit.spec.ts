@@ -13,6 +13,7 @@ import {
   resolveScheduledAtForWrite,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-domain/superadmin-broadcasts-campaigns.domain';
 import { SuperadminBroadcastInvalidPayloadException } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-exceptions/superadmin-broadcasts-campaigns.exceptions';
+import { SuperadminBroadcastsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-write.repository';
 import {
   mapBroadcastTenantToWire,
   mapDeliveryResultToWire,
@@ -133,5 +134,56 @@ describe('communication-broadcasts-campaigns domain & mappers', () => {
     );
     expect(queued.body.data.deliveryStatus).toBe('PENDING');
     expect(queued.body.message).toContain('queued');
+  });
+
+  it('rejects empty PATCH, skips no-op outbox events, and allows renaming a past-scheduled broadcast', async () => {
+    const repo = new SuperadminBroadcastsWriteRepository();
+    const meta = {
+      actorId: '44444444-4444-4444-8444-444444444501',
+      correlationId: '55555555-5555-4555-8555-555555555509',
+      ipAddress: null,
+    };
+    const emptyManager = { query: jest.fn() };
+    await expect(
+      repo.update(emptyManager as never, SAMPLE_ROW.id, {}, meta),
+    ).rejects.toThrow(SuperadminBroadcastInvalidPayloadException);
+    expect(emptyManager.query).not.toHaveBeenCalled();
+
+    const lockedPast = {
+      id: SAMPLE_ROW.id,
+      title: 'Maintenance Notice',
+      body: 'Platform maintenance begins at 02:00 UTC.',
+      channel: 'IN_APP',
+      status: 'SCHEDULED',
+      audience: 'ALL_TENANTS',
+      target_gym_ids: [],
+      scheduled_at: new Date('2020-01-01T00:00:00.000Z'),
+      sent_at: null,
+    };
+    const noopManager = {
+      query: jest
+        .fn()
+        .mockResolvedValueOnce([lockedPast])
+        .mockResolvedValueOnce([SAMPLE_ROW]),
+    };
+    await repo.update(noopManager as never, SAMPLE_ROW.id, { title: 'Maintenance Notice' }, meta);
+    expect(noopManager.query).toHaveBeenCalledTimes(2);
+
+    const renameManager = {
+      query: jest
+        .fn()
+        .mockResolvedValueOnce([lockedPast])
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce([{ ...SAMPLE_ROW, title: 'Renamed Past Notice' }]),
+    };
+    const renamed = await repo.update(
+      renameManager as never,
+      SAMPLE_ROW.id,
+      { title: 'Renamed Past Notice' },
+      meta,
+    );
+    expect(renamed.title).toBe('Renamed Past Notice');
   });
 });

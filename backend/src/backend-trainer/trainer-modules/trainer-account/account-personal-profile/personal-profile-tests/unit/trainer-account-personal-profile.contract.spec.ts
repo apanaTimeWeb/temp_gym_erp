@@ -36,7 +36,7 @@ describe('TrainerAccountPersonalProfile Contracts', () => {
     const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true });
 
     expect(errors).toHaveLength(0);
-    expect(dto.name).toBe('alert(1)Arjun Coach');
+    expect(dto.name).toBe('Arjun Coach');
     expect(dto.ifscCode).toBe('HDFC0001234');
     expect(dto.specialization).toEqual(['CrossFit']);
   });

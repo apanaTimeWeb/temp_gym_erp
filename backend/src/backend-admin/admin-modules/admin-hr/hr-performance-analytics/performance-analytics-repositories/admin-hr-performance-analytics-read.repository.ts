@@ -58,7 +58,7 @@ export class AdminHrPerformanceAnalyticsReadRepository {
       await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
       return extractReturningRows<{ ok: number }>(
         await runner.query(
-          `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+          `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL AND "is_active" = true LIMIT 1`,
           [gymId, branchId],
         ),
       ).length > 0;

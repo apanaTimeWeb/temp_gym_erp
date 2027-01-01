@@ -111,7 +111,8 @@ export class AdminAttendanceDashboardOrchestratorService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const branchId = await this.staffRepo.findBranchIdByName(session.manager, gymId, branchName);
             if (!branchId) throw new AttendanceBranchNotFoundException();
-            const staffId = await this.staffRepo.findStaffOwnerId(session.manager, gymId, dto.staffId, staffName, branchId);
+            const requireActiveStaff = dto.status !== StaffAttendanceStatus.ON_LEAVE;
+            const staffId = await this.staffRepo.findStaffOwnerId(session.manager, gymId, dto.staffId, staffName, branchId, requireActiveStaff);
             if (!staffId) throw new AttendanceStaffNotFoundException();
             const tz = await this.memberRepo.getTenantTimezone(gymId, session.manager);
             if (date > formatDateInTimezone(new Date(), tz)) {
@@ -163,19 +164,33 @@ export class AdminAttendanceDashboardOrchestratorService {
               throw new AttendanceInvalidDateRangeException();
             }
             const { status, checkInAt, checkOutAt } = this.resolveTimes(dto, date, tz);
-            await this.writeRepo.updateRecord(session.manager, gymId, recordId, {
-              branchId, attendanceDate: date, status, checkInAt, checkOutAt, staffRoleLabel: dto.role, shiftLabel: dto.shift, adminNotes,
-            });
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: ATTENDANCE_EVENTS.STAFF_RECORD_UPDATED, gymId, branchId, aggregateId: recordId,
-              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
-              oldValue: { status: locked.status, date: locked.attendanceDate },
-              newValue: { status, date, role: dto.role, shift: dto.shift },
-              eventPayload: { attendanceRecordId: recordId, staffId: locked.subjectId, date, status },
-            });
+            const sameMs = (a: Date | string | null | undefined, b: Date | null): boolean =>
+              (a ? new Date(a).getTime() : null) === (b ? b.getTime() : null);
+            const lockedDate = String(locked.attendanceDate ?? '').slice(0, 10);
+            const isNoOp =
+              locked.branchId === branchId &&
+              lockedDate === date &&
+              locked.status === status &&
+              sameMs(locked.checkInAt, checkInAt) &&
+              sameMs(locked.checkOutAt, checkOutAt) &&
+              (locked.staffRoleLabel ?? null) === dto.role &&
+              (locked.shiftLabel ?? null) === dto.shift &&
+              (locked.adminNotes ?? null) === adminNotes;
+            if (!isNoOp) {
+              await this.writeRepo.updateRecord(session.manager, gymId, recordId, {
+                branchId, attendanceDate: date, status, checkInAt, checkOutAt, staffRoleLabel: dto.role, shiftLabel: dto.shift, adminNotes,
+              });
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: ATTENDANCE_EVENTS.STAFF_RECORD_UPDATED, gymId, branchId, aggregateId: recordId,
+                actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+                oldValue: { status: locked.status, date: locked.attendanceDate },
+                newValue: { status, date, role: dto.role, shift: dto.shift },
+                eventPayload: { attendanceRecordId: recordId, staffId: locked.subjectId, date, status },
+              });
+              session.onAfterCommit(() => this.bumpCacheVersion(gymId));
+            }
             const row = await this.staffRepo.findStaffRecordById(gymId, recordId, session.manager);
             if (!row) throw new AttendanceNotFoundException();
-            session.onAfterCommit(() => this.bumpCacheVersion(gymId));
             return mapStaffRowToWire(row, tz);
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: ATTENDANCE_MESSAGES.STAFF_RECORD_UPDATED, data, requestId } };

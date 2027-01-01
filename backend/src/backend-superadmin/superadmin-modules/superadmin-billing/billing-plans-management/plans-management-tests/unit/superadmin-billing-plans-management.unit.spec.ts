@@ -106,4 +106,17 @@ describe('billing-plans-management domain & mappers', () => {
     expect(created.statusCode).toBe(HttpStatus.CREATED);
     expect(created.body.data.activeTenants).toBe(0);
   });
+
+  it('rejects empty PATCH update payload without touching the DB or emitting events (BUG-0339)', async () => {
+    const h = createPlansTestHarness();
+    await expect(
+      h.orchestrator.updatePlan(
+        '33333333-3333-4333-8333-333333333333',
+        SAMPLE_ROW.id,
+        {},
+        '44444444-4444-4444-8444-444444444445',
+      ),
+    ).rejects.toThrow(SuperadminPlanInvalidPayloadException);
+    expect(h.writeRepo.update).not.toHaveBeenCalled();
+  });
 });

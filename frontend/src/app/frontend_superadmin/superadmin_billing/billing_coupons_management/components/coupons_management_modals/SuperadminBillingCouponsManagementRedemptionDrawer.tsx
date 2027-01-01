@@ -42,6 +42,15 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
   }, [isOpen]);
   if (!isOpen || !coupon) return null;
   const redemptions = query.data?.data ?? [];
+  const redemptionCurrencies = Array.from(
+    new Set(
+      redemptions.map((redemption) =>
+        (redemption.currency || coupon.currency || SUPERADMIN_COUPON_DEFAULT_CURRENCY).toUpperCase(),
+      ),
+    ),
+  );
+  const hasMixedCurrencies = redemptionCurrencies.length > 1;
+  const totalCurrency = redemptionCurrencies[0] || coupon.currency || SUPERADMIN_COUPON_DEFAULT_CURRENCY;
   const totalDiscount = redemptions.reduce((sum, redemption) => sum + redemption.discountApplied, 0);
 
   const renderRedemptionsContent = () => {
@@ -123,7 +132,7 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
         <div className="flex-1 overflow-y-auto p-6">
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-text-secondary">{t('ui.redemptions_a1be0b61')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{redemptions.length}</p></div>
-            <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-text-secondary">{t('ui.discount_applied_d89d5239')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{SuperadminBillingCouponsFormatCurrency(totalDiscount, SUPERADMIN_COUPON_DEFAULT_CURRENCY, locale)}</p></div>
+            <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-text-secondary">{t('ui.discount_applied_d89d5239')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{hasMixedCurrencies ? displayValue(null) : SuperadminBillingCouponsFormatCurrency(totalDiscount, totalCurrency, locale)}</p></div>
           </div>
           {renderRedemptionsContent()}
         </div>

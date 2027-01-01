@@ -100,6 +100,10 @@ describe('AdminHrPerformanceAnalyticsQueryService & Controller', () => {
     harness.redisCache.get.mockResolvedValueOnce({ status: 'HIT', value: result });
     await harness.service.fetchStaffPerformance({ branchId: 'all', period: 'THIS_MONTH' });
     expect(harness.readRepo.fetchStaffPerformance).toHaveBeenCalledTimes(1);
+
+    await harness.service.fetchStaffPerformance({ branchId: 'all', period: 'THIS_MONTH', search: 'Coach SecretName' });
+    const lastCacheArg = String(harness.redisCache.buildKey.mock.calls.at(-1)?.[2] ?? '');
+    expect(lastCacheArg).not.toContain('SecretName');
   });
 
   it('resolves THIS_MONTH, LAST_MONTH, and THIS_QUARTER deterministically', () => {

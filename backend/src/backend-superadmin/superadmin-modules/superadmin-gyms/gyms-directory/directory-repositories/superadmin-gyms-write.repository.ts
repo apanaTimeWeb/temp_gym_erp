@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Executes atomic writes for platform_gyms, lifecycle events, audit logs, and outbox (Rules 8A.1, 29, 30, 99).
 // FLOW: Orchestrator -> UnitOfWork -> SuperadminGymsWriteRepository -> MASTER_DB.
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
@@ -51,9 +51,133 @@ export class SuperadminGymsWriteRepository {
     return reloaded ? SuperadminGymMapper.toDomain(reloaded) : null;
   }
 
-  /** Soft-deletes a gym tenant row without losing history (Rule 29). */
-  async softDeleteGym(manager: EntityManager, gymId: string): Promise<void> {
-    await manager.getRepository(PlatformGymEntity).softDelete({ id: gymId });
+  /** Atomically transitions provisioning_status using a WHERE CAS guard so concurrent callers cannot double-transition (Rule 39). */
+  async transitionProvisioningStatusCas(
+    manager: EntityManager,
+    gymId: string,
+    expectedFromStatus: PlatformGymEntity['provisioningStatus'],
+    targetStatus: PlatformGymEntity['provisioningStatus'],
+  ): Promise<SuperadminGymDomain | null> {
+    const repo = manager.getRepository(PlatformGymEntity);
+    const result = await repo
+      .createQueryBuilder()
+      .update(PlatformGymEntity)
+      .set({ provisioningStatus: targetStatus, updatedAt: new Date() })
+      .where('id = :gymId AND provisioning_status = :expectedFrom AND deleted_at IS NULL', {
+        gymId,
+        expectedFrom: expectedFromStatus,
+      })
+      .execute();
+    if (!result.affected) {
+      return null;
+    }
+    const reloaded = await repo.findOne({ where: { id: gymId } });
+    return reloaded ? SuperadminGymMapper.toDomain(reloaded) : null;
+  }
+
+  /** Creates an initial owner ADMIN account and membership atomically during gym creation (never clobbers existing email). */
+  async createOwnerAdminAccount(
+    manager: EntityManager,
+    input: { gymId: string; email: string; fullName: string; passwordHash: string },
+  ): Promise<string> {
+    const existingUsers = (await manager.query(
+      `SELECT "id" FROM "users" WHERE LOWER("email") = LOWER($1) AND "deleted_at" IS NULL LIMIT 1`,
+      [input.email],
+    )) as Array<{ id: string }>;
+    if (existingUsers.length > 0) {
+      throw new ConflictException({
+        message: 'An account with this owner email already exists.',
+        error: 'CONFLICT',
+        errorCode: 'GYMS.OWNER_EMAIL.DUPLICATE',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+    const userId = generateUuidV4();
+    await manager.query(
+      `INSERT INTO "users" ("id", "email", "password_hash", "full_name", "is_active", "mfa_enabled")
+       VALUES ($1::uuid, LOWER($2), $3, $4, true, false)`,
+      [userId, input.email, input.passwordHash, input.fullName],
+    );
+    await manager.query(
+      `INSERT INTO "auth_user_tenant_memberships" ("id", "user_id", "gym_id", "branch_id", "role", "perm_version", "is_primary", "is_active")
+       VALUES ($1::uuid, $2::uuid, $3::uuid, NULL, 'ADMIN', 1, true, true)`,
+      [generateUuidV4(), userId, input.gymId],
+    );
+    return userId;
+  }
+
+  /** Updates expires_at on active/trial/past-due SaaS subscription rows when plan expiry is edited. */
+  async updateActiveSubscriptionExpiry(
+    manager: EntityManager,
+    gymId: string,
+    expiresAt: Date,
+  ): Promise<number> {
+    const result = (await manager.query(
+      `UPDATE "platform_saas_subscriptions"
+       SET "expires_at" = $2, "updated_at" = now()
+       WHERE "gym_id" = $1::uuid
+         AND "deleted_at" IS NULL
+         AND "status" IN ('ACTIVE', 'TRIAL', 'PAST_DUE')`,
+      [gymId, expiresAt],
+    )) as [unknown, number] | { rowCount?: number };
+    if (Array.isArray(result)) return Number(result[1] ?? 0);
+    return Number(result?.rowCount ?? 0);
+  }
+
+  /** Resets the active owner ADMIN user password and revokes active device sessions/refresh tokens atomically. */
+  async resetOwnerAdminPassword(
+    manager: EntityManager,
+    gymId: string,
+    passwordHash: string,
+  ): Promise<string | null> {
+    const owners = (await manager.query(
+      `SELECT u."id"
+       FROM "auth_user_tenant_memberships" m
+       INNER JOIN "users" u ON u."id" = m."user_id"
+       WHERE m."gym_id" = $1::uuid
+         AND m."role" = 'ADMIN'
+         AND m."is_active" = true
+         AND m."deleted_at" IS NULL
+         AND u."is_active" = true
+         AND u."deleted_at" IS NULL
+       ORDER BY m."is_primary" DESC, m."created_at" ASC
+       LIMIT 1`,
+      [gymId],
+    )) as Array<{ id: string }>;
+    const ownerUserId = owners[0]?.id;
+    if (!ownerUserId) return null;
+
+    await manager.query(
+      `UPDATE "users" SET "password_hash" = $2, "updated_at" = now() WHERE "id" = $1::uuid`,
+      [ownerUserId, passwordHash],
+    );
+    await manager.query(
+      `UPDATE "auth_refresh_tokens"
+       SET "rotated_at" = now()
+       WHERE "rotated_at" IS NULL
+         AND "session_id" IN (
+           SELECT "id" FROM "auth_device_sessions" WHERE "user_id" = $1::uuid AND "revoked_at" IS NULL
+         )`,
+      [ownerUserId],
+    );
+    await manager.query(
+      `UPDATE "auth_device_sessions"
+       SET "revoked_at" = now()
+       WHERE "user_id" = $1::uuid AND "revoked_at" IS NULL`,
+      [ownerUserId],
+    );
+    return ownerUserId;
+  }
+
+  /** Soft-deletes an active gym tenant row atomically (returns false when already deleted, Rule 29). */
+  async softDeleteGym(manager: EntityManager, gymId: string): Promise<boolean> {
+    const result = await manager
+      .getRepository(PlatformGymEntity)
+      .createQueryBuilder()
+      .softDelete()
+      .where('id = :gymId AND deleted_at IS NULL', { gymId })
+      .execute();
+    return Boolean(result.affected);
   }
 
   /** Appends an immutable record to platform_gym_lifecycle_events (Rule 39). */

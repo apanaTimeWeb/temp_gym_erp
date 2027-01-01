@@ -10,14 +10,15 @@ interface SuperadminCommunicationBroadcastsSendActionProps {
   notifyBlocked: () => void;
   isMutating: boolean;
   updateBroadcast: (input: { id: string; data: Partial<BroadcastFormData>; idempotencyKey: string }) => Promise<unknown>;
+  onQueueBroadcast?: (broadcast: Broadcast) => void;
   getSendKey: (id: string) => string;
   clearSendKey: (id: string) => void;
   clearUpdateKey: (id: string) => void;
 }
 
-/** Owns a typed-confirmation send intent and preserves its idempotency key across retries. */
+/** Owns a typed-confirmation send intent and queues delivery honestly without faking SENT status. */
 export function useSuperadminCommunicationBroadcastsCampaignsSendAction({
-  broadcasts, gyms, notifyBlocked, isMutating, updateBroadcast, getSendKey, clearSendKey, clearUpdateKey,
+  broadcasts, gyms, notifyBlocked, isMutating, updateBroadcast, onQueueBroadcast, getSendKey, clearSendKey, clearUpdateKey,
 }: SuperadminCommunicationBroadcastsSendActionProps) {
   const [pendingBroadcast, setPendingBroadcast] = useState<Broadcast | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -40,11 +41,15 @@ export function useSuperadminCommunicationBroadcastsCampaignsSendAction({
     if (!broadcast || typedPhrase !== 'SEND' || isMutating || isConfirming) return;
     setIsConfirming(true);
     try {
-      await updateBroadcast({
-        id: broadcast.id,
-        data: { status: 'SENT' },
-        idempotencyKey: getSendKey(broadcast.id),
-      });
+      if (onQueueBroadcast) {
+        onQueueBroadcast(broadcast);
+      } else {
+        await updateBroadcast({
+          id: broadcast.id,
+          data: { status: 'SENT' },
+          idempotencyKey: getSendKey(broadcast.id),
+        });
+      }
       clearSendKey(broadcast.id);
       clearUpdateKey(broadcast.id);
       setPendingBroadcast(null);
@@ -53,7 +58,7 @@ export function useSuperadminCommunicationBroadcastsCampaignsSendAction({
     } finally {
       setIsConfirming(false);
     }
-  }, [clearSendKey, clearUpdateKey, getSendKey, isConfirming, isMutating, pendingBroadcast, updateBroadcast]);
+  }, [clearSendKey, clearUpdateKey, getSendKey, isConfirming, isMutating, onQueueBroadcast, pendingBroadcast, updateBroadcast]);
 
   return { requestSendConfirmation, pendingBroadcast, isConfirming, confirmSendBroadcast, cancelSendConfirmation };
 }

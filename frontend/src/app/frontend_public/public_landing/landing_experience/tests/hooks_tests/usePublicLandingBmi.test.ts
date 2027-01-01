@@ -18,5 +18,9 @@ describe('usePublicLandingBmi', () => {
     act(() => { result.current.handleCalculate({ preventDefault: () => undefined } as never); });
     expect(result.current.bmiResult).toBeNull();
     expect(result.current.inputErrorKey).toBe('bmi.positiveValues');
+    expect(result.current.heightInvalid).toBe(true);
+    expect(result.current.weightInvalid).toBe(false);
+    expect(result.current.heightIsPositive).toBe(false);
+    expect(result.current.weightIsPositive).toBe(true);
   });
 });

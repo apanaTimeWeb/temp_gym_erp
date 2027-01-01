@@ -50,6 +50,7 @@ export interface SalesStoreSummaryRaw {
   readonly totalOrders: number;
   readonly totalRevenueMinor: string;
   readonly currencyCode: string | null;
+  readonly hasMixedCurrencies?: boolean;
   readonly lowStockProducts: SalesStoreProductRawRow[];
 }
 
@@ -92,7 +93,8 @@ export interface SalesStoreProductView {
 }
 
 export interface SalesStoreSummaryView {
-  readonly currencyCode: string;
+  readonly currencyCode?: string;
+  readonly hasMixedCurrencies?: boolean;
   readonly totalProducts: number;
   readonly totalOrders: number;
   readonly totalRevenue: number;

@@ -173,7 +173,7 @@ export class AdminMembersBlacklistManagementReadRepository {
   async findBranchRefs(manager: EntityManager, gymId: string, branchIds: readonly string[]): Promise<RawBranchRefRow[]> {
     if (branchIds.length === 0) return [];
     const raw: unknown = await manager.query(
-      `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "id" = ANY($2::uuid[])`,
+      `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true AND "id" = ANY($2::uuid[])`,
       [gymId, [...branchIds]],
     );
     return extractReturningRows<RawBranchRefRow>(raw);

@@ -70,6 +70,7 @@ export const BLACKLIST_ERROR_CODES = {
   INVALID_MEMBER_ID: 'BLACKLIST.MEMBER_ID.INVALID',
   INVALID_BRANCH_ID: 'BLACKLIST.BRANCH_ID.INVALID',
   INVALID_SCOPE_BRANCHES: 'BLACKLIST.SCOPE.INVALID_BRANCHES',
+  INVALID_REASON: 'BLACKLIST.REASON.INVALID',
   NOT_FOUND: 'BLACKLIST.ENTRY.NOT_FOUND',
   MEMBER_NOT_FOUND: 'BLACKLIST.MEMBER.NOT_FOUND',
   BRANCH_NOT_FOUND: 'BLACKLIST.BRANCH.NOT_FOUND',
@@ -92,6 +93,7 @@ export const BLACKLIST_MESSAGES = {
   ERR_INVALID_BRANCH_ID: 'Branch identifier must be a valid UUID.',
   ERR_INVALID_SCOPE_BRANCHES:
     'GLOBAL scope requires ["all"]; SPECIFIC scope requires one or more branch UUIDs without "all".',
+  ERR_INVALID_REASON: 'Blacklist reason must contain at least 10 valid characters.',
   ERR_NOT_FOUND: 'Blacklist entry was not found for this gym.',
   ERR_MEMBER_NOT_FOUND: 'Member was not found for this gym.',
   ERR_BRANCH_NOT_FOUND: 'One or more assigned branches were not found for this gym.',

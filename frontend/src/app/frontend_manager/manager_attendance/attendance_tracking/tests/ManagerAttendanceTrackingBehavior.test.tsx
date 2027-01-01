@@ -179,6 +179,9 @@ describe('Manager Attendance user-visible behavior', () => {
     const user = userEvent.setup();
     const memberUuid = '33333333-3333-4333-8333-333333333333';
     const recordUuid = '44444444-4444-4444-8444-444444444444';
+    const now = new Date();
+    const todayDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayDay = now.getDate();
     let requestedUserId = '';
 
     attendanceServer.use(
@@ -191,8 +194,8 @@ describe('Manager Attendance user-visible behavior', () => {
             attendances: [{
               id: recordUuid,
               memberId: memberUuid,
-              date: '2026-12-26',
-              checkIn: '2026-12-26T03:30:00.000Z',
+              date: todayDate,
+              checkIn: `${todayDate}T03:30:00.000Z`,
               type: 'MEMBER',
               status: 'LATE',
               member: { name: 'Amit Sharma' },
@@ -212,7 +215,7 @@ describe('Manager Attendance user-visible behavior', () => {
           data: [{
             id: recordUuid,
             memberId: memberUuid,
-            date: '2026-12-26',
+            date: todayDate,
             type: 'MEMBER',
             status: 'ABSENT',
             member: { name: 'Amit Sharma' },
@@ -232,6 +235,6 @@ describe('Manager Attendance user-visible behavior', () => {
     await waitFor(() => {
       expect(requestedUserId).toBe(memberUuid);
     });
-    expect(await screen.findByLabelText('Day 26: Absent')).toBeInTheDocument();
+    expect(await screen.findByLabelText(`Day ${todayDay}: Absent`)).toBeInTheDocument();
   });
 });

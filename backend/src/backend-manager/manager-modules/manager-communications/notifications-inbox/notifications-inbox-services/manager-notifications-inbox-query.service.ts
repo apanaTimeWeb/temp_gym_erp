@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-side service for recipient-scoped notifications list and KPIs with versioned caching (Rules 0G, 71, 94, 106).
 // FLOW: QueryController -> QueryService -> ReadRepo/RedisCacheService -> Mapper -> ApiSuccess<T>.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
@@ -62,10 +64,13 @@ export class ManagerNotifsInboxQueryService {
     try {
       const scope = `${gymId}:${branchId}:${recipientUserId}`;
       const version = await this.resolveVersion(scope);
+      const searchHash = query.search
+        ? createHash('sha256').update(query.search).digest('hex').slice(0, 16)
+        : 'all';
       const cacheKey = this.redisCache.buildKey(
         NOTIFS_INBOX_CACHE_CONFIG.NAMESPACE,
         scope,
-        `list:${version}:${query.search ?? 'all'}:${query.type ?? 'all'}:${query.priority ?? 'all'}:${query.status ?? 'all'}:${page}:${limit}`,
+        `list:${version}:${searchHash}:${query.type ?? 'all'}:${query.priority ?? 'all'}:${query.status ?? 'all'}:${page}:${limit}`,
       );
       const cached = await this.redisCache.get<NotifInboxListServiceResult>(cacheKey);
       if (cached.status === 'HIT' && cached.value) return cached.value;

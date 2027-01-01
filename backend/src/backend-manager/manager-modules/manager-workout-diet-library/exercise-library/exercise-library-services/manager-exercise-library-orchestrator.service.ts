@@ -21,6 +21,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-domain/manager-exercise-library.domain';
 import {
   ExerciseDuplicateNameException,
+  ExerciseEmptyUpdateException,
   ExerciseInvalidIdException,
   ExerciseMutationFailedException,
   ExerciseNotFoundException,
@@ -62,7 +63,7 @@ export class ManagerExerciseLibraryOrchestratorService {
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
-    if (error instanceof ExerciseInvalidIdException || error instanceof ExerciseNotFoundException || error instanceof ExerciseDuplicateNameException) {
+    if (error instanceof ExerciseEmptyUpdateException || error instanceof ExerciseInvalidIdException || error instanceof ExerciseNotFoundException || error instanceof ExerciseDuplicateNameException) {
       throw error;
     }
     if (isPgUniqueViolation(error)) throw new ExerciseDuplicateNameException();
@@ -120,6 +121,14 @@ export class ManagerExerciseLibraryOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<ExerciseWire>>> {
     if (!EXERCISE_PATTERNS.UUID.test(id)) throw new ExerciseInvalidIdException();
+    const hasField =
+      dto.name !== undefined ||
+      dto.muscleGroup !== undefined ||
+      dto.equipment !== undefined ||
+      dto.difficulty !== undefined ||
+      dto.category !== undefined ||
+      dto.instructions !== undefined;
+    if (!hasField) throw new ExerciseEmptyUpdateException();
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -133,6 +142,21 @@ export class ManagerExerciseLibraryOrchestratorService {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, id);
             if (!locked) throw new ExerciseNotFoundException();
             const groups = dto.muscleGroup !== undefined ? normalizeMuscleGroups(dto.muscleGroup) : undefined;
+            const sameGroups =
+              groups === undefined ||
+              JSON.stringify(groups) === JSON.stringify(Array.isArray(locked.muscleGroups) ? locked.muscleGroups : []);
+            const noChange =
+              (dto.name === undefined || dto.name === locked.name) &&
+              sameGroups &&
+              (dto.equipment === undefined || dto.equipment === (locked.equipment ?? null)) &&
+              (dto.difficulty === undefined || dto.difficulty === locked.difficulty) &&
+              (dto.category === undefined || dto.category === (locked.category ?? null)) &&
+              (dto.instructions === undefined || dto.instructions === (locked.instructions ?? null));
+            if (noChange) {
+              const existing = await this.readRepo.findById(gymId, id, session.manager);
+              if (!existing) throw new ExerciseNotFoundException();
+              return toExerciseWire(existing);
+            }
             const affected = await this.writeRepo.updateExerciseById(session.manager, gymId, id, {
               ...(dto.name !== undefined ? { name: dto.name } : {}),
               ...(groups !== undefined ? { muscleGroups: groups, muscleGroup: groups[0] ?? locked.muscleGroup } : {}),

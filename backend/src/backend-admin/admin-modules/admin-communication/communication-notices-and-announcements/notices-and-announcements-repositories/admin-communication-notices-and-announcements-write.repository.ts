@@ -46,15 +46,42 @@ export class AdminCommNoticesWriteRepository {
   }
 
   /** Locks active announcement row FOR UPDATE inside transaction before update/delete/pin toggle. */
-  async lockById(manager: EntityManager, gymId: string, id: string): Promise<{ id: string; isPinned: boolean; status: string; title: string } | null> {
+  async lockById(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<{
+    id: string;
+    isPinned: boolean;
+    status: string;
+    title: string;
+    body?: string;
+    priority?: string;
+    audience?: string[];
+    targetBranchIds?: string[];
+    publishedAt?: Date | string | null;
+    expiresAt?: Date | string | null;
+  } | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "is_pinned" AS "isPinned", "status", "title"
+      `SELECT "id", "is_pinned" AS "isPinned", "status", "title", "body", "priority", "audience",
+              "target_branch_ids" AS "targetBranchIds", "published_at" AS "publishedAt", "expires_at" AS "expiresAt"
        FROM "announcements"
        WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL
        FOR UPDATE`,
       [gymId, id],
     );
-    return extractReturningRows<{ id: string; isPinned: boolean; status: string; title: string }>(raw)[0] ?? null;
+    return extractReturningRows<{
+      id: string;
+      isPinned: boolean;
+      status: string;
+      title: string;
+      body?: string;
+      priority?: string;
+      audience?: string[];
+      targetBranchIds?: string[];
+      publishedAt?: Date | string | null;
+      expiresAt?: Date | string | null;
+    }>(raw)[0] ?? null;
   }
 
   async updateAnnouncement(manager: EntityManager, gymId: string, id: string, input: AnnouncementWritePayload): Promise<void> {

@@ -3,7 +3,7 @@
 
 import { randomBytes } from 'node:crypto';
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -81,6 +81,7 @@ export class ManagerMembershipLifecyclePlansService {
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
+      error instanceof BadRequestException ||
       error instanceof MembershipInvalidIdException ||
       error instanceof MembershipPlanNotFoundException ||
       error instanceof MembershipPlanDuplicateException ||
@@ -118,7 +119,7 @@ export class ManagerMembershipLifecyclePlansService {
               priceMinor: dto.price1Month, p1: dto.price1Month, p3: dto.price3Month,
               p6: dto.price6Month, p12: dto.price12Month, pCustom: dto.priceCustom ?? null,
               joiningFeeMinor: dto.joiningFee ?? 0, taxRateBps: taxPercentToBps(dto.taxRate),
-              ptSessions: dto.ptSessionsIncluded ?? 0, freezeAllowed: dto.freezeAllowed ?? true,
+              ptSessions: dto.ptSessionsIncluded ?? 0, freezeAllowed: dto.freezeAllowed ?? false,
               features: dto.features ?? [], isActive: dto.isActive,
               currency: dto.currency ?? MEMBERSHIP_LIMITS.DEFAULT_CURRENCY,
             });
@@ -160,22 +161,31 @@ export class ManagerMembershipLifecyclePlansService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const existing = await this.plansRepo.findPlanById(gymId, branchId, id, session.manager);
             if (!existing) throw new MembershipPlanNotFoundException();
+            const hasAnyField = Object.values(dto).some((v) => v !== undefined);
+            if (!hasAnyField) {
+              throw new BadRequestException({
+                message: 'At least one plan field must be provided for update.',
+                error: 'BAD_REQUEST',
+                errorCode: 'MEMBERSHIP.PLAN.EMPTY_UPDATE',
+                statusCode: HttpStatus.BAD_REQUEST,
+              });
+            }
             const sets: string[] = [];
             const vals: unknown[] = [];
             const push = (expr: string, val: unknown): void => { vals.push(val); sets.push(expr.replace('?', `$${vals.length + 3}`)); };
-            if (dto.name !== undefined) push('"name" = ?', dto.name);
-            if (dto.tier !== undefined) push('"tier" = ?::"mem_plans_tier_enum"', dto.tier);
-            if (dto.price1Month !== undefined) { push('"price_1_month_minor" = ?::int', dto.price1Month); push('"price_minor" = ?::int', dto.price1Month); }
-            if (dto.price3Month !== undefined) push('"price_3_month_minor" = ?::int', dto.price3Month);
-            if (dto.price6Month !== undefined) push('"price_6_month_minor" = ?::int', dto.price6Month);
-            if (dto.price12Month !== undefined) push('"price_12_month_minor" = ?::int', dto.price12Month);
-            if (dto.priceCustom !== undefined) push('"price_custom_minor" = ?::int', dto.priceCustom);
-            if (dto.joiningFee !== undefined) push('"joining_fee_minor" = ?::int', dto.joiningFee);
-            if (dto.taxRate !== undefined) push('"tax_rate_bps" = ?::int', taxPercentToBps(dto.taxRate));
-            if (dto.ptSessionsIncluded !== undefined) push('"pt_sessions_included" = ?::int', dto.ptSessionsIncluded);
-            if (dto.freezeAllowed !== undefined) push('"freeze_allowed" = ?::boolean', dto.freezeAllowed);
-            if (dto.features !== undefined) push('"features" = ?::jsonb', JSON.stringify(dto.features));
-            if (dto.isActive !== undefined) push('"is_active" = ?::boolean', dto.isActive);
+            if (dto.name !== undefined && dto.name !== existing.name) push('"name" = ?', dto.name);
+            if (dto.tier !== undefined && dto.tier !== existing.tier) push('"tier" = ?::"mem_plans_tier_enum"', dto.tier);
+            if (dto.price1Month !== undefined && dto.price1Month !== Number(existing.price_1_month_minor)) { push('"price_1_month_minor" = ?::int', dto.price1Month); push('"price_minor" = ?::int', dto.price1Month); }
+            if (dto.price3Month !== undefined && dto.price3Month !== Number(existing.price_3_month_minor)) push('"price_3_month_minor" = ?::int', dto.price3Month);
+            if (dto.price6Month !== undefined && dto.price6Month !== Number(existing.price_6_month_minor)) push('"price_6_month_minor" = ?::int', dto.price6Month);
+            if (dto.price12Month !== undefined && dto.price12Month !== Number(existing.price_12_month_minor)) push('"price_12_month_minor" = ?::int', dto.price12Month);
+            if (dto.priceCustom !== undefined && dto.priceCustom !== Number(existing.price_custom_minor ?? 0)) push('"price_custom_minor" = ?::int', dto.priceCustom);
+            if (dto.joiningFee !== undefined && dto.joiningFee !== Number(existing.joining_fee_minor ?? 0)) push('"joining_fee_minor" = ?::int', dto.joiningFee);
+            if (dto.taxRate !== undefined && taxPercentToBps(dto.taxRate) !== Number(existing.tax_rate_bps ?? 0)) push('"tax_rate_bps" = ?::int', taxPercentToBps(dto.taxRate));
+            if (dto.ptSessionsIncluded !== undefined && dto.ptSessionsIncluded !== Number(existing.pt_sessions_included ?? 0)) push('"pt_sessions_included" = ?::int', dto.ptSessionsIncluded);
+            if (dto.freezeAllowed !== undefined && dto.freezeAllowed !== Boolean(existing.freeze_allowed)) push('"freeze_allowed" = ?::boolean', dto.freezeAllowed);
+            if (dto.features !== undefined && JSON.stringify(dto.features) !== JSON.stringify(existing.features ?? [])) push('"features" = ?::jsonb', JSON.stringify(dto.features));
+            if (dto.isActive !== undefined && dto.isActive !== Boolean(existing.is_active)) push('"is_active" = ?::boolean', dto.isActive);
             if (sets.length === 0) return toPlanWire(existing);
 
             const updated = await this.plansRepo.updatePlanById(session.manager, gymId, branchId, id, sets, vals);
@@ -273,6 +283,72 @@ export class ManagerMembershipLifecyclePlansService {
         } catch (error) {
           this.rethrowKnownOrFail(error, 'change-request', gymId, requestId);
         }
+      },
+    );
+  }
+
+  /** Approves or rejects a PENDING membership change request atomically (IMP-0048). */
+  async decideChangeRequest(
+    actor: AuthenticatedActor,
+    id: string,
+    rawStatus: string | undefined,
+    idempotencyKey: string | undefined,
+  ): Promise<IdempotencyResult<ApiBody<{ requestId: string; status: string }>>> {
+    this.assertUuid(id);
+    const nextStatus = (rawStatus ?? '').trim().toUpperCase();
+    if (nextStatus !== 'APPROVED' && nextStatus !== 'REJECTED') {
+      throw new BadRequestException({
+        message: 'Change request status must be APPROVED or REJECTED.',
+        error: 'BAD_REQUEST',
+        errorCode: 'MEMBERSHIP.CHANGE_REQUEST.INVALID_STATUS',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
+    const gymId = this.tenantContext.getGymId();
+    const branchId = this.tenantContext.getBranchId();
+    const requestId = this.tenantContext.getRequestId();
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.idempotency.executeOnce(
+      {
+        dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`,
+        endpoint: `PATCH /api/v1/manager/plans/change-requests/${id}`, idempotencyKey,
+        payload: { id, status: nextStatus },
+      },
+      async () => {
+        const data = await this.unitOfWork.execute(ds, async (session) => {
+          const locked = (await session.manager.query(
+            `SELECT "id", "status", "requested_plan_id" FROM "membership_change_requests"
+             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
+             FOR UPDATE`,
+            [id, gymId],
+          )) as Array<{ id: string; status: string; requested_plan_id: string }>;
+          const row = locked[0];
+          if (!row) throw new MembershipPlanNotFoundException();
+          if (String(row.status) !== 'PENDING') {
+            throw new ConflictException({
+              message: `Change request is already ${String(row.status)}.`,
+              error: 'CONFLICT',
+              errorCode: 'MEMBERSHIP.CHANGE_REQUEST.ALREADY_DECIDED',
+              statusCode: HttpStatus.CONFLICT,
+            });
+          }
+          await session.manager.query(
+            `UPDATE "membership_change_requests"
+             SET "status" = $3, "decided_at" = now(), "updated_at" = now()
+             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
+            [id, gymId, nextStatus],
+          );
+          await this.subsRepo.recordEventAndAudit(session.manager, {
+            eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.CHANGE_REQUEST_CREATED,
+            entityType: MEMBERSHIP_AUDIT_ENTITIES.CHANGE_REQUEST, gymId, branchId, aggregateId: id,
+            actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+            oldValue: { status: 'PENDING' }, newValue: { status: nextStatus },
+            eventPayload: { changeRequestId: id, planId: row.requested_plan_id, status: nextStatus },
+          });
+          return { requestId: id, status: nextStatus };
+        });
+        return { statusCode: HttpStatus.OK, body: { success: true, message: `Change request ${nextStatus.toLowerCase()}.`, data, requestId } };
       },
     );
   }

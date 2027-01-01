@@ -155,6 +155,26 @@ export class AdminCommNoticesOrchestratorService {
           await this.unitOfWork.execute(dataSource, async (session) => {
             const locked = await this.writeRepo.lockById(session.manager, gymId, id);
             if (!locked) throw new AnnouncementsNotFoundException();
+            const sameAudience =
+              Array.isArray(locked.audience) &&
+              JSON.stringify([...locked.audience].sort()) === JSON.stringify([...payload.audience].sort());
+            const sameBranches =
+              Array.isArray(locked.targetBranchIds) &&
+              JSON.stringify([...locked.targetBranchIds].sort()) === JSON.stringify([...payload.targetBranchIds].sort());
+            const sameDates =
+              (locked.publishedAt ? new Date(locked.publishedAt).getTime() : null) === payload.publishedAt.getTime() &&
+              (locked.expiresAt ? new Date(locked.expiresAt).getTime() : null) === payload.expiresAt.getTime();
+            const unchanged =
+              locked.body !== undefined &&
+              locked.title === payload.title &&
+              locked.body === payload.body &&
+              locked.priority === payload.priority &&
+              locked.status === payload.status &&
+              locked.isPinned === payload.isPinned &&
+              sameAudience &&
+              sameBranches &&
+              sameDates;
+            if (unchanged) return;
             await this.writeRepo.updateAnnouncement(session.manager, gymId, id, payload);
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: payload.primaryBranchId, actorId: actor.userId, actorRole: actor.role,

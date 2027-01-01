@@ -20,6 +20,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-constants/admin-attendance-dashboard.constants';
 import { resolveAttendanceDateWindow } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-domain/admin-attendance-dashboard.domain';
 import {
+  AttendanceBranchNotFoundException,
   AttendanceInvalidDateRangeException,
   AttendanceInvalidIdException,
   AttendanceQueryFailedException,
@@ -74,7 +75,11 @@ export class AdminAttendanceDashboardQueryService {
   }
 
   private handleError(error: unknown, op: string, gymId: string, requestId: string): never {
-    if (error instanceof AttendanceInvalidIdException || error instanceof AttendanceInvalidDateRangeException) throw error;
+    if (
+      error instanceof AttendanceInvalidIdException ||
+      error instanceof AttendanceInvalidDateRangeException ||
+      error instanceof AttendanceBranchNotFoundException
+    ) throw error;
     this.logger.error(`Attendance ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
     throw new AttendanceQueryFailedException();
   }
@@ -86,6 +91,9 @@ export class AdminAttendanceDashboardQueryService {
     const page = query.page ?? ATTENDANCE_LIMITS.DEFAULT_PAGE;
     const limit = query.limit ?? ATTENDANCE_LIMITS.DEFAULT_LIMIT;
     try {
+      if (branchId && !(await this.memberRepo.existsActiveBranch(gymId, branchId))) {
+        throw new AttendanceBranchNotFoundException();
+      }
       const tz = await this.memberRepo.getTenantTimezone(gymId);
       const window = resolveAttendanceDateWindow(new Date(), tz, query.dateRange ?? AttendanceDateRangeFilter.TODAY, query.startDate, query.endDate);
       const { rows, total } = await this.memberRepo.findMemberRecords({ gymId, branchId, search: query.search, status: query.status, window, page, limit });
@@ -98,6 +106,9 @@ export class AdminAttendanceDashboardQueryService {
     const requestId = this.tenantContext.getRequestId();
     const branchId = this.normalizeBranchFilter(query.branchId);
     try {
+      if (branchId && !(await this.memberRepo.existsActiveBranch(gymId, branchId))) {
+        throw new AttendanceBranchNotFoundException();
+      }
       const tz = await this.memberRepo.getTenantTimezone(gymId);
       const w = resolveAttendanceDateWindow(new Date(), tz, query.dateRange ?? AttendanceDateRangeFilter.TODAY, query.startDate, query.endDate);
       return await this.memberRepo.getSummary(gymId, branchId, w);
@@ -109,6 +120,9 @@ export class AdminAttendanceDashboardQueryService {
     const requestId = this.tenantContext.getRequestId();
     const branchId = this.normalizeBranchFilter(query.branchId);
     try {
+      if (branchId && !(await this.memberRepo.existsActiveBranch(gymId, branchId))) {
+        throw new AttendanceBranchNotFoundException();
+      }
       const tz = await this.memberRepo.getTenantTimezone(gymId);
       const w = resolveAttendanceDateWindow(new Date(), tz, query.dateRange ?? AttendanceDateRangeFilter.THIS_WEEK, query.startDate, query.endDate);
       return await this.memberRepo.getTrend(gymId, branchId, w);

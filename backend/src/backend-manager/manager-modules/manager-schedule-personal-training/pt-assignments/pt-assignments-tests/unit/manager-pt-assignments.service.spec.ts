@@ -104,7 +104,7 @@ describe('ManagerPtAssignments', () => {
     h.writeRepo.lockActiveById.mockResolvedValueOnce(buildSeededPtAssignmentEntity({ remainingSessions: 0 }));
     await expect(h.orchestrator.completeSession(ACTOR, HARNESS_ASSIGNMENT_ID, IDEM_KEY)).rejects.toThrow(PtNoSessionsRemainingException);
 
-    h.writeRepo.lockActiveById.mockResolvedValueOnce(buildSeededPtAssignmentEntity({ remainingSessions: 1, completedSessions: 11 }));
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(buildSeededPtAssignmentEntity({ remainingSessions: 1, completedSessions: 11, endDate: '2027-12-31' }));
     h.writeRepo.completeOneSessionConditionally.mockResolvedValueOnce(1);
     h.readRepo.findAssignmentById.mockResolvedValueOnce(
       buildSeededPtAssignmentRow({ remaining_sessions: 0, completed_sessions: 12, status: PtAssignmentStatus.COMPLETED }),
@@ -114,5 +114,19 @@ describe('ManagerPtAssignments', () => {
     expect(res.body.data.status).toBe(PtAssignmentStatus.COMPLETED);
     expect(res.body.data.sessionsRemaining).toBe(0);
     expect(h.redisCache.set).toHaveBeenCalled();
+  });
+
+  it('blocks SPECIFIC-scope blacklisted members on createAssignment and all blacklisted members on completeSession (P2-F53 BUG-0403)', async () => {
+    const h = await createPtAssignmentsHarness();
+    const dto = { memberId: HARNESS_MEMBER_ID, trainerId: HARNESS_TRAINER_ID, packageId: HARNESS_PACKAGE_ID, startDate: '2026-12-01' };
+
+    h.readRepo.findMemberInBranch.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, fullName: 'A', status: 'ACTIVE', isBlacklisted: true });
+    h.readRepo.findTrainerInBranch.mockResolvedValueOnce({ id: HARNESS_TRAINER_ID, fullName: 'T', status: 'ACTIVE' });
+    h.readRepo.findPackageById.mockResolvedValueOnce(buildSeededPtPackageEntity());
+    await expect(h.orchestrator.createAssignment(ACTOR, dto, IDEM_KEY)).rejects.toThrow(PtMemberBlacklistedException);
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(buildSeededPtAssignmentEntity({ remainingSessions: 3, completedSessions: 1 }));
+    h.readRepo.isMemberBlacklistedInBranch.mockResolvedValueOnce(true);
+    await expect(h.orchestrator.completeSession(ACTOR, HARNESS_ASSIGNMENT_ID, IDEM_KEY)).rejects.toThrow(PtMemberBlacklistedException);
   });
 });

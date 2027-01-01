@@ -31,4 +31,6 @@ export interface GymHealthKPIData {
 export interface AdminGymHealthAlertsQueryParams {
   severity?: AlertSeverity;
   search?: string;
+  branchId?: string;
+  limit?: number;
 }

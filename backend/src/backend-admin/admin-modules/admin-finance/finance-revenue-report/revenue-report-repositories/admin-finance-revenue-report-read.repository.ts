@@ -49,7 +49,7 @@ export class AdminFinanceRevenueReportReadRepository {
       await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
       return extractReturningRows<{ ok: number }>(
         await runner.query(
-          `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+          `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`,
           [gymId, branchId],
         ),
       ).length > 0;
@@ -67,7 +67,7 @@ export class AdminFinanceRevenueReportReadRepository {
       await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
       return extractReturningRows<RevenueBranchRefView>(
         await runner.query(
-          `SELECT "id", "name", "code" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "name" ASC`,
+          `SELECT "id", "name", "code" FROM "branches" WHERE "gym_id" = $1::uuid AND "is_active" = true AND "deleted_at" IS NULL ORDER BY "name" ASC`,
           [gymId],
         ),
       );

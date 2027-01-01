@@ -66,7 +66,18 @@ export class SuperadminGymsReadRepository {
     }
 
     if (query.plan && query.plan.trim().length > 0 && query.plan !== 'All') {
-      qb.andWhere('LOWER(g."plan_label") = LOWER(:plan)', { plan: query.plan.trim() });
+      qb.andWhere(
+        `(LOWER(g."plan_label") = LOWER(:plan) OR EXISTS (
+          SELECT 1
+          FROM "platform_saas_subscriptions" s
+          INNER JOIN "platform_saas_plans" p ON p."id" = s."plan_id" AND p."deleted_at" IS NULL
+          WHERE s."gym_id" = g."id"
+            AND s."deleted_at" IS NULL
+            AND s."status" IN ('TRIAL', 'ACTIVE', 'PAST_DUE')
+            AND (p."id"::text = :plan OR LOWER(p."code") = LOWER(:plan) OR LOWER(p."name") = LOWER(:plan))
+        ))`,
+        { plan: query.plan.trim() },
+      );
     }
 
     if (query.status && query.status !== 'All') {

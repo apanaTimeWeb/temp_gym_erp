@@ -29,13 +29,13 @@ export default function AdminBillingDomainLayout({ children }: { children: React
   const t = useTranslations();
   return (
     <div className="min-h-full bg-page text-text-primary trainer-aurora-canvas">
-      <nav aria-label={t('admin_navigation.AdminNavigation.billingNavigation')} className="border-b border-border bg-header-translucent backdrop-blur-md px-3 py-2.5 sm:px-6">
-        <div className="flex items-center gap-1.5 overflow-x-auto trainer-shell-scrollbar">
+      <nav aria-label={t('admin_navigation.AdminNavigation.billingNavigation')} className="border-b border-border bg-header-translucent backdrop-blur-md px-3 py-2.5 sm:px-5">
+        <div className="flex flex-wrap items-center gap-1 trainer-shell-scrollbar">
           {NAV_GROUPS.map((group, groupIndex) => {
             const active = group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
             return (
-              <div key={group.key} className="flex items-center gap-1.5 shrink-0">
-                {groupIndex > 0 && <span className="h-5 w-px bg-border mx-1 shrink-0" aria-hidden="true" />}
+              <div key={group.key} className="flex flex-wrap items-center gap-1 shrink-0">
+                {groupIndex > 0 && <span className="h-5 w-px bg-border mx-0.5 shrink-0" aria-hidden="true" />}
                 {group.items.map((item) => {
                   const itemActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
@@ -43,7 +43,7 @@ export default function AdminBillingDomainLayout({ children }: { children: React
                       key={item.href}
                       href={item.href}
                       aria-current={itemActive ? 'page' : undefined}
-                      className={`inline-flex min-h-10 shrink-0 items-center rounded-xl border px-3.5 py-1.5 text-xs sm:text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
+                      className={`inline-flex min-h-9 shrink-0 items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
                         itemActive
                           ? 'border-primary bg-primary-subtle text-primary-text shadow-card'
                           : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'

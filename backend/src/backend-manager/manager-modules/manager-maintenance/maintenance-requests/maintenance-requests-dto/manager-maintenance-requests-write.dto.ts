@@ -16,6 +16,8 @@ import {
   MinLength,
 } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import {
   MAINTENANCE_LIMITS,
   MAINTENANCE_PATTERNS,
@@ -26,11 +28,11 @@ import {
 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-repositories/maintenance-request.entity';
 
 const sanitizeText = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim() : value;
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 const sanitizeOptionalText = ({ value }: { value: unknown }): unknown => {
   if (typeof value !== 'string') return value;
-  const cleaned = value.replace(/<[^>]*>/g, '').trim();
+  const cleaned = sanitizePlainText(value);
   return cleaned.length === 0 ? undefined : cleaned;
 };
 

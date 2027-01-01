@@ -247,8 +247,8 @@ describe('ManagerMembersDirectory — Service & Controller Unit Tests', () => {
     const manager = {
       query: jest.fn(async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
-        if (sql.includes('SELECT "status", "cached_due_minor"')) {
-          return [{ status: 'ACTIVE', cached_due_minor: 50000, cached_paid_minor: 100000 }];
+        if (sql.includes('SELECT m."status", m."currency", m."cached_due_minor"')) {
+          return [{ status: 'ACTIVE', currency: 'INR', cached_due_minor: 50000, cached_paid_minor: 100000, is_blacklisted: false }];
         }
         if (sql.includes('INSERT INTO "member_subscriptions"')) return [{ id: '22222222-2222-4222-8222-222222222229' }];
         if (sql.includes('INSERT INTO "payments"')) return [{ id: '33333333-3333-4333-8333-333333333339' }];
@@ -293,8 +293,8 @@ describe('ManagerMembersDirectory — Service & Controller Unit Tests', () => {
     const manager = {
       query: jest.fn(async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
-        if (sql.includes('SELECT "id", "cached_due_minor"')) {
-          return [{ id: MEMBERS_DIR_SEED_IDS.MEMBER_ID, cached_due_minor: 150000, cached_paid_minor: 50000 }];
+        if (sql.includes('SELECT m."id", m."status"')) {
+          return [{ id: MEMBERS_DIR_SEED_IDS.MEMBER_ID, status: 'ACTIVE', currency: 'USD', cached_due_minor: 150000, cached_paid_minor: 50000, is_blacklisted: false }];
         }
         if (sql.includes('INSERT INTO "payments"')) return [{ id: '33333333-3333-4333-8333-333333333340', amount_minor: 75000 }];
         if (sql.includes('FROM "ledger_accounts"')) return params[1] === 'ASSET_CASH' ? [{ id: '44444444-4444-4444-8444-444444444440' }] : [{ id: '55555555-5555-4555-8555-555555555540' }];
@@ -368,5 +368,43 @@ describe('ManagerMembersDirectory — Service & Controller Unit Tests', () => {
       }),
     ).rejects.toThrow(MembersDirectoryConstraintException);
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it('blocks renewMember and updateMember unban when active blacklist entry exists and skips no-op PATCH audit (BUG-0412, BUG-0414)', async () => {
+    const scope = {
+      gymId: MEMBERS_DIR_SEED_IDS.GYM_ID,
+      branchId: MEMBERS_DIR_SEED_IDS.BRANCH_ID,
+      actorId: MEMBERS_DIR_SEED_IDS.USER_ID,
+      correlationId: MEMBERS_DIR_SEED_IDS.REQUEST_ID,
+      ipAddress: null,
+    };
+    const repo = new ManagerMembersDirectoryWriteRepository();
+    const blMgr = {
+      query: jest.fn(async () => [{ status: 'ACTIVE', cached_due_minor: 0, cached_paid_minor: 0, is_blacklisted: true, __is_blacklisted: true }]),
+      getRepository: jest.fn(() => ({ insert: jest.fn(async () => undefined) })),
+    };
+    await expect(
+      repo.renewMember(blMgr as never, scope, {
+        memberId: MEMBERS_DIR_SEED_IDS.MEMBER_ID,
+        planId: MEMBERS_DIR_SEED_IDS.PLAN_ID,
+        totalMinor: 300000,
+        paidMinor: 0,
+        paymentMethod: 'CASH',
+        startDate: '2027-01-01',
+        endDate: '2027-01-31',
+      }),
+    ).rejects.toThrow('Blacklisted members cannot be renewed.');
+    await expect(
+      repo.updateMember(blMgr as never, scope, MEMBERS_DIR_SEED_IDS.MEMBER_ID, { status: 'ACTIVE' }),
+    ).rejects.toThrow('Blacklisted member status cannot be changed here.');
+
+    const insertSpy = jest.fn(async () => undefined);
+    const noopMgr = {
+      query: jest.fn(async () => [{ status: 'ACTIVE', address: 'Sector 62', __is_blacklisted: false }]),
+      getRepository: jest.fn(() => ({ insert: insertSpy })),
+    };
+    await repo.updateMember(noopMgr as never, scope, MEMBERS_DIR_SEED_IDS.MEMBER_ID, { address: 'Sector 62' });
+    expect(noopMgr.query).toHaveBeenCalledTimes(1);
+    expect(insertSpy).not.toHaveBeenCalled();
   });
 });

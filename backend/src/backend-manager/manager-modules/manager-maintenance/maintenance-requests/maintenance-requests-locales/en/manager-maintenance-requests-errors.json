@@ -3,6 +3,7 @@
     "maintenance_requests": {
       "unauthenticated": "Authentication is required to access maintenance requests.",
       "invalid_id": "Provided maintenance ticket identifier is not a valid UUID.",
+      "empty_update": "At least one maintenance field must be provided for update.",
       "invalid_date_range": "Start date must be less than or equal to end date.",
       "cost_mismatch": "Estimated cost fields must match when both are provided.",
       "not_found": "The requested maintenance ticket was not found.",

@@ -17,10 +17,18 @@ export interface ComputedPayrollAmounts {
   readonly paidDeltaMinor: number;
 }
 
-/** Validates uppercase ISO-4217 3-letter currency code (Rule 109). */
+const VALID_PAYROLL_CURRENCIES: ReadonlySet<string> = new Set(
+  typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('currency').map((c) => c.toUpperCase())
+    : ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'],
+);
+
+/** Validates uppercase ISO-4217 3-letter currency code against authoritative currency registry (Rule 109). */
 export function assertPayrollCurrency(raw: string): string {
   const code = raw.trim().toUpperCase();
-  if (!PAYROLL_PATTERNS.ISO_CURRENCY.test(code)) throw new PayrollInvalidCurrencyException();
+  if (!PAYROLL_PATTERNS.ISO_CURRENCY.test(code) || !VALID_PAYROLL_CURRENCIES.has(code)) {
+    throw new PayrollInvalidCurrencyException();
+  }
   return code;
 }
 

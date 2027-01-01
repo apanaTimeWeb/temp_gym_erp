@@ -51,8 +51,8 @@ export function useSuperadminSystemOpsBackupsActions() {
     },
   });
   const restoreMutation = useMutation({
-    mutationFn: async ({ backupId, idempotencyKey }: { backupId: string; idempotencyKey: string }) => {
-      const response = await restoreBackupSnapshot(backupId, idempotencyKey);
+    mutationFn: async ({ backupId, idempotencyKey, confirmationPhrase }: { backupId: string; idempotencyKey: string; confirmationPhrase: string }) => {
+      const response = await restoreBackupSnapshot(backupId, idempotencyKey, confirmationPhrase);
       if (!response.success) throw createSuperadminSystemOpsBackupsFormApiError(response);
       return response;
     },
@@ -70,11 +70,11 @@ export function useSuperadminSystemOpsBackupsActions() {
       throw error;
     }
   };
-  const restoreBackup = async (backupId: string) => {
+  const restoreBackup = async (backupId: string, confirmationPhrase: string) => {
     const key = restoreIdempotencyKeysRef.current.get(backupId) ?? crypto.randomUUID();
     restoreIdempotencyKeysRef.current.set(backupId, key);
     try {
-      const response = await restoreMutation.mutateAsync({ backupId, idempotencyKey: key });
+      const response = await restoreMutation.mutateAsync({ backupId, idempotencyKey: key, confirmationPhrase });
       restoreIdempotencyKeysRef.current.delete(backupId);
       return response;
     } catch (error) {

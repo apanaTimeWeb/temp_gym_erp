@@ -86,6 +86,8 @@ declare module '@/components/ui/Feedback/ConfirmProvider' {
 // Host session lifecycle, verified 1:1 against src/lib/session_events.ts.
 declare module '@/lib/session_events' {
   export function notifySessionInvalidated(): void;
+  export function notifyLocalSessionInvalidated(): void;
+  export function notifySessionSwitched(): void;
   export function subscribeSessionInvalidated(callback: () => void): () => void;
   export function notifyLogoutFailed(): void;
   export function subscribeLogoutFailed(callback: () => void): () => void;

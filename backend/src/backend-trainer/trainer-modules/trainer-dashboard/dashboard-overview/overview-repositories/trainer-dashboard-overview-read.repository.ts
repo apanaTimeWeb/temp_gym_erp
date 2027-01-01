@@ -26,7 +26,7 @@ export class TrainerDashboardReadRepository {
       `SELECT s."id", s."primary_branch_id", s."full_name", b."timezone" AS "branch_timezone"
        FROM "staff" s
        LEFT JOIN "branches" b ON b."id" = s."primary_branch_id" AND b."gym_id" = s."gym_id" AND b."deleted_at" IS NULL
-       WHERE s."gym_id" = $1::uuid AND s."user_id" = $2::uuid AND s."deleted_at" IS NULL LIMIT 1`,
+       WHERE s."gym_id" = $1::uuid AND s."user_id" = $2::uuid AND s."status" = 'ACTIVE' AND s."deleted_at" IS NULL LIMIT 1`,
       [gymId, userId],
     )) as RawDashboardStaffRow[];
     return rows[0] ?? null;

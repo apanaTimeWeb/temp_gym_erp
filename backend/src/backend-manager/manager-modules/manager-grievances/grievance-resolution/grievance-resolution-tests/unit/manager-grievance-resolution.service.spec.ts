@@ -7,6 +7,7 @@ import { UserRole } from '@/core/constants/auth.roles.constants';
 
 import {
   GrievanceAlreadyClosedException,
+  GrievanceEmptyUpdateException,
   GrievanceInvalidDateRangeException,
   GrievanceInvalidIdException,
   GrievanceInvalidStatusTransitionException,
@@ -159,6 +160,16 @@ describe('ManagerGrievanceResolution', () => {
     await expect(
       h.orchestrator.updateGrievance(ACTOR, HARNESS_GRIEVANCE_ID, { status: GrievanceStatus.CLOSED }, IDEM_KEY),
     ).rejects.toThrow(GrievanceInvalidStatusTransitionException);
+    await expect(
+      h.orchestrator.updateGrievance(ACTOR, HARNESS_GRIEVANCE_ID, {}, IDEM_KEY),
+    ).rejects.toThrow(GrievanceEmptyUpdateException);
+
+    const [seeded] = buildSeededGrievances();
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(seeded!);
+    h.readRepo.findById.mockResolvedValueOnce(seeded!);
+    const res = await h.orchestrator.updateGrievance(ACTOR, HARNESS_GRIEVANCE_ID, { status: seeded!.status }, IDEM_KEY);
+    expect(res.statusCode).toBe(HttpStatus.OK);
+    expect(h.writeRepo.recordEventAndAudit).not.toHaveBeenCalled();
   });
 
   it('rejects impossible civil calendar dates in list and stats queries', async () => {

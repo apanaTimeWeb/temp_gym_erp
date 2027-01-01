@@ -39,6 +39,17 @@ export class SupportTicketInvalidIdException extends SupportTicketDomainExceptio
   }
 }
 
+export class SupportTicketInvalidPayloadException extends SupportTicketDomainException {
+  constructor() {
+    super(
+      SUPPORT_TICKET_ERROR_CODES.INVALID_PAYLOAD,
+      'At least one valid field is required to update the support ticket.',
+      HttpStatus.BAD_REQUEST,
+      'errors.support_tickets.invalid_payload',
+    );
+  }
+}
+
 export class SupportTicketNotFoundException extends SupportTicketDomainException {
   constructor() {
     super(

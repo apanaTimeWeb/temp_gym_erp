@@ -91,6 +91,13 @@ describe('AdminSecurityAuditLogsExplorerQueryService', () => {
     const kpis = await harness.controller.fetchAuditKpis(ACTOR);
     expect(kpis.data.criticalEvents).toBe(1);
     expect(harness.redisCache.set).toHaveBeenCalledTimes(2);
+
+    // Raw actor/action filter text must be SHA-256 hashed in Redis cache key (BUG-0398).
+    harness.readRepo.fetchPage.mockResolvedValueOnce({ total: 0, rows: [] });
+    await harness.controller.fetchAuditLogs(ACTOR, { actor: 'secret@gym.test', action: 'SECRET.ACTION' });
+    const lastKey = String(harness.redisCache.buildKey.mock.calls.at(-1)?.[2] ?? '');
+    expect(lastKey).not.toContain('secret@gym.test');
+    expect(lastKey).not.toContain('secret.action');
   });
 
   it('returns actors and guards missing detail, invalid range, DB errors, and unauthenticated actor', async () => {

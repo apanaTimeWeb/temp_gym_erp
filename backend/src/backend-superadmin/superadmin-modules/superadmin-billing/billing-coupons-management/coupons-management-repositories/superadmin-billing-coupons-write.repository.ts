@@ -101,6 +101,22 @@ export class SuperadminBillingCouponsWriteRepository {
     if (!existing) throw new SuperadminCouponNotFoundException();
 
     const currentUsed = Math.trunc(Number(existing.used_count));
+    if (currentUsed > 0) {
+      const codeChanged = input.code !== undefined && input.code !== existing.code;
+      const typeChanged = input.dbDiscountType !== undefined && input.dbDiscountType !== existing.discount_type;
+      const curChanged = input.currency !== undefined && input.currency !== existing.currency;
+      const minorChanged =
+        input.discountValueMinor !== undefined &&
+        Math.trunc(Number(input.discountValueMinor)) !== Math.trunc(Number(existing.discount_value_minor));
+      const pctChanged =
+        input.discountPercent !== undefined &&
+        Math.trunc(Number(input.discountPercent)) !== Math.trunc(Number(existing.discount_percent));
+      if (codeChanged || typeChanged || curChanged || minorChanged || pctChanged) {
+        throw new SuperadminCouponConflictException(
+          'Code, discount type, discount value, and currency cannot be modified after a coupon has been redeemed.',
+        );
+      }
+    }
     if (input.maxUses !== undefined && input.maxUses < currentUsed) {
       throw new SuperadminCouponConflictException(
         'maxUses cannot be lower than current redemptions.',
@@ -125,6 +141,15 @@ export class SuperadminBillingCouponsWriteRepository {
       );
     }
 
+    const nextValidUntil = input.validUntil ?? existing.valid_until;
+    const validFromDate =
+      existing.valid_from instanceof Date ? existing.valid_from : new Date(existing.valid_from);
+    if (new Date(nextValidUntil).getTime() < validFromDate.getTime()) {
+      throw new SuperadminCouponInvalidPayloadException(
+        'expiryDate cannot be earlier than the coupon valid-from date.',
+      );
+    }
+
     const now = new Date();
     const row = await execCouponUnique(
       manager,
@@ -141,7 +166,7 @@ export class SuperadminBillingCouponsWriteRepository {
         nextType === 'FLAT' ? nextMinor : 0,
         nextType === 'PERCENT' ? nextPct : 0,
         input.currency ?? existing.currency,
-        input.validUntil ?? existing.valid_until,
+        nextValidUntil,
         input.maxUses ?? existing.max_uses,
         now,
       ],

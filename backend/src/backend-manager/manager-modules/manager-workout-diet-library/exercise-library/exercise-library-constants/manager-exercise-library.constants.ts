@@ -10,6 +10,7 @@ export const EXERCISE_MESSAGES = {
 export const EXERCISE_ERROR_CODES = {
   UNAUTHENTICATED: 'WORKOUTS.AUTH.UNAUTHENTICATED',
   INVALID_ID: 'WORKOUTS.EXERCISE.INVALID_ID',
+  EMPTY_UPDATE: 'WORKOUTS.EXERCISE.EMPTY_UPDATE',
   NOT_FOUND: 'WORKOUTS.EXERCISE.NOT_FOUND',
   DUPLICATE_NAME: 'WORKOUTS.EXERCISE.DUPLICATE_NAME',
   QUERY_FAILED: 'WORKOUTS.EXERCISE.QUERY_FAILED',
@@ -19,6 +20,7 @@ export const EXERCISE_ERROR_CODES = {
 export const EXERCISE_I18N_KEYS = {
   UNAUTHENTICATED: 'exercise_library.errors.unauthenticated',
   INVALID_ID: 'exercise_library.errors.invalid_id',
+  EMPTY_UPDATE: 'exercise_library.errors.empty_update',
   NOT_FOUND: 'exercise_library.errors.not_found',
   DUPLICATE_NAME: 'exercise_library.errors.duplicate_name',
   QUERY_FAILED: 'exercise_library.errors.query_failed',

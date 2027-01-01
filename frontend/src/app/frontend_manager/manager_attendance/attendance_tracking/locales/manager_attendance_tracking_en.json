@@ -158,6 +158,11 @@
     "UNSAVED_CHANGES_MESSAGE": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
     "DISCARD_CHANGES": "Discard Changes",
     "KEEP_EDITING": "Keep Editing",
-    "COPY_MORE_ACTIONS": "More actions"
+    "COPY_MORE_ACTIONS": "More actions",
+    "TEXT_QR_STATUS_FROZEN": "Frozen",
+    "TEXT_QR_STATUS_SUSPENDED": "Suspended",
+    "TEXT_QR_STATUS_BANNED": "Blacklisted / Banned",
+    "COPY_QR_DISMISS_BLOCKED": "Entry Blocked — Clear Scan",
+    "COPY_QR_AMBIGUOUS_MATCH": "Multiple members match this name. Please scan the member ID UUID."
   }
 }

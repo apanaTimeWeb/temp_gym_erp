@@ -16,6 +16,8 @@ import {
   Min,
 } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import {
   REFERRAL_LIMITS,
   REFERRAL_PATTERNS,
@@ -25,10 +27,13 @@ import { ReferralRewardType } from '@/backend-manager/manager-modules/manager-re
 const trimStr = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
+const sanitizeText = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
+
 /** Payload matching FE `managerReferralFormSchema` (+ optional reward policy metadata). */
 export class CreateReferralDto {
   @ApiProperty({ example: 'Arjun Sharma', minLength: 2, maxLength: 120 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(REFERRAL_LIMITS.NAME_MIN, REFERRAL_LIMITS.NAME_MAX)
   referrerName!: string;
@@ -40,7 +45,7 @@ export class CreateReferralDto {
   referrerId!: string;
 
   @ApiProperty({ example: 'Vikram Singh', minLength: 2, maxLength: 120 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(REFERRAL_LIMITS.NAME_MIN, REFERRAL_LIMITS.NAME_MAX)
   refereeName!: string;

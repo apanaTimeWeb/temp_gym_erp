@@ -176,7 +176,7 @@ export class TrainerAttendanceOrchestratorService {
       if (!dto.memberId) throw new TrainerAttendanceInvalidPayloadException('memberId is required for MEMBER attendance.');
       const member = await this.readRepo.findMemberForAttendance(gymId, branchIdFromJwt, staff.id, dto.memberId);
       if (!member) throw new TrainerAttendanceMemberNotFoundException();
-      if (member.status === 'BLACKLISTED') {
+      if (member.status === 'BLACKLISTED' || member.is_blacklisted) {
         throw new ConflictException({
           message: 'Blacklisted members cannot check in.',
           error: 'CONFLICT',

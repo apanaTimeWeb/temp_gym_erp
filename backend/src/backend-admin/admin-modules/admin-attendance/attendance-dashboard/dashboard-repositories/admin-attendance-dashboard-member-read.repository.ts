@@ -57,8 +57,13 @@ export class AdminAttendanceDashboardMemberReadRepository {
   }
 
   async findBranchRefs(gymId: string): Promise<AttendanceBranchRefWire[]> {
-    const sql = `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "name" ASC`;
+    const sql = `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "is_active" = true AND "deleted_at" IS NULL ORDER BY "name" ASC`;
     return this.withRunner(async (q) => extractReturningRows<AttendanceBranchRefWire>(await q(sql, [gymId])));
+  }
+
+  async existsActiveBranch(gymId: string, branchId: string): Promise<boolean> {
+    const sql = `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`;
+    return this.withRunner(async (q) => extractReturningRows<{ ok: number }>(await q(sql, [gymId, branchId])).length > 0);
   }
 
   async findMemberRecords(input: MemberRecordsQueryInput): Promise<{ rows: RawMemberAttendanceRow[]; total: number }> {

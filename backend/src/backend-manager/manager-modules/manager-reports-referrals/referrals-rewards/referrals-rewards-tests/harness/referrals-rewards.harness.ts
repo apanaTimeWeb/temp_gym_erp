@@ -27,6 +27,8 @@ export interface ReferralsRewardsHarness {
     findPaginated: jest.Mock;
     findById: jest.Mock;
     findReferrerMember: jest.Mock;
+    isMemberBlacklistedInBranch: jest.Mock;
+    isPhoneBlacklistedInBranch: jest.Mock;
     doesReferralSourceExist: jest.Mock;
   };
   writeRepo: {
@@ -48,6 +50,8 @@ export async function createReferralsRewardsHarness(): Promise<ReferralsRewardsH
     findPaginated: jest.fn(),
     findById: jest.fn(),
     findReferrerMember: jest.fn(),
+    isMemberBlacklistedInBranch: jest.fn().mockResolvedValue(false),
+    isPhoneBlacklistedInBranch: jest.fn().mockResolvedValue(false),
     doesReferralSourceExist: jest.fn(),
   };
   const writeRepo = {

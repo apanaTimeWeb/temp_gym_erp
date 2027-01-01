@@ -35,6 +35,12 @@ export class StaffDirInvalidPhoneException extends HttpException {
   }
 }
 
+export class StaffDirEmptyUpdateException extends HttpException {
+  constructor() {
+    super(makeEx(HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR, STAFF_DIR_ERROR_CODES.EMPTY_UPDATE, 'At least one field must be provided to update a staff member.', 'errors.emptyUpdate').getResponse(), HttpStatus.BAD_REQUEST);
+  }
+}
+
 export class StaffDirNotFoundException extends HttpException {
   constructor() {
     super(makeEx(HttpStatus.NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND, STAFF_DIR_ERROR_CODES.NOT_FOUND, 'Staff member was not found in this branch.', 'errors.notFound').getResponse(), HttpStatus.NOT_FOUND);

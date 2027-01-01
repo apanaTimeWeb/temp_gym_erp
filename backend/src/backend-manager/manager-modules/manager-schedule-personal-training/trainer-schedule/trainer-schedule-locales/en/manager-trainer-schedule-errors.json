@@ -2,6 +2,7 @@
   "unauthenticated": "Authentication required.",
   "invalid_id": "Invalid shift identifier.",
   "invalid_time_range": "End time must be after start time.",
+  "empty_update": "At least one field must be provided to update a shift.",
   "self_substitute": "A trainer cannot substitute for themselves.",
   "not_found": "Trainer shift not found.",
   "trainer_not_found": "Trainer not found in this branch.",

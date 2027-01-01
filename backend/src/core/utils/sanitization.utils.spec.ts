@@ -10,8 +10,12 @@ import {
 } from '@/core/utils/sanitization.utils';
 
 describe('sanitization.utils', () => {
-  it('strips HTML tags, control chars, and surrounding spaces', () => {
-    expect(sanitizePlainText('  <script>alert(1)</script>Rahul\u0007  ')).toBe('alert(1)Rahul');
+  it('strips HTML tags, script/style blocks, control chars, and surrounding spaces', () => {
+    expect(sanitizePlainText('  <script>alert(1)</script>Rahul\u0007  ')).toBe('Rahul');
+    expect(sanitizePlainText('<script>alert(1)</script >Safe')).toBe('Safe');
+    expect(sanitizePlainText('<script>alert(1)')).toBe('');
+    expect(sanitizePlainText('<style>body{color:red}</style>OK')).toBe('OK');
+    expect(sanitizePlainText('<scr<script></script>ipt>alert(1)</script>Clean')).toBe('Clean');
   });
 
   it('normalizes email addresses and phone numbers canonically', () => {

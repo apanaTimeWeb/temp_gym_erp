@@ -25,13 +25,13 @@ export function useSaveExpenseMutation() {
 
   return useMutation({
     mutationFn: async (data: Partial<Expense> & { idempotencyKey: string }) => {
-      const { idempotencyKey, ...rest } = data;
+      const { idempotencyKey, id, ...rest } = data;
       const payload: Partial<Expense> = {
         ...rest,
         amount: rest.amount === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(rest.amount),
       };
-      const response = rest.id
-        ? await ManagerExpenseRegisterAndReportingApi.updateExpense(rest.id, payload, idempotencyKey)
+      const response = id
+        ? await ManagerExpenseRegisterAndReportingApi.updateExpense(id, payload, idempotencyKey)
         : await ManagerExpenseRegisterAndReportingApi.createExpense(payload, idempotencyKey);
       if (!response.success) {
         throw new ManagerExpenseValidationError(response.message || '', response.validationErrors);

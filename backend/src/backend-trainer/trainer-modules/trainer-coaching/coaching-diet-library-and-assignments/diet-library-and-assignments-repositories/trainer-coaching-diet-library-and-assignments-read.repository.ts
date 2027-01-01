@@ -38,7 +38,7 @@ export class TrainerDietReadRepository {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const rows = (await ds.manager.query(
       `SELECT "id", "full_name" FROM "staff"
-       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`,
       [gymId, userId],
     )) as RawTrainerDietStaffRow[];
     return rows[0] ?? null;

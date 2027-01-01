@@ -16,6 +16,8 @@ import {
   Min,
 } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import {
   STORE_PRODUCT_LIMITS,
   STORE_PRODUCT_PATTERNS,
@@ -24,16 +26,19 @@ import {
 const trimStr = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
+const sanitizeText = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
+
 /** Payload for creating a new branch store product SKU (prices are integer minor units — Rule 109). */
 export class CreateStoreProductDto {
   @ApiProperty({ example: 'Whey Protein (2kg)', minLength: 2, maxLength: 140 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(STORE_PRODUCT_LIMITS.NAME_MIN, STORE_PRODUCT_LIMITS.NAME_MAX)
   name!: string;
 
   @ApiProperty({ example: 'Supplements', maxLength: 64 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(1, STORE_PRODUCT_LIMITS.CATEGORY_MAX)
   category!: string;
@@ -62,14 +67,14 @@ export class CreateStoreProductDto {
 
   @ApiPropertyOptional({ example: 'SUP-WHEY-001', maxLength: 64 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(STORE_PRODUCT_LIMITS.SKU_MAX)
   sku?: string;
 
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(STORE_PRODUCT_LIMITS.DESC_MAX)
   description?: string;
@@ -88,14 +93,14 @@ export class CreateStoreProductDto {
 
   @ApiPropertyOptional({ example: 'Tub', maxLength: 40 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(STORE_PRODUCT_LIMITS.UNIT_MAX)
   unit?: string;
 
   @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(STORE_PRODUCT_LIMITS.BARCODE_MAX)
   barcode?: string;

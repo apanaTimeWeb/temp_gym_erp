@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only query service for campaign history and communication KPIs with tenant-scoped caching (Rules 0G, 71, 94, 106).
 // FLOW: QueryController -> QueryService -> ReadRepo/RedisCacheService -> Mapper -> ApiSuccess<T>.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
@@ -50,10 +52,13 @@ export class ManagerCommHistoryQueryService {
 
     try {
       const scope = `${gymId}:${branchId}`;
+      const searchHash = query.search
+        ? createHash('sha256').update(query.search).digest('hex').slice(0, 16)
+        : 'all';
       const cacheKey = this.redisCache.buildKey(
         HISTORY_CACHE_CONFIG.NAMESPACE,
         scope,
-        `campaigns:${query.search ?? 'all'}:${query.channel ?? 'all'}:${page}:${limit}`,
+        `campaigns:${searchHash}:${query.channel ?? 'all'}:${page}:${limit}`,
       );
       const cached = await this.redisCache.get<HistoryCampaignsListServiceResult>(cacheKey);
       if (cached.status === 'HIT' && cached.value) return cached.value;

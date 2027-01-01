@@ -15,6 +15,7 @@ export const STORE_PRODUCT_MESSAGES = {
 export const STORE_PRODUCT_ERROR_CODES = {
   UNAUTHENTICATED: 'STORE.AUTH.UNAUTHENTICATED',
   INVALID_ID: 'STORE.PRODUCT.INVALID_ID',
+  EMPTY_UPDATE: 'STORE.PRODUCT.EMPTY_UPDATE',
   NOT_FOUND: 'STORE.PRODUCT.NOT_FOUND',
   DUPLICATE_SKU: 'STORE.PRODUCT.DUPLICATE_SKU',
   INVALID_IMAGE_URL: 'STORE.PRODUCT.INVALID_IMAGE_URL',
@@ -26,6 +27,7 @@ export const STORE_PRODUCT_ERROR_CODES = {
 export const STORE_PRODUCT_I18N_KEYS = {
   UNAUTHENTICATED: 'store_products_catalog.errors.unauthenticated',
   INVALID_ID: 'store_products_catalog.errors.invalid_id',
+  EMPTY_UPDATE: 'store_products_catalog.errors.empty_update',
   NOT_FOUND: 'store_products_catalog.errors.not_found',
   DUPLICATE_SKU: 'store_products_catalog.errors.duplicate_sku',
   INVALID_IMAGE_URL: 'store_products_catalog.errors.invalid_image_url',

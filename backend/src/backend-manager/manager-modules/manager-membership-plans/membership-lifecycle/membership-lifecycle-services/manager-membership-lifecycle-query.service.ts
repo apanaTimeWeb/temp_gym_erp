@@ -1,11 +1,14 @@
 // RESPONSIBILITY: Read-side service for plans catalog, plan detail, and membership overview (Rules 0G, 71, 94, 106).
 // FLOW: QueryController -> QueryService -> PlansRepo/SubscriptionsRepo -> Mapper -> wire DTO.
 
-import { Injectable, Logger } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { RedisCacheService } from '@/infrastructure/redis/redis-cache.service';
 
 import {
@@ -43,6 +46,7 @@ export class ManagerMembershipLifecycleQueryService {
     private readonly plansRepo: ManagerMembershipPlansRepository,
     private readonly subsRepo: ManagerMembershipSubscriptionsRepository,
     private readonly redisCache: RedisCacheService,
+    @Optional() private readonly tenantDbManager?: TenantDataSourceManagerService,
   ) {}
 
   /** Lists paginated and filtered membership plans returning `{ plans, total }` + PaginationMeta. */
@@ -62,10 +66,13 @@ export class ManagerMembershipLifecycleQueryService {
       );
       const verCached = await this.redisCache.get<string>(verKey);
       const version = verCached.status === 'HIT' && verCached.value ? verCached.value : 'v0';
+      const searchHash = query.search?.trim()
+        ? createHash('sha256').update(query.search.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : '';
       const cacheKey = this.redisCache.buildKey(
         MEMBERSHIP_CACHE_CONFIG.NAMESPACE,
         scope,
-        `plans:${version}:${query.search ?? ''}:${query.tier ?? 'all'}:${query.status ?? 'all'}:${query.sortBy ?? 'name'}:${query.sortOrder ?? 'asc'}:${page}:${limit}`,
+        `plans:${version}:${searchHash}:${query.tier ?? 'all'}:${query.status ?? 'all'}:${query.sortBy ?? 'name'}:${query.sortOrder ?? 'asc'}:${page}:${limit}`,
       );
       const cached = await this.redisCache.get<PlanListServiceResult>(cacheKey);
       if (cached.status === 'HIT' && cached.value) return cached.value;
@@ -122,5 +129,40 @@ export class ManagerMembershipLifecycleQueryService {
       this.logger.error(`Membership overview failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
       throw new MembershipQueryFailedException();
     }
+  }
+
+  /** Lists membership plan change requests scoped to caller gym (IMP-0048). */
+  async fetchChangeRequests(status?: string): Promise<Array<{
+    id: string; subscriptionId: string | null; requestedPlanId: string; planName: string | null;
+    requestType: string; reason: string | null; status: string; decidedAt: string | null; createdAt: string;
+  }>> {
+    if (!this.tenantDbManager) return [];
+    const gymId = this.tenantContext.getGymId();
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const cleanStatus = status?.trim().toUpperCase();
+    const allowed = new Set(['PENDING', 'APPROVED', 'REJECTED']);
+    const statusParam = cleanStatus && allowed.has(cleanStatus) ? cleanStatus : null;
+    const rows = (await ds.query(
+      `SELECT r."id", r."subscription_id", r."requested_plan_id", p."name" AS "plan_name",
+              r."request_type", r."reason", r."status", r."decided_at", r."created_at"
+       FROM "membership_change_requests" r
+       LEFT JOIN "membership_plans" p ON p."id" = r."requested_plan_id" AND p."gym_id" = r."gym_id"
+       WHERE r."gym_id" = $1::uuid
+         AND r."deleted_at" IS NULL
+         AND ($2::text IS NULL OR r."status"::text = $2)
+       ORDER BY r."created_at" DESC`,
+      [gymId, statusParam],
+    )) as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      id: String(r.id),
+      subscriptionId: r.subscription_id ? String(r.subscription_id) : null,
+      requestedPlanId: String(r.requested_plan_id),
+      planName: r.plan_name ? String(r.plan_name) : null,
+      requestType: String(r.request_type ?? 'PLAN_CHANGE'),
+      reason: r.reason ? String(r.reason) : null,
+      status: String(r.status),
+      decidedAt: r.decided_at instanceof Date ? r.decided_at.toISOString() : (r.decided_at ? String(r.decided_at) : null),
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? ''),
+    }));
   }
 }

@@ -7,9 +7,14 @@ import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { ADMIN_PROFILE_PHONE_PATTERN } from '@/backend-admin/admin-modules/admin-profile/profile-overview/overview-constants/admin-profile-overview.constants';
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 function trimStr({ value }: { value: unknown }): unknown {
   return typeof value === 'string' ? value.trim() : value;
+}
+
+function sanitizeName({ value }: { value: unknown }): unknown {
+  return typeof value === 'string' ? sanitizePlainText(value) : value;
 }
 
 export class AdminProfileQueryDto {
@@ -21,7 +26,7 @@ export class AdminProfileQueryDto {
 
 export class UpdateAdminProfileDto {
   @ApiProperty({ minLength: 2, maxLength: 100, example: 'Aarav Mehta' })
-  @Transform(trimStr)
+  @Transform(sanitizeName)
   @IsString()
   @MinLength(2)
   @MaxLength(100)

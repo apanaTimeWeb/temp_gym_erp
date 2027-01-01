@@ -9,6 +9,7 @@ import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.servic
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { SUPERADMIN_WHITE_LABEL_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-constants/superadmin-white-labeling-settings.constants';
+import { PlatformDomainStatus } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-constants/superadmin-white-labeling-settings.enums';
 import { resolveStatusTransition } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-domain/superadmin-white-labeling-settings.domain';
 import { SuperadminWhiteLabelDomainNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-exceptions/superadmin-white-labeling-settings.exceptions';
 import { SuperadminWhiteLabelMapper } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-mappers/superadmin-white-labeling-settings.mapper';
@@ -58,6 +59,14 @@ export class SuperadminWhiteLabelOrchestratorService {
           if (!locked) throw new SuperadminWhiteLabelDomainNotFoundException(domainId);
 
           const transition = resolveStatusTransition(dto.status);
+          const isUnchanged =
+            (locked.status === transition.status && locked.ssl_status === transition.sslStatus) ||
+            (locked.status === PlatformDomainStatus.DISABLED && dto.status === 'failed');
+          if (isUnchanged) {
+            const unchanged = await this.readRepo.findActiveById(domainId, session.manager);
+            if (!unchanged) throw new SuperadminWhiteLabelDomainNotFoundException(domainId);
+            return unchanged;
+          }
           await this.writeRepo.updateStatus(session.manager, {
             domainId,
             status: transition.status,

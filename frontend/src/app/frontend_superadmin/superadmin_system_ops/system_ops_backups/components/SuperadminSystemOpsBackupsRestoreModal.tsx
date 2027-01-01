@@ -34,7 +34,7 @@ export default function SuperadminSystemOpsBackupsRestoreModal({
   const confirmRestore = async () => {
     if (restoreConfirmText !== SUPERADMIN_BACKUPS_RESTORE_CONFIRMATION_PHRASE || isRestoring) return;
     try {
-      const response = await restoreBackup(selectedBackup.id);
+      const response = await restoreBackup(selectedBackup.id, restoreConfirmText);
       toast.success(sanitizeSuperadminBackupsMessage(response.message, t('state.success')), { id: 'superadmin-backups-restore-result' });
       setRestoreConfirmText('');
       onClose();

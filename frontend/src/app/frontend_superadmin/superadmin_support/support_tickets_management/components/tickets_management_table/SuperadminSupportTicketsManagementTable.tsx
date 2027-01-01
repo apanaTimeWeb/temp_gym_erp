@@ -127,7 +127,7 @@ export default function SuperadminSupportTicketsManagementTable({
                       data-mobile-label={t('ui.mobile_ticket_id')}
                     >
                       <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-text-primary">
-                        <span>{ticket.id}</span>
+                        <span title={ticket.id}>#{ticket.id.slice(0, 8).toUpperCase()}</span>
                         <CopyButton
                           value={ticket.id}
                           label={t('ui.a11y_copy_ticket_id', { id: ticket.id })}

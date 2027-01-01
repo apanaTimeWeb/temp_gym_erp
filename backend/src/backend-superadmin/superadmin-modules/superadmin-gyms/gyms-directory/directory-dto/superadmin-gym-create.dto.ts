@@ -16,6 +16,8 @@ import {
   MinLength,
 } from 'class-validator';
 
+const OWNER_PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
+
 import { GymBillingCycle } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
 
 /** Strict creation DTO aligned with frontend CreateTenantInput. */
@@ -127,4 +129,16 @@ export class SuperadminGymCreateDto {
   @IsString()
   @Matches(/^[0-9]{12}$/)
   aadharNumber?: string;
+
+  @ApiPropertyOptional({
+    description: 'Optional initial owner ADMIN password (scrypt-hashed, never persisted plaintext or logged).',
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  @Matches(OWNER_PASSWORD_POLICY, {
+    message: 'temporaryPassword must include uppercase, lowercase, number, and special character.',
+  })
+  temporaryPassword?: string;
 }

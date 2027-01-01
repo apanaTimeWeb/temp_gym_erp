@@ -1,12 +1,13 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminPlatformConfigurationFeaturesFeatureRolloutModal within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Renders the SuperadminPlatformConfigurationFeaturesFeatureRolloutModal and delegates canary tenant selection persistence to the feature mutation boundary.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Loader2, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 import Tooltip from "@/components/ui/Tooltip";
 
 import { useSuperadminPlatformConfigurationFeaturesManagementDialogA11y } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/hooks/useSuperadminPlatformConfigurationFeaturesManagementDialogA11y';
@@ -25,6 +26,7 @@ import type { SuperadminPlatformConfigurationFeaturesFeatureRolloutModalProps } 
 export default function SuperadminPlatformConfigurationFeaturesManagementFeatureRolloutModal({ isOpen, onClose, flag, onSaveRollout }: SuperadminPlatformConfigurationFeaturesFeatureRolloutModalProps) {
   'use no memo';
   const t = useTranslations('superadmin_platform_configuration_features');
+  const { confirm } = useConfirm();
   const syncKey = `${isOpen}:${flag?.id ?? ''}:${(flag?.enabledTenantIds ?? []).join(',')}`;
   const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
   const [search, setSearch] = useState('');
@@ -50,9 +52,16 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
   }, [isOpen, flag?.id]);
 
   const baselineTenantIds = isOpen && flag ? flag.enabledTenantIds ?? [] : [];
-  const isDirty = isOpen && Boolean(flag) && JSON.stringify(selectedTenantIds) !== JSON.stringify(baselineTenantIds);
+  const isDirty = isOpen && Boolean(flag) && JSON.stringify([...selectedTenantIds].sort()) !== JSON.stringify([...baselineTenantIds].sort());
+  const requestClose = useCallback(async () => {
+    if (isDirty && !rolloutMutation.isPending) {
+      const approved = await confirm({ title: t('ui.unsaved_changes_title'), message: t('ui.unsaved_rollout_changes_discard'), type: 'warning', confirmText: t('ui.discard_changes'), cancelText: t('ui.cancel_action') });
+      if (!approved) return;
+    }
+    onClose();
+  }, [confirm, isDirty, onClose, rolloutMutation.isPending, t]);
   useSuperadminPlatformConfigurationFeaturesManagementUnsavedChangesGuard(isDirty && !rolloutMutation.isPending, t('ui.unsaved_rollout_changes_discard'));
-  const dialogRef = useSuperadminPlatformConfigurationFeaturesManagementDialogA11y(isOpen && Boolean(flag), onClose);
+  const dialogRef = useSuperadminPlatformConfigurationFeaturesManagementDialogA11y(isOpen && Boolean(flag), requestClose);
 
   const filteredGyms = (tenants ?? []).filter((gym) => {
     const query = search.trim().toLowerCase();
@@ -145,7 +154,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
             <h2 id="superadmin-feature-rollout-title" className="text-xl font-bold text-text-primary">{t('ui.canary_rollout_6a7afe3')}</h2>
             <p className="text-sm text-text-secondary">{t('ui.select_superadmin_gyms_to_enable_c2505fc')} <span className="font-semibold text-text-primary">{flag.name}</span></p>
           </div>
-          <button type="button" data-autofocus="true" onClick={onClose} disabled={rolloutMutation.isPending} aria-label={t('ui.close_canary_rollout_dialog_2f96903')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-rollout-modal-feature-rollout-modal-close">
+          <button type="button" data-autofocus="true" onClick={() => void requestClose()} disabled={rolloutMutation.isPending} aria-label={t('ui.close_canary_rollout_dialog_2f96903')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-rollout-modal-feature-rollout-modal-close">
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
@@ -177,7 +186,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
         ) : null}
 
         <div className="flex shrink-0 justify-end gap-3 border-t border-border bg-sidebar px-6 py-5">
-          <button type="button" onClick={onClose} disabled={rolloutMutation.isPending} className="min-h-11 rounded-md border border-border px-5 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-rollout-modal-feature-rollout-modal-cancel">{t('ui.cancel_9818bac')}</button>
+          <button type="button" onClick={() => void requestClose()} disabled={rolloutMutation.isPending} className="min-h-11 rounded-md border border-border px-5 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-rollout-modal-feature-rollout-modal-cancel">{t('ui.cancel_9818bac')}</button>
           <button type="button" onClick={() => { void rolloutMutation.mutateAsync().catch(() => undefined); }} disabled={rolloutMutation.isPending} className="inline-flex min-h-11 min-w-44 items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-rollout-modal-feature-rollout-modal-save">
             {rolloutMutation.isPending ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t('ui.saving_dc97212')}</> : t('ui.save_rollout_gyms', { count: selectedTenantIds.length })}
           </button>

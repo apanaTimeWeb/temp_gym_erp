@@ -19,13 +19,14 @@ import {
   SUPPORT_TICKET_PATTERNS,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-constants/manager-support-tickets.constants';
 import {
+  buildSupportTicketDiffPatch,
   generateSupportTicketNumber,
-  isResolvingSupportStatus,
   isSupportTicketClosed,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-domain/manager-support-tickets.domain';
 import {
   SupportTicketClosedException,
   SupportTicketInvalidIdException,
+  SupportTicketInvalidPayloadException,
   SupportTicketMessageLimitException,
   SupportTicketMutationFailedException,
   SupportTicketNotFoundException,
@@ -86,6 +87,7 @@ export class ManagerSupportTicketsOrchestratorService {
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
       error instanceof SupportTicketInvalidIdException ||
+      error instanceof SupportTicketInvalidPayloadException ||
       error instanceof SupportTicketNotFoundException ||
       error instanceof SupportTicketClosedException ||
       error instanceof SupportTicketMessageLimitException
@@ -212,6 +214,9 @@ export class ManagerSupportTicketsOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<SupportTicketWire>>> {
     this.assertUuid(id);
+    if (dto.subject === undefined && dto.category === undefined && dto.priority === undefined && dto.status === undefined) {
+      throw new SupportTicketInvalidPayloadException();
+    }
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -226,13 +231,7 @@ export class ManagerSupportTicketsOrchestratorService {
             if (!locked) throw new SupportTicketNotFoundException();
             if (isSupportTicketClosed(locked.status)) throw new SupportTicketClosedException();
 
-            const patch = {
-              ...(dto.subject !== undefined ? { subject: dto.subject } : {}),
-              ...(dto.category !== undefined ? { category: dto.category } : {}),
-              ...(dto.priority !== undefined ? { priority: dto.priority } : {}),
-              ...(dto.status !== undefined ? { status: dto.status } : {}),
-              ...(dto.status && isResolvingSupportStatus(dto.status) && !locked.resolvedAt ? { resolvedAt: new Date() } : {}),
-            };
+            const patch = buildSupportTicketDiffPatch(locked, dto);
             if (Object.keys(patch).length > 0) {
               const affected = await this.writeRepo.updateSupportTicketById(session.manager, gymId, branchId, id, patch);
               if (affected === 0) throw new SupportTicketNotFoundException();

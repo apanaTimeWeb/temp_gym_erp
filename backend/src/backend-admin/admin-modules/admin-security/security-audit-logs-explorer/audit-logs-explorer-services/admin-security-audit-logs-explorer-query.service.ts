@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only query service for GET /api/v1/admin/audit-logs{,/:id,/kpis,/actors} with Redis cache & RAG.
 // FLOW: QueryController -> QueryService -> RedisCacheService -> ReadRepository -> Redacted Mapper/RAG.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -55,10 +57,22 @@ export class AdminSecurityAuditLogsExplorerQueryService {
 
     try {
       const bounds = validateAuditDateBounds(query.from, query.to);
+      const actorHash = query.actor?.trim()
+        ? createHash('sha256').update(query.actor.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : '';
+      const actionHash = query.action?.trim()
+        ? createHash('sha256').update(query.action.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : '';
+      const entityTypeHash = query.entityType?.trim()
+        ? createHash('sha256').update(query.entityType.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : '';
+      const entityIdHash = query.entityId?.trim()
+        ? createHash('sha256').update(query.entityId.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : '';
       const cacheKey = this.redisCache.buildKey(
         AUDIT_LOGS_CACHE.NAMESPACE,
         gymId,
-        `list:p${page}:l${limit}:a=${encodeURIComponent(query.actor?.trim().toLowerCase() ?? '')}:act=${encodeURIComponent(query.action?.trim().toLowerCase() ?? '')}:et=${encodeURIComponent(query.entityType?.trim() ?? '')}:eid=${encodeURIComponent(query.entityId?.trim() ?? '')}:f=${bounds.from ?? ''}:t=${bounds.to ?? ''}`,
+        `list:p${page}:l${limit}:a=${actorHash}:act=${actionHash}:et=${entityTypeHash}:eid=${entityIdHash}:f=${bounds.from ?? ''}:t=${bounds.to ?? ''}`,
       );
       const cached = await this.redisCache.get<AuditLogsListResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;

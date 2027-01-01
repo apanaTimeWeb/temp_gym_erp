@@ -31,7 +31,7 @@ export function TrainerOperationsLeaveRequestsLeaveMobileCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-text-primary truncate">{leave.id}</h3>
+            <h3 className="font-semibold text-text-primary truncate font-mono" title={leave.id}>#{leave.id.slice(0, 8).toUpperCase()}</h3>
             <span className="px-2 py-0.5 rounded text-xs font-semibold bg-input text-text-primary border border-border">
               {leaveTypeLabel}
             </span>

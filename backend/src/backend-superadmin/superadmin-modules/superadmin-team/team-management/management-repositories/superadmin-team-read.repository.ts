@@ -68,7 +68,10 @@ export class SuperadminTeamReadRepository {
          ) AS "last_login_at"
        FROM "users" u
        INNER JOIN "auth_user_tenant_memberships" m
-         ON m."user_id" = u."id" AND m."deleted_at" IS NULL AND m."role" = 'SUPERADMIN'
+         ON m."user_id" = u."id"
+        AND m."deleted_at" IS NULL
+        AND m."is_active" = true
+        AND m."role" = 'SUPERADMIN'
        WHERE u."deleted_at" IS NULL
        ORDER BY u."created_at" ASC`,
     )) as RawTeamUserRow[];

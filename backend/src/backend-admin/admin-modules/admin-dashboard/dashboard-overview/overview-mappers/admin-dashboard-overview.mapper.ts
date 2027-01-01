@@ -100,5 +100,7 @@ export function mapDashboardStats(
     expiringMemberships: activity.expiringMemberships,
     attendanceTrend: activity.attendanceTrend,
     currency: finance.currency,
+    hasMixedCurrencies: finance.hasMixedCurrencies,
+    currencyTotals: [...finance.currencyTotals],
   };
 }

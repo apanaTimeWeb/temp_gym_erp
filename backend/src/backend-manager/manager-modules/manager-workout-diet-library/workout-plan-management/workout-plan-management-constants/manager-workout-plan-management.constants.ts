@@ -10,6 +10,7 @@ export const WORKOUT_PLAN_MESSAGES = {
 export const WORKOUT_PLAN_ERROR_CODES = {
   UNAUTHENTICATED: 'WORKOUTS.AUTH.UNAUTHENTICATED',
   INVALID_ID: 'WORKOUTS.PLAN.INVALID_ID',
+  EMPTY_UPDATE: 'WORKOUTS.PLAN.EMPTY_UPDATE',
   NOT_FOUND: 'WORKOUTS.PLAN.NOT_FOUND',
   DUPLICATE_TITLE: 'WORKOUTS.PLAN.DUPLICATE_TITLE',
   IN_USE: 'WORKOUTS.PLAN.IN_USE',
@@ -20,6 +21,7 @@ export const WORKOUT_PLAN_ERROR_CODES = {
 export const WORKOUT_PLAN_I18N_KEYS = {
   UNAUTHENTICATED: 'workout_plan_management.errors.unauthenticated',
   INVALID_ID: 'workout_plan_management.errors.invalid_id',
+  EMPTY_UPDATE: 'workout_plan_management.errors.empty_update',
   NOT_FOUND: 'workout_plan_management.errors.not_found',
   DUPLICATE_TITLE: 'workout_plan_management.errors.duplicate_title',
   IN_USE: 'workout_plan_management.errors.in_use',

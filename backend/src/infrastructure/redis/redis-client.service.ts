@@ -57,10 +57,15 @@ export class RedisClientService implements OnModuleDestroy {
 
   /**
    * Lightweight readiness probe verifying Redis PING response.
+   * BUG-0317: Mark non-prod disabled Redis as degraded=true so /health/ready & /health/deep never emit false-positive 'ok'.
    */
-  async checkHealth(): Promise<{ healthy: boolean; detail: string }> {
+  async checkHealth(): Promise<{ healthy: boolean; detail: string; degraded?: boolean }> {
     if (!this.redisConfig.isEnabled()) {
-      return { healthy: !this.appConfig.isProduction(), detail: 'Redis disabled (non-prod noop)' };
+      return {
+        healthy: !this.appConfig.isProduction(),
+        degraded: true,
+        detail: 'Redis disabled (non-prod noop)',
+      };
     }
     try {
       const redis = await this.getClient();

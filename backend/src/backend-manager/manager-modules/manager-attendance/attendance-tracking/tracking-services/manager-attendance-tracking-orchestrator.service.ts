@@ -98,15 +98,24 @@ export class ManagerAttendanceTrackingOrchestratorService {
       async () => {
         try {
           const data = await this.unitOfWork.execute(ds, async (session) => {
+            const requireActiveStaff = status !== 'ABSENT' && status !== 'ON_LEAVE';
             const owner = dto.type === 'MEMBER'
               ? await this.lookupRepo.findActiveMemberOwner(session.manager, gymId, subjectId, branchId)
-              : await this.lookupRepo.findActiveStaffOwner(session.manager, gymId, subjectId, branchId);
+              : await this.lookupRepo.findActiveStaffOwner(session.manager, gymId, subjectId, branchId, requireActiveStaff);
             if (!owner) throw new AttendanceSubjectNotFoundException();
-            if (dto.type === 'MEMBER' && owner.status === 'BLACKLISTED') {
+            if (dto.type === 'MEMBER' && (owner.status === 'BLACKLISTED' || owner.is_blacklisted)) {
               throw new ConflictException({
                 message: 'Blacklisted members cannot check in.',
                 error: 'CONFLICT',
                 errorCode: 'ATTENDANCE.MEMBER.BLACKLISTED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
+            if (dto.type === 'MEMBER' && owner.status === 'EXPIRED' && status !== 'ABSENT' && status !== 'ON_LEAVE') {
+              throw new ConflictException({
+                message: 'Expired members cannot check in.',
+                error: 'CONFLICT',
+                errorCode: 'ATTENDANCE.MEMBER.EXPIRED',
                 statusCode: HttpStatus.CONFLICT,
               });
             }

@@ -196,4 +196,48 @@ describe('ManagerReferralsRewards', () => {
     expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalled();
     expect(h.redisCache.set).toHaveBeenCalled();
   });
+
+  it('blocks SPECIFIC-scope blacklisted referrer, blacklisted referee phone, and claimReward for blacklisted referrer (P2-F53 BUG-0402)', async () => {
+    const h = await createReferralsRewardsHarness();
+    const dto = {
+      referrerName: 'Arjun Sharma',
+      referrerId: 'M001',
+      refereeName: 'Vikram Singh',
+      refereePhone: '+91 9876543210',
+    };
+
+    h.readRepo.findReferrerMember.mockResolvedValueOnce({
+      id: HARNESS_MEMBER_ID,
+      fullName: 'Arjun Sharma',
+      memberCode: 'M001',
+      status: 'ACTIVE',
+      isBlacklisted: true,
+    });
+    await expect(h.orchestrator.createReferral(ACTOR, dto, IDEM_KEY)).rejects.toThrow(
+      ReferralReferrerBlacklistedException,
+    );
+
+    h.readRepo.findReferrerMember.mockResolvedValueOnce({
+      id: HARNESS_MEMBER_ID,
+      fullName: 'Arjun Sharma',
+      memberCode: 'M001',
+      status: 'ACTIVE',
+      isBlacklisted: false,
+    });
+    h.readRepo.isPhoneBlacklistedInBranch.mockResolvedValueOnce(true);
+    await expect(h.orchestrator.createReferral(ACTOR, dto, IDEM_KEY)).rejects.toMatchObject({
+      status: HttpStatus.CONFLICT,
+    });
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(
+      buildSeededReferralEntity({
+        status: ReferralStatus.JOINED,
+        rewardStatus: ReferralRewardStatus.PENDING,
+      }),
+    );
+    h.readRepo.isMemberBlacklistedInBranch.mockResolvedValueOnce(true);
+    await expect(h.orchestrator.claimReward(ACTOR, HARNESS_REFERRAL_ID, IDEM_KEY)).rejects.toThrow(
+      ReferralReferrerBlacklistedException,
+    );
+  });
 });

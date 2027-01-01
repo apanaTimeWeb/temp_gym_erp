@@ -67,8 +67,8 @@ export default function TrainerOperationsLeaveRequestsQuickViewModal({
                   {getStatusLabel(leave.status)}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary font-mono mt-0.5">
-                {leave.id} · {t('TEXT_REQUESTED_ON')}: {TrainerScheduleFormatDate(leave.createdAt, locale)}
+              <p className="text-xs text-text-secondary font-mono mt-0.5" title={leave.id}>
+                #{leave.id.slice(0, 8).toUpperCase()} · {t('TEXT_REQUESTED_ON')}: {TrainerScheduleFormatDate(leave.createdAt, locale)}
               </p>
             </div>
           </div>

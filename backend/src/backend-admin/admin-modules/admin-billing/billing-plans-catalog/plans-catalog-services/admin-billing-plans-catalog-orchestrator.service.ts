@@ -21,15 +21,20 @@ import {
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-constants/admin-billing-plans-catalog.constants';
 import {
   assertIsoCurrency,
+  assertNonEmptyPlanFeatures,
   generatePlanCode,
   isPgUniqueViolation,
-  normalizePlanFeatures,
   resolveTaxRateBps,
+  sanitizeAndAssertPlanCode,
+  sanitizeAndAssertPlanName,
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-domain/admin-billing-plans-catalog.domain';
 import {
   PlansDuplicateCodeException,
+  PlansInvalidCodeException,
   PlansInvalidCurrencyException,
+  PlansInvalidFeaturesException,
   PlansInvalidIdException,
+  PlansInvalidNameException,
   PlansInvalidTaxRateException,
   PlansInUseException,
   PlansMutationFailedException,
@@ -75,6 +80,9 @@ export class AdminBillingPlansCatalogOrchestratorService {
       error instanceof PlansInvalidIdException ||
       error instanceof PlansInvalidCurrencyException ||
       error instanceof PlansInvalidTaxRateException ||
+      error instanceof PlansInvalidNameException ||
+      error instanceof PlansInvalidCodeException ||
+      error instanceof PlansInvalidFeaturesException ||
       error instanceof PlansNotFoundException ||
       error instanceof PlansDuplicateCodeException ||
       error instanceof PlansInUseException
@@ -98,9 +106,9 @@ export class AdminBillingPlansCatalogOrchestratorService {
     const requestId = this.tenantContext.getRequestId();
     const currency = assertIsoCurrency(dto.currency ?? PLANS_LIMITS.DEFAULT_CURRENCY);
     const taxRateBps = resolveTaxRateBps(dto.taxRateBps, dto.taxRate) ?? 0;
-    const cleanName = sanitizePlainText(dto.name);
-    const cleanCode = (dto.code ? sanitizePlainText(dto.code).toUpperCase() : generatePlanCode(cleanName)).slice(0, PLANS_LIMITS.MAX_CODE_LENGTH);
-    const features = normalizePlanFeatures(dto.features);
+    const cleanName = sanitizeAndAssertPlanName(dto.name);
+    const cleanCode = dto.code !== undefined ? sanitizeAndAssertPlanCode(dto.code) : generatePlanCode(cleanName);
+    const features = assertNonEmptyPlanFeatures(dto.features);
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
     const normalizedCreatePayload = {
@@ -157,15 +165,18 @@ export class AdminBillingPlansCatalogOrchestratorService {
     const requestId = this.tenantContext.getRequestId();
     const currency = dto.currency !== undefined ? assertIsoCurrency(dto.currency) : undefined;
     const taxRateBps = resolveTaxRateBps(dto.taxRateBps, dto.taxRate);
+    const cleanCode = dto.code !== undefined ? sanitizeAndAssertPlanCode(dto.code) : undefined;
+    const cleanName = dto.name !== undefined ? sanitizeAndAssertPlanName(dto.name) : undefined;
+    const cleanFeatures = dto.features !== undefined ? assertNonEmptyPlanFeatures(dto.features) : undefined;
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
     const normalizedUpdatePayload = {
       ...dto,
-      ...(dto.code !== undefined ? { code: sanitizePlainText(dto.code).toUpperCase().slice(0, PLANS_LIMITS.MAX_CODE_LENGTH) } : {}),
-      ...(dto.name !== undefined ? { name: sanitizePlainText(dto.name) } : {}),
+      ...(cleanCode !== undefined ? { code: cleanCode } : {}),
+      ...(cleanName !== undefined ? { name: cleanName } : {}),
       ...(dto.description !== undefined ? { description: dto.description ? sanitizePlainText(dto.description) : null } : {}),
       ...(currency !== undefined ? { currency } : {}),
-      ...(dto.features !== undefined ? { features: normalizePlanFeatures(dto.features) } : {}),
+      ...(cleanFeatures !== undefined ? { features: cleanFeatures } : {}),
       ...(taxRateBps !== undefined ? { taxRateBps } : {}),
     };
     return this.idempotency.executeOnce(
@@ -176,8 +187,8 @@ export class AdminBillingPlansCatalogOrchestratorService {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, dto.id);
             if (!locked) throw new PlansNotFoundException();
             const patch: QueryDeepPartialEntity<MembershipPlanEntity> = {};
-            if (dto.code !== undefined) patch.code = sanitizePlainText(dto.code).toUpperCase().slice(0, PLANS_LIMITS.MAX_CODE_LENGTH);
-            if (dto.name !== undefined) patch.name = sanitizePlainText(dto.name);
+            if (cleanCode !== undefined) patch.code = cleanCode;
+            if (cleanName !== undefined) patch.name = cleanName;
             if (dto.description !== undefined) patch.description = dto.description ? sanitizePlainText(dto.description) : null;
             if (dto.tier !== undefined) patch.tier = dto.tier;
             if (currency !== undefined) patch.currency = currency;
@@ -186,7 +197,7 @@ export class AdminBillingPlansCatalogOrchestratorService {
             if (dto.price6Month !== undefined) patch.price6MonthMinor = dto.price6Month;
             if (dto.price12Month !== undefined) patch.price12MonthMinor = dto.price12Month;
             if (dto.priceCustom !== undefined) patch.priceCustomMinor = dto.priceCustom;
-            if (dto.features !== undefined) patch.features = normalizePlanFeatures(dto.features);
+            if (cleanFeatures !== undefined) patch.features = cleanFeatures;
             if (dto.isActive !== undefined) patch.isActive = dto.isActive;
             if (dto.freezeAllowed !== undefined) patch.freezeAllowed = dto.freezeAllowed;
             if (dto.joiningFee !== undefined) patch.joiningFeeMinor = dto.joiningFee;
@@ -194,9 +205,12 @@ export class AdminBillingPlansCatalogOrchestratorService {
             if (taxRateBps !== undefined) patch.taxRateBps = taxRateBps;
             if (dto.durationDays !== undefined) patch.durationDays = dto.durationDays;
 
-            if (Object.keys(patch).length > 0) {
-              await this.writeRepo.updatePlan(session.manager, gymId, dto.id, patch);
+            if (Object.keys(patch).length === 0) {
+              const unchanged = await this.readRepo.findById(gymId, dto.id, session.manager);
+              if (!unchanged) throw new PlansNotFoundException();
+              return mapPlanRowToWire(unchanged);
             }
+            await this.writeRepo.updatePlan(session.manager, gymId, dto.id, patch);
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: PLANS_EVENTS.UPDATED, gymId, aggregateId: dto.id, actorId: actor.userId,
               actorRole: actor.role, correlationId: requestId,

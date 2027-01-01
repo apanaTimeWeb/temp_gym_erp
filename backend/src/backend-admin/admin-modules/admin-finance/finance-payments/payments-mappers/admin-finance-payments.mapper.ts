@@ -60,7 +60,7 @@ export function mapPaymentRowToWire(row: RawPaymentRow): PaymentWire {
     paymentMode: row.method,
     type: isRefund ? 'REFUND' : 'PAYMENT',
     status: row.status,
-    invoiceNo: row.invoice_number ?? row.reference_code ?? row.id,
+    invoiceNo: row.invoice_number ?? row.reference_code ?? `PAY-${row.id.slice(0, 8).toUpperCase()}`,
     invoiceNumber: row.invoice_number,
     receiptNumber: row.receipt_number,
     couponCode: row.coupon_code,

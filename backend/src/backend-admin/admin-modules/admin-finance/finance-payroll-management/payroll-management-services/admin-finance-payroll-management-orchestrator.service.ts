@@ -26,6 +26,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-domain/admin-finance-payroll-management.domain';
 import {
   PayrollDuplicateRunException,
+  PayrollEmptyUpdateException,
   PayrollInvalidAmountException,
   PayrollInvalidCurrencyException,
   PayrollInvalidIdException,
@@ -73,6 +74,7 @@ export class AdminFinancePayrollManagementOrchestratorService {
     if (
       error instanceof PayrollInvalidIdException || error instanceof PayrollInvalidMonthException ||
       error instanceof PayrollInvalidCurrencyException || error instanceof PayrollInvalidAmountException ||
+      error instanceof PayrollEmptyUpdateException ||
       error instanceof PayrollStaffMismatchException || error instanceof PayrollReversalRequiredException ||
       error instanceof PayrollStaffNotFoundException || error instanceof PayrollRecordNotFoundException ||
       error instanceof PayrollDuplicateRunException
@@ -165,6 +167,14 @@ export class AdminFinancePayrollManagementOrchestratorService {
       { dataSource, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH:/api/v1/admin/hr/payrolls/${id}`, idempotencyKey, payload: { id, ...dto } },
       async () => {
         try {
+          const hasField =
+            dto.staffId !== undefined ||
+            dto.amount !== undefined ||
+            dto.paidAmount !== undefined ||
+            dto.paymentMode !== undefined ||
+            dto.notes !== undefined ||
+            dto.referenceCode !== undefined;
+          if (!hasField) throw new PayrollEmptyUpdateException();
           await this.unitOfWork.execute(dataSource, async (session) => {
             const existing = await this.writeRepo.lockActiveById(session.manager, gymId, id);
             if (!existing) throw new PayrollRecordNotFoundException();

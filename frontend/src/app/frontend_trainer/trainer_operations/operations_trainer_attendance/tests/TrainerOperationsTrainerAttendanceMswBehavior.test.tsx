@@ -24,9 +24,10 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
 
+const mockEndDate = `${new Date().getUTCFullYear()}-12-31`;
 vi.mock('next/navigation', () => ({
   usePathname: () => '/frontend_trainer/trainer_operations/operations_trainer_attendance',
-  useSearchParams: () => new URLSearchParams(`range=${currentRange}&startDate=2026-01-01&endDate=2026-12-31`),
+  useSearchParams: () => new URLSearchParams(`range=${currentRange}&startDate=2026-01-01&endDate=${mockEndDate}`),
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
 }));
 

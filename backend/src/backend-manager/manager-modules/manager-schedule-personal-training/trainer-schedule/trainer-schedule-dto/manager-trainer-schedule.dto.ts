@@ -6,6 +6,8 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import {
   SHIFT_DAYS,
   SHIFT_LIMITS,
@@ -17,6 +19,9 @@ import {
 
 const trimStr = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
+
+const sanitizeText = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 export class ManagerTrainerScheduleQueryDto {
   @ApiPropertyOptional({ description: 'Search by trainer name or role.' })
@@ -75,14 +80,14 @@ export class CreateTrainerShiftDto {
 
   @ApiPropertyOptional({ maxLength: 500 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(SHIFT_LIMITS.MAX_NOTES_LEN)
   notes?: string;
 
   @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(SHIFT_LIMITS.MAX_LOCATION_LEN)
   location?: string;

@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast';
 
 import { useSuperadminPlatformConfigurationSettingsGeneralPage } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralPage';
 import { useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard';
-import { isSuperadminSettingValueValid } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/schemas/superadmin_platform_configuration_settings_general_contract.schemas';
+import { isSensitivePlatformSettingKey, isSuperadminSettingValueValid } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/schemas/superadmin_platform_configuration_settings_general_contract.schemas';
 import { resolveSuperadminPlatformConfigurationSettingsFeedback } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/utils/SuperadminPlatformConfigurationSettingsGeneralFeedback';
 
 import type { PlatformSetting } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/types/superadmin_platform_configuration_settings_general.types';
@@ -38,7 +38,8 @@ export function useSuperadminPlatformConfigurationSettingsGeneralMain() {
     if (value === undefined) return;
     const setting = settings.find((candidate) => candidate.id === id);
     if (!setting) return;
-    if (!isSuperadminSettingValueValid(setting.dataType, value)) {
+    const isSensitive = isSensitivePlatformSettingKey(setting.key);
+    if (isSensitive ? value.trim().length === 0 : !isSuperadminSettingValueValid(setting.dataType, value)) {
       toast.error(t('ui.setting_value_invalid'), { id: `superadmin-setting-validation-${id}` });
       return;
     }

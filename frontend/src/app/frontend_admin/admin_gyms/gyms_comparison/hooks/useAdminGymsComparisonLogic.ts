@@ -104,7 +104,8 @@ export function useAdminGymsComparisonLogic() {
   }, [allBranches]);
 
   const formatCurrency = useCallback(
-    (value: number) => formatComparisonCurrency(value, locale, activeCurrencyCode),
+    (value: number, currencyCode?: string) =>
+      formatComparisonCurrency(value, locale, currencyCode ?? activeCurrencyCode),
     [activeCurrencyCode, locale],
   );
 

@@ -1,7 +1,13 @@
 // RESPONSIBILITY: Handles gyms-directory payload building, Rule 39 status/provisioning mutations, and soft-delete (Rules 39, 53, 75).
 // FLOW: SuperadminGymsOrchestratorService -> SuperadminGymsLifecycleService -> UnitOfWork -> WriteRepo.
 
-import { Injectable } from '@nestjs/common';
+import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
+import { promisify } from 'node:util';
+
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+
+const scrypt = promisify(scryptCallback);
+const SCRYPT_KEY_LENGTH = 64;
 
 import { TenantDbLifecycleStatus } from '@/core/constants/auth.roles.constants';
 import { normalizeEmail, normalizePhone, sanitizePlainText } from '@/core/utils/sanitization.utils';
@@ -94,6 +100,13 @@ export class SuperadminGymsLifecycleService {
     };
   }
 
+  /** Hashes an owner password using memory-hard scrypt matching auth-login format (zero cross-role imports). */
+  async hashTemporaryPassword(password: string): Promise<string> {
+    const salt = randomBytes(16).toString('base64');
+    const derived = (await scrypt(password, salt, SCRYPT_KEY_LENGTH)) as Buffer;
+    return `scrypt$${salt}$${derived.toString('base64')}`;
+  }
+
   /** Builds sanitized partial update patch from SuperadminGymUpdateDto. */
   buildUpdatePatch(dto: SuperadminGymUpdateDto): QueryDeepPartialEntity<PlatformGymEntity> {
     const patch: QueryDeepPartialEntity<PlatformGymEntity> = {};
@@ -107,6 +120,8 @@ export class SuperadminGymsLifecycleService {
     if (dto.address !== undefined) patch.address = sanitizePlainText(dto.address);
     if (dto.postalCode !== undefined) patch.postalCode = sanitizePlainText(dto.postalCode);
     if (dto.gstNumber !== undefined) patch.gstNumber = sanitizePlainText(dto.gstNumber);
+    if (dto.adminEmail !== undefined) patch.ownerEmail = normalizeEmail(dto.adminEmail);
+    if (dto.planExpiresAt !== undefined) patch.trialEndsAt = new Date(dto.planExpiresAt);
     return patch;
   }
 
@@ -136,6 +151,14 @@ export class SuperadminGymsLifecycleService {
     }
     if (dto.accessStatus) patch.accessStatus = dto.accessStatus;
     if (dto.subscriptionState) patch.subscriptionState = dto.subscriptionState;
+    if (Object.keys(patch).length === 0) {
+      throw new BadRequestException({
+        message: 'At least one of status, accessStatus, or subscriptionState is required.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'VALIDATION.DTO.FAILED',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
     if (
       patch.subscriptionState === GymSubscriptionState.TRIAL &&
       existing.subscriptionState !== GymSubscriptionState.TRIAL
@@ -218,10 +241,18 @@ export class SuperadminGymsLifecycleService {
       );
     }
     const attemptId = generateUuidV4();
-    const row = await this.writeRepo.updateGymFields(manager, dto.gymId, {
-      provisioningStatus: dto.targetStatus,
-    });
-    if (!row) throw new SuperadminGymNotFoundException(dto.gymId);
+    const row = await this.writeRepo.transitionProvisioningStatusCas(
+      manager,
+      dto.gymId,
+      existing.provisioningStatus,
+      dto.targetStatus,
+    );
+    if (!row) {
+      throw new SuperadminGymInvalidTransitionException(
+        existing.provisioningStatus,
+        dto.targetStatus,
+      );
+    }
     await this.writeRepo.appendLifecycleEvent(manager, {
       gymId: dto.gymId,
       eventType: 'PROVISION_TRANSITION',

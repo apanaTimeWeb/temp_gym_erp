@@ -118,6 +118,7 @@ export interface SubjectOwnerRow {
   readonly full_name: string;
   readonly role_code?: string | null;
   readonly status?: string | null;
+  readonly is_blacklisted?: boolean;
 }
 
 export interface LockedAttendanceRow {

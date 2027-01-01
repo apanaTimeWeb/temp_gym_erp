@@ -104,7 +104,7 @@ export class ManagerPtAssignmentsOrchestratorService {
               this.readRepo.findPackageById(session.manager, gymId, branchId, dto.packageId),
             ]);
             if (!member) throw new PtMemberNotFoundException();
-            if (member.status === 'BLACKLISTED') throw new PtMemberBlacklistedException();
+            if (member.status === 'BLACKLISTED' || member.isBlacklisted) throw new PtMemberBlacklistedException();
             if (member.status !== 'ACTIVE') {
               throw new ConflictException({
                 message: 'PT packages can only be assigned to active members.',
@@ -164,8 +164,11 @@ export class ManagerPtAssignmentsOrchestratorService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new PtAssignmentNotFoundException();
+            const memberBlocked = await this.readRepo.isMemberBlacklistedInBranch(session.manager, gymId, branchId, locked.memberId);
+            if (memberBlocked) throw new PtMemberBlacklistedException();
             assertCanCompletePtSession(locked.status, locked.remainingSessions);
-            const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+            const tz = await this.readRepo.findBusinessTimezone(session.manager, gymId);
+            const today = formatDateInTimezone(new Date(), tz);
             const endDateStr = locked.endDate ? String(locked.endDate).slice(0, 10) : '';
             if (endDateStr && endDateStr < today) {
               throw new ConflictException({

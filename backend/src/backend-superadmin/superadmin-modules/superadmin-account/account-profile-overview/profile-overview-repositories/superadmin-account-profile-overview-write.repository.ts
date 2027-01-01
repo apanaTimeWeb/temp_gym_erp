@@ -130,6 +130,24 @@ export class SuperadminAccountProfileOverviewWriteRepository {
     manager: EntityManager,
     input: { userId: string; correlationId: string; ipAddress: string | null },
   ): Promise<void> {
+    const activeRows = (await manager.query(
+      `SELECT u."id"
+       FROM "users" u
+       INNER JOIN "auth_user_tenant_memberships" m
+         ON m."user_id" = u."id"
+        AND m."role" = 'SUPERADMIN'
+        AND m."is_active" = true
+        AND m."deleted_at" IS NULL
+       WHERE u."id" = $1
+         AND u."is_active" = true
+         AND u."deleted_at" IS NULL
+       LIMIT 1`,
+      [input.userId],
+    )) as Array<{ id: string }>;
+    if (activeRows.length === 0) {
+      throw new SuperadminAccountProfileNotFoundException();
+    }
+
     const now = new Date();
     const outboxPayload: QueryDeepPartialEntity<EventsOutboxEntity> = {
       eventId: generateUuidV4(),

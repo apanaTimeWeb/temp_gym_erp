@@ -46,7 +46,8 @@ describe('TrainerCoachingSessions Contracts', () => {
   });
 
   it('parses 12h/24h times, durations, and DB status labels accurately', () => {
-    expect(buildScheduledAtUtc('2026-12-28', '06:30 PM').toISOString()).toBe('2026-12-28T18:30:00.000Z');
+    expect(buildScheduledAtUtc('2026-12-28', '06:30 PM').toISOString()).toBe('2026-12-28T13:00:00.000Z');
+    expect(buildScheduledAtUtc('2026-12-28', '00:30').toISOString()).toBe('2026-12-27T19:00:00.000Z');
     expect(() => buildScheduledAtUtc('2026-02-30', '09:00')).toThrow(TrainerSessionInvalidDatetimeException);
     expect(parseDurationMinutes('45 min')).toBe(45);
     expect(toWireSessionStatus('MISSED')).toBe('No Show');

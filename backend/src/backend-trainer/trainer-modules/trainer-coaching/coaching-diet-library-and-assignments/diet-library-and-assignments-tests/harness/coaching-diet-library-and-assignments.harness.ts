@@ -66,7 +66,7 @@ export async function createDietLibraryHarness(): Promise<DietLibraryHarness> {
     ),
   };
   const unitOfWork = {
-    execute: jest.fn(async <T>(_ds: DataSource, fn: (session: { manager: EntityManager }) => Promise<T>): Promise<T> => fn({ manager: {} as EntityManager })),
+    execute: jest.fn(async <T>(_ds: DataSource, fn: (session: { manager: EntityManager }) => Promise<T>): Promise<T> => fn({ manager: { query: jest.fn().mockResolvedValue([]) } as unknown as EntityManager })),
   };
   const tenantDbManager = {
     getCurrentTenantDataSource: jest.fn(async () => ({ manager: {} } as unknown as DataSource)),

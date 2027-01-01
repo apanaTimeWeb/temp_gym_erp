@@ -112,7 +112,7 @@
       "choose_specific_gyms": "Choose specific gyms",
       "use_all_gyms": "Target all gyms",
       "specific_gyms_must_include_one": "Select at least one gym, or switch to All Gyms.",
-      "all_gyms_mode_help": "All gyms returned by the tenant endpoint are targeted. Choose specific gyms to narrow the audience.",
+      "all_gyms_mode_help": "All active gyms on the platform will receive this broadcast. Choose specific gyms to narrow the audience.",
       "active_recipient_count_reference": "Recipient-count reference:",
       "target_gyms_count": "{count, plural, one {# gym} other {# gyms}}",
       "recipient_count_display": "{count} recipients reported by the API (not scoped to the selected gyms)",

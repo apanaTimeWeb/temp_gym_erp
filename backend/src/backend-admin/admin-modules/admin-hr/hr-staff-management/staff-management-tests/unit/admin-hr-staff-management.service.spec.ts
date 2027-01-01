@@ -195,4 +195,28 @@ describe('HrStaffManagement services security & lifecycle behavior', () => {
     expect(edited.statusCode).toBe(HttpStatus.OK);
     await moduleRef.close();
   });
+
+  it('blocks bulkDeactivate when payload includes the caller own linked staff profile (BUG-0389)', async () => {
+    const { moduleRef, stubs } = await createHrStaffTestModule();
+    const orchestrator = moduleRef.get(AdminHrStaffManagementOrchestratorService);
+    const writeRepo = moduleRef.get(AdminHrStaffManagementWriteRepository);
+    stubs.tenantDbManager.getCurrentTenantDataSource.mockResolvedValue({});
+    stubs.idempotency.executeOnce.mockImplementation(async (_in, action: () => Promise<unknown>) => ({
+      replayed: false, ...(await (action() as Promise<{ statusCode: number; body: Record<string, unknown> }>)),
+    }));
+    stubs.unitOfWork.execute.mockImplementation(async (_ds, work: (s: unknown) => Promise<unknown>) =>
+      work({ manager: {}, onAfterCommit: jest.fn() }),
+    );
+    jest.spyOn(writeRepo, 'containsLinkedUser').mockResolvedValueOnce(true);
+    const bulkSpy = jest.spyOn(writeRepo, 'bulkDeactivate');
+
+    await expect(
+      orchestrator.bulkDeactivateStaff([HR_HARNESS_IDS.STAFF_1], HR_HARNESS_IDS.IDEM_KEY),
+    ).rejects.toMatchObject({
+      status: HttpStatus.CONFLICT,
+      response: expect.objectContaining({ errorCode: 'HR_STAFF.BULK_DEACTIVATE.SELF_DEACTIVATE_FORBIDDEN' }),
+    });
+    expect(bulkSpy).not.toHaveBeenCalled();
+    await moduleRef.close();
+  });
 });

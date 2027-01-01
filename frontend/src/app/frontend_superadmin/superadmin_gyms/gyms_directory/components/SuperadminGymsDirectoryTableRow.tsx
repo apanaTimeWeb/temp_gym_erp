@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useLocale } from 'next-intl';
 import CopyButton from '@/components/ui/CopyButton';
 import { SuperadminGymsDirectoryStatusBadge as StatusBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryStatusBadge';
 import { SuperadminGymsDirectoryPlanBadge as PlanBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryPlanBadge';
@@ -51,6 +52,7 @@ export function SuperadminGymsDirectoryTableRow({
   setActiveKebabId,
   activeKebabId,
 }: SuperadminGymsDirectoryTableRowProps) {
+  const locale = useLocale();
   const planIdentifier =
     gym.planId || (gym as unknown as { plan?: string }).plan || 'basic';
   const planObj = findPlan(planIdentifier) || PLANS_MASTER.find((p) => p.id === 'basic');
@@ -89,7 +91,7 @@ export function SuperadminGymsDirectoryTableRow({
     >
       {/* 1. Gym Name (Sticky Start, responsive width, Center-aligned) */}
       <td
-        className={`sticky-left-cell z-10 p-3 text-center border-b border-e border-border w-44 min-w-44 max-w-56 bg-floating motion-safe:transition-shadow motion-safe:duration-fast ${
+        className={`sticky-left-cell z-10 p-3 text-center border-b border-e border-border w-40 min-w-36 max-w-48 bg-floating motion-safe:transition-shadow motion-safe:duration-fast ${
           scrolledLeft ? 'shadow-card' : ''
         }`}
       >
@@ -108,7 +110,7 @@ export function SuperadminGymsDirectoryTableRow({
 
       {/* 2. Owner */}
       {isColVisible('owner') && (
-        <td className="p-3 border-b border-border w-44 min-w-40 hidden md:table-cell">
+        <td className="p-3 border-b border-border w-36 min-w-32 hidden md:table-cell">
           <p className="text-text-primary font-medium truncate" title={ownerDisplayName}>
             {ownerDisplayName}
           </p>
@@ -120,14 +122,14 @@ export function SuperadminGymsDirectoryTableRow({
 
       {/* 3. Plan */}
       {isColVisible('plan') && (
-        <td className="p-3 border-b border-border w-20 min-w-20 hidden md:table-cell">
+        <td className="p-2.5 border-b border-border w-20 min-w-[72px] hidden md:table-cell">
           <PlanBadge planIdOrName={planIdentifier} />
         </td>
       )}
 
       {/* 4. Status (Single Merged Badge) */}
       {isColVisible('status') && (
-        <td className="p-3 border-b border-border w-26 min-w-24">
+        <td className="p-2.5 border-b border-border w-24 min-w-[88px]">
           {gym.accessStatus === 'INACTIVE' ? (
             <StatusBadge type="access" status="INACTIVE" />
           ) : (
@@ -141,7 +143,7 @@ export function SuperadminGymsDirectoryTableRow({
 
       {/* 5. Members (Right-aligned) */}
       {isColVisible('members') && (
-        <td className="p-3 border-b border-border text-end w-24 min-w-24 font-mono tabular-nums hidden md:table-cell">
+        <td className="p-2.5 border-b border-border text-end w-22 min-w-20 font-mono tabular-nums hidden md:table-cell">
           <span className="font-semibold text-text-primary">{gym.memberCount ?? 0}</span>
           <span className="text-text-secondary text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
         </td>
@@ -149,20 +151,20 @@ export function SuperadminGymsDirectoryTableRow({
 
       {/* 6. MRR (Right-aligned) */}
       {isColVisible('mrr') && (
-        <td className="p-3 border-b border-border text-end w-26 min-w-24 font-mono tabular-nums text-success-text font-semibold hidden md:table-cell">
+        <td className="p-2.5 border-b border-border text-end w-24 min-w-20 font-mono tabular-nums text-success-text font-semibold hidden md:table-cell">
           {formatCurrency(mrrAmount)}
         </td>
       )}
 
       {/* 7. Expiry (Stacked Date + DaysLeft badge) */}
       {isColVisible('expiry') && (
-        <td className="p-3 border-b border-border w-32 min-w-32 hidden md:table-cell">
+        <td className="p-2.5 border-b border-border w-28 min-w-24 hidden md:table-cell">
           <div className="flex flex-col items-start gap-1">
             <span
               className="text-text-secondary text-xs whitespace-nowrap"
-              title={formatIstFullDateTime(gym.planExpiresAt)}
+              title={formatIstFullDateTime(gym.planExpiresAt, locale)}
             >
-              {formatIstDate(gym.planExpiresAt)}
+              {formatIstDate(gym.planExpiresAt, locale)}
             </span>
             <DaysLeftBadge expiryDateStr={gym.planExpiresAt} />
           </div>
@@ -172,8 +174,8 @@ export function SuperadminGymsDirectoryTableRow({
       {/* Optional Column: Plan Activated On */}
       {isColVisible('planActivatedAt') && (
         <td className="p-3.5 border-b border-border w-[150px] min-w-[150px] whitespace-nowrap hidden md:table-cell">
-          <span className="text-text-secondary text-xs" title={formatIstFullDateTime(gym.planActivatedAt)}>
-            {formatIstDate(gym.planActivatedAt)}
+          <span className="text-text-secondary text-xs" title={formatIstFullDateTime(gym.planActivatedAt, locale)}>
+            {formatIstDate(gym.planActivatedAt, locale)}
           </span>
         </td>
       )}
@@ -181,8 +183,8 @@ export function SuperadminGymsDirectoryTableRow({
       {/* Optional Column: Last Status Change */}
       {isColVisible('lastStatusChange') && (
         <td className="p-3.5 border-b border-border w-[190px] min-w-[190px] whitespace-nowrap text-xs text-text-secondary hidden md:table-cell">
-          <span title={formatIstFullDateTime(gym.lastStatusChangedAt)}>
-            {formatIstDate(gym.lastStatusChangedAt)}
+          <span title={formatIstFullDateTime(gym.lastStatusChangedAt, locale)}>
+            {formatIstDate(gym.lastStatusChangedAt, locale)}
           </span>
           <span className="text-text-secondary block text-xs truncate max-w-40">
             {gym.lastStatusChangedBy}

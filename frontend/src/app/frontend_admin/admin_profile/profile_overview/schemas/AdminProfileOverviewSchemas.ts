@@ -21,9 +21,16 @@ export const updateAdminProfilePayloadSchema = z.object({
 });
 
 export const updateAdminPasswordPayloadSchema = z.object({
-    currentPassword: z.string().min(1),
-    newPassword: z.string().min(8, 'profile.validation.passwordMinLength'),
-    confirmPassword: z.string().min(8, 'profile.validation.passwordMinLength'),
+    currentPassword: z.string().min(1).max(128),
+    newPassword: z
+        .string()
+        .min(8, 'profile.validation.passwordMinLength')
+        .max(128, 'profile.validation.passwordPolicy')
+        .refine(
+            (v) => /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v) && /[^A-Za-z0-9]/.test(v),
+            'profile.validation.passwordPolicy',
+        ),
+    confirmPassword: z.string().min(8, 'profile.validation.passwordMinLength').max(128, 'profile.validation.passwordPolicy'),
 }).refine((value) => value.newPassword === value.confirmPassword, {
     path: ['confirmPassword'],
     message: 'profile.validation.passwordMismatch',

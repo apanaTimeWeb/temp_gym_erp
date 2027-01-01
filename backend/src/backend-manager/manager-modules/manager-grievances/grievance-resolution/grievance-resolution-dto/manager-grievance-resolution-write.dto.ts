@@ -13,6 +13,8 @@ import {
   MinLength,
 } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import { GRIEVANCE_LIMITS } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-constants/manager-grievance-resolution.constants';
 import {
   GrievanceCategory,
@@ -20,7 +22,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-repositories/grievance.entity';
 
 const sanitizeText = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim() : value;
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 /** Request payload for POST /api/v1/manager/grievance. */
 export class CreateGrievanceTicketDto {

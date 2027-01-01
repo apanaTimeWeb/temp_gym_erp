@@ -39,6 +39,17 @@ export class CommAutomationInvalidIdException extends CommAutomationDomainExcept
   }
 }
 
+export class CommAutomationEmptyUpdateException extends CommAutomationDomainException {
+  constructor() {
+    super(
+      AUTOMATION_ERROR_CODES.EMPTY_UPDATE,
+      'At least one field must be provided to update an automation rule.',
+      HttpStatus.BAD_REQUEST,
+      'errors.comm_automations.empty_update',
+    );
+  }
+}
+
 export class CommAutomationNotFoundException extends CommAutomationDomainException {
   constructor() {
     super(

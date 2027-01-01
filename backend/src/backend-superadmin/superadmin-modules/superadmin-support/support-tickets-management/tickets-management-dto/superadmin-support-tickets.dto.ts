@@ -3,15 +3,20 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import { SUPPORT_TICKET_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-constants/superadmin-support-tickets.constants';
 import {
   PlatformSupportPriority,
   PlatformSupportStatus,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-constants/superadmin-support-tickets.enums';
+
+const trimSanitized = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 /** Paginated list filter DTO for GET /api/v1/superadmin/tickets. */
 export class SuperadminTicketsListQueryDto extends PaginationQueryDto {
@@ -35,6 +40,7 @@ export class SuperadminTicketsListQueryDto extends PaginationQueryDto {
 /** Update DTO for PATCH /api/v1/superadmin/tickets/:id. */
 export class SuperadminTicketUpdateDto {
   @ApiPropertyOptional({ maxLength: SUPPORT_TICKET_LIMITS.MAX_SUBJECT_LENGTH })
+  @Transform(trimSanitized)
   @IsOptional()
   @IsString()
   @MinLength(1)
@@ -42,6 +48,7 @@ export class SuperadminTicketUpdateDto {
   subject?: string;
 
   @ApiPropertyOptional({ maxLength: SUPPORT_TICKET_LIMITS.MAX_DESCRIPTION_LENGTH })
+  @Transform(trimSanitized)
   @IsOptional()
   @IsString()
   @MaxLength(SUPPORT_TICKET_LIMITS.MAX_DESCRIPTION_LENGTH)
@@ -61,6 +68,7 @@ export class SuperadminTicketUpdateDto {
 /** Reply DTO for POST /api/v1/superadmin/tickets/:id/reply. */
 export class SuperadminTicketReplyDto {
   @ApiProperty({ maxLength: SUPPORT_TICKET_LIMITS.MAX_REPLY_LENGTH })
+  @Transform(trimSanitized)
   @IsString()
   @MinLength(1)
   @MaxLength(SUPPORT_TICKET_LIMITS.MAX_REPLY_LENGTH)

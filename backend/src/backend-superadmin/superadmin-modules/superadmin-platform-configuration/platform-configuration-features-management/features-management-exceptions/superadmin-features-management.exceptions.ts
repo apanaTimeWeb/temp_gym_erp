@@ -77,3 +77,16 @@ export class SuperadminFeatureInvalidKeyException extends BadRequestException {
     });
   }
 }
+
+/** Raised when an update payload is empty or supplies a blank feature flag name. */
+export class SuperadminFeatureInvalidPayloadException extends BadRequestException {
+  constructor(message = 'At least one valid feature flag field must be provided.') {
+    super({
+      message,
+      messageKey: 'errors.features_management.invalidPayload',
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: SUPERADMIN_FEATURES_ERROR_CODES.INVALID_PAYLOAD,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}

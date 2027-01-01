@@ -42,8 +42,9 @@ export function printManagerStaffPayrollAndAttendancePayslip(
 ): void {
   const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
   const fmt = (minor: number) => escapeHtml(ManagerStaffPayrollAndAttendanceFormatCurrency(minor, currencyCode, locale));
-  const windowRef = window.open('', '_blank', 'noopener,noreferrer,width=800,height=900');
+  const windowRef = window.open('', '_blank', 'width=800,height=900');
   if (!windowRef) return;
+  windowRef.opener = null;
   windowRef.document.write(`<!doctype html><html><head><title>Payslip ${escapeHtml(payroll.id)}</title></head><body><h1>GymSmart Payslip</h1><p><strong>Employee:</strong> ${escapeHtml(payroll.staff?.name ?? payroll.staff?.role ?? payroll.id)}</p><p><strong>Month:</strong> ${escapeHtml(payroll.month)}</p><table><tr><td>Gross</td><td>${fmt(payroll.amount)}</td></tr><tr><td>TDS</td><td>${fmt(payroll.deductions.tds)}</td></tr><tr><td>PF</td><td>${fmt(payroll.deductions.pf)}</td></tr><tr><td>ESI</td><td>${fmt(payroll.deductions.esi)}</td></tr><tr><td>Other</td><td>${fmt(payroll.deductions.other)}</td></tr><tr><td>Net Payable</td><td>${fmt(payroll.netPayable)}</td></tr><tr><td>Paid</td><td>${fmt(payroll.paidAmount)}</td></tr><tr><td>Pending</td><td>${fmt(payroll.pendingAmount)}</td></tr><tr><td>Status</td><td>${escapeHtml(payroll.status)}</td></tr></table><script>window.print();</script></body></html>`);
   windowRef.document.close();
 }

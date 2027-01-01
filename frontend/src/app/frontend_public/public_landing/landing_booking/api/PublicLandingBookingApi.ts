@@ -1,7 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import type { PublicLandingApiResponse, PublicLandingBookingApiPayload, PublicLandingBookingFormValues } from '@/app/frontend_public/public_landing/landing_booking/types/PublicLandingBookingTypes';
 // RESPONSIBILITY: Owns PublicLanding HTTP request construction, runtime response validation, and safe transport-error normalization.
-import { env } from '@/config/env';
 import { apiFetch } from '@/lib/api';
 import { LANDING_API_ERROR_CODES } from '@/app/frontend_public/public_landing/landing_booking/constants/PublicLandingBookingApiErrorConstants';
 import { PUBLIC_LANDING_BOOKING_API } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
@@ -62,8 +61,8 @@ export async function createPublicLandingBooking(values: PublicLandingBookingFor
   }
 
   try {
-    const endpointUrl = new URL(PUBLIC_LANDING_BOOKING_API.BOOKING, env.NEXT_PUBLIC_API_URL).toString();
-    const response = await apiFetch<unknown>(endpointUrl, {
+    // BUG-0322: Use relative same-origin path via Next.js /api/v1 rewrite so CORS never breaks on 127.0.0.1 vs localhost.
+    const response = await apiFetch<unknown>(PUBLIC_LANDING_BOOKING_API.BOOKING, {
       method: 'POST',
       body: JSON.stringify(payload),
       headers: { 'Idempotency-Key': idempotencyKey },

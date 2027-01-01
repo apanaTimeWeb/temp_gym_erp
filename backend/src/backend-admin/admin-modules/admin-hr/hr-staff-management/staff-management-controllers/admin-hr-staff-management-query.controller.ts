@@ -55,6 +55,18 @@ export class AdminHrStaffManagementQueryController {
     return this.queryService.fetchStaff(query);
   }
 
+  /** Lists trainer leave requests scoped to authenticated gym (IMP-0066). */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('leaves')
+  @ApiOperation({ summary: 'List staff/trainer leave requests awaiting approval' })
+  async listLeaveRequests(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('status') status?: string,
+  ) {
+    if (!actor) throw new HrStaffUnauthenticatedException();
+    return this.queryService.fetchStaffLeaves(status);
+  }
+
   /** Fetches one staff member detail record with masked PII (`?format=rag`). */
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<StaffWire>(mapStaffDetailToRag)

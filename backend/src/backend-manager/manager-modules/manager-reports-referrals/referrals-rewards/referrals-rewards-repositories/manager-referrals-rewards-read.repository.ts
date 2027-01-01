@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Branch-scoped read SQL repository for TENANT_DB.referrals with authorized read-only joins (Rules 7, 39A, 56, 89).
 // FLOW: QueryService / Orchestrator -> ReadRepo -> TenantDataSourceManagerService -> TENANT_DB.
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive branch-scoped referral reads + global/branch blacklist lookups within 1.5x cap] [2027-06-30]
 
 import { Injectable } from '@nestjs/common';
 
@@ -144,18 +145,89 @@ export class ManagerReferralsRewardsReadRepository {
     referrerIdentifier: string,
   ): Promise<ReferrerMemberLookup | null> {
     const byUuid = REFERRAL_PATTERNS.UUID.test(referrerIdentifier);
-    const predicate = byUuid ? '"id" = $3::uuid' : '"member_code" = $3';
-    const rows: Array<{ id: string; full_name: string; member_code: string; phone: string | null; status: string }> =
-      await manager.query(
-        `SELECT "id", "full_name", "member_code", "phone", "status"
-         FROM "members"
-         WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND ${predicate} AND "deleted_at" IS NULL
-         LIMIT 1`,
-        [gymId, branchId, referrerIdentifier],
-      );
+    const predicate = byUuid ? 'm."id" = $3::uuid' : 'm."member_code" = $3';
+    const rows: Array<{
+      id: string;
+      full_name: string;
+      member_code: string;
+      phone: string | null;
+      status: string;
+      is_blacklisted?: boolean;
+    }> = await manager.query(
+      `SELECT m."id", m."full_name", m."member_code", m."phone", m."status"::text AS "status",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
+              )) AS "is_blacklisted"
+       FROM "members" m
+       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND ${predicate} AND m."deleted_at" IS NULL
+       LIMIT 1`,
+      [gymId, branchId, referrerIdentifier],
+    );
     const row = rows[0];
     if (!row) return null;
-    return { id: row.id, fullName: row.full_name, memberCode: row.member_code, phone: row.phone, status: row.status };
+    return {
+      id: row.id,
+      fullName: row.full_name,
+      memberCode: row.member_code,
+      phone: row.phone,
+      status: row.status,
+      isBlacklisted: Boolean(row.is_blacklisted),
+    };
+  }
+
+  /** Checks whether a member ID is blacklisted globally or for the caller branch (including soft-deleted banned members). */
+  async isMemberBlacklistedInBranch(
+    manager: EntityManager,
+    gymId: string,
+    branchId: string,
+    memberId: string,
+  ): Promise<boolean> {
+    const rows: Array<{ blocked: boolean }> = await manager.query(
+      `SELECT EXISTS(
+         SELECT 1 FROM "members" m
+         WHERE m."gym_id" = $1::uuid AND m."id" = $3::uuid
+           AND (m."status" = 'BLACKLISTED' OR EXISTS (
+             SELECT 1 FROM "member_blacklist_entries" b
+             WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+               AND b."is_active" = true AND b."deleted_at" IS NULL
+               AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
+           ))
+       ) AS "blocked"`,
+      [gymId, branchId, memberId],
+    );
+    return rows[0]?.blocked === true;
+  }
+
+  /** Checks whether a referee phone matches any blacklisted member globally or for the caller branch. */
+  async isPhoneBlacklistedInBranch(
+    manager: EntityManager,
+    gymId: string,
+    branchId: string,
+    phone: string,
+  ): Promise<boolean> {
+    const digits = phone.replace(/\D/g, '');
+    const last10 = digits.length >= 10 ? digits.slice(-10) : null;
+    const rows: Array<{ blocked: boolean }> = await manager.query(
+      `SELECT EXISTS(
+         SELECT 1 FROM "members" m
+         WHERE m."gym_id" = $1::uuid
+           AND (
+             ($3::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(m."phone", '\\D', '', 'g'), 10) = $3::text)
+             OR m."phone" = $4::text
+           )
+           AND (m."status" = 'BLACKLISTED' OR EXISTS (
+             SELECT 1 FROM "member_blacklist_entries" b
+             WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+               AND b."is_active" = true AND b."deleted_at" IS NULL
+               AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
+           ))
+       ) AS "blocked"`,
+      [gymId, branchId, last10, phone],
+    );
+    return rows[0]?.blocked === true;
   }
 
   /** Verifies an optional referral_source UUID exists in caller gym scope (read-only). */

@@ -87,6 +87,20 @@ export class SuperadminSettingsGeneralOrchestratorService {
               dataType,
               dto.value,
             );
+            const existingRaw = locked.setting_value_json;
+            const isSameValue =
+              !locked.value_encrypted &&
+              existingRaw !== null &&
+              typeof existingRaw === 'object' &&
+              !Array.isArray(existingRaw) &&
+              Object.prototype.hasOwnProperty.call(existingRaw, 'value') &&
+              existingRaw.value === nextJson.value &&
+              existingRaw.taxRate === nextJson.taxRate;
+            if (isSameValue) {
+              const unchanged = await this.readRepo.findActiveById(settingId, session.manager);
+              if (!unchanged) throw new SuperadminSettingNotFoundException(settingId);
+              return unchanged;
+            }
             await this.writeRepo.updateNonSensitiveSetting(session.manager, settingId, nextJson);
           }
 

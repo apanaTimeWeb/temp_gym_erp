@@ -62,6 +62,9 @@ export class AdminFinancePayrollManagementQueryService {
     const sortDir = query.sortDir ?? 'desc';
 
     try {
+      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) {
+        throw new PayrollBranchNotFoundException();
+      }
       const verKey = this.redisCache.buildKey(PAYROLL_CACHE_CONFIG.NAMESPACE, gymId, 'ver');
       const verEntry = await this.redisCache.get<string>(verKey);
       const ver = verEntry.status === CACHE_HEADER_VALUES.HIT && verEntry.value ? verEntry.value : 'v0';
@@ -72,9 +75,6 @@ export class AdminFinancePayrollManagementQueryService {
       const cached = await this.redisCache.get<PayrollsListResult>(key);
       if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
 
-      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) {
-        throw new PayrollBranchNotFoundException();
-      }
       const { rows, total } = await this.readRepo.findPaginated({
         gymId, branchId, month, status: query.status, search: query.search, sortKey, sortDir, page, limit,
       });

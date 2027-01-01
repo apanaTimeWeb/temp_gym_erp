@@ -40,7 +40,7 @@ export class AdminSalesStoreSalesReadRepository {
       return (
         extractReturningRows<{ ok: number }>(
           await q(
-            `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+            `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`,
             [gymId, branchId],
           ),
         ).length > 0
@@ -159,12 +159,13 @@ export class AdminSalesStoreSalesReadRepository {
         ),
       )[0];
 
-      const ordRow = extractReturningRows<{ total_orders: number; total_revenue_minor: string; currency_code: string | null }>(
+      const ordRow = extractReturningRows<{ total_orders: number; total_revenue_minor: string; currency_code: string | null; currency_count: number }>(
         await q(
           `SELECT
              COUNT(*)::int AS "total_orders",
              COALESCE(SUM(so."total_minor"), 0)::bigint::text AS "total_revenue_minor",
-             MAX(so."currency") AS "currency_code"
+             MAX(so."currency") AS "currency_code",
+             COUNT(DISTINCT so."currency")::int AS "currency_count"
            FROM "store_orders" so
            WHERE so."gym_id" = $1::uuid
              AND ($2::uuid IS NULL OR so."branch_id" = $2::uuid)
@@ -181,6 +182,8 @@ export class AdminSalesStoreSalesReadRepository {
           [input.gymId, input.branchId ?? null, input.window.startDate, input.window.endDate, input.window.timezone, input.ilikeSearch ?? null],
         ),
       )[0];
+
+      const hasMixedCurrencies = Number(ordRow?.currency_count ?? 0) > 1;
 
       const lowRaw = extractReturningRows<Record<string, unknown>>(
         await q(
@@ -209,8 +212,9 @@ export class AdminSalesStoreSalesReadRepository {
       return {
         totalProducts: Number(prodRow?.total_products ?? 0),
         totalOrders: Number(ordRow?.total_orders ?? 0),
-        totalRevenueMinor: String(ordRow?.total_revenue_minor ?? '0'),
-        currencyCode: ordRow?.currency_code ?? lowStockProducts[0]?.currencyCode ?? null,
+        totalRevenueMinor: hasMixedCurrencies ? '0' : String(ordRow?.total_revenue_minor ?? '0'),
+        currencyCode: hasMixedCurrencies ? null : (ordRow?.currency_code ?? lowStockProducts[0]?.currencyCode ?? null),
+        hasMixedCurrencies,
         lowStockProducts,
       };
     });

@@ -4,6 +4,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import {
   STORE_POS_LIMITS,
@@ -86,11 +87,13 @@ export function priceLockedCart(
   return { lines, totalMinor, currency: currency || STORE_POS_LIMITS.DEFAULT_CURRENCY };
 }
 
-/** Combines optional notes and customerName safely within DB varchar(500) ceiling. */
+/** Combines optional sanitized notes and customerName safely within DB varchar(500) ceiling. */
 export function composeOrderNotes(notes?: string, customerName?: string): string | null {
   const parts: string[] = [];
-  if (customerName?.trim()) parts.push(`Customer: ${customerName.trim()}`);
-  if (notes?.trim()) parts.push(notes.trim());
+  const cleanCustomer = customerName ? sanitizePlainText(customerName) : '';
+  const cleanNotes = notes ? sanitizePlainText(notes) : '';
+  if (cleanCustomer) parts.push(`Customer: ${cleanCustomer}`);
+  if (cleanNotes) parts.push(cleanNotes);
   if (parts.length === 0) return null;
   return parts.join(' | ').slice(0, STORE_POS_LIMITS.MAX_NOTES_LEN);
 }

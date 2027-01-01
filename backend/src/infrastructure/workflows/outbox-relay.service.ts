@@ -45,11 +45,15 @@ export class OutboxRelayService {
       return { scanned: 0, published: 0, failed: 0 };
     }
 
+    const safeBatchSize = Number.isFinite(batchSize)
+      ? Math.max(1, Math.min(200, Math.trunc(batchSize)))
+      : DEFAULT_BATCH_SIZE;
+
     const repo = dataSource.getRepository(EventsOutboxEntity);
     const pending = await repo.find({
       where: { status: OutboxEventStatus.PENDING },
       order: { createdAt: 'ASC' },
-      take: Math.max(1, Math.min(200, Math.trunc(batchSize))),
+      take: safeBatchSize,
     });
 
     let published = 0;
@@ -72,31 +76,35 @@ export class OutboxRelayService {
           payload: row.payload,
         });
 
-        await repo.update(
-          { id: row.id },
+        // BUG-0318: Conditional status CAS + atomic attempts increment prevents concurrent workers from clobbering state.
+        const res = await repo.update(
+          { id: row.id, status: OutboxEventStatus.PENDING },
           {
             status: OutboxEventStatus.PUBLISHED,
-            attempts: row.attempts + 1,
+            attempts: () => 'attempts + 1',
             publishedAt: new Date(),
             lastError: null,
           },
         );
-        published += 1;
+        if ((res.affected ?? 0) > 0) {
+          published += 1;
+        }
       } catch (error) {
         const nextAttempts = row.attempts + 1;
         const message = error instanceof Error ? error.message.slice(0, 500) : 'Relay failed';
-        await repo.update(
-          { id: row.id },
+        // Compute terminal FAILED transition atomically in SQL to avoid stale in-memory row.attempts races.
+        const res = await repo.update(
+          { id: row.id, status: OutboxEventStatus.PENDING },
           {
-            status:
-              nextAttempts >= MAX_RELAY_ATTEMPTS
-                ? OutboxEventStatus.FAILED
-                : OutboxEventStatus.PENDING,
-            attempts: nextAttempts,
+            status: () =>
+              `CASE WHEN attempts + 1 >= ${MAX_RELAY_ATTEMPTS} THEN '${OutboxEventStatus.FAILED}' ELSE '${OutboxEventStatus.PENDING}' END`,
+            attempts: () => 'attempts + 1',
             lastError: message,
           },
         );
-        failed += 1;
+        if ((res.affected ?? 0) > 0) {
+          failed += 1;
+        }
         this.logger.warn(`Outbox relay failed eventId=${row.eventId} attempt=${nextAttempts}`);
       }
     }

@@ -3,6 +3,7 @@
     "grievance_resolution": {
       "unauthenticated": "Authentication is required to access grievances.",
       "invalid_id": "Provided grievance identifier is not a valid UUID.",
+      "empty_update": "At least one grievance field must be provided for update.",
       "invalid_date_range": "Start date must be less than or equal to end date.",
       "not_found": "The requested grievance ticket was not found.",
       "member_not_found": "The referenced member does not exist in this branch.",

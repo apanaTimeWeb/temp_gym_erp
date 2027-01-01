@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only aggregator service coordinating concern-split repos in parallel with tenant-scoped caching (Rules 0G, 71, 106, 118).
 // FLOW: QueryController -> QueryService -> MetricsRepo/FinanceRepo/ListsRepo -> Mapper -> ManagerDashboardOverviewStatsWire.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
@@ -52,10 +54,13 @@ export class ManagerDashboardOverviewQueryService {
 
     try {
       const scope = `${gymId}:${branchId}`;
+      const searchHash = query.recentMembersSearch
+        ? createHash('sha256').update(query.recentMembersSearch.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : 'all';
       const cacheKey = this.redisCache.buildKey(
         DASHBOARD_OVERVIEW_CACHE_CONFIG.NAMESPACE,
         scope,
-        `${range}:${query.startDate ?? 'd'}:${query.endDate ?? 'd'}:${query.recentMembersSearch ?? 'all'}:${page}:${limit}`,
+        `${range}:${query.startDate ?? 'd'}:${query.endDate ?? 'd'}:${searchHash}:${page}:${limit}`,
       );
       const cached = await this.redisCache.get<ManagerDashboardOverviewStatsWire>(cacheKey);
       if (cached.status === 'HIT' && cached.value) return cached.value;

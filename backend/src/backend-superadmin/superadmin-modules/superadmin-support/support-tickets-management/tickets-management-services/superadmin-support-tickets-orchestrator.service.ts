@@ -16,12 +16,15 @@ import {
   PlatformSupportStatus,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-constants/superadmin-support-tickets.enums';
 import {
+  collectChangedTicketFields,
   computeResolutionMinutes,
+  isTerminalSupportStatus,
   isUuidString,
   resolveNextStatusOnReply,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-domain/superadmin-support-tickets.domain';
 import {
   SuperadminSupportAssigneeNotFoundException,
+  SuperadminSupportInvalidPayloadException,
   SuperadminSupportTicketNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-exceptions/superadmin-support-tickets.exceptions';
 import { SuperadminSupportTicketsMapper } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-mappers/superadmin-support-tickets.mapper';
@@ -80,6 +83,11 @@ export class SuperadminSupportTicketsOrchestratorService {
     dto: SuperadminTicketUpdateDto,
     idempotencyKey: string | undefined,
   ): Promise<IdempotentSupportTicketResult<SupportTicketWire>> {
+    const cleanSubject = dto.subject !== undefined ? sanitizePlainText(dto.subject) : undefined;
+    const cleanDesc = dto.description !== undefined ? sanitizePlainText(dto.description) : undefined;
+    if (cleanSubject === '' || (cleanSubject === undefined && cleanDesc === undefined && dto.status === undefined && dto.priority === undefined)) {
+      throw new SuperadminSupportInvalidPayloadException();
+    }
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();
@@ -91,27 +99,19 @@ export class SuperadminSupportTicketsOrchestratorService {
         tenantScope: 'PLATFORM_SCOPED',
         endpoint: `PATCH /api/v1/superadmin/tickets/${ticketId}`,
         idempotencyKey,
-        payload: { ticketId, ...dto },
+        payload: { ticketId, subject: cleanSubject, description: cleanDesc, status: dto.status, priority: dto.priority },
       },
       async () => {
         const wire = await this.unitOfWork.execute(dataSource, async (session) => {
           const locked = await this.writeRepo.lockActiveById(session.manager, ticketId);
           if (!locked) throw new SuperadminSupportTicketNotFoundException(ticketId);
-          const resolving =
-            dto.status === PlatformSupportStatus.RESOLVED ||
-            dto.status === PlatformSupportStatus.CLOSED;
-          const resolvedAt = resolving && !locked.resolved_at ? new Date() : undefined;
-          await this.writeRepo.updateTicket(session.manager, ticketId, {
-            subject: dto.subject !== undefined ? sanitizePlainText(dto.subject) : undefined,
-            description:
-              dto.description !== undefined ? sanitizePlainText(dto.description) : undefined,
-            status: dto.status,
-            priority: dto.priority,
-            resolvedAt,
-            resolutionTimeMinutes: resolvedAt
-              ? computeResolutionMinutes(locked.created_at, resolvedAt)
-              : undefined,
-          });
+          const changed = collectChangedTicketFields(locked, { subject: cleanSubject, description: cleanDesc, status: dto.status, priority: dto.priority });
+          if (changed.length === 0) return this.hydrateTicket(session.manager, ticketId);
+          const nextStatus = dto.status ?? locked.status;
+          const reopening = dto.status !== undefined && !isTerminalSupportStatus(dto.status) && Boolean(locked.resolved_at);
+          const resolvedAt = dto.status !== undefined && isTerminalSupportStatus(dto.status) && !locked.resolved_at ? new Date() : reopening ? null : undefined;
+          const resolutionTimeMinutes = resolvedAt === null ? null : resolvedAt ? computeResolutionMinutes(locked.created_at, resolvedAt) : undefined;
+          await this.writeRepo.updateTicket(session.manager, ticketId, { subject: cleanSubject, description: cleanDesc, status: dto.status, priority: dto.priority, resolvedAt, resolutionTimeMinutes });
           await this.writeRepo.recordEventAndAudit(session.manager, {
             eventName: SUPERADMIN_SUPPORT_EVENTS.UPDATED,
             ticketId,
@@ -119,11 +119,7 @@ export class SuperadminSupportTicketsOrchestratorService {
             actorId: actor.userId,
             actorRole: actor.role,
             correlationId: requestId,
-            payload: {
-              ticketId,
-              updatedFields: Object.keys(dto),
-              status: dto.status ?? locked.status,
-            },
+            payload: { ticketId, updatedFields: changed, status: nextStatus },
           });
           return this.hydrateTicket(session.manager, ticketId);
         });
@@ -138,11 +134,14 @@ export class SuperadminSupportTicketsOrchestratorService {
     dto: SuperadminTicketReplyDto,
     idempotencyKey: string | undefined,
   ): Promise<IdempotentSupportTicketResult<SupportTicketWire>> {
+    const content = sanitizePlainText(dto.replyText);
+    if (!content) {
+      throw new SuperadminSupportInvalidPayloadException('Reply message cannot be empty.');
+    }
+    const isInternalNote = Boolean(dto.isInternalNote);
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();
-    const content = sanitizePlainText(dto.replyText);
-    const isInternalNote = Boolean(dto.isInternalNote);
 
     return this.idempotency.executeOnce(
       {
@@ -166,7 +165,9 @@ export class SuperadminSupportTicketsOrchestratorService {
             content,
             isInternalNote,
           });
-          const nextStatus = resolveNextStatusOnReply(locked.status, dto.statusOnReply);
+          const nextStatus = isInternalNote && !dto.statusOnReply
+            ? locked.status
+            : resolveNextStatusOnReply(locked.status, dto.statusOnReply);
           const resolving =
             nextStatus === PlatformSupportStatus.RESOLVED ||
             nextStatus === PlatformSupportStatus.CLOSED;
@@ -217,6 +218,9 @@ export class SuperadminSupportTicketsOrchestratorService {
         const wire = await this.unitOfWork.execute(dataSource, async (session) => {
           const locked = await this.writeRepo.lockActiveById(session.manager, ticketId);
           if (!locked) throw new SuperadminSupportTicketNotFoundException(ticketId);
+          if (locked.status === PlatformSupportStatus.CLOSED) {
+            return this.hydrateTicket(session.manager, ticketId);
+          }
           const resolvedAt = locked.resolved_at ? new Date(locked.resolved_at) : new Date();
           await this.writeRepo.updateTicket(session.manager, ticketId, {
             status: PlatformSupportStatus.CLOSED,

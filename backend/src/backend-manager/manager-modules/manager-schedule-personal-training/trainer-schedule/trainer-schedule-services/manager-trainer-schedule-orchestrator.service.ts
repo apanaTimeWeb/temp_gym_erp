@@ -24,6 +24,7 @@ import {
   statusWireToDb,
 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/trainer-schedule/trainer-schedule-domain/manager-trainer-schedule.domain';
 import {
+  ShiftEmptyUpdateException,
   ShiftInvalidIdException,
   ShiftInvalidTimeRangeException,
   ShiftMutationFailedException,
@@ -76,6 +77,7 @@ export class ManagerTrainerScheduleOrchestratorService {
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
+      error instanceof ShiftEmptyUpdateException ||
       error instanceof ShiftInvalidIdException ||
       error instanceof ShiftInvalidTimeRangeException ||
       error instanceof ShiftSelfSubstituteException ||
@@ -158,6 +160,16 @@ export class ManagerTrainerScheduleOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<TrainerShiftWire>>> {
     if (!SHIFT_PATTERNS.UUID.test(id)) throw new ShiftInvalidIdException();
+    const hasField =
+      dto.trainerId !== undefined ||
+      dto.day !== undefined ||
+      dto.startTime !== undefined ||
+      dto.endTime !== undefined ||
+      dto.status !== undefined ||
+      dto.notes !== undefined ||
+      dto.location !== undefined ||
+      dto.substituteTrainerId !== undefined;
+    if (!hasField) throw new ShiftEmptyUpdateException();
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -195,11 +207,30 @@ export class ManagerTrainerScheduleOrchestratorService {
               if (overlap) throw new ShiftOverlapException();
             }
 
+            const nextNotes = dto.notes !== undefined ? dto.notes : locked.notes;
+            const nextLocation = dto.location !== undefined ? dto.location : locked.location;
+            const nextSubVal = nextSub ?? null;
+
+            const noChange =
+              nextStaffId === locked.staffId &&
+              nextDow === Number(locked.dayOfWeek) &&
+              String(nextStart).slice(0, 5) === String(locked.startTime).slice(0, 5) &&
+              String(nextEnd).slice(0, 5) === String(locked.endTime).slice(0, 5) &&
+              nextStatus === locked.status &&
+              (nextNotes ?? null) === (locked.notes ?? null) &&
+              (nextLocation ?? null) === (locked.location ?? null) &&
+              nextSubVal === (locked.substituteStaffId ?? null);
+            if (noChange) {
+              const existing = await this.readRepo.findShiftById(gymId, branchId, id, session.manager);
+              if (!existing) throw new ShiftNotFoundException();
+              return toTrainerShiftWire(existing);
+            }
+
             const affected = await this.writeRepo.updateShiftById(session.manager, gymId, branchId, id, {
               staffId: nextStaffId, dayOfWeek: nextDow, startTime: nextStart, endTime: nextEnd,
-              status: nextStatus, notes: dto.notes !== undefined ? dto.notes : locked.notes,
-              location: dto.location !== undefined ? dto.location : locked.location,
-              substituteStaffId: nextSub ?? null, updatedById: actor.userId,
+              status: nextStatus, notes: nextNotes,
+              location: nextLocation,
+              substituteStaffId: nextSubVal, updatedById: actor.userId,
             });
             if (affected === 0) throw new ShiftNotFoundException();
             await this.writeRepo.recordEventAndAudit(session.manager, {

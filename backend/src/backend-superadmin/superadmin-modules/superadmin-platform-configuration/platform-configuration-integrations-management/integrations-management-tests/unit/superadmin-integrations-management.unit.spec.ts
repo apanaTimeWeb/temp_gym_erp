@@ -15,6 +15,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-domain/superadmin-integrations-management.domain';
 import {
   SuperadminIntegrationDuplicateKeyException,
+  SuperadminIntegrationInvalidLabelException,
   SuperadminIntegrationInvalidTenantException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-exceptions/superadmin-integrations-management.exceptions';
 import { mapIntegrationsOverviewToRag } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-mappers/superadmin-integrations-management-rag.mapper';
@@ -153,5 +154,17 @@ describe('SuperadminIntegrationsManagement unit', () => {
     expect(resolveIntegrationStatus(false, { status: 'CONNECTED' })).toBe('DISABLED');
     expect(resolveIntegrationStatus(true, { status: 'DEGRADED' })).toBe('DEGRADED');
     expect(resolveIntegrationStatus(true, null)).toBe('CONNECTED');
+  });
+
+  it('BUG-0352: rejects whitespace-only or tag-only labels shorter than 3 visible characters', async () => {
+    const ref = await createIntegrationsManagementTestHarness({ readRepo: {}, writeRepo: {} });
+    const orch = ref.get(SuperadminIntegrationsManagementOrchestratorService);
+
+    await expect(
+      orch.generateApiKey(
+        { label: '   ', tenantId: INTEGRATIONS_SEED_IDS.GYM_ID, scopes: ['READ'] },
+        '550e8400-e29b-41d4-a716-446655442254',
+      ),
+    ).rejects.toThrow(SuperadminIntegrationInvalidLabelException);
   });
 });

@@ -21,7 +21,7 @@ export class AdminFinanceSalaryAdvanceManagementReadRepository {
     await runner.connect();
     try {
       await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
-      const sql = `SELECT "id", "primary_branch_id", "full_name" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`;
+      const sql = `SELECT "id", "primary_branch_id", "full_name" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`;
       return extractReturningRows<AdvanceStaffOwnerRow>(await runner.query(sql, [gymId, staffId]))[0] ?? null;
     } finally {
       await runner.query('RESET statement_timeout').catch(() => undefined);

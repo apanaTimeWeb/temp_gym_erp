@@ -4,9 +4,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
+  IsEmail,
   IsEnum,
   IsIn,
   IsInt,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
@@ -16,6 +18,8 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+
+const OWNER_PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 
 import { TenantDbLifecycleStatus } from '@/core/constants/auth.roles.constants';
 
@@ -88,6 +92,29 @@ export class SuperadminGymUpdateDto {
   @IsString()
   @MaxLength(32)
   gstNumber?: string;
+
+  @ApiPropertyOptional({ example: 'owner@irontemple.in' })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(254)
+  adminEmail?: string;
+
+  @ApiPropertyOptional({ example: '2027-12-31T23:59:59.000Z' })
+  @IsOptional()
+  @IsISO8601()
+  planExpiresAt?: string;
+
+  @ApiPropertyOptional({
+    description: 'Optional owner ADMIN password reset (scrypt-hashed, revokes active sessions, never logged).',
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  @Matches(OWNER_PASSWORD_POLICY, {
+    message: 'temporaryPassword must include uppercase, lowercase, number, and special character.',
+  })
+  temporaryPassword?: string;
 }
 
 /** Status mutation DTO accepting combined FE status OR explicit accessStatus/subscriptionState axes. */

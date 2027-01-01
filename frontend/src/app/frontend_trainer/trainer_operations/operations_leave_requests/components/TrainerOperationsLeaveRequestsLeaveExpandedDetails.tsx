@@ -35,7 +35,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-bold text-text-primary">{leave.id}</span>
+          <span className="text-sm font-bold text-text-primary font-mono" title={leave.id}>#{leave.id.slice(0, 8).toUpperCase()}</span>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-input text-text-primary border border-border">
             {leaveTypeLabel}
           </span>

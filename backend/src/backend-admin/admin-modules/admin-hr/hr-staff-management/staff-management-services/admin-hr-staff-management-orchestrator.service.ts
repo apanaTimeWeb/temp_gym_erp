@@ -266,6 +266,15 @@ export class AdminHrStaffManagementOrchestratorService {
         { dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: 'POST /api/v1/admin/hr/staff/bulk-deactivate', idempotencyKey, payload: { ids: [...ids].sort() } },
         async () => {
           await this.unitOfWork.execute(dataSource, async (session) => {
+            const includesSelf = await this.writeRepo.containsLinkedUser(session.manager, gymId, ids, actor.userId);
+            if (includesSelf) {
+              throw new ConflictException({
+                message: 'You cannot deactivate your own linked staff profile.',
+                error: 'CONFLICT',
+                errorCode: 'HR_STAFF.BULK_DEACTIVATE.SELF_DEACTIVATE_FORBIDDEN',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const updatedIds = await this.writeRepo.bulkDeactivate(session.manager, gymId, ids);
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: HR_STAFF_EVENTS.BULK_DEACTIVATED, gymId, branchId: null, aggregateId: gymId,
@@ -276,6 +285,74 @@ export class AdminHrStaffManagementOrchestratorService {
             session.onAfterCommit(() => this.redisCache.delMany(updatedIds.map((id) => this.detailKey(gymId, id))));
           });
           return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff deactivated successfully.', data: null, requestId } };
+        },
+      ),
+    );
+  }
+
+  /** Approves or rejects a PENDING leave request atomically with CAS guard and audit log (IMP-0066). */
+  async decideLeaveRequest(
+    leaveId: string,
+    rawStatus: string | undefined,
+    idempotencyKey: string | undefined,
+  ): Promise<IdempotentStaffResult<{ id: string; status: string }>> {
+    const actor = this.tenantContext.requireActor();
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    this.assertUuid(leaveId);
+    const nextStatus = (rawStatus ?? '').trim().toUpperCase();
+    if (nextStatus !== 'APPROVED' && nextStatus !== 'REJECTED') {
+      throw new BadRequestException({
+        message: 'Leave decision status must be APPROVED or REJECTED.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'HR_STAFF.LEAVE.INVALID_STATUS',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
+    const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
+    return this.executeSafe('leave-decision', gymId, requestId, () =>
+      this.idempotency.executeOnce(
+        {
+          dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`,
+          endpoint: `PATCH /api/v1/admin/hr/staff/leaves/${leaveId}`, idempotencyKey,
+          payload: { leaveId, status: nextStatus },
+        },
+        async () => {
+          const decided = await this.unitOfWork.execute(dataSource, async (session) => {
+            const locked = (await session.manager.query(
+              `SELECT "id", "branch_id", "staff_id", "status" FROM "trainer_leave_requests"
+               WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
+               FOR UPDATE`,
+              [leaveId, gymId],
+            )) as Array<{ id: string; branch_id: string | null; staff_id: string; status: string }>;
+            const row = locked[0];
+            if (!row) throw new HrStaffNotFoundException();
+            if (String(row.status) !== 'PENDING') {
+              throw new ConflictException({
+                message: `Leave request is already ${String(row.status)}.`,
+                error: 'CONFLICT',
+                errorCode: 'HR_STAFF.LEAVE.ALREADY_DECIDED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
+            await session.manager.query(
+              `UPDATE "trainer_leave_requests"
+               SET "status" = $3::tr_leaves_status_enum, "updated_at" = now()
+               WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
+              [leaveId, gymId, nextStatus],
+            );
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: HR_STAFF_EVENTS.UPDATED, gymId, branchId: row.branch_id, aggregateId: leaveId,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+              oldValue: { status: 'PENDING' }, newValue: { status: nextStatus, entity: 'trainer_leave_requests' },
+              eventPayload: { gymId, leaveId, staffId: row.staff_id, status: nextStatus },
+            });
+            return { id: leaveId, status: nextStatus };
+          });
+          return {
+            statusCode: HttpStatus.OK,
+            body: { success: true as const, message: `Leave request ${nextStatus.toLowerCase()}.`, data: decided, requestId },
+          };
         },
       ),
     );

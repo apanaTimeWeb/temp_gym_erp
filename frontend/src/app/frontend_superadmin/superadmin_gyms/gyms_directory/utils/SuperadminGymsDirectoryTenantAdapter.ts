@@ -54,8 +54,15 @@ export function toDirectoryTenant(tenant: ContractTenant): DirectoryTenant {
   };
 }
 
+function minorUnitDivisor(currency?: string): number {
+  const code = (currency || 'INR').toUpperCase();
+  if (code === 'JPY' || code === 'KRW') return 1;
+  if (code === 'BHD' || code === 'KWD' || code === 'OMR') return 1000;
+  return 100;
+}
+
 /**
- * @description Converts one backend plan option into the directory plan shape.
+ * @description Converts one backend plan option into the directory plan shape (single minor -> major conversion).
  * @dependencies Pure function over the two typed shapes.
  * @edge-case The backend option carries no member limit, so it reports 0 (unknown).
  */
@@ -63,7 +70,7 @@ export function toDirectoryPlan(plan: SuperadminGymsPlanOption): Plan {
   return {
     id: plan.id,
     name: plan.name,
-    price: plan.priceMonthly,
+    price: plan.priceMonthly / minorUnitDivisor(plan.currency),
     memberLimit: 0,
     currency: plan.currency,
   };

@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Atomic orchestrator for coupon create, update, toggle, and soft-delete with Rule 103 idempotency, expired-edit 409, outbox events, and afterCommit cache bump.
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(FOR UPDATE + audit + outbox) -> onAfterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
-import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -25,6 +24,8 @@ import {
   computeCouponDateBounds,
   isPgUniqueViolation,
   normalizeAssignedBranches,
+  sanitizeAndAssertCouponCode,
+  sanitizeAndAssertCouponDescription,
   splitCouponDiscount,
 } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-domain/admin-billing-coupons-management.domain';
 import {
@@ -32,8 +33,10 @@ import {
   CouponsDuplicateCodeException,
   CouponsExpiredException,
   CouponsInvalidBranchScopeException,
+  CouponsInvalidCodeException,
   CouponsInvalidCurrencyException,
   CouponsInvalidDateRangeException,
+  CouponsInvalidDescriptionException,
   CouponsInvalidDiscountException,
   CouponsInvalidIdException,
   CouponsInvalidUsageLimitException,
@@ -86,8 +89,10 @@ export class AdminBillingCouponsManagementOrchestratorService {
       error instanceof CouponsInvalidIdException || error instanceof CouponsInvalidDateRangeException ||
       error instanceof CouponsInvalidDiscountException || error instanceof CouponsInvalidBranchScopeException ||
       error instanceof CouponsInvalidUsageLimitException || error instanceof CouponsInvalidCurrencyException ||
+      error instanceof CouponsInvalidCodeException || error instanceof CouponsInvalidDescriptionException ||
       error instanceof CouponsNotFoundException || error instanceof CouponsBranchNotFoundException ||
-      error instanceof CouponsDuplicateCodeException || error instanceof CouponsExpiredException
+      error instanceof CouponsDuplicateCodeException || error instanceof CouponsExpiredException ||
+      error instanceof ConflictException
     ) { throw error; }
     if (isPgUniqueViolation(error)) throw new CouponsDuplicateCodeException();
     this.logger.error(`Coupons ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
@@ -98,8 +103,8 @@ export class AdminBillingCouponsManagementOrchestratorService {
   async createCoupon(actor: AuthenticatedActor, dto: CreateCouponDto, idempotencyKey: string | undefined): Promise<IdempotencyResult<ApiBody<CouponWire>>> {
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
-    const code = sanitizePlainText(dto.code).toUpperCase();
-    const description = sanitizePlainText(dto.description);
+    const code = sanitizeAndAssertCouponCode(dto.code);
+    const description = sanitizeAndAssertCouponDescription(dto.description);
     const currency = assertIsoCurrency(dto.currency ?? COUPONS_LIMITS.DEFAULT_CURRENCY);
     const { validFrom, validUntil } = assertValidDateRange(dto.validFrom, dto.validUntil);
     const branches = normalizeAssignedBranches(dto.assignedGyms);
@@ -145,12 +150,14 @@ export class AdminBillingCouponsManagementOrchestratorService {
     if (!COUPONS_PATTERNS.UUID.test(couponId)) throw new CouponsInvalidIdException();
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
+    const cleanCode = dto.code !== undefined ? sanitizeAndAssertCouponCode(dto.code) : undefined;
+    const cleanDescription = dto.description !== undefined ? sanitizeAndAssertCouponDescription(dto.description) : undefined;
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
 
     const normalizedUpdatePayload = {
       ...dto,
-      ...(dto.code !== undefined ? { code: sanitizePlainText(dto.code).toUpperCase() } : {}),
-      ...(dto.description !== undefined ? { description: sanitizePlainText(dto.description) } : {}),
+      ...(cleanCode !== undefined ? { code: cleanCode } : {}),
+      ...(cleanDescription !== undefined ? { description: cleanDescription } : {}),
       ...(dto.currency !== undefined ? { currency: dto.currency.trim().toUpperCase() } : {}),
       ...(dto.assignedGyms !== undefined ? { assignedGyms: Array.from(new Set(dto.assignedGyms.map((v) => v.trim()).filter(Boolean))).sort() } : {}),
     };
@@ -166,8 +173,26 @@ export class AdminBillingCouponsManagementOrchestratorService {
             if (locked.status === CouponStatus.EXPIRED || locked.validUntilDate < today) throw new CouponsExpiredException();
 
             const patch: QueryDeepPartialEntity<CouponEntity> = {};
-            if (dto.code !== undefined) patch.code = sanitizePlainText(dto.code).toUpperCase();
-            if (dto.description !== undefined) patch.description = sanitizePlainText(dto.description);
+            if (locked.usedCount > 0) {
+              const codeChanged = cleanCode !== undefined && cleanCode !== locked.code;
+              const curChanged = dto.currency !== undefined && assertIsoCurrency(dto.currency) !== locked.currency;
+              const typeChanged = dto.type !== undefined && dto.type !== locked.discountType;
+              const curVal =
+                locked.discountType === CouponDiscountType.PERCENT
+                  ? Number(locked.discountPercent)
+                  : Number(locked.discountValueMinor);
+              const valChanged = dto.value !== undefined && Number(dto.value) !== curVal;
+              if (codeChanged || curChanged || typeChanged || valChanged) {
+                throw new ConflictException({
+                  message: 'Code, discount type, discount value, and currency cannot be modified after a coupon has been redeemed.',
+                  error: 'CONFLICT',
+                  errorCode: 'COUPONS.COUPON.REDEEMED_IMMUTABLE',
+                  statusCode: HttpStatus.CONFLICT,
+                });
+              }
+            }
+            if (cleanCode !== undefined) patch.code = cleanCode;
+            if (cleanDescription !== undefined) patch.description = cleanDescription;
             if (dto.currency !== undefined) patch.currency = assertIsoCurrency(dto.currency);
             if (dto.minOrderAmount !== undefined) patch.minOrderAmountMinor = dto.minOrderAmount;
             if (dto.maxDiscount !== undefined) patch.maxDiscountMinor = dto.maxDiscount;
@@ -194,7 +219,12 @@ export class AdminBillingCouponsManagementOrchestratorService {
               patch.assignedBranchIds = branches;
               patch.branchId = branches.includes(COUPONS_LIMITS.ALL_SENTINEL) ? null : branches[0] ?? null;
             }
-            if (Object.keys(patch).length > 0) await this.writeRepo.updateCoupon(session.manager, gymId, couponId, patch);
+            if (Object.keys(patch).length === 0) {
+              const unchanged = await this.readRepo.findById(gymId, couponId, session.manager);
+              if (!unchanged) throw new CouponsNotFoundException();
+              return mapCouponRowToWire(unchanged, today);
+            }
+            await this.writeRepo.updateCoupon(session.manager, gymId, couponId, patch);
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: COUPONS_EVENTS.UPDATED, gymId, aggregateId: couponId, actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
               oldValue: { code: locked.code, status: locked.status }, newValue: { updatedFields: Object.keys(patch) },
@@ -229,6 +259,14 @@ export class AdminBillingCouponsManagementOrchestratorService {
             const { today } = computeCouponDateBounds(new Date(), tz);
             if (locked.status === CouponStatus.EXPIRED || locked.validUntilDate < today) throw new CouponsExpiredException();
             const nextStatus = locked.status === CouponStatus.ACTIVE ? CouponStatus.DISABLED : CouponStatus.ACTIVE;
+            if (nextStatus === CouponStatus.ACTIVE && locked.maxUses !== null && locked.maxUses > 0 && locked.usedCount >= locked.maxUses) {
+              throw new ConflictException({
+                message: 'Depleted coupon cannot be reactivated.',
+                error: 'CONFLICT',
+                errorCode: 'COUPONS.COUPON.DEPLETED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             await this.writeRepo.updateCoupon(session.manager, gymId, couponId, { status: nextStatus });
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: COUPONS_EVENTS.TOGGLED, gymId, aggregateId: couponId, actorId: actor.userId, actorRole: actor.role, correlationId: requestId,

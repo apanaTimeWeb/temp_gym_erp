@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Maps TENANT_DB.coaching_sessions rows to FE-parity wire DTOs without exposing internal columns (Rules 56, 82A, 95).
 // FLOW: Repository row -> mapSessionRowToWire -> Controller response.
 
-import { toWireSessionStatus } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
+import {
+  formatInstantInSessionTimezone,
+  toWireSessionStatus,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
 
 import type {
   RawTrainerSessionMemberRow,
@@ -10,15 +13,9 @@ import type {
   TrainerSessionWireData,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-types/trainer-coaching-sessions.types';
 
-function toUtcDateAndTime(value: Date | string): { sessionDate: string; time: string } {
-  const dt = value instanceof Date ? value : new Date(value);
-  const iso = Number.isNaN(dt.getTime()) ? new Date().toISOString() : dt.toISOString();
-  return { sessionDate: iso.slice(0, 10), time: iso.slice(11, 16) };
-}
-
-/** Maps raw coaching_sessions + member join row into FE TrainerSessionsTrainerSessionSchema shape. */
+/** Maps raw coaching_sessions + member join row into FE TrainerSessionsTrainerSessionSchema shape in tenant TZ. */
 export function mapSessionRowToWire(row: RawTrainerSessionRow): TrainerSessionWireData {
-  const { sessionDate, time } = toUtcDateAndTime(row.scheduled_at);
+  const { sessionDate, time } = formatInstantInSessionTimezone(row.scheduled_at, 'Asia/Kolkata');
   const status = toWireSessionStatus(row.status);
   const memberEntry: TrainerSessionMemberWireData = {
     id: row.member_id,

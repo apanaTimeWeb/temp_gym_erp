@@ -2,6 +2,7 @@
   "unauthenticated": "Authentication required.",
   "invalid_id": "Invalid diet plan identifier.",
   "invalid_value": "Diet plan field violates nutrition bounds.",
+  "empty_update": "At least one field must be provided to update a diet plan.",
   "not_found": "Diet plan not found.",
   "duplicate_title": "A diet plan with this name already exists.",
   "in_use": "Cannot delete a diet plan actively assigned to members.",

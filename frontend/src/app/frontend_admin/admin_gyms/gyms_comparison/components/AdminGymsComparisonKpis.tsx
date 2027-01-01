@@ -10,7 +10,7 @@ import type { ComparisonBranchHighlights } from '@/app/frontend_admin/admin_gyms
 
 export interface AdminGymsComparisonKpisProps {
   highlights: ComparisonBranchHighlights;
-  formatCurrency: (val: number) => string;
+  formatCurrency: (val: number, currencyCode?: string) => string;
 }
 
 export type GymsComparisonKpisProps = AdminGymsComparisonKpisProps;
@@ -39,7 +39,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
         </div>
         <div className="text-xl font-extrabold text-text-primary">{topRevenue.name}</div>
         <div className="mt-1 text-sm font-semibold text-success-text tabular-nums">
-          {t('admin_gyms_comparison.kpi_per_month', { amount: formatCurrency(topRevenue.revenue) })}
+          {t('admin_gyms_comparison.kpi_per_month', { amount: formatCurrency(topRevenue.revenue, topRevenue.currencyCode) })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">{t('admin_gyms_comparison.kpi_top_revenue_sub')}</div>
       </Link>
@@ -57,7 +57,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
           {t('admin_gyms_comparison.kpi_net_margin', { pct: mostEfficient.marginPct.toFixed(1) })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">
-          {t('admin_gyms_comparison.kpi_net_profit_sub', { amount: formatCurrency(mostEfficient.netProfit) })}
+          {t('admin_gyms_comparison.kpi_net_profit_sub', { amount: formatCurrency(mostEfficient.netProfit, mostEfficient.branch.currencyCode) })}
         </div>
       </Link>
 

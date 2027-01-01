@@ -131,24 +131,41 @@ export class ManagerBusinessSettingsOrchestratorService {
                 BUSINESS_SETTINGS_DEFAULT_TIMEZONE;
             const nextTz = requestedTz || currentTz;
 
+            const lockedMap = new Map(locked.map((row) => [row.setting_key, row]));
+            const canonical = (val: unknown): string => {
+              if (Array.isArray(val)) return `[${val.map(canonical).join(',')}]`;
+              if (val && typeof val === 'object') {
+                const rec = val as Record<string, unknown>;
+                return `{${Object.keys(rec).filter((k) => rec[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonical(rec[k])}`).join(',')}}`;
+              }
+              return JSON.stringify(val ?? null);
+            };
+            const changedKeys: BusinessSettingsSectionKey[] = [];
             for (const [key, payload] of updates) {
+              const existing = lockedMap.get(key);
+              const tzUnchanged = !requestedTz || existing?.business_timezone === nextTz;
+              if (existing && tzUnchanged && canonical(existing.setting_value_json) === canonical(payload)) {
+                continue;
+              }
               await this.writeRepo.upsertSection(session.manager, gymId, key, payload, nextTz);
+              changedKeys.push(key);
             }
-            if (dto.preferences?.timezone) {
+            if (dto.preferences?.timezone && (changedKeys.length > 0 || locked.some((r) => r.business_timezone !== nextTz))) {
               await this.writeRepo.syncBusinessTimezone(session.manager, gymId, nextTz);
             }
-
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              gymId,
-              branchId,
-              actorId: actor.userId,
-              actorRole: actor.role,
-              correlationId: requestId,
-              updatedSections: keys,
-            });
+            if (changedKeys.length > 0) {
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                gymId,
+                branchId,
+                actorId: actor.userId,
+                actorRole: actor.role,
+                correlationId: requestId,
+                updatedSections: changedKeys,
+              });
+              session.onAfterCommit(() => this.invalidateCache(gymId));
+            }
 
             const freshRows = await this.readRepo.findAllSections(gymId, session.manager);
-            session.onAfterCommit(() => this.invalidateCache(gymId));
             return mapRowsToBusinessSettings(freshRows);
           });
 

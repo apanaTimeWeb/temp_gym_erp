@@ -90,6 +90,8 @@ describe('dashboard-overview Service & Controller', () => {
     });
     h.financeRepo.fetchFinanceTotals.mockResolvedValue({
       currency: 'INR',
+      hasMixedCurrencies: false,
+      currencyTotals: [{ currency: 'INR', revenueMinor: '500000', transactionCount: 1 }],
       grossRevenueMinor: '500000',
       refundsMinor: '50000',
       expensesMinor: '100000',

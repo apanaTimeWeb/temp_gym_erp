@@ -2,5 +2,7 @@
   "unauthenticated": "Authentication is required to manage exercises.",
   "notFound": "Exercise not found.",
   "duplicateName": "An active exercise with this name already exists.",
-  "invalidDifficulty": "Difficulty must be Beginner, Intermediate, or Advanced."
+  "invalidDifficulty": "Difficulty must be Beginner, Intermediate, or Advanced.",
+  "invalidContent": "Exercise name and muscle group must contain valid plain text.",
+  "emptyUpdate": "At least one field must be provided to update an exercise."
 }

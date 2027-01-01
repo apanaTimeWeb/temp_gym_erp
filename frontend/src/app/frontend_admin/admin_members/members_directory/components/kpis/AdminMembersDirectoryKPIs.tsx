@@ -139,18 +139,18 @@ export default function AdminMembersDirectoryKPIs() {
         const Icon = c.icon;
         const accent = accents[c.id as keyof typeof accents] ?? accents.all;
         const inner = (
-          <div className={`relative overflow-hidden rounded-2xl p-5 border shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 text-start w-full h-full flex flex-col justify-between ${accent.surface} ${c.active ? 'border-border-focus ring-2 ring-focus-ring' : accent.border}`}>
+          <div className={`relative overflow-hidden rounded-2xl p-4 sm:p-5 xl:p-4 border shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 text-start w-full h-full flex flex-col justify-between ${accent.surface} ${c.active ? 'border-border-focus ring-2 ring-focus-ring' : accent.border}`}>
             <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${accent.topBar}`} />
             <span aria-hidden="true" className={`pointer-events-none absolute -end-6 -bottom-6 h-24 w-24 rounded-full blur-2xl opacity-20 ${accent.glow}`} />
             <svg aria-hidden="true" viewBox="0 0 150 45" className={`pointer-events-none absolute bottom-0 end-0 h-14 w-32 opacity-25 ${accent.strokeClass}`}>
               <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
-            <div className="relative flex items-start justify-between gap-3">
+            <div className="relative flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-secondary uppercase tracking-wider truncate">{c.title}</p>
-                <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-2 truncate">{c.value}</p>
+                <p className="text-xs font-semibold text-secondary uppercase tracking-wide leading-tight line-clamp-2">{c.title}</p>
+                <p className="text-xl 2xl:text-kpi font-extrabold text-text-primary tabular-nums mt-2 whitespace-nowrap">{c.value}</p>
               </div>
-              <div className={`p-2.5 rounded-xl border flex items-center justify-center shrink-0 shadow-card ${c.iconBg} ${accent.badge}`}>
+              <div className={`p-2 rounded-xl border flex items-center justify-center shrink-0 shadow-card ${c.iconBg} ${accent.badge}`}>
                 <Icon size={18} strokeWidth={2.2} className={c.iconColor} aria-hidden="true" />
               </div>
             </div>

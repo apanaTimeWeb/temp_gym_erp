@@ -83,6 +83,8 @@ export function createDashboardOverviewHarness(gymId: string, requestId: string)
   const financeRepo = {
     fetchFinanceTotals: jest.fn<Promise<DashboardFinanceTotalsRow>, [string, ResolvedDashboardWindow, string | undefined]>(async () => ({
       currency: 'INR',
+      hasMixedCurrencies: false,
+      currencyTotals: [],
       grossRevenueMinor: '0',
       refundsMinor: '0',
       expensesMinor: '0',

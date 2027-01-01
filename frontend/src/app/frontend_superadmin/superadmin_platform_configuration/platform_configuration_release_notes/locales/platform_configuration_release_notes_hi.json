@@ -108,7 +108,7 @@
       "not_visible_to_superadmin_gyms_yet_4b6fc17": "अभी तक जिम को दिखाई नहीं देता",
       "publish_to_all_superadmin_gyms_74b0357": "सभी जिम में प्रकाशित करें",
       "a11y_feature_tier": "{feature} {status}, {tier} पर",
-      "a11y_toggle_feature": "फ़ीचर की स्थिति बदलें",
+      "a11y_toggle_feature": "फ़ीचर {name} की स्थिति बदलें",
       "available": "उपलब्ध",
       "not_available": "उपलब्ध नहीं",
       "published_on_date": "{date} को प्रकाशित",

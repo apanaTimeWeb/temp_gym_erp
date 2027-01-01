@@ -2,6 +2,7 @@
 // FLOW: Controllers/Services -> ValidationExceptionFilter -> canonical ApiFailure envelope.
 
 import {
+  BadRequestException,
   ConflictException,
   HttpStatus,
   NotFoundException,
@@ -47,6 +48,19 @@ export class SuperadminReleaseNoteDuplicateVersionException extends ConflictExce
       error: ERROR_CATEGORIES.CONFLICT,
       errorCode: SUPERADMIN_RELEASE_NOTES_ERROR_CODES.DUPLICATE_VERSION,
       statusCode: HttpStatus.CONFLICT,
+    });
+  }
+}
+
+/** Raised when create/update payload is empty or contains blank/whitespace-only required fields. */
+export class SuperadminReleaseNoteInvalidPayloadException extends BadRequestException {
+  constructor(message = 'Provide non-empty release note fields.') {
+    super({
+      message,
+      messageKey: 'errors.release_notes.invalidPayload',
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: SUPERADMIN_RELEASE_NOTES_ERROR_CODES.INVALID_PAYLOAD,
+      statusCode: HttpStatus.BAD_REQUEST,
     });
   }
 }

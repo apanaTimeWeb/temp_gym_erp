@@ -38,4 +38,9 @@ describe('Superadmin setting value validation', () => {
     const setting = { id: 's1', key: 'MAX_GLOBAL_TENANTS', value: 'NaN', description: '', category: 'Limits', dataType: 'number' as const };
     expect(PlatformSettingSchema.safeParse(setting).success).toBe(false);
   });
+
+  it('allows empty redacted value for sensitive non-string settings', () => {
+    const secretNum = { id: 's2', key: 'PAYMENT_API_KEY_VERSION_SECRET', value: '', description: '', category: 'security', dataType: 'number' as const };
+    expect(PlatformSettingSchema.safeParse(secretNum).success).toBe(true);
+  });
 });

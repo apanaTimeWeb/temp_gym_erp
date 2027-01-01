@@ -25,10 +25,10 @@ export const gymsApi = {
   fetchGymById: (gymId: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BY_ID(gymId), { method: 'GET', dataSchema: TenantSchema }),
   fetchSubscriptionPlans: () => apiFetch<SuperadminGymsPlanOption[]>(SUPERADMIN_GYMS_MANAGEMENT_API.SUBSCRIPTION_PLANS, { method: 'GET', dataSchema: z.array(SuperadminGymsPlanOptionSchema) }),
   fetchGymStats: () => apiFetch<z.infer<typeof GymStatsSchema>>(SUPERADMIN_GYMS_MANAGEMENT_API.STATS, { method: 'GET', dataSchema: GymStatsSchema }),
-  createGym: (body: Partial<Tenant>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BASE, {
+  createGym: (body: Record<string, unknown>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BASE, {
     method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: TenantSchema,
   }),
-  updateGym: (gymId: string, body: Partial<Tenant>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BY_ID(gymId), {
+  updateGym: (gymId: string, body: Record<string, unknown>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BY_ID(gymId), {
     method: 'PATCH', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: TenantSchema,
   }),
   updateGymStatus: (gymId: string, status: Tenant['status'], idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.STATUS(gymId), {

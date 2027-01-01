@@ -71,7 +71,15 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
               ) : (
                 <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
               )}
-              {t(MANAGER_QR_STATUS_LABELS[status])}
+              {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE
+                ? t(MANAGER_QR_STATUS_LABELS[status])
+                : currentMember?.status === 'BANNED'
+                  ? t('TEXT_QR_STATUS_BANNED')
+                  : currentMember?.status === 'FROZEN'
+                    ? t('TEXT_QR_STATUS_FROZEN')
+                    : currentMember?.status === 'SUSPENDED'
+                      ? t('TEXT_QR_STATUS_SUSPENDED')
+                      : t(MANAGER_QR_STATUS_LABELS[status])}
             </div>
 
             {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE && demoMode && (
@@ -104,7 +112,9 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
                   type="button"
                 >
                   <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-                  {t('COPY_BLOCK_AMP_COLLECT_PAYMENT')}
+                  {currentMember?.status === 'BANNED' || currentMember?.status === 'FROZEN' || currentMember?.status === 'SUSPENDED'
+                    ? t('COPY_QR_DISMISS_BLOCKED')
+                    : t('COPY_BLOCK_AMP_COLLECT_PAYMENT')}
                 </button>
               )}
             </div>

@@ -96,17 +96,34 @@ export class ManagerAttendanceTrackingLookupRepository {
 
   async findActiveMemberOwner(manager: EntityManager, gymId: string, memberId: string, branchId: string): Promise<SubjectOwnerRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "branch_id", "full_name", "status"::text AS "status" FROM "members" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      `SELECT m."id", m."branch_id", m."full_name", m."status"::text AS "status",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = $3::uuid OR b."assigned_branch_ids" @> jsonb_build_array($3::text))
+              )) AS "is_blacklisted"
+       FROM "members" m
+       WHERE m."gym_id" = $1::uuid AND m."id" = $2::uuid AND m."branch_id" = $3::uuid AND m."deleted_at" IS NULL
+       LIMIT 1`,
       [gymId, memberId, branchId],
     );
     return extractReturningRows<SubjectOwnerRow>(raw)[0] ?? null;
   }
 
-  async findActiveStaffOwner(manager: EntityManager, gymId: string, staffId: string, branchId: string): Promise<SubjectOwnerRow | null> {
+  async findActiveStaffOwner(
+    manager: EntityManager,
+    gymId: string,
+    staffId: string,
+    branchId: string,
+    requireActive = true,
+  ): Promise<SubjectOwnerRow | null> {
+    const statusClause = requireActive ? `AND s."status" = 'ACTIVE'` : `AND s."status" <> 'TERMINATED'`;
     const raw: unknown = await manager.query(
       `SELECT s."id", s."primary_branch_id" AS "branch_id", s."full_name", s."role_code"
        FROM "staff" s
        WHERE s."gym_id" = $1::uuid AND s."id" = $2::uuid AND s."deleted_at" IS NULL
+         ${statusClause}
          AND (
            s."primary_branch_id" = $3::uuid
            OR EXISTS (

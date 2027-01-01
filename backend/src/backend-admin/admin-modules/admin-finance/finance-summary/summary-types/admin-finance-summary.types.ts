@@ -17,8 +17,16 @@ export interface FinanceSummaryDateWindow {
   readonly timezone: string;
 }
 
+export interface FinanceSummaryCurrencyTotal {
+  readonly currency: string;
+  readonly revenueMinor: string;
+  readonly transactionCount: number;
+}
+
 export interface FinanceSummaryTotalsRawRow {
   readonly currency: string;
+  readonly hasMixedCurrencies: boolean;
+  readonly currencyTotals: readonly FinanceSummaryCurrencyTotal[];
   readonly totalGrossRevenueMinor: string;
   readonly totalRefundsMinor: string;
   readonly periodGrossRevenueMinor: string;
@@ -65,6 +73,8 @@ export interface FinanceSummaryByMethodCompatView {
 
 export interface FinanceSummaryDataView {
   readonly currency: string;
+  readonly hasMixedCurrencies: boolean;
+  readonly currencyTotals: FinanceSummaryCurrencyTotal[];
   readonly range: FinanceSummaryRange;
   readonly periodStart: string | null;
   readonly periodEnd: string | null;

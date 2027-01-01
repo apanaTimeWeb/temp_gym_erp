@@ -34,6 +34,16 @@ export async function execPlanReturningOne(
         ? String((error as { code?: unknown }).code)
         : '';
     if (code === '23505') {
+      const constraint =
+        typeof error === 'object' && error !== null && 'constraint' in error
+          ? String((error as { constraint?: unknown }).constraint ?? '')
+          : '';
+      if (constraint === 'UQ_plat_saas_plans_name_active') {
+        throw new SuperadminPlanConflictException(
+          'A subscription plan with this name already exists.',
+          SUPERADMIN_PLANS_ERROR_CODES.DUPLICATE_NAME,
+        );
+      }
       throw new SuperadminPlanConflictException(
         'A plan with this code already exists.',
         SUPERADMIN_PLANS_ERROR_CODES.CONFLICT,

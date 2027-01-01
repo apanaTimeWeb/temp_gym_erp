@@ -120,6 +120,16 @@ export class SuperadminAffiliatesManagementOrchestratorService {
       dto.bankDetails,
       false,
     );
+    if (
+      sanitizedName === undefined &&
+      normalizedEmail === undefined &&
+      dto.referralCode === undefined &&
+      dto.currency === undefined &&
+      dto.commissionRate === undefined &&
+      payout.ciphertext === undefined
+    ) {
+      throw new SuperadminAffiliateInvalidContentException();
+    }
     return this.runIdempotent<AffiliateWireItem>(
       {
         actorId,

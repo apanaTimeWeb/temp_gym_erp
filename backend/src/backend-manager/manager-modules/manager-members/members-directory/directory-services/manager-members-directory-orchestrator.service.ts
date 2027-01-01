@@ -174,6 +174,7 @@ export class ManagerMembersDirectoryOrchestratorService {
             endDate: addCivilDays(startDate, pricing.durationDays),
             totalMinor: pricing.totalMinor,
             paymentMethod: normalizePaymentMethod(dto.paymentMethod),
+            currency: plan?.currency?.trim() || undefined,
           })),
         );
         return { statusCode: HttpStatus.CREATED, body: { memberId } };
@@ -226,10 +227,14 @@ export class ManagerMembersDirectoryOrchestratorService {
         const startDate = formatDateInTimezone(new Date(), tz);
         const pricing = computePlanChargeMinor(plan, dto.billingCycle, dto.customDays);
         const endDate = dto.newExpiryDate ?? addCivilDays(startDate, pricing.durationDays);
-        await this.unitOfWork.execute(ds, (s) => this.writeRepo.renewMember(s.manager, scope, {
-          memberId: id, planId: plan.id, totalMinor: pricing.totalMinor, paidMinor: dto.amountPaid,
-          paymentMethod: normalizePaymentMethod(dto.paymentMethod), startDate, endDate,
-        }));
+        if (endDate < startDate) throw new MembersDirectoryInvalidDateRangeException();
+        await this.runWithPgMapping(() =>
+          this.unitOfWork.execute(ds, (s) => this.writeRepo.renewMember(s.manager, scope, {
+            memberId: id, planId: plan.id, totalMinor: pricing.totalMinor, paidMinor: dto.amountPaid,
+            paymentMethod: normalizePaymentMethod(dto.paymentMethod), startDate, endDate,
+            currency: plan.currency?.trim() || undefined,
+          })),
+        );
         return { statusCode: HttpStatus.OK, body: { memberId: id } };
       },
     );

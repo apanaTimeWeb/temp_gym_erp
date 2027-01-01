@@ -18,8 +18,11 @@ describe('adminDataExportRequestSchema 366-day & calendar parity', () => {
     expect(adminDataExportRequestSchema.safeParse({ ...base, fromDate: '2024-01-01', toDate: '2024-12-31' }).success).toBe(true);
     expect(isValidExportDateRange('2024-01-01', '2024-12-31')).toBe(true);
 
-    expect(adminDataExportRequestSchema.safeParse({ ...base, fromDate: '2025-01-01', toDate: '2026-01-03' }).success).toBe(false);
-    expect(isValidExportDateRange('2025-01-01', '2026-01-03')).toBe(false);
+    expect(adminDataExportRequestSchema.safeParse({ ...base, fromDate: '2025-01-01', toDate: '2026-01-01' }).success).toBe(true);
+    expect(isValidExportDateRange('2025-01-01', '2026-01-01')).toBe(true);
+
+    expect(adminDataExportRequestSchema.safeParse({ ...base, fromDate: '2025-01-01', toDate: '2026-01-02' }).success).toBe(false);
+    expect(isValidExportDateRange('2025-01-01', '2026-01-02')).toBe(false);
 
     expect(adminDataExportRequestSchema.safeParse({ ...base, fromDate: '2026-12-31', toDate: '2026-12-01' }).success).toBe(false);
     expect(isValidExportDateRange('2026-02-30', '2026-03-01')).toBe(false);

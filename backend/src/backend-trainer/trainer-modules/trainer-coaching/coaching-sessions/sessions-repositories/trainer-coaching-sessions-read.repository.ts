@@ -3,6 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { buildScheduledAtUtc } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import type { EntityManager } from 'typeorm';
@@ -28,7 +30,7 @@ export class TrainerSessionReadRepository {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const rows = (await ds.manager.query(
       `SELECT "id", "full_name", "primary_branch_id" FROM "staff"
-       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`,
       [gymId, userId],
     )) as RawTrainerSessionStaffRow[];
     return rows[0] ?? null;
@@ -50,7 +52,9 @@ export class TrainerSessionReadRepository {
       `cs."status" <> 'CANCELLED'::coach_sess_status_enum`,
     ];
     if (date) {
-      values.push(`${date}T00:00:00.000Z`, `${date}T23:59:59.999Z`);
+      const startUtc = buildScheduledAtUtc(date, '00:00', 'Asia/Kolkata');
+      const endUtc = new Date(buildScheduledAtUtc(date, '23:59', 'Asia/Kolkata').getTime() + 59_999);
+      values.push(startUtc.toISOString(), endUtc.toISOString());
       predicates.push(`cs."scheduled_at" >= $${values.length - 1}::timestamptz AND cs."scheduled_at" <= $${values.length}::timestamptz`);
     }
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();

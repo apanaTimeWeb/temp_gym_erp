@@ -1,12 +1,13 @@
 // RESPONSIBILITY: Strictly gym-scoped read-only MASTER_DB.audit_logs repository (Rules 7, 30, 39B, 70).
 // FLOW: QueryService -> ReadRepository -> MasterDataSourceProvider (statement_timeout enforced & reset).
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import {
   AUDIT_LOGS_DEFAULTS,
@@ -41,10 +42,13 @@ function toRawRow(r: Record<string, unknown>): AuditLogRawRow {
   };
 }
 
-/** Read-only repository enforcing strict `gym_id = $1::uuid` isolation (zero NULL/platform log exposure). */
+/** Read-only repository merging strictly gym-scoped MASTER_DB and TENANT_DB audit_logs (IMP-0043; zero NULL/platform leak). */
 @Injectable()
 export class AdminSecurityAuditLogsExplorerReadRepository {
-  constructor(private readonly masterDb: MasterDataSourceProvider) {}
+  constructor(
+    private readonly masterDb: MasterDataSourceProvider,
+    @Optional() private readonly tenantDbManager?: TenantDataSourceManagerService,
+  ) {}
 
   async fetchPage(input: {
     gymId: string;
@@ -76,29 +80,44 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
       input.from ?? null,
       input.to ?? null,
     ];
+    const windowSize = offset + input.limit;
 
-    return this.run(async (q) => {
-      const countRow = extractReturningRows<{ total: number }>(
-        await q(`SELECT COUNT(*)::int AS "total" FROM "audit_logs" WHERE ${baseWhere}`, filterParams),
-      )[0];
-      const total = Number(countRow?.total ?? 0);
-      if (total === 0) return { rows: [], total: 0 };
+    const queryOne = async (runFn: typeof this.run) =>
+      runFn(async (q) => {
+        const countRow = extractReturningRows<{ total: number }>(
+          await q(`SELECT COUNT(*)::int AS "total" FROM "audit_logs" WHERE ${baseWhere}`, filterParams),
+        )[0];
+        const total = Number(countRow?.total ?? 0);
+        if (total === 0) return { rows: [] as AuditLogRawRow[], total: 0 };
+        const raw = extractReturningRows<Record<string, unknown>>(
+          await q(
+            `SELECT ${SELECT_COLS} FROM "audit_logs"
+             WHERE ${baseWhere}
+             ORDER BY "created_at" DESC, "id" ASC
+             LIMIT $8::int`,
+            [...filterParams, windowSize],
+          ),
+        );
+        return { rows: raw.map(toRawRow), total };
+      });
 
-      const raw = extractReturningRows<Record<string, unknown>>(
-        await q(
-          `SELECT ${SELECT_COLS} FROM "audit_logs"
-           WHERE ${baseWhere}
-           ORDER BY "created_at" DESC, "id" ASC
-           LIMIT $8::int OFFSET $9::int`,
-          [...filterParams, input.limit, offset],
-        ),
-      );
-      return { rows: raw.map(toRawRow), total };
+    const masterRes = await queryOne(this.run.bind(this));
+    const tenantRes = this.tenantDbManager
+      ? await queryOne(this.runTenant.bind(this)).catch(() => ({ rows: [] as AuditLogRawRow[], total: 0 }))
+      : { rows: [] as AuditLogRawRow[], total: 0 };
+
+    const merged = [...masterRes.rows, ...tenantRes.rows].sort((a, b) => {
+      if (a.createdAt !== b.createdAt) return b.createdAt.localeCompare(a.createdAt);
+      return a.id.localeCompare(b.id);
     });
+    return {
+      rows: merged.slice(offset, offset + input.limit),
+      total: masterRes.total + tenantRes.total,
+    };
   }
 
   async findById(gymId: string, id: string): Promise<AuditLogRawRow | null> {
-    return this.run(async (q) => {
+    const masterRow = await this.run(async (q) => {
       const row = extractReturningRows<Record<string, unknown>>(
         await q(
           `SELECT ${SELECT_COLS} FROM "audit_logs" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid LIMIT 1`,
@@ -107,48 +126,94 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
       )[0];
       return row ? toRawRow(row) : null;
     });
+    if (masterRow || !this.tenantDbManager) return masterRow;
+    return this.runTenant(async (q) => {
+      const row = extractReturningRows<Record<string, unknown>>(
+        await q(
+          `SELECT ${SELECT_COLS} FROM "audit_logs" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid LIMIT 1`,
+          [gymId, id],
+        ),
+      )[0];
+      return row ? toRawRow(row) : null;
+    }).catch(() => null);
   }
 
   async fetchKpis(gymId: string): Promise<AuditLogKpisView> {
-    return this.run(async (q) => {
-      const row = extractReturningRows<Record<string, unknown>>(
-        await q(
-          `SELECT
-             COUNT(*)::int AS "total_logs",
-             COUNT(*) FILTER (WHERE ("created_at" AT TIME ZONE 'UTC')::date = (NOW() AT TIME ZONE 'UTC')::date)::int AS "actions_today",
-             COUNT(DISTINCT "actor_id")::int AS "unique_actors",
-             COUNT(*) FILTER (WHERE "action" ~* $2)::int AS "critical_events"
-           FROM "audit_logs"
-           WHERE "gym_id" = $1::uuid`,
-          [gymId, AUDIT_LOGS_HIGH_ACTION_PATTERN],
-        ),
-      )[0];
-      return {
-        totalLogs: Number(row?.['total_logs'] ?? 0),
-        actionsToday: Number(row?.['actions_today'] ?? 0),
-        uniqueActors: Number(row?.['unique_actors'] ?? 0),
-        criticalEvents: Number(row?.['critical_events'] ?? 0),
-      };
-    });
+    const kpiQuery = (runFn: typeof this.run) =>
+      runFn(async (q) => {
+        const row = extractReturningRows<Record<string, unknown>>(
+          await q(
+            `SELECT
+               COUNT(*)::int AS "total_logs",
+               COUNT(*) FILTER (WHERE ("created_at" AT TIME ZONE 'UTC')::date = (NOW() AT TIME ZONE 'UTC')::date)::int AS "actions_today",
+               COUNT(DISTINCT "actor_id")::int AS "unique_actors",
+               COUNT(*) FILTER (WHERE "action" ~* $2)::int AS "critical_events"
+             FROM "audit_logs"
+             WHERE "gym_id" = $1::uuid`,
+            [gymId, AUDIT_LOGS_HIGH_ACTION_PATTERN],
+          ),
+        )[0];
+        return {
+          totalLogs: Number(row?.['total_logs'] ?? 0),
+          actionsToday: Number(row?.['actions_today'] ?? 0),
+          uniqueActors: Number(row?.['unique_actors'] ?? 0),
+          criticalEvents: Number(row?.['critical_events'] ?? 0),
+        };
+      });
+
+    const masterK = await kpiQuery(this.run.bind(this));
+    if (!this.tenantDbManager) return masterK;
+    const tenantK = await kpiQuery(this.runTenant.bind(this)).catch(() => ({
+      totalLogs: 0,
+      actionsToday: 0,
+      uniqueActors: 0,
+      criticalEvents: 0,
+    }));
+    const actors = await this.listActors(gymId);
+    return {
+      totalLogs: masterK.totalLogs + tenantK.totalLogs,
+      actionsToday: masterK.actionsToday + tenantK.actionsToday,
+      uniqueActors: actors.length,
+      criticalEvents: masterK.criticalEvents + tenantK.criticalEvents,
+    };
   }
 
   async listActors(gymId: string): Promise<string[]> {
-    return this.run(async (q) => {
-      const rows = extractReturningRows<{ actor_id: string }>(
-        await q(
-          `SELECT DISTINCT "actor_id" FROM "audit_logs"
-           WHERE "gym_id" = $1::uuid AND "actor_id" <> ''
-           ORDER BY "actor_id" ASC
-           LIMIT $2::int`,
-          [gymId, AUDIT_LOGS_DEFAULTS.MAX_ACTORS],
-        ),
-      );
-      return rows.map((r) => r.actor_id);
-    });
+    const actorQuery = (runFn: typeof this.run) =>
+      runFn(async (q) => {
+        const rows = extractReturningRows<{ actor_id: string }>(
+          await q(
+            `SELECT DISTINCT "actor_id" FROM "audit_logs"
+             WHERE "gym_id" = $1::uuid AND "actor_id" <> ''
+             ORDER BY "actor_id" ASC
+             LIMIT $2::int`,
+            [gymId, AUDIT_LOGS_DEFAULTS.MAX_ACTORS],
+          ),
+        );
+        return rows.map((r) => r.actor_id);
+      });
+
+    const masterActors = await actorQuery(this.run.bind(this));
+    if (!this.tenantDbManager) return masterActors;
+    const tenantActors = await actorQuery(this.runTenant.bind(this)).catch(() => [] as string[]);
+    return [...new Set([...masterActors, ...tenantActors])].sort().slice(0, AUDIT_LOGS_DEFAULTS.MAX_ACTORS);
   }
 
   private async run<T>(fn: (q: (sql: string, params: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
     const ds = await this.masterDb.getDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return await fn((sql, params) => runner.query(sql, params));
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
+  private async runTenant<T>(fn: (q: (sql: string, params: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = await this.tenantDbManager!.getCurrentTenantDataSource();
     const runner = ds.createQueryRunner();
     await runner.connect();
     try {

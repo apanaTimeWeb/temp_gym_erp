@@ -123,6 +123,20 @@ export class SuperadminBroadcastsWriteRepository {
     dto: SuperadminBroadcastUpdateDto,
     meta: BroadcastAuditMeta,
   ): Promise<RawBroadcastRow> {
+    const hasAnyField =
+      dto.title !== undefined ||
+      dto.content !== undefined ||
+      dto.targetGymIds !== undefined ||
+      dto.status !== undefined ||
+      dto.scheduledDate !== undefined ||
+      dto.channel !== undefined ||
+      dto.audience !== undefined;
+    if (!hasAnyField) {
+      throw new SuperadminBroadcastInvalidPayloadException(
+        'At least one field must be provided to update a broadcast.',
+      );
+    }
+
     const lockedRaw: unknown = await manager.query(
       `SELECT "id", "title", "body", "channel", "status", "audience",
               "target_gym_ids", "scheduled_at", "sent_at"
@@ -132,24 +146,54 @@ export class SuperadminBroadcastsWriteRepository {
     const existing = extractReturningRows<LockedBroadcastRow>(lockedRaw)[0];
     if (!existing) throw new SuperadminBroadcastNotFoundException();
 
+    const existingTargetGymIds = parseTargetGymIds(existing.target_gym_ids);
     const targetGymIds =
-      dto.targetGymIds !== undefined
-        ? parseTargetGymIds(dto.targetGymIds)
-        : parseTargetGymIds(existing.target_gym_ids);
+      dto.targetGymIds !== undefined ? parseTargetGymIds(dto.targetGymIds) : existingTargetGymIds;
     if (dto.targetGymIds !== undefined) await assertTargetGymsExist(manager, targetGymIds);
 
-    const nextWire = dto.status ?? mapDbBroadcastStatusToWire(existing.status);
+    const existingWire = mapDbBroadcastStatusToWire(existing.status);
+    const nextWire = dto.status ?? existingWire;
     if (nextWire === 'SENT' && existing.status !== 'SENT') {
       throw new SuperadminBroadcastInvalidPayloadException(
         'Broadcasts cannot be marked SENT directly without completing delivery.',
       );
     }
-    const schedIn =
-      dto.scheduledDate !== undefined
-        ? dto.scheduledDate
-        : existing.scheduled_at
-          ? new Date(existing.scheduled_at).toISOString()
-          : null;
+    const existingScheduledDate = existing.scheduled_at ? new Date(existing.scheduled_at) : null;
+    const shouldValidateSchedule =
+      dto.scheduledDate !== undefined || (nextWire === 'SCHEDULED' && existingWire !== 'SCHEDULED');
+    const nextScheduledAt = shouldValidateSchedule
+      ? resolveScheduledAtForWrite(
+          nextWire,
+          dto.scheduledDate !== undefined ? dto.scheduledDate : existingScheduledDate?.toISOString() ?? null,
+        )
+      : existingScheduledDate;
+
+    const nextTitle = dto.title ?? existing.title;
+    const nextBody = dto.content ?? existing.body;
+    const nextChannel = dto.channel ?? existing.channel;
+    const nextStatus = dto.status ?? existing.status;
+    const nextAudience = resolveBroadcastAudience(dto.audience ?? existing.audience);
+    const existingAudience = resolveBroadcastAudience(existing.audience);
+
+    const targetsEqual =
+      targetGymIds.length === existingTargetGymIds.length &&
+      targetGymIds.every((id, idx) => id === existingTargetGymIds[idx]);
+    const scheduleEqual =
+      (nextScheduledAt?.getTime() ?? null) === (existingScheduledDate?.getTime() ?? null);
+    const isNoOp =
+      nextTitle === existing.title &&
+      nextBody === existing.body &&
+      nextChannel === existing.channel &&
+      nextStatus === existing.status &&
+      nextAudience === existingAudience &&
+      targetsEqual &&
+      scheduleEqual;
+    if (isNoOp) {
+      const unchangedRow = await fetchBroadcastWithCounts(manager, broadcastId);
+      if (!unchangedRow) throw new SuperadminBroadcastNotFoundException();
+      return unchangedRow;
+    }
+
     const now = new Date();
     const sentAt =
       nextWire === 'SENT' && !existing.sent_at
@@ -164,13 +208,13 @@ export class SuperadminBroadcastsWriteRepository {
        WHERE "id" = $1 AND "deleted_at" IS NULL`,
       [
         broadcastId,
-        dto.title ?? existing.title,
-        dto.content ?? existing.body,
-        dto.channel ?? existing.channel,
-        dto.status ?? existing.status,
-        resolveBroadcastAudience(dto.audience ?? existing.audience),
+        nextTitle,
+        nextBody,
+        nextChannel,
+        nextStatus,
+        nextAudience,
         JSON.stringify(targetGymIds),
-        resolveScheduledAtForWrite(nextWire, schedIn),
+        nextScheduledAt,
         sentAt,
         now,
       ],
@@ -182,7 +226,7 @@ export class SuperadminBroadcastsWriteRepository {
       correlationId: meta.correlationId,
       ipAddress: meta.ipAddress,
       occurredAt: now,
-      payload: { status: dto.status ?? existing.status, targetCount: targetGymIds.length },
+      payload: { status: nextStatus, targetCount: targetGymIds.length },
     });
     const fullRow = await fetchBroadcastWithCounts(manager, broadcastId);
     if (!fullRow) throw new SuperadminBroadcastNotFoundException();

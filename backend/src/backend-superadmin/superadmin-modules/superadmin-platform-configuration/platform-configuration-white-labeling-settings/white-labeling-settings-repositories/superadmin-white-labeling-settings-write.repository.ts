@@ -23,6 +23,7 @@ interface LockedDomainRow {
   readonly gym_id: string;
   readonly domain: string;
   readonly status: string;
+  readonly ssl_status: string;
 }
 
 interface AuditAndEventInput {
@@ -41,7 +42,7 @@ export class SuperadminWhiteLabelWriteRepository {
   /** Locks one active custom domain row inside UnitOfWork. */
   async lockActiveById(manager: EntityManager, domainId: string): Promise<LockedDomainRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT d."id", d."gym_id", d."domain", d."status"
+      `SELECT d."id", d."gym_id", d."domain", d."status", d."ssl_status"
        FROM "platform_custom_domains" d
        INNER JOIN "platform_gyms" g ON g."id" = d."gym_id"
        WHERE d."id" = $1::uuid AND d."deleted_at" IS NULL AND g."deleted_at" IS NULL

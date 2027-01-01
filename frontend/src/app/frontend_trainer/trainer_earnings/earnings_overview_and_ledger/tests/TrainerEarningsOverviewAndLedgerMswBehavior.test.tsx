@@ -79,7 +79,7 @@ function renderEarningsScreen() {
 describe('Trainer earnings_overview_and_ledger MSW behavior', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    navigationState.search = 'range=this_year';
+    navigationState.search = 'range=custom&startDate=2026-01-01&endDate=2026-12-31';
   });
 
   it('loads KPIs, pending payouts, and ledger entries from live MSW endpoint without fake fallbacks', async () => {

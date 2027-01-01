@@ -34,10 +34,10 @@ export class SuperadminBillingCouponsLifecycleRepository {
     input: AuditMeta & { id: string; dbStatus: 'ACTIVE' | 'DISABLED' },
   ): Promise<RawPlatformCouponRow> {
     const lockRaw: unknown = await manager.query(
-      `SELECT "id", "status", "valid_until" FROM "platform_saas_coupons" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
+      `SELECT ${COUPON_RETURNING_COLUMNS} FROM "platform_saas_coupons" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
       [input.id],
     );
-    const existing = extractReturningRows<{ id: string; status: string; valid_until: Date | string | null }>(lockRaw)[0];
+    const existing = extractReturningRows<RawPlatformCouponRow>(lockRaw)[0];
     if (!existing) throw new SuperadminCouponNotFoundException();
     if (
       input.dbStatus === 'ACTIVE' &&
@@ -50,6 +50,21 @@ export class SuperadminBillingCouponsLifecycleRepository {
         errorCode: 'COUPONS.COUPON.EXPIRED',
         statusCode: HttpStatus.CONFLICT,
       });
+    }
+    if (
+      input.dbStatus === 'ACTIVE' &&
+      Number(existing.max_uses) > 0 &&
+      Number(existing.used_count) >= Number(existing.max_uses)
+    ) {
+      throw new ConflictException({
+        message: 'Depleted coupon cannot be reactivated.',
+        error: 'CONFLICT',
+        errorCode: 'COUPONS.COUPON.DEPLETED',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
+    if (existing.status === input.dbStatus) {
+      return existing;
     }
     const now = new Date();
     const raw: unknown = await manager.query(

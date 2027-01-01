@@ -27,10 +27,13 @@ export const couponStatusSchema = z.preprocess((v) => {
 }, z.union([z.literal("active"), z.literal("inactive"), z.literal("expired")]));
 
 /** Date-only values must be compared in local calendar space, never via UTC midnight. */
-export const couponCalendarDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
-  const parsed = parseISO(value);
-  return isValid(parsed) && format(parsed, 'yyyy-MM-dd') === value;
-}, 'Invalid calendar date');
+export const couponCalendarDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, '__i18n:coupons.validation.invalidDateFormat')
+  .refine((value) => {
+    const parsed = parseISO(value);
+    return isValid(parsed) && format(parsed, 'yyyy-MM-dd') === value;
+  }, '__i18n:coupons.validation.invalidCalendarDate');
 
 /** Currency-input precision is decimal text, not an IEEE-754 multiplication property. */
 const atMostTwoDecimalPlaces = (value: string) => /^\d+(?:\.\d{1,2})?$/.test(value.trim());
@@ -99,6 +102,7 @@ export const couponFormSchema = z.object({
   validFrom: couponCalendarDateSchema,
   validUntil: couponCalendarDateSchema,
 }).superRefine((value, context) => {
+  if (value.type === 'percentage' && !/^\d+$/.test(value.value.trim())) context.addIssue({ code: z.ZodIssueCode.custom, path: ['value'], message: '__i18n:coupons.validation.percentWhole' });
   if (value.type === 'percentage' && Number(value.value) > 100) context.addIssue({ code: z.ZodIssueCode.custom, path: ['value'], message: '__i18n:coupons.validation.percentMax' });
   if (isAdminCouponUsageLimit(value.usageLimit) && Number(value.usageLimit) > 1_000_000) context.addIssue({ code: z.ZodIssueCode.custom, path: ['usageLimit'], message: '__i18n:coupons.validation.usageMax' });
   if (value.validFrom > value.validUntil) context.addIssue({ code: z.ZodIssueCode.custom, path: ['validUntil'], message: '__i18n:coupons.validation.endBeforeStart' });

@@ -10,14 +10,14 @@ import type { AdminPlansToolbarProps } from '@/app/frontend_admin/admin_billing/
 
 export default function AdminBillingPlansCatalogToolbar({ logic }: AdminPlansToolbarProps) {
   const t = useTranslations();
-  const { plans, search, setSearch, tierFilter, setTierFilter, loadPlans, openAdd } = logic;
+  const { totalItems, search, setSearch, tierFilter, setTierFilter, loadPlans, openAdd } = logic;
   const { localSearch, setLocalSearch } = useAdminPlansToolbarSearch(search, setSearch);
 
   return (
     <div className="mb-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-border border-t-2 border-t-primary bg-card p-4 sm:p-5 shadow-card">
       <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
         <p className="text-sm text-secondary tabular-nums">
-          {t('plans.admin_plans_toolbar.text_61b770863d')} <span className="font-bold text-text-primary">{plans.length}</span>
+          {t('plans.admin_plans_toolbar.text_61b770863d')} <span className="font-bold text-text-primary">{totalItems}</span>
         </p>
         <div className="relative w-full sm:w-auto">
           <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center">

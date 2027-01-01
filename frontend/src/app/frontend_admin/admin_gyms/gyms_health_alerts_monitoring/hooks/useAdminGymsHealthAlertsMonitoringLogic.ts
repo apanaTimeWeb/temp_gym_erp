@@ -38,7 +38,13 @@ export function useAdminGymHealthAlertsLogic() {
   }, [urlSearch, setSearch]);
 
   const debouncedSearch = useAdminGymHealthAlertsDebounce(search, 300);
-  const queryParams = { severity: severityFilter === 'all' ? undefined : severityFilter, search: debouncedSearch.trim() || undefined };
+  const activeBranchId = selectedBranchId !== 'all' ? selectedBranchId : undefined;
+  const queryParams = {
+    severity: severityFilter === 'all' ? undefined : severityFilter,
+    search: debouncedSearch.trim() || undefined,
+    branchId: activeBranchId,
+    limit: 100,
+  };
   const alertsQuery = useQuery({
     queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
     queryFn: () => AdminGymHealthAlertsApi.fetchAlerts(queryParams),
@@ -49,7 +55,7 @@ export function useAdminGymHealthAlertsLogic() {
   });
   const summaryQuery = useQuery({
     queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.scopedKey(tenantScope, 'summary'),
-    queryFn: () => AdminGymHealthAlertsApi.fetchSummary(),
+    queryFn: () => AdminGymHealthAlertsApi.fetchSummary(activeBranchId),
     staleTime: 60_000,
     placeholderData: (previousData, previousQuery) =>
       isSameHealthAlertsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,

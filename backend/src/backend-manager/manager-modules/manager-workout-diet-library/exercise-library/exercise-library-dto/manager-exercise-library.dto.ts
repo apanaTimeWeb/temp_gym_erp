@@ -15,11 +15,21 @@ import {
 
 import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import { EXERCISE_LIMITS } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-constants/manager-exercise-library.constants';
 import { ExerciseDifficulty } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-repositories/exercise.entity';
 
 const trimStr = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
+
+const sanitizeText = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
+
+const sanitizeTextArray = ({ value }: { value: unknown }): unknown =>
+  Array.isArray(value)
+    ? value.map((item) => (typeof item === 'string' ? sanitizePlainText(item) : item))
+    : value;
 
 export class ManagerExerciseListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Search by exercise name, muscle group, or equipment.' })
@@ -49,12 +59,13 @@ export class ManagerExerciseFormatQueryDto {
 
 export class CreateExerciseDto {
   @ApiProperty({ example: 'Barbell Squat', minLength: 2, maxLength: 120 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(EXERCISE_LIMITS.NAME_MIN, EXERCISE_LIMITS.NAME_MAX)
   name!: string;
 
   @ApiProperty({ example: ['Quads', 'Glutes'], type: [String] })
+  @Transform(sanitizeTextArray)
   @IsArray()
   @ArrayMaxSize(EXERCISE_LIMITS.MAX_MUSCLE_ITEMS)
   @IsString({ each: true })
@@ -63,7 +74,7 @@ export class CreateExerciseDto {
 
   @ApiPropertyOptional({ example: 'Barbell', maxLength: 80 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(EXERCISE_LIMITS.EQUIPMENT_MAX)
   equipment?: string;
@@ -78,14 +89,14 @@ export class CreateExerciseDto {
 
   @ApiPropertyOptional({ example: 'Strength', maxLength: 64 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(EXERCISE_LIMITS.CATEGORY_MAX)
   category?: string;
 
   @ApiPropertyOptional({ maxLength: 2000 })
   @IsOptional()
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @MaxLength(EXERCISE_LIMITS.INSTRUCTIONS_MAX)
   instructions?: string;

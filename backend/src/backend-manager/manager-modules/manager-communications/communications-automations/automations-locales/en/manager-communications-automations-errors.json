@@ -3,6 +3,7 @@
     "comm_automations": {
       "unauthenticated": "Authentication is required to access communication automations.",
       "invalid_id": "Provided automation identifier is not a valid UUID.",
+      "empty_update": "At least one field must be provided to update an automation rule.",
       "not_found": "The requested automation rule was not found.",
       "template_not_found": "The referenced campaign template does not exist in this branch or gym.",
       "duplicate_trigger": "An active automation rule for this trigger type already exists in this branch.",

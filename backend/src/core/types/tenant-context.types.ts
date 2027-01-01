@@ -78,6 +78,7 @@ export interface RequestExecutionContext {
   spanId: string;
   method: string;
   routeTemplate: string;
+  routeMatched?: boolean;
   client: ClientMetadata;
   actor?: AuthenticatedActor;
   tenantScope?: TenantScope;

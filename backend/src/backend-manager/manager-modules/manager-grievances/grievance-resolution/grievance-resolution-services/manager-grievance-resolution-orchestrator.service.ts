@@ -24,6 +24,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-domain/manager-grievance-resolution.domain';
 import {
   GrievanceAlreadyClosedException,
+  GrievanceEmptyUpdateException,
   GrievanceInvalidIdException,
   GrievanceInvalidStatusTransitionException,
   GrievanceMemberNotFoundException,
@@ -83,6 +84,7 @@ export class ManagerGrievanceResolutionOrchestratorService {
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
       error instanceof GrievanceInvalidIdException ||
+      error instanceof GrievanceEmptyUpdateException ||
       error instanceof GrievanceNotFoundException ||
       error instanceof GrievanceMemberNotFoundException ||
       error instanceof GrievanceAlreadyClosedException ||
@@ -149,6 +151,15 @@ export class ManagerGrievanceResolutionOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<GrievanceTicketWire>>> {
     this.assertUuid(id);
+    if (
+      dto.memberName === undefined &&
+      dto.category === undefined &&
+      dto.subject === undefined &&
+      dto.issue === undefined &&
+      dto.status === undefined
+    ) {
+      throw new GrievanceEmptyUpdateException();
+    }
     if (dto.status && isTerminalGrievanceStatus(dto.status)) {
       throw new GrievanceInvalidStatusTransitionException();
     }
@@ -167,11 +178,11 @@ export class ManagerGrievanceResolutionOrchestratorService {
             if (isTerminalGrievanceStatus(locked.status)) throw new GrievanceAlreadyClosedException();
 
             const patch = {
-              ...(dto.memberName !== undefined ? { memberName: dto.memberName } : {}),
-              ...(dto.category !== undefined ? { category: dto.category } : {}),
-              ...(dto.subject !== undefined ? { subject: dto.subject } : {}),
-              ...(dto.issue !== undefined ? { description: dto.issue } : {}),
-              ...(dto.status !== undefined ? { status: dto.status } : {}),
+              ...(dto.memberName !== undefined && dto.memberName !== locked.memberName ? { memberName: dto.memberName } : {}),
+              ...(dto.category !== undefined && dto.category !== locked.category ? { category: dto.category } : {}),
+              ...(dto.subject !== undefined && dto.subject !== locked.subject ? { subject: dto.subject } : {}),
+              ...(dto.issue !== undefined && dto.issue !== locked.description ? { description: dto.issue } : {}),
+              ...(dto.status !== undefined && dto.status !== locked.status ? { status: dto.status } : {}),
             };
             if (Object.keys(patch).length > 0) {
               const affected = await this.writeRepo.updateGrievanceById(session.manager, gymId, branchId, id, patch);

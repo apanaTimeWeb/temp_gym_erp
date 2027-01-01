@@ -56,10 +56,11 @@ export class AdminGymsBranchesDirectoryReadRepository {
       predicates.push(`b."is_active" = $${params.length}`);
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
+      const escapedSearch = filters.search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escapedSearch}%`);
       const idx = params.length;
       predicates.push(
-        `(b."name" ILIKE $${idx} OR b."code" ILIKE $${idx} OR COALESCE(b."city", '') ILIKE $${idx} OR COALESCE(b."state", '') ILIKE $${idx})`,
+        `(b."name" ILIKE $${idx} ESCAPE '\\' OR b."code" ILIKE $${idx} ESCAPE '\\' OR COALESCE(b."city", '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(b."state", '') ILIKE $${idx} ESCAPE '\\')`,
       );
     }
 

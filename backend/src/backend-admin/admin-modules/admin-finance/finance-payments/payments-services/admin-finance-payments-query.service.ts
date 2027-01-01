@@ -80,12 +80,12 @@ export class AdminFinancePaymentsQueryService {
     );
 
     try {
-      const cached = await this.redisCache.get<PaymentsListResult>(cacheKey);
-      if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
-
       if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) {
         throw new PaymentsBranchNotFoundException();
       }
+      const cached = await this.redisCache.get<PaymentsListResult>(cacheKey);
+      if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
+
       const { rows, total } = await this.readRepo.findPaginated({
         gymId, branchId, search: query.search, method: query.method, status: query.status,
         sortKey, sortDir, page, limit,

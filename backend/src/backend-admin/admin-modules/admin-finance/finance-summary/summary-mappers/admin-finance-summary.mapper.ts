@@ -77,6 +77,8 @@ export function mapFinanceSummaryData(input: {
 
   return {
     currency: totals.currency || FIN_SUMMARY_DEFAULTS.CURRENCY,
+    hasMixedCurrencies: totals.hasMixedCurrencies,
+    currencyTotals: [...totals.currencyTotals],
     range: w.range,
     periodStart: w.periodStart,
     periodEnd: w.periodEnd,

@@ -126,8 +126,41 @@ export class AdminMembersBlacklistManagementWriteRepository {
     )[0]?.cnt ?? 0;
     if (Number(remaining) === 0) {
       await manager.query(
-        `UPDATE "members" SET "status" = 'ACTIVE'::"members_status_enum", "updated_at" = now()
-         WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "status" = 'BLACKLISTED'::"members_status_enum" AND "deleted_at" IS NULL`,
+        `UPDATE "members" m
+         SET "status" = (
+           CASE
+             WHEN EXISTS (
+               SELECT 1 FROM "member_subscriptions" ms
+               WHERE ms."gym_id" = $1::uuid AND ms."member_id" = $2::uuid AND ms."deleted_at" IS NULL
+                 AND ms."status" = 'ACTIVE'::"member_subs_status_enum"
+                 AND ms."end_date" >= (now() AT TIME ZONE COALESCE((
+                   SELECT ts."business_timezone" FROM "tenant_settings" ts
+                   WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL ORDER BY ts."updated_at" DESC LIMIT 1
+                 ), 'Asia/Kolkata'))::date
+             ) THEN 'ACTIVE'::"members_status_enum"
+             WHEN EXISTS (
+               SELECT 1 FROM "member_subscriptions" ms
+               WHERE ms."gym_id" = $1::uuid AND ms."member_id" = $2::uuid AND ms."deleted_at" IS NULL
+                 AND ms."status" = 'FROZEN'::"member_subs_status_enum"
+             ) THEN 'FROZEN'::"members_status_enum"
+             WHEN EXISTS (
+               SELECT 1 FROM "member_subscriptions" ms
+               WHERE ms."gym_id" = $1::uuid AND ms."member_id" = $2::uuid AND ms."deleted_at" IS NULL
+                 AND (
+                   ms."status" = 'EXPIRED'::"member_subs_status_enum"
+                   OR (
+                     ms."status" = 'ACTIVE'::"member_subs_status_enum"
+                     AND ms."end_date" < (now() AT TIME ZONE COALESCE((
+                       SELECT ts."business_timezone" FROM "tenant_settings" ts
+                       WHERE ts."gym_id" = $1::uuid AND ts."deleted_at" IS NULL ORDER BY ts."updated_at" DESC LIMIT 1
+                     ), 'Asia/Kolkata'))::date
+                   )
+                 )
+             ) THEN 'EXPIRED'::"members_status_enum"
+             ELSE 'ACTIVE'::"members_status_enum"
+           END
+         ), "updated_at" = now()
+         WHERE m."gym_id" = $1::uuid AND m."id" = $2::uuid AND m."status" = 'BLACKLISTED'::"members_status_enum" AND m."deleted_at" IS NULL`,
         [gymId, memberId],
       );
     }

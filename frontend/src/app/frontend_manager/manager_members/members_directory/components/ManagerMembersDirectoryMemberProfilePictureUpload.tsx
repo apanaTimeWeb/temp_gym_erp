@@ -1,50 +1,113 @@
 // RESPONSIBILITY: Renders ManagerMembersDirectoryMemberProfilePictureUpload's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
-import { useState, useRef, type ChangeEvent } from 'react';
+import { useState, useRef, useEffect, type ChangeEvent } from 'react';
 import Image from 'next/image';
 import { Camera, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+const MAX_PHOTO_SIZE_BYTES = 2 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+/** Verifies real image magic-byte signatures so spoofed MIME headers cannot bypass validation. */
+export function hasValidImageMagicBytes(bytes: Uint8Array, declaredMime: string): boolean {
+  if (declaredMime === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (declaredMime === 'image/png') {
+    return (
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+      bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
+    );
+  }
+  if (declaredMime === 'image/webp') {
+    return (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+    );
+  }
+  return false;
+}
+
 /**
  * ManagerMembersDirectoryMemberProfilePictureUpload
- * Displays a circular file-upload zone for capturing a member's face photo.
- * This photo is later used for QR Code face verification during kiosk check-in.
+ * Displays a circular file-upload zone for capturing a member's face photo (local preview only until BE upload contract lands).
  */
 export default function ManagerMembersDirectoryMemberProfilePictureUpload() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const selectionSeqRef = useRef(0);
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const replacePreviewUrl = (nextUrl: string | null) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = nextUrl;
+    setPreviewUrl(nextUrl);
+  };
+
+  useEffect(() => {
+    return () => {
+      selectionSeqRef.current += 1;
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const clearInput = () => {
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const seq = selectionSeqRef.current + 1;
+    selectionSeqRef.current = seq;
     setFileError(null);
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate size (max 2MB)
-    const MAX_SIZE_BYTES = 2 * 1024 * 1024;
-    if (file.size > MAX_SIZE_BYTES) {
+    if (file.size > MAX_PHOTO_SIZE_BYTES) {
       setFileError(t('COPY_PHOTO_MAX_SIZE_ERROR'));
+      clearInput();
       return;
     }
-
-    // Validate format
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
+    if (!ALLOWED_PHOTO_TYPES.has(file.type)) {
       setFileError(t('COPY_PHOTO_FORMAT_ERROR'));
+      clearInput();
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
+    let headerBytes: Uint8Array;
+    try {
+      const buf = await file.slice(0, 12).arrayBuffer();
+      headerBytes = new Uint8Array(buf);
+    } catch {
+      if (selectionSeqRef.current === seq) {
+        setFileError(t('COPY_PHOTO_FORMAT_ERROR'));
+        clearInput();
+      }
+      return;
+    }
+
+    if (selectionSeqRef.current !== seq) return;
+    if (!hasValidImageMagicBytes(headerBytes, file.type)) {
+      setFileError(t('COPY_PHOTO_FORMAT_ERROR'));
+      clearInput();
+      return;
+    }
+
+    replacePreviewUrl(URL.createObjectURL(file));
   };
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(null);
+    selectionSeqRef.current += 1;
+    replacePreviewUrl(null);
     setFileError(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    clearInput();
   };
 
   return (
@@ -75,7 +138,7 @@ export default function ManagerMembersDirectoryMemberProfilePictureUpload() {
           aria-label={t("COPY_UPLOAD_MEMBER_PROFILE_PICTURE_FACE_VERIFICATION")}
           className="absolute inset-0 opacity-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           accept="image/jpeg,image/png,image/webp"
-          onChange={handleFileChange}
+          onChange={(ev) => { void handleFileChange(ev); }}
         />
       </div>
       {fileError && <p role="alert" className="text-xs text-danger-text mb-1">{fileError}</p>}

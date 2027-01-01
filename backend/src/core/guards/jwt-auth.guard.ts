@@ -24,8 +24,11 @@ import type { Request } from 'express';
 
 const VALID_ROLES = new Set<string>(Object.values(UserRole));
 
-/** Optional server-side callback verifying that a JWT's deviceSessionId has not been revoked (Rule 52). */
-export type SessionActiveValidator = (sessionId: string) => Promise<boolean>;
+/** Optional server-side callback verifying that a JWT's deviceSessionId and tenant membership remain active (Rule 52, Rule 83). */
+export type SessionActiveValidator = (
+  sessionId: string,
+  payload?: CompactJwtPayload,
+) => Promise<boolean>;
 
 /** Optional server-side callback resolving a tenant gymId strictly from MASTER_DB (Rule 39). */
 export type TenantDbKeyResolver = (
@@ -119,7 +122,7 @@ export class JwtAuthGuard implements CanActivate {
 
     const payload = await this.verifyCompactToken(token);
     if (this.sessionValidator) {
-      const isActive = await this.sessionValidator(payload.deviceSessionId);
+      const isActive = await this.sessionValidator(payload.deviceSessionId, payload);
       if (!isActive) {
         this.throwUnauthorized(
           CORE_ERROR_CODES.AUTH_TOKEN_INVALID,

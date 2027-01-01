@@ -27,6 +27,7 @@ import {
 import {
   calculateSubscriptionExpiryDate,
   isPgUniqueViolation,
+  isValidInquiryCivilDate,
   resolvePlanCyclePriceMinor,
 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-domain/manager-inquiries-pipeline.domain';
 import {
@@ -138,6 +139,14 @@ export class ManagerInquiriesPipelineOrchestratorService {
       throw error;
     }
     if (isPgUniqueViolation(error)) throw new InquiryMemberAlreadyExistsException();
+    const pgCode =
+      typeof error === 'object' && error !== null
+        ? ((error as { code?: unknown; driverError?: { code?: unknown } }).code ??
+          (error as { driverError?: { code?: unknown } }).driverError?.code)
+        : undefined;
+    if (pgCode === '23514' || pgCode === '22007' || pgCode === '22008') {
+      throw new InquiryInvalidConversionException('Invalid date or constraint violation during conversion.');
+    }
     this.logger.error(
       `Inquiry ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`,
     );
@@ -162,15 +171,27 @@ export class ManagerInquiriesPipelineOrchestratorService {
     const last10 = digits.length >= 10 ? digits.slice(-10) : null;
     const rows = (await manager.query(
       `SELECT 1
-       FROM "member_blacklist_entries" b
-       JOIN "members" m ON m."id" = b."member_id" AND m."gym_id" = b."gym_id"
-       WHERE b."gym_id" = $1::uuid
-         AND b."is_active" = true
-         AND b."deleted_at" IS NULL
-         AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid)
+       FROM "members" m
+       WHERE m."gym_id" = $1::uuid
          AND (
            ($3::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(m."phone", '\\D', '', 'g'), 10) = $3::text)
            OR m."phone" = $4::text
+         )
+         AND (
+           m."status" = 'BLACKLISTED'
+           OR EXISTS (
+             SELECT 1
+             FROM "member_blacklist_entries" b
+             WHERE b."gym_id" = $1::uuid
+               AND b."member_id" = m."id"
+               AND b."is_active" = true
+               AND b."deleted_at" IS NULL
+               AND (
+                 b."scope" = 'GLOBAL'
+                 OR b."branch_id" = $2::uuid
+                 OR b."assigned_branch_ids" @> jsonb_build_array($2::text)
+               )
+           )
          )
        LIMIT 1`,
       [gymId, branchId, last10, phone],
@@ -262,15 +283,15 @@ export class ManagerInquiriesPipelineOrchestratorService {
               await this.assertNotBlacklisted(session.manager, gymId, branchId, patchPhone);
             }
             const patch = {
-              ...(dto.name !== undefined ? { fullName: dto.name } : {}),
-              ...(patchPhone !== undefined ? { phone: patchPhone } : {}),
-              ...(dto.email !== undefined ? { email: dto.email } : {}),
-              ...(dto.interest !== undefined ? { interest: dto.interest } : {}),
-              ...(dto.status !== undefined ? { status: dto.status } : {}),
-              ...(dto.source !== undefined ? { source: dto.source } : {}),
-              ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
-              ...(dto.followUpDate !== undefined ? { followUpDate: dto.followUpDate } : {}),
-              ...(dto.followUpLogs !== undefined ? { followUpLogs: dto.followUpLogs } : {}),
+              ...(dto.name !== undefined && dto.name !== locked.fullName ? { fullName: dto.name } : {}),
+              ...(patchPhone !== undefined && patchPhone !== locked.phone ? { phone: patchPhone } : {}),
+              ...(dto.email !== undefined && dto.email !== locked.email ? { email: dto.email } : {}),
+              ...(dto.interest !== undefined && dto.interest !== locked.interest ? { interest: dto.interest } : {}),
+              ...(dto.status !== undefined && dto.status !== locked.status ? { status: dto.status } : {}),
+              ...(dto.source !== undefined && dto.source !== locked.source ? { source: dto.source } : {}),
+              ...(dto.notes !== undefined && dto.notes !== locked.notes ? { notes: dto.notes } : {}),
+              ...(dto.followUpDate !== undefined && dto.followUpDate !== (locked.followUpDate ? String(locked.followUpDate).slice(0, 10) : null) ? { followUpDate: dto.followUpDate } : {}),
+              ...(dto.followUpLogs !== undefined && JSON.stringify(dto.followUpLogs) !== JSON.stringify(locked.followUpLogs ?? []) ? { followUpLogs: dto.followUpLogs } : {}),
             };
             if (Object.keys(patch).length > 0) {
               const affected = await this.writeRepo.updateInquiryById(session.manager, gymId, branchId, id, patch);
@@ -394,6 +415,17 @@ export class ManagerInquiriesPipelineOrchestratorService {
               throw new InquiryInvalidConversionException('paidAmountMinor cannot exceed authoritative plan price.');
             }
             const dueMinor = totalMinor - paidMinor;
+            if (!isValidInquiryCivilDate(dto.joinDate)) {
+              throw new InquiryInvalidConversionException('joinDate must be a valid calendar date (YYYY-MM-DD).');
+            }
+            if (dto.expiryDate !== undefined) {
+              if (!isValidInquiryCivilDate(dto.expiryDate)) {
+                throw new InquiryInvalidConversionException('expiryDate must be a valid calendar date (YYYY-MM-DD).');
+              }
+              if (dto.expiryDate < dto.joinDate) {
+                throw new InquiryInvalidConversionException('expiryDate cannot be before joinDate.');
+              }
+            }
             const currency = dto.currency ?? plan.currency;
             const endDate = dto.expiryDate ?? calculateSubscriptionExpiryDate(dto.joinDate, dto.billingCycle, dto.customDays);
             const memberCode = `MEM-${dto.joinDate.replace(/-/g, '')}-${randomBytes(4).toString('hex').toUpperCase()}`;

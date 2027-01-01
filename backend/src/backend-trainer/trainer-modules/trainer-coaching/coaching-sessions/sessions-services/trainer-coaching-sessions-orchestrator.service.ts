@@ -17,6 +17,7 @@ import {
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-constants/trainer-coaching-sessions.constants';
 import {
   buildScheduledAtUtc,
+  formatInstantInSessionTimezone,
   formatLocationNotes,
   parseDurationMinutes,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
@@ -113,13 +114,21 @@ export class TrainerSessionOrchestratorService {
     return this.idempotency.executeOnce(
       { dataSource, actorId: actor.userId, tenantScope: gymId, endpoint: TRAINER_SESSION_ENDPOINTS.UPDATE(id), idempotencyKey, payload: { id, ...dto } },
       async () => {
+        if (dto.time === undefined && dto.duration === undefined && dto.location === undefined && dto.room === undefined) {
+          throw new BadRequestException({
+            message: 'At least one updatable field must be provided.',
+            error: 'VALIDATION_ERROR',
+            errorCode: 'TRAINER_SESSIONS.PAYLOAD.EMPTY_UPDATE',
+            statusCode: HttpStatus.BAD_REQUEST,
+          });
+        }
         const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
         if (!staff) throw new TrainerSessionStaffMissingException();
         const existing = await this.readRepo.findSessionById(gymId, staff.id, id);
         if (!existing) throw new TrainerSessionNotFoundException();
         if (existing.status !== 'SCHEDULED') throw new TrainerSessionInvalidStateException();
         const curDt = existing.scheduled_at instanceof Date ? existing.scheduled_at : new Date(existing.scheduled_at);
-        const dateStr = curDt.toISOString().slice(0, 10);
+        const dateStr = formatInstantInSessionTimezone(curDt, 'Asia/Kolkata').sessionDate;
         const scheduledAt = dto.time ? buildScheduledAtUtc(dateStr, dto.time) : curDt;
         const durationMinutes = dto.duration ? parseDurationMinutes(dto.duration) : existing.duration_minutes;
         const notes = dto.location !== undefined || dto.room !== undefined ? formatLocationNotes(dto.location, dto.room) : existing.notes;
@@ -159,9 +168,12 @@ export class TrainerSessionOrchestratorService {
         const eventName = isNoShow ? TRAINER_SESSION_EVENTS.NO_SHOW : TRAINER_SESSION_EVENTS.COMPLETED;
         await this.unitOfWork.execute(dataSource, async (session) => {
           await this.writeRepo.updateSessionStatus(session.manager, gymId, staff.id, id, nextStatus);
+          const ptAssignmentId = isNoShow
+            ? null
+            : await this.writeRepo.decrementActivePtAssignment(session.manager, gymId, existing.member_id, staff.id);
           await this.writeRepo.recordEventAndAudit(session.manager, {
             eventName, sessionId: id, gymId, branchId, actorId: actor.userId, correlationId: requestId,
-            payload: { sessionId: id, memberId: existing.member_id, trainerStaffId: staff.id, status: nextStatus },
+            payload: { sessionId: id, memberId: existing.member_id, trainerStaffId: staff.id, status: nextStatus, ptAssignmentId },
           });
         });
         const message = isNoShow ? TRAINER_SESSION_MESSAGES.NO_SHOW_MARKED : TRAINER_SESSION_MESSAGES.ATTENDANCE_MARKED;

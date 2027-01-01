@@ -39,6 +39,17 @@ export class GrievanceInvalidIdException extends GrievanceDomainException {
   }
 }
 
+export class GrievanceEmptyUpdateException extends GrievanceDomainException {
+  constructor() {
+    super(
+      GRIEVANCE_ERROR_CODES.EMPTY_UPDATE,
+      'At least one grievance field must be provided for update.',
+      HttpStatus.BAD_REQUEST,
+      'errors.grievance_resolution.empty_update',
+    );
+  }
+}
+
 export class GrievanceInvalidDateRangeException extends GrievanceDomainException {
   constructor() {
     super(

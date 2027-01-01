@@ -14,12 +14,19 @@ export function normalizeUsagePlanTier(raw: string): UsagePlanTier {
   return upper as UsagePlanTier;
 }
 
+const ENT_TIER_RE = /(?:^|[^A-Z0-9])ENTERPRISE(?:$|[^A-Z0-9])/;
+const ENT_NEG_RE = /(?:^|[^A-Z0-9])(?:NON|NOT|NO)[- _]+ENTERPRISE(?:$|[^A-Z0-9])/;
+const PRO_TIER_RE = /(?:^|[^A-Z0-9])PRO(?:$|[^A-Z0-9])/;
+const PRO_NEG_RE = /(?:^|[^A-Z0-9])(?:NON|NOT|NO)[- _]+PRO(?:$|[^A-Z0-9])/;
+const GROWTH_TIER_RE = /(?:^|[^A-Z0-9])GROWTH(?:$|[^A-Z0-9])/;
+const GROWTH_NEG_RE = /(?:^|[^A-Z0-9])(?:NON|NOT|NO)[- _]+GROWTH(?:$|[^A-Z0-9])/;
+
 /** Derives canonical uppercase tier label from plan code. */
 export function deriveUsagePlanTier(code: string): UsagePlanTier {
   const upper = code.trim().toUpperCase();
-  if (upper.includes('ENTERPRISE')) return 'ENTERPRISE';
-  if (upper.includes('PRO')) return 'PRO';
-  if (upper.includes('GROWTH')) return 'GROWTH';
+  if (ENT_TIER_RE.test(upper) && !ENT_NEG_RE.test(upper)) return 'ENTERPRISE';
+  if (PRO_TIER_RE.test(upper) && !PRO_NEG_RE.test(upper)) return 'PRO';
+  if (GROWTH_TIER_RE.test(upper) && !GROWTH_NEG_RE.test(upper)) return 'GROWTH';
   return 'STARTER';
 }
 

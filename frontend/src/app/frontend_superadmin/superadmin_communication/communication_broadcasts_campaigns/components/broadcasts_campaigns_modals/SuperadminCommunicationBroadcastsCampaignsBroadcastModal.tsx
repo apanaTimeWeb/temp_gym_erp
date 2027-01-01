@@ -52,6 +52,9 @@ function BroadcastModalDialogBody({
     formState: { errors },
   } = form;
   const status = watch('status');
+  const [initialStatus] = useState(() => form.getValues('status'));
+  const isEditingAlreadySent = isEditMode && initialStatus === SUPERADMIN_BROADCAST_STATUS_CODES.SENT;
+  const requiresSendConfirmation = status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT && !isEditingAlreadySent;
   const [phraseState, setPhraseState] = useState<{ status: string; value: string }>({
     status: '',
     value: '',
@@ -109,7 +112,7 @@ function BroadcastModalDialogBody({
   const {
     gyms, isPendingGyms, recipientCount, gymsError, retryGyms,
     isRecipientCountLoading, recipientCountError, retryRecipientCount,
-  } = useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(true, status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT);
+  } = useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(true, requiresSendConfirmation);
   const allGymIds = gyms.map((g) => g.id);
 
   const scheduleErrorMessage = (() => {
@@ -124,7 +127,7 @@ function BroadcastModalDialogBody({
   const isSubmitDisabled =
     isMutating ||
     (!isAllGymsMode && targetGymIds.length === 0) ||
-    (status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT &&
+    (requiresSendConfirmation &&
       (confirmationPhrase !== 'SEND' || isPendingGyms || Boolean(gymsError) || gyms.length === 0 || isRecipientCountLoading || Boolean(recipientCountError)));
 
   const renderSubmitLabel = () => {
@@ -136,7 +139,7 @@ function BroadcastModalDialogBody({
         </>
       );
     }
-    if (status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT) {
+    if (requiresSendConfirmation) {
       return t('ui.send_to_gyms_button', { count: targetGymIds.length || gyms.length });
     }
     return t('ui.save_broadcast');
@@ -237,7 +240,7 @@ function BroadcastModalDialogBody({
                 <input type="hidden" {...register('scheduledDate')} />
               </>
             ) : null}
-            {status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT ? (
+            {requiresSendConfirmation ? (
               <SuperadminCommunicationBroadcastsSendConfirmationFields
                 recipientCount={recipientCount ?? 0}
                 isRecipientCountLoading={isRecipientCountLoading}

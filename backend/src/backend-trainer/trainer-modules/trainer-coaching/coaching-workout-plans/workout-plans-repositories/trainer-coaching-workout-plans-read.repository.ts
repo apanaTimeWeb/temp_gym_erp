@@ -39,7 +39,7 @@ export class TrainerWorkoutPlanReadRepository {
     const rows = (await ds.manager.query(
       `SELECT "id", "full_name", "primary_branch_id"
        FROM "staff"
-       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "deleted_at" IS NULL
+       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL
        LIMIT 1`,
       [gymId, userId],
     )) as RawTrainerStaffRow[];

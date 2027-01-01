@@ -73,7 +73,7 @@ export default function TrainerMembersTrainerNotesHeader({
               {!memberId && <option value="">{t('TEXT_SELECT_MEMBER_PLACEHOLDER')}</option>}
               {membersList.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name} ({m.id}){m.status ? ` — ${m.status}` : ''}
+                  {m.name} (#{m.id.slice(-6).toUpperCase()}){m.status ? ` — ${m.status}` : ''}
                 </option>
               ))}
             </select>

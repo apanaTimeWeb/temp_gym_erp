@@ -23,6 +23,9 @@ export const SEED_MANAGER_ACTOR: AuthenticatedActor = {
 };
 
 export const SEED_OVERVIEW_DATA: SalesOverviewWireData = {
+  currency: 'INR',
+  hasMixedCurrencies: false,
+  currencyTotals: [{ currency: 'INR', revenueMinor: '12400000', transactionCount: 2 }],
   monthlyRevenue: [
     { month: '2026-05', revenue: 5900000, storeRevenue: 750000, newMembers: 20 },
     { month: '2026-06', revenue: 6500000, storeRevenue: 900000, newMembers: 25 },
@@ -30,6 +33,9 @@ export const SEED_OVERVIEW_DATA: SalesOverviewWireData = {
 };
 
 export const SEED_MEMBERSHIP_REPORT: SalesMembershipReportWireData = {
+  currency: 'INR',
+  hasMixedCurrencies: false,
+  currencyTotals: [{ currency: 'INR', revenueMinor: '1500000', transactionCount: 1 }],
   report: [
     {
       id: 1,

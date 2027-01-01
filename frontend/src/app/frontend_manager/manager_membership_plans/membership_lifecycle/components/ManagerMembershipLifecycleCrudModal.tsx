@@ -90,7 +90,7 @@ export default function ManagerMembershipLifecycleCrudModal() {
             ] as const).map(([field, labelKey]) => (
               <div key={field}>
                 <label htmlFor={`manager-plans-crud-${field}`} className="block text-sm font-medium text-text-secondary">{t(labelKey)} ({ManagerEnvConfig.currencyCode})</label>
-                <input id={`manager-plans-crud-${field}`} type="number" inputMode="decimal" min="0" step="0.01" {...register(field, { valueAsNumber: true })} data-testid={`manager_plans-managerplanscrudmodal-input-${field}`} aria-invalid={errors[field] ? 'true' : 'false'} aria-describedby={errors[field] ? `manager-plans-crud-${field}-error` : undefined} className={fieldClassName} />
+                <input id={`manager-plans-crud-${field}`} type="number" inputMode="decimal" min="0" max="9999999.99" step="0.01" {...register(field, { valueAsNumber: true })} data-testid={`manager_plans-managerplanscrudmodal-input-${field}`} aria-invalid={errors[field] ? 'true' : 'false'} aria-describedby={errors[field] ? `manager-plans-crud-${field}-error` : undefined} className={fieldClassName} />
                 {errors[field] && <p id={`manager-plans-crud-${field}-error`} role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors[field]?.message)}</p>}
               </div>
             ))}
@@ -99,11 +99,11 @@ export default function ManagerMembershipLifecycleCrudModal() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label htmlFor="manager-plans-crud-joiningFee" className="block text-sm font-medium text-text-secondary">{t('CRUD_ADMISSION_FEE')} ({ManagerEnvConfig.currencyCode})</label>
-              <input id="manager-plans-crud-joiningFee" type="number" min="0" step="0.01" {...register('joiningFee', { valueAsNumber: true })} className={fieldClassName} />
+              <input id="manager-plans-crud-joiningFee" type="number" min="0" max="9999999.99" step="0.01" {...register('joiningFee', { valueAsNumber: true })} className={fieldClassName} />
             </div>
             <div>
               <label htmlFor="manager-plans-crud-priceCustom" className="block text-sm font-medium text-text-secondary">{t('CRUD_CUSTOM_DAILY_RATE')} ({ManagerEnvConfig.currencyCode})</label>
-              <input id="manager-plans-crud-priceCustom" type="number" min="0" step="0.01" {...register('priceCustom', { valueAsNumber: true })} className={fieldClassName} />
+              <input id="manager-plans-crud-priceCustom" type="number" min="0" max="9999999.99" step="0.01" {...register('priceCustom', { valueAsNumber: true })} className={fieldClassName} />
             </div>
             <div>
               <label htmlFor="manager-plans-crud-taxRate" className="block text-sm font-medium text-text-secondary">{t('CRUD_TAX_GST_PERCENT')}</label>
@@ -111,7 +111,7 @@ export default function ManagerMembershipLifecycleCrudModal() {
             </div>
             <div>
               <label htmlFor="manager-plans-crud-ptSessions" className="block text-sm font-medium text-text-secondary">{t('CRUD_PT_SESSIONS_INCLUDED')}</label>
-              <input id="manager-plans-crud-ptSessions" type="number" min="0" step="1" {...register('ptSessionsIncluded', { valueAsNumber: true })} className={fieldClassName} />
+              <input id="manager-plans-crud-ptSessions" type="number" min="0" max="500" step="1" {...register('ptSessionsIncluded', { valueAsNumber: true })} className={fieldClassName} />
             </div>
           </div>
 

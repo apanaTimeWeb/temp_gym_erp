@@ -139,7 +139,7 @@ export default function AdminBillingCouponsManagementTable() {
                     <div className="flex flex-wrap gap-1">
                       {coupon.assignedGymNames.length === 0 ? '—' : coupon.assignedGymNames.map((gymName, gIdx) => (
                         <span key={`${coupon.id}-${gymName}-${gIdx}`}>
-                          {gymName.toLowerCase().includes('all') ? (
+                          {coupon.assignedGyms.includes('all') || gymName === 'All Gyms' ? (
                             gymName
                           ) : (
                             <Link

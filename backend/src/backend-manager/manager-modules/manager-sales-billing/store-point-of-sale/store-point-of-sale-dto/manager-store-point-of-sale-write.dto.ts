@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -19,7 +19,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import { STORE_POS_LIMITS } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-constants/manager-store-point-of-sale.constants';
+
+const sanitizeTextField = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 /** Single POS cart item; optional client `price` is accepted for FE wire parity and ignored server-side. */
 export class CreateStorePosOrderItemDto {
@@ -60,12 +65,14 @@ export class CreateStorePosOrderDto {
 
   @ApiPropertyOptional({ maxLength: STORE_POS_LIMITS.MAX_NOTES_LEN })
   @IsOptional()
+  @Transform(sanitizeTextField)
   @IsString()
   @MaxLength(STORE_POS_LIMITS.MAX_NOTES_LEN)
   notes?: string;
 
   @ApiPropertyOptional({ maxLength: STORE_POS_LIMITS.MAX_CUSTOMER_NAME_LEN })
   @IsOptional()
+  @Transform(sanitizeTextField)
   @IsString()
   @MaxLength(STORE_POS_LIMITS.MAX_CUSTOMER_NAME_LEN)
   customerName?: string;

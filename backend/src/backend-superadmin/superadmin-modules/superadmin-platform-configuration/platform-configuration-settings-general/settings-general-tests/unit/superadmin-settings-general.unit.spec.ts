@@ -183,4 +183,43 @@ describe('SuperadminSettingsGeneral unit', () => {
     expect(extractSettingDisplayValue(primModel)).toBe('initial');
     expect(extractSettingDisplayValue(nullModel)).toBe('');
   });
+
+  it('BUG-0348: skips DB write and duplicate outbox/audit event on identical non-sensitive PATCH', async () => {
+    const numRow = makeRaw({
+      id: SETTINGS_GENERAL_SEED_IDS.TRIAL_DAYS_ID,
+      setting_key: 'DEFAULT_TRIAL_DAYS',
+      data_type: 'number',
+      setting_value_json: { value: 14 },
+    });
+    const updateNonSensitiveSetting = jest.fn(async () => undefined);
+    const recordEventAndAudit = jest.fn(async () => undefined);
+    const moduleRef = await createSettingsGeneralTestHarness({
+      readRepo: {
+        findActiveById: async () =>
+          buildPlatformSettingSeed({
+            id: numRow.id,
+            key: numRow.setting_key,
+            valueJson: { value: 14 },
+            category: 'System',
+            dataType: 'number',
+            isSensitiveFlag: false,
+            hasEncryptedValue: false,
+          }),
+      },
+      writeRepo: {
+        lockActiveById: async () => numRow,
+        updateNonSensitiveSetting,
+        recordEventAndAudit,
+      },
+    });
+    const orch = moduleRef.get(SuperadminSettingsGeneralOrchestratorService);
+    const res = await orch.updateSetting(
+      numRow.id,
+      { value: '14' },
+      '550e8400-e29b-41d4-a716-446655442419',
+    );
+    expect(res.statusCode).toBe(HttpStatus.OK);
+    expect(updateNonSensitiveSetting).not.toHaveBeenCalled();
+    expect(recordEventAndAudit).not.toHaveBeenCalled();
+  });
 });

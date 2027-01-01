@@ -40,6 +40,7 @@ export interface RawPlanRow {
   id: string;
   name: string;
   duration_days: number;
+  currency?: string | null;
   price_1_month_minor: number | string;
   price_3_month_minor: number | string;
   price_6_month_minor: number | string;

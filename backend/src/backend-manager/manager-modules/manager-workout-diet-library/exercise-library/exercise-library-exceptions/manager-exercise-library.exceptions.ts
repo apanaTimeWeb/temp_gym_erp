@@ -25,6 +25,10 @@ export class ExerciseInvalidIdException extends ManagerExerciseLibraryBaseExcept
   constructor() { super(HttpStatus.BAD_REQUEST, EXERCISE_ERROR_CODES.INVALID_ID, EXERCISE_I18N_KEYS.INVALID_ID, 'Invalid exercise identifier.'); }
 }
 
+export class ExerciseEmptyUpdateException extends ManagerExerciseLibraryBaseException {
+  constructor() { super(HttpStatus.BAD_REQUEST, EXERCISE_ERROR_CODES.EMPTY_UPDATE, EXERCISE_I18N_KEYS.EMPTY_UPDATE, 'At least one field must be provided to update an exercise.'); }
+}
+
 export class ExerciseNotFoundException extends ManagerExerciseLibraryBaseException {
   constructor() { super(HttpStatus.NOT_FOUND, EXERCISE_ERROR_CODES.NOT_FOUND, EXERCISE_I18N_KEYS.NOT_FOUND, 'Exercise not found.'); }
 }

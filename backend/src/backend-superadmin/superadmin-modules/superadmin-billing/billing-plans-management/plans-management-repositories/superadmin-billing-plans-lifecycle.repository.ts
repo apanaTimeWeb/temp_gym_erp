@@ -39,11 +39,16 @@ export class SuperadminBillingPlansLifecycleRepository {
     meta: AuditMeta,
   ): Promise<RawPlatformPlanRow> {
     const lockRaw: unknown = await manager.query(
-      `SELECT "id" FROM "platform_saas_plans" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
+      `SELECT ${PLAN_COLUMNS_SQL} FROM "platform_saas_plans" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
       [planId],
     );
-    if (extractReturningRows<{ id: string }>(lockRaw).length === 0) {
+    const cur = extractReturningRows<RawPlatformPlanRow>(lockRaw)[0];
+    if (!cur) {
       throw new SuperadminPlanNotFoundException();
+    }
+    if (!cur.is_active) {
+      const activeTenants = await countActivePlanTenants(manager, planId);
+      return { ...cur, active_tenants: activeTenants };
     }
     const now = new Date();
     const row = await execPlanReturningOne(

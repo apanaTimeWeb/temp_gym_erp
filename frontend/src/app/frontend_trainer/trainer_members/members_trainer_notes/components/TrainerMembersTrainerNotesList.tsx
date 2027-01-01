@@ -85,8 +85,8 @@ export default function TrainerMembersTrainerNotesList({
       <div className="rounded-xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <p className="font-bold text-base text-text-primary">{memberName}</p>
-          <span className="px-2 py-0.5 rounded-md bg-input border border-border text-xs font-mono text-text-secondary">
-            {memberId}
+          <span className="px-2 py-0.5 rounded-md bg-input border border-border text-xs font-mono text-text-secondary" title={memberId}>
+            #{memberId.slice(-6).toUpperCase()}
           </span>
           {memberMeta?.status && (
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-border bg-success-bg text-success-text">

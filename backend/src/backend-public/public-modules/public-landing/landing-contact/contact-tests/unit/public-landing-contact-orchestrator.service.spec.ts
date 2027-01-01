@@ -48,7 +48,7 @@ describe('PublicLandingContactOrchestratorService', () => {
     expect(Object.keys(res.body).sort()).toEqual(['data', 'message', 'requestId', 'success']);
     expect(executeOnce).toHaveBeenCalledWith(
       expect.objectContaining({
-        payload: { name: 'Priya', email: 'priya@example.com', message: 'Hello xteam' },
+        payload: { name: 'Priya', email: 'priya@example.com', message: 'Hello team' },
       }),
       expect.any(Function),
     );
@@ -56,7 +56,7 @@ describe('PublicLandingContactOrchestratorService', () => {
       {
         name: 'Priya',
         email: 'priya@example.com',
-        message: 'Hello xteam',
+        message: 'Hello team',
         status: PublicContactStatus.NEW,
       },
       expect.any(Object),

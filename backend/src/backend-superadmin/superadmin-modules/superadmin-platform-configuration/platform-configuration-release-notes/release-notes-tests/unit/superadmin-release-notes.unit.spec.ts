@@ -7,6 +7,7 @@ import { SUPERADMIN_RELEASE_NOTES_EVENTS } from '@/backend-superadmin/superadmin
 import { resolvePublishedAt } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-domain/superadmin-release-notes.domain';
 import {
   SuperadminReleaseNoteDuplicateVersionException,
+  SuperadminReleaseNoteInvalidPayloadException,
   SuperadminReleaseNoteNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-exceptions/superadmin-release-notes.exceptions';
 import { mapReleaseNotesOverviewToRag } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-mappers/superadmin-release-notes-rag.mapper';
@@ -136,5 +137,33 @@ describe('SuperadminReleaseNotes unit', () => {
     });
     expect(md).toContain('v2.6\\|beta');
     expect(md).toContain('Big Release');
+  });
+
+  it('BUG-0350: rejects empty PATCH and blank/whitespace create/update payloads', async () => {
+    const ref = await createReleaseNotesTestHarness({ readRepo: {}, writeRepo: {} });
+    const orch = ref.get(SuperadminReleaseNotesOrchestratorService);
+
+    await expect(
+      orch.createNote(
+        { version: '   ', title: 'Valid', content: 'Valid' },
+        '550e8400-e29b-41d4-a716-446655442356',
+      ),
+    ).rejects.toThrow(SuperadminReleaseNoteInvalidPayloadException);
+
+    await expect(
+      orch.updateNote(
+        RELEASE_NOTES_SEED_IDS.NOTE_PUBLISHED_ID,
+        {},
+        '550e8400-e29b-41d4-a716-446655442357',
+      ),
+    ).rejects.toThrow(SuperadminReleaseNoteInvalidPayloadException);
+
+    await expect(
+      orch.updateNote(
+        RELEASE_NOTES_SEED_IDS.NOTE_PUBLISHED_ID,
+        { title: '   ' },
+        '550e8400-e29b-41d4-a716-446655442358',
+      ),
+    ).rejects.toThrow(SuperadminReleaseNoteInvalidPayloadException);
   });
 });

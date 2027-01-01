@@ -1,6 +1,7 @@
 {
   "unauthenticated": "Pramanikaran avashyak hai.",
   "invalid_id": "Workout plan ID amanya hai.",
+  "empty_update": "Workout plan update karne ke liye kam se kam ek field dena zaroori hai.",
   "not_found": "Workout plan nahi mila.",
   "duplicate_title": "Is naam ka workout plan pehle se maujood hai.",
   "in_use": "Active member assignment wale workout plan ko delete nahi kar sakte.",

@@ -82,9 +82,9 @@ export function mapSalesStoreOrders(
 
 /** Maps store summary metrics and low-stock products (real store_products.category). */
 export function mapSalesStoreSummary(raw: SalesStoreSummaryRaw): SalesStoreSummaryView {
-  const rev = toBigIntSafe(raw.totalRevenueMinor);
+  const rev = raw.hasMixedCurrencies ? 0n : toBigIntSafe(raw.totalRevenueMinor);
   return {
-    currencyCode: raw.currencyCode || SALES_STORE_DEFAULTS.CURRENCY,
+    ...(raw.hasMixedCurrencies ? { hasMixedCurrencies: true } : { currencyCode: raw.currencyCode || SALES_STORE_DEFAULTS.CURRENCY }),
     totalProducts: Math.max(0, Number(raw.totalProducts ?? 0)),
     totalOrders: Math.max(0, Number(raw.totalOrders ?? 0)),
     totalRevenue: toSafeInt(rev),

@@ -10,6 +10,27 @@ import { useManagerExpenseRegisterAndReportingForm } from '@/app/frontend_manage
 const ALLOWED_RECEIPT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 
+/** @description Validates leading magic bytes so spoofed MIME uploads are rejected before previewing. */
+export function matchesReceiptMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
+  if (mimeType === 'image/png') {
+    return bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+    );
+  }
+  if (mimeType === 'application/pdf') {
+    return bytes.length >= 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d;
+  }
+  return false;
+}
+
 /** @description Renders the accessible Expense create/edit modal dialog with focus trapping, validation, and attachment controls. @dependencies useManagerExpenseRegisterAndReportingForm, ManagerExpenseModalFields, next-intl. @edge-case Preserves focus restoration on Escape/close and validates receipt MIME + 5MB size limit. */
 export default function ManagerExpenseRegisterAndReportingModal() {
   const t = useTranslations('MANAGER_EXPENSE_REGISTER_AND_REPORTING');
@@ -36,6 +57,7 @@ export default function ManagerExpenseRegisterAndReportingModal() {
     const file = event.target.files?.[0];
     if (!file) return;
     setFileError(null);
+    setReceiptFileName(null);
     if (!ALLOWED_RECEIPT_TYPES.has(file.type)) {
       setFileError(t('COPY_INVALID_RECEIPT_TYPE'));
       return;
@@ -44,9 +66,19 @@ export default function ManagerExpenseRegisterAndReportingModal() {
       setFileError(t('COPY_RECEIPT_TOO_LARGE'));
       return;
     }
-    setReceiptFileName(file.name);
-    // CONTRACT_MISSING: No backend receipt upload endpoint exists yet; never fabricate a fake storage URL.
-    setFileError(t('COPY_RECEIPT_UPLOAD_UNAVAILABLE'));
+    void file.slice(0, 12).arrayBuffer().then((buf) => {
+      if (!matchesReceiptMagicBytes(new Uint8Array(buf), file.type)) {
+        setReceiptFileName(null);
+        setFileError(t('COPY_INVALID_RECEIPT_TYPE'));
+        return;
+      }
+      setReceiptFileName(file.name);
+      // CONTRACT_MISSING: No backend receipt upload endpoint exists yet; never fabricate a fake storage URL.
+      setFileError(t('COPY_RECEIPT_UPLOAD_UNAVAILABLE'));
+    }).catch(() => {
+      setReceiptFileName(null);
+      setFileError(t('COPY_INVALID_RECEIPT_TYPE'));
+    });
   };
 
   const handleRemoveReceiptFile = () => {
@@ -125,7 +157,7 @@ export default function ManagerExpenseRegisterAndReportingModal() {
           </button>
         </div>
         <div className="overflow-y-auto flex-1 min-h-0 custom-scrollbar">
-          <form noValidate data-testid="manager_expenses-managerexpensesmodal-form-1" onSubmit={submit} className="p-6 space-y-4">
+          <form id="manager-expenses-modal-form" noValidate data-testid="manager_expenses-managerexpensesmodal-form-1" onSubmit={submit} className="p-6 space-y-4">
             <ManagerExpenseModalFields
               form={form}
               receiptFileName={receiptFileName}
@@ -133,37 +165,37 @@ export default function ManagerExpenseRegisterAndReportingModal() {
               onReceiptFileUpload={handleReceiptFileUpload}
               onRemoveReceiptFile={handleRemoveReceiptFile}
             />
-
-            <div className="sticky bottom-0 bg-overlay pt-3 pb-1 border-t border-border flex gap-3 z-10">
-              <button
-                data-testid="manager_expenses-manager-expenses-modal-close-2"
-                type="button"
-                onClick={resetReceiptStateAndClose}
-                className="min-h-11 flex-1 py-2.5 border border-border rounded-xl text-sm font-medium text-primary-text hover:bg-primary-subtle motion-safe:transition-[background-color,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-              >
-                {t('COPY_CANCEL')}
-              </button>
-              <button
-                data-testid="manager_expenses-manager-expenses-modal-button-submit"
-                type="submit"
-                disabled={isSubmitting}
-                aria-busy={isSubmitting}
-                className="min-h-11 min-w-32 flex-1 py-2.5 rounded-xl text-sm font-bold bg-primary text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed hover:bg-primary-hover motion-safe:transition-[background-color,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />
-                    <span>{t('COPY_SAVING')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Save size={18} strokeWidth={2} aria-hidden="true" />
-                    <span>{editId ? t('COPY_UPDATE') : t('CONFIRM_EXPENSE_SAVE')}</span>
-                  </>
-                )}
-              </button>
-            </div>
           </form>
+        </div>
+        <div className="shrink-0 bg-overlay px-6 py-4 border-t border-border flex gap-3 rounded-b-2xl">
+          <button
+            data-testid="manager_expenses-manager-expenses-modal-close-2"
+            type="button"
+            onClick={resetReceiptStateAndClose}
+            className="min-h-11 flex-1 py-2.5 border border-border rounded-xl text-sm font-medium text-primary-text hover:bg-primary-subtle motion-safe:transition-[background-color,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          >
+            {t('COPY_CANCEL')}
+          </button>
+          <button
+            data-testid="manager_expenses-manager-expenses-modal-button-submit"
+            type="submit"
+            form="manager-expenses-modal-form"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            className="min-h-11 min-w-32 flex-1 py-2.5 rounded-xl text-sm font-bold bg-primary text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed hover:bg-primary-hover motion-safe:transition-[background-color,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />
+                <span>{t('COPY_SAVING')}</span>
+              </>
+            ) : (
+              <>
+                <Save size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{editId ? t('COPY_UPDATE') : t('CONFIRM_EXPENSE_SAVE')}</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>

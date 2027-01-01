@@ -29,14 +29,24 @@ describe('AdminGymsBranchesDirectory live BE parity', () => {
       expenses: 5000,
       studentsCount: 10,
       staffCount: 2,
-      staffList: [{ id: 's1', name: 'A', role: 'Trainer', shift: 'Morning', status: 'ON_LEAVE' }],
-      studentList: [{ id: 'm1', name: 'B', plan: 'Gold', status: 'EXPIRED', joinDate: '2026-01-01' }],
+      staffList: [
+        { id: 's1', name: 'A', role: 'Trainer', shift: 'Morning', status: 'ON_LEAVE' },
+        { id: 's2', name: 'C', role: 'Trainer', shift: 'Evening', status: 'INACTIVE' },
+      ],
+      studentList: [
+        { id: 'm1', name: 'B', plan: 'Gold', status: 'EXPIRED', joinDate: '2026-01-01' },
+        { id: 'm2', name: 'D', plan: 'Silver', status: 'FROZEN', joinDate: '2026-02-01' },
+        { id: 'm3', name: 'E', plan: 'Bronze', status: 'INACTIVE', joinDate: '2026-03-01' },
+      ],
     });
     expect(parsed.status).toBe('active');
     expect(parsed.currency).toBe('USD');
     expect(parsed.revenue).toBe(-15000);
     expect(parsed.staffList?.[0]?.status).toBe('on-leave');
+    expect(parsed.staffList?.[1]?.status).toBe('inactive');
     expect(parsed.studentList?.[0]?.status).toBe('expired');
+    expect(parsed.studentList?.[1]?.status).toBe('frozen');
+    expect(parsed.studentList?.[2]?.status).toBe('inactive');
   });
 
   it('uses per-item currency (falling back to branch.currency) in DetailContent revenue and expense drawers', () => {

@@ -14,11 +14,25 @@ import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES as FRONTEND_SUPERADMIN_PUBL
 export default function SuperadminRoleNotFound() {
   const t = useTranslations('SuperadminPlatformShellLayoutStyles');
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-page p-6 text-center break-words" data-testid="frontend-superadmin-not-found-state">
-      <span className="text-lg font-bold text-text-secondary" aria-hidden="true">404</span>
-      <h1 className="text-xl font-bold text-text-primary">{t('ui.page_not_found_title_v3')}</h1>
-      <p className="max-w-md text-sm text-text-secondary">{t('ui.page_not_found_message_v3')}</p>
-      <Link href={FRONTEND_SUPERADMIN_PUBLIC_ROUTES.DASHBOARD} data-testid="frontend-superadmin-not-found-back" className="min-h-11 min-w-11 max-w-full inline-flex items-center justify-center rounded-md border border-text-text-secondary bg-card px-4 py-2 text-center text-sm font-semibold break-words text-text-primary hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-primary-text">{t('ui.back_to_dashboard_v3')}</Link>
-    </div>
+    <section
+      aria-labelledby="frontend-superadmin-not-found-title"
+      className="flex min-h-96 flex-col items-center justify-center gap-4 rounded-xl border border-border bg-card p-8 text-center break-words shadow-card"
+      data-testid="frontend-superadmin-not-found-state"
+    >
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-floating text-text-secondary" aria-hidden="true">
+        <span className="text-lg font-bold text-text-secondary">404</span>
+      </div>
+      <div className="space-y-1">
+        <h1 id="frontend-superadmin-not-found-title" className="text-page-title font-bold text-text-primary">{t('ui.page_not_found_title_v3')}</h1>
+        <p className="max-w-md text-sm text-text-secondary">{t('ui.page_not_found_message_v3')}</p>
+      </div>
+      <Link
+        href={FRONTEND_SUPERADMIN_PUBLIC_ROUTES.DASHBOARD}
+        data-testid="frontend-superadmin-not-found-back"
+        className="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-center text-sm font-semibold break-words text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+      >
+        {t('ui.back_to_dashboard_v3')}
+      </Link>
+    </section>
   );
 }

@@ -75,13 +75,19 @@ export interface PtTrainerWorkloadWire {
   readonly status: 'Available' | 'Fully Booked';
 }
 
-/** Wire KPI aggregate matching FE `ptDashboardKpisSchema` 1:1 (+ currency). */
+/** Wire KPI aggregate matching FE `ptDashboardKpisSchema` 1:1 (+ currency safety metadata). */
 export interface PtDashboardKpisWire {
   readonly totalActiveAssignments: number;
   readonly sessionsScheduledToday: number;
   readonly packagesExpiringSoon: number;
   readonly monthlyPtRevenue: number;
   readonly currency: string;
+  readonly hasMixedCurrencies: boolean;
+  readonly currencyTotals: ReadonlyArray<{
+    readonly currency: string;
+    readonly revenueMinor: string;
+    readonly transactionCount: number;
+  }>;
 }
 
 /** Paginated list payload matching FE `dataSchema: { assignments, total, page, limit }` + PaginationMeta. */
@@ -111,6 +117,7 @@ export interface PtMemberLookup {
   readonly id: string;
   readonly fullName: string;
   readonly status: string;
+  readonly isBlacklisted?: boolean;
 }
 
 /** Authoritative read-only trainer staff lookup row. */

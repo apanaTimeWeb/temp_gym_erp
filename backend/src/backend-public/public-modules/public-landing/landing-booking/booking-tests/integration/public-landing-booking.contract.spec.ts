@@ -15,12 +15,14 @@ import { createLandingBookingTestHarness } from '@/backend-public/public-modules
 import type { Response } from 'express';
 
 describe('PublicLandingBooking contract & replay integration', () => {
+  const futureDateIso = new Date(Date.now() + 7 * 86_400_000).toISOString();
+
   it('trims DTO fields and rejects whitespace-only name or date missing timezone offset', async () => {
     const whitespace = plainToInstance(PublicLandingBookingCreateDto, {
       name: '   ',
       email: 'user@example.com',
       phone: '9876543210',
-      date: '2026-12-28T00:00:00.000Z',
+      date: futureDateIso,
       type: 'trial',
     });
     expect((await validate(whitespace)).some((e) => e.property === 'name')).toBe(true);
@@ -29,7 +31,7 @@ describe('PublicLandingBooking contract & replay integration', () => {
       name: 'Member One',
       email: 'user@example.com',
       phone: '9876543210',
-      date: '2026-12-28',
+      date: futureDateIso.slice(0, 10),
       type: 'trial',
     });
     expect((await validate(noOffset)).some((e) => e.property === 'date')).toBe(true);
@@ -38,7 +40,7 @@ describe('PublicLandingBooking contract & replay integration', () => {
       name: '  Member One  ',
       email: '  user@example.com  ',
       phone: '9876543210',
-      date: '2026-12-28T00:00:00.123456Z',
+      date: futureDateIso,
       type: 'membership',
     });
     expect(await validate(valid)).toHaveLength(0);
@@ -73,7 +75,7 @@ describe('PublicLandingBooking contract & replay integration', () => {
         name: 'Member One',
         email: 'member@example.com',
         phone: '9876543210',
-        date: '2026-12-28T00:00:00.000Z',
+        date: futureDateIso,
         type: 'trial',
       },
       undefined,

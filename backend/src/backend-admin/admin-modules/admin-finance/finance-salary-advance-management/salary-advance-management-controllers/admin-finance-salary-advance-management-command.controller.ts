@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for POST /api/v1/admin/hr/advances enforcing UUIDv4 Idempotency-Key (Rules 12, 44, 48, 83, 103).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> CommandController -> Orchestrator -> ApiSuccess(data: null).
 
-import { Body, Controller, Headers, HttpStatus, Post, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, HttpStatus, Param, Patch, Post, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -42,6 +42,57 @@ export class AdminFinanceSalaryAdvanceManagementCommandController {
   ): Promise<{ success: true; message: string; data: null; requestId: string }> {
     if (!actor) throw new SalaryAdvanceUnauthenticatedException();
     const result = await this.orchestrator.recordAdvance(actor, dto, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
+
+  /** Lists PENDING salary advance requests (e.g., submitted by Trainers — IMP-0061/0064). */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('pending')
+  @ApiOperation({ summary: 'List pending staff salary advance requests awaiting approval' })
+  async listPendingAdvances(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+  ) {
+    if (!actor) throw new SalaryAdvanceUnauthenticatedException();
+    return this.orchestrator.listPendingAdvances();
+  }
+
+  /** Approves and disburses a PENDING salary advance atomically with balanced double-entry ledger (IMP-0061/0064). */
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Patch(':id/approve')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiOperation({ summary: 'Approve and disburse a pending salary advance with double-entry ledger posting' })
+  async approveAdvance(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!actor) throw new SalaryAdvanceUnauthenticatedException();
+    const result = await this.orchestrator.decidePendingAdvance(actor, id, 'APPROVE', key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
+
+  /** Rejects a PENDING salary advance atomically with audit trail (IMP-0061/0064). */
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Patch(':id/reject')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiOperation({ summary: 'Reject a pending salary advance request' })
+  async rejectAdvance(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!actor) throw new SalaryAdvanceUnauthenticatedException();
+    const result = await this.orchestrator.decidePendingAdvance(actor, id, 'REJECT', key ?? altKey);
     res.status(result.statusCode);
     if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return result.body;

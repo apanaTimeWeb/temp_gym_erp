@@ -36,6 +36,9 @@ export class PayrollInvalidCurrencyException extends BadRequestException {
 export class PayrollInvalidAmountException extends BadRequestException {
   constructor() { super(err(PAYROLL_MESSAGES.ERR_INVALID_AMOUNT, ERROR_CATEGORIES.VALIDATION_ERROR, PAYROLL_ERROR_CODES.INVALID_AMOUNT, HttpStatus.BAD_REQUEST)); }
 }
+export class PayrollEmptyUpdateException extends BadRequestException {
+  constructor() { super(err(PAYROLL_MESSAGES.ERR_EMPTY_UPDATE, ERROR_CATEGORIES.VALIDATION_ERROR, PAYROLL_ERROR_CODES.EMPTY_UPDATE, HttpStatus.BAD_REQUEST)); }
+}
 export class PayrollStaffMismatchException extends BadRequestException {
   constructor() { super(err(PAYROLL_MESSAGES.ERR_STAFF_MISMATCH, ERROR_CATEGORIES.VALIDATION_ERROR, PAYROLL_ERROR_CODES.STAFF_MISMATCH, HttpStatus.BAD_REQUEST)); }
 }

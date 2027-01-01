@@ -11,6 +11,7 @@ import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.servic
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { SUPERADMIN_PLANS_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-constants/superadmin-billing-plans-management.constants';
+import { SuperadminPlanInvalidPayloadException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-exceptions/superadmin-billing-plans-management.exceptions';
 import { mapPlanRowToWire } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-mappers/superadmin-billing-plans-management.mapper';
 import { SuperadminBillingPlansLifecycleRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-repositories/superadmin-billing-plans-lifecycle.repository';
 import { SuperadminBillingPlansWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-repositories/superadmin-billing-plans-write.repository';
@@ -79,6 +80,12 @@ export class SuperadminBillingPlansOrchestratorService {
     dto: SuperadminPlanUpdateDto,
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<PlanSuccessEnvelope<PlanWireItem>>> {
+    const hasUpdateField = Object.values(dto).some((value) => value !== undefined);
+    if (!hasUpdateField) {
+      throw new SuperadminPlanInvalidPayloadException(
+        'At least one plan field must be provided for update.',
+      );
+    }
     const ds = await this.masterDb.getDataSource();
     const meta = this.buildAuditMeta(actorId);
     return this.idempotency.executeOnce<PlanSuccessEnvelope<PlanWireItem>>(

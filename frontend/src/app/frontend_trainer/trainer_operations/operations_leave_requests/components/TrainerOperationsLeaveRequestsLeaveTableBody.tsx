@@ -106,7 +106,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                   >
                     <td className="px-3 py-3.5 text-xs font-bold text-text-primary whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-text-primary text-sm font-mono">{leave.id}</span>
+                        <span className="font-bold text-text-primary text-sm font-mono" title={leave.id}>#{leave.id.slice(0, 8).toUpperCase()}</span>
                         <CopyButton value={leave.id} />
                       </div>
                     </td>

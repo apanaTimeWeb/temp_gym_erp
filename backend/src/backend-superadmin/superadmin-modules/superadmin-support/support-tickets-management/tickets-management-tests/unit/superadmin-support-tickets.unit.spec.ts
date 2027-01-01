@@ -15,6 +15,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-domain/superadmin-support-tickets.domain';
 import {
   SuperadminSupportAssigneeNotFoundException,
+  SuperadminSupportInvalidPayloadException,
   SuperadminSupportTicketNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-exceptions/superadmin-support-tickets.exceptions';
 import {
@@ -85,6 +86,9 @@ describe('SuperadminSupportTickets unit', () => {
             ? {
                 id,
                 gym_id: SUPPORT_SEED_IDS.GYM_ID,
+                subject: 'Critical outage',
+                description: 'Details',
+                priority: PlatformSupportPriority.CRITICAL,
                 status: PlatformSupportStatus.OPEN,
                 created_at: '2026-12-23T08:00:00Z',
                 resolved_at: null,
@@ -122,5 +126,109 @@ describe('SuperadminSupportTickets unit', () => {
         '550e8400-e29b-41d4-a716-446655442603',
       ),
     ).rejects.toThrow(SuperadminSupportTicketNotFoundException);
+  });
+
+  it('rejects empty/blank updates, short-circuits no-op updates & repeat closes, and clears resolvedAt on reopen', async () => {
+    const updateTicket = jest.fn(async () => undefined);
+    const recordEventAndAudit = jest.fn(async () => undefined);
+    const lockActiveById = jest.fn();
+    const moduleRef = await createSupportTicketsTestHarness({
+      readRepo: {
+        findActiveById: async () => buildSupportTicketSeed({ status: PlatformSupportStatus.OPEN }),
+        listMessages: async () => [],
+      },
+      writeRepo: { lockActiveById, updateTicket, recordEventAndAudit },
+    });
+    const orch = moduleRef.get(SuperadminSupportTicketsOrchestratorService);
+
+    await expect(orch.updateTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, {}, '550e8400-e29b-41d4-a716-446655442611')).rejects.toThrow(SuperadminSupportInvalidPayloadException);
+    await expect(orch.updateTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, { subject: '   ' }, '550e8400-e29b-41d4-a716-446655442612')).rejects.toThrow(SuperadminSupportInvalidPayloadException);
+
+    lockActiveById.mockResolvedValueOnce({
+      id: SUPPORT_SEED_IDS.TICKET_CRITICAL_ID,
+      gym_id: SUPPORT_SEED_IDS.GYM_ID,
+      subject: 'Same',
+      description: 'Desc',
+      priority: PlatformSupportPriority.HIGH,
+      status: PlatformSupportStatus.WAITING,
+      created_at: '2026-12-23T08:00:00Z',
+      resolved_at: null,
+      first_response_at: null,
+    });
+    await orch.updateTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, { status: PlatformSupportStatus.WAITING }, '550e8400-e29b-41d4-a716-446655442613');
+    expect(updateTicket).not.toHaveBeenCalled();
+    expect(recordEventAndAudit).not.toHaveBeenCalled();
+
+    lockActiveById.mockResolvedValueOnce({
+      id: SUPPORT_SEED_IDS.TICKET_CRITICAL_ID,
+      gym_id: SUPPORT_SEED_IDS.GYM_ID,
+      subject: 'Same',
+      description: 'Desc',
+      priority: PlatformSupportPriority.HIGH,
+      status: PlatformSupportStatus.RESOLVED,
+      created_at: '2026-12-23T08:00:00Z',
+      resolved_at: '2026-12-23T09:00:00Z',
+      first_response_at: null,
+    });
+    await orch.updateTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, { status: PlatformSupportStatus.OPEN }, '550e8400-e29b-41d4-a716-446655442614');
+    expect(updateTicket).toHaveBeenCalledWith(expect.anything(), SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, expect.objectContaining({ status: PlatformSupportStatus.OPEN, resolvedAt: null, resolutionTimeMinutes: null }));
+
+    updateTicket.mockClear();
+    recordEventAndAudit.mockClear();
+    lockActiveById.mockResolvedValueOnce({
+      id: SUPPORT_SEED_IDS.TICKET_CRITICAL_ID,
+      gym_id: SUPPORT_SEED_IDS.GYM_ID,
+      subject: 'Same',
+      description: 'Desc',
+      priority: PlatformSupportPriority.HIGH,
+      status: PlatformSupportStatus.CLOSED,
+      created_at: '2026-12-23T08:00:00Z',
+      resolved_at: '2026-12-23T09:00:00Z',
+      first_response_at: null,
+    });
+    await orch.closeTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, '550e8400-e29b-41d4-a716-446655442615');
+    expect(updateTicket).not.toHaveBeenCalled();
+    expect(recordEventAndAudit).not.toHaveBeenCalled();
+  });
+
+  it('rejects blank/HTML-only replies, keeps OPEN on internal note without statusOnReply, and excludes internal notes from RAG count', async () => {
+    const insertMessage = jest.fn(async () => 'msg-int-1');
+    const updateTicket = jest.fn(async () => undefined);
+    const lockActiveById = jest.fn().mockResolvedValue({
+      id: SUPPORT_SEED_IDS.TICKET_CRITICAL_ID,
+      gym_id: SUPPORT_SEED_IDS.GYM_ID,
+      subject: 'Open ticket',
+      description: 'Desc',
+      priority: PlatformSupportPriority.HIGH,
+      status: PlatformSupportStatus.OPEN,
+      created_at: '2026-12-23T08:00:00Z',
+      resolved_at: null,
+      first_response_at: null,
+    });
+    const moduleRef = await createSupportTicketsTestHarness({
+      readRepo: {
+        findActiveById: async () => buildSupportTicketSeed({ status: PlatformSupportStatus.OPEN }),
+        listMessages: async () => [],
+      },
+      writeRepo: { lockActiveById, insertMessage, updateTicket, recordEventAndAudit: jest.fn(async () => undefined) },
+    });
+    const orch = moduleRef.get(SuperadminSupportTicketsOrchestratorService);
+
+    await expect(orch.replyToTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, { replyText: '   ' }, '550e8400-e29b-41d4-a716-446655442621')).rejects.toThrow(SuperadminSupportInvalidPayloadException);
+    await expect(orch.replyToTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, { replyText: '<b></b>' }, '550e8400-e29b-41d4-a716-446655442622')).rejects.toThrow(SuperadminSupportInvalidPayloadException);
+
+    await orch.replyToTicket(SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, { replyText: 'Internal only', isInternalNote: true }, '550e8400-e29b-41d4-a716-446655442623');
+    expect(updateTicket).toHaveBeenCalledWith(expect.anything(), SUPPORT_SEED_IDS.TICKET_CRITICAL_ID, expect.objectContaining({ status: PlatformSupportStatus.OPEN, firstResponseAt: undefined }));
+
+    const rag = mapTicketDetailToRag({
+      ...buildSupportTicketSeed(),
+      tenantId: SUPPORT_SEED_IDS.GYM_ID,
+      messages: [
+        { id: 'm1', senderId: 's1', senderName: 'SA', senderRole: 'SUPERADMIN' as never, content: 'secret', isInternalNote: true, createdAt: '2026-12-23T08:00:00Z' },
+        { id: 'm2', senderId: 's1', senderName: 'SA', senderRole: 'SUPERADMIN' as never, content: 'public', isInternalNote: false, createdAt: '2026-12-23T08:01:00Z' },
+      ],
+    } as never);
+    expect(rag).toContain('**Messages count:** 1');
+    expect(rag).not.toContain('secret');
   });
 });

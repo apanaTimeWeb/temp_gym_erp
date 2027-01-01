@@ -35,6 +35,8 @@ describe('AdminFinanceSummaryQueryService & Controller', () => {
     harness = await buildFinanceSummaryHarness();
     harness.readRepo.fetchHeadlineTotals.mockResolvedValue({
       currency: 'INR',
+      hasMixedCurrencies: false,
+      currencyTotals: [{ currency: 'INR', revenueMinor: '200000', transactionCount: 6 }],
       totalGrossRevenueMinor: '200000',
       totalRefundsMinor: '20000',
       periodGrossRevenueMinor: '200000',

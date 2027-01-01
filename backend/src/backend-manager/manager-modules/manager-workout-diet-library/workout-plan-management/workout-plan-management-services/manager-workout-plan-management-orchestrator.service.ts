@@ -23,6 +23,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-domain/manager-workout-plan-management.domain';
 import {
   WorkoutPlanDuplicateTitleException,
+  WorkoutPlanEmptyUpdateException,
   WorkoutPlanInUseException,
   WorkoutPlanInvalidIdException,
   WorkoutPlanMutationFailedException,
@@ -66,6 +67,7 @@ export class ManagerWorkoutPlanManagementOrchestratorService {
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
+      error instanceof WorkoutPlanEmptyUpdateException ||
       error instanceof WorkoutPlanInvalidIdException ||
       error instanceof WorkoutPlanNotFoundException ||
       error instanceof WorkoutPlanDuplicateTitleException ||
@@ -127,6 +129,16 @@ export class ManagerWorkoutPlanManagementOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<WorkoutWire>>> {
     if (!WORKOUT_PLAN_PATTERNS.UUID.test(id)) throw new WorkoutPlanInvalidIdException();
+    const hasField =
+      dto.name !== undefined ||
+      dto.focus !== undefined ||
+      dto.level !== undefined ||
+      dto.days !== undefined ||
+      dto.exercises !== undefined ||
+      dto.duration !== undefined ||
+      dto.tags !== undefined ||
+      dto.isActive !== undefined;
+    if (!hasField) throw new WorkoutPlanEmptyUpdateException();
     const gymId = this.tenantContext.getGymId();
     const branchId = this.tenantContext.getBranchId();
     const requestId = this.tenantContext.getRequestId();
@@ -140,6 +152,21 @@ export class ManagerWorkoutPlanManagementOrchestratorService {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, id);
             if (!locked) throw new WorkoutPlanNotFoundException();
             const daysPatch = dto.days !== undefined ? resolveDaysStorage(dto.days) : undefined;
+            const nextTags = dto.tags !== undefined ? normalizeTags(dto.tags) : undefined;
+            const noChange =
+              (dto.name === undefined || dto.name === locked.title) &&
+              (dto.focus === undefined || dto.focus === (locked.goal ?? null)) &&
+              (dto.level === undefined || dto.level === locked.level) &&
+              (daysPatch === undefined || (daysPatch.daysCount === Number(locked.daysCount) && JSON.stringify(daysPatch.planJson) === JSON.stringify(locked.planJson ?? {}))) &&
+              (dto.exercises === undefined || dto.exercises === Number(locked.exercisesCount)) &&
+              (dto.duration === undefined || dto.duration === (locked.duration ?? null)) &&
+              (nextTags === undefined || JSON.stringify(nextTags) === JSON.stringify(Array.isArray(locked.tags) ? locked.tags : [])) &&
+              (dto.isActive === undefined || dto.isActive === locked.isActive);
+            if (noChange) {
+              const existing = await this.readRepo.findById(gymId, id, session.manager);
+              if (!existing) throw new WorkoutPlanNotFoundException();
+              return toWorkoutWire(existing);
+            }
             const affected = await this.writeRepo.updatePlanById(session.manager, gymId, id, {
               ...(dto.name !== undefined ? { title: dto.name } : {}),
               ...(dto.focus !== undefined ? { goal: dto.focus } : {}),
@@ -149,7 +176,7 @@ export class ManagerWorkoutPlanManagementOrchestratorService {
                 : {}),
               ...(dto.exercises !== undefined ? { exercisesCount: dto.exercises } : {}),
               ...(dto.duration !== undefined ? { duration: dto.duration } : {}),
-              ...(dto.tags !== undefined ? { tags: normalizeTags(dto.tags) } : {}),
+              ...(nextTags !== undefined ? { tags: nextTags } : {}),
               ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
               updatedById: actor.userId,
             });

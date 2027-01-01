@@ -71,6 +71,18 @@ export class ManagerMembershipLifecycleQueryController {
     return this.queryService.findAllPlans(query);
   }
 
+  /** Lists pending/decided membership change requests scoped to caller gym/branch (IMP-0048). */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('change-requests')
+  @ApiOperation({ summary: 'List membership plan change requests' })
+  async fetchChangeRequests(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('status') status?: string,
+  ) {
+    if (!actor) throw new MembershipUnauthenticatedException();
+    return this.queryService.fetchChangeRequests(status);
+  }
+
   /** Fetches a single membership plan by UUID (`?format=rag`). */
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<PlanWire>(mapPlanDetailToRag)

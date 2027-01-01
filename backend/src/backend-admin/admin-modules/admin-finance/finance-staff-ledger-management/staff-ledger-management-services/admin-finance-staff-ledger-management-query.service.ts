@@ -66,12 +66,12 @@ export class AdminFinanceStaffLedgerManagementQueryService {
     );
 
     try {
-      const cached = await this.redisCache.get<FinanceStaffLedgerSummaryWire>(cacheKey);
-      if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
-
       if (branchId && !(await this.summaryRepo.existsActiveBranch(gymId, branchId))) {
         throw new StaffLedgerBranchNotFoundException();
       }
+      const cached = await this.redisCache.get<FinanceStaffLedgerSummaryWire>(cacheKey);
+      if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
+
       const tz = await this.summaryRepo.getTenantTimezone(gymId);
       const periodMonth = resolveTenantPeriodMonth(new Date(), tz);
       const summary = mapSummaryRowToWire(

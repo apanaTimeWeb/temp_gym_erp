@@ -11,9 +11,19 @@ export interface SalesOverviewPointWire {
   newMembers: number;
 }
 
+/** Per-currency summary emitted when aggregating branch sales safely. */
+export interface SalesOverviewCurrencyTotalWire {
+  currency: string;
+  revenueMinor: string;
+  transactionCount: number;
+}
+
 /** GET /api/v1/manager/sales/overview payload. */
 export interface SalesOverviewWireData {
   monthlyRevenue: SalesOverviewPointWire[];
+  currency: string;
+  hasMixedCurrencies: boolean;
+  currencyTotals: SalesOverviewCurrencyTotalWire[];
 }
 
 /** Per-plan financial row for GET /api/v1/manager/sales/membership-report (minor units). */
@@ -47,6 +57,9 @@ export interface SalesMembershipReportWireData {
   total: number;
   page: number;
   limit: number;
+  currency: string;
+  hasMixedCurrencies: boolean;
+  currencyTotals: SalesOverviewCurrencyTotalWire[];
 }
 
 /** Embedded plan object matching FE SalesMemberSnapshot['plan']. */

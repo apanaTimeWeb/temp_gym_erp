@@ -50,11 +50,11 @@ export function SuperadminGymsDirectoryTableRowActions({
 
   return (
     <td
-      className={`sticky-right-cell bg-floating ${isKebabActive ? 'z-40' : 'z-10'} p-2 text-center w-44 min-w-44 max-w-44 border-b border-s border-border motion-safe:transition-shadow motion-safe:duration-fast ${
+      className={`sticky-right-cell bg-floating ${isKebabActive ? 'z-40' : 'z-10'} p-2 text-center w-40 min-w-40 max-w-40 border-b border-s border-border motion-safe:transition-shadow motion-safe:duration-fast ${
         scrolledRight ? 'shadow-card' : ''
       }`}
     >
-      <div className="flex items-center justify-center gap-1.5">
+      <div className="flex items-center justify-center gap-1">
         {gym.accessStatus === 'ACTIVE' ? (
           <button
             type="button"

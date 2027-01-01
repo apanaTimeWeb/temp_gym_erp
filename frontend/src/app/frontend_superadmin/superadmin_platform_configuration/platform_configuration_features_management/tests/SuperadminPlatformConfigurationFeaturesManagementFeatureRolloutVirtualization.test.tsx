@@ -18,6 +18,7 @@ vi.mock('next-intl', () => ({
     key === 'ui.save_rollout_gyms' ? `Save rollout (${values?.count ?? 0})` : key,
 }));
 vi.mock('lucide-react', () => ({ Loader2: () => null, Search: () => null, X: () => null }));
+vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }) }));
 vi.mock('@/components/ui/Tooltip', () => ({ default: ({ children }: { children: ReactNode }) => children }));
 vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/hooks/useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutData', () => ({
   useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutData: () => ({

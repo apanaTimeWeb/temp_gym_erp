@@ -32,37 +32,65 @@ export class AdminDashboardOverviewFinanceRepository {
     await runner.connect();
     try {
       await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      const currencyRows = extractReturningRows<{ currency: string; revenue_minor: string; transaction_count: number }>(
+        await runner.query(
+          `SELECT p."currency",
+                  COALESCE(SUM(p."amount_minor"), 0)::text AS "revenue_minor",
+                  COUNT(*)::int AS "transaction_count"
+           FROM "payments" p
+           WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+             AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
+             AND (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date
+           GROUP BY p."currency"
+           ORDER BY SUM(p."amount_minor") DESC, p."currency" ASC`,
+          [gymId, branchId ?? null, window.startDate, window.endDate, window.timezone],
+        ),
+      );
+      const activeCurrency = currencyRows[0]?.currency?.trim() || DASHBOARD_LIMITS.DEFAULT_CURRENCY;
       const sql = `
         SELECT
-          COALESCE((
-            SELECT p."currency" FROM "payments" p
-            WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
-            ORDER BY p."created_at" DESC LIMIT 1
-          ), $6) AS "currency",
+          $6::text AS "currency",
           (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
             WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+              AND p."currency" = $6
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")) AS "gross_revenue_minor",
           (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
             WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+              AND r."currency" = $6
               AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")) AS "refunds_minor",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
+              AND e."currency" = $6
               AND e."status" = 'APPROVED'::"expenses_status_enum") AS "expenses_minor",
           (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
             WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+              AND p."currency" = $6
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
               AND (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date) AS "period_gross_revenue_minor",
           (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
             WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+              AND r."currency" = $6
               AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
               AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date) AS "period_refunds_minor",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
+              AND e."currency" = $6
               AND e."status" = 'APPROVED'::"expenses_status_enum"
               AND e."expense_date" BETWEEN $3::date AND $4::date) AS "period_expenses_minor",
           (SELECT COALESCE(SUM(ms."due_minor"), 0)::text FROM "member_subscriptions" ms
             WHERE ms."gym_id" = $1::uuid AND ($2::uuid IS NULL OR ms."branch_id" = $2::uuid) AND ms."deleted_at" IS NULL
-              AND ms."status" IN ('PENDING'::"member_subs_status_enum", 'ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum")) AS "pending_payments_minor"
+              AND ms."currency" = $6
+              AND ms."status" IN ('PENDING'::"member_subs_status_enum", 'ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum")) AS "pending_payments_minor",
+          (
+            EXISTS (SELECT 1 FROM "payment_refunds" r
+              WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+                AND r."currency" <> $6 AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
+                AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date)
+            OR EXISTS (SELECT 1 FROM "expenses" e
+              WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
+                AND e."currency" <> $6 AND e."status" = 'APPROVED'::"expenses_status_enum"
+                AND e."expense_date" BETWEEN $3::date AND $4::date)
+          ) AS "has_other_period_currency"
       `;
       const row = extractReturningRows<Record<string, string>>(
         await runner.query(sql, [
@@ -71,11 +99,17 @@ export class AdminDashboardOverviewFinanceRepository {
           window.startDate,
           window.endDate,
           window.timezone,
-          DASHBOARD_LIMITS.DEFAULT_CURRENCY,
+          activeCurrency,
         ]),
       )[0] ?? {};
       return {
-        currency: row['currency'] || DASHBOARD_LIMITS.DEFAULT_CURRENCY,
+        currency: activeCurrency,
+        hasMixedCurrencies: currencyRows.length > 1 || Boolean(row['has_other_period_currency']),
+        currencyTotals: currencyRows.map((c) => ({
+          currency: String(c.currency),
+          revenueMinor: String(c.revenue_minor ?? '0'),
+          transactionCount: Number(c.transaction_count ?? 0),
+        })),
         grossRevenueMinor: row['gross_revenue_minor'] ?? '0',
         refundsMinor: row['refunds_minor'] ?? '0',
         expensesMinor: row['expenses_minor'] ?? '0',
@@ -94,6 +128,7 @@ export class AdminDashboardOverviewFinanceRepository {
     gymId: string,
     window: ResolvedDashboardWindow,
     branchId?: string,
+    currency?: string,
   ): Promise<DashboardMonthlyTrendRow[]> {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const runner = ds.createQueryRunner();
@@ -112,14 +147,17 @@ export class AdminDashboardOverviewFinanceRepository {
           to_char(m."month_start", 'YYYY-MM') AS "month",
           (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
             WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+              AND ($6::text IS NULL OR p."currency" = $6)
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
               AND date_trunc('month', (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $4)::date) = m."month_start") AS "gross_revenue_minor",
           (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
             WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+              AND ($6::text IS NULL OR r."currency" = $6)
               AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
               AND date_trunc('month', (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $4)::date) = m."month_start") AS "refunds_minor",
           (SELECT COALESCE(SUM(e."amount_minor"), 0)::text FROM "expenses" e
             WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
+              AND ($6::text IS NULL OR e."currency" = $6)
               AND e."status" = 'APPROVED'::"expenses_status_enum"
               AND date_trunc('month', e."expense_date") = m."month_start") AS "expenses_minor",
           (SELECT COUNT(*)::int FROM "members" mem
@@ -129,7 +167,7 @@ export class AdminDashboardOverviewFinanceRepository {
         ORDER BY m."month_start" ASC
       `;
       const rows = extractReturningRows<Record<string, string | number>>(
-        await runner.query(sql, [gymId, branchId ?? null, window.endDate, window.timezone, window.trendMonths]),
+        await runner.query(sql, [gymId, branchId ?? null, window.endDate, window.timezone, window.trendMonths, currency ?? null]),
       );
       return rows.map((r) => ({
         month: String(r['month'] ?? ''),
@@ -148,6 +186,7 @@ export class AdminDashboardOverviewFinanceRepository {
     gymId: string,
     window: ResolvedDashboardWindow,
     branchId?: string,
+    currency?: string,
   ): Promise<DashboardBranchPerfRow[]> {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const runner = ds.createQueryRunner();
@@ -162,20 +201,24 @@ export class AdminDashboardOverviewFinanceRepository {
             (
               COALESCE((SELECT SUM(p."amount_minor") FROM "payments" p
                 WHERE p."gym_id" = $1::uuid AND p."branch_id" = b."id" AND p."deleted_at" IS NULL
+                  AND ($9::text IS NULL OR p."currency" = $9)
                   AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                   AND (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $7)::date BETWEEN $3::date AND $4::date), 0)
               - COALESCE((SELECT SUM(r."amount_minor") FROM "payment_refunds" r
                 WHERE r."gym_id" = $1::uuid AND r."branch_id" = b."id" AND r."deleted_at" IS NULL
+                  AND ($9::text IS NULL OR r."currency" = $9)
                   AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
                   AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $7)::date BETWEEN $3::date AND $4::date), 0)
             )::bigint AS "current_net_minor",
             (
               COALESCE((SELECT SUM(p."amount_minor") FROM "payments" p
                 WHERE p."gym_id" = $1::uuid AND p."branch_id" = b."id" AND p."deleted_at" IS NULL
+                  AND ($9::text IS NULL OR p."currency" = $9)
                   AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                   AND (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $7)::date BETWEEN $5::date AND $6::date), 0)
               - COALESCE((SELECT SUM(r."amount_minor") FROM "payment_refunds" r
                 WHERE r."gym_id" = $1::uuid AND r."branch_id" = b."id" AND r."deleted_at" IS NULL
+                  AND ($9::text IS NULL OR r."currency" = $9)
                   AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
                   AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $7)::date BETWEEN $5::date AND $6::date), 0)
             )::bigint AS "previous_net_minor",
@@ -205,6 +248,7 @@ export class AdminDashboardOverviewFinanceRepository {
           window.prevEndDate,
           window.timezone,
           DASHBOARD_LIMITS.DEFAULT_LIST_LIMIT,
+          currency ?? null,
         ]),
       );
       return rows.map((r) => ({

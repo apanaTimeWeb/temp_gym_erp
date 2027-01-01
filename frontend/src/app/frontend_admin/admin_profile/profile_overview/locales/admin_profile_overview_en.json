@@ -42,7 +42,9 @@
       "nameTooLong": "Name must be 100 characters or fewer.",
       "phoneInvalid": "Enter a valid phone number.",
       "passwordMinLength": "Password must contain at least eight characters.",
-      "passwordMismatch": "The new passwords do not match."
+      "passwordPolicy": "Password must be 8–128 characters and include uppercase, lowercase, number, and special character.",
+      "passwordMismatch": "The new passwords do not match.",
+      "passwordUnchanged": "New password must be different from your current password."
     },
     "loading_page": "Loading profile...",
     "section_error_title": "Unable to display this section",

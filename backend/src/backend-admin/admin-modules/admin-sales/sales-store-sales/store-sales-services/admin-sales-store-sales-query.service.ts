@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only query service for GET /api/v1/admin/sales/store-{orders,summary} with Redis cache & RAG.
 // FLOW: QueryController -> QueryService -> RedisCacheService -> ReadRepository -> Mapper/RAG.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -65,10 +67,11 @@ export class AdminSalesStoreSalesQueryService {
       if (branchId) {
         if (!(await this.readRepo.existsBranch(gymId, branchId))) throw new SalesStoreBranchNotFoundException();
       }
+      const searchHash = createHash('sha256').update(query.search?.trim().toLowerCase() ?? '').digest('hex').slice(0, 16);
       const cacheKey = this.redisCache.buildKey(
         SALES_STORE_CACHE.NAMESPACE,
         gymId,
-        `orders:${branchId ?? 'ALL'}:${window.range}:${window.startDate}:${window.endDate}:p${page}:l${limit}:${query.search?.trim().toLowerCase() ?? ''}`,
+        `orders:${branchId ?? 'ALL'}:${window.range}:${window.startDate}:${window.endDate}:p${page}:l${limit}:${searchHash}`,
       );
       const cached = await this.redisCache.get<SalesStoreOrdersResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;
@@ -98,10 +101,11 @@ export class AdminSalesStoreSalesQueryService {
       if (branchId) {
         if (!(await this.readRepo.existsBranch(gymId, branchId))) throw new SalesStoreBranchNotFoundException();
       }
+      const searchHash = createHash('sha256').update(query.search?.trim().toLowerCase() ?? '').digest('hex').slice(0, 16);
       const cacheKey = this.redisCache.buildKey(
         SALES_STORE_CACHE.NAMESPACE,
         gymId,
-        `summary:${branchId ?? 'ALL'}:${window.range}:${window.startDate}:${window.endDate}:${query.search?.trim().toLowerCase() ?? ''}`,
+        `summary:${branchId ?? 'ALL'}:${window.range}:${window.startDate}:${window.endDate}:${searchHash}`,
       );
       const cached = await this.redisCache.get<SalesStoreSummaryResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;

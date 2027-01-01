@@ -33,6 +33,7 @@ export function toPayrollWire(row: PayrollRawRow): PayrollWire {
     pendingAmount: toNonNegInt(row.pending_minor),
     currency: row.currency || 'INR',
     status: row.status,
+    ...(row.payment_mode ? { paymentMode: row.payment_mode } : {}),
     ...(row.paid_at ? { paidAt: toIso(row.paid_at) } : {}),
     ...(row.notes ? { notes: row.notes } : {}),
     deductions: { ...ZERO_DEDUCTIONS },

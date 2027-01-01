@@ -27,6 +27,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-domain/manager-staff-directory.domain';
 import {
   StaffDirDuplicateEmailException,
+  StaffDirEmptyUpdateException,
   StaffDirInvalidIdException,
   StaffDirInvalidPhoneException,
   StaffDirNotFoundException,
@@ -164,7 +165,6 @@ export class ManagerStaffDirectoryOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: `PATCH /api/v1/manager/hr/staff/${id}`, idempotencyKey, payload: redactedPayload },
       async () => {
         try {
-          await this.assertStaffQuotaAvailable(gymId);
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new StaffDirNotFoundException();
@@ -189,6 +189,7 @@ export class ManagerStaffDirectoryOrchestratorService {
             if (dto.panNumber?.trim()) patch.pan_encrypted = this.encryption.encrypt(dto.panNumber.trim());
             if (dto.bankAccountNumber?.trim()) patch.bank_account_encrypted = this.encryption.encrypt(dto.bankAccountNumber.trim());
             if (dto.upiId?.trim()) patch.upi_id_encrypted = this.encryption.encrypt(dto.upiId.trim());
+            if (Object.keys(patch).length === 0) throw new StaffDirEmptyUpdateException();
             const ok = await this.writeRepo.updateStaffFields(session.manager, gymId, branchId, id, patch);
             if (!ok) throw new StaffDirNotFoundException();
             await this.writeRepo.recordEventAndAudit(session.manager, {

@@ -63,4 +63,35 @@ describe('useManagerAttendanceTrackingQrScannerLogic co-located hook contract', 
       expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),
     );
   });
+
+  it('refuses ambiguous duplicate-name matches and blocks check-in for BANNED members (BUG-0432/0433)', async () => {
+    vi.spyOn(ManagerAttendanceTrackingApi, 'fetchAttendanceMembers').mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: crypto.randomUUID(),
+      data: {
+        members: [
+          { id: '11111111-1111-4111-8111-111111111111', name: 'Rahul Sharma', phone: '••••••1111', status: 'ACTIVE' },
+          { id: '22222222-2222-4222-8222-222222222222', name: 'Rahul Sharma', phone: '••••••2222', status: 'ACTIVE' },
+        ],
+      },
+    });
+    const { result } = renderHook(() => useManagerAttendanceTrackingQrScannerLogic());
+    await act(() => result.current.resolveMember('Rahul Sharma'));
+    expect(result.current.currentMember).toBeNull();
+    expect(result.current.status).toBe('IDLE');
+
+    const bannedId = '44444444-4444-4444-8444-444444444444';
+    vi.spyOn(ManagerAttendanceTrackingApi, 'fetchAttendanceMembers').mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: crypto.randomUUID(),
+      data: { members: [{ id: bannedId, name: 'Banned User', phone: '••••••4444', status: 'BANNED' }] },
+    });
+    const markSpy = vi.spyOn(ManagerAttendanceTrackingApi, 'markAttendance');
+    await act(() => result.current.resolveMember(bannedId));
+    expect(result.current.currentMember?.status).toBe('BANNED');
+    await act(() => result.current.handleCheckIn());
+    expect(markSpy).not.toHaveBeenCalled();
+  });
 });

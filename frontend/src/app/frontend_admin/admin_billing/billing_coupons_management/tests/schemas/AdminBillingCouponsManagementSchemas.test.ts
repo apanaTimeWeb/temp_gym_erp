@@ -79,6 +79,8 @@ describe('Coupons calendar and money schemas', () => {
     }).success).toBe(false);
     expect(couponFormSchema.safeParse({ ...validForm, description: 'x'.repeat(301) }).success).toBe(false);
     expect(couponFormSchema.safeParse({ ...validForm, type: 'percentage', value: '150' }).success).toBe(false);
+    expect(couponFormSchema.safeParse({ ...validForm, type: 'percentage', value: '12.5' }).success).toBe(false);
+    expect(couponFormSchema.safeParse({ ...validForm, type: 'flat', value: '12.50' }).success).toBe(true);
     expect(couponFormSchema.safeParse({ ...validForm, usageLimit: '1000001' }).success).toBe(false);
   });
 });

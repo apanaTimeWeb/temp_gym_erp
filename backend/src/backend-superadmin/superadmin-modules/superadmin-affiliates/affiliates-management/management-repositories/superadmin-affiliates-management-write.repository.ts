@@ -139,6 +139,16 @@ export class SuperadminAffiliatesManagementWriteRepository {
     manager: EntityManager,
     input: AuditMeta & { id: string; status: AffiliateWireStatus },
   ): Promise<RawPlatformAffiliateRow> {
+    const lockRaw: unknown = await manager.query(
+      `SELECT ${AFFILIATE_RETURNING_COLUMNS} FROM "platform_affiliates" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
+      [input.id],
+    );
+    const existing = extractReturningRows<RawPlatformAffiliateRow>(lockRaw)[0];
+    if (!existing) throw new SuperadminAffiliateNotFoundException();
+    if (existing.status === input.status) {
+      return existing;
+    }
+
     const now = new Date();
     const raw: unknown = await manager.query(
       `UPDATE "platform_affiliates" SET "status" = $2::plat_aff_status_enum, "updated_at" = $3 WHERE "id" = $1 AND "deleted_at" IS NULL RETURNING ${AFFILIATE_RETURNING_COLUMNS}`,

@@ -37,15 +37,68 @@ export function parseSessionTime(value: string): { hours: number; minutes: numbe
   return { hours, minutes };
 }
 
-/** Combines calendar YYYY-MM-DD and time string into UTC Date. */
-export function buildScheduledAtUtc(date: string, time: string): Date {
+/** Computes UTC offset in minutes for an IANA timezone at a given UTC instant. */
+function getTimezoneOffsetMinutes(utcDate: Date, timezone: string): number {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const parts = dtf.formatToParts(utcDate);
+  const map: Record<string, number> = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = Number(p.value);
+  }
+  const hr = map.hour === 24 ? 0 : (map.hour ?? 0);
+  const asUtcMs = Date.UTC(map.year ?? 1970, (map.month ?? 1) - 1, map.day ?? 1, hr, map.minute ?? 0, map.second ?? 0);
+  return Math.round((asUtcMs - utcDate.getTime()) / 60_000);
+}
+
+/** Combines calendar YYYY-MM-DD and local wall-clock time in tenant timezone into UTC Date. */
+export function buildScheduledAtUtc(date: string, time: string, timezone: string = 'Asia/Kolkata'): Date {
   if (!isValidSessionDate(date)) throw new TrainerSessionInvalidDatetimeException();
   const { hours, minutes } = parseSessionTime(time);
   const hh = String(hours).padStart(2, '0');
   const mm = String(minutes).padStart(2, '0');
-  const parsed = new Date(`${date}T${hh}:${mm}:00.000Z`);
-  if (Number.isNaN(parsed.getTime())) throw new TrainerSessionInvalidDatetimeException();
-  return parsed;
+  const naiveUtc = new Date(`${date}T${hh}:${mm}:00.000Z`);
+  if (Number.isNaN(naiveUtc.getTime())) throw new TrainerSessionInvalidDatetimeException();
+  const offsetMin = getTimezoneOffsetMinutes(naiveUtc, timezone);
+  const adjusted = new Date(naiveUtc.getTime() - offsetMin * 60_000);
+  const verifyOffset = getTimezoneOffsetMinutes(adjusted, timezone);
+  return verifyOffset === offsetMin ? adjusted : new Date(naiveUtc.getTime() - verifyOffset * 60_000);
+}
+
+/** Formats a UTC instant back into tenant-timezone civil YYYY-MM-DD and HH:mm wall-clock strings. */
+export function formatInstantInSessionTimezone(
+  value: Date | string,
+  timezone: string = 'Asia/Kolkata',
+): { sessionDate: string; time: string } {
+  const dt = value instanceof Date ? value : new Date(value);
+  const safe = Number.isNaN(dt.getTime()) ? new Date() : dt;
+  const dtf = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const parts = dtf.formatToParts(safe);
+  const map: Record<string, string> = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = p.value;
+  }
+  const hh = map.hour === '24' ? '00' : (map.hour ?? '00');
+  return {
+    sessionDate: `${map.year ?? '1970'}-${map.month ?? '01'}-${map.day ?? '01'}`,
+    time: `${hh}:${map.minute ?? '00'}`,
+  };
 }
 
 /** Parses FE duration labels ('30m', '45 min', etc.) into integer minutes. */

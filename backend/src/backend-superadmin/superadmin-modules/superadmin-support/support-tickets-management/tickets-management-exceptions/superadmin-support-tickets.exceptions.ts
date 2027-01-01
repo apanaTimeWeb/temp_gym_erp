@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Domain exceptions with 3-part error codes and i18n messageKeys for support tickets (Rules 6, 9, 64, 107).
 // FLOW: Controllers/Services -> ValidationExceptionFilter -> canonical ApiFailure envelope.
 
-import { HttpStatus, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, HttpStatus, NotFoundException, UnauthorizedException } from '@nestjs/common';
 
 import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 
@@ -42,6 +42,19 @@ export class SuperadminSupportAssigneeNotFoundException extends NotFoundExceptio
       error: ERROR_CATEGORIES.NOT_FOUND,
       errorCode: SUPERADMIN_SUPPORT_ERROR_CODES.ASSIGNEE_NOT_FOUND,
       statusCode: HttpStatus.NOT_FOUND,
+    });
+  }
+}
+
+/** Raised when an update payload is empty or contains blank sanitized fields. */
+export class SuperadminSupportInvalidPayloadException extends BadRequestException {
+  constructor(message = 'At least one valid field is required to update the ticket.') {
+    super({
+      message,
+      messageKey: 'errors.support_tickets.invalidPayload',
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: SUPERADMIN_SUPPORT_ERROR_CODES.INVALID_PAYLOAD,
+      statusCode: HttpStatus.BAD_REQUEST,
     });
   }
 }

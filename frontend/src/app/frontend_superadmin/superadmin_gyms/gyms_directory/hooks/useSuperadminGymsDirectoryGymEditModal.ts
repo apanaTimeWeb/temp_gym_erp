@@ -89,7 +89,20 @@ export function useSuperadminGymsDirectoryGymEditModal() {
     const editMutation = useMutation({
         mutationFn: async ({ data, idempotencyKey }: { data: GymEditFormValues; idempotencyKey: string }) => {
             if (!selectedGym) throw new Error(t('ui.action_failed_retry'));
-            const response = await gymsApi.updateGym(selectedGym.id, data, idempotencyKey);
+            const payload: Record<string, unknown> = {
+                gymName: data.name.trim(),
+                ownerName: data.ownerName.trim(),
+                phone: data.phone.trim(),
+                planId: data.plan,
+            };
+            if (data.adminEmail?.trim()) payload.adminEmail = data.adminEmail.trim().toLowerCase();
+            if (data.temporaryPassword?.trim()) payload.temporaryPassword = data.temporaryPassword.trim();
+            if (data.address?.trim()) payload.address = data.address.trim();
+            if (data.city?.trim()) payload.city = data.city.trim();
+            if (data.state?.trim()) payload.state = data.state.trim();
+            if (data.postalCode?.trim()) payload.postalCode = data.postalCode.trim();
+            if (data.gstNumber?.trim()) payload.gstNumber = data.gstNumber.trim();
+            const response = await gymsApi.updateGym(selectedGym.id, payload, idempotencyKey);
             if (!response.success) throw createSuperadminGymsDirectoryFormApiError(response, t('ui.action_failed_retry'));
             return response;
         },

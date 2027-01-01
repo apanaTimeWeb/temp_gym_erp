@@ -2,7 +2,9 @@
 // FLOW: Controllers -> SuperadminGymsOrchestratorService -> LifecycleService / ReadRepo / IdempotencyService / UnitOfWork / WriteRepo.
 // ARCHITECTURE-EXCEPTION: Rule 75 [cohesive gym directory + quota guard orchestrator within 1.5x cap] [2027-06-30]
 
-import { ConflictException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+
+import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
@@ -149,7 +151,11 @@ export class SuperadminGymsOrchestratorService {
         tenantScope: 'PLATFORM_SCOPED',
         endpoint: 'POST /api/v1/superadmin/gyms',
         idempotencyKey,
-        payload: { ...dto, aadharNumber: dto.aadharNumber ? '[REDACTED]' : undefined },
+        payload: {
+          ...dto,
+          aadharNumber: dto.aadharNumber ? '[REDACTED]' : undefined,
+          temporaryPassword: dto.temporaryPassword ? '[REDACTED]' : undefined,
+        },
       },
       async () => {
         if (await this.readRepo.existsByUniqueIdentifiers(slug, dbName)) {
@@ -158,9 +164,20 @@ export class SuperadminGymsOrchestratorService {
           );
         }
         const persistenceInput = this.lifecycle.buildCreateInput(dto, slug, dbName);
+        const ownerPasswordHash = dto.temporaryPassword
+          ? await this.lifecycle.hashTemporaryPassword(dto.temporaryPassword)
+          : null;
         try {
           const created = await this.unitOfWork.execute(dataSource, async (session) => {
             const gym = await this.writeRepo.createGym(session.manager, persistenceInput);
+            if (ownerPasswordHash) {
+              await this.writeRepo.createOwnerAdminAccount(session.manager, {
+                gymId: gym.id,
+                email: persistenceInput.ownerEmail,
+                fullName: persistenceInput.ownerName,
+                passwordHash: ownerPasswordHash,
+              });
+            }
             await this.writeRepo.appendLifecycleEvent(session.manager, {
               gymId: gym.id,
               eventType: 'PROVISIONED',
@@ -177,7 +194,13 @@ export class SuperadminGymsOrchestratorService {
               actorId: actor.userId,
               actorRole: actor.role,
               correlationId: requestId,
-              payload: { gymId: gym.id, code: gym.code, slug: gym.slug, dbName: gym.dbName },
+              payload: {
+                gymId: gym.id,
+                code: gym.code,
+                slug: gym.slug,
+                dbName: gym.dbName,
+                ownerAccountProvisioned: Boolean(ownerPasswordHash),
+              },
             });
             return gym;
           });
@@ -210,20 +233,61 @@ export class SuperadminGymsOrchestratorService {
     if (!existing) throw new SuperadminGymNotFoundException(gymId);
 
     const patch = this.lifecycle.buildUpdatePatch(dto);
+    const hasPasswordReset = Boolean(dto.temporaryPassword?.trim());
+    if (Object.keys(patch).length === 0 && !hasPasswordReset) {
+      throw new BadRequestException({
+        message: 'At least one mutable gym field must be provided.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'VALIDATION.DTO.FAILED',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
     const dataSource = await this.masterDb.getDataSource();
     if (dto.planId !== undefined) {
       await this.assertPlanQuotaFitsTenantUsage(dataSource, existing, dto.planId);
     }
+    const passwordHash = hasPasswordReset
+      ? await this.lifecycle.hashTemporaryPassword(dto.temporaryPassword!.trim())
+      : null;
     const updated = await this.unitOfWork.execute(dataSource, async (session) => {
-      const row = await this.writeRepo.updateGymFields(session.manager, gymId, patch);
+      if (passwordHash) {
+        const ownerUserId = await this.writeRepo.resetOwnerAdminPassword(
+          session.manager,
+          gymId,
+          passwordHash,
+        );
+        if (!ownerUserId) {
+          throw new NotFoundException({
+            message: 'No active owner ADMIN account exists for this gym to reset the password.',
+            error: 'NOT_FOUND',
+            errorCode: 'GYMS.OWNER_USER.NOT_FOUND',
+            statusCode: HttpStatus.NOT_FOUND,
+          });
+        }
+      }
+      if (dto.planExpiresAt !== undefined) {
+        await this.writeRepo.updateActiveSubscriptionExpiry(
+          session.manager,
+          gymId,
+          new Date(dto.planExpiresAt),
+        );
+      }
+      const row =
+        Object.keys(patch).length > 0
+          ? await this.writeRepo.updateGymFields(session.manager, gymId, patch)
+          : existing;
       if (!row) throw new SuperadminGymNotFoundException(gymId);
+      const changedFields = [
+        ...Object.keys(patch),
+        ...(passwordHash ? ['ownerPasswordReset'] : []),
+      ];
       await this.writeRepo.appendLifecycleEvent(session.manager, {
         gymId,
         eventType: 'DETAILS_UPDATED',
         fromValue: existing.gymName,
         toValue: row.gymName,
         reason: null,
-        note: null,
+        note: passwordHash ? 'ownerPasswordReset=true' : null,
         actorId: actor.userId,
         actorName: actor.role,
       });
@@ -233,7 +297,7 @@ export class SuperadminGymsOrchestratorService {
         actorId: actor.userId,
         actorRole: actor.role,
         correlationId: requestId,
-        payload: { gymId, fields: Object.keys(patch) },
+        payload: { gymId, fields: changedFields },
       });
       return row;
     });
@@ -263,6 +327,9 @@ export class SuperadminGymsOrchestratorService {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();
+    const contentDigest = createHash('sha256')
+      .update(`${dto.subject}\u0000${dto.message}`, 'utf8')
+      .digest('hex');
     return this.idempotency.executeOnce(
       {
         dataSource,
@@ -270,7 +337,12 @@ export class SuperadminGymsOrchestratorService {
         tenantScope: 'PLATFORM_SCOPED',
         endpoint: `POST /api/v1/superadmin/gyms/${gymId}/email`,
         idempotencyKey,
-        payload: { gymId, subjectLength: dto.subject.length, messageLength: dto.message.length },
+        payload: {
+          gymId,
+          subjectLength: dto.subject.length,
+          messageLength: dto.message.length,
+          contentDigest,
+        },
       },
       async () => {
         const existing = await this.readRepo.findActiveById(gymId);
@@ -314,7 +386,8 @@ export class SuperadminGymsOrchestratorService {
 
     const dataSource = await this.masterDb.getDataSource();
     await this.unitOfWork.execute(dataSource, async (session) => {
-      await this.writeRepo.softDeleteGym(session.manager, gymId);
+      const deleted = await this.writeRepo.softDeleteGym(session.manager, gymId);
+      if (!deleted) throw new SuperadminGymNotFoundException(gymId);
       await this.writeRepo.appendLifecycleEvent(session.manager, {
         gymId,
         eventType: 'DELETED',

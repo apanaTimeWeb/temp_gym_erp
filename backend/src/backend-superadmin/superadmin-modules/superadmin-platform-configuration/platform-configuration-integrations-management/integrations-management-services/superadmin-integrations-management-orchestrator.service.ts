@@ -11,6 +11,7 @@ import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.servic
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import {
+  INTEGRATIONS_MANAGEMENT_LIMITS,
   REDACTED_ONE_TIME_SECRET,
   SUPERADMIN_INTEGRATIONS_EVENTS,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-constants/superadmin-integrations-management.constants';
@@ -21,6 +22,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-domain/superadmin-integrations-management.domain';
 import {
   SuperadminIntegrationDuplicateKeyException,
+  SuperadminIntegrationInvalidLabelException,
   SuperadminIntegrationInvalidTenantException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-exceptions/superadmin-integrations-management.exceptions';
 import { SuperadminIntegrationsManagementReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-repositories/superadmin-integrations-management-read.repository';
@@ -52,7 +54,10 @@ export class SuperadminIntegrationsManagementOrchestratorService {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();
-    const cleanLabel = sanitizePlainText(dto.label);
+    const cleanLabel = sanitizePlainText(dto.label).trim();
+    if (cleanLabel.length < INTEGRATIONS_MANAGEMENT_LIMITS.MIN_LABEL_LENGTH) {
+      throw new SuperadminIntegrationInvalidLabelException();
+    }
     const scopes = normalizeKeyScopes(dto.scopes);
 
     // Ephemeral in-memory variable so idempotency_keys.response_body stores redacted sentinel only (Rule 52).

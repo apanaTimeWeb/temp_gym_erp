@@ -50,6 +50,19 @@ export class ManagerPtAssignmentsAnalyticsRepository {
       const rawTz = tzRows[0]?.business_timezone;
       const tz = rawTz && isValidIanaTimezone(rawTz) ? rawTz : DEFAULT_TIMEZONE;
 
+      const currencyRows: Array<{ currency: string; revenue_minor: string; transaction_count: number }> = await runner.query(
+        `SELECT "currency",
+                COALESCE(SUM("amount_paid_minor"), 0)::text AS "revenue_minor",
+                COUNT(*)::int AS "transaction_count"
+         FROM "pt_assignments"
+         WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "deleted_at" IS NULL
+           AND date_trunc('month', "created_at" AT TIME ZONE $3) = date_trunc('month', now() AT TIME ZONE $3)
+           AND "status" <> 'CANCELLED'::pt_assignments_status_enum
+         GROUP BY "currency"
+         ORDER BY SUM("amount_paid_minor") DESC, "currency" ASC`,
+        [gymId, branchId, tz],
+      );
+      const activeCurrency = currencyRows[0]?.currency?.trim() || PT_DEFAULT_CURRENCY;
       const assignRows: Array<{ active_count: string; expiring_count: string; monthly_rev_minor: string }> = await runner.query(
         `SELECT
            COUNT(*) FILTER (WHERE "status" = 'ACTIVE'::pt_assignments_status_enum)::text AS "active_count",
@@ -61,13 +74,14 @@ export class ManagerPtAssignmentsAnalyticsRepository {
            )::text AS "expiring_count",
            COALESCE(
              SUM("amount_paid_minor") FILTER (
-               WHERE date_trunc('month', "created_at" AT TIME ZONE $4) = date_trunc('month', now() AT TIME ZONE $4)
+               WHERE "currency" = $5
+                 AND date_trunc('month', "created_at" AT TIME ZONE $4) = date_trunc('month', now() AT TIME ZONE $4)
                  AND "status" <> 'CANCELLED'::pt_assignments_status_enum
              ), 0
            )::text AS "monthly_rev_minor"
          FROM "pt_assignments"
          WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "deleted_at" IS NULL`,
-        [gymId, branchId, PT_ASSIGNMENT_LIMITS.EXPIRING_SOON_DAYS, tz],
+        [gymId, branchId, PT_ASSIGNMENT_LIMITS.EXPIRING_SOON_DAYS, tz, activeCurrency],
       );
       const sessRows: Array<{ today_count: string }> = await runner.query(
         `SELECT COUNT(*)::text AS "today_count"
@@ -83,7 +97,13 @@ export class ManagerPtAssignmentsAnalyticsRepository {
         sessionsScheduledToday: Number(sessRows[0]?.today_count ?? 0),
         packagesExpiringSoon: Number(a?.expiring_count ?? 0),
         monthlyPtRevenue: Number(a?.monthly_rev_minor ?? 0),
-        currency: PT_DEFAULT_CURRENCY,
+        currency: activeCurrency,
+        hasMixedCurrencies: currencyRows.length > 1,
+        currencyTotals: currencyRows.map((c) => ({
+          currency: String(c.currency),
+          revenueMinor: String(c.revenue_minor ?? '0'),
+          transactionCount: Number(c.transaction_count ?? 0),
+        })),
       };
     });
   }

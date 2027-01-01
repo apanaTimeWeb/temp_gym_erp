@@ -17,6 +17,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-domain/superadmin-release-notes.domain';
 import {
   SuperadminReleaseNoteDuplicateVersionException,
+  SuperadminReleaseNoteInvalidPayloadException,
   SuperadminReleaseNoteNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-exceptions/superadmin-release-notes.exceptions';
 import { SuperadminReleaseNotesMapper } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-mappers/superadmin-release-notes.mapper';
@@ -59,9 +60,14 @@ export class SuperadminReleaseNotesOrchestratorService {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();
-    const version = sanitizePlainText(dto.version);
-    const title = sanitizePlainText(dto.title);
-    const content = sanitizePlainText(dto.content);
+    const version = sanitizePlainText(dto.version).trim();
+    const title = sanitizePlainText(dto.title).trim();
+    const content = sanitizePlainText(dto.content).trim();
+    if (!version || !title || !content) {
+      throw new SuperadminReleaseNoteInvalidPayloadException(
+        'Release note version, title, and content cannot be blank.',
+      );
+    }
     const publishedAt = resolvePublishedAt(dto.isPublished, dto.date);
 
     return this.idempotency.executeOnce(
@@ -127,9 +133,30 @@ export class SuperadminReleaseNotesOrchestratorService {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const dataSource = await this.masterDb.getDataSource();
-    const nextVersion = dto.version !== undefined ? sanitizePlainText(dto.version) : undefined;
-    const nextTitle = dto.title !== undefined ? sanitizePlainText(dto.title) : undefined;
-    const nextBody = dto.content !== undefined ? sanitizePlainText(dto.content) : undefined;
+    const nextVersion =
+      dto.version !== undefined ? sanitizePlainText(dto.version).trim() : undefined;
+    const nextTitle = dto.title !== undefined ? sanitizePlainText(dto.title).trim() : undefined;
+    const nextBody = dto.content !== undefined ? sanitizePlainText(dto.content).trim() : undefined;
+    const hasUpdateField =
+      dto.version !== undefined ||
+      dto.title !== undefined ||
+      dto.content !== undefined ||
+      dto.date !== undefined ||
+      dto.isPublished !== undefined;
+    if (!hasUpdateField) {
+      throw new SuperadminReleaseNoteInvalidPayloadException(
+        'At least one release note field must be provided to update.',
+      );
+    }
+    if (
+      (nextVersion !== undefined && !nextVersion) ||
+      (nextTitle !== undefined && !nextTitle) ||
+      (nextBody !== undefined && !nextBody)
+    ) {
+      throw new SuperadminReleaseNoteInvalidPayloadException(
+        'Release note version, title, and content cannot be blank.',
+      );
+    }
 
     return this.idempotency.executeOnce(
       {

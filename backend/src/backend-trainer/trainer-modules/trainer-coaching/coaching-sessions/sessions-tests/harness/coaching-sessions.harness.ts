@@ -55,6 +55,7 @@ export async function createSessionsHarness(): Promise<SessionsHarness> {
     insertSession: jest.fn(),
     updateSession: jest.fn(),
     updateSessionStatus: jest.fn(),
+    decrementActivePtAssignment: jest.fn().mockResolvedValue(null),
     cancelSession: jest.fn(),
     recordEventAndAudit: jest.fn(),
   } as unknown as jest.Mocked<TrainerSessionWriteRepository>;

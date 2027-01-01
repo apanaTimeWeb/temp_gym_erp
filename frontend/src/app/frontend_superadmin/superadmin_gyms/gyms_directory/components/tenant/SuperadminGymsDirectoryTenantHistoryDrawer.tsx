@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X, History, Building2, CreditCard } from 'lucide-react';
 import { usePlans } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import CopyButton from '@/components/ui/CopyButton';
@@ -74,7 +75,7 @@ function TenantHistoryDrawerContent({
   );
   const mrr = getMrr(tenant, plans);
 
-  return (
+  const content = (
     <div
       className="fixed inset-0 z-50 overflow-hidden bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
       role="dialog"
@@ -83,7 +84,7 @@ function TenantHistoryDrawerContent({
       ref={drawerRef}
     >
       <div className="absolute inset-y-0 end-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-xl bg-card border-s border-border shadow-dialog flex flex-col motion-safe:animate-in motion-safe:slide-in-from-right duration-200">
+        <div className="w-screen max-w-xl bg-overlay border-s border-border shadow-dialog flex flex-col motion-safe:animate-in motion-safe:slide-in-from-right duration-200">
           {/* Header */}
           <div className="p-6 border-b border-border bg-page flex items-start justify-between shrink-0">
             <div>
@@ -185,6 +186,8 @@ function TenantHistoryDrawerContent({
       </div>
     </div>
   );
+  if (typeof document === 'undefined') return null;
+  return createPortal(content, document.body);
 }
 
 export function SuperadminGymsDirectoryTenantHistoryDrawer({

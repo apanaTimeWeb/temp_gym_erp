@@ -6,6 +6,8 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import {
   MANAGER_EXPENSE_BOUNDS,
   MANAGER_EXPENSE_FE_PAYMENT_MODES,
@@ -17,6 +19,9 @@ const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const trimString = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
+const sanitizeAndTrim = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value).trim() : value;
+
 const trimEmptyToNull = ({ value }: { value: unknown }): unknown => {
   if (value === null) return null;
   if (typeof value !== 'string') return value;
@@ -27,14 +32,14 @@ const trimEmptyToNull = ({ value }: { value: unknown }): unknown => {
 /** Create DTO enforcing integer minor-unit money, calendar date, and DB column length parity. */
 export class CreateManagerExpenseDto {
   @ApiProperty({ minLength: MANAGER_EXPENSE_BOUNDS.TITLE_MIN, maxLength: MANAGER_EXPENSE_BOUNDS.TITLE_MAX })
-  @Transform(trimString)
+  @Transform(sanitizeAndTrim)
   @IsString()
   @MinLength(MANAGER_EXPENSE_BOUNDS.TITLE_MIN)
   @MaxLength(MANAGER_EXPENSE_BOUNDS.TITLE_MAX)
   title!: string;
 
   @ApiProperty({ minLength: MANAGER_EXPENSE_BOUNDS.CATEGORY_MIN, maxLength: MANAGER_EXPENSE_BOUNDS.CATEGORY_MAX })
-  @Transform(trimString)
+  @Transform(sanitizeAndTrim)
   @IsString()
   @MinLength(MANAGER_EXPENSE_BOUNDS.CATEGORY_MIN)
   @MaxLength(MANAGER_EXPENSE_BOUNDS.CATEGORY_MAX)

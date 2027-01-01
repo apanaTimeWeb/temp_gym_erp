@@ -62,7 +62,7 @@ export class MemberAttendanceReadRepository {
       `SELECT s."id", s."primary_branch_id", b."timezone" AS "branch_timezone"
        FROM "staff" s
        LEFT JOIN "branches" b ON b."id" = s."primary_branch_id" AND b."gym_id" = s."gym_id" AND b."deleted_at" IS NULL
-       WHERE s."gym_id" = $1::uuid AND s."user_id" = $2::uuid AND s."deleted_at" IS NULL LIMIT 1`,
+       WHERE s."gym_id" = $1::uuid AND s."user_id" = $2::uuid AND s."status" = 'ACTIVE' AND s."deleted_at" IS NULL LIMIT 1`,
       [gymId, userId],
     )) as RawMemberAttendanceStaffRow[];
     return rows[0] ?? null;
@@ -139,14 +139,22 @@ export class MemberAttendanceReadRepository {
     )) as RawMemberAttendanceMemberRow[];
   }
 
-  /** Looks up a member inside gym/branch and verifies PT assignment ownership. */
+  /** Looks up a member inside gym/branch and verifies PT assignment ownership and global/branch blacklist status. */
   async findMemberForMarking(gymId: string, branchId: string | null, ownStaffId: string, memberId: string): Promise<RawMemberAttendanceMemberRow | null> {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const params: unknown[] = [gymId, ownStaffId, memberId];
     const branchClause = branchId ? `AND m."branch_id" = $4::uuid` : '';
+    const blacklistBranchExpr = branchId ? `$4::uuid` : `m."branch_id"`;
+    const blacklistBranchTextExpr = branchId ? `$4::text` : `m."branch_id"::text`;
     if (branchId) params.push(branchId);
     const rows = (await ds.manager.query(
       `SELECT m."id", m."branch_id", m."full_name", m."phone", m."status"::text AS "status",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = ${blacklistBranchExpr} OR b."assigned_branch_ids" @> jsonb_build_array(${blacklistBranchTextExpr}))
+              )) AS "is_blacklisted",
               EXISTS (SELECT 1 FROM "pt_assignments" pa WHERE pa."gym_id" = m."gym_id" AND pa."member_id" = m."id" AND pa."trainer_staff_id" = $2::uuid AND pa."status" = 'ACTIVE' AND pa."remaining_sessions" > 0 AND pa."deleted_at" IS NULL) AS "is_assigned"
        FROM "members" m WHERE m."gym_id" = $1::uuid AND m."id" = $3::uuid AND m."deleted_at" IS NULL ${branchClause} LIMIT 1`,
       params,

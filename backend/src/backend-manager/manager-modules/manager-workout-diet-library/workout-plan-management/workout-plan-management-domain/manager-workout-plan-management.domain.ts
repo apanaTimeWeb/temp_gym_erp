@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Pure domain helpers for workout-plan normalization, schedule validation & PG error detection (Zero ORM imports).
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { WORKOUT_PLAN_LIMITS } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-constants/manager-workout-plan-management.constants';
 
 import type {
@@ -25,10 +26,10 @@ export function normalizeTags(raw: readonly string[] | undefined): string[] {
 function isValidExerciseEntry(raw: unknown): raw is WorkoutExerciseWire {
   if (!raw || typeof raw !== 'object') return false;
   const e = raw as Record<string, unknown>;
-  const validName = typeof e.name === 'string' && e.name.trim().length >= 1 && e.name.trim().length <= 120;
+  const validName = typeof e.name === 'string' && sanitizePlainText(e.name).length >= 1 && sanitizePlainText(e.name).length <= 120;
   const validSets = typeof e.sets === 'number' && Number.isInteger(e.sets) && e.sets >= 1 && e.sets <= 50;
   const validNumReps = typeof e.reps === 'number' && Number.isInteger(e.reps) && e.reps >= 1 && e.reps <= 1000;
-  const validStrReps = typeof e.reps === 'string' && e.reps.trim().length >= 1 && e.reps.trim().length <= 40;
+  const validStrReps = typeof e.reps === 'string' && sanitizePlainText(e.reps).length >= 1 && sanitizePlainText(e.reps).length <= 40;
   return validName && validSets && (validNumReps || validStrReps);
 }
 
@@ -44,7 +45,7 @@ export function isValidWorkoutDaysValue(value: unknown): value is number | Worko
     if (!item || typeof item !== 'object') return false;
     const d = item as Record<string, unknown>;
     const validDay = typeof d.day === 'number' && Number.isInteger(d.day) && d.day >= 1 && d.day <= WORKOUT_PLAN_LIMITS.DAYS_MAX;
-    const validFocus = typeof d.focus === 'string' && d.focus.trim().length >= 1 && d.focus.trim().length <= 120;
+    const validFocus = typeof d.focus === 'string' && sanitizePlainText(d.focus).length >= 1 && sanitizePlainText(d.focus).length <= 120;
     const validRest = typeof d.isRest === 'boolean';
     const validEx = d.exercises === undefined || (
       Array.isArray(d.exercises) &&
@@ -60,9 +61,9 @@ export function resolveDaysStorage(days: number | WorkoutDayWire[]): { daysCount
   if (Array.isArray(days)) {
     const cleanDays: WorkoutDayWire[] = days.map((d) => ({
       day: d.day,
-      focus: d.focus.trim(),
+      focus: sanitizePlainText(d.focus),
       isRest: d.isRest,
-      ...(d.exercises ? { exercises: d.exercises.map((e) => ({ name: e.name.trim(), sets: e.sets, reps: typeof e.reps === 'string' ? e.reps.trim() : e.reps })) } : {}),
+      ...(d.exercises ? { exercises: d.exercises.map((e) => ({ name: sanitizePlainText(e.name), sets: e.sets, reps: typeof e.reps === 'string' ? sanitizePlainText(e.reps) : e.reps })) } : {}),
     }));
     return { daysCount: cleanDays.length, planJson: { days: cleanDays } };
   }

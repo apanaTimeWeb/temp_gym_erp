@@ -118,16 +118,22 @@ export default function ManagerStorePointOfSalePosModal() {
  <ManagerStorePointOfSaleEmptyState message={t("COPY_NO_ITEMS_ADDED")} />
  )}
  {orderItems.map((i, mapIndex) => (
- <div key={i.productId} className="flex items-center justify-between p-2 bg-input rounded-lg border border-border">
- <div className="flex-1">
- <p className="text-xs font-medium text-text-primary">{i.name} {i.unit && <span className="text-text-secondary font-normal">({i.unit})</span>}</p>
- <p className="text-xs text-text-secondary">{ManagerStoreProductsFormatCurrency(i.price, ManagerEnvConfig.currencyCode, locale)}{t("COPY_EACH")}</p>
+ <div key={i.productId} className="flex flex-col gap-2 p-2.5 bg-input rounded-lg border border-border">
+ <div className="flex items-start justify-between gap-2">
+ <div className="min-w-0 flex-1">
+ <p className="text-xs font-medium text-text-primary break-words">{i.name} {i.unit && <span className="text-text-secondary font-normal">({i.unit})</span>}</p>
+ <p className="text-xs text-text-secondary">{ManagerStoreProductsFormatCurrency(i.price, ManagerEnvConfig.currencyCode, locale)} {t("COPY_EACH")}</p>
  </div>
- <div className="flex flex-wrap items-center gap-2">
+ <button className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-danger-text hover:text-danger-text cursor-pointer motion-safe:transition-colors" data-testid={`manager_store-store-managerstoreposmodal-button-remove-from-order-${mapIndex}`} type="button" aria-label={t("TEXT_REMOVE_FROM_ORDER", { value: i.name })}
+   onClick={() => removeFromOrder(i.productId)}
+ >
+   <X size={18} strokeWidth={2} aria-hidden="true"/>
+ </button>
+ </div>
+ <div className="flex items-center justify-between gap-2">
    <div className="flex items-center bg-overlay rounded border border-border">
      <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-primary-text cursor-pointer motion-safe:transition-colors" data-testid={`manager_store-store-managerstoreposmodal-button-decrease-quantity-for-${mapIndex}`} type="button" aria-label={t("TEXT_DECREASE_QTY", { value: i.name })}
        onClick={() => updateOrderQty(i.productId, i.qty - 1)}
-       
      >
        <Minus size={18} strokeWidth={2} aria-hidden="true"/>
      </button>
@@ -140,18 +146,11 @@ export default function ManagerStorePointOfSalePosModal() {
          }
        }}
        disabled={!products.find(p => p.id === i.productId) || i.qty >= (products.find(p => p.id === i.productId)?.stock || 0)}
-       
      >
        <Plus size={18} strokeWidth={2} aria-hidden="true"/>
      </button>
    </div>
-   <p className="text-xs font-bold text-text-primary w-16 text-end">{ManagerStoreProductsFormatCurrency(i.price * i.qty, ManagerEnvConfig.currencyCode, locale)}</p>
-   <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-danger-text hover:text-danger-text cursor-pointer motion-safe:transition-colors ms-1" data-testid={`manager_store-store-managerstoreposmodal-button-remove-from-order-${mapIndex}`} type="button" aria-label={t("TEXT_REMOVE_FROM_ORDER", { value: i.name })}
-     onClick={() => removeFromOrder(i.productId)} 
-     
-   >
-     <X size={18} strokeWidth={2} aria-hidden="true"/>
-   </button>
+   <p className="text-xs font-bold text-text-primary text-end">{ManagerStoreProductsFormatCurrency(i.price * i.qty, ManagerEnvConfig.currencyCode, locale)}</p>
  </div>
  </div>
  ))}

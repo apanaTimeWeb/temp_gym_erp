@@ -8,6 +8,8 @@
       "invalidBranchScope": "assignedGyms [\"all\"] ya bina \"all\" ke 1..50 unique branch UUIDs hone chahiye.",
       "invalidUsageLimit": "usageLimit maujooda usedCount ke barabar ya usse zyada hona chahiye.",
       "invalidCurrency": "Currency ek manya 3-akshar uppercase ISO-4217 code hona chahiye.",
+      "invalidCode": "Coupon code mein kam se kam 3 valid akshar hone chahiye.",
+      "invalidDescription": "Coupon description mein kam se kam 5 valid akshar hone chahiye.",
       "notFound": "Is gym ke liye coupon nahi mila.",
       "branchNotFound": "Chuni gayi ek ya zyada branches is gym mein nahi mili.",
       "duplicateCode": "Is code ka active coupon pehle se is gym mein maujood hai.",

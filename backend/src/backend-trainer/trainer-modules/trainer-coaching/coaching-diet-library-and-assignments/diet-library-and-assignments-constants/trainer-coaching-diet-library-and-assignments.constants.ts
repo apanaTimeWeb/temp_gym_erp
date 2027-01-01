@@ -32,6 +32,7 @@ export const TRAINER_DIET_ERROR_CODES = {
   PLAN_INACTIVE: 'TRAINER_DIET_PLANS.ITEM.INACTIVE',
   ALREADY_DELETION_REQUESTED: 'TRAINER_DIET_PLANS.ITEM.DELETION_ALREADY_REQUESTED',
   MEMBER_NOT_ASSIGNED: 'TRAINER_DIET_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED',
+  EMPTY_UPDATE: 'TRAINER_DIET_PLANS.PAYLOAD.EMPTY_UPDATE',
 } as const;
 
 /** Field length and pagination bounds aligned with PG diet_plans columns & FE Zod (Rule 3). */
@@ -68,6 +69,7 @@ export const TRAINER_DIET_MESSAGES = {
   PLAN_INACTIVE: 'Inactive diet plans cannot be assigned to members.',
   ALREADY_DELETION_REQUESTED: 'A deletion request is already pending for this diet plan.',
   MEMBER_NOT_ASSIGNED: 'This member is not assigned to the authenticated trainer.',
+  EMPTY_UPDATE: 'At least one field must be provided to update a diet plan.',
 } as const;
 
 /** Audit entity names recorded in immutable audit_logs (Rule 30). */

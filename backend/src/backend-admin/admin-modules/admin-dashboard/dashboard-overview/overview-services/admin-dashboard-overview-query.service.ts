@@ -59,12 +59,14 @@ export class AdminDashboardOverviewQueryService {
       let payload = cached.status === 'HIT' ? cached.value : null;
 
       if (!payload) {
-        const [counts, finance, trends, branches, activity] = await Promise.all([
+        const [counts, finance, activity] = await Promise.all([
           this.countsRepo.fetchOperationalCounts(gymId, window, branchId),
           this.financeRepo.fetchFinanceTotals(gymId, window, branchId),
-          this.financeRepo.fetchMonthlyTrends(gymId, window, branchId),
-          this.financeRepo.fetchBranchLeaderboard(gymId, window, branchId),
           this.activityRepo.fetchActivityBundle(gymId, window, branchId),
+        ]);
+        const [trends, branches] = await Promise.all([
+          this.financeRepo.fetchMonthlyTrends(gymId, window, branchId, finance.currency),
+          this.financeRepo.fetchBranchLeaderboard(gymId, window, branchId, finance.currency),
         ]);
         payload = {
           success: true,

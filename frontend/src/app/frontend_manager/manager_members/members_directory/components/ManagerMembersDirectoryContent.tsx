@@ -1,6 +1,5 @@
 // RESPONSIBILITY: Renders ManagerMembersDirectoryContent's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
-import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import dynamic from 'next/dynamic';
 
 import { useTranslations } from 'next-intl';
@@ -58,7 +57,7 @@ export function ManagerMembersDirectoryContent() {
         <ManagerMembersDirectoryAddPaymentModal />
 
         {msgModal?.open && (
-          <ManagerMembersDirectoryMessageModal data-testid="manager_members-managermemberscontent-managermembersmessagemodal-2" whatsappUrlBuilder={(phone, message) => `${MANAGER_MEMBERS_DIRECTORY_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/${phone}?text=${encodeURIComponent(message)}`} 
+          <ManagerMembersDirectoryMessageModal data-testid="manager_members-managermemberscontent-managermembersmessagemodal-2"
             open={msgModal.open}
             type={msgModal.type}
             recipient={msgModal.recipient}

@@ -37,6 +37,12 @@ export class ShiftInvalidTimeRangeException extends ManagerScheduleBaseException
   }
 }
 
+export class ShiftEmptyUpdateException extends ManagerScheduleBaseException {
+  constructor() {
+    super(HttpStatus.BAD_REQUEST, SHIFT_ERROR_CODES.EMPTY_UPDATE, SHIFT_I18N_KEYS.EMPTY_UPDATE, 'At least one field must be provided to update a shift.');
+  }
+}
+
 export class ShiftSelfSubstituteException extends ManagerScheduleBaseException {
   constructor() {
     super(HttpStatus.BAD_REQUEST, SHIFT_ERROR_CODES.SELF_SUBSTITUTE, SHIFT_I18N_KEYS.SELF_SUBSTITUTE, 'A trainer cannot substitute for themselves.');

@@ -42,6 +42,12 @@ export class CouponsInvalidUsageLimitException extends BadRequestException {
 export class CouponsInvalidCurrencyException extends BadRequestException {
   constructor() { super(errPayload(COUPONS_MESSAGES.ERR_INVALID_CURRENCY, ERROR_CATEGORIES.VALIDATION_ERROR, COUPONS_ERROR_CODES.INVALID_CURRENCY, HttpStatus.BAD_REQUEST)); }
 }
+export class CouponsInvalidCodeException extends BadRequestException {
+  constructor() { super(errPayload(COUPONS_MESSAGES.ERR_INVALID_CODE, ERROR_CATEGORIES.VALIDATION_ERROR, COUPONS_ERROR_CODES.INVALID_CODE, HttpStatus.BAD_REQUEST)); }
+}
+export class CouponsInvalidDescriptionException extends BadRequestException {
+  constructor() { super(errPayload(COUPONS_MESSAGES.ERR_INVALID_DESCRIPTION, ERROR_CATEGORIES.VALIDATION_ERROR, COUPONS_ERROR_CODES.INVALID_DESCRIPTION, HttpStatus.BAD_REQUEST)); }
+}
 export class CouponsNotFoundException extends NotFoundException {
   constructor() { super(errPayload(COUPONS_MESSAGES.ERR_NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND, COUPONS_ERROR_CODES.NOT_FOUND, HttpStatus.NOT_FOUND)); }
 }

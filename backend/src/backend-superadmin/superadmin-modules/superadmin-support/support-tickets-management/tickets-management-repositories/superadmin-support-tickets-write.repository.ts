@@ -23,6 +23,9 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 interface LockedTicketRow {
   readonly id: string;
   readonly gym_id: string;
+  readonly subject: string;
+  readonly description: string | null;
+  readonly priority: PlatformSupportPriority;
   readonly status: PlatformSupportStatus;
   readonly created_at: Date | string;
   readonly resolved_at: Date | string | null;
@@ -45,7 +48,7 @@ export class SuperadminSupportTicketsWriteRepository {
   /** Locks one active support ticket inside UnitOfWork. */
   async lockActiveById(manager: EntityManager, ticketId: string): Promise<LockedTicketRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "gym_id", "status", "created_at", "resolved_at", "first_response_at"
+      `SELECT "id", "gym_id", "subject", "description", "priority", "status", "created_at", "resolved_at", "first_response_at"
        FROM "platform_support_tickets"
        WHERE "id" = $1::uuid AND "deleted_at" IS NULL
        FOR UPDATE`,

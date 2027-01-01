@@ -11,7 +11,10 @@ import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TRAINER_SESSION_AUDIT_ENTITY } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-constants/trainer-coaching-sessions.constants';
-import { TrainerSessionNotFoundException } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-exceptions/trainer-coaching-sessions.exceptions';
+import {
+  TrainerSessionInvalidStateException,
+  TrainerSessionNotFoundException,
+} from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-exceptions/trainer-coaching-sessions.exceptions';
 
 import type { TrainerSessionDbStatus } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-types/trainer-coaching-sessions.types';
 import type { EntityManager } from 'typeorm';
@@ -78,7 +81,7 @@ export class TrainerSessionWriteRepository {
     }
   }
 
-  /** Transitions session status (COMPLETED or MISSED) strictly inside gym + trainer scope. */
+  /** Transitions session status (COMPLETED or MISSED) strictly from SCHEDULED inside gym + trainer scope. */
   async updateSessionStatus(
     manager: EntityManager,
     gymId: string,
@@ -89,26 +92,64 @@ export class TrainerSessionWriteRepository {
     const raw: unknown = await manager.query(
       `UPDATE "coaching_sessions"
        SET "status" = $4::coach_sess_status_enum, "updated_at" = now()
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "trainer_staff_id" = $3::uuid AND "deleted_at" IS NULL
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "trainer_staff_id" = $3::uuid
+         AND "deleted_at" IS NULL AND "status" = 'SCHEDULED'::coach_sess_status_enum
        RETURNING "id"`,
       [id, gymId, trainerStaffId, status],
     );
     if (extractReturningRows<{ id: string }>(raw).length === 0) {
-      throw new TrainerSessionNotFoundException();
+      throw new TrainerSessionInvalidStateException();
     }
   }
 
-  /** Soft-cancels a session preserving historical record (Rule 29 — zero physical DELETE). */
+  /** Atomically decrements the oldest active PT assignment balance when a coaching session completes (IMP-0067). */
+  async decrementActivePtAssignment(
+    manager: EntityManager,
+    gymId: string,
+    memberId: string,
+    trainerStaffId: string,
+  ): Promise<string | null> {
+    const found = extractReturningRows<{ id: string; remaining_sessions: number }>(
+      await manager.query(
+        `SELECT "id", "remaining_sessions"
+         FROM "pt_assignments"
+         WHERE "gym_id" = $1::uuid
+           AND "member_id" = $2::uuid
+           AND "trainer_staff_id" = $3::uuid
+           AND "deleted_at" IS NULL
+           AND "status"::text = 'ACTIVE'
+           AND "remaining_sessions" > 0
+         ORDER BY "end_date" ASC NULLS LAST, "created_at" ASC
+         LIMIT 1
+         FOR UPDATE`,
+        [gymId, memberId, trainerStaffId],
+      ),
+    )[0];
+    if (!found) return null;
+    await manager.query(
+      `UPDATE "pt_assignments"
+       SET "remaining_sessions" = GREATEST(0, "remaining_sessions" - 1),
+           "completed_sessions" = COALESCE("completed_sessions", 0) + 1,
+           "status" = CASE WHEN "remaining_sessions" - 1 <= 0 THEN 'COMPLETED'::pt_assignments_status_enum ELSE "status" END,
+           "updated_at" = now()
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
+      [found.id, gymId],
+    );
+    return found.id;
+  }
+
+  /** Soft-cancels a SCHEDULED session preserving historical record (Rule 29 — zero physical DELETE). */
   async cancelSession(manager: EntityManager, gymId: string, trainerStaffId: string, id: string): Promise<void> {
     const raw: unknown = await manager.query(
       `UPDATE "coaching_sessions"
        SET "status" = 'CANCELLED'::coach_sess_status_enum, "deleted_at" = now(), "updated_at" = now()
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "trainer_staff_id" = $3::uuid AND "deleted_at" IS NULL
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "trainer_staff_id" = $3::uuid
+         AND "deleted_at" IS NULL AND "status" = 'SCHEDULED'::coach_sess_status_enum
        RETURNING "id"`,
       [id, gymId, trainerStaffId],
     );
     if (extractReturningRows<{ id: string }>(raw).length === 0) {
-      throw new TrainerSessionNotFoundException();
+      throw new TrainerSessionInvalidStateException();
     }
   }
 

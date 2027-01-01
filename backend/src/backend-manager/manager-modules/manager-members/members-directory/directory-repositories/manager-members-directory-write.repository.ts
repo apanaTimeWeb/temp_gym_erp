@@ -55,6 +55,7 @@ export interface CreateMemberWriteInput extends MemberAuditScope {
   endDate: string;
   totalMinor: number;
   paymentMethod: DbPaymentMethod;
+  currency?: string;
 }
 
 /** Write repository executing scoped parameterized SQL for member lifecycle writes. */
@@ -70,16 +71,29 @@ export class ManagerMembersDirectoryWriteRepository {
     const last10 = digits.length >= 10 ? digits.slice(-10) : null;
     const blRows = extractReturningRows<{ id: string }>(
       await manager.query(
-        `SELECT b."id"
-         FROM "member_blacklist_entries" b
-         JOIN "members" m ON m."id" = b."member_id" AND m."gym_id" = b."gym_id"
-         WHERE b."gym_id" = $1::uuid
-           AND b."is_active" = true
-           AND b."deleted_at" IS NULL
-           AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid)
+        `SELECT m."id"
+         FROM "members" m
+         WHERE m."gym_id" = $1::uuid
            AND (
              ($3::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(m."phone", '\\D', '', 'g'), 10) = $3::text)
              OR m."phone" = $4::text
+           )
+           AND (
+             m."status" = 'BLACKLISTED'
+             OR EXISTS (
+               SELECT 1
+               FROM "member_blacklist_entries" b
+               WHERE b."gym_id" = $1::uuid
+                 AND b."member_id" = m."id"
+                 AND b."is_active" = true
+                 AND b."lifted_at" IS NULL
+                 AND b."deleted_at" IS NULL
+                 AND (
+                   b."scope" = 'GLOBAL'
+                   OR b."branch_id" = $2::uuid
+                   OR b."assigned_branch_ids" @> jsonb_build_array($2::text)
+                 )
+             )
            )
          LIMIT 1`,
         [input.gymId, input.branchId, last10, input.phone],
@@ -113,6 +127,7 @@ export class ManagerMembersDirectoryWriteRepository {
       [input.gymId, input.actorId],
     );
     const addedByStaffId = extractReturningRows<{ id: string }>(staffRaw)[0]?.id ?? null;
+    const memberCurrency = input.currency?.trim() || MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY;
     const raw: unknown = await manager.query(
       `INSERT INTO "members" (
          "gym_id","branch_id","member_code","full_name","email","phone","gender","date_of_birth",
@@ -124,7 +139,7 @@ export class ManagerMembersDirectoryWriteRepository {
         input.gymId, input.branchId, input.memberCode, input.fullName, input.email, input.phone,
         input.gender, input.dateOfBirth, input.address, input.aadhaarEncrypted, input.medicalHistory,
         input.joinedDate, input.status, input.paidMinor, input.dueMinor,
-        MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, addedByStaffId, now,
+        memberCurrency, addedByStaffId, now,
       ],
     );
     const memberId = extractReturningRows<{ id: string }>(raw)[0]?.id ?? '';
@@ -134,7 +149,7 @@ export class ManagerMembersDirectoryWriteRepository {
         `INSERT INTO "member_subscriptions" ("gym_id","branch_id","member_id","plan_id","total_minor","paid_minor","due_minor","currency","start_date","end_date","actor_id","status","created_at","updated_at")
          VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::int,$6::int,$7::int,$8,$9::date,$10::date,$11::uuid,'ACTIVE',$12,$12)
          RETURNING "id"`,
-        [input.gymId, input.branchId, memberId, input.planId, input.totalMinor, input.paidMinor, input.dueMinor, MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, input.startDate, input.endDate, input.actorId, now],
+        [input.gymId, input.branchId, memberId, input.planId, input.totalMinor, input.paidMinor, input.dueMinor, memberCurrency, input.startDate, input.endDate, input.actorId, now],
       );
       subscriptionId = extractReturningRows<{ id: string }>(subRaw)[0]?.id ?? null;
     }
@@ -143,13 +158,13 @@ export class ManagerMembersDirectoryWriteRepository {
         `INSERT INTO "payments" ("gym_id","branch_id","member_id","subscription_id","plan_id","amount_minor","currency","method","status","invoice_number","paid_at","created_at","updated_at")
          VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::int,$7,$8::"payments_method_enum",'PAID',$9,$10,$10,$10)
          RETURNING "id"`,
-        [input.gymId, input.branchId, memberId, subscriptionId, input.planId, input.paidMinor, MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, input.paymentMethod, `INV-${input.memberCode}`, now],
+        [input.gymId, input.branchId, memberId, subscriptionId, input.planId, input.paidMinor, memberCurrency, input.paymentMethod, `INV-${input.memberCode}`, now],
       );
       const paymentId = extractReturningRows<{ id: string }>(payRaw)[0]?.id ?? '';
       if (paymentId) {
         await postBalancedMembershipLedger(manager, {
           gymId: input.gymId, branchId: input.branchId, memberId, paymentId,
-          amountMinor: input.paidMinor, currency: MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY,
+          amountMinor: input.paidMinor, currency: memberCurrency,
           method: input.paymentMethod, narration: `Initial payment for member ${input.memberCode}`,
         });
       }
@@ -158,28 +173,80 @@ export class ManagerMembersDirectoryWriteRepository {
     return memberId;
   }
 
-  /** Partially updates active member row with FOR UPDATE lock and redacted audit (never logs plaintext Aadhaar). */
+  /** Partially updates active member row with FOR UPDATE lock, blacklist guard, no-op dedup, and redacted audit. */
   async updateMember(
     manager: EntityManager,
     scope: MemberAuditScope,
     id: string,
     fields: Record<string, unknown>,
   ): Promise<void> {
+    const keys = Object.keys(fields);
+    const selCols = Array.from(new Set(['status', ...keys])).map((c) => `"${c}"`).join(', ');
+    const curRows = extractReturningRows<Record<string, unknown>>(
+      await manager.query(
+        `SELECT ${selCols}, EXISTS (
+           SELECT 1 FROM "member_blacklist_entries" b
+           WHERE b."gym_id" = $2::uuid AND b."member_id" = "members"."id"
+             AND b."is_active" = true AND b."lifted_at" IS NULL AND b."deleted_at" IS NULL
+             AND (b."scope" = 'GLOBAL' OR b."branch_id" = $3::uuid OR b."assigned_branch_ids" @> jsonb_build_array($3::text))
+         ) AS "__is_blacklisted"
+         FROM "members"
+         WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
+         FOR UPDATE`,
+        [id, scope.gymId, scope.branchId],
+      ),
+    );
+    const current = curRows[0];
+    if (!current) throw new MembersDirectoryNotFoundException();
+    if (fields.status !== undefined && fields.status !== 'BLACKLISTED' && (current.status === 'BLACKLISTED' || Boolean(current.__is_blacklisted))) {
+      throw new ConflictException({ message: 'Blacklisted member status cannot be changed here.', error: 'CONFLICT', errorCode: 'MEMBERS.MEMBER.BLACKLISTED', statusCode: HttpStatus.CONFLICT });
+    }
+    const norm = (col: string, v: unknown): string | null => {
+      if (v === null || v === undefined) return null;
+      if (v instanceof Date) return col === 'date_of_birth' ? v.toISOString().slice(0, 10) : v.toISOString();
+      return col === 'date_of_birth' ? String(v).slice(0, 10) : String(v);
+    };
+    const changed = keys.filter((k) => k === 'aadhaar_encrypted' || norm(k, fields[k]) !== norm(k, current[k]));
+    if (changed.length === 0) return;
+    if (changed.includes('phone') && typeof fields.phone === 'string') {
+      if (current.status === 'BLACKLISTED' || Boolean(current.__is_blacklisted)) {
+        throw new ConflictException({ message: 'Blacklisted member phone cannot be changed.', error: 'CONFLICT', errorCode: 'MEMBERS.MEMBER.BLACKLISTED', statusCode: HttpStatus.CONFLICT });
+      }
+      const digits = fields.phone.replace(/\D/g, '');
+      const last10 = digits.length >= 10 ? digits.slice(-10) : null;
+      const blRows = extractReturningRows<{ id: string }>(
+        await manager.query(
+          `SELECT m."id" FROM "members" m
+           WHERE m."gym_id" = $1::uuid AND m."id" <> $5::uuid
+             AND (m."phone" = $3::text OR ($4::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(m."phone", '\\D', '', 'g'), 10) = $4::text))
+             AND (m."status" = 'BLACKLISTED' OR EXISTS (
+               SELECT 1 FROM "member_blacklist_entries" b
+               WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+                 AND b."is_active" = true AND b."lifted_at" IS NULL AND b."deleted_at" IS NULL
+                 AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
+             ))
+           LIMIT 1`,
+          [scope.gymId, scope.branchId, fields.phone, last10, id],
+        ),
+      );
+      if (blRows.length > 0) {
+        throw new ConflictException({ message: 'This phone number belongs to a blacklisted member.', error: 'CONFLICT', errorCode: 'MEMBERS.MEMBER.BLACKLISTED_PHONE', statusCode: HttpStatus.CONFLICT });
+      }
+    }
+
     const now = new Date();
     const sets: string[] = ['"updated_at" = $4'];
     const params: unknown[] = [id, scope.gymId, scope.branchId, now];
-    for (const [col, val] of Object.entries(fields)) {
-      params.push(val);
+    for (const col of changed) {
+      params.push(fields[col]);
       sets.push(col === 'status' ? `"status" = $${params.length}::"members_status_enum"` : `"${col}" = $${params.length}`);
     }
-    const raw: unknown = await manager.query(
+    await manager.query(
       `UPDATE "members" SET ${sets.join(', ')}
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
-       RETURNING "id"`,
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL`,
       params,
     );
-    if (extractReturningRows<{ id: string }>(raw).length === 0) throw new MembersDirectoryNotFoundException();
-    await this.recordAudit(manager, MANAGER_MEMBERS_EVENTS.UPDATED, id, now, scope, { updatedFields: Object.keys(fields) });
+    await this.recordAudit(manager, MANAGER_MEMBERS_EVENTS.UPDATED, id, now, scope, { updatedFields: changed });
   }
 
   /** Soft-deletes active member row atomically plus outbox + audit. */
@@ -199,17 +266,24 @@ export class ManagerMembersDirectoryWriteRepository {
   async renewMember(
     manager: EntityManager,
     scope: MemberAuditScope,
-    input: { memberId: string; planId: string; totalMinor: number; paidMinor: number; paymentMethod: DbPaymentMethod; startDate: string; endDate: string },
+    input: { memberId: string; planId: string; totalMinor: number; paidMinor: number; paymentMethod: DbPaymentMethod; startDate: string; endDate: string; currency?: string },
   ): Promise<void> {
     const now = new Date();
     const lockRaw: unknown = await manager.query(
-      `SELECT "status", "cached_due_minor", "cached_paid_minor" FROM "members"
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL FOR UPDATE`,
+      `SELECT m."status", m."currency", m."cached_due_minor", m."cached_paid_minor",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $2::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."lifted_at" IS NULL AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = $3::uuid OR b."assigned_branch_ids" @> jsonb_build_array($3::text))
+              )) AS "is_blacklisted"
+       FROM "members" m
+       WHERE m."id" = $1::uuid AND m."gym_id" = $2::uuid AND m."branch_id" = $3::uuid AND m."deleted_at" IS NULL FOR UPDATE`,
       [input.memberId, scope.gymId, scope.branchId],
     );
-    const locked = extractReturningRows<{ status: DbMemberStatus; cached_due_minor: number; cached_paid_minor: number }>(lockRaw)[0];
+    const locked = extractReturningRows<{ status: DbMemberStatus; currency?: string | null; cached_due_minor: number; cached_paid_minor: number; is_blacklisted?: boolean }>(lockRaw)[0];
     if (!locked) throw new MembersDirectoryNotFoundException();
-    if (locked.status === 'BLACKLISTED') {
+    if (locked.status === 'BLACKLISTED' || Boolean(locked.is_blacklisted)) {
       throw new ConflictException({
         message: 'Blacklisted members cannot be renewed.',
         error: 'CONFLICT',
@@ -225,10 +299,11 @@ export class ManagerMembersDirectoryWriteRepository {
     const newDue = Math.max(0, priorDue + input.totalMinor - input.paidMinor);
     const newPaid = Math.max(0, Number(locked.cached_paid_minor ?? 0)) + input.paidMinor;
 
+    // Align with BUG-0429: supersede ACTIVE/FROZEN/EXPIRED/PENDING subs and zero old due_minor so renewed debt is never double-counted.
     await manager.query(
-      `UPDATE "member_subscriptions" SET "status" = 'EXPIRED', "updated_at" = $4
+      `UPDATE "member_subscriptions" SET "status" = 'EXPIRED', "due_minor" = 0, "updated_at" = $4
        WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "member_id" = $3::uuid
-         AND "status" = 'ACTIVE' AND "deleted_at" IS NULL`,
+         AND "status" IN ('ACTIVE', 'FROZEN', 'EXPIRED', 'PENDING') AND "deleted_at" IS NULL`,
       [scope.gymId, scope.branchId, input.memberId, now],
     );
     await manager.query(
@@ -236,11 +311,12 @@ export class ManagerMembersDirectoryWriteRepository {
        WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid`,
       [input.memberId, scope.gymId, scope.branchId, newPaid, newDue, now],
     );
+    const renewalCurrency = input.currency?.trim() || locked.currency?.trim() || MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY;
     const subRaw: unknown = await manager.query(
       `INSERT INTO "member_subscriptions" ("gym_id","branch_id","member_id","plan_id","total_minor","paid_minor","due_minor","currency","start_date","end_date","actor_id","status","created_at","updated_at")
        VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::int,$6::int,$7::int,$8,$9::date,$10::date,$11::uuid,'ACTIVE',$12,$12)
        RETURNING "id"`,
-      [scope.gymId, scope.branchId, input.memberId, input.planId, input.totalMinor, input.paidMinor, Math.max(0, input.totalMinor - input.paidMinor), MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, input.startDate, input.endDate, scope.actorId, now],
+      [scope.gymId, scope.branchId, input.memberId, input.planId, input.totalMinor, input.paidMinor, Math.max(0, input.totalMinor - input.paidMinor), renewalCurrency, input.startDate, input.endDate, scope.actorId, now],
     );
     const subscriptionId = extractReturningRows<{ id: string }>(subRaw)[0]?.id ?? null;
     if (input.paidMinor > 0) {
@@ -249,13 +325,13 @@ export class ManagerMembersDirectoryWriteRepository {
         `INSERT INTO "payments" ("gym_id","branch_id","member_id","subscription_id","plan_id","amount_minor","currency","method","status","invoice_number","paid_at","created_at","updated_at")
          VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::int,$7,$8::"payments_method_enum",'PAID',$9,$10,$10,$10)
          RETURNING "id"`,
-        [scope.gymId, scope.branchId, input.memberId, subscriptionId, input.planId, input.paidMinor, MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY, input.paymentMethod, invoiceNumber, now],
+        [scope.gymId, scope.branchId, input.memberId, subscriptionId, input.planId, input.paidMinor, renewalCurrency, input.paymentMethod, invoiceNumber, now],
       );
       const paymentId = extractReturningRows<{ id: string }>(payRaw)[0]?.id ?? '';
       if (paymentId) {
         await postBalancedMembershipLedger(manager, {
           gymId: scope.gymId, branchId: scope.branchId, memberId: input.memberId, paymentId,
-          amountMinor: input.paidMinor, currency: MANAGER_MEMBERS_LIMITS.DEFAULT_CURRENCY,
+          amountMinor: input.paidMinor, currency: renewalCurrency,
           method: input.paymentMethod, narration: `Renewal payment ${invoiceNumber}`,
         });
       }

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Pure defaults, URL safety validator, and sanitization helpers with ZERO ORM imports (Rules 34, 46, 71).
 // FLOW: DTOs/Mappers/Services -> pure domain helpers.
 
+import { isIP } from 'node:net';
+
 import {
   BUSINESS_SETTINGS_DEFAULT_LANGUAGE,
   BUSINESS_SETTINGS_DEFAULT_TIMEZONE,
@@ -52,14 +54,60 @@ export function buildDefaultBusinessSettings(
   };
 }
 
-/** Rejects javascript:/data: XSS URI schemes; permits blank strings or http(s) URLs only. */
+const BLOCKED_SETTINGS_HOSTS = new Set(['localhost', 'localhost.localdomain', 'metadata.google.internal']);
+
+function isPrivateSettingsIpv4(a: number, b: number): boolean {
+  return (
+    a === 0 || a === 10 || a === 127 ||
+    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) ||
+    (a === 198 && (b === 18 || b === 19)) || (a === 192 && b === 0) || a >= 224
+  );
+}
+
+function isBlockedSettingsHost(rawHost: string): boolean {
+  const host = rawHost.toLowerCase().replace(/\.+$/, '');
+  if (!host || BLOCKED_SETTINGS_HOSTS.has(host) || host.endsWith('.local') || host.endsWith('.internal')) return true;
+  const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+  const ver = isIP(bare);
+  if (ver === 4) {
+    const [a = -1, b = -1] = bare.split('.').map(Number);
+    return isPrivateSettingsIpv4(a, b);
+  }
+  if (ver === 6) {
+    const parts = bare.split('%')[0]?.split('::') ?? [];
+    if (parts.length > 2) return true;
+    const left = parts[0] ? parts[0].split(':') : [];
+    const right = parts.length === 2 && parts[1] ? parts[1].split(':') : [];
+    const missing = 8 - left.length - right.length;
+    if (parts.length === 1 && missing !== 0) return true;
+    if (parts.length === 2 && missing < 0) return true;
+    const full = parts.length === 2 ? [...left, ...Array<string>(missing).fill('0'), ...right] : left;
+    const g = full.map((seg) => Number.parseInt(seg || '0', 16));
+    if (g.length !== 8 || g.some((v) => Number.isNaN(v))) return true;
+    if (g.every((v) => v === 0) || (g.slice(0, 7).every((v) => v === 0) && g[7] === 1)) return true;
+    if (((g[0] ?? 0) & 0xfe00) === 0xfc00 || ((g[0] ?? 0) & 0xffc0) === 0xfe80 || ((g[0] ?? 0) & 0xff00) === 0xff00) return true;
+    if (g[0] === 0x0064 && g[1] === 0xff9b && g[2] === 1) return true;
+    const mapped = g.slice(0, 5).every((v) => v === 0) && (g[5] === 0xffff || g[5] === 0);
+    const v4Translated = g.slice(0, 4).every((v) => v === 0) && g[4] === 0xffff && g[5] === 0;
+    const nat64 = g[0] === 0x0064 && g[1] === 0xff9b && g.slice(2, 6).every((v) => v === 0);
+    if (mapped || v4Translated || nat64) return isPrivateSettingsIpv4(((g[6] ?? 0) >> 8) & 0xff, (g[6] ?? 0) & 0xff);
+    if (g[0] === 0x2002) return isPrivateSettingsIpv4(((g[1] ?? 0) >> 8) & 0xff, (g[1] ?? 0) & 0xff);
+  }
+  return false;
+}
+
+/** Rejects XSS URI schemes, embedded userinfo, and SSRF targets; permits blank strings or public http(s) URLs only. */
 export function isSafeOptionalHttpUrl(value: string | undefined): boolean {
   if (value === undefined) return true;
   const trimmed = value.trim();
   if (!trimmed) return true;
+  if ([...trimmed].some((ch) => ch.charCodeAt(0) <= 0x20 || ch.charCodeAt(0) === 0x7f)) return false;
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.username !== '' || parsed.password !== '') return false;
+    return !isBlockedSettingsHost(parsed.hostname);
   } catch {
     return false;
   }

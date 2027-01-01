@@ -135,7 +135,7 @@ export class AdminAttendanceDashboardStaffReadRepository {
     const sql = `
       SELECT s."id", s."full_name", s."role_code", b."name" AS "branch_name"
       FROM "staff" s
-      INNER JOIN "branches" b ON b."id" = s."primary_branch_id" AND b."gym_id" = s."gym_id" AND b."deleted_at" IS NULL
+      INNER JOIN "branches" b ON b."id" = s."primary_branch_id" AND b."gym_id" = s."gym_id" AND b."is_active" = true AND b."deleted_at" IS NULL
       WHERE s."gym_id" = $1::uuid AND s."status" = 'ACTIVE' AND s."deleted_at" IS NULL
       ORDER BY s."full_name" ASC`;
     return this.withRunner(async (q) =>
@@ -148,22 +148,33 @@ export class AdminAttendanceDashboardStaffReadRepository {
   async findBranchIdByName(manager: EntityManager, gymId: string, branchName: string): Promise<string | null> {
     const rows = extractReturningRows<{ id: string }>(
       await manager.query(
-        `SELECT "id" FROM "branches" WHERE "gym_id" = $1::uuid AND LOWER("name") = LOWER($2) AND "deleted_at" IS NULL LIMIT 1`,
+        `SELECT "id" FROM "branches" WHERE "gym_id" = $1::uuid AND LOWER("name") = LOWER($2) AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`,
         [gymId, branchName],
       ),
     );
     return rows[0]?.id ?? null;
   }
 
-  async findStaffOwnerId(manager: EntityManager, gymId: string, staffId: string | undefined, name: string, branchId: string): Promise<string | null> {
+  async findStaffOwnerId(
+    manager: EntityManager,
+    gymId: string,
+    staffId: string | undefined,
+    name: string,
+    branchId: string,
+    requireActive = true,
+  ): Promise<string | null> {
+    const statusClause = requireActive ? `AND "status" = 'ACTIVE'` : `AND "status" <> 'TERMINATED'`;
     if (staffId) {
       return extractReturningRows<{ id: string }>(
-        await manager.query(`SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`, [gymId, staffId]),
+        await manager.query(
+          `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid ${statusClause} AND "deleted_at" IS NULL LIMIT 1`,
+          [gymId, staffId],
+        ),
       )[0]?.id ?? null;
     }
     return extractReturningRows<{ id: string }>(
       await manager.query(
-        `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND LOWER("full_name") = LOWER($3) AND "deleted_at" IS NULL LIMIT 1`,
+        `SELECT "id" FROM "staff" WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND LOWER("full_name") = LOWER($3) ${statusClause} AND "deleted_at" IS NULL LIMIT 1`,
         [gymId, branchId, name],
       ),
     )[0]?.id ?? null;

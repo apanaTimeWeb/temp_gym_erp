@@ -10,7 +10,7 @@ export interface AdminGymsComparisonChartsProps {
   branches: ComparisonBranch[];
   maxRevenue: number;
   maxMembers: number;
-  formatCurrency: (val: number) => string;
+  formatCurrency: (val: number, currencyCode?: string) => string;
 }
 
 export type GymsComparisonChartsProps = AdminGymsComparisonChartsProps;
@@ -36,7 +36,7 @@ export function AdminGymsComparisonCharts({
           </div>
           {branches.map((branch) => {
             const pct = maxRevenue > 0 ? Math.min(100, Math.max(0, Math.round((branch.revenue / maxRevenue) * 100))) : 0;
-            const formatted = formatCurrency(branch.revenue);
+            const formatted = formatCurrency(branch.revenue, branch.currencyCode);
             return (
               <div key={branch.id} className="space-y-1">
                 <div className="flex justify-between gap-2 text-xs font-semibold">

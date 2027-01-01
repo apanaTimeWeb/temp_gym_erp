@@ -165,7 +165,7 @@ describe('SuperadminAccountSecurityOrchestratorService', () => {
       readRepo: {
         findCredentialsByUserId: jest
           .fn()
-          .mockResolvedValue(buildSecurityCredentialSeed(currentHash)),
+          .mockResolvedValue({ ...buildSecurityCredentialSeed(currentHash), mfa_secret_encrypted: 'enc-totp-secret' }),
         findProfileByUserId: jest
           .fn()
           .mockResolvedValue(buildSecurityProfileSeed({ mfa_enabled: true, avatar_url: null })),

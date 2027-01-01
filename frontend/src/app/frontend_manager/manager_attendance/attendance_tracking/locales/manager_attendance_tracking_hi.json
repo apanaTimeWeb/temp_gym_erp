@@ -158,6 +158,11 @@
     "UNSAVED_CHANGES_MESSAGE": "आपके पास असहेजे गए परिवर्तन हैं। क्या आप वाकई बाहर जाना चाहते हैं? आपके परिवर्तन खो जाएंगे।",
     "DISCARD_CHANGES": "परिवर्तन छोड़ें",
     "KEEP_EDITING": "संपादन जारी रखें",
-    "COPY_MORE_ACTIONS": "अधिक कार्रवाई"
+    "COPY_MORE_ACTIONS": "अधिक कार्रवाई",
+    "TEXT_QR_STATUS_FROZEN": "फ़्रीज़",
+    "TEXT_QR_STATUS_SUSPENDED": "निलंबित",
+    "TEXT_QR_STATUS_BANNED": "ब्लैकलिस्टेड / प्रतिबंधित",
+    "COPY_QR_DISMISS_BLOCKED": "प्रवेश अवरुद्ध — स्कैन साफ़ करें",
+    "COPY_QR_AMBIGUOUS_MATCH": "इस नाम से एक से अधिक सदस्य मिले। कृपया सदस्य आईडी UUID स्कैन करें।"
   }
 }

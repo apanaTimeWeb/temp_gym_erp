@@ -18,7 +18,16 @@ import {
 import {
   ADMIN_DATA_EXPORT_DATA_TYPES,
   ADMIN_DATA_EXPORT_FORMATS,
+  type AdminDataExportDataType,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
+
+const DATA_TYPE_LABEL_KEYS: Record<AdminDataExportDataType, string> = {
+  Members: 'AdminDataExportPage.dataTypeMembers',
+  Payments: 'AdminDataExportPage.dataTypePayments',
+  Attendance: 'AdminDataExportPage.dataTypeAttendance',
+  Staff: 'AdminDataExportPage.dataTypeStaff',
+  'Full Report': 'AdminDataExportPage.dataTypeFullReport',
+};
 import { AdminDataExportRequestsPresets } from '@/app/frontend_admin/admin_data_export/data_export_requests/components/presets/AdminDataExportRequestsPresets';
 import { AdminDataExportRequestsSectionErrorBoundary } from '@/app/frontend_admin/admin_data_export/data_export_requests/components/shell/AdminDataExportRequestsSectionErrorBoundary';
 import { useAdminDataExportRequestsLogic } from '@/app/frontend_admin/admin_data_export/data_export_requests/hooks/useAdminDataExportRequestsLogic';
@@ -87,7 +96,7 @@ export default function AdminDataExportRequestsMain() {
                         : 'border-border-input bg-surface-highlight text-text-primary hover:bg-surface-hover'
                     }`}
                   >
-                    {dt}
+                    {t(DATA_TYPE_LABEL_KEYS[dt])}
                   </button>
                 );
               })}

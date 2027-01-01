@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent password rotation (revoking other sessions) and 2FA toggle (Rules 8A.1, 8B, 35, 52, 54, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService (digests only) -> ReadRepo -> Crypto -> UnitOfWork -> WriteRepo.
 
-import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
@@ -153,7 +153,15 @@ export class SuperadminAccountSecurityOrchestratorService {
         payload: fingerprint,
       },
       async () => {
-        const previousEnabled = await this.verifyPassword(userId, dto.password);
+        const { mfaEnabled: previousEnabled, hasMfaSecret } = await this.verifyPasswordWithMfa(userId, dto.password);
+        if (dto.enabled && !hasMfaSecret) {
+          throw new ConflictException({
+            message: 'Two-factor authentication cannot be enabled until a TOTP secret is enrolled for this account.',
+            error: 'CONFLICT',
+            errorCode: 'MFA.ENROLLMENT.REQUIRED',
+            statusCode: HttpStatus.CONFLICT,
+          });
+        }
         await this.unitOfWork.execute(dataSource, (session) =>
           this.writeRepo.updateTwoFactorFlag(session.manager, {
             userId,
@@ -195,6 +203,13 @@ export class SuperadminAccountSecurityOrchestratorService {
   }
 
   private async verifyPassword(userId: string, suppliedPassword: string): Promise<boolean> {
+    return (await this.verifyPasswordWithMfa(userId, suppliedPassword)).mfaEnabled;
+  }
+
+  private async verifyPasswordWithMfa(
+    userId: string,
+    suppliedPassword: string,
+  ): Promise<{ mfaEnabled: boolean; hasMfaSecret: boolean }> {
     const credentials = await this.readRepo.findCredentialsByUserId(userId);
     const valid = await this.cryptoService.verifyPassword(
       suppliedPassword,
@@ -206,6 +221,9 @@ export class SuperadminAccountSecurityOrchestratorService {
     if (!valid) {
       throw new SuperadminAccountSecurityInvalidPasswordException();
     }
-    return Boolean(credentials.mfa_enabled);
+    return {
+      mfaEnabled: Boolean(credentials.mfa_enabled),
+      hasMfaSecret: Boolean(credentials.mfa_secret_encrypted && credentials.mfa_secret_encrypted.trim().length > 0),
+    };
   }
 }

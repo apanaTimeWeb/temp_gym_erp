@@ -194,7 +194,7 @@ export default function TrainerProgressTrackingMemberSelector({
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold truncate">{m.name}</p>
-                    <p className="text-xs text-text-secondary">{t('TEXT_PC_MEMBER_ID_LABEL', { id: m.id })}</p>
+                    <p className="text-xs text-text-secondary" title={m.id}>{t('TEXT_PC_MEMBER_ID_LABEL', { id: m.id.slice(-6).toUpperCase() })}</p>
                   </div>
                   {isSelected && (
                     <span className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs shrink-0 font-bold" aria-hidden="true">

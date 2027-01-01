@@ -8,6 +8,7 @@ import { UserRole } from '@/core/constants/auth.roles.constants';
 import {
   SupportTicketClosedException,
   SupportTicketInvalidIdException,
+  SupportTicketInvalidPayloadException,
   SupportTicketNotFoundException,
   SupportTicketQueryFailedException,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-exceptions/manager-support-tickets.exceptions';
@@ -171,5 +172,30 @@ describe('ManagerSupportTickets', () => {
       where: { id: HARNESS_TICKET_ID, gymId: HARNESS_GYM_ID, branchId: HARNESS_BRANCH_ID },
     });
     expect(runner.release).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects empty PATCH, skips no-op PATCH events, and clears resolvedAt on reopen', async () => {
+    const h = await createSupportTicketsHarness();
+    const [seeded] = buildSeededSupportTickets();
+    await expect(h.orchestrator.updateTicket(ACTOR, HARNESS_TICKET_ID, {}, IDEM_KEY)).rejects.toThrow(SupportTicketInvalidPayloadException);
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(seeded!);
+    h.readRepo.findById.mockResolvedValueOnce(seeded!);
+    await h.orchestrator.updateTicket(ACTOR, HARNESS_TICKET_ID, { priority: seeded!.priority }, IDEM_KEY);
+    expect(h.writeRepo.updateSupportTicketById).not.toHaveBeenCalled();
+    expect(h.writeRepo.recordEventAndAudit).not.toHaveBeenCalled();
+
+    const resolved = { ...seeded!, status: BranchSupportStatus.RESOLVED, resolvedAt: new Date('2026-12-23T09:00:00Z') };
+    h.writeRepo.lockActiveById.mockResolvedValueOnce(resolved);
+    h.writeRepo.updateSupportTicketById.mockResolvedValueOnce(1);
+    h.readRepo.findById.mockResolvedValueOnce({ ...seeded!, status: BranchSupportStatus.OPEN, resolvedAt: null });
+    await h.orchestrator.updateTicket(ACTOR, HARNESS_TICKET_ID, { status: BranchSupportStatus.OPEN }, IDEM_KEY);
+    expect(h.writeRepo.updateSupportTicketById).toHaveBeenCalledWith(
+      expect.anything(),
+      HARNESS_GYM_ID,
+      HARNESS_BRANCH_ID,
+      HARNESS_TICKET_ID,
+      expect.objectContaining({ status: BranchSupportStatus.OPEN, resolvedAt: null }),
+    );
   });
 });

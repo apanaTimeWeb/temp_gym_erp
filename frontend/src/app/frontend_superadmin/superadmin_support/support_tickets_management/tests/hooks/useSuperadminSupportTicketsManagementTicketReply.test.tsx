@@ -77,4 +77,15 @@ describe('useSuperadminSupportTicketsManagementTicketReply', () => {
     expect(calls[0]?.[2]).not.toBe(calls[1]?.[2]);
     expect(calls[1]?.[2]).toBe(calls[2]?.[2]);
   });
+
+  it('omits empty statusOnReply string when sending an internal note with Keep current status', async () => {
+    vi.mocked(replyToTicket).mockResolvedValue({ success: true, message: 'Replied', data: MOCK_TICKETS[0]!, requestId: 'req-4' });
+    const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketReply(), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await result.current.sendReply({ id: 'ticket-1', values: { replyText: 'Private note', isInternalNote: true, statusOnReply: '' } });
+    });
+
+    expect(replyToTicket).toHaveBeenCalledWith('ticket-1', 'Private note', expect.any(String), { isInternalNote: true });
+  });
 });

@@ -120,4 +120,16 @@ describe('SuperadminTeamRolesAndAlertPreferencesPanel', () => {
     render(<SuperadminTeamRolesAndAlertPreferencesPanel data={data} />);
     expect(screen.getByRole('alert')).toHaveTextContent('ui.alert_preferences_save_failed');
   });
+
+  it('disables Save Preferences when alert list is empty so empty array 400 is never sent (BUG-0330)', () => {
+    const savePreferences = vi.fn();
+    mockSave.mockReturnValue({ savePreferences, isSaving: false, error: null });
+    render(<SuperadminTeamRolesAndAlertPreferencesPanel data={{ ...data, alerts: [] }} />);
+    const btn = screen.getByTestId(
+      'superadmin_team-superadmin-team-roles-and-alert-preferences-panel-alert-preferences-panel-button',
+    );
+    expect(btn).toBeDisabled();
+    fireEvent.click(btn);
+    expect(savePreferences).not.toHaveBeenCalled();
+  });
 });

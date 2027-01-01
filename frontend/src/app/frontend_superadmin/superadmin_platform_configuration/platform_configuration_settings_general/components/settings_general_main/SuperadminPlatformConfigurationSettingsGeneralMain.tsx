@@ -17,6 +17,11 @@ const CATEGORY_KEY_MAP: Record<string, string> = {
   limits: 'ui.category_limits',
   integrations: 'ui.category_integrations',
   business: 'ui.category_business',
+  billing: 'ui.category_billing',
+  security: 'ui.category_security',
+  data: 'ui.category_data',
+  communication: 'ui.category_communication',
+  notifications: 'ui.category_notifications',
 };
 
 function resolveSettingInputType(dataType: 'string' | 'number' | 'boolean', isSensitive: boolean, isRevealed: boolean): string {

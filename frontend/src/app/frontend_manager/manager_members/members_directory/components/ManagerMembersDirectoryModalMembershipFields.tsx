@@ -89,7 +89,7 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-warning text-xs text-warning-text">
                     {Boolean(selectedPlan?.joiningFee) && (
                       <span className="bg-input px-2 py-0.5 rounded font-medium border border-warning">
-                        {t('COPY_ADMISSION_FEE', { amount: ManagerMembersDirectoryFormatCurrency((selectedPlan?.joiningFee || 0) * 100, ManagerEnvConfig.currencyCode, locale) })}
+                        {t('COPY_ADMISSION_FEE', { amount: ManagerMembersDirectoryFormatCurrency(selectedPlan?.joiningFee || 0, ManagerEnvConfig.currencyCode, locale) })}
                       </span>
                     )}
                     {Boolean(selectedPlan?.taxRate && selectedPlan.taxRate > 0) && (

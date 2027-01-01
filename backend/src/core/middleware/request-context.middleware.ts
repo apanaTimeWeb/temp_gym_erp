@@ -5,7 +5,10 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 
 import { DEFAULT_LANGUAGE } from '@/core/constants/auth.roles.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
-import { requestContextStorage } from '@/core/middleware/request-context-storage';
+import {
+  emitHttpCompletion,
+  requestContextStorage,
+} from '@/core/middleware/request-context-storage';
 import { generateUuidV4, isUuidV4 } from '@/core/utils/uuid.utils';
 
 import type { ClientMetadata, RequestExecutionContext } from '@/core/types/tenant-context.types';
@@ -61,14 +64,28 @@ export class RequestContextMiddleware implements NestMiddleware {
 
     res.setHeader(HTTP_HEADERS.X_REQUEST_ID, requestId);
 
+    const startedAt = Date.now();
     const context: RequestExecutionContext = {
       requestId,
       traceId,
       spanId,
       method: req.method,
       routeTemplate: req.baseUrl || req.path,
+      routeMatched: false,
       client: extractClientMetadata(req),
     };
+
+    res.once('finish', () => {
+      // BUG-0315: Emit Prometheus telemetry strictly after Express writes final statusCode (captures 401/403/404/500).
+      // Use 'unmatched' when no route template was matched to prevent high-cardinality raw UUID labels (Rule 32).
+      const safeRoute = context.routeMatched ? context.routeTemplate : 'unmatched';
+      emitHttpCompletion({
+        method: context.method,
+        route: safeRoute,
+        statusCode: res.statusCode,
+        durationMs: Date.now() - startedAt,
+      });
+    });
 
     requestContextStorage.run(context, () => next());
   }

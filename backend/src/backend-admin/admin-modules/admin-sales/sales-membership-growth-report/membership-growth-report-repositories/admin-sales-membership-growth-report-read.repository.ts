@@ -33,7 +33,7 @@ export class AdminSalesMembershipGrowthReportReadRepository {
   async existsBranch(gymId: string, branchId: string): Promise<boolean> {
     return this.run(async (q) => {
       return extractReturningRows<{ ok: number }>(
-        await q(`SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`, [gymId, branchId]),
+        await q(`SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`, [gymId, branchId]),
       ).length > 0;
     });
   }
@@ -41,7 +41,7 @@ export class AdminSalesMembershipGrowthReportReadRepository {
   async listBranchReferences(gymId: string): Promise<MemGrowthBranchRefView[]> {
     return this.run(async (q) => {
       return extractReturningRows<MemGrowthBranchRefView>(
-        await q(`SELECT "id", "name", "code" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "name" ASC`, [gymId]),
+        await q(`SELECT "id", "name", "code" FROM "branches" WHERE "gym_id" = $1::uuid AND "is_active" = true AND "deleted_at" IS NULL ORDER BY "name" ASC`, [gymId]),
       );
     });
   }

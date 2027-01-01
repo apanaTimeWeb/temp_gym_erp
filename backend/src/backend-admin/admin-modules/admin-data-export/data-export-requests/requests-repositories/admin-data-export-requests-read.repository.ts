@@ -21,7 +21,7 @@ export class AdminDataExportRequestsReadRepository {
     await runner.connect();
     try {
       await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
-      const sql = `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`;
+      const sql = `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`;
       return extractReturningRows<{ ok: number }>(await runner.query(sql, [gymId, branchId])).length > 0;
     } finally {
       await runner.query('RESET statement_timeout').catch(() => undefined);

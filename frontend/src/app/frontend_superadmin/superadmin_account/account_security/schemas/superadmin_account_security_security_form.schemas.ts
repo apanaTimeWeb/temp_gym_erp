@@ -14,7 +14,15 @@ export const passwordSchema = z
     newPassword: z
       .string()
       .min(SUPERADMIN_ACCOUNT_SECURITY_PASSWORD_MIN_LENGTH, 'ui.new_password_min_length')
-      .max(SUPERADMIN_ACCOUNT_SECURITY_PASSWORD_MAX_LENGTH, 'validation.invalid'),
+      .max(SUPERADMIN_ACCOUNT_SECURITY_PASSWORD_MAX_LENGTH, 'validation.invalid')
+      .refine(
+        (value) =>
+          /[a-z]/.test(value) &&
+          /[A-Z]/.test(value) &&
+          /\d/.test(value) &&
+          /[^A-Za-z0-9]/.test(value),
+        'ui.new_password_complexity',
+      ),
     confirmPassword: z
       .string()
       .min(1, 'ui.confirm_password_required')

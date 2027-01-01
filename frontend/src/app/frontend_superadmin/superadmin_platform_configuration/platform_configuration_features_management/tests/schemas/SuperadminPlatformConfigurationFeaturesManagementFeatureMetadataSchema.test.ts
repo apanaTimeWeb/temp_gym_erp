@@ -9,4 +9,9 @@ describe('Superadmin feature metadata schema', () => {
   it('rejects an empty name', () => {
     expect(schema.safeParse({ name: '   ', description: '' }).success).toBe(false);
   });
+  it('enforces backend max lengths for name (120) and description (240)', () => {
+    expect(schema.safeParse({ name: 'a'.repeat(121), description: '' }).success).toBe(false);
+    expect(schema.safeParse({ name: 'Valid', description: 'b'.repeat(241) }).success).toBe(false);
+    expect(schema.safeParse({ name: 'a'.repeat(120), description: 'b'.repeat(240) }).success).toBe(true);
+  });
 });

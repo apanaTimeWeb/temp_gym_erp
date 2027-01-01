@@ -135,7 +135,7 @@ export class ManagerTrainerScheduleReadRepository {
     const rows: Array<{ exists: boolean }> = await manager.query(
       `SELECT EXISTS(
          SELECT 1 FROM "branch_staff" bs
-         INNER JOIN "staff" s ON s."id" = bs."staff_id" AND s."gym_id" = bs."gym_id" AND s."deleted_at" IS NULL AND s."status" <> 'TERMINATED'
+         INNER JOIN "staff" s ON s."id" = bs."staff_id" AND s."gym_id" = bs."gym_id" AND s."deleted_at" IS NULL AND s."status" = 'ACTIVE'
          WHERE bs."gym_id" = $1::uuid AND bs."branch_id" = $2::uuid AND s."id" = $3::uuid AND bs."deleted_at" IS NULL
        ) AS "exists"`,
       [gymId, branchId, staffId],

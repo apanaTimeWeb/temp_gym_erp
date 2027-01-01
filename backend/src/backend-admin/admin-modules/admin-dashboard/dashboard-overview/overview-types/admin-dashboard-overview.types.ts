@@ -36,8 +36,16 @@ export interface DashboardCountsRow {
   readonly renewalsPending: number;
 }
 
+export interface DashboardCurrencyTotal {
+  readonly currency: string;
+  readonly revenueMinor: string;
+  readonly transactionCount: number;
+}
+
 export interface DashboardFinanceTotalsRow {
   readonly currency: string;
+  readonly hasMixedCurrencies: boolean;
+  readonly currencyTotals: readonly DashboardCurrencyTotal[];
   readonly grossRevenueMinor: string;
   readonly refundsMinor: string;
   readonly expensesMinor: string;
@@ -155,6 +163,8 @@ export interface DashboardStatsView {
   readonly expiringMemberships: DashboardExpiringMemberRow[];
   readonly attendanceTrend: DashboardAttendanceTrendRow[];
   readonly currency: string;
+  readonly hasMixedCurrencies: boolean;
+  readonly currencyTotals: DashboardCurrencyTotal[];
 }
 
 export type DashboardStatsResult = {

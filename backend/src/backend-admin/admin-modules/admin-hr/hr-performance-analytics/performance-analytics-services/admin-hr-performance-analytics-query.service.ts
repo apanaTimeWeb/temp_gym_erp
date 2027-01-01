@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only query service for GET /api/v1/admin/hr/performance with Redis caching and RAG projection.
 // FLOW: QueryController -> QueryService -> RedisCacheService -> ReadRepository -> Mapper/RAG.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -52,10 +54,11 @@ export class AdminHrPerformanceAnalyticsQueryService {
         const exists = await this.readRepo.existsBranch(gymId, branchId);
         if (!exists) throw new HrPerfBranchNotFoundException();
       }
+      const searchHash = search ? createHash('sha256').update(search).digest('hex').slice(0, 16) : 'ALL';
       const cacheKey = this.redisCache.buildKey(
         HR_PERF_CACHE_CONFIG.NAMESPACE,
         gymId,
-        `${branchId ?? 'ALL'}:${period}:${window.startDate}:${window.endDate}:${search ?? 'ALL'}:${sortKey}:${sortDir}`,
+        `${branchId ?? 'ALL'}:${period}:${window.startDate}:${window.endDate}:${searchHash}:${sortKey}:${sortDir}`,
       );
       const cached = await this.redisCache.get<HrPerfResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;

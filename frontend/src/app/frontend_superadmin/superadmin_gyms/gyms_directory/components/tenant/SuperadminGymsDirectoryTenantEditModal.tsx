@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ChevronRight, Loader2 } from 'lucide-react';
 import { usePlans } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import { ConfirmDialog } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryConfirmDialog';
@@ -76,16 +77,17 @@ function TenantEditModalContent({
 
   return (
     <>
+      {typeof document !== 'undefined' && createPortal(
       <div
-        className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-gym-modal-title"
         ref={modalRef}
       >
-        <div className="relative w-full max-w-lg bg-card border border-border rounded-xl shadow-dialog flex flex-col max-h-[85vh] overflow-hidden">
+        <div className="relative w-full max-w-lg bg-overlay border border-border rounded-xl shadow-dialog flex flex-col max-h-[85vh] overflow-hidden">
           {/* Fixed Header */}
-          <div className="p-4 sm:p-5 pb-3.5 border-b border-border flex items-start justify-between shrink-0 bg-card">
+          <div className="p-4 sm:p-5 pb-3.5 border-b border-border flex items-start justify-between shrink-0 bg-overlay">
             <div>
               <div className="flex items-center gap-1.5 text-base sm:text-lg font-bold">
                 <span className="text-text-secondary">Gyms & Tenants</span>
@@ -152,7 +154,7 @@ function TenantEditModalContent({
           </form>
 
           {/* Fixed Footer */}
-          <div className="p-3.5 px-5 border-t border-border flex items-center justify-end gap-2.5 shrink-0 bg-card rounded-b-xl">
+          <div className="p-3.5 px-5 border-t border-border flex items-center justify-end gap-2.5 shrink-0 bg-overlay rounded-b-xl">
             <button
               type="button"
               onClick={onClose}
@@ -174,7 +176,9 @@ function TenantEditModalContent({
             </button>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
+      )}
 
       {/* Sensitive Changes Before -> After Confirmation Dialog */}
       <ConfirmDialog

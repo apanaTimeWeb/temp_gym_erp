@@ -10,6 +10,7 @@ import { getCurrentRequestContext } from '@/core/middleware/request-context-stor
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TRAINER_AVAILABILITY_AUDIT_ENTITY } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-constants/trainer-operations-weekly-availability.constants';
+import { TrainerAvailabilityStaffMissingException } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-exceptions/trainer-operations-weekly-availability.exceptions';
 
 import type { NormalizedAvailabilityWriteSlot } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-types/trainer-operations-weekly-availability.types';
 import type { EntityManager } from 'typeorm';
@@ -26,6 +27,16 @@ export class TrainerAvailabilityWriteRepository {
     staffId: string,
     slots: NormalizedAvailabilityWriteSlot[],
   ): Promise<void> {
+    // Serialize concurrent availability replacements for the same active trainer inside TX (prevents duplicate 14-row state & TOCTOU deactivation).
+    const locked = (await manager.query(
+      `SELECT "id" FROM "staff"
+       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL
+       FOR UPDATE`,
+      [gymId, staffId],
+    )) as Array<{ id: string }>;
+    if (locked.length === 0) {
+      throw new TrainerAvailabilityStaffMissingException();
+    }
     await manager.query(
       `UPDATE "trainer_availability"
        SET "deleted_at" = now(), "updated_at" = now()

@@ -16,8 +16,11 @@ import {
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-domain/admin-billing-plans-catalog.domain';
 import {
   PlansDuplicateCodeException,
+  PlansInvalidCodeException,
   PlansInvalidCurrencyException,
+  PlansInvalidFeaturesException,
   PlansInvalidIdException,
+  PlansInvalidNameException,
   PlansInvalidTaxRateException,
   PlansInUseException,
   PlansNotFoundException,
@@ -190,5 +193,42 @@ describe('AdminBillingPlansCatalog Unit & Orchestrator Tests', () => {
     await expect(commandController.deletePlan(ACTOR, { id: PLAN_ID }, IDEM_KEY, undefined, makeRes().res)).rejects.toBeInstanceOf(PlansInUseException);
     const delOk = await commandController.deletePlan(ACTOR, { id: PLAN_ID }, IDEM_KEY, undefined, makeRes().res);
     expect(delOk.data).toBeNull();
+  });
+
+  it('rejects HTML-only name/code/features after sanitization (BUG-0380) and skips outbox on empty update (BUG-0381)', async () => {
+    const readRepo = { findById: jest.fn().mockResolvedValue(makeRawPlan()) };
+    const writeRepo = {
+      lockActiveById: jest.fn().mockResolvedValue({ id: PLAN_ID, code: 'GOLD_PRO', tier: MembershipPlanTier.GOLD, isActive: true }),
+      updatePlan: jest.fn(),
+      recordEventAndAudit: jest.fn(),
+    };
+    const unitOfWork = {
+      execute: jest.fn().mockImplementation(async (_ds: unknown, fn: (s: { manager: unknown; onAfterCommit: (h: () => void) => void }) => Promise<unknown>) =>
+        fn({ manager: {}, onAfterCommit: jest.fn() })),
+    };
+    const idempotency = {
+      executeOnce: jest.fn().mockImplementation(async (_i: unknown, act: () => Promise<unknown>) => act()),
+    };
+    const { commandController } = await createPlansHarness({
+      tenantContext: { getGymId: () => GYM_ID, getRequestId: () => REQ_ID },
+      tenantDbManager: { getCurrentTenantDataSource: jest.fn().mockResolvedValue({}) },
+      unitOfWork, idempotency, readRepo, writeRepo,
+    });
+    const base = {
+      name: 'Gold Pro', tier: MembershipPlanTier.GOLD, currency: 'INR',
+      price1Month: 200000, price3Month: 550000, price6Month: 1000000, price12Month: 1800000,
+      features: ['Gym Access'],
+    };
+
+    await expect(commandController.createPlan(ACTOR, { ...base, name: '<b></b>' }, IDEM_KEY, undefined, makeRes().res)).rejects.toBeInstanceOf(PlansInvalidNameException);
+    await expect(commandController.createPlan(ACTOR, { ...base, code: '<b></b>' }, IDEM_KEY, undefined, makeRes().res)).rejects.toBeInstanceOf(PlansInvalidCodeException);
+    await expect(commandController.createPlan(ACTOR, { ...base, features: ['<b></b>'] }, IDEM_KEY, undefined, makeRes().res)).rejects.toBeInstanceOf(PlansInvalidFeaturesException);
+    await expect(commandController.updatePlan(ACTOR, { id: PLAN_ID, name: '<b></b>' }, IDEM_KEY, undefined, makeRes().res)).rejects.toBeInstanceOf(PlansInvalidNameException);
+    await expect(commandController.updatePlan(ACTOR, { id: PLAN_ID, features: ['   '] }, IDEM_KEY, undefined, makeRes().res)).rejects.toBeInstanceOf(PlansInvalidFeaturesException);
+
+    const noopRes = await commandController.updatePlan(ACTOR, { id: PLAN_ID }, IDEM_KEY, undefined, makeRes().res);
+    expect(noopRes.data.id).toBe(PLAN_ID);
+    expect(writeRepo.updatePlan).not.toHaveBeenCalled();
+    expect(writeRepo.recordEventAndAudit).not.toHaveBeenCalled();
   });
 });

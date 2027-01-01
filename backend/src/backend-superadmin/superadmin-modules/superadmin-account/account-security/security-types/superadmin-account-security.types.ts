@@ -21,6 +21,7 @@ export interface SuperadminSecurityCredentialRow {
   readonly id: string;
   readonly password_hash: string;
   readonly mfa_enabled: boolean;
+  readonly mfa_secret_encrypted?: string | null;
 }
 
 /** Raw profile join projection used solely to serialize the authoritative 2FA response. */

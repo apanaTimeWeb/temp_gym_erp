@@ -55,12 +55,13 @@ export function getDaysLeft(expiryDateStr?: string | null, referenceDate: Date =
  * Formats a date string in Indian Standard Time (IST, Asia/Kolkata) as "DD MMM YYYY".
  * Example: "18 Nov 2026"
  */
-export function formatIstDate(dateStr?: string | null): string {
+export function formatIstDate(dateStr?: string | null, locale: string = 'en'): string {
   if (!dateStr) return '—';
   const date = new Date(dateStr);
   if (isNaN(date.getTime())) return '—';
+  const intlLocale = locale.startsWith('hi') ? 'hi-IN' : 'en-IN';
 
-  return new Intl.DateTimeFormat('en-IN', {
+  return new Intl.DateTimeFormat(intlLocale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -72,12 +73,13 @@ export function formatIstDate(dateStr?: string | null): string {
  * Formats a date string in IST with full time for tooltips.
  * Example: "18 Nov 2026, 02:30:15 PM IST"
  */
-export function formatIstFullDateTime(dateStr?: string | null): string {
+export function formatIstFullDateTime(dateStr?: string | null, locale: string = 'en'): string {
   if (!dateStr) return '—';
   const date = new Date(dateStr);
   if (isNaN(date.getTime())) return '—';
+  const intlLocale = locale.startsWith('hi') ? 'hi-IN' : 'en-IN';
 
-  const formatted = new Intl.DateTimeFormat('en-IN', {
+  const formatted = new Intl.DateTimeFormat(intlLocale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

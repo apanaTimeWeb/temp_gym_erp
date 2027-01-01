@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic orchestrator for referral creation and reward claim mutations (Rules 8, 41, 103, 106, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> afterCommit cache bump.
 
-import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
@@ -121,7 +121,16 @@ export class ManagerReferralsRewardsOrchestratorService {
               dto.referrerId,
             );
             if (!referrer) throw new ReferralReferrerNotFoundException();
-            if (referrer.status === 'BLACKLISTED') throw new ReferralReferrerBlacklistedException();
+            if (referrer.status === 'BLACKLISTED' || referrer.isBlacklisted) throw new ReferralReferrerBlacklistedException();
+            const refereeBlocked = await this.readRepo.isPhoneBlacklistedInBranch(session.manager, gymId, branchId, phone);
+            if (refereeBlocked) {
+              throw new ConflictException({
+                message: 'Blacklisted phone numbers cannot be referred.',
+                error: 'CONFLICT',
+                errorCode: 'REFERRALS.REFEREE.BLACKLISTED',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const refDigits = (referrer.phone ?? '').replace(/\D/g, '');
             const refereeDigits = phone.replace(/\D/g, '');
             const samePhone =
@@ -129,12 +138,10 @@ export class ManagerReferralsRewardsOrchestratorService {
                 ? refDigits.slice(-10) === refereeDigits.slice(-10)
                 : refDigits.length > 0 && refDigits === refereeDigits;
             if (samePhone) {
-              throw new BadRequestException({
-                message: 'A member cannot refer their own phone number.',
-                error: 'VALIDATION_ERROR',
-                errorCode: 'REFERRALS.REFERRAL.SELF_REFERRAL_FORBIDDEN',
-                statusCode: HttpStatus.BAD_REQUEST,
-              });
+              throw new HttpException(
+                { message: 'A member cannot refer their own phone number.', error: 'VALIDATION_ERROR', errorCode: 'REFERRALS.REFERRAL.SELF_REFERRAL_FORBIDDEN', statusCode: HttpStatus.BAD_REQUEST },
+                HttpStatus.BAD_REQUEST,
+              );
             }
 
             if (dto.sourceId) {
@@ -233,6 +240,13 @@ export class ManagerReferralsRewardsOrchestratorService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new ReferralNotFoundException();
+            const referrerBlocked = await this.readRepo.isMemberBlacklistedInBranch(
+              session.manager,
+              gymId,
+              branchId,
+              locked.referrerMemberId,
+            );
+            if (referrerBlocked) throw new ReferralReferrerBlacklistedException();
             assertReferralClaimable(
               locked.status,
               locked.rewardStatus,

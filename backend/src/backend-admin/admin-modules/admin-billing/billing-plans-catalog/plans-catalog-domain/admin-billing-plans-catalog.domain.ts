@@ -10,7 +10,10 @@ import {
   PLANS_PATTERNS,
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-constants/admin-billing-plans-catalog.constants';
 import {
+  PlansInvalidCodeException,
   PlansInvalidCurrencyException,
+  PlansInvalidFeaturesException,
+  PlansInvalidNameException,
   PlansInvalidTaxRateException,
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-exceptions/admin-billing-plans-catalog.exceptions';
 
@@ -34,6 +37,27 @@ export function normalizePlanFeatures(features: readonly string[]): string[] {
     if (unique.size >= PLANS_LIMITS.MAX_FEATURES) break;
   }
   return Array.from(unique);
+}
+
+/** Sanitizes a plan name and rejects HTML-only/blank values under 2 characters. */
+export function sanitizeAndAssertPlanName(raw: string): string {
+  const cleaned = sanitizePlainText(raw).trim();
+  if (cleaned.length < 2) throw new PlansInvalidNameException();
+  return cleaned;
+}
+
+/** Sanitizes an explicitly provided plan code and rejects empty post-sanitization values. */
+export function sanitizeAndAssertPlanCode(raw: string): string {
+  const cleaned = sanitizePlainText(raw).trim().toUpperCase().slice(0, PLANS_LIMITS.MAX_CODE_LENGTH);
+  if (cleaned.length === 0) throw new PlansInvalidCodeException();
+  return cleaned;
+}
+
+/** Sanitizes plan features and rejects arrays left empty after HTML/whitespace stripping. */
+export function assertNonEmptyPlanFeatures(features: readonly string[]): string[] {
+  const normalized = normalizePlanFeatures(features);
+  if (normalized.length === 0) throw new PlansInvalidFeaturesException();
+  return normalized;
 }
 
 /** Converts optional percentage (`0..100`) or basis points (`0..10000`) cleanly to integer basis points. */

@@ -31,8 +31,17 @@ export async function createBackupSnapshot(idempotencyKey: string): Promise<ApiR
  * @dependencies Uses the Superadmin backups URL configuration, canonical API transport, and idempotency header.
  * @edge-case Propagates the backend response message/error so the caller can expose the real failure and retry safely.
  */
-export async function restoreBackupSnapshot(id: string, idempotencyKey: string): Promise<ApiResponse<null>> {
-    return apiFetch<null>(SUPERADMIN_SYSTEM_OPS_BACKUPS_API.RESTORE(id), { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: SuperadminBackupsNullDataSchema });
+export async function restoreBackupSnapshot(
+    id: string,
+    idempotencyKey: string,
+    confirmationPhrase: string,
+): Promise<ApiResponse<null>> {
+    return apiFetch<null>(SUPERADMIN_SYSTEM_OPS_BACKUPS_API.RESTORE(id), {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({ confirmationPhrase }),
+        dataSchema: SuperadminBackupsNullDataSchema,
+    });
 }
 
 export async function fetchBackupDownloadUrl(id: string): Promise<ApiResponse<{ downloadUrl: string }>> {

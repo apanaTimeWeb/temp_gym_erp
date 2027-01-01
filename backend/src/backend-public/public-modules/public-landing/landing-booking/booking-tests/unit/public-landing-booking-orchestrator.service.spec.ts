@@ -18,15 +18,17 @@ import { createLandingBookingTestHarness } from '@/backend-public/public-modules
 import type { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 describe('PublicLandingBookingOrchestratorService', () => {
-  const futureDateIso = '2026-12-28T10:30:00+05:30';
+  const futureDateDay = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+  const futureDateIso = `${futureDateDay}T10:30:00+05:30`;
+  const futureDateUtc = new Date(futureDateIso).toISOString();
 
   it('sanitizes inputs, maps lowercase wire type to DB enum, and emits outbox event atomically', async () => {
     const createBooking = jest.fn().mockResolvedValue({
       id: 'b-1',
-      name: 'alert(1)Aarav',
+      name: 'Aarav',
       email: 'aarav@example.com',
       phone: '9876543210',
-      bookingDate: new Date('2026-12-28T05:00:00.000Z'),
+      bookingDate: new Date(futureDateUtc),
       bookingType: PublicBookingType.TRIAL,
       status: PublicBookingStatus.NEW,
       createdAt: new Date('2026-12-23T10:00:00.000Z'),
@@ -62,10 +64,10 @@ describe('PublicLandingBookingOrchestratorService', () => {
     expect(executeOnce).toHaveBeenCalledWith(
       expect.objectContaining({
         payload: {
-          name: 'alert(1)Aarav',
+          name: 'Aarav',
           email: 'aarav@example.com',
           phone: '9876543210',
-          date: '2026-12-28T05:00:00.000Z',
+          date: futureDateUtc,
           type: 'trial',
         },
       }),
@@ -73,7 +75,7 @@ describe('PublicLandingBookingOrchestratorService', () => {
     );
     expect(createBooking).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'alert(1)Aarav',
+        name: 'Aarav',
         email: 'aarav@example.com',
         phone: '9876543210',
         bookingType: PublicBookingType.TRIAL,

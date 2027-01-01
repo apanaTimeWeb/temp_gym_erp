@@ -27,6 +27,7 @@ export function mapTicketsListToRag(items: readonly SupportTicketWire[]): string
 
 /** Formats single ticket detail into escaped PII-free Markdown (excludes emails & internal notes). */
 export function mapTicketDetailToRag(item: SupportTicketWire): string {
+  const publicMessagesCount = (item.messages ?? []).filter((m) => !m.isInternalNote).length;
   return [
     `# Support Ticket ${escapeMd(item.id)}`,
     '',
@@ -34,6 +35,6 @@ export function mapTicketDetailToRag(item: SupportTicketWire): string {
     `- **Subject:** ${escapeMd(item.subject)}`,
     `- **Status:** ${item.status}`,
     `- **Priority:** ${item.priority}`,
-    `- **Messages count:** ${item.messages?.length ?? 0}`,
+    `- **Messages count:** ${publicMessagesCount}`,
   ].join('\n');
 }

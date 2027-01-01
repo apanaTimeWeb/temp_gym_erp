@@ -4,6 +4,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+import { isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
@@ -131,15 +132,51 @@ export class ManagerPtAssignmentsReadRepository {
     });
   }
 
-  /** Read-only branch member lookup validating member exists and checking status. */
+  /** Read-only branch member lookup validating member exists and checking status & branch/global blacklist. */
   async findMemberInBranch(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<PtMemberLookup | null> {
-    const rows: Array<{ id: string; full_name: string; status: string }> = await manager.query(
-      `SELECT "id", "full_name", "status" FROM "members"
-       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
+    const rows: Array<{ id: string; full_name: string; status: string; is_blacklisted?: boolean }> = await manager.query(
+      `SELECT m."id", m."full_name", m."status"::text AS "status",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
+              )) AS "is_blacklisted"
+       FROM "members" m
+       WHERE m."gym_id" = $1::uuid AND m."branch_id" = $2::uuid AND m."id" = $3::uuid AND m."deleted_at" IS NULL
+       LIMIT 1`,
       [gymId, branchId, memberId],
     );
     const row = rows[0];
-    return row ? { id: row.id, fullName: row.full_name, status: row.status } : null;
+    return row ? { id: row.id, fullName: row.full_name, status: row.status, isBlacklisted: Boolean(row.is_blacklisted) } : null;
+  }
+
+  /** Checks whether a member ID is blacklisted globally or for the caller branch (including soft-deleted banned members). */
+  async isMemberBlacklistedInBranch(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<boolean> {
+    const rows: Array<{ blocked: boolean }> = await manager.query(
+      `SELECT EXISTS(
+         SELECT 1 FROM "members" m
+         WHERE m."gym_id" = $1::uuid AND m."id" = $3::uuid
+           AND (m."status" = 'BLACKLISTED' OR EXISTS (
+             SELECT 1 FROM "member_blacklist_entries" b
+             WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
+               AND b."is_active" = true AND b."deleted_at" IS NULL
+               AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
+           ))
+       ) AS "blocked"`,
+      [gymId, branchId, memberId],
+    );
+    return rows[0]?.blocked === true;
+  }
+
+  /** Reads tenant IANA business_timezone from tenant_settings (fallback Asia/Kolkata). */
+  async findBusinessTimezone(manager: EntityManager, gymId: string): Promise<string> {
+    const rows: Array<{ business_timezone?: string | null }> = await manager.query(
+      `SELECT ts."business_timezone" FROM "tenant_settings" ts WHERE ts."gym_id" = $1::uuid AND ts."setting_key" = 'general' AND ts."deleted_at" IS NULL LIMIT 1`,
+      [gymId],
+    );
+    const rawTz = rows[0]?.business_timezone?.trim();
+    return rawTz && isValidIanaTimezone(rawTz) ? rawTz : 'Asia/Kolkata';
   }
 
   /** Read-only branch trainer lookup validating staff is assigned to branch. */

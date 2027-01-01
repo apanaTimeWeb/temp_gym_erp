@@ -71,6 +71,8 @@ describe('AdminDataExportMain', () => {
     rerender(<AdminDataExportMain />);
     expect(screen.getByRole('heading', { level: 1, name: hiMessages['data-export'].AdminDataExportPage.text_title })).toBeTruthy();
     expect(screen.getByRole('heading', { name: hiMessages['data-export'].AdminDataExportPage.newExport })).toBeTruthy();
+    expect(screen.getByRole('button', { name: hiMessages['data-export'].AdminDataExportPage.dataTypeMembers })).toBeTruthy();
+    expect(screen.getByRole('button', { name: hiMessages['data-export'].AdminDataExportPage.dataTypeFullReport })).toBeTruthy();
   });
 
   it('loads live branches and sends real branchId on export submission', async () => {

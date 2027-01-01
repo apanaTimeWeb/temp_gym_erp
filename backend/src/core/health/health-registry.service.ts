@@ -4,7 +4,13 @@
 import { Injectable } from '@nestjs/common';
 
 /** Health probe callback implemented by host infrastructure (DB, Redis, queues). */
-export type HealthCheckCallback = () => Promise<{ healthy: boolean; detail: string }>;
+export interface HealthCheckOutcome {
+  healthy: boolean;
+  detail: string;
+  degraded?: boolean;
+}
+
+export type HealthCheckCallback = () => Promise<HealthCheckOutcome>;
 
 /**
  * Single DI-managed registry for readiness and deep health checks.
@@ -22,10 +28,12 @@ export class HealthRegistryService {
   /** Runs all registered health checks safely without leaking raw stack traces. */
   async runChecks(): Promise<{
     allHealthy: boolean;
-    results: Record<string, { healthy: boolean; detail: string }>;
+    anyDegraded: boolean;
+    results: Record<string, HealthCheckOutcome>;
   }> {
-    const results: Record<string, { healthy: boolean; detail: string }> = {};
+    const results: Record<string, HealthCheckOutcome> = {};
     let allHealthy = true;
+    let anyDegraded = false;
 
     for (const [name, callback] of this.checks.entries()) {
       try {
@@ -34,12 +42,15 @@ export class HealthRegistryService {
         if (!outcome.healthy) {
           allHealthy = false;
         }
+        if (outcome.degraded) {
+          anyDegraded = true;
+        }
       } catch {
         results[name] = { healthy: false, detail: 'Probe execution failed.' };
         allHealthy = false;
       }
     }
 
-    return { allHealthy, results };
+    return { allHealthy, anyDegraded, results };
   }
 }

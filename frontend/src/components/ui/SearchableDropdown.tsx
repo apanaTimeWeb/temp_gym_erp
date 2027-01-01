@@ -71,6 +71,17 @@ export function SearchableDropdown<T extends string | number = string>({
     if (!isOpen) return;
     if (searchInputRef.current) searchInputRef.current.focus();
     else (listboxRef.current?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]:not(:disabled)') ?? listboxRef.current?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)'))?.focus();
+    function handleCaptureEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      setIsOpen(false);
+      setSearch('');
+      triggerRef.current?.focus();
+    }
+    window.addEventListener('keydown', handleCaptureEscape, true);
+    return () => window.removeEventListener('keydown', handleCaptureEscape, true);
   }, [isOpen]);
 
   const handleSelect = (opt: SearchableDropdownOption<T>) => {
@@ -84,7 +95,7 @@ export function SearchableDropdown<T extends string | number = string>({
   return (
     <div
       ref={containerRef}
-      className={`relative inline-block w-full min-w-0 text-start ${className}`}
+      className={`relative inline-block w-full min-w-0 text-start ${isOpen ? 'z-50' : ''} ${className}`}
       data-testid={testId}
       {...rest}
       onKeyDown={(event) => {
@@ -93,6 +104,7 @@ export function SearchableDropdown<T extends string | number = string>({
         if (event.key === 'Escape' && isOpen) {
           event.preventDefault();
           event.stopPropagation();
+          event.nativeEvent.stopImmediatePropagation();
           setIsOpen(false);
           setSearch('');
           triggerRef.current?.focus();
@@ -153,7 +165,7 @@ export function SearchableDropdown<T extends string | number = string>({
 
       {isOpen && (
         <div
-          className="absolute start-0 top-full z-40 mt-1 max-h-60 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-lg motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
+          className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-page shadow-dialog motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
         >
           {options.length > 5 && (
             <div className="border-b border-border p-2">

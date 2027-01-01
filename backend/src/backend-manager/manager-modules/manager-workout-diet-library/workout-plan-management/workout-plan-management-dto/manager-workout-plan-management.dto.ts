@@ -23,6 +23,8 @@ import {
 
 import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
 import { WORKOUT_PLAN_LIMITS } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-constants/manager-workout-plan-management.constants';
 import { isValidWorkoutDaysValue } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-domain/manager-workout-plan-management.domain';
 import { WorkoutPlanLevel } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-repositories/workout-plan.entity';
@@ -32,8 +34,11 @@ import type { WorkoutDayWire } from '@/backend-manager/manager-modules/manager-w
 const trimStr = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
-const trimStrArray = ({ value }: { value: unknown }): unknown =>
-  Array.isArray(value) ? value.map((item) => (typeof item === 'string' ? item.trim() : item)) : value;
+const sanitizeText = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
+
+const sanitizeTextArray = ({ value }: { value: unknown }): unknown =>
+  Array.isArray(value) ? value.map((item) => (typeof item === 'string' ? sanitizePlainText(item) : item)) : value;
 
 const normalizeLevelFilter = ({ value }: { value: unknown }): unknown => {
   if (typeof value !== 'string') return value;
@@ -84,7 +89,7 @@ export class ManagerWorkoutPlanFormatQueryDto {
 
 export class CreateWorkoutPlanDto {
   @ApiProperty({ example: 'Hypertrophy Upper/Lower', minLength: 2, maxLength: 140 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(WORKOUT_PLAN_LIMITS.NAME_MIN, WORKOUT_PLAN_LIMITS.NAME_MAX)
   name!: string;
@@ -108,20 +113,20 @@ export class CreateWorkoutPlanDto {
   exercises!: number;
 
   @ApiProperty({ example: 'Muscle Gain', minLength: 2, maxLength: 80 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(WORKOUT_PLAN_LIMITS.FOCUS_MIN, WORKOUT_PLAN_LIMITS.FOCUS_MAX)
   focus!: string;
 
   @ApiProperty({ example: '8 weeks', minLength: 2, maxLength: 40 })
-  @Transform(trimStr)
+  @Transform(sanitizeText)
   @IsString()
   @Length(WORKOUT_PLAN_LIMITS.DURATION_MIN, WORKOUT_PLAN_LIMITS.DURATION_MAX)
   duration!: string;
 
   @ApiPropertyOptional({ example: ['hypertrophy', 'strength'], type: [String] })
   @IsOptional()
-  @Transform(trimStrArray)
+  @Transform(sanitizeTextArray)
   @IsArray()
   @ArrayMaxSize(WORKOUT_PLAN_LIMITS.MAX_TAGS)
   @IsString({ each: true })

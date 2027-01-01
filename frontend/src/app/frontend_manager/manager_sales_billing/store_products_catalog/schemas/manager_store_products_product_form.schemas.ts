@@ -7,12 +7,12 @@ import { z } from 'zod';
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const managerStoreProductFormSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  category: z.string().min(1, 'Category is required'),
-  price: z.coerce.number().finite().min(0, 'Price must be non-negative').max(Number.MAX_SAFE_INTEGER / 100),
-  stock: z.coerce.number().int().finite().min(0, 'Stock must be a non-negative whole number').max(Number.MAX_SAFE_INTEGER),
-  description: z.string().optional(),
-  unit: z.string().optional(),
+  name: z.string().trim().min(2, 'Name is required').max(140),
+  category: z.string().trim().min(1, 'Category is required').max(64),
+  price: z.coerce.number().finite().min(0, 'Price must be non-negative').max(10_000_000),
+  stock: z.coerce.number().int().finite().min(0, 'Stock must be a non-negative whole number').max(1_000_000),
+  description: z.string().trim().max(1000).optional(),
+  unit: z.string().trim().max(40).optional(),
 });
 
 export type ManagerStoreProductsProductFormInput = z.input<typeof managerStoreProductFormSchema>;

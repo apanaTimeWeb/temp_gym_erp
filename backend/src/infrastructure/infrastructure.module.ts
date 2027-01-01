@@ -3,9 +3,11 @@
 // ARCHITECTURE-EXCEPTION: Rule 75 [global infrastructure DI bootstrap + session/tenant resolvers within 1.5x cap] [2027-06-30]
 
 import { Global, Module, OnModuleInit } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 
 import { JwtAuthGuard } from '@/core/guards/jwt-auth.guard';
 import { HealthRegistryService } from '@/core/health/health-registry.service';
+import { registerHttpCompletionListener } from '@/core/middleware/request-context-storage';
 
 import { DatabaseConfig } from '@/infrastructure/config/database.config';
 import { RedisConfig } from '@/infrastructure/config/redis.config';
@@ -14,6 +16,7 @@ import { MasterDataSourceProvider } from '@/infrastructure/database/master-datas
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
+import { TenantPermissionOverrideGuard } from '@/infrastructure/guards/tenant-permission-override.guard';
 import { HttpMetricsInterceptor } from '@/infrastructure/metrics/http-metrics.interceptor';
 import { MetricsController } from '@/infrastructure/metrics/metrics.controller';
 import { MetricsService } from '@/infrastructure/metrics/metrics.service';
@@ -41,6 +44,8 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     TenantContextService,
     MasterDataSourceProvider,
     TenantDataSourceManagerService,
+    TenantPermissionOverrideGuard,
+    { provide: APP_GUARD, useExisting: TenantPermissionOverrideGuard },
     UnitOfWorkService,
     RedisClientService,
     RedisDistributedLockService,
@@ -62,6 +67,7 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     TenantContextService,
     MasterDataSourceProvider,
     TenantDataSourceManagerService,
+    TenantPermissionOverrideGuard,
     UnitOfWorkService,
     RedisClientService,
     RedisDistributedLockService,
@@ -84,20 +90,63 @@ export class InfrastructureModule implements OnModuleInit {
     private readonly jwtAuthGuard: JwtAuthGuard,
     private readonly masterDb: MasterDataSourceProvider,
     private readonly redisClient: RedisClientService,
+    private readonly metricsService: MetricsService,
   ) {}
 
   /**
-   * Wires MASTER_DB and Redis readiness probes into Core HealthRegistryService (Rule 68)
+   * Wires MASTER_DB and Redis readiness probes into Core HealthRegistryService (Rule 68),
+   * hooks HTTP completion telemetry for accurate 4xx/5xx Prometheus metrics (Rule 32, BUG-0315),
    * and binds authoritative session-revocation checks into JwtAuthGuard (Rule 52).
    */
   onModuleInit(): void {
     this.healthRegistry.register('master_db', () => this.masterDb.checkHealth());
     this.healthRegistry.register('redis', () => this.redisClient.checkHealth());
-    this.jwtAuthGuard.registerSessionValidator(async (sessionId: string): Promise<boolean> => {
+    registerHttpCompletionListener((event) => {
+      this.metricsService.recordHttpRequest(
+        event.method,
+        event.route,
+        String(event.statusCode),
+        event.durationMs,
+      );
+    });
+    this.jwtAuthGuard.registerSessionValidator(async (sessionId: string, payload?: { gymId?: string; role?: string; permVersion?: number; impersonatedBy?: string }): Promise<boolean> => {
       try {
         const ds = await this.masterDb.getDataSource();
+        if (payload?.gymId && !payload.impersonatedBy) {
+          const permVersion = typeof payload.permVersion === 'number' ? payload.permVersion : 0;
+          const rows = (await ds.query(
+            `SELECT 1
+             FROM public.auth_device_sessions s
+             INNER JOIN public.users u
+               ON u.id = s.user_id
+             INNER JOIN public.auth_user_tenant_memberships m
+               ON m.user_id = s.user_id
+              AND m.gym_id = $2::uuid
+              AND m.role::text = $3
+              AND m.is_active = true
+              AND m.deleted_at IS NULL
+              AND m.perm_version = $4::int
+             WHERE s.id = $1::uuid
+               AND s.revoked_at IS NULL
+               AND s.deleted_at IS NULL
+               AND u.is_active = true
+               AND u.deleted_at IS NULL
+             LIMIT 1`,
+            [sessionId, payload.gymId, payload.role ?? '', permVersion],
+          )) as unknown[];
+          return Array.isArray(rows) && rows.length > 0;
+        }
         const rows = (await ds.query(
-          `SELECT 1 FROM public.auth_device_sessions WHERE id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL LIMIT 1`,
+          `SELECT 1
+           FROM public.auth_device_sessions s
+           INNER JOIN public.users u
+             ON u.id = s.user_id
+           WHERE s.id = $1::uuid
+             AND s.revoked_at IS NULL
+             AND s.deleted_at IS NULL
+             AND u.is_active = true
+             AND u.deleted_at IS NULL
+           LIMIT 1`,
           [sessionId],
         )) as unknown[];
         return Array.isArray(rows) && rows.length > 0;

@@ -1,7 +1,13 @@
 // RESPONSIBILITY: Unit tests verifying canonical ApiFailure envelope parity with frontend src/lib/api.ts (Rules 28, 98, 101).
 // FLOW: Thrown HttpExceptions -> ValidationExceptionFilter.catch() -> asserts statusCode, data:null, requestId, validationErrors.
 
-import { BadRequestException, HttpStatus, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpStatus,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 import { CORE_ERROR_CODES } from '@/core/constants/error-codes.constants';
 import { ValidationExceptionFilter } from '@/core/filters/validation-exception.filter';
@@ -65,5 +71,34 @@ describe('ValidationExceptionFilter', () => {
     const errBody = boom.jsonMock.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(String(errBody.message)).not.toContain('password');
     expect(errBody.errorCode).toBe(CORE_ERROR_CODES.SYSTEM_INTERNAL_ERROR);
+  });
+
+  it('maps built-in HttpExceptions without custom errorCode to accurate canonical codes (BUG-0314)', () => {
+    const cases: Array<{ err: Error; status: HttpStatus; code: string }> = [
+      {
+        err: new NotFoundException('Cannot GET /api/v1/health/live'),
+        status: HttpStatus.NOT_FOUND,
+        code: CORE_ERROR_CODES.SYSTEM_NOT_FOUND,
+      },
+      {
+        err: new UnauthorizedException('Unauthorized'),
+        status: HttpStatus.UNAUTHORIZED,
+        code: CORE_ERROR_CODES.AUTH_TOKEN_INVALID,
+      },
+      {
+        err: new ForbiddenException('Forbidden'),
+        status: HttpStatus.FORBIDDEN,
+        code: CORE_ERROR_CODES.AUTH_ROLE_FORBIDDEN,
+      },
+    ];
+    for (const tc of cases) {
+      const mock = createMockHost();
+      filter.catch(tc.err, mock.host);
+      expect(mock.statusMock).toHaveBeenCalledWith(tc.status);
+      const body = mock.jsonMock.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(body.errorCode).toBe(tc.code);
+      expect(body.statusCode).toBe(tc.status);
+      expect(body.data).toBeNull();
+    }
   });
 });

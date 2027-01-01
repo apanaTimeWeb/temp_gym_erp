@@ -116,11 +116,13 @@ export class AdminGymsComparisonReadRepository {
             AND ar."check_out_at" IS NULL
         ) occ ON true
         WHERE b."gym_id" = $1::uuid AND b."deleted_at" IS NULL
-          AND ($6::text IS NULL OR b."name" ILIKE '%' || $6 || '%' OR b."code" ILIKE '%' || $6 || '%' OR COALESCE(b."city", '') ILIKE '%' || $6 || '%')
+          AND ($6::text IS NULL OR b."name" ILIKE '%' || $6 || '%' ESCAPE '\\' OR b."code" ILIKE '%' || $6 || '%' ESCAPE '\\' OR COALESCE(b."city", '') ILIKE '%' || $6 || '%' ESCAPE '\\')
         ORDER BY b."name" ASC, b."id" ASC
       `;
+      const trimmedSearch = search?.trim();
+      const escapedSearch = trimmedSearch ? trimmedSearch.replace(/[\\%_]/g, '\\$&') : null;
       const rows = extractReturningRows<Record<string, unknown>>(
-        await runner.query(sql, [gymId, w.startDate, w.endDate, w.fromMonth, w.toMonth, search?.trim() || null]),
+        await runner.query(sql, [gymId, w.startDate, w.endDate, w.fromMonth, w.toMonth, escapedSearch]),
       );
       return rows.map((r) => ({
         id: String(r['id'] ?? ''),

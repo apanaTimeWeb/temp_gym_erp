@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { toast } from '@/lib/toast';
-import { useUpdateTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
+import { useChangeAccessStatus, useUpdateTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import {
   computeTenantChanges,
   buildSensitiveComparison,
@@ -28,6 +28,7 @@ export function useSuperadminGymsDirectoryTenantEditForm({
   onSuccess,
 }: UseSuperadminGymsDirectoryTenantEditFormProps) {
   const updateMutation = useUpdateTenant();
+  const statusMutation = useChangeAccessStatus();
 
   const [gymName, setGymName] = useState(tenant.gymName);
   const [ownerName, setOwnerName] = useState(tenant.ownerName);
@@ -103,14 +104,22 @@ export function useSuperadminGymsDirectoryTenantEditForm({
   const changedFields = useMemo(() => computeTenantChanges(tenant, formValues), [tenant, formValues]);
   const isDirty = Object.keys(changedFields).length > 0;
   const isFormValid = useMemo(() => checkTenantEditFormValid(formValues, tenant.accessStatus), [formValues, tenant.accessStatus]);
-  const canSave = isDirty && isFormValid && !updateMutation.isPending;
+  const isBusy = updateMutation.isPending || statusMutation.isPending;
+  const canSave = isDirty && isFormValid && !isBusy;
 
   const executeSave = async (payload: Partial<UpdateTenantInput>, confirmReason?: string) => {
-    const finalPayload = { ...payload };
-    if (confirmReason) finalPayload.statusChangeReason = confirmReason;
+    const { accessStatus: nextAccessStatus, statusChangeReason, ...metadataPayload } = payload;
+    const reason = (confirmReason || statusChangeReason || 'Updated by Superadmin').trim();
+    const hasMetadataChanges = Object.keys(metadataPayload).length > 0;
+    const hasStatusChange = nextAccessStatus !== undefined && nextAccessStatus !== tenant.accessStatus;
 
     try {
-      await updateMutation.mutateAsync({ id: tenant.id, payload: finalPayload });
+      if (hasMetadataChanges) {
+        await updateMutation.mutateAsync({ id: tenant.id, payload: metadataPayload });
+      }
+      if (hasStatusChange) {
+        await statusMutation.mutateAsync({ id: tenant.id, accessStatus: nextAccessStatus, reason });
+      }
       toast.success(`Successfully updated details for ${tenant.gymName}`);
       setShowConfirmDialog(false);
       onSuccess?.();

@@ -31,6 +31,18 @@ export class AdminProfileOverviewWriteRepository {
     },
   ): Promise<AdminProfileRawRow> {
     const now = new Date();
+    const existing = extractReturningRows<Record<string, unknown>>(
+      await manager.query(
+        `SELECT u."id", u."full_name", u."email", u."phone", u."created_at", m."role"::text AS "role", m."branch_id"
+         FROM "users" u INNER JOIN "auth_user_tenant_memberships" m ON m."user_id" = u."id" AND m."gym_id" = $2::uuid AND m."role" = 'ADMIN'::"auth_user_role_enum" AND m."is_active" = true AND m."deleted_at" IS NULL
+         WHERE u."id" = $1::uuid AND u."is_active" = true AND u."deleted_at" IS NULL FOR UPDATE OF u`,
+        [input.userId, input.gymId],
+      ),
+    )[0];
+    if (!existing) throw new AdminProfileNotFoundException();
+    if (String(existing['full_name'] ?? '') === input.fullName && String(existing['phone'] ?? '') === input.phone) {
+      return { id: String(existing['id'] ?? ''), fullName: String(existing['full_name'] ?? ''), email: String(existing['email'] ?? ''), phone: (existing['phone'] as string | null) ?? null, role: String(existing['role'] ?? 'ADMIN'), branchId: (existing['branch_id'] as string | null) ?? null, createdAt: existing['created_at'] as Date | string };
+    }
     const updated = extractReturningRows<Record<string, unknown>>(
       await manager.query(
         `UPDATE "users" u

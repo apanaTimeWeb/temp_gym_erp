@@ -51,7 +51,16 @@ export function useSuperadminGymsDirectoryAddGymFormSubmit<T extends FieldValues
   const [provisioningLogs, setProvisioningLogs] = useState<string[]>([]);
   const mutation = useMutation({
     mutationFn: async ({ data, idempotencyKey }: { data: OnboardGymFormValues; idempotencyKey: string }) => {
-      const response = await gymsApi.provisionGym({ ...data, planId: data.plan }, idempotencyKey);
+      const payload: Record<string, unknown> = {
+        gymName: data.gymName.trim(),
+        ownerName: data.ownerName.trim(),
+        adminEmail: data.adminEmail.trim(),
+        phone: data.phone.trim(),
+        planId: data.plan,
+      };
+      if (data.aadharNumber?.trim()) payload.aadharNumber = data.aadharNumber.trim();
+      if (data.temporaryPassword?.trim()) payload.temporaryPassword = data.temporaryPassword.trim();
+      const response = await gymsApi.createGym(payload, idempotencyKey);
       if (!response.success) throw createSuperadminGymsDirectoryFormApiError(response, t('ui.tenant_provisioning_failed_repair'));
       return response;
     },

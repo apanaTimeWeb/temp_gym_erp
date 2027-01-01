@@ -29,6 +29,12 @@ export class WorkoutPlanInvalidIdException extends WorkoutPlanDomainException {
   }
 }
 
+export class WorkoutPlanEmptyUpdateException extends WorkoutPlanDomainException {
+  constructor() {
+    super(HttpStatus.BAD_REQUEST, 'At least one field must be provided to update a workout plan.', WORKOUT_PLAN_ERROR_CODES.EMPTY_UPDATE, WORKOUT_PLAN_I18N_KEYS.EMPTY_UPDATE);
+  }
+}
+
 export class WorkoutPlanNotFoundException extends WorkoutPlanDomainException {
   constructor() {
     super(HttpStatus.NOT_FOUND, 'Workout plan not found.', WORKOUT_PLAN_ERROR_CODES.NOT_FOUND, WORKOUT_PLAN_I18N_KEYS.NOT_FOUND);

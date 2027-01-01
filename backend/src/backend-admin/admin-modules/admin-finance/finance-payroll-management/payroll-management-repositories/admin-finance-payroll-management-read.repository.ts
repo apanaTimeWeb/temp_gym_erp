@@ -60,12 +60,12 @@ export class AdminFinancePayrollManagementReadRepository {
   }
 
   async existsActiveBranch(gymId: string, branchId: string): Promise<boolean> {
-    const sql = `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`;
+    const sql = `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`;
     return this.withRunner(async (q) => extractReturningRows<{ ok: number }>(await q(sql, [gymId, branchId])).length > 0);
   }
 
   async findActiveStaffOwner(gymId: string, staffId: string): Promise<StaffOwnerRow | null> {
-    const sql = `SELECT "id", "primary_branch_id", "full_name", "role_code" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`;
+    const sql = `SELECT "id", "primary_branch_id", "full_name", "role_code" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`;
     return this.withRunner(async (q) => extractReturningRows<StaffOwnerRow>(await q(sql, [gymId, staffId]))[0] ?? null);
   }
 

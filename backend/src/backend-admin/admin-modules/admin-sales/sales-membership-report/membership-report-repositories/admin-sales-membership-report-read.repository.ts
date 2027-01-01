@@ -38,7 +38,7 @@ export class AdminSalesMembershipReportReadRepository {
       return (
         extractReturningRows<{ ok: number }>(
           await q(
-            `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+            `SELECT 1 AS "ok" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`,
             [gymId, branchId],
           ),
         ).length > 0

@@ -74,8 +74,16 @@ const PATCH_COLS: ReadonlyArray<[keyof UpdateExpensePatchInput, string]> = [
 export class ManagerExpenseRegisterAndReportingWriteRepository {
   /** Inserts a new expense record plus outbox + audit atomically. */
   async insertExpense(manager: EntityManager, input: CreateExpensePersistenceInput): Promise<string> {
+    if (input.status === 'APPROVED') {
+      throw new ForbiddenException({
+        message: 'You cannot approve an expense when creating it.',
+        error: 'FORBIDDEN',
+        errorCode: 'EXPENSES.EXPENSE.SELF_APPROVAL_FORBIDDEN',
+        statusCode: HttpStatus.FORBIDDEN,
+      });
+    }
     const now = new Date();
-    const approvedBy = input.status === 'APPROVED' ? input.actorId : null;
+    const approvedBy = null;
     const raw: unknown = await manager.query(
       `INSERT INTO "expenses" (
          "gym_id", "branch_id", "category", "title", "amount_minor", "tax_amount_minor",

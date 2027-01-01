@@ -106,4 +106,19 @@ describe('AdminGymsComparisonTable', () => {
     expect(screen.getByText('Equipments Tracked')).toBeInTheDocument();
     expect(screen.getByText('Operating Hours')).toBeInTheDocument();
   });
+
+  it('passes each branch currencyCode to formatCurrency for mixed-currency comparisons (BUG-0376)', () => {
+    const mixed: ComparisonBranch[] = [
+      { ...mockBranches[0]!, currencyCode: 'INR', revenue: 100000, expenses: 20000 },
+      { ...mockBranches[1]!, currencyCode: 'USD', revenue: 5000, expenses: 1000 },
+    ];
+    const fmt = (val: number, code?: string) => `${code ?? 'INR'} ${(val / 100).toFixed(2)}`;
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <AdminGymsComparisonTable branches={mixed} metricFilter="financial" formatCurrency={fmt} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('INR 1000.00')).toBeInTheDocument();
+    expect(screen.getByText('USD 50.00')).toBeInTheDocument();
+  });
 });

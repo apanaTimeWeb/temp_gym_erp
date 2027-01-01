@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Pure ORM-free domain logic for civil date validation, inclusive day math, XSS stripping, and safe URL checks (Rules 46, 71, 89).
 // FLOW: Services / Mappers -> pure helpers (zero DB or NestJS imports).
 
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { TrainerLeaveInvalidDateRangeException } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-exceptions/trainer-operations-leave-requests.exceptions';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -46,13 +47,7 @@ export function computeLeaveTotalDays(startDate: string, endDate: string): numbe
   return Math.max(1, Math.floor((endMs - startMs) / DAY_MS) + 1);
 }
 
-/** Strips HTML tags and ASCII control characters from user-supplied leave reason text (Rule 46). */
+/** Strips script/style element bodies (including whitespace-closing and unclosed tags), HTML tags, and ASCII control characters from user-supplied leave reason text (Rule 46). */
 export function sanitizeLeaveReason(reason: string): string {
-  const withoutTags = reason.replace(/<[^>]*>/g, '');
-  let cleaned = '';
-  for (let i = 0; i < withoutTags.length; i += 1) {
-    const code = withoutTags.charCodeAt(i);
-    cleaned += code <= 0x1f || code === 0x7f ? ' ' : withoutTags[i];
-  }
-  return cleaned.replace(/\s+/g, ' ').trim();
+  return sanitizePlainText(reason).replace(/\s+/g, ' ').trim();
 }

@@ -23,7 +23,7 @@ vi.mock('next/link', () => ({
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
   usePathname: () => TRAINER_EARNINGS_OVERVIEW_AND_LEDGER_ROUTES.LIST,
-  useSearchParams: () => new URLSearchParams('range=this_year'),
+  useSearchParams: () => new URLSearchParams('range=custom&startDate=2026-01-01&endDate=2026-12-31'),
 }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'hi-IN',

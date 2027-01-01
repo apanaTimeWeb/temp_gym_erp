@@ -15,6 +15,8 @@ const MESSAGE_KEYS = {
   NOT_FOUND: 'trainer-coaching-exercise-management-errors.notFound',
   DUPLICATE_NAME: 'trainer-coaching-exercise-management-errors.duplicateName',
   INVALID_DIFFICULTY: 'trainer-coaching-exercise-management-errors.invalidDifficulty',
+  INVALID_CONTENT: 'trainer-coaching-exercise-management-errors.invalidContent',
+  EMPTY_UPDATE: 'trainer-coaching-exercise-management-errors.emptyUpdate',
 } as const;
 
 /** Base exception enforcing canonical ApiFailure metadata. */
@@ -56,5 +58,17 @@ export class TrainerExerciseDuplicateNameException extends TrainerExerciseBaseEx
 export class TrainerExerciseInvalidDifficultyException extends TrainerExerciseBaseException {
   constructor() {
     super(TRAINER_EXERCISE_MESSAGES.INVALID_DIFFICULTY, TRAINER_EXERCISE_ERROR_CODES.INVALID_DIFFICULTY, MESSAGE_KEYS.INVALID_DIFFICULTY, HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR);
+  }
+}
+
+export class TrainerExerciseInvalidContentException extends TrainerExerciseBaseException {
+  constructor() {
+    super(TRAINER_EXERCISE_MESSAGES.INVALID_CONTENT, TRAINER_EXERCISE_ERROR_CODES.INVALID_CONTENT, MESSAGE_KEYS.INVALID_CONTENT, HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR);
+  }
+}
+
+export class TrainerExerciseEmptyUpdateException extends TrainerExerciseBaseException {
+  constructor() {
+    super(TRAINER_EXERCISE_MESSAGES.EMPTY_UPDATE, TRAINER_EXERCISE_ERROR_CODES.EMPTY_UPDATE, MESSAGE_KEYS.EMPTY_UPDATE, HttpStatus.BAD_REQUEST, ERROR_CATEGORIES.VALIDATION_ERROR);
   }
 }

@@ -3,6 +3,7 @@
     "support_tickets": {
       "unauthenticated": "Authentication is required to access support tickets.",
       "invalid_id": "Provided support ticket identifier is not a valid UUID.",
+      "invalid_payload": "At least one valid field is required to update the support ticket.",
       "not_found": "The requested support ticket was not found.",
       "closed": "This support ticket is closed and can no longer be modified or replied to.",
       "message_limit_reached": "Maximum message thread limit reached for this ticket.",

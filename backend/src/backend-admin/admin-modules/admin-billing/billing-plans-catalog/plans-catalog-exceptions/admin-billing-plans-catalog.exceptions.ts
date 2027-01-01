@@ -65,6 +65,42 @@ export class PlansInvalidTaxRateException extends BadRequestException {
   }
 }
 
+/** Raised when plan name is shorter than 2 characters after sanitization. */
+export class PlansInvalidNameException extends BadRequestException {
+  constructor() {
+    super({
+      message: PLANS_MESSAGES.ERR_INVALID_NAME,
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: PLANS_ERROR_CODES.INVALID_NAME,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
+/** Raised when an explicitly provided plan code is empty after sanitization. */
+export class PlansInvalidCodeException extends BadRequestException {
+  constructor() {
+    super({
+      message: PLANS_MESSAGES.ERR_INVALID_CODE,
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: PLANS_ERROR_CODES.INVALID_CODE,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
+/** Raised when plan features list is empty after sanitization and trimming. */
+export class PlansInvalidFeaturesException extends BadRequestException {
+  constructor() {
+    super({
+      message: PLANS_MESSAGES.ERR_INVALID_FEATURES,
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: PLANS_ERROR_CODES.INVALID_FEATURES,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
 /** Raised when plan does not exist, is soft-deleted, or belongs to another gym. */
 export class PlansNotFoundException extends NotFoundException {
   constructor() {

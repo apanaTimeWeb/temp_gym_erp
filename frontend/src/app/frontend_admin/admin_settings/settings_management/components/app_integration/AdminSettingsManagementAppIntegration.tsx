@@ -151,19 +151,19 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
                 type="button"
                 onClick={() => {
                   const key = form.getValues('apiKey');
-                  if (!key) return;
+                  if (!key || /^•+/.test(key) || !navigator.clipboard?.writeText) return;
                   void navigator.clipboard.writeText(key).then(() => {
                     setCopiedApiKey(true);
                     window.setTimeout(() => setCopiedApiKey(false), 2000);
-                  });
+                  }).catch(() => undefined);
                 }}
-                className="min-h-11 min-w-11 p-2.5 border border-border rounded-lg text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+                className="min-h-11 min-w-11 p-2.5 border border-border rounded-lg text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out motion-safe:active:scale-95"
                 aria-label={t('settings.admin_settings_app_integration.text_0c1a43787e')}
                data-testid="admin_settings-admin_settings-app-integration-click-2">
-                <Copy size={18}  strokeWidth={2}/>
+                <Copy size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
-            {copiedApiKey && <p className="text-xs text-success mt-1">{t('settings.admin_settings_app_integration.text_8e3df45a49')}</p>}
+            {copiedApiKey && <p className="text-xs text-success-text mt-1">{t('settings.admin_settings_app_integration.text_8e3df45a49')}</p>}
             <p className="text-xs text-secondary mt-1">{t('settings.admin_settings_app_integration.text_36c471f5e4')}</p>
           </div>
           <div>
@@ -175,7 +175,7 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
               {...form.register('webhookUrl')}
               className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
              data-testid="admin_settings-admin_settings-app-integration-control-4"/>
-            {form.formState.errors.webhookUrl && <p id="admin-settings-app-integration-webhookUrl-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.webhookUrl.message)}</p>}
+            {form.formState.errors.webhookUrl && <p id="admin-settings-app-integration-webhookUrl-error" role="alert" className="text-xs text-danger-text mt-1">{getValidationMessage(form.formState.errors.webhookUrl.message)}</p>}
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 {
   "superadmin_platform_configuration_features": {
     "module": {
-      "name": "Module Purpose",
+      "name": "Features Management",
       "namespace": "superadmin_platform_configuration_features",
       "ui": {
         "a11y_toggle_feature": "Toggle {name}",
@@ -25,8 +25,8 @@
       }
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "Features Management",
+      "description": "Manage feature flags, rollouts, and release notes."
     },
     "actions": {
       "retry": "Retry",
@@ -138,14 +138,15 @@
       "suspend_action": "Suspend",
       "globally_enabled_0026bf0": "Globally Enabled",
       "globally_disabled_1addd15": "Globally Disabled",
+      "runtime_enforcement_notice": "Saved configuration only — toggles are stored for future rollout and are not yet enforced at runtime by backend endpoints.",
       "not_visible_to_superadmin_gyms_yet_4b6fc17": "Not visible to gyms yet",
       "publish_to_all_superadmin_gyms_74b0357": "Publish to All Gyms",
       "a11y_feature_tier": "{feature} {status} on {tier}",
-      "a11y_toggle_feature": "Toggle feature",
+      "a11y_toggle_feature": "Toggle {name}",
       "available": "Available",
       "not_available": "Not available",
       "published_on_date": "Published on {date}",
-      "save_rollout_gyms": "Save rollout gyms",
+      "save_rollout_gyms": "Save rollout ({count} gyms)",
       "release_status_published": "PUBLISHED",
       "release_status_draft": "DRAFT",
       "mobile_target": "target",

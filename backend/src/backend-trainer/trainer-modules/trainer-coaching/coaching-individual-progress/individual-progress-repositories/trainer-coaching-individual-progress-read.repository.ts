@@ -36,7 +36,7 @@ export class TrainerProgressReadRepository {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const rows = (await ds.manager.query(
       `SELECT "id", "full_name", "primary_branch_id" FROM "staff"
-       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+       WHERE "gym_id" = $1::uuid AND "user_id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`,
       [gymId, userId],
     )) as RawProgressStaffRow[];
     return rows[0] ?? null;

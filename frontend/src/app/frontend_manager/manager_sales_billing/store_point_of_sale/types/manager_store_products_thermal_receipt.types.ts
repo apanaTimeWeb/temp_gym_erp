@@ -8,6 +8,7 @@ export interface ManagerStoreProductsReceiptData {
   customerName: string;
   items: { name: string; qty?: number; price: number; amount: number }[];
   total: number;
+  currency?: string;
   paymentMethod: string;
 }
 

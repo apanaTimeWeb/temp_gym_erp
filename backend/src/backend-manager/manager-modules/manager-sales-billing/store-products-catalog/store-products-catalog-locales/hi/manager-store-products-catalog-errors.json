@@ -1,6 +1,7 @@
 {
   "unauthenticated": "Kripya pehle login karein.",
   "invalid_id": "Product ID sahi nahi hai.",
+  "empty_update": "Update ke liye kam se kam ek product field dena zaroori hai.",
   "not_found": "Product nahi mila.",
   "duplicate_sku": "Is branch mein is SKU ka product pehle se maujood hai.",
   "invalid_image_url": "Product image URL sirf HTTPS hona chahiye.",

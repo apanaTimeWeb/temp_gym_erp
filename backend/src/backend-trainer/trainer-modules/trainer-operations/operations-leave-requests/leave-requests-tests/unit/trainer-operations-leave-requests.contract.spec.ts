@@ -40,7 +40,7 @@ describe('TrainerLeaveRequests Contracts', () => {
 
   it('validates inclusive calendar days, sanitizes reason HTML, and hides free-text reason from RAG', () => {
     expect(validateAndComputeLeaveRange('2026-12-30', '2026-12-31')).toEqual({ startDate: '2026-12-30', endDate: '2026-12-31', totalDays: 2 });
-    expect(sanitizeLeaveReason('<script>x</script> Sick   leave\tday')).toBe('x Sick leave day');
+    expect(sanitizeLeaveReason('<script>x</script> Sick   leave\tday')).toBe('Sick leave day');
     const md = mapLeaveRequestsToRag(LEAVES_ACTIVE_DATA);
     expect(md).toContain('2026-12-30');
     expect(md).not.toContain('Family function');

@@ -39,6 +39,17 @@ export class MaintenanceInvalidIdException extends MaintenanceDomainException {
   }
 }
 
+export class MaintenanceEmptyUpdateException extends MaintenanceDomainException {
+  constructor() {
+    super(
+      MAINTENANCE_ERROR_CODES.EMPTY_UPDATE,
+      'At least one maintenance field must be provided for update.',
+      HttpStatus.BAD_REQUEST,
+      'errors.maintenance_requests.empty_update',
+    );
+  }
+}
+
 export class MaintenanceInvalidDateRangeException extends MaintenanceDomainException {
   constructor() {
     super(

@@ -94,9 +94,9 @@ export class AdminFinancePayoutsManagementQueryService {
     );
 
     try {
+      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();
       const cached = await this.redisCache.get<PayoutsListResult>(key);
       if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
-      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();
       const { rows, total } = await this.readRepo.findPaginated({ gymId, branchId, month, status: query.status, sortKey, sortDir, page, limit });
       const result: PayoutsListResult = { data: rows.map(mapPayoutRowToWire), meta: buildPaginationMeta(total, page, limit), message: PAYOUTS_MESSAGES.LIST_LOADED };
       await this.redisCache.set(key, result, PAYOUTS_CACHE_CONFIG.TTL_SECONDS);
@@ -128,9 +128,9 @@ export class AdminFinancePayoutsManagementQueryService {
     const key = this.redisCache.buildKey(PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, `pnl:${branchId ?? 'ALL'}:${month ?? 'ALL'}:${sortKey}:${sortDir}`);
 
     try {
+      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();
       const cached = await this.redisCache.get<PayoutsPnlResult>(key);
       if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
-      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();
       const rows = await this.pnlRepo.fetchBranchMonthlyPnl(gymId, branchId, month);
       const result: PayoutsPnlResult = { data: sortPnlEntries(rows.map(buildPnlEntry), sortKey, sortDir), message: PAYOUTS_MESSAGES.PNL_LOADED };
       await this.redisCache.set(key, result, PAYOUTS_CACHE_CONFIG.TTL_SECONDS);
@@ -147,9 +147,9 @@ export class AdminFinancePayoutsManagementQueryService {
     const key = this.redisCache.buildKey(PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, `kpis:${branchId ?? 'ALL'}:${month ?? 'ALL'}`);
 
     try {
+      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();
       const cached = await this.redisCache.get<PayoutsKpiResult>(key);
       if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) return cached.value;
-      if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();
       const rows = await this.readRepo.aggregateKpis(gymId, branchId, month);
       const result: PayoutsKpiResult = { data: computePayoutsKpis(rows, PAYOUTS_LIMITS.DEFAULT_CURRENCY), message: PAYOUTS_MESSAGES.KPIS_LOADED };
       await this.redisCache.set(key, result, PAYOUTS_CACHE_CONFIG.TTL_SECONDS);

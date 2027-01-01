@@ -47,13 +47,25 @@ export const BRANCH_DETAIL_TITLES: Record<DetailView, { labelKey: string }> = {
 export const ADMIN_BRANCH_STAFF_STATUS = {
   ACTIVE: 'active',
   ON_LEAVE: 'on-leave',
+  INACTIVE: 'inactive',
 } as const;
 
-export const ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS: Record<keyof typeof ADMIN_BRANCH_STAFF_STATUS, string> = { ACTIVE: 'branches.static.active', ON_LEAVE: 'branches.static.on_leave' };
+export const ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS: Record<keyof typeof ADMIN_BRANCH_STAFF_STATUS, string> = {
+  ACTIVE: 'branches.static.active',
+  ON_LEAVE: 'branches.static.on_leave',
+  INACTIVE: 'branches.static.inactive',
+};
 
 export const ADMIN_BRANCH_STUDENT_STATUS = {
   ACTIVE: 'active',
+  FROZEN: 'frozen',
   EXPIRED: 'expired',
+  INACTIVE: 'inactive',
 } as const;
 
-export const ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS: Record<keyof typeof ADMIN_BRANCH_STUDENT_STATUS, string> = { ACTIVE: 'branches.static.active', EXPIRED: 'branches.static.expired' };
+export const ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS: Record<keyof typeof ADMIN_BRANCH_STUDENT_STATUS, string> = {
+  ACTIVE: 'branches.static.active',
+  FROZEN: 'branches.static.frozen',
+  EXPIRED: 'branches.static.expired',
+  INACTIVE: 'branches.static.inactive',
+};

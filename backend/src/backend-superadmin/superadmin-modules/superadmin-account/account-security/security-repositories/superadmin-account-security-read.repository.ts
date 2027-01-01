@@ -19,7 +19,7 @@ export class SuperadminAccountSecurityReadRepository {
   async findCredentialsByUserId(userId: string): Promise<SuperadminSecurityCredentialRow | null> {
     const ds = await this.masterDb.getDataSource();
     const rows = (await ds.query(
-      `SELECT u."id", u."password_hash", u."mfa_enabled"
+      `SELECT u."id", u."password_hash", u."mfa_enabled", u."mfa_secret_encrypted"
        FROM "users" u
        INNER JOIN "auth_user_tenant_memberships" m
          ON m."user_id" = u."id"

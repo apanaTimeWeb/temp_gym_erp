@@ -26,6 +26,7 @@ import {
 import {
   MaintenanceAlreadyResolvedException,
   MaintenanceCostMismatchException,
+  MaintenanceEmptyUpdateException,
   MaintenanceInvalidIdException,
   MaintenanceInvalidStatusTransitionException,
   MaintenanceMutationFailedException,
@@ -83,6 +84,7 @@ export class ManagerMaintenanceRequestsOrchestratorService {
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
       error instanceof MaintenanceInvalidIdException ||
+      error instanceof MaintenanceEmptyUpdateException ||
       error instanceof MaintenanceCostMismatchException ||
       error instanceof MaintenanceNotFoundException ||
       error instanceof MaintenanceAlreadyResolvedException ||
@@ -149,6 +151,18 @@ export class ManagerMaintenanceRequestsOrchestratorService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<ApiBody<MaintenanceTicketWire>>> {
     this.assertUuid(id);
+    if (
+      dto.title === undefined &&
+      dto.equipment === undefined &&
+      dto.priority === undefined &&
+      dto.status === undefined &&
+      dto.assignedVendor === undefined &&
+      dto.estimatedCostMinor === undefined &&
+      dto.estimatedCost === undefined &&
+      dto.currency === undefined
+    ) {
+      throw new MaintenanceEmptyUpdateException();
+    }
     if (dto.status && isTerminalMaintenanceStatus(dto.status)) {
       throw new MaintenanceInvalidStatusTransitionException();
     }
@@ -170,13 +184,13 @@ export class ManagerMaintenanceRequestsOrchestratorService {
             if (isTerminalMaintenanceStatus(locked.status)) throw new MaintenanceAlreadyResolvedException();
 
             const patch = {
-              ...(dto.title !== undefined ? { issueSummary: dto.title } : {}),
-              ...(dto.equipment !== undefined ? { equipmentName: dto.equipment } : {}),
-              ...(dto.priority !== undefined ? { priority: dto.priority } : {}),
-              ...(dto.status !== undefined ? { status: dto.status } : {}),
-              ...(dto.assignedVendor !== undefined ? { assignedVendor: dto.assignedVendor } : {}),
-              ...(resolvedCost.value !== undefined ? { estimatedCostMinor: String(resolvedCost.value) } : {}),
-              ...(dto.currency !== undefined ? { currency: dto.currency } : {}),
+              ...(dto.title !== undefined && dto.title !== locked.issueSummary ? { issueSummary: dto.title } : {}),
+              ...(dto.equipment !== undefined && dto.equipment !== locked.equipmentName ? { equipmentName: dto.equipment } : {}),
+              ...(dto.priority !== undefined && dto.priority !== locked.priority ? { priority: dto.priority } : {}),
+              ...(dto.status !== undefined && dto.status !== locked.status ? { status: dto.status } : {}),
+              ...(dto.assignedVendor !== undefined && dto.assignedVendor !== locked.assignedVendor ? { assignedVendor: dto.assignedVendor } : {}),
+              ...(resolvedCost.value !== undefined && String(resolvedCost.value) !== locked.estimatedCostMinor ? { estimatedCostMinor: String(resolvedCost.value) } : {}),
+              ...(dto.currency !== undefined && dto.currency !== locked.currency ? { currency: dto.currency } : {}),
             };
             if (Object.keys(patch).length > 0) {
               const affected = await this.writeRepo.updateMaintenanceById(session.manager, gymId, branchId, id, patch);

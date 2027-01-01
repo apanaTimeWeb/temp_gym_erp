@@ -1,6 +1,7 @@
 {
   "unauthenticated": "Authentication required.",
   "invalid_id": "Invalid product identifier.",
+  "empty_update": "At least one product field must be provided for update.",
   "not_found": "Product not found.",
   "duplicate_sku": "A product with this SKU already exists in this branch.",
   "invalid_image_url": "Product image URL must use HTTPS.",

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Provides deterministic input sanitization and PII log masking helpers (Rules 35 & 46).
 // FLOW: DTO/Service inputs -> sanitize/normalize before persistence; logs -> maskEmail/maskPhone before emission.
 
+const SCRIPT_BLOCK_PATTERN = /<script\b[^>]*>[\s\S]*?(?:<\/script\s*>|$)/gi;
+const STYLE_BLOCK_PATTERN = /<style\b[^>]*>[\s\S]*?(?:<\/style\s*>|$)/gi;
 const HTML_TAG_PATTERN = /<[^>]*>/g;
 
 /**
@@ -30,7 +32,18 @@ function stripControlChars(input: string): string {
  * @returns Sanitized plain-text string safe for persistence.
  */
 export function sanitizePlainText(value: string): string {
-  return stripControlChars(value.replace(HTML_TAG_PATTERN, '')).trim();
+  // Strip script/style blocks to a fixed point BEFORE generic tag stripping
+  // so nested payloads like <scr<script></script>ipt>alert(1)</script> lose their body text too.
+  let current = value;
+  for (let pass = 0; pass < 5; pass += 1) {
+    const next = current
+      .replace(SCRIPT_BLOCK_PATTERN, '')
+      .replace(STYLE_BLOCK_PATTERN, '');
+    if (next === current) break;
+    current = next;
+  }
+  const withoutTags = current.replace(HTML_TAG_PATTERN, '');
+  return stripControlChars(withoutTags).trim();
 }
 
 /**

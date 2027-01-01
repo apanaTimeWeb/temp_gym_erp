@@ -29,6 +29,13 @@ import {
 const sanitizeText = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim() : value;
 
+const sanitizeFeatures = ({ value }: { value: unknown }): unknown =>
+  Array.isArray(value)
+    ? value
+        .map((v) => (typeof v === 'string' ? v.replace(/<[^>]*>/g, '').trim() : v))
+        .filter((v) => typeof v !== 'string' || v.length > 0)
+    : value;
+
 const upperText = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim().toUpperCase() : value;
 
@@ -78,11 +85,12 @@ export class CreateManagerPlanDto {
   @IsOptional() @IsInt() @Min(0) @Max(MEMBERSHIP_LIMITS.MAX_PT_SESSIONS)
   ptSessionsIncluded?: number;
 
-  @ApiPropertyOptional({ default: true })
+  @ApiPropertyOptional({ default: false })
   @IsOptional() @IsBoolean()
   freezeAllowed?: boolean;
 
   @ApiPropertyOptional({ type: [String] })
+  @Transform(sanitizeFeatures)
   @IsOptional() @IsArray() @ArrayMaxSize(MEMBERSHIP_LIMITS.MAX_FEATURES_COUNT)
   @IsString({ each: true }) @MaxLength(MEMBERSHIP_LIMITS.MAX_FEATURE_LENGTH, { each: true })
   features?: string[];
@@ -135,6 +143,7 @@ export class UpdateManagerPlanDto {
   freezeAllowed?: boolean;
 
   @ApiPropertyOptional({ type: [String] })
+  @Transform(sanitizeFeatures)
   @IsOptional() @IsArray() @ArrayMaxSize(MEMBERSHIP_LIMITS.MAX_FEATURES_COUNT)
   @IsString({ each: true }) @MaxLength(MEMBERSHIP_LIMITS.MAX_FEATURE_LENGTH, { each: true })
   features?: string[];

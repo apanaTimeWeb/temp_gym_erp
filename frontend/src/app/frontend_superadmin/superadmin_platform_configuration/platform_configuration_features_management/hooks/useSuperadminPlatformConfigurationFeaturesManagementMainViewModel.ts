@@ -9,6 +9,7 @@ import { featuresApi } from '@/app/frontend_superadmin/superadmin_platform_confi
 import { useSuperadminPlatformConfigurationFeaturesManagementActions } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/hooks/useSuperadminPlatformConfigurationFeaturesManagementActions';
 import { useSuperadminPlatformConfigurationFeaturesManagementData } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/hooks/useSuperadminPlatformConfigurationFeaturesManagementData';
 import { useSuperadminPlatformConfigurationFeaturesManagementFilteredFlags } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/hooks/useSuperadminPlatformConfigurationFeaturesManagementFilteredFlags';
+import { createSuperadminPlatformConfigurationFeaturesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/utils/SuperadminPlatformConfigurationFeaturesManagementFormApiErrors';
 
 import type { FeaturesTab } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/types/superadmin_platform_configuration_features_management_ui.types';
 import type { FeatureFlag } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/types/superadmin_platform_configuration_features_management.types';
@@ -56,11 +57,12 @@ export function useSuperadminPlatformConfigurationFeaturesManagementMainViewMode
     if (!idempotencyKey) return;
     try {
       if (!id) {
-        await featuresApi.createFeatureFlag({ name: name.trim(), description: description.trim(), isGlobalEnabled: false, enabledTenantIds: [] }, idempotencyKey);
+        const response = await featuresApi.createFeatureFlag({ name: name.trim(), description: description.trim(), isGlobalEnabled: false, enabledTenantIds: [] }, idempotencyKey);
+        if (!response.success) throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response);
         await dataState.refetch();
         metadataIntentRef.current = null;
         setEditingFlag(null);
-        toast.success(t('ui.feature_metadata_saved'), { id: 'feature-flag-created' });
+        toast.success(response.message || t('ui.feature_metadata_saved'), { id: 'feature-flag-created' });
         return;
       }
       const response = await dataState.updateFlag({ id, body: { name: name.trim(), description: description.trim() }, idempotencyKey });

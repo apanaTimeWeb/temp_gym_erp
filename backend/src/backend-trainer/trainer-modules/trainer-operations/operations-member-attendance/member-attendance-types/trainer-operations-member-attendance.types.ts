@@ -20,6 +20,7 @@ export interface RawMemberAttendanceMemberRow {
   full_name: string;
   phone: string;
   status?: string;
+  is_blacklisted?: boolean;
   is_assigned: boolean;
 }
 

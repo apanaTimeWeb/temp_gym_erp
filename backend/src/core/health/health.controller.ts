@@ -17,6 +17,7 @@ import { Public, Roles } from '@/core/decorators/roles.decorator';
 import {
   HealthRegistryService,
   type HealthCheckCallback,
+  type HealthCheckOutcome,
 } from '@/core/health/health-registry.service';
 
 export type { HealthCheckCallback };
@@ -25,7 +26,7 @@ export type { HealthCheckCallback };
 export interface HealthProbeResponse {
   status: 'ok' | 'degraded';
   timestamp: string;
-  checks?: Record<string, { healthy: boolean; detail: string }>;
+  checks?: Record<string, HealthCheckOutcome>;
 }
 
 /**
@@ -73,7 +74,7 @@ export class HealthController {
     description: 'One or more dependencies unhealthy.',
   })
   async getReadiness(): Promise<HealthProbeResponse> {
-    const { allHealthy } = await this.runChecks();
+    const { allHealthy, anyDegraded } = await this.runChecks();
     if (!allHealthy) {
       throw new ServiceUnavailableException({
         message: 'Application dependencies are not ready.',
@@ -82,7 +83,7 @@ export class HealthController {
         statusCode: HttpStatus.SERVICE_UNAVAILABLE,
       });
     }
-    return { status: 'ok', timestamp: new Date().toISOString() };
+    return { status: anyDegraded ? 'degraded' : 'ok', timestamp: new Date().toISOString() };
   }
 
   /**
@@ -93,9 +94,9 @@ export class HealthController {
   @ApiOperation({ summary: 'Internal deep dependency chain probe (SUPERADMIN only)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Detailed dependency health snapshot.' })
   async getDeepHealth(): Promise<HealthProbeResponse> {
-    const { allHealthy, results } = await this.runChecks();
+    const { allHealthy, anyDegraded, results } = await this.runChecks();
     return {
-      status: allHealthy ? 'ok' : 'degraded',
+      status: allHealthy && !anyDegraded ? 'ok' : 'degraded',
       timestamp: new Date().toISOString(),
       checks: results,
     };
@@ -106,7 +107,8 @@ export class HealthController {
    */
   private async runChecks(): Promise<{
     allHealthy: boolean;
-    results: Record<string, { healthy: boolean; detail: string }>;
+    anyDegraded: boolean;
+    results: Record<string, HealthCheckOutcome>;
   }> {
     return this.registry.runChecks();
   }

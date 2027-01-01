@@ -78,6 +78,7 @@
       "staff_list": "Staff List",
       "students": "Members",
       "on_leave": "On Leave",
+      "frozen": "Frozen",
       "expired": "Expired"
     },
     "AdminBranchesDetailContent": {

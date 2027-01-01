@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only query service for announcements list & KPIs with tenant-scoped Redis caching and UUID branch alias safety.
 // FLOW: QueryController -> QueryService -> RedisCacheService / ReadRepo -> Mapper -> ApiResponse.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { CACHE_HEADER_VALUES } from '@/core/constants/http-headers.constants';
@@ -65,10 +67,13 @@ export class AdminCommNoticesQueryService {
         if (owned.length === 0) throw new AnnouncementsBranchNotFoundException();
       }
       const ver = await this.getCacheVersion(gymId);
+      const searchHash = query.search
+        ? createHash('sha256').update(query.search).digest('hex').slice(0, 16)
+        : 'all';
       const cacheKey = this.redisCache.buildKey(
         ANNOUNCEMENTS_CACHE_CONFIG.NAMESPACE,
         gymId,
-        `list:${ver}:${query.page}:${query.limit}:${query.status ?? 'ALL'}:${query.priority ?? 'ALL'}:${branchId ?? 'ALL'}:${query.search ?? ''}`,
+        `list:${ver}:${query.page}:${query.limit}:${query.status ?? 'ALL'}:${query.priority ?? 'ALL'}:${branchId ?? 'ALL'}:${searchHash}`,
       );
       const cached = await this.redisCache.get<{ data: AnnouncementListResult['data']; meta: AnnouncementListResult['meta'] }>(cacheKey);
       if (cached.status === CACHE_HEADER_VALUES.HIT && cached.value) {

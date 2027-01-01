@@ -47,6 +47,9 @@ export class ManagerProfileAndSecurityWriteRepository {
     )) as Array<{ full_name: string; phone: string | null }>;
 
     if (!prevRows[0]) throw new ManagerProfileNotFoundException();
+    if (prevRows[0].full_name === input.fullName && (prevRows[0].phone ?? '') === input.phone) {
+      return now.toISOString();
+    }
 
     const updatedRaw: unknown = await manager.query(
       `UPDATE "users" SET "full_name" = $2, "phone" = $3, "updated_at" = $4

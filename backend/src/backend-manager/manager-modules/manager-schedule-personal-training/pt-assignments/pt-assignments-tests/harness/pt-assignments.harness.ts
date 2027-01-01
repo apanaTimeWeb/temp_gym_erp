@@ -29,7 +29,9 @@ export interface PtAssignmentsHarness {
     findPaginatedAssignments: jest.Mock;
     findAssignmentById: jest.Mock;
     findMemberInBranch: jest.Mock;
+    isMemberBlacklistedInBranch: jest.Mock;
     findTrainerInBranch: jest.Mock;
+    findBusinessTimezone: jest.Mock;
   };
   analyticsRepo: {
     fetchDashboardKpis: jest.Mock;
@@ -54,7 +56,9 @@ export async function createPtAssignmentsHarness(): Promise<PtAssignmentsHarness
     findPaginatedAssignments: jest.fn(),
     findAssignmentById: jest.fn(),
     findMemberInBranch: jest.fn(),
+    isMemberBlacklistedInBranch: jest.fn().mockResolvedValue(false),
     findTrainerInBranch: jest.fn(),
+    findBusinessTimezone: jest.fn().mockResolvedValue('Asia/Kolkata'),
   };
   const analyticsRepo = {
     fetchDashboardKpis: jest.fn(),

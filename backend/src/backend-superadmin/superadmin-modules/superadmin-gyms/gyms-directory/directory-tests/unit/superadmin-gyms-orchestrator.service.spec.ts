@@ -112,7 +112,7 @@ describe('SuperadminGymsOrchestratorService', () => {
     const updateGymFields = jest.fn().mockResolvedValue(seed);
     const appendLifecycleEvent = jest.fn().mockResolvedValue(undefined);
     const recordEventAndAudit = jest.fn().mockResolvedValue(undefined);
-    const softDeleteGym = jest.fn().mockResolvedValue(undefined);
+    const softDeleteGym = jest.fn().mockResolvedValue(true);
 
     const moduleRef = await createGymsDirectoryTestHarness({
       readRepo: {
@@ -158,18 +158,35 @@ describe('SuperadminGymsOrchestratorService', () => {
     const delRes = await service.deleteGym(seed.id);
     expect(delRes).toEqual({});
     expect(softDeleteGym).toHaveBeenCalledWith(expect.any(Object), seed.id);
+
+    await expect(service.updateStatus(seed.id, {})).rejects.toThrow();
+    const raceDelRef = await createGymsDirectoryTestHarness({
+      readRepo: { findActiveById: jest.fn().mockResolvedValue(seed) },
+      writeRepo: {
+        softDeleteGym: jest.fn().mockResolvedValue(false),
+        appendLifecycleEvent,
+        recordEventAndAudit,
+      },
+    });
+    const callsBefore = appendLifecycleEvent.mock.calls.length;
+    await expect(
+      raceDelRef.get(SuperadminGymsOrchestratorService).deleteGym(seed.id),
+    ).rejects.toThrow();
+    expect(appendLifecycleEvent.mock.calls.length).toBe(callsBefore);
   });
 
-  it('enforces Rule 39 provisioning state machine transitions and rejects invalid jumps', async () => {
+  it('enforces Rule 39 provisioning state machine transitions, invalid jumps, and CAS conflict (BUG-0334)', async () => {
     const seed = buildGymDomainSeed(TenantDbLifecycleStatus.REQUESTED);
-    const updateGymFields = jest
+    const transitionProvisioningStatusCas = jest
       .fn()
-      .mockResolvedValue(buildGymDomainSeed(TenantDbLifecycleStatus.PROVISIONING));
+      .mockResolvedValueOnce(buildGymDomainSeed(TenantDbLifecycleStatus.PROVISIONING))
+      .mockResolvedValueOnce(null);
+    const appendLifecycleEvent = jest.fn().mockResolvedValue(undefined);
     const moduleRef = await createGymsDirectoryTestHarness({
       readRepo: { findActiveById: jest.fn().mockResolvedValue(seed) },
       writeRepo: {
-        updateGymFields,
-        appendLifecycleEvent: jest.fn().mockResolvedValue(undefined),
+        transitionProvisioningStatusCas,
+        appendLifecycleEvent,
         recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
       },
     });
@@ -187,6 +204,14 @@ describe('SuperadminGymsOrchestratorService', () => {
       targetStatus: TenantDbLifecycleStatus.PROVISIONING,
     });
     expect(ok.provisioningStatus).toBe(TenantDbLifecycleStatus.PROVISIONING);
+
+    await expect(
+      service.transitionProvisioning({
+        gymId: seed.id,
+        targetStatus: TenantDbLifecycleStatus.PROVISIONING,
+      }),
+    ).rejects.toThrow(SuperadminGymInvalidTransitionException);
+    expect(appendLifecycleEvent).toHaveBeenCalledTimes(1);
   });
 
   it('omits null optional strings, emits gstin alias, escapes RAG output, and guards 401 + static /plans ordering', async () => {

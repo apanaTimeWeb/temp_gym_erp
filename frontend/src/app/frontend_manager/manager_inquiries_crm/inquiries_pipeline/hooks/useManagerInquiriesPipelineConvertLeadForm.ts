@@ -63,6 +63,15 @@ export type ManagerInquiriesPipelineConvertLeadSuccessData = { gymId: string; na
  * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW']);
+const THREE_DECIMAL_CURRENCIES = new Set(['BHD', 'IQD', 'JOD', 'KWD']);
+
+export function getInquiryCurrencyDivisor(currencyCode: string): number {
+  if (ZERO_DECIMAL_CURRENCIES.has(currencyCode)) return 1;
+  if (THREE_DECIMAL_CURRENCIES.has(currencyCode)) return 1000;
+  return 100;
+}
+
 const CONVERT_FORM_FIELDS = new Set<keyof ConvertLeadFormValues>(['name', 'email', 'phone', 'address', 'aadhaar', 'gender', 'billingCycle', 'customDays', 'planId', 'joinDate', 'expiryDate', 'totalAmount', 'paidAmount', 'paymentMethod', 'medicalHistory']);
 
 /** @description Owns lead conversion form lifecycle, backend 400 validationError mapping, and unsaved-change protection. */
@@ -103,7 +112,7 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
       });
     }
   }, [activeLead, reset, plans]);
-  useEffect(() => { if (!planId || !billingCycle) return; const selectedPlan = plans.find((plan) => String(plan.id) === String(planId)); const price = getPriceForCycleSnapshot(selectedPlan, billingCycle, Number(customDays) || 0); setValue('totalAmount', price, { shouldValidate: true }); setValue('paidAmount', price, { shouldValidate: true }); }, [billingCycle, customDays, setValue, planId, plans]);
+  useEffect(() => { if (!planId || !billingCycle) return; const selectedPlan = plans.find((plan) => String(plan.id) === String(planId)); const priceMinor = getPriceForCycleSnapshot(selectedPlan, billingCycle, Number(customDays) || 0); const divisor = getInquiryCurrencyDivisor(ManagerEnvConfig.currencyCode); const priceMajor = priceMinor / divisor; setValue('totalAmount', priceMajor, { shouldValidate: true }); setValue('paidAmount', priceMajor, { shouldValidate: true }); }, [billingCycle, customDays, setValue, planId, plans]);
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
   useEffect(() => { if (!joinDate || !billingCycle) { setValue('expiryDate', '', { shouldValidate: true }); return; } const expiryDate = calculateManagerInquiryExpiryDate(joinDate, billingCycle, Number(customDays) || 0); setValue('expiryDate', expiryDate ?? '', { shouldValidate: true }); }, [billingCycle, customDays, setValue, joinDate]);
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(Boolean(activeLead) && isDirty && !saving);
@@ -113,20 +122,23 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
     clearErrors('root');
     setSaving(true);
     try {
-      const total = data.totalAmount || 0; const paid = data.paidAmount || 0; const pendingAmount = Math.max(0, total - paid);
+      const divisor = getInquiryCurrencyDivisor(ManagerEnvConfig.currencyCode);
+      const totalMinor = Math.round((data.totalAmount || 0) * divisor);
+      const paidMinor = Math.round((data.paidAmount || 0) * divisor);
+      const pendingMinor = Math.max(0, totalMinor - paidMinor);
       const payload: Record<string, unknown> = {
         name: data.name, ...(data.email ? { email: data.email } : {}), phone: data.phone,
         ...(data.address ? { address: data.address } : {}), ...(data.aadhaar ? { aadhaar: data.aadhaar } : {}),
         gender: data.gender, billingCycle: data.billingCycle,
         ...(data.billingCycle === 'CUSTOM' && data.customDays ? { customDays: data.customDays } : {}),
         planId: data.planId, joinDate: data.joinDate, ...(data.expiryDate ? { expiryDate: data.expiryDate } : {}),
-        paidAmountMinor: Math.trunc(paid), currency: ManagerEnvConfig.currencyCode,
+        paidAmountMinor: paidMinor, currency: ManagerEnvConfig.currencyCode,
         ...(data.paymentMethod ? { paymentMethod: data.paymentMethod } : {}),
         ...(data.medicalHistory ? { medicalHistory: data.medicalHistory } : {}),
       };
       const res = await convertLeadMutation({ id: activeLead.id, data: payload });
       const planName = plans.find((plan) => String(plan.id) === String(data.planId))?.name || 'Membership';
-      setSuccessData({ gymId: res?.data?.memberId || '—', name: data.name, phone: data.phone, planName, joinDate: data.joinDate || '', expiryDate: data.expiryDate || '', paidAmount: paid, pendingAmount, aadhaar: data.aadhaar });
+      setSuccessData({ gymId: res?.data?.memberId || '—', name: data.name, phone: data.phone, planName, joinDate: data.joinDate || '', expiryDate: data.expiryDate || '', paidAmount: paidMinor, pendingAmount: pendingMinor, aadhaar: data.aadhaar });
       reset(data);
     } catch (error: unknown) {
       if (error instanceof ManagerInquiriesPipelineDomainError && error.validationErrors?.length) {

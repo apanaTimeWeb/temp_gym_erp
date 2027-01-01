@@ -43,7 +43,12 @@ export function useAdminHrPerformanceLogic() {
 
   const { data: rawResponse, isPending, isError, refetch } = useQuery({
     queryKey: ADMIN_HR_PERFORMANCE_QUERY_KEYS.scopedKey(tenantScope, 'performance', { period, search: debouncedSearch, sortKey, sortDir }),
-    queryFn: () => AdminHrPerformanceApi.fetchStaffPerformance(period, { search: debouncedSearch, sortKey, sortDir }),
+    queryFn: () => AdminHrPerformanceApi.fetchStaffPerformance(period, {
+      branchId: selectedBranchId === 'all' ? undefined : selectedBranchId,
+      search: debouncedSearch,
+      sortKey,
+      sortDir,
+    }),
     staleTime: 60 * 1000,
     placeholderData: (previousData, previousQuery) =>
       isSameHrPerformanceTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,

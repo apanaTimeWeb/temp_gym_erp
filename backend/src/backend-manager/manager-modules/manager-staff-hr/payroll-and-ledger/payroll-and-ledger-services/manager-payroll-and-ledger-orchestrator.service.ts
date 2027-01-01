@@ -2,7 +2,7 @@
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + balanced ledger + outbox + audit).
 // ARCHITECTURE-EXCEPTION: Rule 75 [cohesive transactional payroll+advance+due orchestrator, 312 lines (1.04x ceiling); FIFO helper extracted as settleDueInTx] [2027-06-30]
 
-import { ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 
@@ -152,7 +152,7 @@ export class ManagerPayrollAndLedgerOrchestratorService {
     );
   }
 
-  async updatePayroll(actor: AuthenticatedActor, id: string, dto: UpdatePayrollDto, idempotencyKey?: string, endpointOverride?: string): Promise<IdempotencyResult<ApiBody<PayrollWire>>> {
+  async updatePayroll(actor: AuthenticatedActor, id: string, dto: UpdatePayrollDto, idempotencyKey?: string, endpointOverride?: string, requirePartial?: boolean): Promise<IdempotencyResult<ApiBody<PayrollWire>>> {
     if (!PAYROLL_LEDGER_PATTERNS.UUID.test(id)) throw new PayrollInvalidIdException('Invalid payroll ID.');
     const mode = dto.paymentMode ? this.parseMode(dto.paymentMode) : undefined;
     const { gymId, branchId, requestId } = this.ctx();
@@ -166,6 +166,14 @@ export class ManagerPayrollAndLedgerOrchestratorService {
             if (!locked) throw new PayrollRecordNotFoundException();
             const prevTotal = toNonNegInt(locked.total_minor);
             const prevPaid = toNonNegInt(locked.paid_minor);
+            if (requirePartial && (prevPaid <= 0 || prevPaid >= prevTotal)) {
+              throw new ConflictException({
+                message: 'Payroll can only be marked PARTIAL when paid amount is strictly between 0 and total.',
+                error: 'CONFLICT',
+                errorCode: 'PAYROLL.STATUS.INVALID_TRANSITION',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
             const amounts = computePayrollAmounts(dto.netPayable ?? dto.amount ?? prevTotal, dto.paidAmount ?? prevPaid);
             if (!amounts) throw new PayrollInvalidAmountException();
             if ((locked.status === 'PAID' && amounts.status !== 'PAID') || amounts.paidMinor < prevPaid) {
@@ -177,14 +185,32 @@ export class ManagerPayrollAndLedgerOrchestratorService {
               });
             }
             const nextMode = mode !== undefined ? mode : locked.payment_mode;
+            const nextNotes = dto.notes ?? locked.notes;
+            if (amounts.totalMinor === prevTotal && amounts.paidMinor === prevPaid && amounts.status === locked.status && nextMode === locked.payment_mode && nextNotes === locked.notes) {
+              const unchanged = await this.readRepo.findPayrollById(gymId, branchId, id, session.manager);
+              if (!unchanged) throw new PayrollRecordNotFoundException();
+              return toPayrollWire(unchanged);
+            }
             const parsedPaidAt = dto.paidAt ? new Date(dto.paidAt) : (locked.paid_at ? new Date(locked.paid_at) : new Date());
+            const deltaPaid = amounts.paidMinor - prevPaid;
+            if (actor.role === UserRole.MANAGER && deltaPaid > 0) {
+              const ownerRows = (await session.manager.query(
+                `SELECT "user_id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+                [gymId, locked.staff_id],
+              )) as Array<{ user_id?: string | null }>;
+              this.assertNotSelfDisbursement(
+                actor,
+                ownerRows[0]?.user_id ?? null,
+                true,
+                'Managers cannot self-approve or disburse their own payroll.',
+              );
+            }
             const ok = await this.payrollWriteRepo.updatePayroll(session.manager, gymId, branchId, id, {
               totalMinor: amounts.totalMinor, paidMinor: amounts.paidMinor, pendingMinor: amounts.pendingMinor,
               status: amounts.status, paidAt: amounts.paidMinor > 0 ? (Number.isNaN(parsedPaidAt.getTime()) ? new Date() : parsedPaidAt) : null,
               paymentMode: nextMode, notes: dto.notes ?? locked.notes,
             });
             if (!ok) throw new PayrollRecordNotFoundException();
-            const deltaPaid = amounts.paidMinor - prevPaid;
             if (deltaPaid !== 0) {
               const payAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.STAFF_PAYABLE);
               const cashAcc = await this.ensureAcc(session.manager, gymId, PAYROLL_LEDGER_ACCOUNTS.CASH_BANK);
@@ -211,8 +237,10 @@ export class ManagerPayrollAndLedgerOrchestratorService {
     const { gymId, branchId } = this.ctx();
     const row = await this.readRepo.findPayrollById(gymId, branchId, id);
     if (!row) throw new PayrollRecordNotFoundException();
-    const paidAmount = status === 'PAID' ? toNonNegInt(row.total_minor) : (status === 'PENDING' ? 0 : toNonNegInt(row.paid_minor));
-    return this.updatePayroll(actor, id, { paidAmount }, idempotencyKey, `PATCH /api/v1/manager/hr/payrolls/${id}/status`);
+    const totalMinor = toNonNegInt(row.total_minor);
+    const currentPaid = toNonNegInt(row.paid_minor);
+    const paidAmount = status === 'PAID' ? totalMinor : (status === 'PENDING' ? 0 : currentPaid);
+    return this.updatePayroll(actor, id, { paidAmount }, idempotencyKey, `PATCH /api/v1/manager/hr/payrolls/${id}/status`, status === 'PARTIAL');
   }
 
   async giveAdvance(actor: AuthenticatedActor, dto: RecordStaffLedgerPaymentDto, idempotencyKey?: string): Promise<IdempotencyResult<ApiBody<{ advanceAmount: number }>>> {
@@ -262,6 +290,7 @@ export class ManagerPayrollAndLedgerOrchestratorService {
   private async settleDueInTx(manager: EntityManager, actor: AuthenticatedActor, gymId: string, branchId: string, requestId: string, dto: RecordStaffLedgerPaymentDto, mode: PayrollPaymentModeCode | null): Promise<void> {
     const staff = await this.payrollWriteRepo.lockActiveStaff(manager, gymId, branchId, dto.staffId);
     if (!staff) throw new PayrollStaffNotFoundException();
+    this.assertNotSelfDisbursement(actor, staff.user_id, true, 'Managers cannot self-disburse their own due settlement.');
     const currency = staff.currency || PAYROLL_LEDGER_LIMITS.DEFAULT_CURRENCY;
     const openDues = await this.ledgerWriteRepo.lockOpenDuesByStaff(manager, gymId, staff.id, currency);
     const openTotal = openDues.reduce((s, d) => s + Math.max(0, toNonNegInt(d.due_minor) - toNonNegInt(d.settled_minor)), 0);
@@ -324,6 +353,22 @@ export class ManagerPayrollAndLedgerOrchestratorService {
   private rethrowSafe(op: string, error: unknown): never {
     if (error instanceof HttpException) throw error;
     if (isPgUniqueViolation(error)) throw new PayrollDuplicateException();
+    const pgCode =
+      typeof error === 'object' && error !== null
+        ? ((error as { code?: unknown; driverError?: { code?: unknown } }).code ??
+          (error as { driverError?: { code?: unknown } }).driverError?.code)
+        : undefined;
+    if (pgCode === '23514') {
+      throw new PayrollInvalidAmountException();
+    }
+    if (pgCode === '22007' || pgCode === '22008') {
+      throw new BadRequestException({
+        message: 'Invalid date or month format.',
+        error: 'VALIDATION_ERROR',
+        errorCode: 'PAYROLL.PERIOD.INVALID_MONTH',
+        statusCode: HttpStatus.BAD_REQUEST,
+      });
+    }
     this.logger.error(`[payroll-and-ledger:${op}] requestId=${this.tenantContext.getRequestId()}`, error instanceof Error ? error.stack : undefined);
     throw new PayrollOperationFailedException();
   }

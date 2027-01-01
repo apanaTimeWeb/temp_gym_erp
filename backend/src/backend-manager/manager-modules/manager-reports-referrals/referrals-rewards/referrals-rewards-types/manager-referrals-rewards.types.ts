@@ -70,6 +70,7 @@ export interface ReferrerMemberLookup {
   readonly memberCode: string;
   readonly phone?: string | null;
   readonly status: string;
+  readonly isBlacklisted?: boolean;
 }
 
 /** Wire JSON representation matching FE `managerReferralSchema` 1:1 (+ Rule 109 currency). */

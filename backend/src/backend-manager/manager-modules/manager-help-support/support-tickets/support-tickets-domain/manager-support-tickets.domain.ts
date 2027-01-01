@@ -41,3 +41,23 @@ export function isSupportTicketClosed(status: BranchSupportStatus): boolean {
 export function isResolvingSupportStatus(status: BranchSupportStatus): boolean {
   return status === BranchSupportStatus.RESOLVED || status === BranchSupportStatus.CLOSED;
 }
+
+/** Builds a minimal changed-field patch for Manager ticket updates (clears resolvedAt on reopen). */
+export function buildSupportTicketDiffPatch(
+  locked: { subject: string; category: string; priority: BranchSupportPriority; status: BranchSupportStatus; resolvedAt: Date | null },
+  dto: { subject?: string; category?: string; priority?: BranchSupportPriority; status?: BranchSupportStatus },
+): Partial<{ subject: string; category: string; priority: BranchSupportPriority; status: BranchSupportStatus; resolvedAt: Date | null }> {
+  const nextResolvedAt =
+    dto.status !== undefined && isResolvingSupportStatus(dto.status) && !locked.resolvedAt
+      ? new Date()
+      : dto.status !== undefined && !isResolvingSupportStatus(dto.status) && locked.resolvedAt
+        ? null
+        : undefined;
+  return {
+    ...(dto.subject !== undefined && dto.subject !== locked.subject ? { subject: dto.subject } : {}),
+    ...(dto.category !== undefined && dto.category !== locked.category ? { category: dto.category } : {}),
+    ...(dto.priority !== undefined && dto.priority !== locked.priority ? { priority: dto.priority } : {}),
+    ...(dto.status !== undefined && dto.status !== locked.status ? { status: dto.status } : {}),
+    ...(nextResolvedAt !== undefined ? { resolvedAt: nextResolvedAt } : {}),
+  };
+}

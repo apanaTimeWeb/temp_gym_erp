@@ -56,6 +56,31 @@ function defaultCategoryForStatus(status: HttpStatus): string {
   }
 }
 
+function defaultErrorCodeForStatus(status: HttpStatus): string {
+  switch (status) {
+    case HttpStatus.BAD_REQUEST:
+      return CORE_ERROR_CODES.VALIDATION_DTO_FAILED;
+    case HttpStatus.UNAUTHORIZED:
+      return CORE_ERROR_CODES.AUTH_TOKEN_INVALID;
+    case HttpStatus.FORBIDDEN:
+      return CORE_ERROR_CODES.AUTH_ROLE_FORBIDDEN;
+    case HttpStatus.NOT_FOUND:
+      return CORE_ERROR_CODES.SYSTEM_NOT_FOUND;
+    case HttpStatus.METHOD_NOT_ALLOWED:
+      return CORE_ERROR_CODES.SYSTEM_METHOD_NOT_ALLOWED;
+    case HttpStatus.CONFLICT:
+      return CORE_ERROR_CODES.SYSTEM_CONFLICT;
+    case HttpStatus.PAYLOAD_TOO_LARGE:
+      return CORE_ERROR_CODES.SYSTEM_PAYLOAD_TOO_LARGE;
+    case HttpStatus.TOO_MANY_REQUESTS:
+      return CORE_ERROR_CODES.SYSTEM_RATE_LIMITED;
+    case HttpStatus.SERVICE_UNAVAILABLE:
+      return CORE_ERROR_CODES.SYSTEM_SERVICE_UNAVAILABLE;
+    default:
+      return CORE_ERROR_CODES.SYSTEM_INTERNAL_ERROR;
+  }
+}
+
 /**
  * Global exception filter guaranteeing every error matches ApiFailure (Rule 28, Rule 98, frontend api.ts).
  * Enforces: data === null, body.statusCode === HTTP status, valid UUID requestId,
@@ -127,7 +152,7 @@ export class ValidationExceptionFilter implements ExceptionFilter {
         body.errorCode ??
         (validationErrors
           ? CORE_ERROR_CODES.VALIDATION_DTO_FAILED
-          : CORE_ERROR_CODES.SYSTEM_INTERNAL_ERROR),
+          : defaultErrorCodeForStatus(statusCode)),
       statusCode,
       requestId,
       ...(validationErrors ? { validationErrors } : {}),

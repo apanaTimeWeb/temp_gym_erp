@@ -53,9 +53,18 @@ export function useManagerAttendanceTrackingQrScannerLogic() {
     try {
       const response = await ManagerAttendanceTrackingApi.fetchAttendanceMembers({ search: normalized });
       if (!response.success) throw new ManagerInfrastructureDomainError(response.message || t('COPY_NO_MATCHING_MEMBER'));
-      const matched = response.data?.members?.find((m) =>
-        String(m.id).toLowerCase() === normalized.toLowerCase() || m.name.toLowerCase() === normalized.toLowerCase(),
-      );
+      const members = response.data?.members ?? [];
+      const lower = normalized.toLowerCase();
+      const idMatch = members.find((m) => String(m.id).toLowerCase() === lower);
+      const nameMatches = idMatch ? [] : members.filter((m) => m.name.toLowerCase() === lower);
+      if (!idMatch && nameMatches.length > 1) {
+        setCurrentMember(null);
+        checkInKeyRef.current = null;
+        setStatus(MANAGER_QR_STATUS_IDLE);
+        ManagerInfrastructureShowErrorToast(new ManagerInfrastructureDomainError(t('COPY_QR_AMBIGUOUS_MATCH')), 'manager-qr-member-ambiguous', t('TEXT_GENERIC_ERROR'));
+        return;
+      }
+      const matched = idMatch ?? nameMatches[0];
       if (!matched) {
         setCurrentMember(null);
         checkInKeyRef.current = null;

@@ -56,7 +56,7 @@ export class ManagerMembersDirectoryLookupsRepository {
   async findPlanById(gymId: string, planId: string): Promise<RawPlanRow | null> {
     return this.withRunner(async (runner) => {
       const raw: unknown = await runner.query(
-        `SELECT "id", "name", "duration_days", "price_minor", "price_1_month_minor", "price_3_month_minor",
+        `SELECT "id", "name", "duration_days", "currency", "price_minor", "price_1_month_minor", "price_3_month_minor",
                 "price_6_month_minor", "price_12_month_minor", "price_custom_minor", "joining_fee_minor",
                 "tax_rate_bps", "pt_sessions_included", "freeze_allowed"
          FROM "membership_plans" WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,

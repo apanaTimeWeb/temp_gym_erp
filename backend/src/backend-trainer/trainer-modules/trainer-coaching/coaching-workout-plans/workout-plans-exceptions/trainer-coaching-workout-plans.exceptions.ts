@@ -76,6 +76,30 @@ export class TrainerWorkoutPlanInactiveException extends TrainerWorkoutPlanBaseE
   }
 }
 
+export class TrainerWorkoutPlanInUseException extends TrainerWorkoutPlanBaseException {
+  constructor() {
+    super(
+      HttpStatus.CONFLICT,
+      ERROR_CATEGORIES.CONFLICT,
+      TRAINER_WORKOUT_PLAN_ERROR_CODES.PLAN_IN_USE,
+      TRAINER_WORKOUT_PLAN_MESSAGES.PLAN_IN_USE,
+      'TRAINER_WORKOUT_PLANS.ITEM.IN_USE',
+    );
+  }
+}
+
+export class TrainerWorkoutPlanEmptyUpdateException extends TrainerWorkoutPlanBaseException {
+  constructor() {
+    super(
+      HttpStatus.BAD_REQUEST,
+      ERROR_CATEGORIES.VALIDATION_ERROR,
+      TRAINER_WORKOUT_PLAN_ERROR_CODES.EMPTY_UPDATE,
+      TRAINER_WORKOUT_PLAN_MESSAGES.EMPTY_UPDATE,
+      'TRAINER_WORKOUT_PLANS.PAYLOAD.EMPTY_UPDATE',
+    );
+  }
+}
+
 export class TrainerWorkoutPlanInvalidLevelException extends TrainerWorkoutPlanBaseException {
   constructor() {
     super(

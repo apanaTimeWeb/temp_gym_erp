@@ -121,6 +121,24 @@ export class ManagerMembershipLifecycleCommandController {
     return r.body;
   }
 
+  @Idempotent() @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE) @Patch('change-requests/:id')
+  @ApiHeader({ name: 'Idempotency-Key', required: true }) @ApiParam({ name: 'id' })
+  @ApiOperation({ summary: 'Approve or reject a pending plan change request (IMP-0048)' })
+  async decideChangeRequest(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Body() body: { status?: string },
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!actor) throw new MembershipUnauthenticatedException();
+    const r = await this.plansService.decideChangeRequest(actor, id, body?.status, key ?? altKey);
+    res.status(r.statusCode);
+    if (r.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return r.body;
+  }
+
   @Idempotent() @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE) @Patch(':id')
   @ApiHeader({ name: 'Idempotency-Key', required: true }) @ApiParam({ name: 'id' })
   @ApiOperation({ summary: 'Update a membership plan' }) @ApiResponse({ status: HttpStatus.OK, type: PlanResponseDto })

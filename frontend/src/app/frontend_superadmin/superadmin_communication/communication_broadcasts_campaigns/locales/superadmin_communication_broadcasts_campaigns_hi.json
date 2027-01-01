@@ -112,7 +112,7 @@
       "choose_specific_gyms": "विशिष्ट जिम चुनें",
       "use_all_gyms": "सभी जिम लक्षित करें",
       "specific_gyms_must_include_one": "कम-से-कम एक जिम चुनें या सभी जिम का विकल्प चुनें।",
-      "all_gyms_mode_help": "Tenant API से मिले सभी जिम लक्षित हैं। समूह सीमित करने के लिए विशिष्ट जिम चुनें।",
+      "all_gyms_mode_help": "प्लेटफ़ॉर्म के सभी सक्रिय जिम को यह ब्रॉडकास्ट मिलेगा। समूह सीमित करने के लिए विशिष्ट जिम चुनें।",
       "active_recipient_count_reference": "प्राप्तकर्ता संख्या संदर्भ:",
       "target_gyms_count": "{count, plural, one {# जिम} other {# जिम}}",
       "recipient_count_display": "चयनित जिमों से अलग, API द्वारा बताई गई प्राप्तकर्ताओं की संख्या: {count}",

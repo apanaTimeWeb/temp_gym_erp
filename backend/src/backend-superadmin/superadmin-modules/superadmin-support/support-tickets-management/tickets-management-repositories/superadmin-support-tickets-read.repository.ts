@@ -147,11 +147,11 @@ export class SuperadminSupportTicketsReadRepository {
     const trimmed = assignee.trim();
     const raw: unknown = isUuidString(trimmed)
       ? await runner.query(
-          `SELECT "id", "full_name" FROM "users" WHERE "id" = $1::uuid AND "deleted_at" IS NULL LIMIT 1`,
+          `SELECT "id", "full_name" FROM "users" WHERE "id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true LIMIT 1`,
           [trimmed],
         )
       : await runner.query(
-          `SELECT "id", "full_name" FROM "users" WHERE LOWER("email") = LOWER($1::varchar) AND "deleted_at" IS NULL LIMIT 1`,
+          `SELECT "id", "full_name" FROM "users" WHERE LOWER("email") = LOWER($1::varchar) AND "deleted_at" IS NULL AND "is_active" = true LIMIT 1`,
           [trimmed],
         );
     const first = extractReturningRows<{ id: string; full_name: string }>(raw)[0];

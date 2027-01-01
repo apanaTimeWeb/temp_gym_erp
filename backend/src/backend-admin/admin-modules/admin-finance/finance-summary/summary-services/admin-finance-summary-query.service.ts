@@ -57,10 +57,10 @@ export class AdminFinanceSummaryQueryService {
       const cached = await this.redisCache.get<FinanceSummaryResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;
       if (!payload) {
-        const [totals, byMethod, series] = await Promise.all([
-          this.readRepo.fetchHeadlineTotals(gymId, window, branchId),
-          this.breakdownRepo.fetchRevenueByMethod(gymId, window, branchId),
-          this.breakdownRepo.fetchTimeSeries(gymId, window, branchId),
+        const totals = await this.readRepo.fetchHeadlineTotals(gymId, window, branchId);
+        const [byMethod, series] = await Promise.all([
+          this.breakdownRepo.fetchRevenueByMethod(gymId, window, branchId, totals.currency),
+          this.breakdownRepo.fetchTimeSeries(gymId, window, branchId, totals.currency),
         ]);
         payload = {
           success: true,

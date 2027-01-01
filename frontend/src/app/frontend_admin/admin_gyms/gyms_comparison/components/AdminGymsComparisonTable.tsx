@@ -16,7 +16,7 @@ import type { ComparisonBranch, ComparisonMetricFilter } from '@/app/frontend_ad
 export interface AdminGymsComparisonTableProps {
   branches: ComparisonBranch[];
   metricFilter: ComparisonMetricFilter;
-  formatCurrency: (val: number) => string;
+  formatCurrency: (val: number, currencyCode?: string) => string;
 }
 
 export type GymsComparisonTableProps = AdminGymsComparisonTableProps;
@@ -85,7 +85,7 @@ export function AdminGymsComparisonTable({
                   </td>
                   {branches.map((branch) => (
                     <td key={branch.id} className="p-4 font-bold text-success-text text-base tabular-nums">
-                      {formatCurrency(branch.revenue)}
+                      {formatCurrency(branch.revenue, branch.currencyCode)}
                     </td>
                   ))}
                 </tr>
@@ -96,7 +96,7 @@ export function AdminGymsComparisonTable({
                   </td>
                   {branches.map((branch) => (
                     <td key={branch.id} className="p-4 font-medium text-danger-text tabular-nums">
-                      {formatCurrency(branch.expenses)}
+                      {formatCurrency(branch.expenses, branch.currencyCode)}
                     </td>
                   ))}
                 </tr>
@@ -107,7 +107,7 @@ export function AdminGymsComparisonTable({
                   </td>
                   {branches.map((branch) => (
                     <td key={branch.id} className="p-4 font-bold text-text-primary tabular-nums">
-                      {formatCurrency(branch.revenue - branch.expenses)}
+                      {formatCurrency(branch.revenue - branch.expenses, branch.currencyCode)}
                     </td>
                   ))}
                 </tr>

@@ -74,7 +74,7 @@ export default function AdminGymsBranchesDirectoryDetailContent({ branch, view }
               </Link>
               <p className="text-xs text-secondary">{member.role} · {member.shift}</p>
             </div>
-            <span className={`rounded-full px-2 py-0.5 text-xs ${member.status === ADMIN_BRANCH_STAFF_STATUS.ACTIVE ? 'bg-success-bg text-success-text' : 'bg-warning-bg text-warning-text'}`} data-testid={`admin_branches-admin_branches-detail-content-staff-status-${member.id}`}>{member.status === ADMIN_BRANCH_STAFF_STATUS.ACTIVE ? t(ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS.ACTIVE) : t(ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS.ON_LEAVE)}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs ${member.status === ADMIN_BRANCH_STAFF_STATUS.ACTIVE ? 'bg-success-bg text-success-text' : member.status === ADMIN_BRANCH_STAFF_STATUS.INACTIVE ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`} data-testid={`admin_branches-admin_branches-detail-content-staff-status-${member.id}`}>{member.status === ADMIN_BRANCH_STAFF_STATUS.ACTIVE ? t(ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS.ACTIVE) : member.status === ADMIN_BRANCH_STAFF_STATUS.INACTIVE ? t(ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS.INACTIVE) : t(ADMIN_BRANCH_STAFF_STATUS_LABEL_KEYS.ON_LEAVE)}</span>
           </div>
         ))}
       </div>
@@ -92,7 +92,7 @@ export default function AdminGymsBranchesDirectoryDetailContent({ branch, view }
             </Link>
             <p className="text-xs text-secondary">{student.plan} {t('branches.AdminBranchesDetailContent.text_joined')} {student.joinDate}</p>
           </div>
-          <span className={`rounded-full px-2 py-0.5 text-xs ${student.status === ADMIN_BRANCH_STUDENT_STATUS.ACTIVE ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`} data-testid={`admin_branches-admin_branches-detail-content-student-status-${student.id}`}>{student.status === ADMIN_BRANCH_STUDENT_STATUS.ACTIVE ? t(ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS.ACTIVE) : t(ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS.EXPIRED)}</span>
+          <span className={`rounded-full px-2 py-0.5 text-xs ${student.status === ADMIN_BRANCH_STUDENT_STATUS.ACTIVE ? 'bg-success-bg text-success-text' : student.status === ADMIN_BRANCH_STUDENT_STATUS.FROZEN ? 'bg-info-bg text-info-text' : student.status === ADMIN_BRANCH_STUDENT_STATUS.INACTIVE ? 'bg-warning-bg text-warning-text' : 'bg-danger-bg text-danger-text'}`} data-testid={`admin_branches-admin_branches-detail-content-student-status-${student.id}`}>{student.status === ADMIN_BRANCH_STUDENT_STATUS.ACTIVE ? t(ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS.ACTIVE) : student.status === ADMIN_BRANCH_STUDENT_STATUS.FROZEN ? t(ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS.FROZEN) : student.status === ADMIN_BRANCH_STUDENT_STATUS.INACTIVE ? t(ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS.INACTIVE) : t(ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS.EXPIRED)}</span>
         </div>
       ))}
     </div>

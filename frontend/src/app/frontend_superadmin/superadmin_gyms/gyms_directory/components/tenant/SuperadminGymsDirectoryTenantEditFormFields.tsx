@@ -182,11 +182,16 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
             onChange={(e) => setPlanId(e.target.value)}
             className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            {plans.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} (₹{p.price.toLocaleString('en-IN')}/mo)
-              </option>
-            ))}
+            {plans.map((p) => {
+              const code = (p.currency || 'INR').toUpperCase();
+              const frac = code === 'JPY' || code === 'KRW' ? 0 : code === 'BHD' || code === 'KWD' || code === 'OMR' ? 3 : 2;
+              const formatted = new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: frac }).format(p.price);
+              return (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({formatted}/mo)
+                </option>
+              );
+            })}
           </select>
         </div>
 

@@ -36,8 +36,8 @@ export function normalizePayrollStatus(raw: string): PayrollStatusCode | null {
 
 /** Derives canonical status strictly from exact minor-unit total & paid invariants. */
 export function derivePayrollStatus(totalMinor: number, paidMinor: number): PayrollStatusCode {
+  if (totalMinor === 0 || paidMinor >= totalMinor) return 'PAID';
   if (paidMinor <= 0) return 'PENDING';
-  if (paidMinor >= totalMinor) return 'PAID';
   return 'PARTIAL';
 }
 

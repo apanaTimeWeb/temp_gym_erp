@@ -23,6 +23,7 @@ export class AdminFinanceSummaryBreakdownRepository {
     gymId: string,
     w: FinanceSummaryDateWindow,
     branchId?: string,
+    currency?: string,
   ): Promise<FinanceSummaryMethodRawRow[]> {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const runner = ds.createQueryRunner();
@@ -37,11 +38,12 @@ export class AdminFinanceSummaryBreakdownRepository {
              COUNT(*)::int AS "count"
            FROM "payments" p
            WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+             AND ($6::text IS NULL OR p."currency" = $6)
              AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
              AND ($3::date IS NULL OR (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date)
            GROUP BY p."method"
            ORDER BY SUM(p."amount_minor") DESC, p."method" ASC`,
-          [gymId, branchId ?? null, w.periodStart, w.periodEnd, w.timezone],
+          [gymId, branchId ?? null, w.periodStart, w.periodEnd, w.timezone, currency ?? null],
         ),
       );
       return rows.map((r) => ({
@@ -59,6 +61,7 @@ export class AdminFinanceSummaryBreakdownRepository {
     gymId: string,
     w: FinanceSummaryDateWindow,
     branchId?: string,
+    currency?: string,
   ): Promise<FinanceSummarySeriesRawRow[]> {
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const runner = ds.createQueryRunner();
@@ -74,26 +77,30 @@ export class AdminFinanceSummaryBreakdownRepository {
                SELECT DISTINCT date_trunc('${truncUnit}', (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3)::date)::date AS "bucket"
                FROM "payments" p
                WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+                 AND ($4::text IS NULL OR p."currency" = $4)
                  AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                UNION
                SELECT DISTINCT date_trunc('${truncUnit}', (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3)::date)::date AS "bucket"
                FROM "payment_refunds" r
                WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+                 AND ($4::text IS NULL OR r."currency" = $4)
                  AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
              )
              SELECT
                to_char(b."bucket", '${fmt}') AS "month",
                (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
                  WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+                   AND ($4::text IS NULL OR p."currency" = $4)
                    AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                    AND date_trunc('${truncUnit}', (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3)::date)::date = b."bucket") AS "gross_revenue_minor",
                (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
                  WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+                   AND ($4::text IS NULL OR r."currency" = $4)
                    AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
                    AND date_trunc('${truncUnit}', (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3)::date)::date = b."bucket") AS "refunds_minor"
              FROM buckets b
              ORDER BY b."bucket" ASC`,
-            [gymId, branchId ?? null, w.timezone],
+            [gymId, branchId ?? null, w.timezone, currency ?? null],
           ),
         );
         return rows.map((r) => ({
@@ -112,17 +119,19 @@ export class AdminFinanceSummaryBreakdownRepository {
              to_char(m."month_start", 'YYYY-MM') AS "month",
              (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
                WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
+                 AND ($6::text IS NULL OR p."currency" = $6)
                  AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                  AND (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date
                  AND date_trunc('month', (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date)::date = m."month_start") AS "gross_revenue_minor",
              (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
                WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
+                 AND ($6::text IS NULL OR r."currency" = $6)
                  AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
                  AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date
                  AND date_trunc('month', (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $5)::date)::date = m."month_start") AS "refunds_minor"
            FROM months m
            ORDER BY m."month_start" ASC`,
-          [gymId, branchId ?? null, w.periodStart, w.periodEnd, w.timezone],
+          [gymId, branchId ?? null, w.periodStart, w.periodEnd, w.timezone, currency ?? null],
         ),
       );
       return rows.map((r) => ({

@@ -11,6 +11,7 @@ import {
 import {
   SuperadminFeatureDuplicateKeyException,
   SuperadminFeatureInvalidKeyException,
+  SuperadminFeatureInvalidPayloadException,
   SuperadminFeatureInvalidTenantsException,
   SuperadminFeatureNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-features-management/features-management-exceptions/superadmin-features-management.exceptions';
@@ -162,5 +163,26 @@ describe('SuperadminFeaturesManagement unit', () => {
     expect(md).toContain('Beta \\| AI Coach');
     expect(md).toContain('Canary Gyms: 1');
     expect(md).not.toContain(FEATURES_SEED_IDS.GYM_ONE_ID);
+  });
+
+  it('rejects empty and whitespace-only update payloads before emitting events', async () => {
+    const ref = await createFeaturesManagementTestHarness({ readRepo: {}, writeRepo: {} });
+    const orch = ref.get(SuperadminFeaturesManagementOrchestratorService);
+
+    await expect(
+      orch.updateFlag(
+        FEATURES_SEED_IDS.FLAG_GLOBAL_ID,
+        {},
+        '550e8400-e29b-41d4-a716-446655442157',
+      ),
+    ).rejects.toThrow(SuperadminFeatureInvalidPayloadException);
+
+    await expect(
+      orch.updateFlag(
+        FEATURES_SEED_IDS.FLAG_GLOBAL_ID,
+        { name: '   ' },
+        '550e8400-e29b-41d4-a716-446655442158',
+      ),
+    ).rejects.toThrow(SuperadminFeatureInvalidPayloadException);
   });
 });

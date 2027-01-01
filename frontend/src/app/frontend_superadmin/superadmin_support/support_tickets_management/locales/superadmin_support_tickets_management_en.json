@@ -161,6 +161,7 @@
       "action_failed_retry": "Action failed. Please retry.",
       "unsent_ticket_reply_leave": "You have an unsent ticket reply. Are you sure you want to leave?",
       "internal_note": "Internal Note (Only visible to Superadmin team, hidden from tenant)",
+      "internal_note_badge": "Internal Note",
       "update_status_on_reply": "Update Status on Reply",
       "status_keep_current": "Keep current status",
       "page_not_found_title_v3": "Tickets page not found.",

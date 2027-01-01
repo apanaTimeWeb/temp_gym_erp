@@ -67,6 +67,7 @@
       "action_failed_retry": "Action failed. Please try again.",
       "current_password_required": "Current password is required",
       "new_password_min_length": "New password must be at least 8 characters",
+      "new_password_complexity": "Password must include uppercase, lowercase, number, and special character",
       "confirm_password_required": "Please confirm your new password",
       "passwords_do_not_match": "Passwords do not match",
       "404_4f4adcbf": "404",

@@ -100,7 +100,7 @@ export class MemberAttendanceOrchestratorService {
         assertMemberAttendanceTimeRange(checkInAt, checkOutAt);
         const member = await this.readRepo.findMemberForMarking(gymId, branchIdFromJwt, staff.id, dto.memberId);
         if (!member) throw new MemberAttendanceMemberNotFoundException();
-        if (member.status === 'BLACKLISTED') {
+        if (member.status === 'BLACKLISTED' || member.is_blacklisted) {
           throw new ConflictException({
             message: 'Blacklisted members cannot check in.',
             error: 'CONFLICT',

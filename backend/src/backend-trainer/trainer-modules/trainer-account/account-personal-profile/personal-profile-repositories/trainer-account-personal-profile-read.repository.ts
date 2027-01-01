@@ -60,6 +60,7 @@ const SELECT_JOINED_PROFILE_SQL = `
           AND bs."deleted_at" IS NULL
       )
     )
+    AND s."status" = 'ACTIVE'
     AND s."deleted_at" IS NULL
   LIMIT 1
 `;

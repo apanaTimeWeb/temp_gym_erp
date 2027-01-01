@@ -91,6 +91,14 @@ export class AdminSecurityPermissionsManagementOrchestratorService {
               staffId,
             );
             const oldOverrides = mapSingleStaffOverridesMap(beforeRows);
+            if (oldOverrides[dto.permission] === dto.enabled) {
+              return {
+                staffId: staff.id,
+                staffName: staff.full_name,
+                role,
+                overrides: oldOverrides,
+              };
+            }
 
             await this.writeRepo.upsertStaffOverride(session.manager, {
               gymId,
@@ -208,6 +216,9 @@ export class AdminSecurityPermissionsManagementOrchestratorService {
               staffId,
               actor.userId,
             );
+            if (resetCount === 0) {
+              return;
+            }
 
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: PERMISSIONS_MANAGEMENT_EVENTS.STAFF_RESET,

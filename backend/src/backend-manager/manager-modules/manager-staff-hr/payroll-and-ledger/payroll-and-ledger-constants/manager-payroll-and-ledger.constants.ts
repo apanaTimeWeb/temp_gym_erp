@@ -64,7 +64,7 @@ export const PAYROLL_LEDGER_MESSAGES = {
 
 export const PAYROLL_LEDGER_PATTERNS = {
   UUID: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-  MONTH: /^\d{4}-(0[1-9]|1[0-2])$/,
+  MONTH: /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/,
 } as const;
 
 export const ZERO_DEDUCTIONS = { tds: 0, pf: 0, esi: 0, other: 0 } as const;

@@ -13,6 +13,7 @@ export interface RawAttendanceStaffRow {
   full_name: string;
   phone: string;
   role_code: string;
+  status?: string;
   branch_timezone: string | null;
 }
 
@@ -22,6 +23,7 @@ export interface RawAttendanceMemberLookupRow {
   full_name: string;
   phone: string;
   status?: string;
+  is_blacklisted?: boolean;
   is_assigned: boolean;
 }
 

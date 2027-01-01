@@ -67,7 +67,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
   if (!isOpen) return null;
 
   const { errors } = form.formState;
-  const formattedLimit = TrainerEarningsFormatCurrency(3000000, 'INR', locale);
+  const formattedLimit = TrainerEarningsFormatCurrency(5000000, 'INR', locale);
 
   const onValidSubmit = async (values: TrainerEarningsAdvanceFormValues) => {
     setStatusMessage(null);

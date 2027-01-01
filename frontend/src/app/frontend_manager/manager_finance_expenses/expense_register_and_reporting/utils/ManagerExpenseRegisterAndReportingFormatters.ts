@@ -78,17 +78,31 @@ export function ManagerExpenseRegisterAndReportingFormatDateTime(value: string |
     : '—';
 }
 
-/** @description Serializes expense rows into injection-safe RFC-4180 CSV text. */
+/** @description Serializes expense rows into injection-safe RFC-4180 CSV text with human major-unit decimals. */
 export function ManagerExpenseRegisterAndReportingBuildCsv(
-  rows: ReadonlyArray<{ id: string; title: string; category: string; amount: number; date: string; status: string }>,
+  rows: ReadonlyArray<{ id: string; title: string; category: string; amount: number; date: string; status: string; currency?: string }>,
 ): string {
   const escapeCell = (value: unknown) => {
     const raw = String(value ?? '');
     const safe = /^[\s]*[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return `"${safe.replace(/"/g, '""')}"`;
   };
-  const header = ['ID', 'Title', 'Category', 'Amount', 'Date', 'Status'];
-  return [header, ...rows.map((item) => [item.id, item.title, item.category, item.amount, item.date, item.status])]
+  const toMajorDecimal = (amountMinor: number, currencyCode = 'INR') => {
+    const code = currencyCode.toUpperCase();
+    const isZero = ZERO_DECIMAL_CURRENCIES.has(code);
+    const isThree = THREE_DECIMAL_CURRENCIES.has(code);
+    const divisor = isZero ? 1 : isThree ? 1000 : 100;
+    const fractionDigits = isZero ? 0 : isThree ? 3 : 2;
+    return (Number(amountMinor ?? 0) / divisor).toFixed(fractionDigits);
+  };
+  const header = ['ID', 'Title', 'Category', 'Amount (INR)', 'Currency', 'Date', 'Status'];
+  return [
+    header,
+    ...rows.map((item) => {
+      const currency = (item.currency || 'INR').toUpperCase();
+      return [item.id, item.title, item.category, toMajorDecimal(item.amount, currency), currency, item.date, item.status];
+    }),
+  ]
     .map((row) => row.map(escapeCell).join(','))
     .join('\n');
 }

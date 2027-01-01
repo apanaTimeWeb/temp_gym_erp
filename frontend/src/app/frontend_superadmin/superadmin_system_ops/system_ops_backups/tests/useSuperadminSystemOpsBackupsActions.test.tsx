@@ -30,10 +30,10 @@ describe('useSuperadminSystemOpsBackupsActions', () => {
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const randomUUID = vi.spyOn(crypto, 'randomUUID').mockReturnValue('restore-key');
     const { result } = renderHook(() => useSuperadminSystemOpsBackupsActions(), { wrapper });
-    await expect(result.current.restoreBackup('bk-1')).rejects.toThrow('temporary failure');
-    await result.current.restoreBackup('bk-1');
-    expect(restoreBackupSnapshot).toHaveBeenNthCalledWith(1, 'bk-1', 'restore-key');
-    expect(restoreBackupSnapshot).toHaveBeenNthCalledWith(2, 'bk-1', 'restore-key');
+    await expect(result.current.restoreBackup('bk-1', 'RESTORE')).rejects.toThrow('temporary failure');
+    await result.current.restoreBackup('bk-1', 'RESTORE');
+    expect(restoreBackupSnapshot).toHaveBeenNthCalledWith(1, 'bk-1', 'restore-key', 'RESTORE');
+    expect(restoreBackupSnapshot).toHaveBeenNthCalledWith(2, 'bk-1', 'restore-key', 'RESTORE');
     randomUUID.mockRestore();
   });
 

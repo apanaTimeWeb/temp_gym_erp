@@ -27,14 +27,27 @@ export const branchStaffMemberSchema = z.object({
     name: z.string(),
     role: z.string(),
     shift: z.string(),
-    status: z.preprocess((v) => typeof v === 'string' ? (v.toUpperCase() === 'ON_LEAVE' ? 'on-leave' : v.toUpperCase() === 'INACTIVE' ? 'on-leave' : v.toLowerCase()) : v, z.union([z.literal("active"), z.literal("on-leave")]))
+    status: z.preprocess((v) => {
+        if (typeof v !== 'string') return v;
+        const upper = v.toUpperCase();
+        if (upper === 'ON_LEAVE' || upper === 'ON-LEAVE') return 'on-leave';
+        if (upper === 'INACTIVE') return 'inactive';
+        return 'active';
+    }, z.union([z.literal("active"), z.literal("on-leave"), z.literal("inactive")]))
 });
 
 export const branchStudentSchema = z.object({
     id: z.string(),
     name: z.string(),
     plan: z.string(),
-    status: z.preprocess((v) => typeof v === 'string' ? (v.toUpperCase() === 'ACTIVE' ? 'active' : 'expired') : v, z.union([z.literal("active"), z.literal("expired")])),
+    status: z.preprocess((v) => {
+        if (typeof v !== 'string') return v;
+        const upper = v.toUpperCase();
+        if (upper === 'ACTIVE') return 'active';
+        if (upper === 'FROZEN') return 'frozen';
+        if (upper === 'INACTIVE') return 'inactive';
+        return 'expired';
+    }, z.union([z.literal("active"), z.literal("frozen"), z.literal("expired"), z.literal("inactive")])),
     joinDate: z.string()
 });
 

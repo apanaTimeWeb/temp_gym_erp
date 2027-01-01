@@ -177,6 +177,24 @@ describe('SecurityPermissionsManagement behavioral security & persistence', () =
       {},
       expect.objectContaining({ eventName: 'PERMISSIONS.STAFF.RESET' }),
     );
+
+    // Repeat identical override (BUG-0394) and zero-row reset (BUG-0395) emit zero duplicate events.
+    auditSpy.mockClear();
+    upsertSpy.mockClear();
+    jest.spyOn(writeRepo, 'lockStaffOverrides').mockResolvedValueOnce([
+      { permission_key: 'reports.export', is_allowed: false },
+    ]);
+    await orchestrator.updateStaffPermission(
+      PERMS_HARNESS_IDS.STAFF_MANAGER,
+      { permission: 'reports.export', enabled: false },
+      PERMS_HARNESS_IDS.IDEM_KEY,
+    );
+    expect(upsertSpy).not.toHaveBeenCalled();
+    expect(auditSpy).not.toHaveBeenCalled();
+
+    softDelSpy.mockResolvedValueOnce(0);
+    await orchestrator.resetToDefaults(PERMS_HARNESS_IDS.STAFF_MANAGER, PERMS_HARNESS_IDS.IDEM_KEY);
+    expect(auditSpy).not.toHaveBeenCalled();
     await moduleRef.close();
   });
 });

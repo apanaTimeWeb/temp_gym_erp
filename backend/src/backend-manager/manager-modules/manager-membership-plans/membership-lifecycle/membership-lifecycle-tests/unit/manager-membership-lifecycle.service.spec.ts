@@ -75,6 +75,11 @@ describe('ManagerMembershipLifecycle', () => {
       h.orchestrator.activateMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, planId: HARNESS_PLAN_ID, startDate: '2026-12-26' }, IDEM_KEY),
     ).rejects.toThrow(MembershipMemberBlacklistedException);
 
+    h.subsRepo.lockMemberById.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, status: 'ACTIVE', isBlacklisted: true });
+    await expect(
+      h.orchestrator.activateMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, planId: HARNESS_PLAN_ID, startDate: '2026-12-26' }, IDEM_KEY),
+    ).rejects.toThrow(MembershipMemberBlacklistedException);
+
     h.subsRepo.lockMemberById.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, status: 'ACTIVE' });
     h.plansRepo.findPlanById.mockResolvedValueOnce(buildSeededPlanRow());
     h.subsRepo.lockLatestSubscriptionForMember.mockResolvedValueOnce(buildSeededSubscription({ endDate: '2027-01-15' }));

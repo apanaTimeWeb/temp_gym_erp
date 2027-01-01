@@ -29,7 +29,7 @@ function diffCalendarDays(fromDate: string, toDate: string): number {
 export function isValidExportDateRange(fromDate: string, toDate: string): boolean {
   if (!isRealCalendarDate(fromDate) || !isRealCalendarDate(toDate)) return false;
   if (fromDate > toDate) return false;
-  return diffCalendarDays(fromDate, toDate) <= MAX_EXPORT_RANGE_DAYS;
+  return diffCalendarDays(fromDate, toDate) + 1 <= MAX_EXPORT_RANGE_DAYS;
 }
 
 export const adminDataExportBranchSchema = z.object({
@@ -53,7 +53,7 @@ export const adminDataExportRequestSchema = z.object({
 }).superRefine((value, ctx) => {
   if (value.fromDate > value.toDate) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['toDate'], message: 'End date must be on or after start date.' });
-  } else if (diffCalendarDays(value.fromDate, value.toDate) > MAX_EXPORT_RANGE_DAYS) {
+  } else if (diffCalendarDays(value.fromDate, value.toDate) + 1 > MAX_EXPORT_RANGE_DAYS) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['toDate'], message: 'Export date range cannot exceed 366 days.' });
   }
 });

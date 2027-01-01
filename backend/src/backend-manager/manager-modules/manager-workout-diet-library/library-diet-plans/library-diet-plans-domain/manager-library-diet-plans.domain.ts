@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Pure domain helpers for diet meal validation, normalization & PG error detection (Zero ORM imports).
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { DIET_PLAN_LIMITS } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-constants/manager-library-diet-plans.constants';
 
 import type {
@@ -46,11 +47,16 @@ export function isValidMealsValue(value: unknown): value is DietMealWire[] {
 }
 
 function normalizeMealObject(m: DietMealObjectWire): DietMealObjectWire {
-  const time = typeof m.time === 'string' && m.time.trim() ? m.time.trim() : undefined;
-  const name = typeof m.name === 'string' && m.name.trim() ? m.name.trim() : undefined;
-  const items = typeof m.items === 'string' && m.items.trim() ? m.items.trim() : undefined;
-  const description = typeof m.description === 'string' && m.description.trim() ? m.description.trim() : undefined;
-  const foods = Array.isArray(m.foods) ? m.foods.map((f) => f.trim()).filter(Boolean) : undefined;
+  const cleanOpt = (v: unknown) => {
+    if (typeof v !== 'string') return undefined;
+    const cleaned = sanitizePlainText(v);
+    return cleaned.length > 0 ? cleaned : undefined;
+  };
+  const time = cleanOpt(m.time);
+  const name = cleanOpt(m.name);
+  const items = cleanOpt(m.items);
+  const description = cleanOpt(m.description);
+  const foods = Array.isArray(m.foods) ? m.foods.map((f) => sanitizePlainText(f)).filter(Boolean) : undefined;
   return {
     ...(time !== undefined ? { time } : {}),
     ...(name !== undefined ? { name } : {}),
@@ -61,13 +67,13 @@ function normalizeMealObject(m: DietMealObjectWire): DietMealObjectWire {
   };
 }
 
-/** Trims meal entries without discarding valid numeric 0 calories. */
+/** Sanitizes and trims meal entries without discarding valid numeric 0 calories. */
 export function normalizeMeals(raw: readonly DietMealWire[] | undefined): DietMealWire[] {
   if (!Array.isArray(raw)) return [];
   const out: DietMealWire[] = [];
   for (const entry of raw) {
     if (typeof entry === 'string') {
-      const cleaned = entry.trim();
+      const cleaned = sanitizePlainText(entry);
       if (cleaned.length > 0) out.push(cleaned);
     } else if (entry && typeof entry === 'object') {
       out.push(normalizeMealObject(entry));

@@ -72,4 +72,33 @@ describe('useSuperadminCommunicationBroadcastsCampaignsSendAction', () => {
     expect(updateBroadcast).not.toHaveBeenCalled();
     expect(notifyBlocked).toHaveBeenCalledTimes(1);
   });
+
+  it('opens the honest delivery queue instead of patching status directly to SENT when onQueueBroadcast is provided', async () => {
+    const updateBroadcast = vi.fn();
+    const onQueueBroadcast = vi.fn();
+    const clearSendKey = vi.fn();
+    const clearUpdateKey = vi.fn();
+    const { result } = renderHook(() =>
+      useSuperadminCommunicationBroadcastsCampaignsSendAction({
+        broadcasts,
+        gyms,
+        notifyBlocked: vi.fn(),
+        isMutating: false,
+        updateBroadcast,
+        onQueueBroadcast,
+        getSendKey: () => 'key-1',
+        clearSendKey,
+        clearUpdateKey,
+      }),
+    );
+
+    act(() => { result.current.requestSendConfirmation('broadcast-1'); });
+    await act(async () => { await result.current.confirmSendBroadcast('SEND'); });
+
+    expect(onQueueBroadcast).toHaveBeenCalledWith(broadcasts[0]);
+    expect(updateBroadcast).not.toHaveBeenCalled();
+    expect(clearSendKey).toHaveBeenCalledWith('broadcast-1');
+    expect(clearUpdateKey).toHaveBeenCalledWith('broadcast-1');
+    expect(result.current.pendingBroadcast).toBeNull();
+  });
 });

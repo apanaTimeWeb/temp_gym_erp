@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Pure framework-free domain helpers for SKU generation, URL validation, sort allowlisting & PG error detection (Rules 34, 89).
 // FLOW: Services/Orchestrator -> pure domain helpers (zero NestJS/TypeORM imports).
 
+import { isIP } from 'node:net';
+
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { STORE_PRODUCT_PATTERNS } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-constants/manager-store-products-catalog.constants';
@@ -44,10 +46,62 @@ export function resolveSafeSortProperty(
   }
 }
 
-/** Checks optional image URL conforms strictly to HTTPS scheme (SSRF/XSS hygiene). */
+const BLOCKED_IMAGE_HOSTS = new Set(['localhost', 'localhost.localdomain', 'metadata.google.internal']);
+
+function isPrivateImageIpv4(a: number, b: number): boolean {
+  return (
+    a === 0 || a === 10 || a === 127 ||
+    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) ||
+    (a === 198 && (b === 18 || b === 19)) || (a === 192 && b === 0) || a >= 224
+  );
+}
+
+function isBlockedImageHost(rawHost: string): boolean {
+  const host = rawHost.toLowerCase().replace(/\.+$/, '');
+  if (!host || BLOCKED_IMAGE_HOSTS.has(host) || host.endsWith('.local') || host.endsWith('.internal')) return true;
+  const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+  const ver = isIP(bare);
+  if (ver === 4) {
+    const [a = -1, b = -1] = bare.split('.').map(Number);
+    return isPrivateImageIpv4(a, b);
+  }
+  if (ver === 6) {
+    const parts = bare.split('%')[0]?.split('::') ?? [];
+    if (parts.length > 2) return true;
+    const left = parts[0] ? parts[0].split(':') : [];
+    const right = parts.length === 2 && parts[1] ? parts[1].split(':') : [];
+    const missing = 8 - left.length - right.length;
+    if (parts.length === 1 && missing !== 0) return true;
+    if (parts.length === 2 && missing < 0) return true;
+    const full = parts.length === 2 ? [...left, ...Array<string>(missing).fill('0'), ...right] : left;
+    const g = full.map((seg) => Number.parseInt(seg || '0', 16));
+    if (g.length !== 8 || g.some((v) => Number.isNaN(v))) return true;
+    if (g.every((v) => v === 0) || (g.slice(0, 7).every((v) => v === 0) && g[7] === 1)) return true;
+    if (((g[0] ?? 0) & 0xfe00) === 0xfc00 || ((g[0] ?? 0) & 0xffc0) === 0xfe80 || ((g[0] ?? 0) & 0xff00) === 0xff00) return true;
+    if (g[0] === 0x0064 && g[1] === 0xff9b && g[2] === 1) return true;
+    const mapped = g.slice(0, 5).every((v) => v === 0) && (g[5] === 0xffff || g[5] === 0);
+    const v4Translated = g.slice(0, 4).every((v) => v === 0) && g[4] === 0xffff && g[5] === 0;
+    const nat64 = g[0] === 0x0064 && g[1] === 0xff9b && g.slice(2, 6).every((v) => v === 0);
+    if (mapped || v4Translated || nat64) return isPrivateImageIpv4(((g[6] ?? 0) >> 8) & 0xff, (g[6] ?? 0) & 0xff);
+    if (g[0] === 0x2002) return isPrivateImageIpv4(((g[1] ?? 0) >> 8) & 0xff, (g[1] ?? 0) & 0xff);
+  }
+  return false;
+}
+
+/** Checks optional image URL conforms strictly to public HTTPS scheme without userinfo or SSRF targets. */
 export function isSafeProductImageUrl(url: string | undefined): boolean {
   if (url === undefined || url.trim() === '') return true;
-  return STORE_PRODUCT_PATTERNS.SAFE_IMAGE_URL.test(url.trim());
+  const trimmed = url.trim();
+  if (!STORE_PRODUCT_PATTERNS.SAFE_IMAGE_URL.test(trimmed)) return false;
+  if ([...trimmed].some((ch) => ch.charCodeAt(0) <= 0x20 || ch.charCodeAt(0) === 0x7f)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || parsed.username !== '' || parsed.password !== '') return false;
+    return !isBlockedImageHost(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
 /** Escapes PostgreSQL LIKE/ILIKE wildcards (\\, %, _) to prevent wildcard injection. */

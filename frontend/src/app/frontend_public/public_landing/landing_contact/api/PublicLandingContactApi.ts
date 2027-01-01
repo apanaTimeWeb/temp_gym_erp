@@ -1,7 +1,6 @@
 import type { PublicLandingApiResponse, PublicLandingContactApiPayload, PublicLandingContactFormValues } from '@/app/frontend_public/public_landing/landing_contact/types/PublicLandingContactTypes';
 // RESPONSIBILITY: Owns PublicLanding HTTP request construction, runtime response validation, and safe transport-error normalization.
 import { StatusCodes } from 'http-status-codes';
-import { env } from '@/config/env';
 import { apiFetch } from '@/lib/api';
 import { LANDING_API_ERROR_CODES } from '@/app/frontend_public/public_landing/landing_contact/constants/PublicLandingContactApiErrorConstants';
 import { PUBLIC_LANDING_CONTACT_API } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
@@ -57,8 +56,8 @@ export async function createPublicLandingContactMessage(values: PublicLandingCon
   }
 
   try {
-    const endpointUrl = new URL(PUBLIC_LANDING_CONTACT_API.CONTACT, env.NEXT_PUBLIC_API_URL).toString();
-    const response = await apiFetch<unknown>(endpointUrl, {
+    // BUG-0324 (twin of BUG-0322): Use relative same-origin path via Next.js /api/v1 rewrite so CORS never breaks on 127.0.0.1 vs localhost.
+    const response = await apiFetch<unknown>(PUBLIC_LANDING_CONTACT_API.CONTACT, {
       method: 'POST',
       body: JSON.stringify(payload),
       headers: { 'Idempotency-Key': idempotencyKey },

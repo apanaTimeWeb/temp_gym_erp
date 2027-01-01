@@ -23,8 +23,8 @@ export const BroadcastResponseSchema = z.object({
     audience: BroadcastAudienceSchema.optional(),
 });
 export const BroadcastSchema = z.object({
-    title: z.string().min(3),
-    content: z.string().min(5),
+    title: z.string().trim().min(3).max(160),
+    content: z.string().trim().min(5).max(5000),
     targetGymIds: z.array(z.string()),
     status: BroadcastStatusSchema,
     scheduledDate: z.string().optional().nullable(),

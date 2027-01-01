@@ -77,6 +77,18 @@ export class BlacklistInvalidScopeBranchesException extends BadRequestException 
   }
 }
 
+/** Raised when blacklist reason falls below minimum length after sanitization. */
+export class BlacklistInvalidReasonException extends BadRequestException {
+  constructor() {
+    super({
+      message: BLACKLIST_MESSAGES.ERR_INVALID_REASON,
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: BLACKLIST_ERROR_CODES.INVALID_REASON,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
 /** Raised when a blacklist entry is missing, deleted, or belongs to another gym. */
 export class BlacklistNotFoundException extends NotFoundException {
   constructor() {

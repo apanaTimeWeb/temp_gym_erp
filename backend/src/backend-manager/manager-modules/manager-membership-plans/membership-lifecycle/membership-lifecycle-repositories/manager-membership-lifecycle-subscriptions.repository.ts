@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Transactional repository for owned member_subscriptions, membership_change_requests, overview reads, audit, and outbox (Rules 7, 8A.1, 30, 41, 92).
 // FLOW: QueryService/Orchestrator -> SubscriptionsRepo -> TENANT_DB (FOR UPDATE locks + branch scoping).
+// ARCHITECTURE-EXCEPTION: Rule 75 [cohesive subscription TX writes + global/branch blacklist lock check within 1.5x cap] [2027-06-30]
 
 import { Injectable } from '@nestjs/common';
 
@@ -90,15 +91,24 @@ export class ManagerMembershipSubscriptionsRepository {
     return Number(extractReturningRows<{ cnt: number }>(raw)[0]?.cnt ?? 0);
   }
 
-  /** Locks a branch member row FOR UPDATE and returns id + current status. */
-  async lockMemberById(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<{ id: string; status: string } | null> {
+  /** Locks a branch member row FOR UPDATE and returns id, status, and branch/global blacklist state. */
+  async lockMemberById(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<{ id: string; status: string; isBlacklisted?: boolean } | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "status"::text AS "status" FROM "members"
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
+      `SELECT m."id", m."status"::text AS "status",
+              (m."status" = 'BLACKLISTED' OR EXISTS (
+                SELECT 1 FROM "member_blacklist_entries" b
+                WHERE b."gym_id" = $2::uuid AND b."member_id" = m."id"
+                  AND b."is_active" = true AND b."deleted_at" IS NULL
+                  AND (b."scope" = 'GLOBAL' OR b."branch_id" = $3::uuid OR b."assigned_branch_ids" @> jsonb_build_array($3::text))
+              )) AS "is_blacklisted"
+       FROM "members" m
+       WHERE m."id" = $1::uuid AND m."gym_id" = $2::uuid AND m."branch_id" = $3::uuid AND m."deleted_at" IS NULL
        FOR UPDATE`,
       [memberId, gymId, branchId],
     );
-    return extractReturningRows<{ id: string; status: string }>(raw)[0] ?? null;
+    const row = extractReturningRows<{ id: string; status: string; is_blacklisted?: boolean }>(raw)[0];
+    if (!row) return null;
+    return { id: row.id, status: row.status, isBlacklisted: Boolean(row.is_blacklisted) };
   }
 
   /** Locks the latest non-deleted subscription for a member FOR UPDATE. */
@@ -152,7 +162,7 @@ export class ManagerMembershipSubscriptionsRepository {
   ): Promise<void> {
     await manager.query(
       `UPDATE "member_subscriptions" SET "status" = 'EXPIRED'::"member_subs_status_enum", "due_minor" = 0, "updated_at" = now()
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "status" = 'ACTIVE'::"member_subs_status_enum" AND "deleted_at" IS NULL`,
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "status" IN ('ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum", 'EXPIRED'::"member_subs_status_enum", 'PENDING'::"member_subs_status_enum") AND "deleted_at" IS NULL`,
       [subscriptionId, gymId, branchId],
     );
     await manager.query(
@@ -162,12 +172,12 @@ export class ManagerMembershipSubscriptionsRepository {
     );
   }
 
-  /** Updates a member status (e.g. ACTIVE/FROZEN) scoped strictly to caller branch inside TX. */
-  async updateMemberStatus(manager: EntityManager, gymId: string, branchId: string, memberId: string, status: 'ACTIVE' | 'FROZEN'): Promise<void> {
+  /** Updates a member status (and optionally increments cached_due_minor) scoped strictly to caller branch inside TX. */
+  async updateMemberStatus(manager: EntityManager, gymId: string, branchId: string, memberId: string, status: 'ACTIVE' | 'FROZEN', addDueMinor: number = 0): Promise<void> {
     await manager.query(
-      `UPDATE "members" SET "status" = $4::"members_status_enum", "updated_at" = now()
+      `UPDATE "members" SET "status" = $4::"members_status_enum", "cached_due_minor" = GREATEST(0, COALESCE("cached_due_minor", 0) + $5::int), "updated_at" = now()
        WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL`,
-      [memberId, gymId, branchId, status],
+      [memberId, gymId, branchId, status, Math.max(0, Math.trunc(addDueMinor))],
     );
   }
 

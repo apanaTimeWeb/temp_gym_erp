@@ -172,8 +172,8 @@ export class AdminBillingCouponsManagementReadRepository {
   async findBranchRefs(gymId: string, branchIds?: readonly string[], manager?: EntityManager): Promise<CouponBranchRefWire[]> {
     const hasFilter = Array.isArray(branchIds) && branchIds.length > 0;
     const sql = hasFilter
-      ? `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "id" = ANY($2::uuid[]) ORDER BY "name" ASC`
-      : `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "name" ASC`;
+      ? `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true AND "id" = ANY($2::uuid[]) ORDER BY "name" ASC`
+      : `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true ORDER BY "name" ASC`;
     const params = hasFilter ? [gymId, [...branchIds]] : [gymId];
     if (manager) return extractReturningRows<CouponBranchRefWire>(await manager.query(sql, params));
     return this.withRunner(async (q) => extractReturningRows<CouponBranchRefWire>(await q(sql, params)));

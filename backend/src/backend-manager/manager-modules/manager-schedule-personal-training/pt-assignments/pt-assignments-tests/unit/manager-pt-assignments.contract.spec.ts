@@ -42,7 +42,7 @@ describe('ManagerPtAssignments Contracts', () => {
   it('renders RAG markdown projections cleanly across PT views', () => {
     const wire = toPtAssignmentWire(buildSeededPtAssignmentRow());
     expect(mapPtAssignmentDetailToRag(wire)).toContain('2/12');
-    expect(mapPtKpisToRag({ totalActiveAssignments: 4, sessionsScheduledToday: 2, packagesExpiringSoon: 1, monthlyPtRevenue: 1200000, currency: 'INR' })).toContain('1200000');
+    expect(mapPtKpisToRag({ totalActiveAssignments: 4, sessionsScheduledToday: 2, packagesExpiringSoon: 1, monthlyPtRevenue: 1200000, currency: 'INR', hasMixedCurrencies: false, currencyTotals: [] })).toContain('1200000');
     expect(mapPtWorkloadToRag([])).toContain('No trainers found.');
     expect(mapPtPackagesToRag([])).toContain('No packages found.');
   });

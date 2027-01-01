@@ -120,13 +120,15 @@ export class ManagerNotifsInboxOrchestratorService {
         try {
           await this.unitOfWork.execute(ds, async (session) => {
             const count = await this.writeRepo.markAllUnreadRead(session.manager, gymId, branchId, actor.userId);
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: MANAGER_NOTIFS_INBOX_EVENTS.READ_ALL, gymId, branchId,
-              aggregateId: actor.userId, actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
-              oldValue: null, newValue: { updatedCount: count },
-              eventPayload: { recipientUserId: actor.userId, updatedCount: count },
-            });
-            session.onAfterCommit(() => this.invalidateUserCache(gymId, branchId, actor.userId));
+            if (count > 0) {
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: MANAGER_NOTIFS_INBOX_EVENTS.READ_ALL, gymId, branchId,
+                aggregateId: actor.userId, actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+                oldValue: null, newValue: { updatedCount: count },
+                eventPayload: { recipientUserId: actor.userId, updatedCount: count },
+              });
+              session.onAfterCommit(() => this.invalidateUserCache(gymId, branchId, actor.userId));
+            }
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: NOTIFS_INBOX_MESSAGES.ALL_MARKED_READ, data: null, requestId } };
         } catch (error) {

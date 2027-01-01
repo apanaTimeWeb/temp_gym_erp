@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent member updates, diet/workout assignment, note creation, and broadcast queuing atomically on TENANT_DB (Rules 8A.1, 8B, 30, 46, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService(TENANT_DB) -> UnitOfWork(TENANT_DB) -> WriteRepo -> QueryService.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { normalizeEmail, normalizePhone, sanitizePlainText } from '@/core/utils/sanitization.utils';
 
@@ -80,6 +80,14 @@ export class TrainerMembersOrchestratorService {
         if (!existing) throw new TrainerMembersMemberNotFoundException();
         await this.assertPlansExist(gymId, dto);
         const patch = this.buildSafePatch(dto);
+        if (Object.keys(patch).length === 0 && dto.assignedDietId === undefined && dto.assignedWorkoutId === undefined) {
+          throw new BadRequestException({
+            message: 'At least one field must be provided to update member.',
+            error: 'VALIDATION_ERROR',
+            errorCode: 'MEMBERS.PAYLOAD.EMPTY_UPDATE',
+            statusCode: HttpStatus.BAD_REQUEST,
+          });
+        }
 
         await this.unitOfWork.execute(dataSource, async (session) => {
           const changed = await this.writeRepo.updateMemberFields(session.manager, gymId, memberId, patch);

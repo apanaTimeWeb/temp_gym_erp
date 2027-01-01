@@ -27,4 +27,13 @@ describe('useManagerInquiriesPipelineConvertLeadForm co-located hook contract', 
     const { result } = renderHook(() => hook(), { wrapper: createWrapper() });
     expect(result.current).toBeDefined();
   });
+
+  it('uses exact ISO-4217 currency divisor for minor/major single-conversion boundary (P2-F57 BUG-0411)', () => {
+    expect(moduleUnderTest.getInquiryCurrencyDivisor('INR')).toBe(100);
+    expect(moduleUnderTest.getInquiryCurrencyDivisor('USD')).toBe(100);
+    expect(moduleUnderTest.getInquiryCurrencyDivisor('JPY')).toBe(1);
+    expect(moduleUnderTest.getInquiryCurrencyDivisor('BHD')).toBe(1000);
+    expect(300000 / moduleUnderTest.getInquiryCurrencyDivisor('INR')).toBe(3000);
+    expect(Math.round(1200 * moduleUnderTest.getInquiryCurrencyDivisor('INR'))).toBe(120000);
+  });
 });

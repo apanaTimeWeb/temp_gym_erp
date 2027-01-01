@@ -82,8 +82,8 @@ export default function SuperadminSupportTicketsManagementReplyModal({
     >
       <div className="my-auto flex max-h-dialog-desktop w-full max-w-lg flex-col rounded-xl border border-border bg-overlay shadow-dialog relative">
         <div className="shrink-0 p-6 border-b border-border bg-card rounded-t-xl">
-          <h2 id="superadmin-ticket-reply-title" className="text-lg font-bold text-text-primary mb-1">
-            {t('ui.reply_to_ticket_03470b7')}{ticketId}
+          <h2 id="superadmin-ticket-reply-title" className="text-lg font-bold text-text-primary mb-1" title={ticketId}>
+            {t('ui.reply_to_ticket_03470b7')}#{ticketId.slice(0, 8).toUpperCase()}
           </h2>
           <p className="text-sm text-text-secondary">
             {t('ui.send_a_tenant_facing_response_through_the_ticket_03d83e5')}
@@ -108,6 +108,7 @@ export default function SuperadminSupportTicketsManagementReplyModal({
               </label>
               <textarea
                 id="superadmin-ticket-reply-text"
+                maxLength={5000}
                 {...register('replyText')}
                 aria-invalid={Boolean(errors.replyText)}
                 aria-describedby={errors.replyText || replyError ? 'superadmin-ticket-reply-error' : undefined}

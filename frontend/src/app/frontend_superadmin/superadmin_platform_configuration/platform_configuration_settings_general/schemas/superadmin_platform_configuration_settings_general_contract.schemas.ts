@@ -13,6 +13,7 @@ export function isSuperadminSettingValueValid(dataType: 'string' | 'number' | 'b
 export const PlatformSettingSchema = z.object({
   id: z.string().min(1), key: z.string().min(1), value: z.string(), description: z.string(), category: z.string(), dataType: z.enum(['string', 'number', 'boolean']),
 }).superRefine((setting, context) => {
+  if (isSensitivePlatformSettingKey(setting.key) && setting.value === '') return;
   if (!isSuperadminSettingValueValid(setting.dataType, setting.value)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['value'], message: 'ui.setting_value_invalid' });
 });
 export const SettingUpdateSchema = z.object({ value: z.string() });

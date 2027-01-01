@@ -35,7 +35,7 @@ export function mapExpenseRowToWire(row: RawExpenseRow): ExpenseWire {
     branchName: row.branch_name,
     date: toExpenseDateOnly(row.expense_date),
     notes: row.notes,
-    recordedBy: row.recorded_by_name ?? row.recorded_by_user_id ?? null,
+    recordedBy: row.recorded_by_name ?? null,
     recordedByUserId: row.recorded_by_user_id,
     vendor: row.vendor,
     billNumber: row.bill_number,

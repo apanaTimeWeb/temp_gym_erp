@@ -14,4 +14,9 @@ describe('SuperadminGenerateApiKeyFormSchema', () => {
     const result = SuperadminGenerateApiKeyFormSchema.safeParse({ label: 'Zapier Integration', tenantId: 't1', scopes: ['READ'] });
     expect(result.success).toBe(true);
   });
+
+  it('rejects labels exceeding backend max length (100)', () => {
+    const result = SuperadminGenerateApiKeyFormSchema.safeParse({ label: 'a'.repeat(101), tenantId: 't1', scopes: ['READ'] });
+    expect(result.success).toBe(false);
+  });
 });

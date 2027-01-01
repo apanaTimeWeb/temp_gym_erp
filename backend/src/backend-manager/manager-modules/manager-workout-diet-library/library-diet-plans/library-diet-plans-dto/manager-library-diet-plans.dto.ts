@@ -19,6 +19,7 @@ import {
 } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dtos/pagination-query.dto';
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import { DIET_PLAN_LIMITS } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-constants/manager-library-diet-plans.constants';
 import {
@@ -28,6 +29,9 @@ import {
   toOptionalInt,
   trimStr,
 } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-domain/manager-library-diet-plans.domain';
+
+const trimPlain = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? sanitizePlainText(value) : value;
 
 import type { DietMealWire } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-types/manager-library-diet-plans.types';
 
@@ -67,11 +71,11 @@ export class ManagerDietPlanFormatQueryDto {
 
 export class CreateDietPlanDto {
   @ApiProperty({ example: 'Lean Weight Loss', minLength: 2, maxLength: 120 })
-  @Transform(trimStr) @IsString() @Length(DIET_PLAN_LIMITS.NAME_MIN, DIET_PLAN_LIMITS.NAME_MAX)
+  @Transform(trimPlain) @IsString() @Length(DIET_PLAN_LIMITS.NAME_MIN, DIET_PLAN_LIMITS.NAME_MAX)
   name!: string;
 
   @ApiProperty({ example: 'Weight Loss', minLength: 1, maxLength: 60 })
-  @Transform(trimStr) @IsString() @Length(DIET_PLAN_LIMITS.GOAL_MIN, DIET_PLAN_LIMITS.GOAL_MAX)
+  @Transform(trimPlain) @IsString() @Length(DIET_PLAN_LIMITS.GOAL_MIN, DIET_PLAN_LIMITS.GOAL_MAX)
   goal!: string;
 
   @ApiPropertyOptional({ example: 1800, minimum: 1, maximum: 1_000_000, nullable: true })
@@ -91,7 +95,7 @@ export class CreateDietPlanDto {
   fats?: number | null;
 
   @ApiPropertyOptional({ maxLength: 300, nullable: true })
-  @IsOptional() @Transform(trimStr) @IsString() @MaxLength(DIET_PLAN_LIMITS.DESCRIPTION_MAX)
+  @IsOptional() @Transform(trimPlain) @IsString() @MaxLength(DIET_PLAN_LIMITS.DESCRIPTION_MAX)
   description?: string | null;
 
   @ApiPropertyOptional({ type: [String], description: 'Array (<=50) of meal lines or DietMeal objects.' })
@@ -107,7 +111,7 @@ export class CreateDietPlanDto {
   deletionRequested?: boolean;
 
   @ApiPropertyOptional({ maxLength: 500, nullable: true })
-  @IsOptional() @Transform(trimStr) @IsString() @MaxLength(DIET_PLAN_LIMITS.DELETION_REASON_MAX)
+  @IsOptional() @Transform(trimPlain) @IsString() @MaxLength(DIET_PLAN_LIMITS.DELETION_REASON_MAX)
   deletionReason?: string | null;
 }
 

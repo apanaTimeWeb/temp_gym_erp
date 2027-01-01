@@ -18,8 +18,8 @@ export function formatStoreOrdersAsRag(data: SalesStoreOrdersDataView): string {
 
 export function formatStoreSummaryAsRag(summary: SalesStoreSummaryView): string {
   return [
-    `# Store Summary (${summary.currencyCode})`,
-    `products=${summary.totalProducts} paidOrders=${summary.totalOrders} revenue=${summary.totalRevenueMinor} lowStock=${summary.lowStockProducts.length}`,
+    `# Store Summary (${summary.hasMixedCurrencies ? 'MIXED_CURRENCIES' : (summary.currencyCode ?? 'N/A')})`,
+    `products=${summary.totalProducts} paidOrders=${summary.totalOrders} revenue=${summary.hasMixedCurrencies ? 'OMITTED_MIXED' : summary.totalRevenueMinor} lowStock=${summary.lowStockProducts.length}`,
     ...summary.lowStockProducts.map((p) => `- ${p.name} (${p.sku}): stock=${p.stock} price=${p.priceMinor} ${p.currencyCode}`),
   ].join('\n');
 }

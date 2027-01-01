@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getVerifiedSessionUser } from '@/lib/session_identity';
-import { subscribeSessionInvalidated } from '@/lib/session_events';
+import { notifyLocalSessionInvalidated, subscribeSessionInvalidated } from '@/lib/session_events';
 
 import type { UserProfile } from '@/lib/session_identity';
 
@@ -29,6 +29,7 @@ export function usePermissions(): {
   user: UserSessionData | null;
 } {
   const [user, setUser] = useState<UserSessionData | null>(null);
+  const lastIdentityRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active: AbortController | undefined;
@@ -40,7 +41,15 @@ export function usePermissions(): {
       const request = new AbortController();
       active = request;
       void getVerifiedSessionUser(request.signal).then(identity => {
-        if (!disposed && !request.signal.aborted) setUser(identity);
+        if (disposed || request.signal.aborted) return;
+        const nextKey = identity ? `${identity.id ?? ''}:${identity.tenantId ?? ''}:${identity.role ?? ''}` : null;
+        if (lastIdentityRef.current !== null && nextKey !== null && nextKey !== lastIdentityRef.current) {
+          lastIdentityRef.current = null;
+          notifyLocalSessionInvalidated();
+          return;
+        }
+        if (nextKey !== null) lastIdentityRef.current = nextKey;
+        setUser(identity);
       });
     }
 
@@ -54,6 +63,7 @@ export function usePermissions(): {
 
     const unsubscribe = subscribeSessionInvalidated(() => {
       active?.abort();
+      lastIdentityRef.current = null;
       setUser(null);
     });
     refreshIdentity();

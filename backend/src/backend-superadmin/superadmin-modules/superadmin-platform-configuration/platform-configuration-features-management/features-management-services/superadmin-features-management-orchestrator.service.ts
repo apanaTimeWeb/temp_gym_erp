@@ -19,6 +19,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-features-management/features-management-domain/superadmin-features-management.domain';
 import {
   SuperadminFeatureDuplicateKeyException,
+  SuperadminFeatureInvalidPayloadException,
   SuperadminFeatureInvalidTenantsException,
   SuperadminFeatureNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-features-management/features-management-exceptions/superadmin-features-management.exceptions';
@@ -142,6 +143,20 @@ export class SuperadminFeaturesManagementOrchestratorService {
     const dataSource = await this.masterDb.getDataSource();
     const tenantIds =
       dto.enabledTenantIds !== undefined ? normalizeTenantIds(dto.enabledTenantIds) : undefined;
+    const hasUpdateField =
+      dto.name !== undefined ||
+      dto.description !== undefined ||
+      dto.isGlobalEnabled !== undefined ||
+      dto.enabledTenantIds !== undefined;
+    if (!hasUpdateField) {
+      throw new SuperadminFeatureInvalidPayloadException();
+    }
+    const sanitizedName = dto.name !== undefined ? sanitizePlainText(dto.name).trim() : undefined;
+    if (sanitizedName !== undefined && sanitizedName.length === 0) {
+      throw new SuperadminFeatureInvalidPayloadException(
+        'Feature flag name cannot be blank or whitespace only.',
+      );
+    }
 
     return this.idempotency.executeOnce(
       {
@@ -157,8 +172,8 @@ export class SuperadminFeaturesManagementOrchestratorService {
           const locked = await this.writeRepo.lockGlobalFlagById(session.manager, flagId);
           if (!locked) throw new SuperadminFeatureNotFoundException(flagId);
           const nextName =
-            dto.name !== undefined
-              ? sanitizePlainText(dto.name)
+            sanitizedName !== undefined
+              ? sanitizedName
               : resolveFlagDisplayName(locked.config_json, locked.flag_key);
           const baseConfig =
             locked.config_json &&
@@ -167,7 +182,7 @@ export class SuperadminFeaturesManagementOrchestratorService {
               ? locked.config_json
               : {};
           const nextConfig =
-            dto.name !== undefined ? { ...baseConfig, name: nextName } : undefined;
+            sanitizedName !== undefined ? { ...baseConfig, name: nextName } : undefined;
           const nextDesc =
             dto.description !== undefined ? sanitizePlainText(dto.description) || null : undefined;
           await this.writeRepo.updateGlobalFlag(session.manager, flagId, {

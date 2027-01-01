@@ -18,6 +18,7 @@ export const SupportTicketMessageSchema = z.object({
     senderName: z.string(),
     senderRole: z.enum(['TENANT', 'SUPERADMIN', 'SYSTEM', 'ADMIN', 'MANAGER']),
     content: z.string(),
+    isInternalNote: z.boolean().optional(),
     attachments: z.array(z.string()).optional(),
     createdAt: z.string(),
 });
@@ -43,7 +44,7 @@ export const SupportTicketSchema = z.object({
 });
 
 export const replySchema = z.object({
-    replyText: z.string().trim().min(1, 'Please enter a reply message.'),
+    replyText: z.string().trim().min(1, 'Please enter a reply message.').max(5000, 'Reply message cannot exceed 5000 characters.'),
     isInternalNote: z.boolean().optional(),
     statusOnReply: TicketStatusSchema.optional().or(z.literal('')),
 });

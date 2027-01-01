@@ -71,3 +71,31 @@ export function resolveNextStatusOnReply(
   if (currentStatus === PlatformSupportStatus.CLOSED) return PlatformSupportStatus.CLOSED;
   return PlatformSupportStatus.IN_PROGRESS;
 }
+
+/** True when a ticket status is terminal (RESOLVED or CLOSED). */
+export function isTerminalSupportStatus(status: PlatformSupportStatus): boolean {
+  return status === PlatformSupportStatus.RESOLVED || status === PlatformSupportStatus.CLOSED;
+}
+
+/** Returns keys whose sanitized values actually differ from the locked ticket row. */
+export function collectChangedTicketFields(
+  locked: {
+    subject: string;
+    description: string | null;
+    status: PlatformSupportStatus;
+    priority: PlatformSupportPriority;
+  },
+  next: {
+    subject?: string;
+    description?: string;
+    status?: PlatformSupportStatus;
+    priority?: PlatformSupportPriority;
+  },
+): string[] {
+  const changed: string[] = [];
+  if (next.subject !== undefined && next.subject !== locked.subject) changed.push('subject');
+  if (next.description !== undefined && next.description !== (locked.description ?? '')) changed.push('description');
+  if (next.status !== undefined && next.status !== locked.status) changed.push('status');
+  if (next.priority !== undefined && next.priority !== locked.priority) changed.push('priority');
+  return changed;
+}

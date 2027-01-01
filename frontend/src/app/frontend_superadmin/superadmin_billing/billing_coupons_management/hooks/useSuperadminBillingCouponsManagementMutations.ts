@@ -54,7 +54,7 @@ export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (
         if (isMutating || !selectedCoupon) return;
         const keyScope = `update:${id}`;
         const idempotencyKey = getKey(keyScope, data);
-        await mutate(() => couponsApi.updateCoupon(id, data, idempotencyKey), {
+        await mutate(() => couponsApi.updateCoupon(id, data, idempotencyKey, selectedCoupon.currency), {
             toastId: `superadmin-coupon-update-${id}`,
             onSuccess: () => {
                 clearKey(keyScope);

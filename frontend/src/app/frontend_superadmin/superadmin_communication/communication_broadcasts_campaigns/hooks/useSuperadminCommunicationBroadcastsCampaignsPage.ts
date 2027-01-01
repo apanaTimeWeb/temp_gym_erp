@@ -50,7 +50,7 @@ export const useSuperadminCommunicationBroadcastsCampaignsPage = () => {
             scheduledDate: '',
         },
     });
-    const { createMutation, updateMutation, deleteMutation, isMutating } = useSuperadminCommunicationBroadcastsCampaignsMutations({
+    const { createMutation, updateMutation, deleteMutation, openQueue, isMutating } = useSuperadminCommunicationBroadcastsCampaignsMutations({
         setIsModalOpen,
         setEditingId,
         form,
@@ -64,6 +64,7 @@ export const useSuperadminCommunicationBroadcastsCampaignsPage = () => {
         notifyBlocked: () => toast.error(t('ui.no_recipients_to_deliver'), { id: 'superadmin-broadcast-no-eligible-recipients' }),
         isMutating,
         updateBroadcast: updateMutation.mutateAsync,
+        onQueueBroadcast: openQueue,
         getSendKey: idempotencyKeys.getSendKey,
         clearSendKey: idempotencyKeys.clearSendKey,
         clearUpdateKey: idempotencyKeys.clearUpdateKey,

@@ -112,7 +112,7 @@ export default function AdminSalesAnalyticsPendingPayments() {
                   <p className="text-xs text-secondary opacity-80">{p.daysOverdue || 0} {t('sales.admin_sales_pending_payments.text_acb1814fce')}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  {p.phone && !/\*/.test(p.phone) && p.phone.replace(/[^0-9]/g, '').length >= 7 && (
+                  {p.phone && !/[*•]/.test(p.phone) && p.phone.replace(/[^0-9]/g, '').length >= 7 && (
                     <a
                       href={`tel:${p.phone.replace(/[^0-9+]/g, '')}`}
                       className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary-text motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
@@ -122,7 +122,7 @@ export default function AdminSalesAnalyticsPendingPayments() {
                       <Phone size={18} strokeWidth={2} aria-hidden="true" />
                     </a>
                   )}
-                  {p.email && (
+                  {p.email && !/[*•]/.test(p.email) && (
                     <a
                       href={`mailto:${p.email}`}
                       className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary-text motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"

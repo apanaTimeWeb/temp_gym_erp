@@ -11,9 +11,20 @@ import { usePublicLandingBmi } from '@/app/frontend_public/public_landing/landin
  */
 export default function PublicLandingBmiCalc() {
   const t = useTranslations('LANDING');
-  const { weight, handleWeightChange, height, handleHeightChange, bmiResult, inputErrorKey, handleCalculate } = usePublicLandingBmi();
+  const {
+    weight,
+    handleWeightChange,
+    height,
+    handleHeightChange,
+    heightIsPositive,
+    weightIsPositive,
+    heightInvalid,
+    weightInvalid,
+    bmiResult,
+    inputErrorKey,
+    handleCalculate,
+  } = usePublicLandingBmi();
   const hasInputError = Boolean(inputErrorKey);
-  const validationDescriptionId = hasInputError ? 'landing-bmi-error' : undefined;
 
   return (
     <section id="bmi" className="bg-page px-4 py-20 sm:py-24">
@@ -28,16 +39,16 @@ export default function PublicLandingBmiCalc() {
               <div>
                 <label htmlFor="landing-bmi-height" className="mb-2 block text-sm font-semibold text-text-primary">{t('bmi.heightLabel')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                 <div className="relative">
-                  <input id="landing-bmi-height" type="number" value={height} onChange={handleHeightChange} placeholder={t('bmi.heightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={hasInputError} aria-describedby={validationDescriptionId ? `landing-bmi-height-help ${validationDescriptionId}` : 'landing-bmi-height-help'} data-testid="public_landing-bmi-height-input" className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
-                  {height && !hasInputError ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
+                  <input id="landing-bmi-height" type="number" value={height} onChange={handleHeightChange} placeholder={t('bmi.heightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={heightInvalid} aria-describedby={heightInvalid ? 'landing-bmi-height-help landing-bmi-error' : 'landing-bmi-height-help'} data-testid="public_landing-bmi-height-input" className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  {heightIsPositive && !heightInvalid ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
                 </div>
                 <p id="landing-bmi-height-help" className="mt-2 text-xs text-text-secondary">{t('bmi.heightHelp')}</p>
               </div>
               <div>
                 <label htmlFor="landing-bmi-weight" className="mb-2 block text-sm font-semibold text-text-primary">{t('bmi.weightLabel')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                 <div className="relative">
-                  <input id="landing-bmi-weight" type="number" value={weight} onChange={handleWeightChange} placeholder={t('bmi.weightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={hasInputError} aria-describedby={validationDescriptionId ? `landing-bmi-weight-help ${validationDescriptionId}` : 'landing-bmi-weight-help'} data-testid="public_landing-bmi-weight-input" className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
-                  {weight && !hasInputError ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
+                  <input id="landing-bmi-weight" type="number" value={weight} onChange={handleWeightChange} placeholder={t('bmi.weightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={weightInvalid} aria-describedby={weightInvalid ? 'landing-bmi-weight-help landing-bmi-error' : 'landing-bmi-weight-help'} data-testid="public_landing-bmi-weight-input" className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  {weightIsPositive && !weightInvalid ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
                 </div>
                 <p id="landing-bmi-weight-help" className="mt-2 text-xs text-text-secondary">{t('bmi.weightHelp')}</p>
               </div>

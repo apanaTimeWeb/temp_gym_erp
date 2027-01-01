@@ -60,7 +60,8 @@ export default function ManagerStoreOrderManagementOrderTable() {
         price: i.price, 
         amount: i.price * i.qty 
       })), 
-      total: o.total, 
+      total: o.total,
+      currency: o.currency || ManagerEnvConfig.currencyCode,
       paymentMethod: o.method 
     });
   };
@@ -79,13 +80,14 @@ export default function ManagerStoreOrderManagementOrderTable() {
   }, [printData, setPrintData]);
 
   const handleWhatsApp = (o: Order) => {
+    const orderCurrency = o.currency || ManagerEnvConfig.currencyCode;
     const itemsText = (o.items || []).map(i => {
       const name = formatOrderItemName(i.product);
-      return `- ${name}\n  ${i.qty} x ${ManagerStoreProductsFormatCurrency(i.price, ManagerEnvConfig.currencyCode, locale)} = ${ManagerStoreProductsFormatCurrency(i.qty * i.price, ManagerEnvConfig.currencyCode, locale)}`;
+      return `- ${name}\n  ${i.qty} x ${ManagerStoreProductsFormatCurrency(i.price, orderCurrency, locale)} = ${ManagerStoreProductsFormatCurrency(i.qty * i.price, orderCurrency, locale)}`;
     }).join('\n');
 
     const receiptRef = o.orderNumber?.trim() || `ORD-${o.id}`;
-    const text = `*${GYM_DETAILS.name.toUpperCase()}*\n${t('COPY_PH')} ${GYM_DETAILS.phone}\n\n*${t('COPY_PAYMENT_RECEIPT')}*\n${t('COPY_RECEIPT_NO')} ${receiptRef}\n${t('COPY_DATE_1')} ${ManagerStoreProductsFormatDate(o.createdAt, locale)}\n\n${itemsText}\n\n*${t('COPY_TOTAL_2')} ${ManagerStoreProductsFormatCurrency(o.total, ManagerEnvConfig.currencyCode, locale)}*\n${t('COPY_PAID_VIA')} ${o.method}\n\n${t('COPY_THANK_YOU')}`;
+    const text = `*${GYM_DETAILS.name.toUpperCase()}*\n${t('COPY_PH')} ${GYM_DETAILS.phone}\n\n*${t('COPY_PAYMENT_RECEIPT')}*\n${t('COPY_RECEIPT_NO')} ${receiptRef}\n${t('COPY_DATE_1')} ${ManagerStoreProductsFormatDate(o.createdAt, locale)}\n\n${itemsText}\n\n*${t('COPY_TOTAL_2')} ${ManagerStoreProductsFormatCurrency(o.total, orderCurrency, locale)}*\n${t('COPY_PAID_VIA')} ${o.method}\n\n${t('COPY_THANK_YOU')}`;
     const url = `${MANAGER_STORE_PRODUCTS_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -167,7 +169,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm font-bold text-success-text whitespace-nowrap">
-                        {ManagerStoreProductsFormatCurrency(o.total, ManagerEnvConfig.currencyCode, locale)}
+                        {ManagerStoreProductsFormatCurrency(o.total, o.currency || ManagerEnvConfig.currencyCode, locale)}
                       </td>
                       <td className="px-4 py-3 text-sm text-text-primary whitespace-nowrap">
                         {o.method}
@@ -249,9 +251,9 @@ export default function ManagerStoreOrderManagementOrderTable() {
         </div>
         <table className="mb-3 w-full text-xs">
           <thead><tr><th className="py-1 text-start">{t('COPY_DESCRIPTION_1')}</th><th className="py-1 text-end">{t('COPY_AMOUNT')}</th></tr></thead>
-          <tbody>{printData.items.map((item, index) => <tr key={`${item.name}-${item.price}-${index}`}><td className="py-1 pe-2">{item.name}{item.qty && item.qty > 1 ? <span className="block">{item.qty}{t('COPY_X')}{ManagerStoreProductsFormatCurrency(item.price, ManagerEnvConfig.currencyCode, locale)}</span> : null}</td><td className="py-1 text-end">{ManagerStoreProductsFormatCurrency(item.amount, ManagerEnvConfig.currencyCode, locale)}</td></tr>)}</tbody>
+          <tbody>{printData.items.map((item, index) => <tr key={`${item.name}-${item.price}-${index}`}><td className="py-1 pe-2">{item.name}{item.qty && item.qty > 1 ? <span className="block">{item.qty}{t('COPY_X')}{ManagerStoreProductsFormatCurrency(item.price, printData.currency || ManagerEnvConfig.currencyCode, locale)}</span> : null}</td><td className="py-1 text-end">{ManagerStoreProductsFormatCurrency(item.amount, printData.currency || ManagerEnvConfig.currencyCode, locale)}</td></tr>)}</tbody>
         </table>
-        <div className="mb-3 flex justify-between border-t border-border pt-2 font-bold"><span>{t('COPY_TOTAL_2')}</span><span>{ManagerStoreProductsFormatCurrency(printData.total, ManagerEnvConfig.currencyCode, locale)}</span></div>
+        <div className="mb-3 flex justify-between border-t border-border pt-2 font-bold"><span>{t('COPY_TOTAL_2')}</span><span>{ManagerStoreProductsFormatCurrency(printData.total, printData.currency || ManagerEnvConfig.currencyCode, locale)}</span></div>
         <p className="text-xs"><strong>{t('COPY_PAID_VIA')}</strong> {printData.paymentMethod}</p>
         <footer className="mt-4 border-t border-border pt-3 text-center font-bold">{t('COPY_THANK_YOU')}</footer>
       </section>

@@ -49,8 +49,8 @@ export default function AdminBillingCouponsManagementModal() {
       data-testid="admin_coupons-admin_coupons-modal-control"
     >
       <div className="absolute inset-0 bg-overlay-backdrop backdrop-blur-sm" onClick={() => void handleClose()} data-testid="admin_coupons-admin_coupons-modal-click" />
-      <div className="relative my-auto bg-overlay border border-border rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-mobile md:max-h-dialog-desktop overflow-y-auto custom-scrollbar">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-overlay z-10">
+      <div className="relative my-auto flex flex-col bg-overlay border border-border rounded-2xl shadow-dialog w-full max-w-md max-h-[90vh] overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between px-6 py-4 border-b border-border bg-overlay z-10">
           <h2 id="admin-coupons-dialog-title" className="text-lg font-bold text-text-primary">
             {editId ? t('coupons.admin_coupons_modal.auto_f637f1087c') : t('coupons.admin_coupons_modal.auto_1ef60f7612')}
           </h2>
@@ -65,7 +65,8 @@ export default function AdminBillingCouponsManagementModal() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(saveCoupon)} className="p-6 space-y-4" data-testid="admin_coupons-admin_coupons-modal-submit">
+        <form onSubmit={handleSubmit(saveCoupon)} className="flex flex-1 min-h-0 flex-col" data-testid="admin_coupons-admin_coupons-modal-submit">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-6 space-y-4">
           <div>
             <label htmlFor="admin-coupon-code" className="block text-sm font-medium text-secondary mb-1">
               {t('coupons.admin_coupons_modal.text_0938f3dd7b')} <span className="text-danger-text">*</span>
@@ -242,7 +243,8 @@ export default function AdminBillingCouponsManagementModal() {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2 border-t border-border">
+          </div>
+          <div className="flex shrink-0 flex-col-reverse sm:flex-row sm:justify-end gap-3 px-6 py-4 border-t border-border bg-overlay">
             <button
               type="button"
               onClick={() => void handleClose()}

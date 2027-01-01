@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminPlatformConfigurationIntegrationsGenerateApiKeyModal within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Renders the validated Superadmin API-key generation form and one-time generated-secret result.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { Check, KeyRound, Loader2, X } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, KeyRound, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { toast } from '@/lib/toast';
 
 import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 import { SearchableDropdown } from '@/components/ui/SearchableDropdown';
@@ -12,6 +13,7 @@ import { SearchableDropdown } from '@/components/ui/SearchableDropdown';
 import { useSuperadminPlatformConfigurationIntegrationsManagementDialogA11y } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/hooks/useSuperadminPlatformConfigurationIntegrationsManagementDialogA11y';
 import { useSuperadminPlatformConfigurationIntegrationsManagementGenerateApiKeyForm } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/hooks/useSuperadminPlatformConfigurationIntegrationsManagementGenerateApiKeyForm';
 import { useSuperadminPlatformConfigurationIntegrationsManagementUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/hooks/useSuperadminPlatformConfigurationIntegrationsManagementUnsavedChangesGuard';
+import { API_KEY_LABEL_MAX_LENGTH } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/schemas/superadmin_platform_configuration_integrations_management_generate_api_key.schemas';
 
 import type { SuperadminGenerateApiKeyModalProps } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/types/superadmin_platform_configuration_integrations_management_generate_api_key.types';
 
@@ -25,7 +27,10 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
   const t = useTranslations('superadmin_platform_configuration_integrations');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const secretResultRef = useRef<HTMLDivElement>(null);
+  const [isSecretVisible, setIsSecretVisible] = useState(false);
+  const [hasCopied, setHasCopied] = useState(false);
   const { form, mutation, generatedSecret, resetForm, handleSubmit: submitApiKey } = useSuperadminPlatformConfigurationIntegrationsManagementGenerateApiKeyForm();
+  const isRedactedReplay = generatedSecret === '[REDACTED_ONE_TIME_SECRET]';
   useEffect(() => { if (generatedSecret) secretResultRef.current?.focus(); }, [generatedSecret]);
   const { register, handleSubmit, setValue, watch, formState: { errors, isDirty } } = form;
   const { confirm } = useConfirm();
@@ -45,9 +50,21 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
       if (!shouldClose) return;
     }
     // Clear both the one-time secret UI state and TanStack's retained mutation result.
+    setIsSecretVisible(false);
+    setHasCopied(false);
     resetForm();
     mutation.reset?.();
     onClose();
+  };
+
+  const handleCopySecret = async () => {
+    if (!generatedSecret || isRedactedReplay) return;
+    try {
+      await navigator.clipboard.writeText(generatedSecret);
+      setHasCopied(true);
+    } catch {
+      toast.error(t('ui.copy_failed'), { id: 'superadmin-integrations-copy-failed' });
+    }
   };
 
   const dialogRef = useSuperadminPlatformConfigurationIntegrationsManagementDialogA11y(isOpen, () => void requestClose());
@@ -95,8 +112,23 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
               <p className="text-sm text-text-secondary">{t('ui.this_secret_is_shown_only_in_this_dialog_store_i_d0ceb38')}</p>
             </div>
             <div className="rounded-lg border border-border bg-card p-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('ui.secret_key_9e8f412')}</p>
-              <code className="block break-all text-sm text-primary-text">{generatedSecret}</code>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('ui.secret_key_9e8f412')}</p>
+                {!isRedactedReplay ? (
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={() => setIsSecretVisible((prev) => !prev)} aria-pressed={isSecretVisible} aria-label={t(isSecretVisible ? 'ui.hide_secret' : 'ui.reveal_secret')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="superadmin_platform_configuration_integrations-secret-reveal-toggle">
+                      {isSecretVisible ? <EyeOff size={18} strokeWidth={2} aria-hidden="true" /> : <Eye size={18} strokeWidth={2} aria-hidden="true" />}
+                    </button>
+                    <button type="button" onClick={() => void handleCopySecret()} aria-label={t(hasCopied ? 'ui.copied_secret' : 'ui.copy_secret')} className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="superadmin_platform_configuration_integrations-secret-copy-button">
+                      {hasCopied ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Copy size={16} strokeWidth={2} aria-hidden="true" />}
+                      {t(hasCopied ? 'ui.copied_secret' : 'ui.copy_secret')}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              <code className="block break-all text-sm text-primary-text" data-testid="superadmin_platform_configuration_integrations-generated-secret">
+                {isRedactedReplay || isSecretVisible ? generatedSecret : '••••••••••••••••••••••••'}
+              </code>
             </div>
             <div className="flex justify-end gap-3">
               <button type="button" onClick={() => void requestClose()} className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-key-modal-control-1">{t('ui.done_e959410')}</button>
@@ -108,7 +140,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
               {renderFormErrorBanner()}
               <div>
                 <label htmlFor="superadmin-api-key-label" className="mb-1 block text-sm font-medium text-text-secondary">{t('ui.key_label_dd9cb71')}</label>
-                <input id="superadmin-api-key-label" type="text" autoComplete="off" placeholder={t('ui.e_g_zapier_integration_42858ed')} {...register('label')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-4 py-2.5 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors" aria-invalid={errors.label ? 'true' : 'false'} aria-describedby={errors.label ? 'superadmin-api-key-label-error' : undefined} data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-modal-control-2-1" />
+                <input id="superadmin-api-key-label" type="text" maxLength={API_KEY_LABEL_MAX_LENGTH} autoComplete="off" placeholder={t('ui.e_g_zapier_integration_42858ed')} {...register('label')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-4 py-2.5 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors" aria-invalid={errors.label ? 'true' : 'false'} aria-describedby={errors.label ? 'superadmin-api-key-label-error' : undefined} data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-modal-control-2-1" />
                 {errors.label && <p id="superadmin-api-key-label-error" className="mt-1 text-xs text-danger-text">{t(errors.label.message === 'validation.label_min_length' ? 'ui.validation_label_min' : 'ui.validation_invalid')}</p>}
               </div>
 

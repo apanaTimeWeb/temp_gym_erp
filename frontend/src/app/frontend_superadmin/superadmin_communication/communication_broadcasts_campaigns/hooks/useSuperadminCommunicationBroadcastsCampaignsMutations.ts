@@ -53,7 +53,7 @@ export const useSuperadminCommunicationBroadcastsCampaignsMutations = ({
     setQueueModalOpen(true);
   };
 
-  const handleSaveSuccess = async (res: ApiResponse<Broadcast>, status: BroadcastFormData['status'] | undefined, toastId: string, errToastId: string, clearEdit: boolean) => {
+  const handleSaveSuccess = async (res: ApiResponse<Broadcast>, status: BroadcastFormData['status'] | undefined, toastId: string, errToastId: string, clearEdit: boolean, openQueueOnSuccess?: boolean) => {
     if (!res.success || !res.data) {
       toast.error(sanitizeSuperadminCommunicationBroadcastsMessage(res.message, res.statusCode, feedback('errors.unexpected')), { id: errToastId });
       return;
@@ -62,21 +62,23 @@ export const useSuperadminCommunicationBroadcastsCampaignsMutations = ({
     setIsModalOpen(false);
     if (clearEdit) setEditingId(null);
     form.reset();
-    if (status !== SUPERADMIN_BROADCAST_STATUS_CODES.SENT) {
-      toast.success(res.message?.trim() || feedback('ui.broadcast_saved_success'), { id: toastId });
-    } else {
+    // Honor explicit openQueueOnSuccess=false when editing an already-SENT broadcast so the delivery queue does not re-open.
+    const shouldOpenQueue = openQueueOnSuccess ?? (status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT);
+    if (shouldOpenQueue) {
       openQueue(res.data);
+    } else {
+      toast.success(res.message?.trim() || feedback('ui.broadcast_saved_success'), { id: toastId });
     }
   };
 
   const createMutation = useMutation({
-    mutationFn: async ({ data, idempotencyKey }: { data: BroadcastFormData; idempotencyKey: string }) => {
+    mutationFn: async ({ data, idempotencyKey }: { data: BroadcastFormData; idempotencyKey: string; openQueueOnSuccess?: boolean }) => {
       const response = await broadcastsApi.createBroadcast(data, idempotencyKey);
       if (!response.success || !response.data) throw createSuperadminCommunicationBroadcastsCampaignsFormApiError(response);
       return response;
     },
     onSuccess: (res: ApiResponse<Broadcast>, variables) =>
-      handleSaveSuccess(res, variables.data.status, 'superadmin-toast-31b3e26cea', 'superadmin-toast-a262452314', false),
+      handleSaveSuccess(res, variables.data.status, 'superadmin-toast-31b3e26cea', 'superadmin-toast-a262452314', false, variables.openQueueOnSuccess),
     onError: (error: Error) => {
       applySuperadminCommunicationBroadcastsCampaignsFormApiErrors(error, form.setError, BROADCAST_FIELDS);
       toast.error(resolveSuperadminCommunicationBroadcastsCampaignsFeedback(error, feedback('errors.unexpected')), { id: 'superadmin-toast-703cf4178b' });
@@ -84,13 +86,13 @@ export const useSuperadminCommunicationBroadcastsCampaignsMutations = ({
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data, idempotencyKey }: { id: string; data: Partial<BroadcastFormData>; idempotencyKey: string }) =>
+    mutationFn: ({ id, data, idempotencyKey }: { id: string; data: Partial<BroadcastFormData>; idempotencyKey: string; openQueueOnSuccess?: boolean }) =>
       broadcastsApi.updateBroadcast(id, data, idempotencyKey).then((response) => {
         if (!response.success || !response.data) throw createSuperadminCommunicationBroadcastsCampaignsFormApiError(response);
         return response;
       }),
     onSuccess: (res: ApiResponse<Broadcast>, variables) =>
-      handleSaveSuccess(res, variables.data.status, 'superadmin-toast-f944ba3197', 'superadmin-toast-158990c2be', true),
+      handleSaveSuccess(res, variables.data.status, 'superadmin-toast-f944ba3197', 'superadmin-toast-158990c2be', true, variables.openQueueOnSuccess),
     onError: (error: Error) => {
       applySuperadminCommunicationBroadcastsCampaignsFormApiErrors(error, form.setError, BROADCAST_FIELDS);
       toast.error(resolveSuperadminCommunicationBroadcastsCampaignsFeedback(error, feedback('errors.unexpected')), { id: 'superadmin-toast-46f7e97dc8' });
@@ -116,5 +118,5 @@ export const useSuperadminCommunicationBroadcastsCampaignsMutations = ({
     },
   });
 
-  return { createMutation, updateMutation, deleteMutation, isMutating: createMutation.isPending || updateMutation.isPending || deleteMutation.isPending };
+  return { createMutation, updateMutation, deleteMutation, openQueue, isMutating: createMutation.isPending || updateMutation.isPending || deleteMutation.isPending };
 };

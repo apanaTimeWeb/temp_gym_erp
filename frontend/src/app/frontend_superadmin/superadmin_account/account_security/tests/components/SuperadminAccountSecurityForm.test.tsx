@@ -159,6 +159,31 @@ describe('SuperadminAccountSecurityForm', () => {
     });
   });
 
+  it('rejects weak passwords lacking complexity before calling onSavePassword (BUG-0328)', async () => {
+    const user = userEvent.setup();
+    const onSavePassword = vi.fn();
+
+    render(
+      <SuperadminAccountSecurityForm
+        profile={baseProfile}
+        isSavingPassword={false}
+        isTogglingTwoFA={false}
+        onSavePassword={onSavePassword}
+        onToggle2FA={vi.fn()}
+      />,
+    );
+
+    await user.type(screen.getByTestId('superadmin_account_security-password-field-0'), 'OldPassword123!');
+    await user.type(screen.getByTestId('superadmin_account_security-password-field-1'), 'weakpassword');
+    await user.type(screen.getByTestId('superadmin_account_security-password-field-2'), 'weakpassword');
+    await user.click(screen.getByTestId('superadmin_account_security-password-submit'));
+
+    expect(await screen.findByTestId('superadmin_account_security-password-error-1')).toHaveTextContent(
+      'ui.new_password_complexity',
+    );
+    expect(onSavePassword).not.toHaveBeenCalled();
+  });
+
   it('fails closed when disabling 2FA confirmation dialog rejects', async () => {
     const user = userEvent.setup();
     const onToggle2FA = vi.fn().mockResolvedValue(undefined);

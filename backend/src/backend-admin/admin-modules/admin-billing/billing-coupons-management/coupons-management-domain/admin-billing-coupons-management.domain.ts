@@ -2,6 +2,7 @@
 // FLOW: Services/Mappers -> pure helpers -> deterministic validated outputs.
 
 import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import {
   COUPONS_LIMITS,
@@ -9,8 +10,10 @@ import {
 } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-constants/admin-billing-coupons-management.constants';
 import {
   CouponsInvalidBranchScopeException,
+  CouponsInvalidCodeException,
   CouponsInvalidCurrencyException,
   CouponsInvalidDateRangeException,
+  CouponsInvalidDescriptionException,
   CouponsInvalidDiscountException,
 } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-exceptions/admin-billing-coupons-management.exceptions';
 import {
@@ -79,10 +82,18 @@ export function splitCouponDiscount(
   return { discountValueMinor: value, discountPercent: 0 };
 }
 
-/** Validates ISO-4217 uppercase 3-letter currency code (Rule 109). */
+const VALID_ISO_CURRENCIES: ReadonlySet<string> = new Set(
+  typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('currency').map((c) => c.toUpperCase())
+    : ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'],
+);
+
+/** Validates ISO-4217 uppercase 3-letter currency code against authoritative currency registry (Rule 109). */
 export function assertIsoCurrency(raw: string): string {
   const upper = raw.trim().toUpperCase();
-  if (!COUPONS_PATTERNS.ISO_4217.test(upper)) throw new CouponsInvalidCurrencyException();
+  if (!COUPONS_PATTERNS.ISO_4217.test(upper) || !VALID_ISO_CURRENCIES.has(upper)) {
+    throw new CouponsInvalidCurrencyException();
+  }
   return upper;
 }
 
@@ -103,6 +114,20 @@ export function formatCivilDate(value: Date | string | null | undefined): string
     return `${y}-${m}-${d}`;
   }
   return value.length >= 10 ? value.slice(0, 10) : value;
+}
+
+/** Sanitizes coupon code and rejects HTML-only/short values under MIN_CODE_LENGTH. */
+export function sanitizeAndAssertCouponCode(raw: string): string {
+  const cleaned = sanitizePlainText(raw).trim().toUpperCase();
+  if (cleaned.length < COUPONS_LIMITS.MIN_CODE_LENGTH) throw new CouponsInvalidCodeException();
+  return cleaned;
+}
+
+/** Sanitizes coupon description and rejects HTML-only/short values under MIN_DESCRIPTION_LENGTH. */
+export function sanitizeAndAssertCouponDescription(raw: string): string {
+  const cleaned = sanitizePlainText(raw).trim();
+  if (cleaned.length < COUPONS_LIMITS.MIN_DESCRIPTION_LENGTH) throw new CouponsInvalidDescriptionException();
+  return cleaned;
 }
 
 /** Detects PostgreSQL unique constraint violation (`23505`). */

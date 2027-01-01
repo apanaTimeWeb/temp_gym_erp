@@ -63,11 +63,12 @@ export function useSuperadminSupportTicketsManagementTicketReply() {
       }
 
       const hasOptions = Boolean(validated.isInternalNote || validated.statusOnReply);
+      const options = {
+        ...(validated.isInternalNote ? { isInternalNote: true } : {}),
+        ...(validated.statusOnReply ? { statusOnReply: validated.statusOnReply } : {}),
+      };
       const response = hasOptions
-        ? await replyToTicket(id, normalizedReply, idempotencyKeyRef.current.idempotencyKey, {
-            isInternalNote: validated.isInternalNote,
-            statusOnReply: validated.statusOnReply,
-          })
+        ? await replyToTicket(id, normalizedReply, idempotencyKeyRef.current.idempotencyKey, options)
         : await replyToTicket(id, normalizedReply, idempotencyKeyRef.current.idempotencyKey);
       if (!response.success) {
         // Keep the key for this exact intent so a retry is idempotent.

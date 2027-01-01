@@ -33,9 +33,10 @@ export function useAdminBranchesHeaderSelector() {
   const branchesResponse = branchesQuery.data;
   const branchOptions = useMemo(() => {
     const branches: Branch[] = Array.isArray(branchesResponse?.data) ? branchesResponse.data : [];
+    const activeBranches = branches.filter((branch) => branch.status !== 'inactive');
     return [
       { value: 'all', label: t('branches.AdminAuditRepair.allBranchesAggregate') },
-      ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+      ...activeBranches.map((branch) => ({ value: branch.id, label: branch.name })),
     ];
   }, [branchesResponse, t]);
   const handleChange = useCallback((value: string | number) => {

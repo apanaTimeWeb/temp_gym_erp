@@ -19,6 +19,7 @@ import { SuperadminBillingInvoicesAddPaymentAndRecoveryColumns1766478520000 } fr
 import { SuperadminBillingInvoicesAddActiveSubAndInvoiceRefUniqueIndexes1766499060000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-migrations/1766499060000-SuperadminBillingInvoices-AddActiveSubAndInvoiceRefUniqueIndexes';
 import { SuperadminBillingPlansCreatePlansAndUpgrades1766477260000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-migrations/1766477260000-SuperadminBillingPlans-CreatePlansAndUpgrades';
 import { SuperadminBillingPlansAddCatalogColumns1766478580000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-migrations/1766478580000-SuperadminBillingPlans-AddCatalogColumns';
+import { SuperadminBillingPlansAddUniqueActivePlanName1766499120000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-migrations/1766499120000-SuperadminBillingPlans-AddUniqueActivePlanName';
 import { SuperadminBillingUsageCreateUsageMetersTable1766477440000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-migrations/1766477440000-SuperadminBillingUsage-CreateUsageMetersTable';
 import { SuperadminBroadcastsCreateBroadcastTables1766477620000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-migrations/1766477620000-SuperadminBroadcasts-CreateBroadcastTables';
 import { SuperadminBroadcastsAddCampaignMetadataColumns1766478640000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-migrations/1766478640000-SuperadminBroadcasts-AddCampaignMetadataColumns';
@@ -44,7 +45,7 @@ import { SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000 } from '@/
 import { SuperadminTeamCreateRbacAndAlertTables1766477200000 } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-migrations/1766477200000-SuperadminTeam-CreateRbacAndAlertTables';
 
 /**
- * Authoritative host-level ordered MASTER_DB migrations registry (40 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered MASTER_DB migrations registry (41 migrations total; ZERO globs — Rule 24A).
  */
 export const MASTER_RUNTIME_MIGRATIONS = [
   ...CORE_MASTER_MIGRATIONS,
@@ -87,4 +88,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminBackupsAddRestoreRunsAndArtifactMetadata1766479060000,
   SuperadminGymsDirectoryCreateImpersonationSessionsTable1766499000000,
   SuperadminBillingInvoicesAddActiveSubAndInvoiceRefUniqueIndexes1766499060000,
+  SuperadminBillingPlansAddUniqueActivePlanName1766499120000,
 ] as const;

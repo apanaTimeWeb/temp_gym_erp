@@ -61,7 +61,7 @@ export class AdminCommNoticesReadRepository {
   /** Returns active branch ID+name pairs belonging strictly to caller `gym_id`. */
   async findActiveBranchesByIds(gymId: string, branchIds: readonly string[]): Promise<Array<{ id: string; name: string }>> {
     if (branchIds.length === 0) return [];
-    const sql = `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = ANY($2::uuid[]) AND "deleted_at" IS NULL ORDER BY "name" ASC`;
+    const sql = `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = ANY($2::uuid[]) AND "is_active" = true AND "deleted_at" IS NULL ORDER BY "name" ASC`;
     return this.withRunner(async (q) => extractReturningRows<{ id: string; name: string }>(await q(sql, [gymId, branchIds])));
   }
 

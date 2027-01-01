@@ -74,6 +74,28 @@ export class AdminHrStaffManagementCommandController {
     return result.body;
   }
 
+  /** Approves or rejects a PENDING trainer/staff leave request atomically (IMP-0066). */
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Patch('leaves/:id')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiParam({ name: 'id', description: 'Leave request UUID scoped to authenticated gym.' })
+  @ApiOperation({ summary: 'Approve or reject a pending staff/trainer leave request' })
+  async decideLeaveRequest(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Body() body: { status?: string },
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!actor) throw new HrStaffUnauthenticatedException();
+    const result = await this.orchestrator.decideLeaveRequest(id, body?.status, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
+
   @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
   @Patch(':id')

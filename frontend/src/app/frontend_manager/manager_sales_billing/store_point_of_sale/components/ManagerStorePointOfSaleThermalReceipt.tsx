@@ -25,6 +25,8 @@ export default function ManagerStorePointOfSaleThermalReceipt(props: ManagerStor
 
  if (!data || !mounted) return null;
 
+ const receiptCurrency = data.currency || ManagerEnvConfig.currencyCode;
+
  const receiptContent = (
  <div id="thermal-receipt" className="hidden print:block p-4 mx-auto bg-page text-text-primary font-mono leading-tight break-words thermalReceipt">
  <div className="text-center border-border pb-2 mb-2 thermalDividerBottom">
@@ -53,11 +55,11 @@ export default function ManagerStorePointOfSaleThermalReceipt(props: ManagerStor
  {item.name}
  {item.qty && item.qty > 1 && (
  <span className="block text-text-primary mt-0.5 thermalSmallText">
- {item.qty}{t("COPY_X")}{ManagerStoreProductsFormatCurrency(item.price, ManagerEnvConfig.currencyCode, locale)}
+ {item.qty}{t("COPY_X")}{ManagerStoreProductsFormatCurrency(item.price, receiptCurrency, locale)}
  </span>
  )}
  </td>
- <td className="text-end py-1.5 align-top">{ManagerStoreProductsFormatCurrency(item.amount, ManagerEnvConfig.currencyCode, locale)}</td>
+ <td className="text-end py-1.5 align-top">{ManagerStoreProductsFormatCurrency(item.amount, receiptCurrency, locale)}</td>
  </tr>
  ))}
  </tbody>
@@ -65,7 +67,7 @@ export default function ManagerStorePointOfSaleThermalReceipt(props: ManagerStor
  
  <div className="flex justify-between font-bold text-base mb-2">
  <span>{t("COPY_TOTAL_2")}</span>
- <span>{ManagerStoreProductsFormatCurrency(data.total, ManagerEnvConfig.currencyCode, locale)}</span>
+ <span>{ManagerStoreProductsFormatCurrency(data.total, receiptCurrency, locale)}</span>
  </div>
  
  <div className="mb-4 text-xs">

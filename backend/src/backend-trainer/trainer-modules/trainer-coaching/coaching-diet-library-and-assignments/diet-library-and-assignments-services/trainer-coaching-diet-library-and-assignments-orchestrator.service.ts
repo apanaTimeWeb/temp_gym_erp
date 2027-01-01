@@ -3,6 +3,8 @@
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 
+import { formatDateInTimezone, isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
+
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
@@ -17,6 +19,7 @@ import {
 import { normalizeDietMeals } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-diet-library-and-assignments/diet-library-and-assignments-domain/trainer-coaching-diet-library-and-assignments.domain';
 import {
   TrainerDietDuplicateTitleException,
+  TrainerDietEmptyUpdateException,
   TrainerDietInactiveException,
   TrainerDietMemberNotAssignedException,
   TrainerDietNotFoundException,
@@ -90,6 +93,16 @@ export class TrainerDietOrchestratorService {
     return this.idempotency.executeOnce(
       { dataSource, actorId: actor.userId, tenantScope: gymId, endpoint: TRAINER_DIET_ENDPOINTS.UPDATE(id), idempotencyKey, payload: { id, ...dto } },
       async () => {
+        const hasField =
+          dto.name !== undefined ||
+          dto.goal !== undefined ||
+          dto.calories !== undefined ||
+          dto.protein !== undefined ||
+          dto.carbs !== undefined ||
+          dto.fats !== undefined ||
+          dto.description !== undefined ||
+          dto.meals !== undefined;
+        if (!hasField) throw new TrainerDietEmptyUpdateException();
         const existingRow = await this.readRepo.findDietPlanById(gymId, id);
         if (!existingRow) throw new TrainerDietNotFoundException();
         const cur = mapDietPlanRowToDomain(existingRow);
@@ -153,8 +166,14 @@ export class TrainerDietOrchestratorService {
         const plan = await this.readRepo.findDietPlanById(gymId, dto.dietPlanId);
         if (!plan) throw new TrainerDietNotFoundException();
         if (!plan.is_active) throw new TrainerDietInactiveException();
-        const today = new Date().toISOString().slice(0, 10);
         await this.unitOfWork.execute(dataSource, async (session) => {
+          const tzRows = (await session.manager.query(
+            `SELECT "business_timezone" FROM "tenant_settings" WHERE "gym_id" = $1::uuid AND "setting_key" = 'general' AND "deleted_at" IS NULL LIMIT 1`,
+            [gymId],
+          )) as Array<{ business_timezone?: string | null }>;
+          const rawTz = tzRows[0]?.business_timezone?.trim();
+          const tz = rawTz && isValidIanaTimezone(rawTz) ? rawTz : 'Asia/Kolkata';
+          const today = formatDateInTimezone(new Date(), tz);
           await this.writeRepo.assignDietToMember(session.manager, gymId, branchId, memberId, dto.dietPlanId, today);
           await this.writeRepo.recordEventAndAudit(session.manager, {
             eventName: TRAINER_DIET_EVENTS.ASSIGNED, entityType: TRAINER_DIET_AUDIT_ENTITY.ASSIGNMENT,

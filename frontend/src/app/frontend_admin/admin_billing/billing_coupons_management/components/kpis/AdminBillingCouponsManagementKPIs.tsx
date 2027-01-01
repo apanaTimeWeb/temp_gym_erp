@@ -89,7 +89,7 @@ export default function AdminBillingCouponsManagementKPIs() {
         <AdminNavigationLayoutStatCard
           title={t('coupons.admin_coupons_kpis.text_38070154ce')}
           value={revenueLost === null ? '—' : AdminCouponsFormatCurrency(revenueLost, locale, kpis?.currency)}
-          change={t('coupons.admin_coupons_kpis.auto_toDiscounts')}
+          change={kpis?.hasMixedCurrencies ? t('coupons.admin_coupons_kpis.mixedCurrenciesNote', { currency: kpis.currency ?? 'INR' }) : t('coupons.admin_coupons_kpis.auto_toDiscounts')}
           changeType="down"
           icon={TrendingDown}
           iconBg="bg-danger-bg"

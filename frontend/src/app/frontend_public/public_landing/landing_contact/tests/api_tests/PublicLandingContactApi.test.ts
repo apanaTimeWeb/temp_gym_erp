@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { env } from '@/config/env';
 import { PUBLIC_LANDING_CONTACT_API } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
 import { createPublicLandingContactMessage } from '@/app/frontend_public/public_landing/landing_contact/api/PublicLandingContactApi';
 
@@ -10,12 +9,11 @@ beforeEach(() => apiFetchMock.mockReset());
 
 
 describe('PublicLanding contact API client', () => {
-  it('uses the contact endpoint and idempotency key without exposing the backend transport', async () => {
+  it('uses the same-origin contact proxy endpoint and idempotency key without exposing the backend transport', async () => {
     apiFetchMock.mockResolvedValue({ success: true, message: 'ok', data: null });
-    const expectedUrl = new URL(PUBLIC_LANDING_CONTACT_API.CONTACT, env.NEXT_PUBLIC_API_URL).toString();
     await createPublicLandingContactMessage({ name: 'Member One', email: 'member@example.org', message: 'hello' }, '00000000-0000-4000-8000-000000000003');
     expect(PUBLIC_LANDING_CONTACT_API.CONTACT).toBe('/api/v1/landing/contact');
-    expect(apiFetchMock).toHaveBeenCalledWith(expectedUrl, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000003' } }));
+    expect(apiFetchMock).toHaveBeenCalledWith(PUBLIC_LANDING_CONTACT_API.CONTACT, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000003' } }));
     const calledOptions = apiFetchMock.mock.calls[0]?.[1] as Record<string, unknown> | undefined;
     expect(calledOptions && 'auth' in calledOptions).toBe(false);
   });

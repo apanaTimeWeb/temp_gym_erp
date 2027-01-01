@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Read-only query service for GET /api/v1/admin/sales/all-memberships with Redis cache & RAG.
 // FLOW: QueryController -> QueryService -> RedisCacheService -> ReadRepository -> Mapper/RAG.
 
+import { createHash } from 'node:crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -58,10 +60,13 @@ export class AdminSalesMembershipsQueryService {
         const exists = await this.readRepo.existsBranch(gymId, branchId);
         if (!exists) throw new SalesMembershipsBranchNotFoundException();
       }
+      const searchHash = query.search?.trim()
+        ? createHash('sha256').update(query.search.trim().toLowerCase()).digest('hex').slice(0, 16)
+        : 'all';
       const cacheKey = this.redisCache.buildKey(
         SALES_MEMBERSHIPS_CACHE.NAMESPACE,
         gymId,
-        `${branchId ?? 'ALL'}:${filter}:${window.range}:${window.startDate}:${window.endDate}:p${page}:l${limit}:${query.search?.trim().toLowerCase() ?? ''}`,
+        `${branchId ?? 'ALL'}:${filter}:${window.range}:${window.startDate}:${window.endDate}:p${page}:l${limit}:${searchHash}`,
       );
       const cached = await this.redisCache.get<SalesMembershipsResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;

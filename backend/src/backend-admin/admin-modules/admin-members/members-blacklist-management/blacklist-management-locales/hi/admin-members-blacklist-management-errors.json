@@ -6,6 +6,7 @@
       "invalidMemberId": "Sadasya identifier ek manya UUID hona chahiye.",
       "invalidBranchId": "Shaakha identifier ek manya UUID hona chahiye.",
       "invalidScopeBranches": "GLOBAL scope ke liye [\"all\"] zaroori hai; SPECIFIC scope ke liye bina \"all\" ke shaakha UUIDs zaroori hain.",
+      "invalidReason": "Blacklist ka kaaran kam se kam 10 valid aksharon ka hona chahiye.",
       "notFound": "Is gym ke liye blacklist entry nahi mili.",
       "memberNotFound": "Is gym ke liye sadasya nahi mila.",
       "branchNotFound": "Di gayi shaakhaon mein se kuch is gym mein nahi mili.",

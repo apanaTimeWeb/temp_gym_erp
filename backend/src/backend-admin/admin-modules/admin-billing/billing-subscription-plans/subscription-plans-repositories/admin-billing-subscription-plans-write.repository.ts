@@ -39,6 +39,7 @@ export class AdminBillingSubscriptionPlansWriteRepository {
   }
 
   async findCurrentPlanIdLocked(manager: EntityManager, gymId: string): Promise<string | null> {
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtext('saas_upgrade:' || $1::text))`, [gymId]);
     const sql = `
       SELECT "plan_id"
       FROM "platform_saas_subscriptions"

@@ -20,6 +20,7 @@ import {
 import { isPgUniqueViolation } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-domain/manager-communications-automations.domain';
 import {
   CommAutomationDuplicateTriggerException,
+  CommAutomationEmptyUpdateException,
   CommAutomationInvalidIdException,
   CommAutomationMutationFailedException,
   CommAutomationNotFoundException,
@@ -76,6 +77,7 @@ export class ManagerCommAutomationsOrchestratorService {
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
       error instanceof CommAutomationInvalidIdException ||
+      error instanceof CommAutomationEmptyUpdateException ||
       error instanceof CommAutomationNotFoundException ||
       error instanceof CommAutomationTemplateNotFoundException ||
       error instanceof CommAutomationDuplicateTriggerException
@@ -151,12 +153,35 @@ export class ManagerCommAutomationsOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: `PATCH /api/v1/manager/communications/automations/${id}`, idempotencyKey, payload: { id, ...dto } },
       async () => {
         try {
+          const hasField =
+            dto.type !== undefined ||
+            dto.title !== undefined ||
+            dto.description !== undefined ||
+            dto.enabled !== undefined ||
+            dto.channel !== undefined ||
+            dto.messageTemplate !== undefined ||
+            dto.sendTime !== undefined ||
+            dto.templateId !== undefined;
+          if (!hasField) throw new CommAutomationEmptyUpdateException();
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new CommAutomationNotFoundException();
             if (dto.templateId) {
               const exists = await this.readRepo.doesTemplateExistInScope(session.manager, gymId, branchId, dto.templateId);
               if (!exists) throw new CommAutomationTemplateNotFoundException();
+            }
+
+            const hasActualChange =
+              (dto.type !== undefined && dto.type !== locked.triggerEvent) ||
+              (dto.title !== undefined && dto.title !== locked.title) ||
+              (dto.description !== undefined && dto.description !== locked.description) ||
+              (dto.enabled !== undefined && dto.enabled !== locked.isEnabled) ||
+              (dto.channel !== undefined && dto.channel !== locked.channel) ||
+              (dto.messageTemplate !== undefined && dto.messageTemplate !== locked.messageTemplate) ||
+              (dto.sendTime !== undefined && dto.sendTime !== locked.sendTime) ||
+              (dto.templateId !== undefined && dto.templateId !== locked.templateId);
+            if (!hasActualChange) {
+              return toCommAutomationWire(toCommAutomationDomain(locked));
             }
 
             const patch = {

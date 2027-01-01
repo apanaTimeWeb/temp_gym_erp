@@ -2,6 +2,7 @@
 // DATA FLOW: Login form hook -> AuthApi -> same-origin route -> AuthUser -> TanStack Query cache.
 
 import { apiFetch } from '@/lib/api';
+import { notifySessionSwitched } from '@/lib/session_events';
 
 import { AuthApiError } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/api/AuthLoginCredentialsAndDemoAccessApiError';
 
@@ -80,7 +81,9 @@ export const AuthApi = {
    * @param idempotencyKey Stable key for the current user intent.
    */
   async login(credentials: AuthLoginCredentials, idempotencyKey: string): Promise<AuthUser> {
-    return postAuthSession(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, credentials, idempotencyKey);
+    const user = await postAuthSession(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, credentials, idempotencyKey);
+    notifySessionSwitched();
+    return user;
   },
 
   /**
@@ -89,6 +92,8 @@ export const AuthApi = {
    * @param idempotencyKey Stable key for the current demo-login intent.
    */
   async loginDemo(role: AuthRole, idempotencyKey: string): Promise<AuthUser> {
-    return postAuthSession(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_DEMO_LOGIN, { role }, idempotencyKey);
+    const user = await postAuthSession(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_DEMO_LOGIN, { role }, idempotencyKey);
+    notifySessionSwitched();
+    return user;
   },
 } as const;

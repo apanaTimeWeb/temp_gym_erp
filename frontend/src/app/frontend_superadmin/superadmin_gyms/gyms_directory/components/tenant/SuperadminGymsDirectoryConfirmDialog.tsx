@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, X, Loader2 } from 'lucide-react';
 
 export interface SuperadminGymsDirectoryConfirmDialogProps {
@@ -101,7 +102,7 @@ function ConfirmDialogContent({
     onConfirm({ reason: selectedReason, note });
   };
 
-  return (
+  const content = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
       role="dialog"
@@ -109,7 +110,7 @@ function ConfirmDialogContent({
       aria-labelledby="confirm-dialog-title"
       ref={dialogRef}
     >
-      <div className="relative w-full max-w-lg bg-card border border-border rounded-xl shadow-dialog p-6 overflow-hidden flex flex-col max-h-dialog-desktop">
+      <div className="relative w-full max-w-lg bg-overlay border border-border rounded-xl shadow-dialog p-6 overflow-hidden flex flex-col max-h-dialog-desktop">
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -262,6 +263,8 @@ function ConfirmDialogContent({
       </div>
     </div>
   );
+  if (typeof document === 'undefined') return null;
+  return createPortal(content, document.body);
 }
 
 export function SuperadminGymsDirectoryConfirmDialog(props: SuperadminGymsDirectoryConfirmDialogProps) {

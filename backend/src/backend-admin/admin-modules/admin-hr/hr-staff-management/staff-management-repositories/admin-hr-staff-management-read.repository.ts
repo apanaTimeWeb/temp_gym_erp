@@ -165,7 +165,7 @@ export class AdminHrStaffManagementReadRepository {
     const rows: unknown = await manager.query(
       `SELECT "id", "name", "currency"
        FROM "branches"
-       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL
+       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "is_active" = true
          AND (("id" = ANY($2::uuid[])) OR (LOWER("name") = ANY($3::text[])))`,
       [gymId, uuids, names],
     );

@@ -74,6 +74,11 @@ describe('ManagerAttendanceTracking', () => {
     h.writeRepo.insertRecord.mockRejectedValueOnce({ code: '23505' });
     await expect(h.orchestrator.markAttendance(ACTOR, { type: 'MEMBER', memberId: HARNESS_MEMBER_ID, date: '2026-12-26', checkIn: '09:00', status: 'PRESENT' }, IDEM_KEY)).rejects.toThrow(AttendanceDuplicateException);
     expect(h.redisCache.set).not.toHaveBeenCalled();
+
+    // BUG-0430: staff check-in (PRESENT) requires ACTIVE staff; ON_LEAVE/ABSENT only excludes TERMINATED.
+    h.lookupRepo.findActiveStaffOwner.mockResolvedValueOnce(null);
+    await expect(h.orchestrator.markAttendance(ACTOR, { type: 'STAFF', staffId: HARNESS_MEMBER_ID, date: '2026-12-26', status: 'PRESENT' }, IDEM_KEY)).rejects.toThrow(AttendanceSubjectNotFoundException);
+    expect(h.lookupRepo.findActiveStaffOwner).toHaveBeenCalledWith(expect.anything(), HARNESS_GYM_ID, HARNESS_MEMBER_ID, HARNESS_BRANCH_ID, true);
   });
 
   it('marks attendance using owner branch_id and enforces checkout state guards', async () => {

@@ -71,7 +71,7 @@ export async function createWorkoutPlansHarness(): Promise<WorkoutPlansHarness> 
   const unitOfWork = {
     execute: jest.fn(
       async <T>(_ds: DataSource, fn: (session: { manager: EntityManager }) => Promise<T>): Promise<T> =>
-        fn({ manager: {} as EntityManager }),
+        fn({ manager: { query: jest.fn().mockResolvedValue([]) } as unknown as EntityManager }),
     ),
   };
   const tenantDbManager = {

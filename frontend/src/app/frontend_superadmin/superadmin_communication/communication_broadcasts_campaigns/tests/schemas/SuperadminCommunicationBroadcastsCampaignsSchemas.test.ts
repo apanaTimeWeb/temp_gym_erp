@@ -26,4 +26,11 @@ describe('all-gyms broadcast target contract', () => {
   it('accepts an empty targetGymIds array as the documented all-gyms selection', () => {
     expect(broadcastSchema.safeParse({ title: 'Platform update', content: 'Important notice', targetGymIds: [], status: 'DRAFT', scheduledDate: null }).success).toBe(true);
   });
+
+  it('rejects whitespace-only title/content and over-limit payloads matching BE DTO bounds', () => {
+    expect(broadcastSchema.safeParse({ title: '   ', content: 'Valid content', targetGymIds: [], status: 'DRAFT' }).success).toBe(false);
+    expect(broadcastSchema.safeParse({ title: 'Valid', content: '     ', targetGymIds: [], status: 'DRAFT' }).success).toBe(false);
+    expect(broadcastSchema.safeParse({ title: 'a'.repeat(161), content: 'Valid content', targetGymIds: [], status: 'DRAFT' }).success).toBe(false);
+    expect(broadcastSchema.safeParse({ title: 'Valid', content: 'b'.repeat(5001), targetGymIds: [], status: 'DRAFT' }).success).toBe(false);
+  });
 });

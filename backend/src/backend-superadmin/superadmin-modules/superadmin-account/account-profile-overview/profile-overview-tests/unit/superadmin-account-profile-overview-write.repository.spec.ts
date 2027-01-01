@@ -79,4 +79,24 @@ describe('SuperadminAccountProfileOverviewWriteRepository', () => {
     expect(serializedAudit).not.toContain('9876540011');
     expect(serializedAudit).not.toContain('9876543210');
   });
+
+  it('throws 404 on enqueueDataExportRequest when user is deactivated or lacks active SUPERADMIN membership', async () => {
+    const query = jest.fn().mockResolvedValueOnce([]);
+    const insert = jest.fn();
+    const manager = {
+      query,
+      getRepository: jest.fn(() => ({ insert })),
+    } as unknown as EntityManager;
+
+    const repo = new SuperadminAccountProfileOverviewWriteRepository();
+    await expect(
+      repo.enqueueDataExportRequest(manager, {
+        userId: USER_ID,
+        correlationId: '550e8400-e29b-41d4-a716-446655440999',
+        ipAddress: '127.0.0.1',
+      }),
+    ).rejects.toThrow(SuperadminAccountProfileNotFoundException);
+
+    expect(insert).not.toHaveBeenCalled();
+  });
 });

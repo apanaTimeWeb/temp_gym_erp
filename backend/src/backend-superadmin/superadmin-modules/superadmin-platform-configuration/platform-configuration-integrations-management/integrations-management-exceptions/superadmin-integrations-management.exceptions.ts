@@ -64,3 +64,16 @@ export class SuperadminIntegrationAnchorUnavailableException extends InternalSer
     });
   }
 }
+
+/** Raised when sanitized API key label is blank or shorter than the minimum length. */
+export class SuperadminIntegrationInvalidLabelException extends BadRequestException {
+  constructor() {
+    super({
+      message: 'API key label must contain at least 3 visible characters.',
+      messageKey: 'errors.integrations_management.invalidLabel',
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: SUPERADMIN_INTEGRATIONS_ERROR_CODES.INVALID_LABEL,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}

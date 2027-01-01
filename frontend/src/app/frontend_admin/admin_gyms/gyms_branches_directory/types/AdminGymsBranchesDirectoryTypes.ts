@@ -3,8 +3,8 @@
 
 export interface BranchExpenseItem { id: string; label: string; amount: number; currency?: string; category: string; date: string; }
 export interface BranchRevenueItem { id: string; label: string; amount: number; currency?: string; method: string; date: string; }
-export type AdminBranchStaffStatus = 'active' | 'on-leave';
-export type AdminBranchStudentStatus = 'active' | 'expired';
+export type AdminBranchStaffStatus = 'active' | 'on-leave' | 'inactive';
+export type AdminBranchStudentStatus = 'active' | 'frozen' | 'expired' | 'inactive';
 export type AdminBranchStatus = 'active' | 'inactive';
 
 export interface BranchStaffMember { id: string; name: string; role: string; shift: string; status: AdminBranchStaffStatus; }

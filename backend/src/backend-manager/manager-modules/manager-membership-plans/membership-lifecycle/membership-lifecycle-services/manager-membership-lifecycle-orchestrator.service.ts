@@ -97,7 +97,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
           await this.unitOfWork.execute(ds, async (session) => {
             const member = await this.subsRepo.lockMemberById(session.manager, gymId, branchId, dto.memberId);
             if (!member) throw new MembershipMemberNotFoundException();
-            if (member.status === 'BLACKLISTED') throw new MembershipMemberBlacklistedException();
+            if (member.status === 'BLACKLISTED' || member.isBlacklisted) throw new MembershipMemberBlacklistedException();
 
             const plan = await this.plansRepo.findPlanById(gymId, branchId, dto.planId, session.manager);
             if (!plan || !plan.is_active) throw new MembershipPlanNotFoundException();
@@ -116,7 +116,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
               startDate: dto.startDate, endDate, freezeFrom: null, freezeUntil: null,
               actorId: actor.userId, status: MemberSubscriptionStatus.ACTIVE,
             });
-            await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE');
+            await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', totalMinor);
             await this.subsRepo.recordEventAndAudit(session.manager, {
               eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.SUBSCRIPTION_ACTIVATED,
               entityType: MEMBERSHIP_AUDIT_ENTITIES.SUBSCRIPTION, gymId, branchId, aggregateId: subId,
@@ -155,7 +155,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
           await this.unitOfWork.execute(ds, async (session) => {
             const member = await this.subsRepo.lockMemberById(session.manager, gymId, branchId, dto.memberId);
             if (!member) throw new MembershipMemberNotFoundException();
-            if (member.status === 'BLACKLISTED') throw new MembershipMemberBlacklistedException();
+            if (member.status === 'BLACKLISTED' || member.isBlacklisted) throw new MembershipMemberBlacklistedException();
 
             const plan = await this.plansRepo.findPlanById(gymId, branchId, dto.planId, session.manager);
             if (!plan || !plan.is_active) throw new MembershipPlanNotFoundException();
@@ -170,7 +170,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
             const priorDueMinor = latest ? Math.max(0, Math.trunc(Number(latest.dueMinor))) : 0;
             const totalMinor = baseMinor + priorDueMinor;
 
-            if (latest && latest.status === MemberSubscriptionStatus.ACTIVE) {
+            if (latest && (latest.status === MemberSubscriptionStatus.ACTIVE || latest.status === MemberSubscriptionStatus.FROZEN || priorDueMinor > 0)) {
               await this.subsRepo.supersedeSubscriptionOnRenew(session.manager, gymId, branchId, latest.id, dto.memberId, totalMinor);
             }
             const subId = await this.subsRepo.insertSubscription(session.manager, {
@@ -179,8 +179,10 @@ export class ManagerMembershipLifecycleOrchestratorService {
               startDate, endDate: dto.newExpiryDate, freezeFrom: null, freezeUntil: null,
               actorId: actor.userId, status: MemberSubscriptionStatus.ACTIVE,
             });
-            if (!latest || latest.status !== MemberSubscriptionStatus.ACTIVE) {
-              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE');
+            if (!latest) {
+              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', baseMinor);
+            } else if (latest.status !== MemberSubscriptionStatus.ACTIVE && latest.status !== MemberSubscriptionStatus.FROZEN && priorDueMinor === 0) {
+              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', baseMinor);
             }
             await this.subsRepo.recordEventAndAudit(session.manager, {
               eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.SUBSCRIPTION_RENEWED,
@@ -223,7 +225,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
           await this.unitOfWork.execute(ds, async (session) => {
             const member = await this.subsRepo.lockMemberById(session.manager, gymId, branchId, dto.memberId);
             if (!member) throw new MembershipMemberNotFoundException();
-            if (member.status === 'BLACKLISTED') throw new MembershipMemberBlacklistedException();
+            if (member.status === 'BLACKLISTED' || member.isBlacklisted) throw new MembershipMemberBlacklistedException();
 
             const latest = await this.subsRepo.lockLatestSubscriptionForMember(session.manager, gymId, branchId, dto.memberId);
             if (!latest) throw new MembershipSubscriptionNotFoundException();

@@ -53,7 +53,7 @@ export default function TrainerCoachingProgressComparisonQuickViewModal({
               <h2 id="trainer-comparison-quick-view-title" className="text-section-title font-extrabold text-text-primary truncate">
                 {snapshot.memberName}
               </h2>
-              <p className="text-xs text-text-secondary font-mono mt-0.5">{t('TEXT_PC_MEMBER_NUMBER', { id: snapshot.memberId })}</p>
+              <p className="text-xs text-text-secondary font-mono mt-0.5" title={snapshot.memberId}>{t('TEXT_PC_MEMBER_NUMBER', { id: snapshot.memberId.slice(-6).toUpperCase() })}</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="min-w-11 min-h-11 rounded-xl border border-border bg-input text-text-secondary hover:text-text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={t('TEXT_CLOSE_MODAL')}>

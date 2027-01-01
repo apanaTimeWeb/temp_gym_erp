@@ -22,7 +22,9 @@ import {
   CouponsDuplicateCodeException,
   CouponsExpiredException,
   CouponsInvalidBranchScopeException,
+  CouponsInvalidCodeException,
   CouponsInvalidDateRangeException,
+  CouponsInvalidDescriptionException,
   CouponsInvalidDiscountException,
   CouponsInvalidUsageLimitException,
   CouponsQueryFailedException,
@@ -264,6 +266,49 @@ describe('AdminBillingCouponsManagement Service & Domain', () => {
     expect(out.data).toBeNull();
     expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
     expect(res.setHeader).toHaveBeenCalledWith(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    await h.moduleRef.close();
+  });
+
+  it('rejects HTML-only code/description (BUG-0383) and skips outbox on empty PATCH (BUG-0385)', async () => {
+    const uow = makeUowMock();
+    const updateCoupon = jest.fn();
+    const recordEventAndAudit = jest.fn();
+    const h = await createCouponsHarness({
+      tenantContext: { getGymId: () => GYM_ID, getRequestId: () => REQ_ID },
+      tenantDbManager: { getCurrentTenantDataSource: jest.fn().mockResolvedValue({}) },
+      unitOfWork: { execute: uow.execute },
+      idempotency: {
+        executeOnce: (async <T extends Record<string, unknown>>(
+          _i: unknown,
+          fn: () => Promise<{ statusCode: number; body: T }>,
+        ) => ({ replayed: false, ...(await fn()) })) as IdempotencyService['executeOnce'],
+      },
+      readRepo: {
+        getTenantTimezone: jest.fn().mockResolvedValue('Asia/Kolkata'),
+        findById: jest.fn().mockResolvedValue(makeRawRow()),
+      },
+      writeRepo: {
+        lockActiveById: jest.fn().mockResolvedValue({
+          id: COUPON_ID, code: 'WELCOME20', status: CouponStatus.ACTIVE,
+          validFromDate: '2026-01-01', validUntilDate: '2099-12-31', usedCount: 0,
+        } as CouponEntity),
+        updateCoupon,
+        recordEventAndAudit,
+      },
+    });
+    const base = {
+      code: 'NEW20', description: 'Valid description', type: CouponDiscountType.PERCENT, value: 20,
+      minOrderAmount: 0, maxDiscount: 0, usageLimit: 10, assignedGyms: ['all'], validFrom: '2026-01-01', validUntil: '2099-01-01',
+    };
+    await expect(h.commandController.createCoupon(ACTOR, { ...base, code: '<b></b>' }, IDEM_KEY, undefined, makeRes() as unknown as Response)).rejects.toThrow(CouponsInvalidCodeException);
+    await expect(h.commandController.createCoupon(ACTOR, { ...base, description: '<b></b>' }, IDEM_KEY, undefined, makeRes() as unknown as Response)).rejects.toThrow(CouponsInvalidDescriptionException);
+    await expect(h.commandController.updateCoupon(ACTOR, COUPON_ID, { code: '<b></b>' }, IDEM_KEY, undefined, makeRes() as unknown as Response)).rejects.toThrow(CouponsInvalidCodeException);
+    await expect(h.commandController.updateCoupon(ACTOR, COUPON_ID, { description: '<b></b>' }, IDEM_KEY, undefined, makeRes() as unknown as Response)).rejects.toThrow(CouponsInvalidDescriptionException);
+
+    const noop = await h.commandController.updateCoupon(ACTOR, COUPON_ID, {}, IDEM_KEY, undefined, makeRes() as unknown as Response);
+    expect(noop.data.id).toBe(COUPON_ID);
+    expect(updateCoupon).not.toHaveBeenCalled();
+    expect(recordEventAndAudit).not.toHaveBeenCalled();
     await h.moduleRef.close();
   });
 });

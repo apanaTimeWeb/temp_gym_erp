@@ -50,22 +50,43 @@ function newIdempotencyKey(): string {
   return crypto.randomUUID();
 }
 
-function toProvisionBody(payload: CreateTenantInput): Record<string, unknown> {
-  return { ...payload };
+function toCreateBody(payload: CreateTenantInput): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    gymName: payload.gymName.trim(),
+    ownerName: payload.ownerName.trim(),
+    adminEmail: payload.adminEmail.trim(),
+    phone: payload.phone.trim(),
+  };
+  if (payload.tenantSlug?.trim()) body.tenantSlug = payload.tenantSlug.trim();
+  if (payload.currency) body.currency = payload.currency;
+  if (payload.timezone) body.timezone = payload.timezone;
+  if (payload.billingCycle) body.billingCycle = payload.billingCycle;
+  if (payload.startType) body.startType = payload.startType;
+  if (payload.planId) body.planId = payload.planId;
+  if (payload.trialDays !== undefined) body.trialDays = payload.trialDays;
+  if (payload.city?.trim()) body.city = payload.city.trim();
+  if (payload.state?.trim()) body.state = payload.state.trim();
+  if (payload.address?.trim()) body.address = payload.address.trim();
+  if (payload.postalCode?.trim()) body.postalCode = payload.postalCode.trim();
+  if (payload.gstNumber?.trim()) body.gstNumber = payload.gstNumber.trim();
+  if (payload.temporaryPassword?.trim()) body.temporaryPassword = payload.temporaryPassword.trim();
+  return body;
 }
 
-function toUpdateBody(payload: UpdateTenantInput): Partial<ContractTenant> {
-  const body: Partial<ContractTenant> = {};
-  if (payload.gymName !== undefined) body.name = payload.gymName;
+function toUpdateBody(payload: UpdateTenantInput): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  if (payload.gymName !== undefined) body.gymName = payload.gymName;
   if (payload.ownerName !== undefined) body.ownerName = payload.ownerName;
-  if (payload.adminEmail !== undefined) body.adminEmail = payload.adminEmail;
   if (payload.phone !== undefined) body.phone = payload.phone;
-  if (payload.planId !== undefined) body.plan = payload.planId;
+  if (payload.planId !== undefined) body.planId = payload.planId;
   if (payload.city !== undefined) body.city = payload.city;
   if (payload.state !== undefined) body.state = payload.state;
   if (payload.address !== undefined) body.address = payload.address;
   if (payload.postalCode !== undefined) body.postalCode = payload.postalCode;
   if (payload.gstNumber !== undefined) body.gstNumber = payload.gstNumber;
+  if (payload.adminEmail !== undefined) body.adminEmail = payload.adminEmail.trim().toLowerCase();
+  if (payload.planExpiresAt !== undefined) body.planExpiresAt = payload.planExpiresAt;
+  if (payload.temporaryPassword?.trim()) body.temporaryPassword = payload.temporaryPassword.trim();
   return body;
 }
 
@@ -120,7 +141,7 @@ export const tenantService: SuperadminGymsDirectoryTenantServiceContract = {
       status: 'running',
       message: 'Sending provisioning request...',
     });
-    const response = await gymsApi.provisionGym(toProvisionBody(payload), newIdempotencyKey());
+    const response = await gymsApi.createGym(toCreateBody(payload), newIdempotencyKey());
     assertSuccess(response);
     if (!response.data) throw new Error('Provisioning returned no tenant.');
     onProgress?.({

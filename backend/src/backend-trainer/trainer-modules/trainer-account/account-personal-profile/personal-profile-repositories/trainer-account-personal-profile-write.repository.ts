@@ -36,7 +36,7 @@ const LOCK_STAFF_SQL = `
   SELECT "id", "primary_branch_id", "branch_id", "full_name", "phone",
          "bank_name", "ifsc_code", "bank_account_encrypted", "upi_id_encrypted"
   FROM "staff"
-  WHERE "user_id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
+  WHERE "user_id" = $1::uuid AND "gym_id" = $2::uuid AND "status" = 'ACTIVE' AND "deleted_at" IS NULL
     AND (
       $3::uuid IS NULL OR "primary_branch_id" = $3::uuid OR "branch_id" = $3::uuid
       OR EXISTS (

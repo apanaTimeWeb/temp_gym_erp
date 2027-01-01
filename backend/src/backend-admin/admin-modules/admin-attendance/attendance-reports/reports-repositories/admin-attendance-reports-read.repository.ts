@@ -34,7 +34,7 @@ export class AdminAttendanceReportsReadRepository {
       const sql = `
         SELECT "id", "name"
         FROM "branches"
-        WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL${filterSql}
+        WHERE "gym_id" = $1::uuid AND "is_active" = true AND "deleted_at" IS NULL${filterSql}
         ORDER BY "name" ASC, "id" ASC
       `;
       return extractReturningRows<ReportBranchRow>(await runner.query(sql, params));

@@ -18,6 +18,7 @@ import {
   BlacklistBranchNotFoundException,
   BlacklistInvalidBranchIdException,
   BlacklistInvalidIdException,
+  BlacklistInvalidReasonException,
   BlacklistInvalidScopeBranchesException,
   BlacklistMemberNotFoundException,
   BlacklistNotFoundException,
@@ -212,6 +213,7 @@ describe('AdminMembersBlacklistManagement Unit & Orchestrator Tests', () => {
     await expect(commandController.toggleBlacklist(ACTOR, ENTRY_ID, IDEM_KEY, undefined, makeMockRes().res)).rejects.toBeInstanceOf(BlacklistNotFoundException);
     await expect(commandController.propagateToAllBranches(ACTOR, ENTRY_ID, IDEM_KEY, undefined, makeMockRes().res)).rejects.toBeInstanceOf(BlacklistNotFoundException);
     await expect(commandController.removeFromBlacklist(ACTOR, ENTRY_ID, IDEM_KEY, undefined, makeMockRes().res)).rejects.toBeInstanceOf(BlacklistNotFoundException);
+    await expect(commandController.addToBlacklist(ACTOR, { ...dto, reason: '<b>short</b>' }, IDEM_KEY, undefined, makeMockRes().res)).rejects.toBeInstanceOf(BlacklistInvalidReasonException);
   });
 
   it('computes tenant timezone month bounds and verifies all 8 mock scenarios', () => {
