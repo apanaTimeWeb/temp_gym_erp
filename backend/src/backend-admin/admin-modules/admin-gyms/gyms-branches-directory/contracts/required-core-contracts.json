@@ -7,11 +7,16 @@
     "ApiResponse",
     "TenantContext",
     "TenantDataSourceManagerService",
-    "PinoLogger",
+    "MasterDataSourceProvider",
+    "UnitOfWorkAndIdempotency",
     "AuthGuard",
     "RateLimitGuard"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "GYMS.BRANCH.CREATED",
+    "GYMS.BRANCH.UPDATED",
+    "GYMS.BRANCH.STATUS_CHANGED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

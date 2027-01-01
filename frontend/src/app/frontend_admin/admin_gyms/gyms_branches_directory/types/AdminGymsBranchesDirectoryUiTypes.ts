@@ -3,3 +3,4 @@
 
 export type DetailView = 'revenue' | 'expenses' | 'staff' | 'students';
 export type AdminBranchesStatusFilter = 'all' | 'active' | 'inactive';
+export type AdminBranchesFormMode = 'create' | 'edit' | null;

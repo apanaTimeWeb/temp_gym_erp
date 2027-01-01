@@ -1,9 +1,8 @@
 # Forbidden Patterns — `admin/branches`
 
-## 1. No Create / Edit / Delete Operations
-**FORBIDDEN:** Adding any button, form, or API call that creates, modifies, or deletes a branch.
-**REASON:** Admins are read-only viewers of branch data. All write operations belong to the Manager role.
-**ALLOWED:** Only `GET /admin/branches` and `GET /admin/branches/:id` are permitted from this module.
+## 1. Branch Mutation Guards (Owner-Approved Admin Scope)
+**ALLOWED:** `GET /api/v1/admin/branches/fetchBranches`, `GET /api/v1/admin/branches/:branchId`, `POST /api/v1/admin/branches`, `PATCH /api/v1/admin/branches/:branchId`, and `PATCH /api/v1/admin/branches/:branchId/status` *(updated 2027-01-02 per explicit owner approval)*.
+**FORBIDDEN:** Sending any branch mutation without a UUIDv4 `Idempotency-Key` generated once per intent, bypassing RHF + Zod validation, using `window.confirm`, or adding optimistic updates for create/edit/status actions.
 
 ## 2. No Inline Status Badge Colors
 **FORBIDDEN:** `className={status === 'ACTIVE' ? 'bg-green-500 text-white' : '...'}`

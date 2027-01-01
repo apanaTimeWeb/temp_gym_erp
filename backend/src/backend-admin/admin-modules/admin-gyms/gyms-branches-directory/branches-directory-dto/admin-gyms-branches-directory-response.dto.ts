@@ -32,8 +32,20 @@ export class AdminGymsBranchesDirectoryResponseDto {
   @ApiPropertyOptional({ description: 'Full branch postal address.' })
   address?: string;
 
+  @ApiPropertyOptional({ description: 'Branch city name.' })
+  city?: string;
+
+  @ApiPropertyOptional({ description: 'Branch state or province name.' })
+  state?: string;
+
   @ApiProperty({ description: 'Resolved city/state display location.' })
   location!: string;
+
+  @ApiPropertyOptional({ example: 'Asia/Kolkata', description: 'IANA business timezone for branch reporting.' })
+  timezone?: string;
+
+  @ApiPropertyOptional({ description: 'True when this branch is the primary headquarters branch.' })
+  isPrimary?: boolean;
 
   @ApiPropertyOptional({ description: 'Branch phone (masked in list view, full in detail view; Rule 43).' })
   contactPhone?: string;

@@ -1,8 +1,8 @@
 # Admin Gyms Branches Directory — Forbidden Invariants & Anti-Patterns
 
-1. **Never add `POST`, `PATCH`, `PUT`, or `DELETE` endpoints to this sub-module.**
-   Consequence: Violates the read-only Admin boundary documented in frontend `admin_gyms_branches_directory_forbidden.md` §1, allowing unintended branch mutations from the Admin directory view.
-   Rule: `Rule 0A.1` (Strict 1:1 Frontend Contract Ownership), `Rule 67` (Contract Freeze).
+1. **Never allow branch mutations without `Idempotency-Key`, SaaS `branch_limit` quota check, `FOR UPDATE` tenant lock, and last-active-branch protection.**
+   Consequence: Enables concurrent race creation past plan limits, duplicate branch codes, or deactivating the gym's final active branch.
+   Rule: `Rule 103` (Idempotency), `Rule 39` (Tenant Isolation), `Rule 41` (Concurrency Locks). *(Updated 2027-01-02 per owner-approved Admin Branch CRUD scope.)*
 
 2. **Never import sibling sub-module TypeScript services, repositories, entities, or DTOs (e.g., `../admin-finance`, `../admin-hr`, `../admin-members`, `../admin-attendance`, `../gyms-comparison`).**
    Consequence: Creates tight cross-module coupling that breaks the Sub-Module ZIP Guarantee and fails ESLint `boundaries/element-types`.

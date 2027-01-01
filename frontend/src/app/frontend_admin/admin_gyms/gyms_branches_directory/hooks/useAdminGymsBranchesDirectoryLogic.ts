@@ -1,18 +1,18 @@
 "use client";
-// RESPONSIBILITY: Coordinates Admin Branches server state, shareable UI filters, detail selection, and user-facing error/loading states.
-// DATA FLOW: UI state → TanStack Query → Branch list/detail data → filtered cards/drawer.
+// RESPONSIBILITY: Coordinates Admin Branches server state, shareable UI filters, detail selection, modal targets, and error/loading states.
+// DATA FLOW: UI state → TanStack Query → Branch list/detail data → filtered cards, drawer, and create/edit/status modals.
 
-import { ADMIN_BRANCHES_QUERY_KEYS, isSameBranchesTenantScope } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
 import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
 import { AdminBranchesApi } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/api/admin_gyms_branches_directory_api';
-import { useAdminBranchesStore } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/state/useAdminGymsBranchesDirectoryStore';
+import { ADMIN_BRANCHES_QUERY_KEYS, isSameBranchesTenantScope } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
 import { useAdminBranchesQueries } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/hooks/useAdminGymsBranchesDirectoryQueries';
+import { useAdminBranchesStore } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/state/useAdminGymsBranchesDirectoryStore';
 import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTypes';
 import type { DetailView } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryUiTypes';
-/** @description useAdminBranchesLogic: Coordinates Admin Branches server state, shareable UI filters, detail selection, and user-facing error/loading states. @dependencies Consumes AdminBranchesQueryKeys, AdminBranchesApi, useAdminBranchesStore, useAdminBranchesQueries, AdminBranchesTypes, AdminBranchesUiTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+
 export function useAdminBranchesLogic() {
   const { user } = usePermissions();
   const store = useAdminBranchesStore();
@@ -21,6 +21,7 @@ export function useAdminBranchesLogic() {
   const urlStatus = searchParams.get('status') || '';
   const lastUrlSyncRef = useRef<string | null>(null);
 
+  // Synchronizes shareable URL search/status query parameters into local store once per URL change.
   useEffect(() => {
     const syncKey = `${urlSearch}::${urlStatus}`;
     if (lastUrlSyncRef.current === syncKey) return;
@@ -57,8 +58,23 @@ export function useAdminBranchesLogic() {
       isSameBranchesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
+  const editDetailQuery = useQuery({
+    queryKey: ADMIN_BRANCHES_QUERY_KEYS.scopedKey(tenantScope, 'edit-detail', store.editingBranchId),
+    queryFn: () => AdminBranchesApi.fetchBranchDetail(store.editingBranchId ?? ''),
+    enabled: store.formModalMode === 'edit' && Boolean(store.editingBranchId),
+    staleTime: 60 * 1000,
+  });
+
   const selectedBranch: Branch | null = store.selectedBranchId
-    ? detailQuery.data?.data ?? (detailQuery.status === 'pending' ? branches.find((branch) => branch.id === store.selectedBranchId) ?? null : null)
+    ? detailQuery.data?.data ?? (detailQuery.status === 'pending' ? branches.find((b) => b.id === store.selectedBranchId) ?? null : null)
+    : null;
+
+  const editingBranch: Branch | null = store.formModalMode === 'edit' && store.editingBranchId
+    ? editDetailQuery.data?.data ?? branches.find((b) => b.id === store.editingBranchId) ?? null
+    : null;
+
+  const statusTargetBranch: Branch | null = store.statusTargetBranchId
+    ? branches.find((b) => b.id === store.statusTargetBranchId) ?? null
     : null;
 
   const openDetail = (branch: Branch, view: DetailView) => {
@@ -81,6 +97,7 @@ export function useAdminBranchesLogic() {
 
   return {
     branches: filteredBranches,
+    allBranches: branches,
     isPending: listQuery.isPending,
     isError: listQuery.isError,
     retry: listQuery.refetch,
@@ -102,5 +119,14 @@ export function useAdminBranchesLogic() {
     openDetail,
     closeDetail,
     clearFilters,
+    formModalMode: store.formModalMode,
+    editingBranch,
+    isEditingDetailPending: store.formModalMode === 'edit' && editDetailQuery.isPending,
+    openCreateModal: store.openCreateModal,
+    openEditModal: store.openEditModal,
+    closeFormModal: store.closeFormModal,
+    statusTargetBranch,
+    openStatusModal: store.openStatusModal,
+    closeStatusModal: store.closeStatusModal,
   };
 }

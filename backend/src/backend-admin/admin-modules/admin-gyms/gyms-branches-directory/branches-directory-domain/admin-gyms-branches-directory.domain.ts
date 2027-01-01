@@ -55,6 +55,8 @@ export interface AdminGymsBranchesDirectoryDomain {
   readonly branchCode: string;
   readonly gstNumber: string | null;
   readonly address: string | null;
+  readonly city: string | null;
+  readonly state: string | null;
   readonly location: string;
   readonly contactPhone: string | null;
   readonly contactEmail: string | null;

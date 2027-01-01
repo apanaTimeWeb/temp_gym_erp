@@ -22,8 +22,8 @@ import { AdminGymsBranchesDirectoryQueryService } from '@/backend-admin/admin-mo
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
 /**
- * Read-only CQRS-lite query controller for `admin-gyms/gyms-branches-directory`.
- * Intentionally exposes zero mutation routes — branch creation/edits belong outside this Admin read surface.
+ * CQRS-lite query controller for `admin-gyms/gyms-branches-directory`.
+ * Paired with `AdminGymsBranchesDirectoryCommandController` for branch create, update, and status mutations.
  */
 @ApiTags('Admin — Branches Directory')
 @ApiBearerAuth('jwt')
