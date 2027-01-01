@@ -319,9 +319,9 @@ export class ManagerMembershipLifecyclePlansService {
         const data = await this.unitOfWork.execute(ds, async (session) => {
           const locked = (await session.manager.query(
             `SELECT "id", "status", "requested_plan_id" FROM "membership_change_requests"
-             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
+             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
              FOR UPDATE`,
-            [id, gymId],
+            [id, gymId, branchId],
           )) as Array<{ id: string; status: string; requested_plan_id: string }>;
           const row = locked[0];
           if (!row) throw new MembershipPlanNotFoundException();
@@ -335,12 +335,12 @@ export class ManagerMembershipLifecyclePlansService {
           }
           await session.manager.query(
             `UPDATE "membership_change_requests"
-             SET "status" = $3, "decided_at" = now(), "updated_at" = now()
-             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
-            [id, gymId, nextStatus],
+             SET "status" = $4, "decided_at" = now(), "updated_at" = now()
+             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid`,
+            [id, gymId, branchId, nextStatus],
           );
           await this.subsRepo.recordEventAndAudit(session.manager, {
-            eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.CHANGE_REQUEST_CREATED,
+            eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.CHANGE_REQUEST_DECIDED,
             entityType: MEMBERSHIP_AUDIT_ENTITIES.CHANGE_REQUEST, gymId, branchId, aggregateId: id,
             actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
             oldValue: { status: 'PENDING' }, newValue: { status: nextStatus },

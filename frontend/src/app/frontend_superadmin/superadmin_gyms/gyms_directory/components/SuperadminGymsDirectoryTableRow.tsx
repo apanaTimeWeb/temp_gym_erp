@@ -122,14 +122,14 @@ export function SuperadminGymsDirectoryTableRow({
 
       {/* 3. Plan */}
       {isColVisible('plan') && (
-        <td className="p-2.5 border-b border-border w-20 min-w-[72px] hidden md:table-cell">
+        <td className="p-2.5 border-b border-border w-20 min-w-20 hidden md:table-cell">
           <PlanBadge planIdOrName={planIdentifier} />
         </td>
       )}
 
       {/* 4. Status (Single Merged Badge) */}
       {isColVisible('status') && (
-        <td className="p-2.5 border-b border-border w-24 min-w-[88px]">
+        <td className="p-2.5 border-b border-border w-24 min-w-24">
           {gym.accessStatus === 'INACTIVE' ? (
             <StatusBadge type="access" status="INACTIVE" />
           ) : (

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Atomic orchestrator for exercise create, update & soft-delete mutations (Rules 8, 41, 103, 106).
+// FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> onAfterCommit cache invalidation.
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';

@@ -16,9 +16,9 @@ import {
   MinLength,
 } from 'class-validator';
 
-const OWNER_PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
-
 import { GymBillingCycle } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
+
+const OWNER_PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 
 /** Strict creation DTO aligned with frontend CreateTenantInput. */
 export class SuperadminGymCreateDto {

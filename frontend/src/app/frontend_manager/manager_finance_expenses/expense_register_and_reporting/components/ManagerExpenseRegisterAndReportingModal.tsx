@@ -41,13 +41,18 @@ export default function ManagerExpenseRegisterAndReportingModal() {
   const [fileError, setFileError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const handleCloseRef = useRef(handleClose);
+  const selectionSeqRef = useRef(0);
 
   // EFFECT: Keep latest handleClose callback accessible to native Escape key listener without rebinding focus trap.
   useEffect(() => {
     handleCloseRef.current = handleClose;
   }, [handleClose]);
 
+  // EFFECT: Invalidate any pending magic-byte check on unmount/close so stale async results never overwrite fresh state.
+  useEffect(() => () => { selectionSeqRef.current += 1; }, [showModal]);
+
   const resetReceiptStateAndClose = () => {
+    selectionSeqRef.current += 1;
     setReceiptFileName(null);
     setFileError(null);
     handleClose();
@@ -56,17 +61,21 @@ export default function ManagerExpenseRegisterAndReportingModal() {
   const handleReceiptFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    const seq = ++selectionSeqRef.current;
     setFileError(null);
     setReceiptFileName(null);
     if (!ALLOWED_RECEIPT_TYPES.has(file.type)) {
+      event.target.value = '';
       setFileError(t('COPY_INVALID_RECEIPT_TYPE'));
       return;
     }
     if (file.size > MAX_RECEIPT_BYTES) {
+      event.target.value = '';
       setFileError(t('COPY_RECEIPT_TOO_LARGE'));
       return;
     }
     void file.slice(0, 12).arrayBuffer().then((buf) => {
+      if (selectionSeqRef.current !== seq) return;
       if (!matchesReceiptMagicBytes(new Uint8Array(buf), file.type)) {
         setReceiptFileName(null);
         setFileError(t('COPY_INVALID_RECEIPT_TYPE'));
@@ -76,12 +85,14 @@ export default function ManagerExpenseRegisterAndReportingModal() {
       // CONTRACT_MISSING: No backend receipt upload endpoint exists yet; never fabricate a fake storage URL.
       setFileError(t('COPY_RECEIPT_UPLOAD_UNAVAILABLE'));
     }).catch(() => {
+      if (selectionSeqRef.current !== seq) return;
       setReceiptFileName(null);
       setFileError(t('COPY_INVALID_RECEIPT_TYPE'));
     });
   };
 
   const handleRemoveReceiptFile = () => {
+    selectionSeqRef.current += 1;
     setReceiptFileName(null);
     setFileError(null);
     form.setValue('receiptUrl', '', { shouldValidate: true, shouldDirty: true });

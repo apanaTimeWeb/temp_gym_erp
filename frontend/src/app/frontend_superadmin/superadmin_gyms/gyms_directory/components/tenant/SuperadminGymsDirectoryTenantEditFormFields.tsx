@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { SuperadminGymsDirectoryTenantEditLocationFields } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantEditLocationFields';
 import { SuperadminGymsDirectoryTenantEditPasswordFields } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantEditPasswordFields';
 import type { Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
@@ -83,6 +84,8 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
   gstNumber = '',
   setGstNumber,
 }: SuperadminGymsDirectoryTenantEditFormFieldsProps) {
+  const locale = useLocale();
+  const intlLocale = locale.startsWith('hi') ? 'hi-IN' : 'en-IN';
   return (
     <div className="space-y-4">
       {/* Gym Name */}
@@ -185,7 +188,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
             {plans.map((p) => {
               const code = (p.currency || 'INR').toUpperCase();
               const frac = code === 'JPY' || code === 'KRW' ? 0 : code === 'BHD' || code === 'KWD' || code === 'OMR' ? 3 : 2;
-              const formatted = new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: frac }).format(p.price);
+              const formatted = new Intl.NumberFormat(intlLocale, { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: frac }).format(p.price);
               return (
                 <option key={p.id} value={p.id}>
                   {p.name} ({formatted}/mo)

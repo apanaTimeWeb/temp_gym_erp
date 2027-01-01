@@ -43,7 +43,7 @@ export default function AdminBillingDomainLayout({ children }: { children: React
                       key={item.href}
                       href={item.href}
                       aria-current={itemActive ? 'page' : undefined}
-                      className={`inline-flex min-h-9 shrink-0 items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
+                      className={`inline-flex min-h-11 shrink-0 items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
                         itemActive
                           ? 'border-primary bg-primary-subtle text-primary-text shadow-card'
                           : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'

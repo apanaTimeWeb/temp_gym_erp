@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 import {
   MEMBERSHIP_LIMITS,
@@ -76,4 +76,12 @@ export class CreateMembershipChangeRequestDto {
   @IsOptional()
   @IsUUID()
   subscriptionId?: string;
+}
+
+/** Validated decision payload for PATCH /api/v1/manager/plans/change-requests/:id. */
+export class DecideChangeRequestDto {
+  @ApiProperty({ enum: ['APPROVED', 'REJECTED'] })
+  @IsString()
+  @IsIn(['APPROVED', 'REJECTED'])
+  status!: 'APPROVED' | 'REJECTED';
 }

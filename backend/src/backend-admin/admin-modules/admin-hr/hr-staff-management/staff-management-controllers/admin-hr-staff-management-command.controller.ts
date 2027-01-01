@@ -15,6 +15,7 @@ import { BulkDeactivateStaffDto } from '@/backend-admin/admin-modules/admin-hr/h
 import { StaffResponseDto } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-dto/admin-hr-staff-management-response.dto';
 import {
   CreateStaffDto,
+  DecideLeaveRequestDto,
   UpdateStaffDto,
 } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-dto/admin-hr-staff-management-write.dto';
 import { HrStaffUnauthenticatedException } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-exceptions/admin-hr-staff-management.exceptions';
@@ -84,11 +85,11 @@ export class AdminHrStaffManagementCommandController {
   async decideLeaveRequest(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('id') id: string,
-    @Body() body: { status?: string },
+    @Body() body: DecideLeaveRequestDto,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
     @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ) {
+  ): Promise<{ success: true; message: string; data: { id: string; status: string }; requestId: string }> {
     if (!actor) throw new HrStaffUnauthenticatedException();
     const result = await this.orchestrator.decideLeaveRequest(id, body?.status, key ?? altKey);
     res.status(result.statusCode);

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Live RBAC guard enforcing TENANT_DB staff & role permission overrides for MANAGER/TRAINER routes (IMP-0042).
 // FLOW: JwtAuthGuard -> RolesGuard -> TenantPermissionOverrideGuard -> Controller (staff override takes precedence over role override).
 
-import { CanActivate, ExecutionContext, ForbiddenException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, HttpStatus, Injectable, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -70,8 +70,14 @@ export class TenantPermissionOverrideGuard implements CanActivate {
     let ds;
     try {
       ds = await this.tenantDbManager.getCurrentTenantDataSource();
-    } catch {
-      return true;
+    } catch (err) {
+      this.logger.error(`Permission override check failed to acquire tenant datasource: ${err instanceof Error ? err.name : 'unknown'}`);
+      throw new ServiceUnavailableException({
+        message: 'Permission verification service is temporarily unavailable.',
+        error: 'SERVICE_UNAVAILABLE',
+        errorCode: 'PERMISSION.OVERRIDE.UNAVAILABLE',
+        statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+      });
     }
 
     try {
@@ -125,8 +131,13 @@ export class TenantPermissionOverrideGuard implements CanActivate {
       return true;
     } catch (err) {
       if (err instanceof ForbiddenException) throw err;
-      this.logger.warn(`Permission override check skipped due to DB error: ${err instanceof Error ? err.name : 'unknown'}`);
-      return true;
+      this.logger.error(`Permission override check failed due to DB error: ${err instanceof Error ? err.name : 'unknown'}`);
+      throw new ServiceUnavailableException({
+        message: 'Permission verification service is temporarily unavailable.',
+        error: 'SERVICE_UNAVAILABLE',
+        errorCode: 'PERMISSION.OVERRIDE.UNAVAILABLE',
+        statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+      });
     }
   }
 }

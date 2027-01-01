@@ -19,14 +19,14 @@ import {
   MinLength,
 } from 'class-validator';
 
-const OWNER_PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
-
 import { TenantDbLifecycleStatus } from '@/core/constants/auth.roles.constants';
 
 import {
   GymAccessStatus,
   GymSubscriptionState,
 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
+
+const OWNER_PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 
 /** Partial update DTO aligned with frontend UpdateTenantInput. */
 export class SuperadminGymUpdateDto {

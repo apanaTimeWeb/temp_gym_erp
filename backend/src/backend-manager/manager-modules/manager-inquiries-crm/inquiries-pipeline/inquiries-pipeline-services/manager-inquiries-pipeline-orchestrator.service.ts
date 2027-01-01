@@ -185,6 +185,7 @@ export class ManagerInquiriesPipelineOrchestratorService {
              WHERE b."gym_id" = $1::uuid
                AND b."member_id" = m."id"
                AND b."is_active" = true
+               AND b."lifted_at" IS NULL
                AND b."deleted_at" IS NULL
                AND (
                  b."scope" = 'GLOBAL'

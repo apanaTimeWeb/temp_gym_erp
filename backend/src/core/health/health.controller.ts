@@ -13,7 +13,6 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { Public, Roles } from '@/core/decorators/roles.decorator';
-
 import {
   HealthRegistryService,
   type HealthCheckCallback,

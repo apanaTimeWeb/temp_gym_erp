@@ -94,8 +94,8 @@ export default function TrainerScheduleRequestLeaveModal() {
 
   return createPortal(
     <>
-      <div className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-50 motion-safe:transition-opacity" onClick={() => void handleClose()} data-testid="trainer_schedule-trainerschedulerequestleavemodal-div_1" />
-      <div ref={dialogRef} className="fixed end-0 top-0 h-full w-full max-w-lg bg-overlay border-s border-border shadow-dialog z-50 flex flex-col motion-safe:transition-transform motion-safe:duration-slow" role="dialog" aria-modal="true" aria-labelledby="trainer-request-leave-title">
+      <div className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-30 motion-safe:transition-opacity" onClick={() => void handleClose()} data-testid="trainer_schedule-trainerschedulerequestleavemodal-div_1" />
+      <div ref={dialogRef} className="fixed end-0 top-0 h-full w-full max-w-lg bg-overlay border-s border-border shadow-dialog z-30 flex flex-col motion-safe:transition-transform motion-safe:duration-slow" role="dialog" aria-modal="true" aria-labelledby="trainer-request-leave-title">
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border bg-overlay shrink-0">
           <div>
             <h2 id="trainer-request-leave-title" className="text-section-title font-black text-text-primary">{t('TEXT_REQUEST_LEAVE')}</h2>

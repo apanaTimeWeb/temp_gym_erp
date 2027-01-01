@@ -48,7 +48,7 @@ export default function Home() {
           </nav>
           <div className="sg-header-actions">
             <ThemeToggle />
-            <Link href={LOGIN} data-testid="home-nav-login" className="sg-button sg-primary">{c.signIn} <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link href={LOGIN} data-testid="home-nav-login" className="sg-button sg-primary">{c.signIn} <ArrowRight size={17} strokeWidth={2} aria-hidden="true" /></Link>
           </div>
         </div>
       </header>
@@ -59,8 +59,8 @@ export default function Home() {
             <h1 id="home-title">{c.heroTitleLine1}<br /><span>{c.heroTitleLine2}</span></h1>
             <p className="sg-lead">{c.heroLead}</p>
             <div className="sg-hero-actions">
-              <a href="#platform" className="sg-button sg-secondary">{c.explorePlatform} <ArrowRight size={16} aria-hidden="true" /></a>
-              <Link href={GYM_WEBSITE} data-testid="home-nav-public-landing" className="sg-text-link">{c.visitGymWebsite} <ArrowRight size={15} aria-hidden="true" /></Link>
+              <a href="#platform" className="sg-button sg-secondary">{c.explorePlatform} <ArrowRight size={16} strokeWidth={2} aria-hidden="true" /></a>
+              <Link href={GYM_WEBSITE} data-testid="home-nav-public-landing" className="sg-text-link">{c.visitGymWebsite} <ArrowRight size={15} strokeWidth={2} aria-hidden="true" /></Link>
             </div>
           </div>
           <section id="workspaces" className="sg-workspace-panel" aria-labelledby="workspaces-title">

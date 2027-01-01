@@ -131,13 +131,14 @@ export class ManagerMembershipLifecycleQueryService {
     }
   }
 
-  /** Lists membership plan change requests scoped to caller gym (IMP-0048). */
+  /** Lists membership plan change requests scoped to caller gym and branch (Rule 0G, IMP-0048). */
   async fetchChangeRequests(status?: string): Promise<Array<{
     id: string; subscriptionId: string | null; requestedPlanId: string; planName: string | null;
     requestType: string; reason: string | null; status: string; decidedAt: string | null; createdAt: string;
   }>> {
     if (!this.tenantDbManager) return [];
     const gymId = this.tenantContext.getGymId();
+    const branchId = this.tenantContext.getBranchId();
     const ds = await this.tenantDbManager.getCurrentTenantDataSource();
     const cleanStatus = status?.trim().toUpperCase();
     const allowed = new Set(['PENDING', 'APPROVED', 'REJECTED']);
@@ -148,10 +149,11 @@ export class ManagerMembershipLifecycleQueryService {
        FROM "membership_change_requests" r
        LEFT JOIN "membership_plans" p ON p."id" = r."requested_plan_id" AND p."gym_id" = r."gym_id"
        WHERE r."gym_id" = $1::uuid
+         AND r."branch_id" = $2::uuid
          AND r."deleted_at" IS NULL
-         AND ($2::text IS NULL OR r."status"::text = $2)
+         AND ($3::text IS NULL OR r."status"::text = $3)
        ORDER BY r."created_at" DESC`,
-      [gymId, statusParam],
+      [gymId, branchId, statusParam],
     )) as Array<Record<string, unknown>>;
     return rows.map((r) => ({
       id: String(r.id),

@@ -58,9 +58,9 @@ export function SuperadminGymsDirectoryTablePagination({
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage <= 1 || isLoading}
           aria-label={t('ui.previous_page_aria')}
-          className="min-h-9 px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-11 px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={14} strokeWidth={2} aria-hidden="true" />
           <span className="hidden sm:inline">{t('ui.previous_page')}</span>
         </button>
 
@@ -82,7 +82,7 @@ export function SuperadminGymsDirectoryTablePagination({
                 type="button"
                 onClick={() => handlePageChange(pageNum)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`min-h-8 min-w-8 px-2 rounded-lg font-semibold motion-safe:transition-colors cursor-pointer ${
+                className={`min-h-11 min-w-11 px-2 rounded-lg font-semibold motion-safe:transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-primary text-on-primary font-bold shadow-xs'
                     : 'hover:bg-surface-hover text-text-secondary hover:text-text-primary'
@@ -100,10 +100,10 @@ export function SuperadminGymsDirectoryTablePagination({
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage >= totalPages || isLoading}
           aria-label={t('ui.next_page_aria')}
-          className="min-h-9 px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-11 px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
         >
           <span className="hidden sm:inline">{t('ui.next_page')}</span>
-          <ChevronRight size={14} />
+          <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 
@@ -114,7 +114,7 @@ export function SuperadminGymsDirectoryTablePagination({
           value={String(pageSizeParam)}
           onChange={(e) => handlePageSizeChange(e.target.value)}
           aria-label={t('ui.page_size_aria')}
-          className="min-h-8 bg-input border border-border rounded-md ps-2.5 pe-7 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+          className="min-h-11 bg-input border border-border rounded-md ps-2.5 pe-7 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
         >
           <option value="20">20</option>
           <option value="50">50</option>

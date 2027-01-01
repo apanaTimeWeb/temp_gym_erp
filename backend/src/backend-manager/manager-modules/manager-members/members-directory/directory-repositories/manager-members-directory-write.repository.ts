@@ -58,6 +58,18 @@ export interface CreateMemberWriteInput extends MemberAuditScope {
   currency?: string;
 }
 
+const ALLOWED_MEMBER_UPDATE_COLUMNS = new Set([
+  'full_name',
+  'email',
+  'phone',
+  'gender',
+  'address',
+  'aadhaar_encrypted',
+  'medical_history',
+  'date_of_birth',
+  'status',
+]);
+
 /** Write repository executing scoped parameterized SQL for member lifecycle writes. */
 @Injectable()
 export class ManagerMembersDirectoryWriteRepository {
@@ -181,6 +193,9 @@ export class ManagerMembersDirectoryWriteRepository {
     fields: Record<string, unknown>,
   ): Promise<void> {
     const keys = Object.keys(fields);
+    if (keys.some((k) => !ALLOWED_MEMBER_UPDATE_COLUMNS.has(k))) {
+      throw new MembersDirectoryConstraintException();
+    }
     const selCols = Array.from(new Set(['status', ...keys])).map((c) => `"${c}"`).join(', ');
     const curRows = extractReturningRows<Record<string, unknown>>(
       await manager.query(

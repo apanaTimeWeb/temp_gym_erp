@@ -139,7 +139,7 @@ export class ManagerPtAssignmentsReadRepository {
               (m."status" = 'BLACKLISTED' OR EXISTS (
                 SELECT 1 FROM "member_blacklist_entries" b
                 WHERE b."gym_id" = $1::uuid AND b."member_id" = m."id"
-                  AND b."is_active" = true AND b."deleted_at" IS NULL
+                  AND b."is_active" = true AND b."lifted_at" IS NULL AND b."deleted_at" IS NULL
                   AND (b."scope" = 'GLOBAL' OR b."branch_id" = $2::uuid OR b."assigned_branch_ids" @> jsonb_build_array($2::text))
               )) AS "is_blacklisted"
        FROM "members" m

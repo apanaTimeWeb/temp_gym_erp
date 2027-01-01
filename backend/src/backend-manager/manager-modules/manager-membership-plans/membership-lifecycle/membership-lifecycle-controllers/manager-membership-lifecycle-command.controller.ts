@@ -14,6 +14,7 @@ import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 import {
   ActivateMembershipDto,
   CreateMembershipChangeRequestDto,
+  DecideChangeRequestDto,
   FreezeMembershipDto,
   RenewMembershipDto,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-dto/manager-membership-lifecycle-actions.dto';
@@ -127,11 +128,11 @@ export class ManagerMembershipLifecycleCommandController {
   async decideChangeRequest(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Param('id') id: string,
-    @Body() body: { status?: string },
+    @Body() body: DecideChangeRequestDto,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
     @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ) {
+  ): Promise<{ success: true; message: string; data: { requestId: string; status: string }; requestId: string }> {
     if (!actor) throw new MembershipUnauthenticatedException();
     const r = await this.plansService.decideChangeRequest(actor, id, body?.status, key ?? altKey);
     res.status(r.statusCode);

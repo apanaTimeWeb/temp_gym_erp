@@ -75,7 +75,16 @@ function isBlockedSettingsHost(rawHost: string): boolean {
     return isPrivateSettingsIpv4(a, b);
   }
   if (ver === 6) {
-    const parts = bare.split('%')[0]?.split('::') ?? [];
+    let normalized = bare.split('%')[0]?.toLowerCase() ?? '';
+    const lastColon = normalized.lastIndexOf(':');
+    if (lastColon !== -1 && normalized.slice(lastColon + 1).includes('.')) {
+      const octets = normalized.slice(lastColon + 1).split('.').map(Number);
+      if (octets.length !== 4 || octets.some((o) => !Number.isInteger(o) || o < 0 || o > 255)) return true;
+      const h1 = ((octets[0] ?? 0) << 8) | (octets[1] ?? 0);
+      const h2 = ((octets[2] ?? 0) << 8) | (octets[3] ?? 0);
+      normalized = `${normalized.slice(0, lastColon + 1)}${h1.toString(16)}:${h2.toString(16)}`;
+    }
+    const parts = normalized.split('::');
     if (parts.length > 2) return true;
     const left = parts[0] ? parts[0].split(':') : [];
     const right = parts.length === 2 && parts[1] ? parts[1].split(':') : [];

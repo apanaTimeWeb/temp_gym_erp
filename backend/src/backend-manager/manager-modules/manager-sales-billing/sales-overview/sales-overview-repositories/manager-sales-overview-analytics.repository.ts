@@ -88,7 +88,7 @@ export class ManagerSalesOverviewAnalyticsRepository {
         [gymId, branchId, timezone, from, to, payStatuses, refStatuses, SALES_SETTLED_STORE_ORDER_STATUS],
       );
       const parsedCurrencies = extractReturningRows<{ currency: string; revenue_minor: string; transaction_count: number }>(currencies);
-      const activeCurrency = parsedCurrencies[0]?.currency?.trim() || 'INR';
+      const activeCurrency = parsedCurrencies[0]?.currency?.trim() || MANAGER_SALES_OVERVIEW_LIMITS.DEFAULT_CURRENCY;
       const pay: unknown = await runner.query(
         `SELECT to_char(COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3, 'YYYY-MM') AS "ym", COALESCE(SUM(p."amount_minor"), 0)::bigint AS "amt"
          FROM "payments" p WHERE p."gym_id" = $1::uuid AND p."branch_id" = $2::uuid AND p."deleted_at" IS NULL
@@ -157,7 +157,7 @@ export class ManagerSalesOverviewAnalyticsRepository {
         [gymId, branchId, from, to],
       );
       const parsedCurrencies = extractReturningRows<{ currency: string; revenue_minor: string; transaction_count: number }>(curRaw);
-      const activeCurrency = parsedCurrencies[0]?.currency?.trim() || 'INR';
+      const activeCurrency = parsedCurrencies[0]?.currency?.trim() || MANAGER_SALES_OVERVIEW_LIMITS.DEFAULT_CURRENCY;
       const sub: unknown = await runner.query(
         `SELECT ms."plan_id", COALESCE(mp."name", $5) AS "plan_name",
                 COUNT(DISTINCT ms."member_id")::int AS "total_members",

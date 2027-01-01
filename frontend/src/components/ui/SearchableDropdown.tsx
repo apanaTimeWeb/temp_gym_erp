@@ -95,7 +95,7 @@ export function SearchableDropdown<T extends string | number = string>({
   return (
     <div
       ref={containerRef}
-      className={`relative inline-block w-full min-w-0 text-start ${isOpen ? 'z-50' : ''} ${className}`}
+      className={`relative inline-block w-full min-w-0 text-start ${className}`}
       data-testid={testId}
       {...rest}
       onKeyDown={(event) => {
@@ -158,6 +158,7 @@ export function SearchableDropdown<T extends string | number = string>({
         </span>
         <ChevronDown
           size={16}
+          strokeWidth={2}
           className={`shrink-0 text-secondary motion-safe:transition-transform ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
@@ -165,12 +166,12 @@ export function SearchableDropdown<T extends string | number = string>({
 
       {isOpen && (
         <div
-          className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-page shadow-dialog motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
+          className="absolute start-0 top-full z-40 mt-1 max-h-60 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-popover backdrop-blur-md shadow-popover motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
         >
           {options.length > 5 && (
             <div className="border-b border-border p-2">
               <div className="relative">
-                <Search size={14} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-secondary" aria-hidden="true" />
+                <Search size={14} strokeWidth={2} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-secondary" aria-hidden="true" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -203,7 +204,7 @@ export function SearchableDropdown<T extends string | number = string>({
                     } ${isSelected ? 'bg-primary-subtle font-semibold text-primary-text' : 'text-text-primary'}`}
                   >
                     <span className="min-w-0 break-words">{opt.label}</span>
-                    {isSelected && <Check size={14} className="shrink-0 text-primary" aria-hidden="true" />}
+                    {isSelected && <Check size={14} strokeWidth={2} className="shrink-0 text-primary" aria-hidden="true" />}
                   </button>
                 );
               })

@@ -79,13 +79,13 @@ function TenantEditModalContent({
     <>
       {typeof document !== 'undefined' && createPortal(
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
+        className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-gym-modal-title"
         ref={modalRef}
       >
-        <div className="relative w-full max-w-lg bg-overlay border border-border rounded-xl shadow-dialog flex flex-col max-h-[85vh] overflow-hidden">
+        <div className="relative w-full max-w-lg bg-overlay border border-border rounded-xl shadow-dialog flex flex-col max-h-dialog-desktop overflow-hidden">
           {/* Fixed Header */}
           <div className="p-4 sm:p-5 pb-3.5 border-b border-border flex items-start justify-between shrink-0 bg-overlay">
             <div>

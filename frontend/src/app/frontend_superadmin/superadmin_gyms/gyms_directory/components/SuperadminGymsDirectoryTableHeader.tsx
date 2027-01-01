@@ -66,8 +66,8 @@ export function SuperadminGymsDirectoryTableHeader({
             </button>
           </th>
         )}
-        {isColVisible('plan') && <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-20 min-w-[72px]`}>{t('ui.column_plan')}</th>}
-        {isColVisible('status') && <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-24 min-w-[88px]`}>{t('ui.column_status')}</th>}
+        {isColVisible('plan') && <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-20 min-w-20`}>{t('ui.column_plan')}</th>}
+        {isColVisible('status') && <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-24 min-w-24`}>{t('ui.column_status')}</th>}
         {isColVisible('members') && (
           <th scope="col" aria-sort={sortState('memberCount', ['memberCount'])} className={`${STICKY_HEADER_CLASS} text-end w-22 min-w-20`}>
             <button type="button" onClick={() => handleSort('memberCount')} aria-label={t('ui.sort_member_count_aria', { order: sortOrderLabel('memberCount', ['memberCount']) })} className={`${SORT_BUTTON_CLASS} justify-end ms-auto`}>

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for POST /api/v1/admin/hr/advances enforcing UUIDv4 Idempotency-Key (Rules 12, 44, 48, 83, 103).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> CommandController -> Orchestrator -> ApiSuccess(data: null).
 
-import { BadRequestException, Body, Controller, Get, Headers, HttpStatus, Param, Patch, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpStatus, Param, Patch, Post, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -53,7 +53,15 @@ export class AdminFinanceSalaryAdvanceManagementCommandController {
   @ApiOperation({ summary: 'List pending staff salary advance requests awaiting approval' })
   async listPendingAdvances(
     @CurrentUser() actor: AuthenticatedActor | undefined,
-  ) {
+  ): Promise<{
+    success: true;
+    message: string;
+    data: Array<{
+      id: string; staffId: string; staffName: string; branchId: string;
+      amountMinor: number; currency: string; reason: string | null; status: string; createdAt: string;
+    }>;
+    requestId: string;
+  }> {
     if (!actor) throw new SalaryAdvanceUnauthenticatedException();
     return this.orchestrator.listPendingAdvances();
   }
@@ -70,7 +78,7 @@ export class AdminFinanceSalaryAdvanceManagementCommandController {
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
     @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ) {
+  ): Promise<{ success: true; message: string; data: { id: string; status: string }; requestId: string }> {
     if (!actor) throw new SalaryAdvanceUnauthenticatedException();
     const result = await this.orchestrator.decidePendingAdvance(actor, id, 'APPROVE', key ?? altKey);
     res.status(result.statusCode);
@@ -90,7 +98,7 @@ export class AdminFinanceSalaryAdvanceManagementCommandController {
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
     @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ) {
+  ): Promise<{ success: true; message: string; data: { id: string; status: string }; requestId: string }> {
     if (!actor) throw new SalaryAdvanceUnauthenticatedException();
     const result = await this.orchestrator.decidePendingAdvance(actor, id, 'REJECT', key ?? altKey);
     res.status(result.statusCode);

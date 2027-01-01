@@ -49,7 +49,7 @@ export default function AdminBillingCouponsManagementModal() {
       data-testid="admin_coupons-admin_coupons-modal-control"
     >
       <div className="absolute inset-0 bg-overlay-backdrop backdrop-blur-sm" onClick={() => void handleClose()} data-testid="admin_coupons-admin_coupons-modal-click" />
-      <div className="relative my-auto flex flex-col bg-overlay border border-border rounded-2xl shadow-dialog w-full max-w-md max-h-[90vh] overflow-hidden">
+      <div className="relative my-auto flex flex-col bg-overlay border border-border rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-mobile md:max-h-dialog-desktop overflow-hidden">
         <div className="flex shrink-0 items-center justify-between px-6 py-4 border-b border-border bg-overlay z-10">
           <h2 id="admin-coupons-dialog-title" className="text-lg font-bold text-text-primary">
             {editId ? t('coupons.admin_coupons_modal.auto_f637f1087c') : t('coupons.admin_coupons_modal.auto_1ef60f7612')}

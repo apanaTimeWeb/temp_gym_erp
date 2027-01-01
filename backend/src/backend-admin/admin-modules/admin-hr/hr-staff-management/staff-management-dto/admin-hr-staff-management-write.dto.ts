@@ -9,6 +9,7 @@ import {
   IsBoolean,
   IsEmail,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -91,4 +92,12 @@ export class UpdateStaffDto {
   @ApiPropertyOptional({ enum: StaffSalaryType }) @IsOptional() @IsEnum(StaffSalaryType) salaryType?: StaffSalaryType;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) paymentCycle?: string;
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) certifications?: string[];
+}
+
+/** Validated decision payload for PATCH /api/v1/admin/hr/staff/leaves/:id. */
+export class DecideLeaveRequestDto {
+  @ApiProperty({ enum: ['APPROVED', 'REJECTED'] })
+  @IsString()
+  @IsIn(['APPROVED', 'REJECTED'])
+  status!: 'APPROVED' | 'REJECTED';
 }

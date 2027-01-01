@@ -95,7 +95,9 @@ export function ManagerExpenseRegisterAndReportingBuildCsv(
     const fractionDigits = isZero ? 0 : isThree ? 3 : 2;
     return (Number(amountMinor ?? 0) / divisor).toFixed(fractionDigits);
   };
-  const header = ['ID', 'Title', 'Category', 'Amount (INR)', 'Currency', 'Date', 'Status'];
+  const currencies = new Set(rows.map((item) => (item.currency || 'INR').toUpperCase()));
+  const amountHeader = currencies.size === 1 ? `Amount (${[...currencies][0]})` : 'Amount (Major Units)';
+  const header = ['ID', 'Title', 'Category', amountHeader, 'Currency', 'Date', 'Status'];
   return [
     header,
     ...rows.map((item) => {

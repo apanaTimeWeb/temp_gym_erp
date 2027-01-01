@@ -77,14 +77,14 @@ function TenantHistoryDrawerContent({
 
   const content = (
     <div
-      className="fixed inset-0 z-50 overflow-hidden bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
+      className="fixed inset-0 z-30 overflow-hidden bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-tenant-title"
       ref={drawerRef}
     >
-      <div className="absolute inset-y-0 end-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-xl bg-overlay border-s border-border shadow-dialog flex flex-col motion-safe:animate-in motion-safe:slide-in-from-right duration-200">
+      <div className="absolute inset-y-0 end-0 max-w-full flex ps-10">
+        <div className="w-screen max-w-xl bg-overlay border-s border-border shadow-dialog flex flex-col motion-safe:animate-in motion-safe:slide-in-from-right motion-safe:duration-base">
           {/* Header */}
           <div className="p-6 border-b border-border bg-page flex items-start justify-between shrink-0">
             <div>

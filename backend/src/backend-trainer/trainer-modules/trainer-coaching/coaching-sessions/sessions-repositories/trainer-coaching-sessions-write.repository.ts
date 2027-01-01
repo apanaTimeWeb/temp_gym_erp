@@ -98,6 +98,15 @@ export class TrainerSessionWriteRepository {
       [id, gymId, trainerStaffId, status],
     );
     if (extractReturningRows<{ id: string }>(raw).length === 0) {
+      const exists = extractReturningRows<{ id: string }>(
+        await manager.query(
+          `SELECT "id" FROM "coaching_sessions"
+           WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "trainer_staff_id" = $3::uuid AND "deleted_at" IS NULL
+           LIMIT 1`,
+          [id, gymId, trainerStaffId],
+        ),
+      );
+      if (exists.length === 0) throw new TrainerSessionNotFoundException();
       throw new TrainerSessionInvalidStateException();
     }
   }
@@ -119,6 +128,7 @@ export class TrainerSessionWriteRepository {
            AND "deleted_at" IS NULL
            AND "status"::text = 'ACTIVE'
            AND "remaining_sessions" > 0
+           AND ("end_date" IS NULL OR "end_date" >= CURRENT_DATE)
          ORDER BY "end_date" ASC NULLS LAST, "created_at" ASC
          LIMIT 1
          FOR UPDATE`,
@@ -149,6 +159,15 @@ export class TrainerSessionWriteRepository {
       [id, gymId, trainerStaffId],
     );
     if (extractReturningRows<{ id: string }>(raw).length === 0) {
+      const exists = extractReturningRows<{ id: string }>(
+        await manager.query(
+          `SELECT "id" FROM "coaching_sessions"
+           WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "trainer_staff_id" = $3::uuid AND "deleted_at" IS NULL
+           LIMIT 1`,
+          [id, gymId, trainerStaffId],
+        ),
+      );
+      if (exists.length === 0) throw new TrainerSessionNotFoundException();
       throw new TrainerSessionInvalidStateException();
     }
   }

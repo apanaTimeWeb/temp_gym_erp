@@ -82,7 +82,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
     ];
     const windowSize = offset + input.limit;
 
-    const queryOne = async (runFn: typeof this.run) =>
+    const queryOne = async (runFn: typeof this.run): Promise<{ rows: AuditLogRawRow[]; total: number }> =>
       runFn(async (q) => {
         const countRow = extractReturningRows<{ total: number }>(
           await q(`SELECT COUNT(*)::int AS "total" FROM "audit_logs" WHERE ${baseWhere}`, filterParams),
@@ -103,7 +103,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
 
     const masterRes = await queryOne(this.run.bind(this));
     const tenantRes = this.tenantDbManager
-      ? await queryOne(this.runTenant.bind(this)).catch(() => ({ rows: [] as AuditLogRawRow[], total: 0 }))
+      ? await queryOne(this.runTenant.bind(this))
       : { rows: [] as AuditLogRawRow[], total: 0 };
 
     const merged = [...masterRes.rows, ...tenantRes.rows].sort((a, b) => {
@@ -139,7 +139,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
   }
 
   async fetchKpis(gymId: string): Promise<AuditLogKpisView> {
-    const kpiQuery = (runFn: typeof this.run) =>
+    const kpiQuery = (runFn: typeof this.run): Promise<AuditLogKpisView> =>
       runFn(async (q) => {
         const row = extractReturningRows<Record<string, unknown>>(
           await q(
@@ -179,7 +179,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
   }
 
   async listActors(gymId: string): Promise<string[]> {
-    const actorQuery = (runFn: typeof this.run) =>
+    const actorQuery = (runFn: typeof this.run): Promise<string[]> =>
       runFn(async (q) => {
         const rows = extractReturningRows<{ actor_id: string }>(
           await q(

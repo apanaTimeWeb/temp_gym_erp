@@ -90,6 +90,10 @@ export class AdminDashboardOverviewFinanceRepository {
               WHERE e."gym_id" = $1::uuid AND ($2::uuid IS NULL OR e."branch_id" = $2::uuid) AND e."deleted_at" IS NULL
                 AND e."currency" <> $6 AND e."status" = 'APPROVED'::"expenses_status_enum"
                 AND e."expense_date" BETWEEN $3::date AND $4::date)
+            OR EXISTS (SELECT 1 FROM "member_subscriptions" ms
+              WHERE ms."gym_id" = $1::uuid AND ($2::uuid IS NULL OR ms."branch_id" = $2::uuid) AND ms."deleted_at" IS NULL
+                AND ms."currency" <> $6
+                AND ms."status" IN ('PENDING'::"member_subs_status_enum", 'ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum"))
           ) AS "has_other_period_currency"
       `;
       const row = extractReturningRows<Record<string, string>>(
