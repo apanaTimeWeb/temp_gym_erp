@@ -25,15 +25,17 @@ export class SuperadminAnalyticsDashboardReadRepository {
     const dataSource = await this.masterDb.getDataSource();
     const rows: unknown = await dataSource.query(`
       SELECT
-        (SELECT "currency"
-         FROM "platform_saas_subscriptions"
-         WHERE "deleted_at" IS NULL AND "status" = 'ACTIVE'
-         GROUP BY "currency"
-         ORDER BY COUNT(*) DESC, "currency" ASC
+        (SELECT s."currency"
+         FROM "platform_saas_subscriptions" s
+         INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
+         WHERE s."deleted_at" IS NULL AND s."status" = 'ACTIVE'
+         GROUP BY s."currency"
+         ORDER BY COUNT(*) DESC, s."currency" ASC
          LIMIT 1) AS "currency",
-        (SELECT MIN("starts_at")
-         FROM "platform_saas_subscriptions"
-         WHERE "deleted_at" IS NULL) AS "earliest_start"
+        (SELECT MIN(s."starts_at")
+         FROM "platform_saas_subscriptions" s
+         INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
+         WHERE s."deleted_at" IS NULL) AS "earliest_start"
     `);
     const first = Array.isArray(rows)
       ? (rows[0] as { currency: string | null; earliest_start: Date | string | null } | undefined)
@@ -60,6 +62,7 @@ export class SuperadminAnalyticsDashboardReadRepository {
       `SELECT
          (SELECT COALESCE(SUM(${MONTHLY_NORM_SQL}), 0)::bigint::text
           FROM "platform_saas_subscriptions" s
+          INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
           LEFT JOIN "platform_saas_plans" p ON p."id" = s."plan_id"
           WHERE s."deleted_at" IS NULL
             AND s."status" = 'ACTIVE'
@@ -68,6 +71,7 @@ export class SuperadminAnalyticsDashboardReadRepository {
             AND s."expires_at" >= $2::timestamptz) AS "mrr_minor",
          (SELECT COUNT(DISTINCT s."gym_id")::int
           FROM "platform_saas_subscriptions" s
+          INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
           WHERE s."deleted_at" IS NULL
             AND s."status" = 'ACTIVE'
             AND s."currency" = $1
@@ -75,6 +79,7 @@ export class SuperadminAnalyticsDashboardReadRepository {
             AND s."expires_at" >= $2::timestamptz) AS "active_tenants",
          (SELECT COUNT(DISTINCT s."gym_id")::int
           FROM "platform_saas_subscriptions" s
+          INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
           WHERE s."deleted_at" IS NULL
             AND s."status" = 'CANCELLED'
             AND s."currency" = $1

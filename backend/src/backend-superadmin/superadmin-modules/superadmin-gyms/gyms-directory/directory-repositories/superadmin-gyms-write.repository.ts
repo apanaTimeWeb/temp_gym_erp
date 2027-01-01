@@ -6,6 +6,7 @@ import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { SuperadminGymMapper } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-mappers/superadmin-gym.mapper';
@@ -169,15 +170,99 @@ export class SuperadminGymsWriteRepository {
     return ownerUserId;
   }
 
-  /** Soft-deletes an active gym tenant row atomically (returns false when already deleted, Rule 29). */
+  /** Soft-deletes an active gym atomically and cascades revocation across active MASTER_DB children (Rule 0G, 29). */
   async softDeleteGym(manager: EntityManager, gymId: string): Promise<boolean> {
     const result = await manager
       .getRepository(PlatformGymEntity)
       .createQueryBuilder()
-      .softDelete()
+      .update(PlatformGymEntity)
+      .set({
+        deletedAt: new Date(),
+        accessStatus: 'INACTIVE' as PlatformGymEntity['accessStatus'],
+        subscriptionState: 'CANCELLED' as PlatformGymEntity['subscriptionState'],
+        updatedAt: new Date(),
+      })
       .where('id = :gymId AND deleted_at IS NULL', { gymId })
       .execute();
-    return Boolean(result.affected);
+    if (!result.affected) {
+      return false;
+    }
+
+    await manager.query(
+      `UPDATE "platform_saas_subscriptions"
+       SET "status" = 'CANCELLED'::plat_saas_sub_status_enum,
+           "auto_renew" = false,
+           "deleted_at" = now(),
+           "updated_at" = now()
+       WHERE "gym_id" = $1::uuid
+         AND "deleted_at" IS NULL
+         AND "status" IN ('TRIAL', 'ACTIVE', 'PAST_DUE')`,
+      [gymId],
+    );
+    await manager.query(
+      `UPDATE "platform_impersonation_sessions"
+       SET "ended_at" = now(), "exit_reason" = 'GYM_DELETED', "updated_at" = now()
+       WHERE "target_gym_id" = $1::uuid AND "ended_at" IS NULL`,
+      [gymId],
+    );
+    await manager.query(
+      `UPDATE "platform_integration_api_keys"
+       SET "revoked_at" = COALESCE("revoked_at", now()), "deleted_at" = now(), "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    );
+    await manager.query(
+      `UPDATE "platform_custom_domains"
+       SET "deleted_at" = now(), "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    );
+    await manager.query(
+      `UPDATE "auth_push_devices"
+       SET "deleted_at" = now(), "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gymId],
+    );
+
+    const revokedUsersRaw: unknown = await manager.query(
+      `UPDATE "auth_user_tenant_memberships"
+       SET "is_active" = false, "deleted_at" = now(), "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL
+       RETURNING "user_id"`,
+      [gymId],
+    );
+    const revokedUsers = extractReturningRows<{ user_id: string }>(revokedUsersRaw);
+
+    const userIds = Array.from(new Set(revokedUsers.map((r) => r.user_id).filter(Boolean)));
+    if (userIds.length > 0) {
+      await manager.query(
+        `UPDATE "auth_refresh_tokens"
+         SET "rotated_at" = now()
+         WHERE "rotated_at" IS NULL
+           AND "session_id" IN (
+             SELECT s."id" FROM "auth_device_sessions" s
+             WHERE s."user_id" = ANY($1::uuid[])
+               AND s."revoked_at" IS NULL
+               AND NOT EXISTS (
+                 SELECT 1 FROM "auth_user_tenant_memberships" m
+                 WHERE m."user_id" = s."user_id" AND m."is_active" = true AND m."deleted_at" IS NULL
+               )
+           )`,
+        [userIds],
+      );
+      await manager.query(
+        `UPDATE "auth_device_sessions" s
+         SET "revoked_at" = now(), "updated_at" = now()
+         WHERE s."user_id" = ANY($1::uuid[])
+           AND s."revoked_at" IS NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM "auth_user_tenant_memberships" m
+             WHERE m."user_id" = s."user_id" AND m."is_active" = true AND m."deleted_at" IS NULL
+           )`,
+        [userIds],
+      );
+    }
+    return true;
   }
 
   /** Appends an immutable record to platform_gym_lifecycle_events (Rule 39). */

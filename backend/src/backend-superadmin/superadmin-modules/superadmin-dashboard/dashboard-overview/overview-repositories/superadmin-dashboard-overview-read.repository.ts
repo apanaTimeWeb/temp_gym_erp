@@ -32,12 +32,15 @@ export class SuperadminDashboardOverviewReadRepository {
     const raw: unknown = await ds.query(
       `SELECT
          COALESCE(
-           (SELECT "currency" FROM "platform_saas_subscriptions"
-             WHERE "deleted_at" IS NULL AND "status" = 'ACTIVE'
-             GROUP BY "currency" ORDER BY COUNT(*) DESC, "currency" ASC LIMIT 1),
+           (SELECT s."currency" FROM "platform_saas_subscriptions" s
+             INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
+             WHERE s."deleted_at" IS NULL AND s."status" = 'ACTIVE'
+             GROUP BY s."currency" ORDER BY COUNT(*) DESC, s."currency" ASC LIMIT 1),
            $1
          ) AS "currency",
-         (SELECT MIN("starts_at") FROM "platform_saas_subscriptions" WHERE "deleted_at" IS NULL) AS "earliest_start",
+         (SELECT MIN(s."starts_at") FROM "platform_saas_subscriptions" s
+           INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
+           WHERE s."deleted_at" IS NULL) AS "earliest_start",
          (SELECT COUNT(*)::int FROM "platform_gyms" WHERE "deleted_at" IS NULL) AS "total_gyms",
          (SELECT COUNT(*)::int FROM "platform_gyms" WHERE "deleted_at" IS NULL AND "access_status" = 'ACTIVE' AND "subscription_state" = 'ACTIVE') AS "active_gyms",
          (SELECT COUNT(*)::int FROM "platform_gyms" WHERE "deleted_at" IS NULL AND ("access_status" = 'INACTIVE' OR "provisioning_status" = 'SUSPENDED')) AS "suspended_gyms",
@@ -88,6 +91,7 @@ export class SuperadminDashboardOverviewReadRepository {
          COALESCE(SUM(${MONTHLY_NORM_SQL}), 0)::bigint::text AS "mrr_minor",
          COUNT(DISTINCT s."gym_id")::int AS "active_paying_tenants"
        FROM "platform_saas_subscriptions" s
+       INNER JOIN "platform_gyms" g ON g."id" = s."gym_id" AND g."deleted_at" IS NULL
        LEFT JOIN "platform_saas_plans" p ON p."id" = s."plan_id"
        WHERE s."deleted_at" IS NULL
          AND s."status" = 'ACTIVE'

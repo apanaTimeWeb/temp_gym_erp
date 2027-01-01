@@ -128,7 +128,10 @@ export class AuthSessionReadRepository {
        INNER JOIN "auth_device_sessions" s ON s."id" = t."session_id" AND s."deleted_at" IS NULL
        INNER JOIN "auth_user_tenant_memberships" m
          ON m."user_id" = s."user_id" AND m."is_active" = true AND m."deleted_at" IS NULL
+       LEFT JOIN "platform_gyms" g
+         ON g."id" = m."gym_id"
        WHERE t."token_hash" = $1
+         AND (m."gym_id" IS NULL OR (g."deleted_at" IS NULL AND g."access_status" = 'ACTIVE'))
        ORDER BY m."is_primary" DESC, m."created_at" ASC
        LIMIT 1`,
       [tokenHash],
