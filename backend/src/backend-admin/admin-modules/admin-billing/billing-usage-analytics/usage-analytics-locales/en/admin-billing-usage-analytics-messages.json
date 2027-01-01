@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "billing_usage_analytics": {
+      "usageOk": "Tenant usage analytics fetched successfully.",
+      "upgradeRequested": "Plan upgrade request submitted successfully."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "submodule": "landing-contact",
+  "role": "public",
+  "domain": "public-landing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "EventPublisher",
+    "PinoLogger",
+    "RateLimitGuard",
+    "IdempotencyService"
+  ],
+  "emittedEvents": ["PUBLIC.CONTACT.SUBMITTED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

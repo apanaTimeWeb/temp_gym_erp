@@ -1,0 +1,18 @@
+{
+  "submodule": "gyms-branches-directory",
+  "role": "admin",
+  "domain": "admin-gyms",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "TenantDataSourceManagerService",
+    "PinoLogger",
+    "AuthGuard",
+    "RateLimitGuard"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

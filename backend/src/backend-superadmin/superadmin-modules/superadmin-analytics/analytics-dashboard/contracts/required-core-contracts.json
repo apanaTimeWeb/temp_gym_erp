@@ -1,0 +1,15 @@
+{
+  "submodule": "analytics-dashboard",
+  "role": "superadmin",
+  "domain": "superadmin-analytics",
+  "externalDependencyBudget": 4,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RolesGuard", "RateLimitGuard"],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_saas_subscriptions (read-only)",
+    "MASTER_DB.platform_saas_plans (read-only LEFT/INNER JOIN for billing_cycle & plan name)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

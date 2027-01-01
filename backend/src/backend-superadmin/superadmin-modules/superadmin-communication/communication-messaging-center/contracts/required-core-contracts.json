@@ -1,0 +1,24 @@
+{
+  "submodule": "communication-messaging-center",
+  "role": "superadmin",
+  "domain": "superadmin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard",
+    "IdempotencyService",
+    "UnitOfWorkService"
+  ],
+  "ownedTables": ["MASTER_DB.platform_messages"],
+  "emittedEvents": ["SUPERADMIN.MESSAGE.QUEUED"],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only tenant picker & internal server-side contact resolution)",
+    "MASTER_DB.events_outbox (durable transactional event insert)",
+    "MASTER_DB.audit_logs (immutable audit insert)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "security_audit_logs_explorer": {
+      "listOk": "Audit logs fetched successfully.",
+      "detailOk": "Audit log detail fetched successfully.",
+      "kpisOk": "Audit log KPIs fetched successfully.",
+      "actorsOk": "Audit log actors fetched successfully."
+    }
+  }
+}

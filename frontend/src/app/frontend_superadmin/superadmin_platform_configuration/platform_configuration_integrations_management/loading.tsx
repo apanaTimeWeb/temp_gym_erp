@@ -1,0 +1,6 @@
+// RESPONSIBILITY: Delegates route loading state to the localized Suspense skeleton.
+import SuperadminPlatformConfigurationIntegrationsManagementPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/components/SuperadminPlatformConfigurationIntegrationsManagementPageSuspenseSkeleton';
+
+export default function Loading() {
+  return <SuperadminPlatformConfigurationIntegrationsManagementPageSuspenseSkeleton />;
+}

@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "notifications": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Notification not found.",
+      "invalidPayload": "Notification query validation failed.",
+      "conflict": "Notification persistence conflict occurred."
+    }
+  }
+}

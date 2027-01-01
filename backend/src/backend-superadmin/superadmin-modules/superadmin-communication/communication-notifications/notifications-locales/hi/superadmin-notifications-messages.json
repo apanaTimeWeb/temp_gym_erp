@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "notifications": {
+      "notificationsLoaded": "सूचनाएँ लोड की गईं।",
+      "notificationMarkedRead": "सूचना को पढ़ा हुआ चिह्नित किया गया।",
+      "notificationsMarkedRead": "सभी अपठित सूचनाओं को पढ़ा हुआ चिह्नित किया गया।"
+    }
+  }
+}

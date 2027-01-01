@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "unauthenticated": "Authentication is required.",
+    "notFound": "Expense record was not found.",
+    "duplicateReference": "An expense with this reference/bill number already exists.",
+    "invalidDateRange": "Provide valid startDate and endDate where startDate is not after endDate.",
+    "invalidPaymentMode": "Payment mode is not supported.",
+    "invalidReceiptUrl": "Receipt URL must use http:// or https://.",
+    "emptyUpdate": "Provide at least one field to update.",
+    "constraintViolation": "Expense payload violated a database constraint.",
+    "queryFailed": "Unable to load expense data right now."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "billing_subscription_payment_methods": {
+      "unauthenticated": "Authentication required to manage payment methods.",
+      "invalidId": "Payment method identifier must be a valid UUID.",
+      "notFound": "Payment method was not found for this gym.",
+      "cannotRemoveDefault": "Choose another default payment method before removing this one.",
+      "defaultConflict": "Another default payment method change conflicted; please retry.",
+      "queryFailed": "Unable to load payment methods at this time.",
+      "mutationFailed": "Unable to update payment method at this time."
+    }
+  }
+}

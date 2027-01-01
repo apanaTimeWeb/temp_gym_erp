@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "unauthenticated": "Authentication is required.",
+    "accountNotFound": "Manager profile account was not found.",
+    "invalidName": "Full name must contain at least 2 valid characters.",
+    "invalidPhone": "Phone number must contain between 7 and 20 valid characters.",
+    "invalidCurrentPassword": "Current password is incorrect.",
+    "passwordMismatch": "New password and confirmation do not match.",
+    "passwordUnchanged": "New password must be different from your current password.",
+    "queryFailed": "Unable to load manager profile right now."
+  }
+}

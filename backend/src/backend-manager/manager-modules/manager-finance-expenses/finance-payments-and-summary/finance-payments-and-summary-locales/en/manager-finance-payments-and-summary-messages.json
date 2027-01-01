@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "paymentsFetched": "Payments fetched successfully.",
+    "memberPaymentsFetched": "Member payments fetched successfully.",
+    "summaryFetched": "Finance summary fetched successfully.",
+    "exportPrepared": "Payments export prepared successfully."
+  }
+}

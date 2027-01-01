@@ -1,49 +1,14 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Local QA runs, screenshots, verification evidence & bug registries
+qa_phase1/
+qa_phase2/
+qa_phase3/
+qa_phase4/
+qa_forensic/
+qa/
 
-# dependencies
-node_modules/
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+# Logs & OS/temp artifacts
+*.log
+*.tmp
+*.bak
 .DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-# .env* (removed to allow tracking)
-!.env
-!.env.*
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# playwright
-/playwright-report/
-/test-results/
-/playwright_E2E/**/playwright-report/
-/playwright_E2E/**/test-results/
-/playwright_E2E/**/storageState.json
+Thumbs.db

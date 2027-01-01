@@ -1,0 +1,25 @@
+{
+  "module": "notifications-inbox",
+  "role": "manager",
+  "domain": "manager-communications",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 5,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "ownedTables": [],
+  "sharedOwnerTable": "TENANT_DB.notifications (owner: admin-communication/communication-notifications-center)",
+  "readOnlySameDbReferences": [
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [
+    "COMM.NOTIFICATION.READ",
+    "COMM.NOTIFICATION.READ_ALL",
+    "COMM.NOTIFICATION.DELETED"
+  ],
+  "siblingModuleImports": []
+}

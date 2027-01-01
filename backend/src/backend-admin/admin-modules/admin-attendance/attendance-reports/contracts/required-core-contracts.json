@@ -1,0 +1,15 @@
+{
+  "submodule": "attendance-reports",
+  "role": "admin",
+  "domain": "admin-attendance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

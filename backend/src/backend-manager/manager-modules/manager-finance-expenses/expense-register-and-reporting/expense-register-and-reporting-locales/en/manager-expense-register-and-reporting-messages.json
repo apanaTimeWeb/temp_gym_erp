@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "listFetched": "Expenses fetched successfully.",
+    "oneFetched": "Expense fetched successfully.",
+    "statsFetched": "Expense stats fetched successfully.",
+    "created": "Expense created successfully.",
+    "updated": "Expense updated successfully.",
+    "deleted": "Expense deleted successfully."
+  }
+}

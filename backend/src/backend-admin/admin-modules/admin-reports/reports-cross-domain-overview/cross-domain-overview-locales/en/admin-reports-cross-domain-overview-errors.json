@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "reports_cross_domain_overview": {
+      "unauthenticated": "Authentication required to access cross-domain reports overview.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load cross-domain overview at this time."
+    }
+  }
+}

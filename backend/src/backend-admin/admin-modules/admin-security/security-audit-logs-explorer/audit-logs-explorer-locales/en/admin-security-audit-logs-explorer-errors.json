@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "security_audit_logs_explorer": {
+      "unauthenticated": "Authentication required to access audit logs.",
+      "invalidRange": "Valid date range (YYYY-MM-DD, from <= to, max 366 days) is required.",
+      "invalidId": "Valid UUIDv4 audit log identifier is required.",
+      "notFound": "Audit log record was not found for this gym.",
+      "queryFailed": "Unable to load audit logs at this time."
+    }
+  }
+}

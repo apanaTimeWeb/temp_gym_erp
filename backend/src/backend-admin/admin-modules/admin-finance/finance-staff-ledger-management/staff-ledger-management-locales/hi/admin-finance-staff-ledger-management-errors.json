@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "finance_staff_ledger_management": {
+      "unauthenticated": "Staff financial ledger dekhne ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Identifier ek manya UUID hona chahiye.",
+      "staffNotFound": "Is gym ke liye staff sadasya nahi mila.",
+      "branchNotFound": "Is gym ke liye branch nahi mili.",
+      "queryFailed": "Is samay staff financial ledger load karne mein asamarth."
+    }
+  }
+}

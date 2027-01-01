@@ -1,0 +1,11 @@
+{
+  "module": "system-ops-overview",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 3,
+  "slots": ["MasterDataSourceProvider", "RedisClientService", "TenantContextService"],
+  "events": [],
+  "tablesOwned": [],
+  "readOnlyForeignTables": ["events_outbox", "platform_backups", "platform_tenant_migration_runs"]
+}

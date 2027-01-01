@@ -1,0 +1,14 @@
+{
+  "messages": {
+    "attendance_dashboard": {
+      "recordsLoaded": "Attendance records safaltapoorvak load ho gaye.",
+      "summaryLoaded": "Attendance summary safaltapoorvak load ho gayi.",
+      "trendLoaded": "Attendance trend safaltapoorvak load ho gaya.",
+      "branchesLoaded": "Branch references safaltapoorvak load ho gaye.",
+      "staffRecordsLoaded": "Staff attendance records safaltapoorvak load ho gaye.",
+      "staffOptionsLoaded": "Staff roster options safaltapoorvak load ho gaye.",
+      "staffRecordCreated": "Manual staff attendance safaltapoorvak darj hui.",
+      "staffRecordUpdated": "Staff attendance punch safaltapoorvak update hua."
+    }
+  }
+}

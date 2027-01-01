@@ -1,0 +1,14 @@
+{
+  "submodule": "store-order-management",
+  "role": "manager",
+  "domain": "manager-sales-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

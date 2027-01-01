@@ -1,0 +1,27 @@
+{
+  "module": "communications-churn-recovery",
+  "role": "manager",
+  "domain": "manager-communications",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 5,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "ownedTables": [
+    "TENANT_DB.win_back_outreach"
+  ],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.members",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.membership_plans",
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [
+    "COMM.CHURN_RECOVERY.WIN_BACK_REQUESTED"
+  ],
+  "siblingModuleImports": []
+}

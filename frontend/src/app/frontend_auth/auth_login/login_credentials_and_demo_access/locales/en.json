@@ -1,0 +1,97 @@
+{
+  "AUTH_LOGIN": {
+    "LOADING_SCREEN": "Loading Login",
+    "BACK_TO_HOME": "Back to home",
+    "BACK_TO_HOME_ARIA": "Back to landing page",
+    "BRAND": "GymSmart",
+    "BRAND_TAGLINE": "Built for ambition",
+    "TITLE": "Run your gym.",
+    "SUBTITLE": "Not spreadsheets.",
+    "HERO_DESCRIPTION": "One workspace for your members, your team, and your next chapter.",
+    "SECURE_BADGE": "System Online & Secure",
+    "FORM_EYEBROW": "Your workspace awaits",
+    "FORM_TITLE": "Welcome back.",
+    "FORM_SUBTITLE": "Sign in to your GymSmart account",
+    "FORM_EMAIL_LABEL": "Email address",
+    "FORM_EMAIL_PLACEHOLDER": "you@yourgym.com",
+    "FORM_PASSWORD_LABEL": "Password",
+    "FORM_PASSWORD_PLACEHOLDER": "••••••••",
+    "FORM_SUBMIT": "Sign in",
+    "FORM_SUBMITTING": "Signing in…",
+    "REMEMBER_ME": "Remember me",
+    "FORGOT_PASSWORD": "Forgot password?",
+    "FORGOT_PASSWORD_HELP": "Contact your gym administrator to reset your credentials.",
+    "FOOTER": "GymSmart ERP · Secure access",
+    "OFFLINE": "Connection unavailable. Check your internet connection and try again.",
+    "QUICK_DEMOS": "Explore a demo",
+    "DEMO_CAPTION": "Explore GymSmart with a sample workspace.",
+    "SHOW_PASSWORD": "Show password",
+    "HIDE_PASSWORD": "Hide password",
+    "HERO_STATS": {
+      "GYMS_MANAGED": "Gyms managed",
+      "ACTIVE_MEMBERS": "Active members",
+      "UPTIME_SLA": "Uptime SLA"
+    },
+    "HERO_FEATURES": {
+      "MEMBERS_PLANS": "Memberships & plans",
+      "ATTENDANCE_BIOMETRIC": "Attendance & access",
+      "FINANCE_HR_PAYROLL": "Finance & payroll",
+      "WHATSAPP_EMAIL": "WhatsApp & email"
+    },
+    "DEMO": {
+      "SUPERADMIN": "Superadmin",
+      "ADMIN": "Admin",
+      "MANAGER": "Manager",
+      "TRAINER": "Trainer"
+    },
+    "SKIP_TO_SIGN_IN": "Skip to sign in",
+    "BRAND_HOME_ARIA": "GymSmart home",
+    "BRAND_ERP_SUFFIX": "360 ERP",
+    "GYMSMART_SIGN_IN_TITLE": "Sign in",
+    "GYMSMART_SIGN_IN_SUBTITLE": "Enter your account email and password.",
+    "GYMSMART_HEADLINE_PRIMARY": "Gym operations.",
+    "GYMSMART_HEADLINE_SECONDARY": "One workspace.",
+    "GYMSMART_DESCRIPTION": "For gym owners, operations teams, trainers and platform staff.",
+    "GYMSMART_NEED_HELP": "Need help accessing your account? Contact your administrator.",
+    "QUICK_ACCESS_ARIA": "Quick access for local development",
+    "QUICK_ACCESS_LABEL": "Quick access",
+    "QUICK_ACCESS_DEV_BADGE": "· Development only",
+    "QUICK_ACCESS_MISSING_CREDS": "Local test credentials for this role are not configured.",
+    "VALIDATION": {
+      "EMAIL_REQUIRED": "Enter your email address.",
+      "EMAIL_INVALID": "Please enter a valid email address",
+      "PASSWORD_REQUIRED": "Enter your password.",
+      "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters"
+    },
+    "ERRORS": {
+      "INVALID_REQUEST": "Invalid login request.",
+      "INVALID_INPUT": "Please correct the highlighted fields.",
+      "INVALID_CREDENTIALS": "Invalid email or password.",
+      "ACCOUNT_INACTIVE": "This account is inactive or has no active workspace access.",
+      "ACCOUNT_LOCKED": "Too many failed login attempts. Account is temporarily locked.",
+      "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+      "IDEMPOTENCY_REQUIRED": "This authentication request could not be completed safely. Please try again.",
+      "IDEMPOTENCY_CONFLICT": "This authentication request was already used for a different action.",
+      "DEMO_DISABLED": "Development demo login is disabled.",
+      "DEMO_INVALID_ROLE": "The selected demo role is not available.",
+      "UPSTREAM_UNAVAILABLE": "Authentication service is temporarily unavailable. Please try again.",
+      "UNAVAILABLE": "We could not sign you in. Please try again."
+    },
+    "CLIENT_ERROR": {
+      "TITLE": "Login Component Failed",
+      "DESCRIPTION": "The login screen could not be rendered safely. Retry to load it again.",
+      "RETRY": "Try Again"
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Login Is Temporarily Unavailable",
+      "DESCRIPTION": "The login route encountered an unexpected error. Retry to continue.",
+      "RETRY": "Try Again"
+    },
+    "DEMO_LOADING": "Loading demo…",
+    "NOT_FOUND": {
+      "TITLE": "Login Page Not Found",
+      "DESCRIPTION": "The requested Login page is not available. Return to the home page to continue.",
+      "BACK_TO_HOME": "Back to Home"
+    }
+  }
+}

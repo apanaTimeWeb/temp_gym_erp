@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "gyms_directory": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Gym tenant was not found.",
+      "duplicateIdentifier": "Gym slug or database name already exists.",
+      "invalidTransition": "Invalid provisioning status transition.",
+      "invalidDbName": "Invalid tenant database identifier.",
+      "adminNotFound": "No active admin user found for this gym.",
+      "impersonationExpired": "This ghost-login impersonation session has already ended or expired."
+    }
+  }
+}

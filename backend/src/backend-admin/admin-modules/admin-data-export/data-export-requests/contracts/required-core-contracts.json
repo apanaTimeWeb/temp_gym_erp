@@ -1,0 +1,18 @@
+{
+  "submodule": "data-export-requests",
+  "role": "admin",
+  "domain": "admin-data-export",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "emittedEvents": [
+    "EXPORT.DATA.REQUESTED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

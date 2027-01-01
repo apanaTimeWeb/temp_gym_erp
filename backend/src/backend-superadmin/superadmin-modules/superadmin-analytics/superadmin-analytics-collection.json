@@ -1,0 +1,43 @@
+{
+  "info": {
+    "name": "Superadmin Analytics — analytics-dashboard",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Revenue Analytics (This Month)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/analytics?timeRange=this_month"
+      }
+    },
+    {
+      "name": "Get Revenue Analytics (Custom Range)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/analytics?timeRange=custom&customStart=2026-01-01&customEnd=2026-12-31"
+      }
+    },
+    {
+      "name": "Get Cancellations Report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/reports/cancellations?preset=THIS_MONTH"
+      }
+    },
+    {
+      "name": "Get Revenue Report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/reports/revenue?preset=THIS_MONTH"
+      }
+    },
+    {
+      "name": "Get Tenant Health Report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/reports/health?preset=THIS_MONTH"
+      }
+    }
+  ]
+}

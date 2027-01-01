@@ -1,0 +1,21 @@
+{
+  "submodule": "communications-automations",
+  "role": "manager",
+  "domain": "manager-communications",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "COMM.AUTOMATION.CREATED",
+    "COMM.AUTOMATION.UPDATED",
+    "COMM.AUTOMATION.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

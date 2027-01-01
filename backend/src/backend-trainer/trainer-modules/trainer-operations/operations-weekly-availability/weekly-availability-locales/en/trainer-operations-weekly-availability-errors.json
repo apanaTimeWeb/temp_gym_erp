@@ -1,0 +1,6 @@
+{
+  "TRAINER_AVAILABILITY.AUTH.REQUIRED": "Authentication is required to manage weekly availability.",
+  "TRAINER_AVAILABILITY.AUTH.STAFF_PROFILE_MISSING": "No active trainer staff profile is linked to this account.",
+  "TRAINER_AVAILABILITY.FIELD.INVALID_DAYS": "Provide exactly 7 unique entries covering Monday through Sunday.",
+  "TRAINER_AVAILABILITY.FIELD.INVALID_TIME_RANGE": "For available days, endTime must be strictly later than startTime."
+}

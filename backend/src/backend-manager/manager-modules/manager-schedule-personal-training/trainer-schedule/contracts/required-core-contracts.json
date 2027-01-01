@@ -1,0 +1,21 @@
+{
+  "submodule": "trainer-schedule",
+  "role": "manager",
+  "domain": "manager-schedule-personal-training",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "SCHEDULE.SHIFT.CREATED",
+    "SCHEDULE.SHIFT.UPDATED",
+    "SCHEDULE.SHIFT.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

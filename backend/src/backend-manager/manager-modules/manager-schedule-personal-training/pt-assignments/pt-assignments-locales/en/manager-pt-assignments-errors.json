@@ -1,0 +1,14 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid PT identifier.",
+  "not_found": "PT assignment not found.",
+  "member_not_found": "Member not found in this branch.",
+  "member_blacklisted": "Blacklisted members cannot be assigned PT packages.",
+  "trainer_not_found": "Trainer not found in this branch.",
+  "trainer_inactive": "Only active trainers can receive new PT assignments.",
+  "package_not_found": "PT package not found in this branch.",
+  "not_active": "Only active PT assignments can complete sessions.",
+  "no_sessions_remaining": "No remaining sessions left on this PT assignment.",
+  "query_failed": "Unable to load PT data at this time.",
+  "mutation_failed": "Unable to process PT action at this time."
+}

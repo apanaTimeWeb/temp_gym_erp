@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "members_blacklist_management": {
+      "listLoaded": "Blacklist suchi safaltapoorvak load ho gayi.",
+      "kpisLoaded": "Blacklist KPIs safaltapoorvak load ho gaye.",
+      "added": "Sadasya blacklist mein joda gaya.",
+      "removed": "Sadasya blacklist se hataya gaya.",
+      "toggled": "Blacklist sthiti update ho gayi.",
+      "propagated": "Blacklist sabhi shaakhaon par laagu ho gaya."
+    }
+  }
+}

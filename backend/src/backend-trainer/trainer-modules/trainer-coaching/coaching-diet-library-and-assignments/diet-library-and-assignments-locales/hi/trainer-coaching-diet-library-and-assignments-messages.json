@@ -1,0 +1,8 @@
+{
+  "TRAINER_DIET_PLANS.LIST_LOADED": "डाइट प्लान सफलतापूर्वक लोड हो गए।",
+  "TRAINER_DIET_PLANS.ASSIGNED_MEMBERS_LOADED": "असाइन किए गए सदस्य सफलतापूर्वक लोड हो गए।",
+  "TRAINER_DIET_PLANS.CREATED": "डाइट प्लान सफलतापूर्वक बना दिया गया।",
+  "TRAINER_DIET_PLANS.UPDATED": "डाइट प्लान सफलतापूर्वक अपडेट हो गया।",
+  "TRAINER_DIET_PLANS.DELETION_REQUESTED": "हटाने का अनुरोध सबमिट हो गया।",
+  "TRAINER_DIET_PLANS.ASSIGNED": "डाइट प्लान सफलतापूर्वक असाइन हो गया।"
+}

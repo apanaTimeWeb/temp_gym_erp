@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "sales_overview": {
+      "overviewFetched": "सेल्स ओवरव्यू सफलतापूर्वक लोड हुआ।",
+      "referralsFetched": "रेफ़रल स्रोत राजस्व सफलतापूर्वक लोड हुआ।"
+    }
+  }
+}

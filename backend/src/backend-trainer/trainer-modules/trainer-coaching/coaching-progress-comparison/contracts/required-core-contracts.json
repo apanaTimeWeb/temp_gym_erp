@@ -1,0 +1,24 @@
+{
+  "submodule": "coaching-progress-comparison",
+  "role": "trainer",
+  "domain": "trainer-coaching",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 2,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.member_progress_logs",
+    "TENANT_DB.staff",
+    "TENANT_DB.members",
+    "TENANT_DB.pt_assignments"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

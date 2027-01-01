@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "owner": "admin/admin-gyms/gyms-branches-directory",
+  "cases": [
+    {
+      "caseId": "TC-GBD-001",
+      "inventoryRefs": ["INV-GBD-001"],
+      "requiredMode": "REAL_INTEGRATED",
+      "testFile": "test-admin-gyms-branches-directory-selenium.py",
+      "nodeId": "test-admin-gyms-branches-directory-selenium.py::test_branches_directory_search_and_detail_drawer_flow",
+      "status": "NOT_RUN",
+      "deferReason": "DEFERRED_TO_HOST_RUNTIME: Requires running Next.js, NestJS, isolated test DB, ChromeDriver."
+    },
+    {
+      "caseId": "TC-GBD-002",
+      "inventoryRefs": ["INV-GBD-004", "INV-GBD-005", "INV-GBD-006"],
+      "requiredMode": "REAL_INTEGRATED",
+      "testFile": "test-admin-gyms-branches-directory-selenium.py",
+      "nodeId": "test-admin-gyms-branches-directory-selenium.py::test_branches_directory_search_and_detail_drawer_flow",
+      "status": "NOT_RUN",
+      "deferReason": "DEFERRED_TO_HOST_RUNTIME: Requires running Next.js, NestJS, isolated test DB, ChromeDriver."
+    },
+    {
+      "caseId": "TC-GBD-003",
+      "inventoryRefs": ["INV-GBD-007"],
+      "requiredMode": "UI_BEHAVIOR",
+      "testFile": null,
+      "nodeId": null,
+      "status": "NOT_RUN",
+      "deferReason": "BLOCKED_BY_MISSING_TESTID: FCR-004 required on Health Alerts and Compare links."
+    }
+  ]
+}

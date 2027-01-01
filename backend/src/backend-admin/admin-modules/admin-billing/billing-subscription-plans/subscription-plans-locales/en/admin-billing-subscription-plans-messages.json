@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "billing_subscription_plans": {
+      "listOk": "Subscription plans fetched successfully.",
+      "upgradeRequested": "Plan upgrade request submitted successfully."
+    }
+  }
+}

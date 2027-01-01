@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "gyms_comparison": {
+      "unauthenticated": "ब्रांच तुलना देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य तिथि सीमा (startDate <= endDate, custom रेंज के लिए अधिकतम 366 दिन) आवश्यक है।",
+      "queryFailed": "इस समय ब्रांच तुलना मेट्रिक्स लोड नहीं किए जा सके।"
+    }
+  }
+}

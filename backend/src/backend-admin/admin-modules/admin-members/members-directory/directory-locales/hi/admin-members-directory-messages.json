@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "members_directory": {
+      "listLoaded": "Sadasya directory safaltapoorvak load ho gayi.",
+      "summaryLoaded": "Sadasya saaransh safaltapoorvak load ho gaya.",
+      "detailLoaded": "Sadasya vivaran safaltapoorvak load ho gaya.",
+      "exportReady": "Sadasya CSV export taiyaar hai."
+    }
+  }
+}

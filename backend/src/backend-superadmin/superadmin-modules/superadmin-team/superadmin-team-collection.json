@@ -1,0 +1,15 @@
+{
+  "info": {
+    "name": "Gym ERP — superadmin-team",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Wave 2A superadmin-team endpoints matching frontend_superadmin url_config.ts"
+  },
+  "item": [
+    { "name": "Get Team Overview", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/superadmin/team" } },
+    { "name": "Update Alert Preferences", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/v1/superadmin/team/alerts", "body": { "mode": "raw", "raw": "{\n  \"preferences\": [{ \"name\": \"High API Error Rate\", \"enabled\": true }]\n}" } } }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" }
+  ]
+}

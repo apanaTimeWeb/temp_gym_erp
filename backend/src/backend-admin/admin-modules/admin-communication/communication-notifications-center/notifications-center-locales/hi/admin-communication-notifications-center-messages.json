@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "communication_notifications_center": {
+      "listFetched": "सूचनाएँ सफलतापूर्वक लोड हुईं।",
+      "markedRead": "सूचना को पढ़ा हुआ चिह्नित किया गया।",
+      "allMarkedRead": "सभी सूचनाओं को पढ़ा हुआ चिह्नित किया गया।"
+    }
+  }
+}

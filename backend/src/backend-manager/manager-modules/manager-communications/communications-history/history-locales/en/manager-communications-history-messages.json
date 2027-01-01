@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "comm_history": {
+      "campaigns_fetched": "Campaign history fetched successfully.",
+      "kpis_fetched": "Communication KPIs fetched successfully."
+    }
+  }
+}

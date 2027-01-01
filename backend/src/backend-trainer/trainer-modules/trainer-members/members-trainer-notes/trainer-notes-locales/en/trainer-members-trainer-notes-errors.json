@@ -1,0 +1,7 @@
+{
+  "unauthenticated": "Authentication is required to access trainer notes.",
+  "trainerNotFound": "Active trainer staff profile was not found for this workspace.",
+  "memberNotFound": "Assigned member was not found for this trainer.",
+  "noteNotFound": "Trainer note not found for this member.",
+  "invalidNote": "Note text must not be empty."
+}

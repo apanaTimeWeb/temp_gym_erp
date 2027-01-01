@@ -1,0 +1,6 @@
+{
+  "TRAINER_COMPARISON.AUTH.REQUIRED": "Authentication is required to compare member progress.",
+  "TRAINER_COMPARISON.AUTH.STAFF_PROFILE_MISSING": "No active trainer staff profile is linked to this account.",
+  "TRAINER_COMPARISON.MEMBER.NOT_ASSIGNED": "One or more selected members are not assigned to this trainer.",
+  "TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS": "Provide between 1 and 10 valid member UUIDs."
+}

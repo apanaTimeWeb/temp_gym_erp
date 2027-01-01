@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "billing_subscription_plans": {
+      "unauthenticated": "Authentication required to access subscription plans.",
+      "invalidId": "Plan identifier must be a valid UUID.",
+      "notFound": "Requested subscription plan was not found or is inactive.",
+      "alreadyCurrent": "Your gym is already subscribed to this plan.",
+      "upgradeAlreadyPending": "A plan upgrade request is already pending for your gym.",
+      "queryFailed": "Unable to load subscription plans at this time.",
+      "mutationFailed": "Unable to submit plan upgrade request at this time."
+    }
+  }
+}

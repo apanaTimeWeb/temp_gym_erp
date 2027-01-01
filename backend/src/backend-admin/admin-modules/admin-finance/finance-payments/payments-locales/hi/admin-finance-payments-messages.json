@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "finance_payments": {
+      "listLoaded": "Payments safaltapoorvak load ho gaye.",
+      "memberPaymentsLoaded": "Member payments safaltapoorvak load ho gaye."
+    }
+  }
+}

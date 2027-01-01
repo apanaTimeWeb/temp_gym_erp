@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "finance_profit_and_loss_report": {
+      "reportOk": "Profit and loss report fetched successfully.",
+      "branchesOk": "Profit and loss report branch references fetched successfully."
+    }
+  }
+}

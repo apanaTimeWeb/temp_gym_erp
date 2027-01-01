@@ -1,0 +1,14 @@
+{
+  "unauthenticated": "Pramanikaran avashyak hai.",
+  "invalid_id": "Attendance ID amanya hai.",
+  "invalid_date": "Attendance tareekh ya range amanya hai.",
+  "invalid_time": "Check-in samay format amanya hai.",
+  "invalid_subject": "MEMBER ke liye memberId ya STAFF ke liye staffId dein.",
+  "not_found": "Attendance record nahi mila.",
+  "subject_not_found": "Member ya staff record nahi mila.",
+  "duplicate": "Is tareekh ki attendance pehle se darj hai.",
+  "already_checked_out": "Is record ka check-out pehle hi ho chuka hai.",
+  "not_checked_in": "Absent ya leave record ka check-out nahi ho sakta.",
+  "query_failed": "Attendance data laane mein samasya aayi.",
+  "mutation_failed": "Attendance save karne mein samasya aayi."
+}

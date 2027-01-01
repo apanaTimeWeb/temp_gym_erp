@@ -1,0 +1,17 @@
+{
+  "submodule": "audit-compliance-dashboard",
+  "role": "superadmin",
+  "domain": "superadmin-audit-compliance",
+  "externalDependencyBudget": 4,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RolesGuard", "RateLimitGuard"],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only)",
+    "MASTER_DB.platform_saas_subscriptions (read-only expiry lookahead)",
+    "MASTER_DB.platform_custom_domains (read-only pending/failed verification count)",
+    "MASTER_DB.platform_settings (read-only default_tax_rate JSON)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

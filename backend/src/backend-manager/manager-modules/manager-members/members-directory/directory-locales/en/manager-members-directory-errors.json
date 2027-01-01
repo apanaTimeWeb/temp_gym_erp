@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "unauthenticated": "Authentication is required.",
+    "memberNotFound": "Member was not found.",
+    "planNotFound": "Selected membership plan was not found.",
+    "dietNotFound": "Selected diet plan was not found.",
+    "workoutNotFound": "Selected workout plan was not found.",
+    "duplicateMember": "A member with this phone, email, or code already exists.",
+    "invalidDateRange": "expiryFrom must not be after expiryTo.",
+    "emptyUpdate": "Provide at least one field to update.",
+    "constraintViolation": "Member data violated a database constraint.",
+    "queryFailed": "Unable to load member data right now."
+  }
+}

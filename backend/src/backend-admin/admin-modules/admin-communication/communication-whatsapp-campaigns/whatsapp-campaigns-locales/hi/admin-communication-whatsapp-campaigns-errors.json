@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "communication_whatsapp_campaigns": {
+      "unauthenticated": "व्हाट्सऐप कैंपेन देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidId": "ब्रांच पहचानकर्ता एक मान्य UUID होना चाहिए।",
+      "invalidAudience": "ऑडियंस पहचानकर्ता PENDING_FEES, EXPIRING_SOON या ALL_ACTIVE होना चाहिए।",
+      "branchNotFound": "इस जिम के लिए अनुरोधित ब्रांच नहीं मिली।",
+      "queryFailed": "इस समय कैंपेन डेटा लोड नहीं हो सका।"
+    }
+  }
+}

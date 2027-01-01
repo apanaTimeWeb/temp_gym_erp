@@ -1,0 +1,8 @@
+{
+  "TRAINER_WORKOUT_PLANS.LIST_LOADED": "वर्कआउट प्लान सफलतापूर्वक लोड हो गए।",
+  "TRAINER_WORKOUT_PLANS.ASSIGNED_MEMBERS_LOADED": "आवंटित सदस्य सफलतापूर्वक लोड हो गए।",
+  "TRAINER_WORKOUT_PLANS.CREATED": "वर्कआउट प्लान सफलतापूर्वक बना दिया गया।",
+  "TRAINER_WORKOUT_PLANS.UPDATED": "वर्कआउट प्लान सफलतापूर्वक अपडेट हो गया।",
+  "TRAINER_WORKOUT_PLANS.ASSIGNED": "वर्कआउट प्लान सफलतापूर्वक आवंटित हो गया।",
+  "TRAINER_WORKOUT_PLANS.DELETED": "वर्कआउट प्लान सफलतापूर्वक हटा दिया गया।"
+}

@@ -1,0 +1,14 @@
+{
+  "messages": {
+    "attendance_dashboard": {
+      "recordsLoaded": "Attendance records loaded successfully.",
+      "summaryLoaded": "Attendance summary loaded successfully.",
+      "trendLoaded": "Attendance trend loaded successfully.",
+      "branchesLoaded": "Branch references loaded successfully.",
+      "staffRecordsLoaded": "Staff attendance records loaded successfully.",
+      "staffOptionsLoaded": "Staff reference options loaded successfully.",
+      "staffRecordCreated": "Manual staff attendance recorded successfully.",
+      "staffRecordUpdated": "Staff attendance punch updated successfully."
+    }
+  }
+}

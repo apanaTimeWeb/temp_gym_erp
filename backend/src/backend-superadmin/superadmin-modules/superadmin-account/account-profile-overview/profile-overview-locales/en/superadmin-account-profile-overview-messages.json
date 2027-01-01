@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "account_profile_overview": {
+      "notFound": "Superadmin profile could not be found.",
+      "invalidName": "Name must contain at least 2 printable characters.",
+      "invalidPhone": "Enter a phone number containing 10 to 15 digits."
+    }
+  },
+  "messages": {
+    "account_profile_overview": {
+      "profileUpdated": "Profile updated",
+      "exportStarted": "Export started. You will receive an email with a secure download link within a few minutes."
+    }
+  }
+}

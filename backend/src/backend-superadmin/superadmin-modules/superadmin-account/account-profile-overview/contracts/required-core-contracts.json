@@ -1,0 +1,19 @@
+{
+  "submodule": "account-profile-overview",
+  "role": "superadmin",
+  "domain": "superadmin-account",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "EventPublisher",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": ["SUPERADMIN.ACCOUNT_PROFILE.UPDATED", "SUPERADMIN.ACCOUNT_EXPORT.REQUESTED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

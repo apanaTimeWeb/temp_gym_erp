@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "hr_staff_management": {
+      "listLoaded": "Staff directory loaded successfully.",
+      "detailLoaded": "Staff details loaded successfully.",
+      "created": "Staff member created successfully.",
+      "updated": "Staff member updated successfully.",
+      "deleted": "Staff member removed successfully.",
+      "bulkDeactivated": "Staff deactivated successfully."
+    }
+  }
+}

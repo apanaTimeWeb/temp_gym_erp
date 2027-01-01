@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "sales_membership_growth_report": {
+      "reportOk": "Membership growth report fetched successfully.",
+      "branchesOk": "Membership growth branch references fetched successfully."
+    }
+  }
+}

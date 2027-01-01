@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "finance_payroll_management": {
+      "unauthenticated": "Payrolls prabandhan ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Identifier ek manya UUID hona chahiye.",
+      "invalidMonth": "Month YYYY-MM praroop mein hona chahiye.",
+      "invalidCurrency": "Currency 3 akshar ka uppercase ISO-4217 code hona chahiye.",
+      "invalidAmount": "Paid rashi kul payroll rashi se adhik nahi ho sakti.",
+      "staffMismatch": "Maujooda payroll par staff sadasya badla nahi ja sakta.",
+      "reversalRequired": "Paid rashi seedhe kam nahi ki ja sakti; compensating reversal post karein.",
+      "staffNotFound": "Is gym ke liye sakriya staff sadasya nahi mila.",
+      "branchNotFound": "Is gym ke liye branch nahi mili.",
+      "recordNotFound": "Is gym ke liye payroll record nahi mila.",
+      "duplicateRun": "Is staff sadasya aur maah ke liye payroll pehle se maujood hai.",
+      "queryFailed": "Is samay payrolls load karne mein asamarth.",
+      "mutationFailed": "Is samay payroll save karne mein asamarth."
+    }
+  }
+}

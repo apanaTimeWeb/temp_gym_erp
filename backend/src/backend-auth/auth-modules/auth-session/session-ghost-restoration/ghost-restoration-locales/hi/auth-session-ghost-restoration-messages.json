@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "auth_ghost": {
+      "idempotencyRequired": "घोस्ट लॉगिन से बाहर निकलने के लिए Idempotency-Key हेडर आवश्यक है।",
+      "idempotencyInvalid": "Idempotency-Key एक मान्य UUIDv4 मान होना चाहिए।",
+      "noOriginalSession": "पुनर्स्थापना के लिए कोई मूल सत्र उपलब्ध नहीं है।",
+      "notImpersonating": "सक्रिय सत्र घोस्ट इम्पर्सोनेशन सत्र नहीं है।"
+    }
+  },
+  "messages": {
+    "auth_ghost": {
+      "restored": "घोस्ट-लॉगिन इम्पर्सोनेशन सत्र सफलतापूर्वक समाप्त किया गया।"
+    }
+  }
+}

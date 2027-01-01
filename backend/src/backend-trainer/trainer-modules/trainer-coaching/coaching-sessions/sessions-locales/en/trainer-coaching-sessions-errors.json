@@ -1,0 +1,11 @@
+{
+  "TRAINER_SESSIONS.AUTH.REQUIRED": "Authentication is required to manage coaching sessions.",
+  "TRAINER_SESSIONS.AUTH.STAFF_PROFILE_MISSING": "No active trainer staff profile is linked to this account.",
+  "TRAINER_SESSIONS.ITEM.NOT_FOUND": "Session not found.",
+  "TRAINER_SESSIONS.BOOKING_REQUEST.NOT_FOUND": "Booking request not found.",
+  "TRAINER_SESSIONS.SLOT.CONFLICT": "Another active session already overlaps this time slot.",
+  "TRAINER_SESSIONS.STATE.INVALID_TRANSITION": "This session cannot be modified in its current status.",
+  "TRAINER_SESSIONS.FIELD.INVALID_DATETIME": "Date must be a valid YYYY-MM-DD and time must be HH:mm or h:mm AM/PM.",
+  "TRAINER_SESSIONS.FIELD.MEMBER_REQUIRED": "A valid member UUID is required to schedule a coaching session.",
+  "TRAINER_SESSIONS.ASSIGN.MEMBER_NOT_ASSIGNED": "The selected member is not assigned to this trainer."
+}

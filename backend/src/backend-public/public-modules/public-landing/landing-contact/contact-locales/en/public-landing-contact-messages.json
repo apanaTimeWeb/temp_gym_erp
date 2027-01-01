@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "landing_contact": {
+      "notFound": "Contact inquiry not found.",
+      "invalidContent": "Contact fields must contain valid printable characters."
+    }
+  },
+  "messages": {
+    "landing_contact": {
+      "created": "Contact inquiry submitted successfully."
+    }
+  }
+}

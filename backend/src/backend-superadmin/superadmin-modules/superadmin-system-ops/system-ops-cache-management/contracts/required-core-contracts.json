@@ -1,0 +1,22 @@
+{
+  "module": "system-ops-cache-management",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 7,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "RedisClientService",
+    "AuditLogEntity",
+    "EventsOutboxEntity"
+  ],
+  "events": [
+    "SUPERADMIN.CACHE.GLOBAL_FLUSHED",
+    "SUPERADMIN.CACHE.TENANT_FLUSHED"
+  ],
+  "tablesOwned": [],
+  "readOnlyForeignTables": ["platform_gyms"]
+}

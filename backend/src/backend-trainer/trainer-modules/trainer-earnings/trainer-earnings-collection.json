@@ -1,0 +1,19 @@
+{
+  "info": {
+    "name": "trainer-earnings",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for backend-trainer trainer-earnings domain (1/1 COMPLETE: Unit 16 earnings-overview-and-ledger)."
+  },
+  "item": [
+    {
+      "name": "earnings-overview-and-ledger",
+      "item": [
+        { "name": "Get Earnings Overview", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/earnings?page=1&limit=10" } },
+        { "name": "Get Earnings KPIs", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_earnings/kpis" } },
+        { "name": "Get Pending Payouts", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_earnings/pending" } },
+        { "name": "Get Earnings History", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_earnings/history?page=1&limit=10" } },
+        { "name": "Request Salary Advance", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_earnings/advance-request" } }
+      ]
+    }
+  ]
+}

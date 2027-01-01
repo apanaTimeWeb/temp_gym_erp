@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "Admin — Members Directory (Read-Only)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET Members Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/members/summary"
+      }
+    },
+    {
+      "name": "GET Members List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/members/list?page=1&limit=10"
+      }
+    },
+    {
+      "name": "GET Members Export (CSV)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/members/export"
+      }
+    },
+    {
+      "name": "GET Member Detail",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/members/{{memberId}}"
+      }
+    }
+  ]
+}

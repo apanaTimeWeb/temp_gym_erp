@@ -1,0 +1,11 @@
+{
+  "unauthenticated": "Pramanikaran avashyak hai.",
+  "invalid_id": "Diet plan ID amanya hai.",
+  "invalid_value": "Diet plan nutrition value seema ke bahar hai.",
+  "empty_update": "Diet plan update karne ke liye kam se kam ek field dena zaroori hai.",
+  "not_found": "Diet plan nahi mila.",
+  "duplicate_title": "Is naam ka diet plan pehle se maujood hai.",
+  "in_use": "Active member assignment wale diet plan ko delete nahi kar sakte.",
+  "query_failed": "Diet plans laane mein samasya aayi.",
+  "mutation_failed": "Diet plan save karne mein samasya aayi."
+}

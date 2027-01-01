@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "finance_plan_revenue_analytics": {
+      "unauthenticated": "Authentication required to access plan revenue analytics.",
+      "queryFailed": "Unable to load plan revenue analytics at this time."
+    }
+  }
+}

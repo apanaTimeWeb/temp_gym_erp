@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "members_directory": {
+      "unauthenticated": "Authentication required to access member directory.",
+      "invalidId": "Member identifier must be a valid UUID.",
+      "invalidBranchId": "Branch identifier must be a valid UUID.",
+      "invalidExpiryRange": "Expiry date range must contain valid calendar dates with start <= end.",
+      "notFound": "Member was not found for this gym.",
+      "exportLimitExceeded": "Export exceeds 5,000 rows. Narrow filters or use async Data Export.",
+      "queryFailed": "Unable to load member directory at this time."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "unauthenticated": "कृपया आगे बढ़ने से पहले लॉग इन करें।",
+    "invalidDateRange": "मान्य startDate और endDate दें जहाँ startDate, endDate के बाद न हो।",
+    "exportContractConflict": "प्लेटफ़ॉर्म एक्सपोर्ट नीति के CONTRACT_CONFLICT समाधान तक मैनेजर रिपोर्ट निर्यात अवरुद्ध है।",
+    "queryFailed": "अभी रिपोर्ट सारांश लोड नहीं हो सका।"
+  }
+}

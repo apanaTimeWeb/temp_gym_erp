@@ -1,0 +1,29 @@
+{
+  "submodule": "account-notifications",
+  "role": "trainer",
+  "domain": "trainer-account",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.notifications",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_NOTIFICATIONS.NOTIFICATION.READ",
+    "TRAINER_NOTIFICATIONS.NOTIFICATION.READ_ALL"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

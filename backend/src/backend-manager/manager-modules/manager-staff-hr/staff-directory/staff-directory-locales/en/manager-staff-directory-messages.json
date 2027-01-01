@@ -1,0 +1,8 @@
+{
+  "listFetched": "Staff directory fetched.",
+  "detailFetched": "Staff profile fetched.",
+  "attendanceFetched": "Staff attendance fetched.",
+  "created": "Staff member created.",
+  "updated": "Staff member updated.",
+  "deleted": "Staff member removed."
+}

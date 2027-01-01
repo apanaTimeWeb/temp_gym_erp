@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "maintenance_requests": {
+      "created": "Maintenance ticket logged successfully.",
+      "updated": "Maintenance ticket updated successfully.",
+      "resolved": "Maintenance ticket marked as resolved.",
+      "deleted": "Maintenance ticket deleted successfully."
+    }
+  }
+}

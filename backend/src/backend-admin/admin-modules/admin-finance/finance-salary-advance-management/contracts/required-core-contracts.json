@@ -1,0 +1,19 @@
+{
+  "submodule": "finance-salary-advance-management",
+  "role": "admin",
+  "domain": "admin-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "FINANCE.ADVANCE.CREATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

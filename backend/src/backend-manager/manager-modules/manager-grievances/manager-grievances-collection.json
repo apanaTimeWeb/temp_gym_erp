@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Smart Gym 360 — Manager Grievances API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Grievances",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/manager/grievance?page=1&limit=50"
+      }
+    },
+    {
+      "name": "Grievance Stats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/manager/grievance/stats"
+      }
+    },
+    {
+      "name": "Get Grievance By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/manager/grievance/{{grievanceId}}"
+      }
+    },
+    {
+      "name": "Create Grievance",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/grievance",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"memberName\":\"Rahul Sharma\",\"category\":\"HYGIENE\",\"issue\":\"Washroom needs cleaning\"}"
+        }
+      }
+    },
+    {
+      "name": "Resolve Grievance",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/grievance/{{grievanceId}}/resolve",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"resolutionNote\":\"Cleaned and restocked.\"}"
+        }
+      }
+    },
+    {
+      "name": "Update Grievance",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/grievance/{{grievanceId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"RESOLVING\"}"
+        }
+      }
+    },
+    {
+      "name": "Delete Grievance",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/grievance/{{grievanceId}}"
+      }
+    }
+  ]
+}

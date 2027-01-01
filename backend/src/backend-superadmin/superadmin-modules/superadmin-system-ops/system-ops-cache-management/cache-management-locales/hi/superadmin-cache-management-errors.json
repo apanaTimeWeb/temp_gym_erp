@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "system_ops_cache_management": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "redisUnavailable": "Redis कैश सेवा अभी उपलब्ध नहीं है।",
+      "tenantNotFound": "एक या अधिक अनुरोधित टेनेंट नहीं मिले।"
+    }
+  }
+}

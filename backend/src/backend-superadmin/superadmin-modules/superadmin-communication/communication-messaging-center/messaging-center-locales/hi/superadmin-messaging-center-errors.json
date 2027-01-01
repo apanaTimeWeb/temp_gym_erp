@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "messaging_center": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "tenantNotFound": "लक्षित टेनेंट जिम नहीं मिला।",
+      "invalidPayload": "संदेश पेलोड सत्यापन विफल हुआ।",
+      "conflict": "संदेश सहेजने में टकराव हुआ।"
+    }
+  }
+}

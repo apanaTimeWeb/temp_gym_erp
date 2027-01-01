@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_payroll_report": {
+      "unauthenticated": "Authentication required to access payroll report.",
+      "invalidRange": "Valid from and to dates (YYYY-MM-DD, max 366 days, from <= to) are required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load payroll report at this time."
+    }
+  }
+}

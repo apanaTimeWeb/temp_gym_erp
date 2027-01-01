@@ -1,0 +1,7 @@
+{
+  "TRAINER_PROGRESS.AUTH.REQUIRED": "Authentication is required to manage member progress.",
+  "TRAINER_PROGRESS.AUTH.STAFF_PROFILE_MISSING": "No active trainer staff profile is linked to this account.",
+  "TRAINER_PROGRESS.MEMBER.NOT_ASSIGNED": "This member is not assigned to the authenticated trainer.",
+  "TRAINER_PROGRESS.ENTRY.NOT_FOUND": "Progress entry not found.",
+  "TRAINER_PROGRESS.FIELD.INVALID_DATE": "Date must be a valid YYYY-MM-DD calendar date."
+}

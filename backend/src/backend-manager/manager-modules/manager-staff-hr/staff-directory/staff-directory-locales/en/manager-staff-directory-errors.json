@@ -1,0 +1,10 @@
+{
+  "unauthenticated": "Authentication is required.",
+  "invalidId": "Invalid staff ID.",
+  "invalidMonth": "Month must be a valid YYYY-MM value.",
+  "invalidPhone": "Phone number must contain 7 to 20 digits.",
+  "emptyUpdate": "At least one field must be provided to update a staff member.",
+  "notFound": "Staff member was not found in this branch.",
+  "duplicateEmail": "A staff member with this email already exists in this gym.",
+  "operationFailed": "Unable to process staff directory request right now."
+}

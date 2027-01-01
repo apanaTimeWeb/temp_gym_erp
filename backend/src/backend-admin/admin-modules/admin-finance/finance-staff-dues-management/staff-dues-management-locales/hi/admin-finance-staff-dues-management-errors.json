@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "finance_staff_dues_management": {
+      "unauthenticated": "Staff dues chukane ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Staff identifier ek manya UUID hona chahiye.",
+      "invalidAmount": "Bhugtan rashi supported minor-unit seema ke bheetar ek sakaratmak poornank honi chahiye.",
+      "exceedsDue": "Bhugtan rashi maujooda bakaya staff due se adhik hai.",
+      "invalidCurrency": "Currency 3 akshar ka uppercase ISO-4217 code hona chahiye.",
+      "invalidDate": "Bhugtan date ek manya ISO tithi string honi chahiye.",
+      "staffNotFound": "Is gym ke liye sakriya staff sadasya nahi mila.",
+      "mutationFailed": "Is samay staff due bhugtan darj karne mein asamarth."
+    }
+  }
+}

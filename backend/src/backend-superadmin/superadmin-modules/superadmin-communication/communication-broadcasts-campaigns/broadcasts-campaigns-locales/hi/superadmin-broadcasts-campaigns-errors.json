@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "broadcasts_campaigns": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "notFound": "प्रसारण नहीं मिला।",
+      "targetGymNotFound": "लक्षित जिम नहीं मिला।",
+      "recipientNotTargeted": "प्राप्तकर्ता इस प्रसारण के लक्षित समूह में नहीं है।",
+      "invalidPayload": "प्रसारण पेलोड सत्यापन विफल हुआ।",
+      "scheduledDateRequired": "SCHEDULED स्थिति के लिए मान्य scheduledDate आवश्यक है।",
+      "conflict": "प्रसारण स्थिति में टकराव हुआ।"
+    }
+  }
+}

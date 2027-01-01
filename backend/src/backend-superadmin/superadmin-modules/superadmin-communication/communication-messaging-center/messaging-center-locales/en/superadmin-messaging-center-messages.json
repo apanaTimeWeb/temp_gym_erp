@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "messaging_center": {
+      "messagesLoaded": "Messages loaded.",
+      "tenantsLoaded": "Messaging tenants loaded.",
+      "messageQueued": "Message queued for delivery."
+    }
+  }
+}

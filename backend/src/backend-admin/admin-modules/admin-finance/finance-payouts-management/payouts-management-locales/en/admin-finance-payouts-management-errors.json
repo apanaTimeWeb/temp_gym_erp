@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "finance_payouts_management": {
+      "unauthenticated": "Authentication required to view payouts.",
+      "invalidId": "Identifier must be a valid UUID.",
+      "invalidMonth": "Month must follow YYYY-MM format.",
+      "branchNotFound": "Branch was not found for this gym.",
+      "recordNotFound": "Payout record was not found for this gym.",
+      "queryFailed": "Unable to load payout data at this time."
+    }
+  }
+}

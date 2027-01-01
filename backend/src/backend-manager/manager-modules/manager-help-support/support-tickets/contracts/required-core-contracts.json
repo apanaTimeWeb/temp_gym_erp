@@ -1,0 +1,22 @@
+{
+  "submodule": "support-tickets",
+  "role": "manager",
+  "domain": "manager-help-support",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "SUPPORT.TICKET.CREATED",
+    "SUPPORT.TICKET.REPLIED",
+    "SUPPORT.TICKET.UPDATED",
+    "SUPPORT.TICKET.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

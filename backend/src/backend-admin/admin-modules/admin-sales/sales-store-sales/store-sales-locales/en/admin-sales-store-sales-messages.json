@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "sales_store_sales": {
+      "ordersOk": "Store orders fetched successfully.",
+      "summaryOk": "Store summary fetched successfully."
+    }
+  }
+}

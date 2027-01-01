@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "analytics_dashboard": {
+      "unauthenticated": "Authentication required.",
+      "invalidDateRange": "Invalid or inverted custom analytics date range."
+    }
+  },
+  "messages": {
+    "analytics_dashboard": {
+      "loaded": "Analytics metrics loaded"
+    }
+  }
+}

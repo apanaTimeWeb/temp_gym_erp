@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "finance_payments": {
+      "unauthenticated": "Payments dekhne ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Identifier ek manya UUID hona chahiye.",
+      "memberNotFound": "Is gym ke liye member nahi mila.",
+      "branchNotFound": "Is gym ke liye branch nahi mili.",
+      "queryFailed": "Is samay payments load karne mein asamarth."
+    }
+  }
+}

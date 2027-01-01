@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "Smart Gym 360 — Manager Membership Plans & Lifecycle API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "Membership Overview", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/plans/membership-overview" } },
+    { "name": "List Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/plans?page=1&limit=10" } },
+    { "name": "Get Plan By ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/plans/{{planId}}" } },
+    {
+      "name": "Create Plan",
+      "request": {
+        "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/plans",
+        "body": { "mode": "raw", "raw": "{\"name\":\"Gold Monthly\",\"tier\":\"GOLD\",\"price1Month\":300000,\"price3Month\":800000,\"price6Month\":1500000,\"price12Month\":2800000,\"isActive\":true}" }
+      }
+    },
+    {
+      "name": "Activate Membership",
+      "request": {
+        "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/plans/membership-activate",
+        "body": { "mode": "raw", "raw": "{\"memberId\":\"{{memberId}}\",\"planId\":\"{{planId}}\",\"startDate\":\"2026-12-26\"}" }
+      }
+    },
+    {
+      "name": "Renew Membership",
+      "request": {
+        "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/plans/membership-renew",
+        "body": { "mode": "raw", "raw": "{\"memberId\":\"{{memberId}}\",\"planId\":\"{{planId}}\",\"newExpiryDate\":\"2027-01-31\"}" }
+      }
+    },
+    {
+      "name": "Freeze Membership",
+      "request": {
+        "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/plans/membership-freeze",
+        "body": { "mode": "raw", "raw": "{\"memberId\":\"{{memberId}}\",\"freezeFrom\":\"2026-12-27\",\"freezeUntil\":\"2027-01-05\"}" }
+      }
+    },
+    {
+      "name": "Submit Change Request",
+      "request": {
+        "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/plans/change-requests",
+        "body": { "mode": "raw", "raw": "{\"planId\":\"{{planId}}\",\"note\":\"Requesting corporate tier pricing\"}" }
+      }
+    }
+  ]
+}

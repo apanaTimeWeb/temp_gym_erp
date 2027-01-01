@@ -1,0 +1,19 @@
+{
+  "module": "system-ops-jobs",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 6,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "EventsOutboxEntity",
+    "AuditLogEntity"
+  ],
+  "events": [],
+  "tablesOwned": [],
+  "readOnlyForeignTables": [],
+  "managedCoreTables": ["events_outbox"]
+}

@@ -1,0 +1,22 @@
+{
+  "submodule": "grievance-resolution",
+  "role": "manager",
+  "domain": "manager-grievances",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "GRIEVANCES.TICKET.CREATED",
+    "GRIEVANCES.TICKET.UPDATED",
+    "GRIEVANCES.TICKET.RESOLVED",
+    "GRIEVANCES.TICKET.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

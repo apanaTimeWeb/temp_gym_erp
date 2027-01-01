@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "trainer-account",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for backend-trainer trainer-account domain (Unit 1: account-personal-profile, Unit 2: account-security, Unit 3: account-notifications)."
+  },
+  "item": [
+    {
+      "name": "account-personal-profile",
+      "item": [
+        {
+          "name": "Get Trainer Profile (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerJwt}}" }],
+            "url": "{{baseUrl}}/api/v1/trainer/profile"
+          }
+        },
+        {
+          "name": "Get Trainer Profile (RAG Markdown)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerJwt}}" }],
+            "url": "{{baseUrl}}/api/v1/trainer/profile?format=rag"
+          }
+        },
+        {
+          "name": "Update Trainer Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{trainerJwt}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Michael Trainer\",\n  \"phone\": \"+91 98765 43210\",\n  \"specialization\": [\"Strength & Conditioning\"],\n  \"bio\": \"Personal trainer focused on strength.\",\n  \"experienceYears\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/trainer/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "account-security",
+      "item": [
+        {
+          "name": "Get Security Posture (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerJwt}}" }],
+            "url": "{{baseUrl}}/api/v1/trainer/trainer_profile/security"
+          }
+        },
+        {
+          "name": "Get Security Posture (RAG Markdown)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerJwt}}" }],
+            "url": "{{baseUrl}}/api/v1/trainer/trainer_profile/security?format=rag"
+          }
+        },
+        {
+          "name": "Update Trainer Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{trainerJwt}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"OldPassword!123\",\n  \"newPassword\": \"NewStrongPassword!456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/trainer/trainer_profile/password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "account-notifications",
+      "item": [
+        {
+          "name": "List Trainer Notifications (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerJwt}}" }],
+            "url": "{{baseUrl}}/api/v1/trainer/notifications?page=1&limit=20"
+          }
+        },
+        {
+          "name": "List Trainer Notifications (RAG Markdown)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerJwt}}" }],
+            "url": "{{baseUrl}}/api/v1/trainer/notifications?page=1&limit=20&format=rag"
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{trainerJwt}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/trainer/trainer_notifications/read-all"
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{trainerJwt}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/trainer/trainer_notifications/{{notificationId}}/read"
+          }
+        }
+      ]
+    }
+  ]
+}

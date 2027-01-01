@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "Manager Reports & Referrals — Referrals Rewards",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Referral KPIs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/manager/referrals/kpis"
+      }
+    },
+    {
+      "name": "List Referrals",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/manager/referrals?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Get Referral By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/manager/referrals/{{referralId}}"
+      }
+    },
+    {
+      "name": "Create Referral",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Idempotency-Key", "value": "{{uuid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referrerName\": \"Arjun Sharma\",\n  \"referrerId\": \"M001\",\n  \"refereeName\": \"Vikram Singh\",\n  \"refereePhone\": \"9876543210\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/manager/referrals"
+      }
+    },
+    {
+      "name": "Claim Referral Reward",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Idempotency-Key", "value": "{{uuid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/manager/referrals/{{referralId}}/claim"
+      }
+    }
+  ]
+}

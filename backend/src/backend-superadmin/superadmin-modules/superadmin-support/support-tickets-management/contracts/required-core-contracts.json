@@ -1,0 +1,23 @@
+{
+  "module": "support-tickets-management",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 6,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "AuditLogEntity",
+    "EventsOutboxEntity"
+  ],
+  "events": [
+    "SUPERADMIN.SUPPORT_TICKET.UPDATED",
+    "SUPERADMIN.SUPPORT_TICKET.REPLIED",
+    "SUPERADMIN.SUPPORT_TICKET.ASSIGNED",
+    "SUPERADMIN.SUPPORT_TICKET.CLOSED"
+  ],
+  "tablesOwned": ["platform_support_tickets", "platform_support_ticket_messages"],
+  "readOnlyForeignTables": ["platform_gyms", "users"]
+}

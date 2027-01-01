@@ -1,0 +1,10 @@
+{
+  "TRAINER_SESSIONS.LIST_LOADED": "सेशन सफलतापूर्वक लोड हो गए।",
+  "TRAINER_SESSIONS.MEMBERS_LOADED": "सेशन सदस्य सफलतापूर्वक लोड हो गए।",
+  "TRAINER_SESSIONS.BOOKING_REQUESTS_LOADED": "बुकिंग अनुरोध सफलतापूर्वक लोड हो गए।",
+  "TRAINER_SESSIONS.CREATED": "सेशन सफलतापूर्वक बना दिया गया।",
+  "TRAINER_SESSIONS.UPDATED": "सेशन सफलतापूर्वक अपडेट हो गया।",
+  "TRAINER_SESSIONS.CANCELLED": "सेशन सफलतापूर्वक रद्द हो गया।",
+  "TRAINER_SESSIONS.ATTENDANCE_MARKED": "उपस्थिति सफलतापूर्वक दर्ज हो गई।",
+  "TRAINER_SESSIONS.NO_SHOW_MARKED": "सेशन अनुपस्थित (No Show) के रूप में चिह्नित हो गया।"
+}

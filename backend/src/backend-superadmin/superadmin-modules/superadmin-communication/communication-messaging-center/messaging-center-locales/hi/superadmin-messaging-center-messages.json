@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "messaging_center": {
+      "messagesLoaded": "संदेश लोड किए गए।",
+      "tenantsLoaded": "मैसेजिंग टेनेंट लोड किए गए।",
+      "messageQueued": "संदेश डिलीवरी के लिए कतार में जोड़ा गया।"
+    }
+  }
+}

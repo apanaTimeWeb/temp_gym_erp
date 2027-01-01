@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_expenses": {
+      "unauthenticated": "Authentication required to view expenses.",
+      "invalidId": "Identifier must be a valid UUID.",
+      "branchNotFound": "Branch was not found for this gym.",
+      "queryFailed": "Unable to load expenses at this time."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "module": "expense-register-and-reporting",
+  "role": "manager",
+  "domain": "manager-finance-expenses",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 4,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "sameDbReferences": [
+    "TENANT_DB.expenses",
+    "TENANT_DB.tenant_settings",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "emittedEvents": [
+    "EXPENSES.EXPENSE.CREATED",
+    "EXPENSES.EXPENSE.UPDATED",
+    "EXPENSES.EXPENSE.DELETED"
+  ],
+  "siblingModuleImports": []
+}

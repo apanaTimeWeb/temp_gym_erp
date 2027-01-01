@@ -1,0 +1,28 @@
+{
+  "info": {
+    "name": "Admin Data Export API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Queue Data Export Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataType\": \"MEMBERS\",\n  \"format\": \"CSV\",\n  \"fromDate\": \"2026-10-01\",\n  \"toDate\": \"2026-10-31\",\n  \"presetId\": \"members\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admin/data-export/requests",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admin", "data-export", "requests"]
+        }
+      }
+    }
+  ]
+}

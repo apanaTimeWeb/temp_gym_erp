@@ -1,0 +1,7 @@
+{
+  "unauthenticated": "Kripya pehle login karein.",
+  "invalid_id": "Order ID sahi nahi hai.",
+  "invalid_date_range": "Start date end date se baad ki nahi ho sakti.",
+  "not_found": "Order nahi mila.",
+  "query_failed": "Abhi store orders load nahi ho sake."
+}

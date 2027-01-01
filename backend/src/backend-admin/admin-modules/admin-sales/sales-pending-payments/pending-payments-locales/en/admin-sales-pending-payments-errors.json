@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "sales_pending_payments": {
+      "unauthenticated": "Authentication required to access pending payments.",
+      "invalidRange": "Valid date range (YYYY-MM-DD, startDate <= endDate, max 366 days) is required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load pending payments at this time."
+    }
+  }
+}

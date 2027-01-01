@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "affiliates_management": {
+      "notFound": "Affiliate partner not found.",
+      "duplicatePartner": "An active affiliate partner already uses this referral code or email.",
+      "noPendingPayout": "No pending commission is available to pay.",
+      "payoutLimitExceeded": "Pending payout exceeds the single disbursement ledger ceiling.",
+      "invalidDateRange": "startDate cannot be after endDate.",
+      "invalidContent": "Partner details contain invalid or insufficient content."
+    }
+  },
+  "messages": {
+    "affiliates_management": {
+      "created": "Affiliate created successfully",
+      "updated": "Affiliate updated",
+      "statusUpdated": "Status updated",
+      "deleted": "Deleted successfully",
+      "commissionPaid": "Commission paid successfully"
+    }
+  }
+}

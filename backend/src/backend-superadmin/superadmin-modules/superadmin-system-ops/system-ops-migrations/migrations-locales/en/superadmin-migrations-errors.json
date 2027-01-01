@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "system_ops_migrations": {
+      "unauthenticated": "Authentication required.",
+      "noActiveTenants": "No active tenant databases are available for schema rollout.",
+      "alreadyQueued": "This schema rollout is already queued or running for all active tenants."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "messages": {
+    "listFetched": "Members fetched successfully.",
+    "exportFetched": "Members export fetched successfully.",
+    "created": "Member created successfully.",
+    "updated": "Member updated successfully.",
+    "deleted": "Member deleted successfully.",
+    "renewed": "Membership renewed successfully.",
+    "paymentRecorded": "Payment recorded successfully.",
+    "dietAssigned": "Diet plan assigned successfully.",
+    "workoutAssigned": "Workout plan assigned successfully."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "landing_contact": {
+      "notFound": "संपर्क अनुरोध नहीं मिला।",
+      "invalidContent": "संपर्क फ़ील्ड में मान्य अक्षर होने चाहिए।"
+    }
+  },
+  "messages": {
+    "landing_contact": {
+      "created": "संपर्क अनुरोध सफलतापूर्वक जमा हो गया है।"
+    }
+  }
+}

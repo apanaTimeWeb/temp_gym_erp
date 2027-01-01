@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "billing_usage_analytics": {
+      "unauthenticated": "Authentication required to access usage analytics.",
+      "invalidTier": "Plan name must be STARTER, GROWTH, PRO, or ENTERPRISE.",
+      "notFound": "No active subscription was found for this gym.",
+      "planNotFound": "Requested plan tier is not available.",
+      "alreadyCurrent": "Your gym is already subscribed to this plan tier.",
+      "upgradeAlreadyPending": "A plan upgrade request is already pending for your gym.",
+      "queryFailed": "Unable to load usage analytics at this time.",
+      "mutationFailed": "Unable to submit plan upgrade request at this time."
+    }
+  }
+}

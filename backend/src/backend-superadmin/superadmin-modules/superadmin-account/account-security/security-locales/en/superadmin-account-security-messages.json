@@ -1,0 +1,16 @@
+{
+  "errors": {
+    "account_security": {
+      "invalidPassword": "Current password is incorrect.",
+      "passwordUnchanged": "New password must be different from your current password.",
+      "profileNotFound": "Security settings could not be found for this account."
+    }
+  },
+  "messages": {
+    "account_security": {
+      "passwordUpdated": "Password updated successfully",
+      "twoFactorEnabled": "Two-factor authentication enabled",
+      "twoFactorDisabled": "Two-factor authentication disabled"
+    }
+  }
+}

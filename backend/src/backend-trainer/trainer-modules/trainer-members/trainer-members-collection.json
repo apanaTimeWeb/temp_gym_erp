@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "trainer-members",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for backend-trainer trainer-members domain (Unit 4: members-directory-and-profile)."
+  },
+  "item": [
+    {
+      "name": "members-directory-and-profile",
+      "item": [
+        { "name": "List Assigned Members", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/members?page=1&limit=50" } },
+        { "name": "Member Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/stats" } },
+        { "name": "Broadcast Summary", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/broadcast" } },
+        { "name": "List Diet Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/diet-plans" } },
+        { "name": "List Workout Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/workout-plans" } },
+        { "name": "Member Detail", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/{{memberId}}" } },
+        { "name": "Member Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/{{memberId}}/attendance" } },
+        { "name": "Member Progress", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/trainer/trainer_members/{{memberId}}/progress" } },
+        { "name": "Send Broadcast", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_members/broadcast" } },
+        { "name": "Add Member Note", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_members/{{memberId}}/notes" } },
+        { "name": "Update Member / Assign Plans", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/trainer/trainer_members/{{memberId}}" } }
+      ]
+    }
+  ]
+}

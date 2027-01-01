@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "Gym ERP — superadmin-platform-configuration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Unit 21 endpoints for platform-configuration-features-management"
+  },
+  "item": [
+    {
+      "name": "Get Features Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/features"
+      }
+    },
+    {
+      "name": "List Active Tenants",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/features/tenants"
+      }
+    },
+    {
+      "name": "Create Feature Flag",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/features/flags",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"AI Workout Coach\",\n  \"description\": \"Adaptive coaching\",\n  \"isGlobalEnabled\": false,\n  \"enabledTenantIds\": []\n}"
+        }
+      }
+    },
+    {
+      "name": "Toggle Feature Flag",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/features/flags/{{flagId}}/toggle"
+      }
+    },
+    {
+      "name": "Get Flag History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/features/flags/{{flagId}}/history"
+      }
+    },
+    {
+      "name": "Delete Feature Flag",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/features/flags/{{flagId}}"
+      }
+    },
+    {
+      "name": "Get Integrations Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/integrations"
+      }
+    },
+    {
+      "name": "Generate Integration API Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/integrations/keys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"label\": \"Zapier Integration\",\n  \"tenantId\": \"{{gymId}}\",\n  \"scopes\": [\"READ\"]\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Release Notes Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/release-notes"
+      }
+    },
+    {
+      "name": "Create Release Note",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/release-notes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": \"v2.8.0\",\n  \"title\": \"Platform Update\",\n  \"content\": \"Changelog markdown here.\",\n  \"isPublished\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete Release Note",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/release-notes/{{noteId}}"
+      }
+    },
+    {
+      "name": "List Platform Settings",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/settings"
+      }
+    },
+    {
+      "name": "Get Settings Governance Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/settings/governance"
+      }
+    },
+    {
+      "name": "Update Platform Setting",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/settings/{{settingId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"value\": \"true\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List White-Label Domains",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/white-labeling/domains"
+      }
+    },
+    {
+      "name": "Update White-Label Domain Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/white-labeling/domains/{{domainId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"active\"\n}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "flagId", "value": "" }
+  ]
+}

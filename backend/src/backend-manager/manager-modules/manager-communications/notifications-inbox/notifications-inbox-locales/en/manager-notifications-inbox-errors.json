@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "notifs_inbox": {
+      "unauthenticated": "Authentication is required to access notifications.",
+      "invalid_id": "Provided notification identifier is not a valid UUID.",
+      "not_found": "The requested notification was not found.",
+      "query_failed": "Unable to load notifications right now.",
+      "mutation_failed": "Unable to update notification right now."
+    }
+  }
+}

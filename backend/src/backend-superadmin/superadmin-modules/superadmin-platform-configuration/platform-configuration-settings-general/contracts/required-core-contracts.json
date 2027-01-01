@@ -1,0 +1,19 @@
+{
+  "module": "platform-configuration-settings-general",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 7,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "AesEncryptionService",
+    "AuditLogEntity",
+    "EventsOutboxEntity"
+  ],
+  "events": ["SUPERADMIN.PLATFORM_SETTING.UPDATED"],
+  "tablesOwned": ["platform_settings"],
+  "readOnlyForeignTables": []
+}

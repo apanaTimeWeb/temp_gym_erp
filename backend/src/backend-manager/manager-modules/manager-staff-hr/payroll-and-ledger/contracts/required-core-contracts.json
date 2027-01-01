@@ -1,0 +1,33 @@
+{
+  "module": "payroll-and-ledger",
+  "role": "manager",
+  "domain": "manager-staff-hr",
+  "coreSlotBudget": 7,
+  "consumedCoreSlots": 4,
+  "coreDependencies": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "sharedDbAuthorizedWrites": [
+    "TENANT_DB.payrolls",
+    "TENANT_DB.salary_advances",
+    "TENANT_DB.staff_dues",
+    "TENANT_DB.ledger_accounts",
+    "TENANT_DB.ledger_entries"
+  ],
+  "readOnlySameDbReferences": [
+    "TENANT_DB.staff",
+    "TENANT_DB.tenant_settings"
+  ],
+  "emittedEvents": [
+    "PAYROLL.RECORD.CREATED",
+    "PAYROLL.RECORD.GENERATED",
+    "PAYROLL.RECORD.UPDATED",
+    "STAFF_LEDGER.ADVANCE.GIVEN",
+    "STAFF_LEDGER.DUE.PAID"
+  ],
+  "siblingModuleImports": []
+}

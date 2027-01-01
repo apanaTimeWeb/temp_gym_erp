@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "profile_overview": {
+      "unauthenticated": "Authentication required to access admin profile.",
+      "notFound": "Admin account not found for this gym.",
+      "invalidPhone": "Enter a valid phone number containing 7 to 15 digits.",
+      "invalidPassword": "Current password is incorrect.",
+      "passwordMismatch": "New password and confirm password must match.",
+      "passwordUnchanged": "New password must be different from your current password.",
+      "operationFailed": "Unable to process profile request at this time."
+    }
+  }
+}

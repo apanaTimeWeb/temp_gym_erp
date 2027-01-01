@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "finance_branch_profit_and_loss": {
+      "unauthenticated": "Authentication required to access branch profit and loss report.",
+      "queryFailed": "Unable to load branch profit and loss report at this time."
+    }
+  }
+}

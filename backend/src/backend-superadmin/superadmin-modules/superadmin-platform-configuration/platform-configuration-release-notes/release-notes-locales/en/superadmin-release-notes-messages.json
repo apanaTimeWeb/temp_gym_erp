@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "release_notes": {
+      "overviewLoaded": "Release notes loaded successfully.",
+      "noteCreated": "Release note published successfully.",
+      "noteUpdated": "Release note updated successfully.",
+      "noteDeleted": "Release note deleted successfully."
+    }
+  }
+}

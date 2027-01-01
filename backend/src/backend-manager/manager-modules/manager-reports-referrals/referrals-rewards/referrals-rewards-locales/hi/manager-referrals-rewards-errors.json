@@ -1,0 +1,14 @@
+{
+  "unauthenticated": "Kripya pehle login karein.",
+  "invalid_id": "Referral ID sahi nahi hai.",
+  "not_found": "Referral record nahi mila.",
+  "referrer_not_found": "Referrer member is branch mein nahi mila.",
+  "referrer_blacklisted": "Blacklisted member referral nahi bana sakta.",
+  "source_not_found": "Referral source nahi mila.",
+  "duplicate_phone": "Is phone number ka active pending referral pehle se maujood hai.",
+  "not_eligible_claim": "Yeh referral reward claim karne ke liye yogya nahi hai.",
+  "already_claimed": "Is referral ka reward pehle hi claim ho chuka hai.",
+  "reward_expired": "Is referral reward ki validity samapt ho chuki hai.",
+  "query_failed": "Abhi referrals load nahi ho sake.",
+  "mutation_failed": "Abhi referral action poora nahi ho saka."
+}

@@ -1,0 +1,20 @@
+{
+  "submodule": "attendance-dashboard",
+  "role": "admin",
+  "domain": "admin-attendance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "ATTENDANCE.STAFF_RECORD.CREATED",
+    "ATTENDANCE.STAFF_RECORD.UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

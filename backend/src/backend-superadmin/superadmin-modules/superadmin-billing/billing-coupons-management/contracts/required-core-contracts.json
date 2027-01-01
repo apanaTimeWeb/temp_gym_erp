@@ -1,0 +1,33 @@
+{
+  "submodule": "billing-coupons-management",
+  "role": "superadmin",
+  "domain": "superadmin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard",
+    "IdempotencyService",
+    "UnitOfWorkService",
+    "EventsOutbox"
+  ],
+  "ownedTables": [
+    "MASTER_DB.platform_saas_coupons",
+    "MASTER_DB.platform_saas_coupon_redemptions (immutable)"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.COUPON.CREATED",
+    "SUPERADMIN.COUPON.UPDATED",
+    "SUPERADMIN.COUPON.STATUS_CHANGED",
+    "SUPERADMIN.COUPON.DELETED",
+    "SUPERADMIN.COUPON.RESTORED"
+  ],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only LEFT JOIN for redemption tenantName)",
+    "MASTER_DB.platform_saas_plans (read-only LEFT JOIN for redemption planName)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

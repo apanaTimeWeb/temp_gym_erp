@@ -1,0 +1,12 @@
+{
+  "UNAUTHENTICATED": "Authentication is required to access trainer attendance.",
+  "STAFF_MISSING": "Trainer staff profile was not found for this gym.",
+  "FORBIDDEN_SCOPE": "You can only access or modify your own staff attendance records.",
+  "MEMBER_NOT_FOUND": "Member was not found in this gym branch.",
+  "MEMBER_NOT_ASSIGNED": "Member is not assigned to your trainer profile.",
+  "INVALID_PAYLOAD": "Invalid attendance payload.",
+  "INVALID_TIME_RANGE": "Check-out time must be greater than or equal to check-in time.",
+  "ALREADY_CHECKED_IN": "Attendance has already been recorded for this subject on this date.",
+  "OPEN_RECORD_NOT_FOUND": "No open attendance record found for check-out.",
+  "ALREADY_CHECKED_OUT": "You have already checked out for today."
+}

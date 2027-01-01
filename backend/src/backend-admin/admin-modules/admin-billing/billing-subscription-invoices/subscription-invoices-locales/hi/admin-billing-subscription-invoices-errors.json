@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "billing_subscription_invoices": {
+      "unauthenticated": "सब्सक्रिप्शन चालान देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidStatus": "चालान स्थिति फ़िल्टर ALL, DRAFT, ISSUED, PAID, OVERDUE, FAILED या VOID होना चाहिए।",
+      "queryFailed": "इस समय सब्सक्रिप्शन चालान लोड नहीं किए जा सके।"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "notifications": {
+      "notificationsLoaded": "Notifications loaded.",
+      "notificationMarkedRead": "Notification marked as read.",
+      "notificationsMarkedRead": "Notifications marked as read."
+    }
+  }
+}

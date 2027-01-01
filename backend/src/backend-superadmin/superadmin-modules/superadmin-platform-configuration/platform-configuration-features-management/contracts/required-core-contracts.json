@@ -1,0 +1,24 @@
+{
+  "submodule": "platform-configuration-features-management",
+  "role": "superadmin",
+  "domain": "superadmin-platform-configuration",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "MasterDataSourceProvider",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.FEATURE_FLAG.CREATED",
+    "SUPERADMIN.FEATURE_FLAG.UPDATED",
+    "SUPERADMIN.FEATURE_FLAG.TOGGLED",
+    "SUPERADMIN.FEATURE_FLAG.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

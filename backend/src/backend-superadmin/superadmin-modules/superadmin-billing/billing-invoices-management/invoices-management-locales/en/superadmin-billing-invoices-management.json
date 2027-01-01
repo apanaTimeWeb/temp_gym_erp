@@ -1,0 +1,10 @@
+{
+  "invoices_loaded": "Invoices loaded.",
+  "manual_payment_recorded": "Manual payment recorded.",
+  "resend_queued": "Invoice resend queued for delivery.",
+  "not_found": "Invoice not found.",
+  "gym_not_found": "Gym tenant not found.",
+  "pdf_not_available": "Invoice PDF is not available yet.",
+  "invalid_date_range": "Invalid date range.",
+  "amount_out_of_range": "Payment amount exceeds supported currency precision or safe integer bounds."
+}

@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "gyms_comparison": {
+      "unauthenticated": "Authentication required to access branch comparison.",
+      "invalidRange": "Valid date range (startDate <= endDate, max 366 days for custom range) is required.",
+      "queryFailed": "Unable to load branch comparison metrics at this time."
+    }
+  }
+}

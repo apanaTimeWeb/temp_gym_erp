@@ -1,0 +1,20 @@
+{
+  "submodule": "billing-subscription-payment-methods",
+  "role": "admin",
+  "domain": "admin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "BILLING.PAYMENT_METHOD.DEFAULT_SET",
+    "BILLING.PAYMENT_METHOD.REMOVED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,12 @@
+{
+  "unauthenticated": "Authentication is required.",
+  "invalidOrder": "Order items must contain valid positive integer quantities.",
+  "invalidPaymentMethod": "Unsupported payment method.",
+  "invalidMemberId": "Selected member was not found in this branch.",
+  "mixedCurrency": "All items in a single order must share the same currency.",
+  "invalidTotal": "Calculated order total is out of safe range.",
+  "productUnavailable": "One or more selected products are unavailable in this branch.",
+  "insufficientStock": "Insufficient stock for one or more selected products.",
+  "orderNumberConflict": "Order number conflict; please retry.",
+  "checkoutFailed": "Unable to place store order right now."
+}

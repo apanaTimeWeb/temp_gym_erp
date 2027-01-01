@@ -1,0 +1,21 @@
+{
+  "submodule": "settings-management",
+  "role": "admin",
+  "domain": "admin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "SETTINGS.TENANT.UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

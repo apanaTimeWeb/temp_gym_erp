@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "gyms_health_alerts_monitoring": {
+      "listOk": "Gym health alerts fetched successfully.",
+      "summaryOk": "Gym health alerts summary fetched successfully.",
+      "dismissedOk": "Gym health alert dismissed successfully."
+    }
+  }
+}

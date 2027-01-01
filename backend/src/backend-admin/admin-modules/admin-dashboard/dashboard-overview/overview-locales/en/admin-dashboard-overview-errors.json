@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "dashboard_overview": {
+      "unauthenticated": "Authentication required to access dashboard overview.",
+      "invalidRange": "Valid startDate and endDate (YYYY-MM-DD, max 366 days, startDate <= endDate) are required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load dashboard statistics at this time."
+    }
+  }
+}

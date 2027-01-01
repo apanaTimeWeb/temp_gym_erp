@@ -1,0 +1,15 @@
+// RESPONSIBILITY: Centralized static URL and API path definitions for Trainer Coaching Workout Plans.
+/** Route paths owned by or targeted from Coaching Workout Plans. */
+export const TRAINER_COACHING_WORKOUT_PLANS_ROUTES = {
+  DASHBOARD: '/frontend_trainer/trainer_dashboard/dashboard_overview',
+  LIST: '/frontend_trainer/trainer_coaching/coaching_workout_plans',
+  EXERCISES_NAV: '/frontend_trainer/trainer_coaching/coaching_exercise_management',
+} as const;
+
+/** Backend API endpoints owned strictly by Coaching Workout Plans. */
+export const TRAINER_COACHING_WORKOUT_PLANS_API = {
+  WORKOUTS: '/api/v1/trainer/trainer_workout/workouts',
+  WORKOUT: (id: string) => `/api/v1/trainer/trainer_workout/workouts/${encodeURIComponent(id)}`,
+  ASSIGN_WORKOUT: (id: string) => `/api/v1/trainer/trainer_workout/workouts/${encodeURIComponent(id)}/assign`,
+  ASSIGNED_MEMBERS: '/api/v1/trainer/trainer_workout/assigned-members',
+} as const;

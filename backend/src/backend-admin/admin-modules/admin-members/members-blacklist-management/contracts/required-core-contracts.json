@@ -1,0 +1,22 @@
+{
+  "submodule": "members-blacklist-management",
+  "role": "admin",
+  "domain": "admin-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "MEMBERS.BLACKLIST.ADDED",
+    "MEMBERS.BLACKLIST.REMOVED",
+    "MEMBERS.BLACKLIST.TOGGLED",
+    "MEMBERS.BLACKLIST.PROPAGATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

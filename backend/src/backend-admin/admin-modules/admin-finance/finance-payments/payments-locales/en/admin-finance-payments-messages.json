@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "finance_payments": {
+      "listLoaded": "Payments loaded successfully.",
+      "memberPaymentsLoaded": "Member payments loaded successfully."
+    }
+  }
+}

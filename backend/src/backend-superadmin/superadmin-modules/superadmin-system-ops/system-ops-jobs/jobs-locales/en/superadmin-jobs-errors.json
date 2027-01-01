@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "system_ops_jobs": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Requested background job was not found.",
+      "invalidState": "This background job cannot perform the requested transition in its current state."
+    }
+  }
+}

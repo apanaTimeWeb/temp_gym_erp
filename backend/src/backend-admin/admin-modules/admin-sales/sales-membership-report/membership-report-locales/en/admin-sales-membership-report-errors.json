@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "sales_membership_report": {
+      "unauthenticated": "Authentication required to access membership report.",
+      "invalidRange": "Valid date range (YYYY-MM-DD, startDate <= endDate, max 366 days) is required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load membership report at this time."
+    }
+  }
+}

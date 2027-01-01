@@ -1,0 +1,8 @@
+{
+  "TRAINER_WORKOUT_PLANS.LIST_LOADED": "Workouts fetched successfully.",
+  "TRAINER_WORKOUT_PLANS.ASSIGNED_MEMBERS_LOADED": "Assigned members fetched successfully.",
+  "TRAINER_WORKOUT_PLANS.CREATED": "Workout plan created.",
+  "TRAINER_WORKOUT_PLANS.UPDATED": "Workout plan updated.",
+  "TRAINER_WORKOUT_PLANS.ASSIGNED": "Workout plan assigned successfully.",
+  "TRAINER_WORKOUT_PLANS.DELETED": "Workout plan deleted."
+}

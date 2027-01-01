@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "comm_compose": {
+      "segment_fetched": "Segment recipients fetched successfully.",
+      "campaign_queued": "Campaign queued for delivery."
+    }
+  }
+}

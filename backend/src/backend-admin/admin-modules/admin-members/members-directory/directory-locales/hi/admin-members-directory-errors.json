@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "members_directory": {
+      "unauthenticated": "Sadasya directory dekhne ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Sadasya identifier ek manya UUID hona chahiye.",
+      "invalidBranchId": "Shaakha identifier ek manya UUID hona chahiye.",
+      "invalidExpiryRange": "Expiry tareekh seema mein manya calendar tareekhein (start <= end) honi chahiye.",
+      "notFound": "Is gym ke liye sadasya nahi mila.",
+      "exportLimitExceeded": "Export 5,000 panktiyon se adhik hai. Filter seemit karein ya async Data Export upyog karein.",
+      "queryFailed": "Is samay sadasya directory load karne mein asamarth."
+    }
+  }
+}

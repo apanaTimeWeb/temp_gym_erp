@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "data_export_requests": {
+      "unauthenticated": "डेटा एक्सपोर्ट अनुरोध के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidId": "ब्रांच पहचानकर्ता एक मान्य UUID होना चाहिए।",
+      "invalidDates": "एक्सपोर्ट तिथियाँ मान्य होनी चाहिए और अवधि 366 दिनों से अधिक नहीं होनी चाहिए।",
+      "invalidType": "डेटा प्रकार MEMBERS, PAYMENTS, ATTENDANCE, STAFF या FULL_REPORT होना चाहिए।",
+      "invalidFormat": "एक्सपोर्ट फ़ॉर्मेट CSV, XLSX या PDF होना चाहिए।",
+      "branchNotFound": "इस जिम के लिए अनुरोधित ब्रांच नहीं मिली।",
+      "mutationFailed": "इस समय डेटा एक्सपोर्ट अनुरोध कतार में नहीं जोड़ा जा सका।"
+    }
+  }
+}

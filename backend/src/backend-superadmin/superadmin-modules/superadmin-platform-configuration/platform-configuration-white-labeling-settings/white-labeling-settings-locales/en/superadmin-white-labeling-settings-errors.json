@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "white_labeling": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Custom domain was not found."
+    }
+  }
+}

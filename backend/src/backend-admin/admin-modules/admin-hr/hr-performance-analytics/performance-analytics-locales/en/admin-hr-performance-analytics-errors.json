@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "hr_performance_analytics": {
+      "unauthenticated": "Authentication required to access staff performance analytics.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load staff performance analytics at this time."
+    }
+  }
+}

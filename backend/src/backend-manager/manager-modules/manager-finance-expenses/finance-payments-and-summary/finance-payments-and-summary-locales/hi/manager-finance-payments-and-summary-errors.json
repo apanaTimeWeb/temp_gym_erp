@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "unauthenticated": "कृपया आगे बढ़ने से पहले लॉग इन करें।",
+    "invalidDateRange": "मान्य startDate और endDate दें जहाँ startDate, endDate के बाद न हो।",
+    "pdfExportUnavailable": "इस सर्वर पर PDF निर्यात अभी उपलब्ध नहीं है। कृपया CSV निर्यात का उपयोग करें।",
+    "collectionContractConflict": "CONTRACT_CONFLICT समाधान लंबित होने तक यहाँ भुगतान संग्रह अवरुद्ध है।",
+    "queryFailed": "अभी वित्तीय डेटा लोड नहीं हो सका।"
+  }
+}

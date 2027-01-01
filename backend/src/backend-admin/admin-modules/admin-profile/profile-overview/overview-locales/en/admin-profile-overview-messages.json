@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "profile_overview": {
+      "fetchOk": "Profile fetched successfully.",
+      "updateOk": "Profile updated successfully.",
+      "passwordUpdatedOk": "Password updated successfully. Other active sessions have been signed out."
+    }
+  }
+}

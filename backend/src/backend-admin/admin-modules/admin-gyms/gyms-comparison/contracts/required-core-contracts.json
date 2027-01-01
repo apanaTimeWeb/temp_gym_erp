@@ -1,0 +1,15 @@
+{
+  "submodule": "gyms-comparison",
+  "role": "admin",
+  "domain": "admin-gyms",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

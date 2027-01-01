@@ -1,0 +1,32 @@
+{
+  "info": {
+    "name": "Manager Schedule & Personal Training — PT Assignments",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "Get PT KPIs", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/pt/kpis" } },
+    { "name": "Get Trainer Workload", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/pt/workload" } },
+    { "name": "List PT Packages", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/pt/packages" } },
+    { "name": "List PT Assignments", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/pt/assignments?page=1&limit=10" } },
+    {
+      "name": "Create PT Assignment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Idempotency-Key", "value": "{{uuid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": \"{{memberId}}\",\n  \"trainerId\": \"{{trainerId}}\",\n  \"packageId\": \"{{packageId}}\",\n  \"startDate\": \"2026-12-26\"\n}" },
+        "url": "{{baseUrl}}/api/v1/manager/pt/assignments"
+      }
+    },
+    {
+      "name": "Complete PT Session",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }],
+        "url": "{{baseUrl}}/api/v1/manager/pt/assignments/{{assignmentId}}/complete-session"
+      }
+    }
+  ]
+}

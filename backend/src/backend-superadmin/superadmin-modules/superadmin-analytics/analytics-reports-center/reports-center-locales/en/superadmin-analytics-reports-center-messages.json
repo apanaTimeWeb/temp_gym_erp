@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "analytics_reports_center": {
+      "unauthenticated": "Authentication required.",
+      "invalidDateRange": "Invalid or inverted revenue report date range."
+    }
+  },
+  "messages": {
+    "analytics_reports_center": {
+      "loaded": "Revenue report loaded"
+    }
+  }
+}

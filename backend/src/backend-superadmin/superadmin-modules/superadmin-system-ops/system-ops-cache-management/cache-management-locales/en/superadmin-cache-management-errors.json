@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "system_ops_cache_management": {
+      "unauthenticated": "Authentication required.",
+      "redisUnavailable": "Redis cache service is currently unavailable.",
+      "tenantNotFound": "One or more requested tenants were not found."
+    }
+  }
+}

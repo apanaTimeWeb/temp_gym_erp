@@ -1,0 +1,22 @@
+{
+  "submodule": "billing-coupons-management",
+  "role": "admin",
+  "domain": "admin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "BILLING.COUPON.CREATED",
+    "BILLING.COUPON.UPDATED",
+    "BILLING.COUPON.TOGGLED",
+    "BILLING.COUPON.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,11 @@
+{
+  "messages": {
+    "billing_plans_catalog": {
+      "listLoaded": "Membership plans safaltapoorvak load ho gaye.",
+      "detailLoaded": "Membership plan vivaran load ho gaya.",
+      "created": "Membership plan safaltapoorvak banaya gaya.",
+      "updated": "Membership plan safaltapoorvak update hua.",
+      "deleted": "Membership plan safaltapoorvak hataya gaya."
+    }
+  }
+}

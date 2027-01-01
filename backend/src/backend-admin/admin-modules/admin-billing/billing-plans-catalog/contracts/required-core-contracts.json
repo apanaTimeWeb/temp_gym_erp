@@ -1,0 +1,21 @@
+{
+  "submodule": "billing-plans-catalog",
+  "role": "admin",
+  "domain": "admin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "BILLING.PLAN.CREATED",
+    "BILLING.PLAN.UPDATED",
+    "BILLING.PLAN.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

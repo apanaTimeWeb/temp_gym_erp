@@ -1,0 +1,31 @@
+{
+  "submodule": "dashboard-overview",
+  "role": "trainer",
+  "domain": "trainer-dashboard",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 2,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.staff",
+    "TENANT_DB.branches",
+    "TENANT_DB.trainer_availability",
+    "TENANT_DB.coaching_sessions",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.assigned_workout_plans",
+    "TENANT_DB.attendance_records",
+    "TENANT_DB.member_progress_logs",
+    "TENANT_DB.members",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.membership_plans"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

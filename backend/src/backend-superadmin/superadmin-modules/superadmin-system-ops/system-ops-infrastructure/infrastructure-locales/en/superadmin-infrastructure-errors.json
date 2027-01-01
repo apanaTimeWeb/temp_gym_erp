@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "system_ops_infrastructure": {
+      "unauthenticated": "Authentication required."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "TRAINER_COMPARISON.AUTH.REQUIRED": "सदस्यों की प्रगति की तुलना करने के लिए प्रमाणीकरण आवश्यक है।",
+  "TRAINER_COMPARISON.AUTH.STAFF_PROFILE_MISSING": "इस खाते से कोई सक्रिय ट्रेनर स्टाफ़ प्रोफ़ाइल जुड़ी नहीं है।",
+  "TRAINER_COMPARISON.MEMBER.NOT_ASSIGNED": "चुने गए कुछ सदस्य प्रमाणित ट्रेनर को असाइन नहीं हैं।",
+  "TRAINER_COMPARISON.FIELD.INVALID_MEMBER_IDS": "1 से 10 मान्य सदस्य UUID प्रदान करें।"
+}

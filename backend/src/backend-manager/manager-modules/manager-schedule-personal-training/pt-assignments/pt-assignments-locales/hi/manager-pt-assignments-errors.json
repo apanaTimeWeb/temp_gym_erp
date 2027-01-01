@@ -1,0 +1,14 @@
+{
+  "unauthenticated": "Kripya pehle login karein.",
+  "invalid_id": "PT ID sahi nahi hai.",
+  "not_found": "PT assignment nahi mila.",
+  "member_not_found": "Member is branch mein nahi mila.",
+  "member_blacklisted": "Blacklisted member ko PT package assign nahi kiya ja sakta.",
+  "trainer_not_found": "Trainer is branch mein nahi mila.",
+  "trainer_inactive": "Sirf active trainer ko naya PT assignment diya ja sakta hai.",
+  "package_not_found": "PT package is branch mein nahi mila.",
+  "not_active": "Sirf active PT assignment ka session complete ho sakta hai.",
+  "no_sessions_remaining": "Is PT assignment mein koi session baaki nahi hai.",
+  "query_failed": "Abhi PT data load nahi ho saka.",
+  "mutation_failed": "Abhi PT action poora nahi ho saka."
+}

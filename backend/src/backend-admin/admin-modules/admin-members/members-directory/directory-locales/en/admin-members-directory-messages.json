@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "members_directory": {
+      "listLoaded": "Member directory loaded successfully.",
+      "summaryLoaded": "Member summary loaded successfully.",
+      "detailLoaded": "Member details loaded successfully.",
+      "exportReady": "Member export ready."
+    }
+  }
+}

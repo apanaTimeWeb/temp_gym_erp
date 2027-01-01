@@ -1,0 +1,13 @@
+{
+  "messages": {
+    "system_ops_backups": {
+      "listLoaded": "Backups loaded successfully.",
+      "healthLoaded": "Backup health loaded successfully.",
+      "scheduleLoaded": "Backup schedule loaded successfully.",
+      "scheduleUpdated": "Backup schedule updated.",
+      "backupQueued": "Backup snapshot queued.",
+      "restoreQueued": "Backup restore request queued.",
+      "downloadReady": "Pre-signed backup download URL issued."
+    }
+  }
+}

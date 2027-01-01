@@ -1,0 +1,7 @@
+{
+  "LIST_FETCHED": "Member attendance records fetched successfully",
+  "STATS_FETCHED": "Member attendance stats fetched successfully",
+  "MEMBERS_FETCHED": "Assigned attendance members fetched successfully",
+  "RECORD_CREATED": "Attendance record created successfully",
+  "CHECKOUT_RECORDED": "Check-out recorded."
+}

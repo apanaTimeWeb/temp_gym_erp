@@ -1,0 +1,15 @@
+{
+  "submodule": "dashboard-overview",
+  "role": "admin",
+  "domain": "admin-dashboard",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

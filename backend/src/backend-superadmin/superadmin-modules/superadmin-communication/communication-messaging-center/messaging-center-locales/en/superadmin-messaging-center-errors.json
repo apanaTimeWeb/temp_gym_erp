@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "messaging_center": {
+      "unauthenticated": "Authentication required.",
+      "tenantNotFound": "Target tenant gym not found.",
+      "invalidPayload": "Message payload validation failed.",
+      "conflict": "Message persistence conflict occurred."
+    }
+  }
+}

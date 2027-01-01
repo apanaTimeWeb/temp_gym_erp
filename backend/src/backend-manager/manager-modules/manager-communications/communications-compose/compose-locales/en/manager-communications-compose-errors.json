@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "comm_compose": {
+      "unauthenticated": "Authentication is required to access campaign compose.",
+      "invalid_segment": "Requested audience segment is not supported.",
+      "subject_required": "Email subject is required when sending an email campaign.",
+      "query_failed": "Unable to load segment recipients right now.",
+      "mutation_failed": "Unable to queue campaign right now."
+    }
+  }
+}

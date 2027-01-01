@@ -1,0 +1,22 @@
+{
+  "info": {
+    "name": "Superadmin Audit & Compliance",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Compliance Overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/compliance"
+      }
+    },
+    {
+      "name": "List Global Audit Logs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/audit-logs?page=1&limit=20"
+      }
+    }
+  ]
+}

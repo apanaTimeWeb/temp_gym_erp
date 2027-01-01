@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "finance_revenue_report": {
+      "reportOk": "Revenue report fetched successfully.",
+      "branchesOk": "Revenue report branch references fetched successfully."
+    }
+  }
+}

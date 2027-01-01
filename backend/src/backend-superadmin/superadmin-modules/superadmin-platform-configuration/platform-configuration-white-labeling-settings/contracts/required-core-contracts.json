@@ -1,0 +1,18 @@
+{
+  "module": "platform-configuration-white-labeling-settings",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 6,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "AuditLogEntity",
+    "EventsOutboxEntity"
+  ],
+  "events": ["SUPERADMIN.CUSTOM_DOMAIN.STATUS_UPDATED"],
+  "tablesOwned": ["platform_custom_domains"],
+  "readOnlyForeignTables": ["platform_gyms"]
+}

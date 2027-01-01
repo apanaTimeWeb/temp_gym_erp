@@ -1,0 +1,15 @@
+{
+  "messages": {
+    "system_ops_jobs": {
+      "listLoaded": "Background jobs loaded.",
+      "queueHealthLoaded": "Queue health loaded.",
+      "retryAllQueued": "Failed background jobs queued for retry.",
+      "clearCompletedDone": "Completed background jobs cleared.",
+      "bulkRetryQueued": "Selected failed jobs queued for retry.",
+      "bulkDeleteDone": "Selected jobs deleted.",
+      "jobRetried": "Background job queued for retry.",
+      "jobCancelled": "Background job cancelled.",
+      "jobDeleted": "Background job deleted."
+    }
+  }
+}

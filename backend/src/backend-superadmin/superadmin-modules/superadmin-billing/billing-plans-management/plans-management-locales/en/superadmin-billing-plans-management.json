@@ -1,0 +1,10 @@
+{
+  "plans_loaded": "Plans loaded.",
+  "plan_created": "Subscription plan created.",
+  "plan_updated": "Subscription plan updated.",
+  "plan_archived": "Subscription plan archived.",
+  "plan_deleted": "Subscription plan deleted.",
+  "not_found": "Subscription plan not found.",
+  "duplicate_name": "A subscription plan with this name already exists.",
+  "has_active_tenants": "Cannot delete a plan with active subscriptions. Archive it instead."
+}

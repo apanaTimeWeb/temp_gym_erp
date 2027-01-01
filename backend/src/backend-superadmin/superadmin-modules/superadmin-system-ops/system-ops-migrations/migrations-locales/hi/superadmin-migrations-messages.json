@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "system_ops_migrations": {
+      "historyLoaded": "माइग्रेशन इतिहास लोड किया गया।",
+      "rolloutQueued": "स्कीमा माइग्रेशन रोलआउट कतारबद्ध किया गया।"
+    }
+  }
+}

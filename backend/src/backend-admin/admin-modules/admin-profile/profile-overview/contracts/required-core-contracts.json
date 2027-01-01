@@ -1,0 +1,21 @@
+{
+  "submodule": "profile-overview",
+  "role": "admin",
+  "domain": "admin-profile",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "MasterDataSourceProvider",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "ADMIN.PROFILE.UPDATED",
+    "ADMIN.PROFILE.PASSWORD_UPDATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,10 @@
+{
+  "unauthenticated": "Authentication required.",
+  "invalid_id": "Invalid workout plan identifier.",
+  "empty_update": "At least one field must be provided to update a workout plan.",
+  "not_found": "Workout plan not found.",
+  "duplicate_title": "A workout plan with this name already exists.",
+  "in_use": "Cannot delete a workout plan actively assigned to members.",
+  "query_failed": "Failed to fetch workout plans.",
+  "mutation_failed": "Failed to save workout plan."
+}

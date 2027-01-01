@@ -1,0 +1,97 @@
+{
+  "AUTH_LOGIN": {
+    "LOADING_SCREEN": "लॉगिन लोड हो रहा है",
+    "BACK_TO_HOME": "होम पर वापस जाएँ",
+    "BACK_TO_HOME_ARIA": "लैंडिंग पेज पर वापस जाएँ",
+    "BRAND": "GymSmart",
+    "BRAND_TAGLINE": "महत्वाकांक्षा के लिए निर्मित",
+    "TITLE": "अपना जिम चलाएँ।",
+    "SUBTITLE": "स्प्रेडशीट नहीं।",
+    "HERO_DESCRIPTION": "आपके सदस्यों, आपकी टीम और आपके अगले अध्याय के लिए एक कार्यस्थान।",
+    "SECURE_BADGE": "सिस्टम ऑनलाइन और सुरक्षित",
+    "FORM_EYEBROW": "आपका वर्कस्पेस तैयार है",
+    "FORM_TITLE": "वापसी पर स्वागत है।",
+    "FORM_SUBTITLE": "अपने GymSmart खाते में साइन इन करें",
+    "FORM_EMAIL_LABEL": "ईमेल पता",
+    "FORM_EMAIL_PLACEHOLDER": "you@yourgym.com",
+    "FORM_PASSWORD_LABEL": "पासवर्ड",
+    "FORM_PASSWORD_PLACEHOLDER": "••••••••",
+    "FORM_SUBMIT": "साइन इन करें",
+    "FORM_SUBMITTING": "साइन इन हो रहा है…",
+    "REMEMBER_ME": "मुझे याद रखें",
+    "FORGOT_PASSWORD": "पासवर्ड भूल गए?",
+    "FORGOT_PASSWORD_HELP": "अपना पासवर्ड रीसेट करने के लिए अपने जिम एडमिनिस्ट्रेटर से संपर्क करें।",
+    "FOOTER": "GymSmart ERP · सुरक्षित एक्सेस",
+    "QUICK_DEMOS": "डेमो एक्सप्लोर करें",
+    "DEMO_CAPTION": "सैंपल वर्कस्पेस के साथ GymSmart एक्सप्लोर करें।",
+    "SHOW_PASSWORD": "पासवर्ड दिखाएँ",
+    "HIDE_PASSWORD": "पासवर्ड छिपाएँ",
+    "HERO_STATS": {
+      "GYMS_MANAGED": "प्रबंधित जिम",
+      "ACTIVE_MEMBERS": "सक्रिय सदस्य",
+      "UPTIME_SLA": "अपटाइम SLA"
+    },
+    "HERO_FEATURES": {
+      "MEMBERS_PLANS": "सदस्यता और प्लान",
+      "ATTENDANCE_BIOMETRIC": "अटेंडेंस और एक्सेस",
+      "FINANCE_HR_PAYROLL": "फाइनेंस और पेरोल",
+      "WHATSAPP_EMAIL": "WhatsApp और ईमेल"
+    },
+    "DEMO": {
+      "SUPERADMIN": "सुपरएडमिन",
+      "ADMIN": "एडमिन",
+      "MANAGER": "मैनेजर",
+      "TRAINER": "ट्रेनर"
+    },
+    "SKIP_TO_SIGN_IN": "साइन इन पर जाएँ",
+    "BRAND_HOME_ARIA": "GymSmart होम",
+    "BRAND_ERP_SUFFIX": "360 ERP",
+    "GYMSMART_SIGN_IN_TITLE": "साइन इन करें",
+    "GYMSMART_SIGN_IN_SUBTITLE": "अपने खाते का ईमेल और पासवर्ड दर्ज करें।",
+    "GYMSMART_HEADLINE_PRIMARY": "जिम संचालन।",
+    "GYMSMART_HEADLINE_SECONDARY": "एक कार्यस्थान।",
+    "GYMSMART_DESCRIPTION": "जिम मालिकों, ऑपरेशंस टीमों, ट्रेनर्स और प्लेटफॉर्म स्टाफ के लिए।",
+    "GYMSMART_NEED_HELP": "खाते तक पहुँचने में मदद चाहिए? अपने एडमिनिस्ट्रेटर से संपर्क करें।",
+    "QUICK_ACCESS_ARIA": "लोकल डेवलपमेंट के लिए त्वरित एक्सेस",
+    "QUICK_ACCESS_LABEL": "त्वरित एक्सेस",
+    "QUICK_ACCESS_DEV_BADGE": "· केवल डेवलपमेंट",
+    "QUICK_ACCESS_MISSING_CREDS": "इस भूमिका के लिए लोकल टेस्ट क्रेडेंशियल्स कॉन्फ़िगर नहीं हैं।",
+    "VALIDATION": {
+      "EMAIL_REQUIRED": "अपना ईमेल पता दर्ज करें।",
+      "EMAIL_INVALID": "कृपया मान्य ईमेल पता दर्ज करें",
+      "PASSWORD_REQUIRED": "अपना पासवर्ड दर्ज करें।",
+      "PASSWORD_MIN_LENGTH": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए"
+    },
+    "ERRORS": {
+      "INVALID_REQUEST": "अमान्य लॉगिन अनुरोध।",
+      "INVALID_INPUT": "कृपया हाइलाइट किए गए फ़ील्ड सुधारें।",
+      "INVALID_CREDENTIALS": "अमान्य ईमेल या पासवर्ड।",
+      "ACCOUNT_INACTIVE": "यह खाता निष्क्रिय है या इसमें सक्रिय वर्कस्पेस एक्सेस नहीं है।",
+      "ACCOUNT_LOCKED": "बहुत अधिक असफल लॉगिन प्रयास। खाता अस्थायी रूप से लॉक है।",
+      "RATE_LIMITED": "बहुत अधिक अनुरोध। कृपया थोड़ी देर बाद फिर प्रयास करें।",
+      "IDEMPOTENCY_REQUIRED": "यह प्रमाणीकरण अनुरोध सुरक्षित रूप से पूरा नहीं हो सका। कृपया फिर प्रयास करें।",
+      "IDEMPOTENCY_CONFLICT": "यह प्रमाणीकरण अनुरोध पहले ही किसी अलग कार्रवाई के लिए उपयोग किया जा चुका है।",
+      "DEMO_DISABLED": "डेवलपमेंट डेमो लॉगिन बंद है।",
+      "DEMO_INVALID_ROLE": "चयनित डेमो भूमिका उपलब्ध नहीं है।",
+      "UPSTREAM_UNAVAILABLE": "प्रमाणीकरण सेवा अस्थायी रूप से अनुपलब्ध है। कृपया फिर प्रयास करें।",
+      "UNAVAILABLE": "हम आपको साइन इन नहीं कर सके। कृपया फिर प्रयास करें।"
+    },
+    "CLIENT_ERROR": {
+      "TITLE": "लॉगिन घटक लोड नहीं हो सका",
+      "DESCRIPTION": "लॉगिन स्क्रीन सुरक्षित रूप से रेंडर नहीं हो सकी। इसे फिर से लोड करने के लिए दोबारा प्रयास करें।",
+      "RETRY": "फिर प्रयास करें"
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "लॉगिन अस्थायी रूप से उपलब्ध नहीं है",
+      "DESCRIPTION": "लॉगिन रूट में अनपेक्षित त्रुटि आई है। जारी रखने के लिए फिर प्रयास करें।",
+      "RETRY": "फिर प्रयास करें"
+    },
+    "DEMO_LOADING": "डेमो लोड हो रहा है…",
+    "OFFLINE": "इंटरनेट कनेक्शन उपलब्ध नहीं है। जारी रखने के लिए कनेक्शन फिर से स्थापित करें.",
+    "NOT_FOUND": {
+      "TITLE": "लॉगिन पेज नहीं मिला",
+      "DESCRIPTION": "अनुरोधित लॉगिन पेज उपलब्ध नहीं है। जारी रखने के लिए होम पेज पर लौटें।",
+      "BACK_TO_HOME": "होम पर वापस जाएँ"
+    }
+  }
+}

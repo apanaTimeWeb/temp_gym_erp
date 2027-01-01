@@ -1,0 +1,7 @@
+{
+  "messages": {
+    "billing_subscription_invoices": {
+      "listOk": "Subscription invoices fetched successfully."
+    }
+  }
+}

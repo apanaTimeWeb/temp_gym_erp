@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "dashboard_overview": {
+      "unauthenticated": "डैशबोर्ड ओवरव्यू देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य startDate और endDate (YYYY-MM-DD, अधिकतम 366 दिन, startDate <= endDate) आवश्यक हैं।",
+      "branchNotFound": "चयनित ब्रांच इस जिम के लिए नहीं मिली।",
+      "queryFailed": "इस समय डैशबोर्ड आँकड़े लोड नहीं किए जा सके।"
+    }
+  }
+}

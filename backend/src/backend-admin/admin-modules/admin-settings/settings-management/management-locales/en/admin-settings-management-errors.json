@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "settings_management": {
+      "unauthenticated": "Authentication required to access gym settings.",
+      "emptyPayload": "At least one settings field is required to update configuration.",
+      "twoFactorReadOnly": "Two-factor authentication status is read-only on generic settings updates.",
+      "invalidAppStoreUrl": "Store link must be a valid HTTPS URL without embedded credentials.",
+      "invalidWebhookUrl": "Webhook URL must be a valid public HTTPS endpoint.",
+      "queryFailed": "Unable to load gym settings at this time.",
+      "updateFailed": "Unable to save gym settings at this time."
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "root": true,
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "project": "./tsconfig.eslint.json",
+    "sourceType": "module",
+    "ecmaVersion": 2022
+  },
+  "plugins": ["@typescript-eslint", "import", "boundaries"],
+  "extends": [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended"
+  ],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "project": "./tsconfig.eslint.json"
+      }
+    },
+    "boundaries/elements": [
+      { "type": "core", "pattern": "src/core/**" },
+      { "type": "infrastructure", "pattern": "src/infrastructure/**" },
+      { "type": "role-core", "pattern": "src/backend-*/{role}-core/**" },
+      { "type": "submodule", "pattern": "src/backend-*/*-modules/*/*", "capture": ["role", "domain", "submodule"] }
+    ]
+  },
+  "rules": {
+    "no-console": "error",
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/no-require-imports": "error",
+    "@typescript-eslint/explicit-function-return-type": ["error", { "allowExpressions": true }],
+    "@typescript-eslint/ban-ts-comment": ["error", { "ts-ignore": true, "ts-nocheck": true }],
+    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["../*", "./*"],
+            "message": "Rule 10: Relative imports are forbidden. Use '@/' path alias."
+          },
+          {
+            "group": ["**/index", "**/index.ts", "**/index.js"],
+            "message": "Rule 84: Barrel file imports (index.ts) are forbidden."
+          }
+        ]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "process",
+        "property": "env",
+        "message": "Rule 13: Never read process.env directly. Inject AppConfigService."
+      }
+    ],
+    "import/order": [
+      "error",
+      {
+        "groups": ["builtin", "external", "internal", "parent", "sibling", "index", "type"],
+        "pathGroups": [
+          { "pattern": "@nestjs/**", "group": "external", "position": "before" },
+          { "pattern": "@/core/**", "group": "internal", "position": "before" },
+          { "pattern": "@/infrastructure/**", "group": "internal", "position": "before" },
+          { "pattern": "@/backend-*/**", "group": "internal", "position": "after" }
+        ],
+        "pathGroupsExcludedImportTypes": ["builtin", "type"],
+        "newlines-between": "always",
+        "alphabetize": { "order": "asc", "caseInsensitive": true }
+      }
+    ],
+    "boundaries/element-types": [
+      "error",
+      {
+        "default": "allow",
+        "rules": [
+          {
+            "from": "core",
+            "disallow": ["infrastructure", "role-core", "submodule"],
+            "message": "Core must remain pure with zero dependency on infrastructure or feature modules."
+          },
+          {
+            "from": "infrastructure",
+            "disallow": ["role-core", "submodule"],
+            "message": "Infrastructure must not import feature modules."
+          },
+          {
+            "from": "submodule",
+            "allow": [
+              "core",
+              "infrastructure",
+              "role-core",
+              ["submodule", { "role": "${from.role}", "domain": "${from.domain}", "submodule": "${from.submodule}" }]
+            ],
+            "message": "Rule 0A.2: Cross-submodule business imports are forbidden. Use Domain Events/Outbox."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": "off",
+        "no-console": "off",
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": ["**/*.spec.ts"],
+      "rules": {
+        "no-restricted-properties": "off"
+      }
+    }
+  ]
+}

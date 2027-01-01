@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "communication_notices_and_announcements": {
+      "unauthenticated": "Authentication required to manage announcements.",
+      "invalidId": "Announcement or branch identifier must be a valid UUID.",
+      "invalidContent": "Announcement title and body cannot be empty after sanitization.",
+      "invalidAudience": "Audience must include at least one allowed role (ALL, MEMBERS, TRAINERS, STAFF).",
+      "invalidDates": "Expiry date must be on or after the publish date.",
+      "branchNotFound": "One or more target branches were not found for this gym.",
+      "notFound": "Announcement was not found for this gym.",
+      "queryFailed": "Unable to load announcements at this time.",
+      "mutationFailed": "Unable to save announcement changes at this time."
+    }
+  }
+}

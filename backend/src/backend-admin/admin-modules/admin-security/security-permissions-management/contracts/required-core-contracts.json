@@ -1,0 +1,21 @@
+{
+  "submodule": "security-permissions-management",
+  "role": "admin",
+  "domain": "admin-security",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "PERMISSIONS.STAFF.OVERRIDE_UPDATED",
+    "PERMISSIONS.STAFF.RESET"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

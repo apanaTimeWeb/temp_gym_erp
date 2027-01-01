@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "finance_payouts_management": {
+      "listLoaded": "Payouts safaltapoorvak load ho gaye.",
+      "detailLoaded": "Payout vivaran safaltapoorvak load ho gaya.",
+      "pnlLoaded": "Profit aur loss vivaran safaltapoorvak load ho gaya.",
+      "kpisLoaded": "Payout KPIs safaltapoorvak load ho gaye."
+    }
+  }
+}

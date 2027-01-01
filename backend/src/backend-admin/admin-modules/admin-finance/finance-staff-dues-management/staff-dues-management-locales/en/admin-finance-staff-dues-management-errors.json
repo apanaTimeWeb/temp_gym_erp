@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "finance_staff_dues_management": {
+      "unauthenticated": "Authentication required to settle staff dues.",
+      "invalidId": "Staff identifier must be a valid UUID.",
+      "invalidAmount": "Payment amount must be a positive integer within supported minor-unit bounds.",
+      "exceedsDue": "Payment amount exceeds the current outstanding staff due balance.",
+      "invalidCurrency": "Currency must be an uppercase 3-letter ISO-4217 code.",
+      "invalidDate": "Payment date must be a valid ISO date string.",
+      "staffNotFound": "Active staff member was not found for this gym.",
+      "mutationFailed": "Unable to record staff due payment at this time."
+    }
+  }
+}

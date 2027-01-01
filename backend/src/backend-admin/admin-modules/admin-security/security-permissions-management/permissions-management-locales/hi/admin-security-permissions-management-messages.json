@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "security_permissions_management": {
+      "roleDefaultsLoaded": "भूमिका की डिफ़ॉल्ट अनुमतियाँ सफलतापूर्वक लोड हो गईं।",
+      "overridesLoaded": "स्टाफ़ अनुमति ओवरराइड सफलतापूर्वक लोड हो गए।",
+      "overrideUpdated": "अनुमति सफलतापूर्वक अपडेट हो गई।",
+      "overridesReset": "अनुमतियाँ भूमिका डिफ़ॉल्ट पर रीसेट कर दी गईं।"
+    }
+  }
+}

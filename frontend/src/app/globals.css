@@ -1,0 +1,687 @@
+/* globals.css — Smart Gym 360 Design System
+ * SINGLE SOURCE OF TRUTH for all semantic theme tokens.
+ * DO NOT hardcode any of these values in component files.
+ * Structure: :root (light) → .dark (dark) → @theme inline (Tailwind mapping)
+ * ─────────────────────────────────────────────────────────── */
+
+@import "tailwindcss" source(none);
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../**/*.{ts,tsx,js,jsx}";
+
+/* ── 1. LIGHT MODE (Alabaster Crystal Glass — Serene Sky/Champagne + Burnished Gold) ── */
+:root {
+  /* Core Surface */
+  color-scheme: light;
+  --entry-accent-text: #7A5600;
+  --entry-action-text: #0F172A;
+  --entry-control-border: rgba(15, 23, 42, 0.24);
+  --entry-focus: #8F6500;
+  --primary: #D4A52E;
+  --primary-hover: #B88B1E;
+  --primary-subtle: rgba(212, 165, 46, 0.16);
+  --bg-page: #EDF1F7;
+  --bg-card: rgba(255, 255, 255, 0.56);
+  --bg-sidebar: rgba(255, 255, 255, 0.50);
+  --bg-header: rgba(255, 255, 255, 0.54);
+  --bg-header-translucent: rgba(255, 255, 255, 0.46);
+  --bg-input: rgba(255, 255, 255, 0.68);
+  --bg-floating: #FFFFFF;
+  --bg-overlay: rgba(255, 255, 255, 0.88);
+  --bg-popover: rgba(255, 255, 255, 0.92);
+  --surface-hover: rgba(15, 23, 42, 0.045);
+  --surface-highlight: rgba(212, 165, 46, 0.08);
+  --surface-zebra: rgba(15, 23, 42, 0.024);
+  --overlay-backdrop: rgba(15, 23, 42, 0.40);
+  --focus-ring: var(--entry-focus);
+  --border: rgba(255, 255, 255, 0.78);
+  --border-input: rgba(15, 23, 42, 0.20);
+  --primary-text: #7A5600;
+  --border-focus: #B88B1E;
+  /* Text (Eye-comfortable deep slate, zero harsh #000) */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-disabled: #94A3B8;
+  --text-on-primary: #0F172A;
+  --text-on-danger: #FFFFFF;
+  --text-on-warning: #111111;
+  --text-on-success: #FFFFFF;
+  --text-on-info: #FFFFFF;
+  /* Skeleton */
+  --skeleton-base: #E4E4E7;
+  --skeleton-highlight: #F4F4F5;
+  /* Status */
+  --success: #047857;
+  --warning: #F59E0B;
+  --danger: #B91C1C;
+  --info: #1D4ED8;
+  --success-text: #065F46;
+  --success-bg: #D1FAE5;
+  --warning-text: #92400E;
+  --warning-bg: #FEF3C7;
+  --danger-text: #991B1B;
+  --danger-bg: #FEE2E2;
+  --info-text: #1E40AF;
+  --info-bg: #DBEAFE;
+  --purple-text: #7E22CE;
+  --purple-bg: #EDE9FE;
+  /* Pay */
+  --pay-cash-text: #0F766E;
+  --pay-cash-bg: #CCFBF1;
+  --pay-upi-text: #0E7490;
+  --pay-upi-bg: #CFFAFE;
+  --pay-card-text: #334155;
+  --pay-card-bg: #F1F5F9;
+  --pay-bank-text: #0369A1;
+  --pay-bank-bg: #E0F2FE;
+  /* Chart (Balanced, desaturated eye-safe executive palette) */
+  --chart-primary: #B88B1E;
+  --chart-success: #0D9488;
+  --chart-danger: #E11D48;
+  --chart-warning: #D97706;
+  --chart-info: #0284C7;
+  --chart-secondary: #6366F1;
+  --chart-grid: rgba(15, 23, 42, 0.06);
+  --chart-tooltip-bg: #FFFFFF;
+  /* Shadows (visionOS Specular Glass Rim + Soft Ambient Depth) */
+  --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 1px 0 0 rgba(255, 255, 255, 0.72);
+  --shadow-popover: 0 16px 40px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-dialog: 0 28px 72px rgba(15, 23, 42, 0.20), 0 8px 24px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-toast: 0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  /* Glass */
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-blur-heavy: blur(30px) saturate(180%);
+  --glass-border-top: rgba(255, 255, 255, 0.96);
+  --glass-border-left: rgba(255, 255, 255, 0.82);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.10) 46%, rgba(255, 255, 255, 0.0) 100%);
+  --glass-rim: rgba(255, 255, 255, 0.98);
+  --glass-rim-hover: rgba(184, 139, 30, 0.42);
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+  /* Layout */
+  --layout-header-height: 64px;
+  --layout-sidebar-width: 240px;
+  --layout-sidebar-width-collapsed: 60px;
+  --layout-content-padding: 24px;
+  --control-height: 40px;
+  --touch-target-min: 44px;
+  --table-row-height: 48px;
+  --table-row-height-compact: 32px;
+  --modal-width: 480px;
+  --drawer-width: 480px;
+}
+
+/* ── 2. DARK MODE (Midnight Obsidian & Champagne Gold — Eye-Comfortable Luxury Glass) ── */
+.dark {
+  color-scheme: dark;
+  --entry-accent-text: #F2D57E;
+  --entry-control-border: rgba(226, 232, 240, 0.22);
+  --entry-focus: #E5C158;
+  --primary: #E5C158;
+  --primary-hover: #F0D178;
+  --primary-subtle: rgba(229, 193, 88, 0.15);
+  --bg-page: #0B0F19;
+  --bg-card: rgba(255, 255, 255, 0.048);
+  --bg-sidebar: rgba(11, 16, 28, 0.56);
+  --bg-header: rgba(11, 16, 28, 0.52);
+  --bg-header-translucent: rgba(11, 16, 28, 0.44);
+  --bg-input: rgba(255, 255, 255, 0.055);
+  --bg-floating: #131A29;
+  --bg-overlay: rgba(16, 22, 36, 0.86);
+  --bg-popover: rgba(19, 26, 42, 0.90);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --surface-highlight: rgba(229, 193, 88, 0.07);
+  --surface-zebra: rgba(255, 255, 255, 0.025);
+  --overlay-backdrop: rgba(5, 8, 16, 0.66);
+  --focus-ring: var(--entry-focus);
+  --border: rgba(226, 232, 240, 0.11);
+  --border-input: rgba(226, 232, 240, 0.22);
+  --primary-text: #F2D57E;
+  --border-focus: #E5C158;
+  /* Text (Soft Alabaster & Cool Silver — zero OLED halation / eye strain) */
+  --text-primary: #EEF2F6;
+  --text-secondary: #B8C4D4;
+  --text-disabled: #7B8BA1;
+  --text-on-primary: #0B0F19;
+  --skeleton-base: rgba(255, 255, 255, 0.06);
+  --skeleton-highlight: rgba(255, 255, 255, 0.12);
+  /* Desaturated eye-safe semantic tones (zero ocular vibration on dark glass) */
+  --success: #34D399;
+  --success-text: #6EE7B7;
+  --success-bg: rgba(52, 211, 153, 0.16);
+  --warning: #FBBF24;
+  --warning-text: #FDE68A;
+  --warning-bg: rgba(251, 191, 36, 0.16);
+  --danger: #FB7185;
+  --danger-text: #FECDD3;
+  --danger-bg: rgba(251, 113, 133, 0.16);
+  --info: #7DD3FC;
+  --info-text: #BAE6FD;
+  --info-bg: rgba(125, 211, 252, 0.16);
+  --purple-text: #DDD6FE;
+  --purple-bg: rgba(167, 139, 250, 0.18);
+  --pay-cash-text: #99F6E4;
+  --pay-cash-bg: rgba(45, 212, 191, 0.16);
+  --pay-upi-text: #A5F3FC;
+  --pay-upi-bg: rgba(34, 211, 238, 0.16);
+  --pay-card-text: #E2E8F0;
+  --pay-card-bg: rgba(148, 163, 184, 0.16);
+  --pay-bank-text: #BAE6FD;
+  --pay-bank-bg: rgba(56, 189, 248, 0.16);
+  --chart-primary: #E5C158;
+  --chart-success: #34D399;
+  --chart-danger: #FB7185;
+  --chart-warning: #FBBF24;
+  --chart-info: #7DD3FC;
+  --chart-secondary: #A5B4FC;
+  --chart-grid: rgba(226, 232, 240, 0.08);
+  --chart-tooltip-bg: #131A29;
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 1px 0 0 rgba(255, 255, 255, 0.08);
+  --shadow-popover: 0 20px 48px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --shadow-dialog: 0 32px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --shadow-toast: 0 14px 36px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-blur-heavy: blur(30px) saturate(180%);
+  --glass-border-top: rgba(255, 255, 255, 0.20);
+  --glass-border-left: rgba(255, 255, 255, 0.13);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 42%, rgba(255, 255, 255, 0.0) 100%);
+  --glass-rim: rgba(242, 213, 126, 0.38);
+  --glass-rim-hover: rgba(229, 193, 88, 0.55);
+}
+
+/* ── 3. TAILWIND TOKEN MAPPING (@theme inline) ─────────────── */
+/* Maps all CSS variables to Tailwind utility class names      */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-border-input: var(--border-input);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-page: var(--bg-page);
+  --color-card: var(--bg-card);
+  --color-sidebar: var(--bg-sidebar);
+  --color-header: var(--bg-header);
+  --color-header-translucent: var(--bg-header-translucent);
+  --color-input: var(--bg-input);
+  --color-floating: var(--bg-floating);
+  --color-overlay: var(--bg-overlay);
+  --color-overlay-backdrop: var(--overlay-backdrop);
+  --color-popover: var(--bg-popover);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-highlight: var(--surface-highlight);
+  --color-surface-zebra: var(--surface-zebra);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-disabled: var(--text-disabled);
+  --color-secondary: var(--text-secondary);
+  --color-disabled: var(--text-disabled);
+  --color-on-primary: var(--text-on-primary);
+  --color-on-danger: var(--text-on-danger);
+  --color-on-warning: var(--text-on-warning);
+  --color-on-success: var(--text-on-success);
+  --color-on-info: var(--text-on-info);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-text: var(--danger-text);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-text: var(--info-text);
+  --color-purple-text: var(--purple-text);
+  --color-purple-bg: var(--purple-bg);
+  --color-pay-cash-text: var(--pay-cash-text);
+  --color-pay-cash-bg: var(--pay-cash-bg);
+  --color-pay-upi-text: var(--pay-upi-text);
+  --color-pay-upi-bg: var(--pay-upi-bg);
+  --color-pay-card-text: var(--pay-card-text);
+  --color-pay-card-bg: var(--pay-card-bg);
+  --color-pay-bank-text: var(--pay-bank-text);
+  --color-pay-bank-bg: var(--pay-bank-bg);
+  --color-skeleton-base: var(--skeleton-base);
+  --color-skeleton-highlight: var(--skeleton-highlight);
+  --color-border: var(--border);
+  --color-border-focus: var(--border-focus);
+  --color-focus-ring: var(--focus-ring);
+  --color-chart-primary: var(--chart-primary);
+  --color-chart-success: var(--chart-success);
+  --color-chart-danger: var(--chart-danger);
+  --color-chart-warning: var(--chart-warning);
+  --color-chart-info: var(--chart-info);
+  --color-chart-secondary: var(--chart-secondary);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-tooltip-bg: var(--chart-tooltip-bg);
+  --shadow-card: var(--shadow-card);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-dialog: var(--shadow-dialog);
+  --shadow-toast: var(--shadow-toast);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+  --font-sans: var(--font-app-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-app-heading), var(--font-app-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --animate-duration-fast: 150ms;
+  --animate-duration-base: 200ms;
+  --animate-duration-slow: 300ms;
+  --animate-duration-xslow: 500ms;
+}
+
+body {
+  font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+  text-rendering: optimizeLegibility;
+}
+
+/* Executive optical typography: Plus Jakarta Sans for display/headings/KPIs, Inter tabular-nums for data */
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.024em;
+}
+
+table,
+th,
+td,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  letter-spacing: 0.055em;
+}
+
+@utility duration-fast {
+  transition-duration: 150ms;
+}
+
+@utility duration-base {
+  transition-duration: 200ms;
+}
+
+@utility duration-slow {
+  transition-duration: 300ms;
+}
+
+@utility duration-xslow {
+  transition-duration: 500ms;
+}
+
+/* ── 4. REDUCED MOTION GLOBAL OVERRIDE ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── 4b. SEMANTIC DIALOG, TYPOGRAPHY & ACCESSIBILITY UTILITIES ─────────── */
+@utility text-page-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.028em;
+}
+
+@utility text-section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
+@utility text-kpi {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 4c. SERENE LUXURY AURORA CANVAS, FROSTED MIRROR GLASS & SPECULAR BEZELS ── */
+/* Harmonized eye-comfortable 3-tone mesh (Royal Slate-Indigo + Champagne Gold + Whisper Teal) */
+body,
+.trainer-aurora-canvas,
+.superadmin-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    radial-gradient(ellipse 64% 52% at 8% 6%, rgba(99, 102, 241, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 48% at 92% 10%, rgba(56, 189, 248, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 44% at 48% 38%, rgba(212, 165, 46, 0.16) 0%, transparent 58%),
+    radial-gradient(ellipse 56% 48% at 18% 92%, rgba(45, 212, 191, 0.16) 0%, transparent 62%);
+  background-size: 32px 32px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+.dark body,
+.dark .trainer-aurora-canvas,
+.dark .superadmin-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(rgba(226, 232, 240, 0.038) 1px, transparent 1px),
+    radial-gradient(ellipse 66% 54% at 8% 8%, rgba(79, 102, 200, 0.36) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 48% at 88% 12%, rgba(20, 184, 166, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 46% at 46% 36%, rgba(217, 169, 78, 0.22) 0%, transparent 58%),
+    radial-gradient(ellipse 54% 48% at 82% 88%, rgba(99, 102, 241, 0.26) 0%, transparent 62%);
+  background-size: 32px 32px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* True frosted mirror glass on shell chrome */
+aside.bg-sidebar,
+.superadmin-sidebar,
+.manager-sidebar,
+.trainer-sidebar,
+header.bg-header,
+header.bg-header-translucent,
+.bg-header-translucent {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  background-image: var(--glass-sheen);
+}
+
+.bg-popover {
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: var(--glass-blur-heavy);
+}
+
+/* True visionOS mirror cards with diagonal gloss + brighter top/left light bezel */
+article.bg-card,
+section.bg-card,
+a.bg-card,
+.bg-card.shadow-card {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  background-image: var(--glass-sheen);
+  border-top-color: var(--glass-border-top);
+  border-left-color: var(--glass-border-left);
+}
+
+/* Crisp specular top-edge sheen line on positioned glass cards */
+article.bg-card.relative::before,
+section.bg-card.relative::before,
+a.bg-card.relative::before,
+.bg-card.shadow-card.relative::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, var(--glass-rim) 22%, var(--glass-rim) 78%, transparent 100%);
+  opacity: 0.92;
+  z-index: 1;
+}
+
+/* Tactile champagne-gold specular rim brightening on interactive glass cards */
+@media (prefers-reduced-motion: no-preference) {
+
+  article.bg-card:hover,
+  section.bg-card:hover,
+  a.bg-card:hover,
+  .bg-card.shadow-card:hover {
+    border-top-color: var(--glass-rim-hover);
+  }
+}
+
+/* Reduce Transparency accessibility fallback (WCAG / OS preference) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bg-card: #FFFFFF;
+    --bg-sidebar: #FAFAFA;
+    --bg-header: #FFFFFF;
+    --bg-header-translucent: #FFFFFF;
+    --bg-input: #FFFFFF;
+    --bg-overlay: #FAFAFA;
+    --bg-popover: #FFFFFF;
+  }
+
+  .dark {
+    --bg-card: #131A29;
+    --bg-sidebar: #0F1523;
+    --bg-header: #0F1523;
+    --bg-header-translucent: #0F1523;
+    --bg-input: #0B0F19;
+    --bg-overlay: #131A29;
+    --bg-popover: #1A2336;
+  }
+
+  aside.bg-sidebar,
+  .superadmin-sidebar,
+  .manager-sidebar,
+  .trainer-sidebar,
+  header.bg-header,
+  header.bg-header-translucent,
+  .bg-header-translucent,
+  .bg-popover,
+  article.bg-card,
+  section.bg-card,
+  a.bg-card,
+  .bg-card.shadow-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+  }
+
+  body,
+  .dark body,
+  .trainer-aurora-canvas,
+  .superadmin-aurora-canvas,
+  .dark .trainer-aurora-canvas,
+  .dark .superadmin-aurora-canvas {
+    background-image: none;
+  }
+}
+
+@utility max-h-dialog-desktop {
+  max-height: min(calc(100dvh - 2rem), 85vh);
+}
+
+@utility max-h-dialog-mobile {
+  max-height: min(calc(100dvh - 1.5rem), 90vh);
+}
+
+@utility z-skip-link {
+  z-index: 100;
+}
+
+/* ── 5. GLOBALLY HIDE SCROLLBARS (PRESERVING SCROLLABILITY) ── */
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ── 5b. GLOBAL SELECT DROPDOWN ARROW & PADDING ────────────── */
+/* Fixes arrow sticking to right border across all dropdowns    */
+select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23B88B1E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+  padding-right: 32px !important;
+}
+
+.dark select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E5C158' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.dark input[type="date"],
+.dark input[type="time"],
+.dark input[type="datetime-local"],
+.dark select {
+  color-scheme: dark;
+}
+
+/* ── 6. RESPONSIVE TABLE UTILITIES (Card Stack & Horizontal Scroll) ────────── */
+.cardStackTable {
+  display: block;
+  width: 100%;
+  font-size: var(--manager-table-font-size, 0.875rem);
+}
+
+.visuallyHiddenHeader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cardStackBody,
+.cardStackFooter {
+  display: block;
+}
+
+.cardStackRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: var(--manager-table-row-height, 48px);
+}
+
+.cardStackCell {
+  display: flex;
+  grid-column: 1 / -1;
+  min-height: var(--manager-table-row-height, 48px);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cardStackCell::before {
+  content: attr(data-label);
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cardStackCell[data-mobile-primary] {
+  grid-column: 1;
+}
+
+.cardStackCell[data-mobile-primary]::before,
+.cardStackCell[data-mobile-status]::before,
+.cardStackCell[data-mobile-actions]::before {
+  content: none;
+}
+
+.cardStackCell[data-mobile-status] {
+  grid-column: 2;
+  justify-content: flex-end;
+}
+
+.cardStackCell[data-mobile-actions] {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.horizontalScrollTable {
+  width: 100%;
+  min-width: max-content;
+  font-size: var(--manager-table-font-size, 0.875rem);
+}
+
+@media (min-width: 768px) {
+  .cardStackTable {
+    display: table !important;
+  }
+
+  .visuallyHiddenHeader {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: initial !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: normal !important;
+    border: 0 !important;
+    display: table-header-group !important;
+  }
+
+  .cardStackBody {
+    display: table-row-group !important;
+  }
+
+  .cardStackFooter {
+    display: table-footer-group !important;
+  }
+
+  .cardStackRow {
+    display: table-row !important;
+    min-height: 0 !important;
+  }
+
+  .cardStackCell {
+    display: table-cell !important;
+    min-height: var(--manager-table-row-height, 48px) !important;
+    grid-column: auto !important;
+    vertical-align: middle !important;
+  }
+
+  .cardStackCell::before {
+    content: none !important;
+  }
+}
+
+/* ── 7. THERMAL RECEIPT PRINT UTILITIES ────────────────────── */
+.thermalReceipt {
+  width: 80mm;
+  max-width: 80mm;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.thermalDividerBottom {
+  border-bottom-width: 1.5px;
+}
+
+.thermalDividerTopBottom {
+  border-top-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+.thermalDividerBottomOnly {
+  border-bottom-width: 1.5px;
+}
+
+.thermalDividerTop {
+  border-top-width: 1.5px;
+}
+
+.thermalSmallText {
+  font-size: 10px;
+}

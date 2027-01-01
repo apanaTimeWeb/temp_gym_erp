@@ -1,0 +1,16 @@
+// RESPONSIBILITY: Ambient host contract declarations enabling standalone offline compilation (Rule 0A.2 #7 & Gate 10).
+// FLOW: Isolated ZIP tsc --noEmit -> mirrors host @/core/* signatures 1:1.
+
+/** Canonical ApiSuccess envelope stub mirrored from src/core/types/api-response.types.ts. */
+export interface HostApiSuccessStub<T> {
+  success: true;
+  message: string;
+  data: T;
+  requestId: string;
+}
+
+/** Ambient declaration for session refresh response data payload. */
+export interface HostRefreshPayloadStub {
+  accessToken: string;
+  refreshToken: string;
+}

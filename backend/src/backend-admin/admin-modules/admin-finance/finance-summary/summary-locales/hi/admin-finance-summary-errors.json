@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_summary": {
+      "unauthenticated": "वित्तीय सारांश देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य तिथि सीमा (startDate <= endDate, custom रेंज के लिए अधिकतम 366 दिन) आवश्यक है।",
+      "branchNotFound": "चयनित ब्रांच इस जिम के लिए नहीं मिली।",
+      "queryFailed": "इस समय वित्तीय सारांश लोड नहीं किया जा सका।"
+    }
+  }
+}

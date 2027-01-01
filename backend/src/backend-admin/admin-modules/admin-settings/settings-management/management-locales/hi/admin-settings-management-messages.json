@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "settings_management": {
+      "settingsLoaded": "सेटिंग्स सफलतापूर्वक लोड हो गईं।",
+      "rolesLoaded": "भूमिका अनुमति संदर्भ सफलतापूर्वक लोड हो गया।",
+      "settingsUpdated": "सेटिंग्स सफलतापूर्वक अपडेट हो गईं।"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Gym ERP — superadmin-support",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Unit 26 endpoints for support-tickets-management"
+  },
+  "item": [
+    {
+      "name": "List Support Tickets",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/tickets?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Get Support Ticket Detail",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/tickets/{{ticketId}}"
+      }
+    },
+    {
+      "name": "Reply to Support Ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/tickets/{{ticketId}}/reply",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"replyText\": \"We are checking this now.\",\n  \"isInternalNote\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Assign Support Ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/tickets/{{ticketId}}/assign",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignee\": \"agent@gymsmart.test\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Close Support Ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/tickets/{{ticketId}}/close"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "ticketId", "value": "" }
+  ]
+}

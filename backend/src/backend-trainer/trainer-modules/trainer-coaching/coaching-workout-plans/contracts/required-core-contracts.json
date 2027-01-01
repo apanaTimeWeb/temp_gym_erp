@@ -1,0 +1,35 @@
+{
+  "submodule": "coaching-workout-plans",
+  "role": "trainer",
+  "domain": "trainer-coaching",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.workout_plans",
+    "TENANT_DB.assigned_workout_plans",
+    "TENANT_DB.staff",
+    "TENANT_DB.members",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_WORKOUT_PLANS.WORKOUT.CREATED",
+    "TRAINER_WORKOUT_PLANS.WORKOUT.UPDATED",
+    "TRAINER_WORKOUT_PLANS.WORKOUT.ASSIGNED",
+    "TRAINER_WORKOUT_PLANS.WORKOUT.DELETED"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

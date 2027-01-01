@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "team_management": {
+      "unauthenticated": "Authentication required.",
+      "duplicateAlertName": "Alert preference names must be unique.",
+      "alertNotFound": "Alert preference was not found."
+    }
+  },
+  "messages": {
+    "team_management": {
+      "alertsUpdated": "Alert preferences updated successfully."
+    }
+  }
+}

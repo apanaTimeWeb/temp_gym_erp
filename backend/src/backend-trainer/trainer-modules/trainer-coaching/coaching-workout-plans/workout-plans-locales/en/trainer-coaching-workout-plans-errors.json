@@ -1,0 +1,13 @@
+{
+  "TRAINER_WORKOUT_PLANS.AUTH.REQUIRED": "Authentication is required to manage workout plans.",
+  "TRAINER_WORKOUT_PLANS.AUTH.STAFF_PROFILE_MISSING": "No active trainer staff profile is linked to this account.",
+  "TRAINER_WORKOUT_PLANS.ITEM.NOT_FOUND": "Workout plan not found.",
+  "TRAINER_WORKOUT_PLANS.ITEM.DUPLICATE_TITLE": "An active workout plan with this name already exists.",
+  "TRAINER_WORKOUT_PLANS.ITEM.INACTIVE": "Inactive workout plans cannot be assigned to members.",
+  "TRAINER_WORKOUT_PLANS.ITEM.IN_USE": "Cannot delete a workout plan actively assigned to members.",
+  "TRAINER_WORKOUT_PLANS.PAYLOAD.EMPTY_UPDATE": "At least one field must be provided to update a workout plan.",
+  "TRAINER_WORKOUT_PLANS.FIELD.INVALID_LEVEL": "Level must be Beginner, Intermediate, Advanced, or All Levels.",
+  "TRAINER_WORKOUT_PLANS.FIELD.INVALID_DATE_RANGE": "Start and end dates must be valid YYYY-MM-DD values with endDate >= startDate.",
+  "TRAINER_WORKOUT_PLANS.FIELD.EXERCISES_REQUIRED": "A workout plan must include at least one exercise.",
+  "TRAINER_WORKOUT_PLANS.ASSIGN.MEMBER_NOT_ASSIGNED": "One or more selected members are not assigned to this trainer."
+}

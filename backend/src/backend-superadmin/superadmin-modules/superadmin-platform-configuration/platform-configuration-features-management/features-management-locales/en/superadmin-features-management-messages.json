@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "features_management": {
+      "overviewLoaded": "Feature flags loaded successfully.",
+      "flagCreated": "Feature flag created successfully.",
+      "flagUpdated": "Feature flag updated successfully.",
+      "flagEnabled": "Feature flag enabled globally.",
+      "flagDisabled": "Feature flag disabled globally.",
+      "flagDeleted": "Feature flag deleted successfully."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "finance_payroll_management": {
+      "listLoaded": "Payrolls safaltapoorvak load ho gaye.",
+      "created": "Payroll safaltapoorvak banaya gaya.",
+      "updated": "Payroll safaltapoorvak update hua."
+    }
+  }
+}

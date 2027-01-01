@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "analytics_reports_health": {
+      "unauthenticated": "Authentication required.",
+      "invalidDateRange": "Invalid or inverted tenant health report date range."
+    }
+  },
+  "messages": {
+    "analytics_reports_health": {
+      "loaded": "Tenant health report loaded"
+    }
+  }
+}

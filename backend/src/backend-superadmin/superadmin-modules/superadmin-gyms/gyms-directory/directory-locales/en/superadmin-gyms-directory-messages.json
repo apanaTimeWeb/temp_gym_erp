@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "gyms_directory": {
+      "created": "Gym tenant created successfully.",
+      "ownerEmailQueued": "Owner email request queued for delivery."
+    }
+  }
+}

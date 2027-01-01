@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "integrations_management": {
+      "overviewLoaded": "Integrations loaded successfully.",
+      "apiKeyCreated": "API key generated successfully."
+    }
+  }
+}

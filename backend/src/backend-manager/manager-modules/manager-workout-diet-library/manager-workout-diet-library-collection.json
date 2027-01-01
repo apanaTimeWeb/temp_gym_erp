@@ -1,0 +1,12 @@
+{
+  "info": { "name": "Manager Workout & Diet Library", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "List Exercises", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/workouts/exercises?page=1&limit=10" } },
+    { "name": "Create Exercise", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Barbell Squat\",\"muscleGroup\":[\"Quads\",\"Glutes\"],\"equipment\":\"Barbell\",\"difficulty\":\"INTERMEDIATE\"}" }, "url": "{{baseUrl}}/api/v1/manager/workouts/exercises" } },
+    { "name": "List Workout Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/workouts?page=1&limit=10" } },
+    { "name": "Create Workout Plan", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Upper/Lower Split\",\"level\":\"INTERMEDIATE\",\"days\":4,\"exercises\":24,\"focus\":\"Hypertrophy\",\"duration\":\"8 weeks\",\"tags\":[\"strength\"]}" }, "url": "{{baseUrl}}/api/v1/manager/workouts" } },
+    { "name": "List Diet Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/library/diet-plans?page=1&limit=10" } },
+    { "name": "Create Diet Plan", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Lean Weight Loss\",\"goal\":\"Weight Loss\",\"calories\":1600,\"protein\":120,\"carbs\":150,\"fats\":45,\"meals\":[\"Breakfast\",\"Lunch\",\"Dinner\"]}" }, "url": "{{baseUrl}}/api/v1/manager/library/diet-plans" } },
+    { "name": "List Assigned Workout Plans", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/manager/workout/assignments" } }
+  ]
+}

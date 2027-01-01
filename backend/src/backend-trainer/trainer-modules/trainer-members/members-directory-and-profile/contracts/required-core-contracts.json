@@ -1,0 +1,46 @@
+{
+  "submodule": "members-directory-and-profile",
+  "role": "trainer",
+  "domain": "trainer-members",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 4,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService"
+  ],
+  "ownedTables": [],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.members",
+    "TENANT_DB.member_subscriptions",
+    "TENANT_DB.membership_plans",
+    "TENANT_DB.branches",
+    "TENANT_DB.staff",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.pt_packages",
+    "TENANT_DB.diet_plans",
+    "TENANT_DB.assigned_diet_plans",
+    "TENANT_DB.workout_plans",
+    "TENANT_DB.assigned_workout_plans",
+    "TENANT_DB.attendance_records",
+    "TENANT_DB.member_progress_logs",
+    "TENANT_DB.member_blacklist_entries",
+    "TENANT_DB.trainer_notes",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_MEMBERS.MEMBER.UPDATED",
+    "TRAINER_MEMBERS.DIET.ASSIGNED",
+    "TRAINER_MEMBERS.WORKOUT.ASSIGNED",
+    "TRAINER_MEMBERS.NOTE.CREATED",
+    "TRAINER_MEMBERS.BROADCAST.REQUESTED"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

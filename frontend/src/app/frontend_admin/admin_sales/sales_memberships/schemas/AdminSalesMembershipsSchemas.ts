@@ -1,0 +1,26 @@
+// RESPONSIBILITY: Runtime validation for the Sales all-memberships response only.
+import { z } from 'zod';
+export const memberSchema = z.object({
+  id: z.string(),
+  memberId: z.string().optional(),
+  name: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  gender: z.string(),
+  address: z.string().optional(),
+  branch: z.string(),
+  planId: z.string(),
+  plan: z.object({ id: z.string(), name: z.string(), tier: z.string() }).optional(),
+  billingCycle: z.string(),
+  status: z.string(),
+  joinDate: z.string(),
+  startDate: z.string().optional(),
+  expiryDate: z.string(),
+  currencyCode: z.string().length(3).optional(),
+  paidAmount: z.number().int().nonnegative(),
+  paidAmountMinor: z.string().optional(),
+  pendingAmount: z.number().int().nonnegative(),
+  pendingAmountMinor: z.string().optional(),
+  photo: z.string().optional(),
+  createdAt: z.string(),
+});

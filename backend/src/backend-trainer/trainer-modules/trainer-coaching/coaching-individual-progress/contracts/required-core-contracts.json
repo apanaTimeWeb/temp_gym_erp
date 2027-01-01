@@ -1,0 +1,34 @@
+{
+  "submodule": "coaching-individual-progress",
+  "role": "trainer",
+  "domain": "trainer-coaching",
+  "externalDependencyBudget": 7,
+  "consumedCoreSlots": 5,
+  "consumedHostContracts": [
+    "TenantDataSourceManagerService",
+    "TenantContextService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService"
+  ],
+  "ownedTables": ["TENANT_DB.member_progress_logs"],
+  "authorizedTenantDbReferences": [
+    "TENANT_DB.member_progress_logs",
+    "TENANT_DB.staff",
+    "TENANT_DB.members",
+    "TENANT_DB.pt_assignments",
+    "TENANT_DB.events_outbox",
+    "TENANT_DB.audit_logs",
+    "TENANT_DB.idempotency_keys"
+  ],
+  "masterDbReferences": [],
+  "emittedEvents": [
+    "TRAINER_PROGRESS.ENTRY.CREATED",
+    "TRAINER_PROGRESS.ENTRY.UPDATED",
+    "TRAINER_PROGRESS.ENTRY.DELETED"
+  ],
+  "consumedEvents": [],
+  "siblingModuleImports": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

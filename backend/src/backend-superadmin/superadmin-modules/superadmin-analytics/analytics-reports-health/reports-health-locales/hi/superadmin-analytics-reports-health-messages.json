@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "analytics_reports_health": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "invalidDateRange": "अमान्य या उलटी किरायेदार स्वास्थ्य रिपोर्ट तिथि सीमा।"
+    }
+  },
+  "messages": {
+    "analytics_reports_health": {
+      "loaded": "किरायेदार स्वास्थ्य रिपोर्ट लोड हो गई"
+    }
+  }
+}

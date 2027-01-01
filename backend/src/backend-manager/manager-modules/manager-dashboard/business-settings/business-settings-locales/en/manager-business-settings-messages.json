@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "business_settings": {
+      "fetched": "Business settings fetched successfully.",
+      "updated": "Business settings updated successfully."
+    }
+  }
+}

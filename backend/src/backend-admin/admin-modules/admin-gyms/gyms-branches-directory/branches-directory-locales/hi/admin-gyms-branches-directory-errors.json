@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "gyms_branches_directory": {
+      "unauthenticated": "जिम शाखाओं को देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "notFound": "शाखा नहीं मिली।",
+      "invalidId": "शाखा पहचानकर्ता एक मान्य UUID होना चाहिए।",
+      "invalidDateRange": "कस्टम तिथि सीमा के लिए मान्य startDate और endDate (YYYY-MM-DD, startDate <= endDate) आवश्यक हैं।",
+      "queryFailed": "शाखा निर्देशिका डेटा लोड करने में विफल।"
+    }
+  }
+}
