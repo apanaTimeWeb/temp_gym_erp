@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent ticket update, reply, close, and assign inside UnitOfWork (Rules 8A.1, 75, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork -> ReadRepo/WriteRepo.
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
@@ -46,6 +46,8 @@ import type { EntityManager } from 'typeorm';
 /** Command orchestrator protecting all 4 ticket mutations with durable PG idempotency. */
 @Injectable()
 export class SuperadminSupportTicketsOrchestratorService {
+  private readonly logger = new Logger(SuperadminSupportTicketsOrchestratorService.name);
+
   constructor(
     private readonly masterDb: MasterDataSourceProvider,
     private readonly unitOfWork: UnitOfWorkService,
@@ -55,6 +57,14 @@ export class SuperadminSupportTicketsOrchestratorService {
     private readonly writeRepo: SuperadminSupportTicketsWriteRepository,
     @Optional() private readonly bridge?: SuperadminSupportTicketsBridgeService,
   ) {}
+
+  private runBridgeSafely(op: string, gymId: string, ticketId: string, task: Promise<unknown>): void {
+    void task.catch((err: unknown) => {
+      this.logger.warn(
+        `Support ticket bridge ${op} failed gymId=${gymId} ticketId=${ticketId} err=${err instanceof Error ? err.name : 'unknown'}`,
+      );
+    });
+  }
 
   private async hydrateTicket(
     manager: EntityManager,
@@ -124,8 +134,9 @@ export class SuperadminSupportTicketsOrchestratorService {
             payload: { ticketId, updatedFields: changed, status: nextStatus },
           });
           if (this.bridge && dto.status !== undefined) {
+            const bridge = this.bridge;
             session.onAfterCommit(() => {
-              void this.bridge?.syncStatusToTenant({ gymId: locked.gym_id, subject: locked.subject, nextStatus });
+              this.runBridgeSafely('syncStatusToTenant', locked.gym_id, ticketId, bridge.syncStatusToTenant({ gymId: locked.gym_id, subject: locked.subject, nextStatus }));
             });
           }
           return this.hydrateTicket(session.manager, ticketId);
@@ -197,14 +208,20 @@ export class SuperadminSupportTicketsOrchestratorService {
             payload: { ticketId, messageId, isInternalNote, nextStatus },
           });
           if (this.bridge && !isInternalNote) {
+            const bridge = this.bridge;
             session.onAfterCommit(() => {
-              void this.bridge?.syncReplyToTenant({
-                gymId: locked.gym_id,
-                subject: locked.subject,
-                replyText: content,
-                nextStatus,
-                isInternalNote,
-              });
+              this.runBridgeSafely(
+                'syncReplyToTenant',
+                locked.gym_id,
+                ticketId,
+                bridge.syncReplyToTenant({
+                  gymId: locked.gym_id,
+                  subject: locked.subject,
+                  replyText: content,
+                  nextStatus,
+                  isInternalNote,
+                }),
+              );
             });
           }
           return this.hydrateTicket(session.manager, ticketId);
@@ -259,12 +276,18 @@ export class SuperadminSupportTicketsOrchestratorService {
             },
           });
           if (this.bridge) {
+            const bridge = this.bridge;
             session.onAfterCommit(() => {
-              void this.bridge?.syncStatusToTenant({
-                gymId: locked.gym_id,
-                subject: locked.subject,
-                nextStatus: PlatformSupportStatus.CLOSED,
-              });
+              this.runBridgeSafely(
+                'syncStatusToTenant',
+                locked.gym_id,
+                ticketId,
+                bridge.syncStatusToTenant({
+                  gymId: locked.gym_id,
+                  subject: locked.subject,
+                  nextStatus: PlatformSupportStatus.CLOSED,
+                }),
+              );
             });
           }
           return this.hydrateTicket(session.manager, ticketId);

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic store order cancel/return orchestrator enforcing FOR UPDATE locks, stock restock, and balanced double-entry reversal (Rules 8B, 30, 103, 109, 119).
 // FLOW: CommandController -> LifecycleService -> UnitOfWork(restock + ledger_entries + outbox + audit) -> StoreOrderLifecycleResult.
 
-import { ConflictException, HttpStatus, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
 import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
@@ -14,6 +14,11 @@ import { TenantContextService } from '@/infrastructure/context/tenant-context.se
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { IdempotencyService, type IdempotencyResult } from '@/infrastructure/redis/idempotency.service';
+
+import {
+  postStoreOrderReversalLedger,
+  reverseAppliedStoreCoupon,
+} from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-services/manager-store-order-management-ledger.utils';
 
 import type { StoreOrderReasonDto } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-dto/manager-store-order-management-lifecycle.dto';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -28,6 +33,7 @@ interface LockedOrderRow {
   gst_amount_minor: number | string;
   currency: string;
   method: string | null;
+  notes: string | null;
   status: string;
   return_status: string;
 }
@@ -133,7 +139,7 @@ export class ManagerStoreOrderManagementLifecycleService {
   ): Promise<StoreOrderLifecycleResult> {
     const order = extractReturningRows<LockedOrderRow>(
       await manager.query(
-        `SELECT "id", "order_number", "member_id", "total_minor", "gst_amount_minor", "currency", "method", "status", "return_status"
+        `SELECT "id", "order_number", "member_id", "total_minor", "gst_amount_minor", "currency", "method", "notes", "status", "return_status"
          FROM "store_orders"
          WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
          LIMIT 1 FOR UPDATE`,
@@ -195,7 +201,7 @@ export class ManagerStoreOrderManagementLifecycleService {
     let reversalJournalId: string | null = null;
 
     if (totalMinor > 0) {
-      reversalJournalId = await this.postReversalLedger(manager, {
+      reversalJournalId = await postStoreOrderReversalLedger(manager, {
         gymId: ctx.gymId,
         branchId: ctx.branchId,
         orderId: order.id,
@@ -210,7 +216,13 @@ export class ManagerStoreOrderManagementLifecycleService {
       });
     }
 
-    const payload = { orderId: order.id, orderNumber: order.order_number, status: ctx.nextStatus, returnStatus: ctx.nextReturnStatus, restockedItems: items.length, restockedQty, reversalJournalId, totalMinor, gstMinor };
+    const reversedCouponCode = await reverseAppliedStoreCoupon(manager, {
+      gymId: ctx.gymId,
+      memberId: order.member_id,
+      notes: order.notes,
+    });
+
+    const payload = { orderId: order.id, orderNumber: order.order_number, status: ctx.nextStatus, returnStatus: ctx.nextReturnStatus, restockedItems: items.length, restockedQty, reversalJournalId, reversedCouponCode, totalMinor, gstMinor };
     await manager.getRepository(EventsOutboxEntity).insert({
       eventId: generateUuidV4(),
       eventName: ctx.eventName,
@@ -252,82 +264,5 @@ export class ManagerStoreOrderManagementLifecycleService {
       gstAmountMinor: gstMinor,
       currency: order.currency,
     };
-  }
-
-  private async postReversalLedger(
-    manager: EntityManager,
-    input: {
-      gymId: string; branchId: string; orderId: string; memberId: string | null; method: string;
-      totalMinor: number; netMinor: number; gstMinor: number; currency: string; entryType: string; narration: string;
-    },
-  ): Promise<string> {
-    const journalId = generateUuidV4();
-    const isCash = input.method === 'CASH';
-    const assetId = await this.ensureAccount(manager, input.gymId, isCash ? 'ASSET_CASH' : 'ASSET_BANK', isCash ? 'Cash in Hand' : 'Bank & Digital Collections', 'ASSET');
-    const revId = await this.ensureAccount(manager, input.gymId, 'REV_STORE_SALES', 'Retail Store Sales Revenue', 'REVENUE');
-
-    await manager.query(
-      `INSERT INTO "ledger_entries"
-         ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
-          "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'CREDIT'::"ledger_entry_direction_enum", $5::bigint, $6,
-               $7, 'STORE_ORDER', $8::uuid, $9::uuid, $10, $11)`,
-      [input.gymId, input.branchId, journalId, assetId, String(input.totalMinor), input.currency, input.entryType, input.orderId, input.memberId, input.method, input.narration],
-    );
-    if (input.netMinor > 0) {
-      await manager.query(
-        `INSERT INTO "ledger_entries"
-           ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
-            "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
-         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $5::bigint, $6,
-                 $7, 'STORE_ORDER', $8::uuid, $9::uuid, $10, $11)`,
-        [input.gymId, input.branchId, journalId, revId, String(input.netMinor), input.currency, input.entryType, input.orderId, input.memberId, input.method, input.narration],
-      );
-    }
-    if (input.gstMinor > 0) {
-      const gstId = await this.ensureAccount(manager, input.gymId, 'TAX_GST_OUTPUT', 'GST Output Tax Liability', 'LIABILITY');
-      await manager.query(
-        `INSERT INTO "ledger_entries"
-           ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
-            "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
-         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $5::bigint, $6,
-                 $7, 'STORE_ORDER', $8::uuid, $9::uuid, $10, $11)`,
-        [input.gymId, input.branchId, journalId, gstId, String(input.gstMinor), input.currency, input.entryType, input.orderId, input.memberId, input.method, input.narration],
-      );
-    }
-    return journalId;
-  }
-
-  private async ensureAccount(
-    manager: EntityManager,
-    gymId: string,
-    code: string,
-    name: string,
-    accountType: 'ASSET' | 'REVENUE' | 'LIABILITY',
-  ): Promise<string> {
-    const pick = async (): Promise<string | undefined> =>
-      extractReturningRows<{ id: string }>(
-        await manager.query(`SELECT "id" FROM "ledger_accounts" WHERE "gym_id" = $1::uuid AND "code" = $2 AND "deleted_at" IS NULL LIMIT 1`, [gymId, code]),
-      )[0]?.id;
-    const found = await pick();
-    if (found) return found;
-    const created = extractReturningRows<{ id: string }>(
-      await manager.query(
-        `INSERT INTO "ledger_accounts" ("gym_id", "code", "name", "account_type", "is_system")
-         VALUES ($1::uuid, $2, $3, $4::"ledger_account_type_enum", true)
-         ON CONFLICT DO NOTHING RETURNING "id"`,
-        [gymId, code, name, accountType],
-      ),
-    )[0]?.id;
-    const resolved = created ?? (await pick());
-    if (!resolved) {
-      throw new InternalServerErrorException({
-        message: 'Required ledger account could not be initialized.',
-        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
-        errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
-        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-      });
-    }
-    return resolved;
   }
 }

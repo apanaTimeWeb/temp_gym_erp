@@ -4,7 +4,7 @@
 
 import { createHash } from 'node:crypto';
 
-import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 
@@ -53,6 +53,8 @@ function isPgUniqueViolation(err: unknown): boolean {
 /** Slim orchestrator delegating payload/state-machine builders to SuperadminGymsLifecycleService (Rule 75). */
 @Injectable()
 export class SuperadminGymsOrchestratorService {
+  private readonly logger = new Logger(SuperadminGymsOrchestratorService.name);
+
   constructor(
     private readonly masterDb: MasterDataSourceProvider,
     private readonly unitOfWork: UnitOfWorkService,
@@ -101,8 +103,18 @@ export class SuperadminGymsOrchestratorService {
     )) as Array<{ member_limit?: number | null; max_staff?: number | null; branch_limit?: number | null }>;
     const plan = planRows[0];
     if (!plan) return;
-    const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName).catch(() => null);
-    if (!tds) return;
+    const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName).catch((err: unknown) => {
+      this.logger.warn(`Plan quota check tenant DB unreachable gymId=${gym.id} err=${err instanceof Error ? err.name : 'unknown'}`);
+      return null;
+    });
+    if (!tds) {
+      throw new ConflictException({
+        message: 'Cannot verify current tenant usage because the gym database is temporarily unreachable.',
+        error: ERROR_CATEGORIES.CONFLICT,
+        errorCode: 'GYMS.PROVISIONING.DB_UNREACHABLE',
+        statusCode: HttpStatus.CONFLICT,
+      });
+    }
     const counts = (await tds.query(
       `SELECT
          (SELECT COUNT(*)::int FROM "members" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL) AS "members",
@@ -125,7 +137,7 @@ export class SuperadminGymsOrchestratorService {
     if (exceeded.length > 0) {
       throw new ConflictException({
         message: `Target plan limits are below current usage (${exceeded.join(', ')}).`,
-        error: 'CONFLICT',
+        error: ERROR_CATEGORIES.CONFLICT,
         errorCode: 'GYMS.PLAN.QUOTA_EXCEEDED',
         statusCode: HttpStatus.CONFLICT,
       });
@@ -434,11 +446,17 @@ export class SuperadminGymsOrchestratorService {
 
   private async verifyTenantDbReady(dbName: string): Promise<boolean> {
     if (!this.tenantDbManager || !dbName) return false;
-    const tds = await this.tenantDbManager.getTenantDataSource(dbName).catch(() => null);
+    const tds = await this.tenantDbManager.getTenantDataSource(dbName).catch((err: unknown) => {
+      this.logger.warn(`Tenant DB readiness check failed db=${dbName} err=${err instanceof Error ? err.name : 'unknown'}`);
+      return null;
+    });
     if (!tds) return false;
     const rows = (await tds
       .query(`SELECT to_regclass('public.branches') AS "tbl"`)
-      .catch(() => [])) as Array<{ tbl: string | null }>;
+      .catch((err: unknown) => {
+        this.logger.warn(`Tenant DB branches table check failed db=${dbName} err=${err instanceof Error ? err.name : 'unknown'}`);
+        return [];
+      })) as Array<{ tbl: string | null }>;
     return Boolean(rows[0]?.tbl);
   }
 
@@ -453,8 +471,7 @@ export class SuperadminGymsOrchestratorService {
     currency: string;
   }): Promise<boolean> {
     if (!(await this.verifyTenantDbReady(gym.dbName)) || !this.tenantDbManager) return false;
-    const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName).catch(() => null);
-    if (!tds) return false;
+    const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName);
     const existing = (await tds.query(
       `SELECT COUNT(*)::int AS "c" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
       [gym.id],

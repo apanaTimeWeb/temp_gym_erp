@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Atomic orchestrator for POST /api/v1/admin/hr/advances with Rule 103 idempotency, staff ownership guard, outbox event, and afterCommit cache bump (Rules 0A.2, 50, 103, 106, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(salary_advances + outbox + audit) -> onAfterCommit cache bump.
 
-import { ConflictException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -202,77 +203,91 @@ export class AdminFinanceSalaryAdvanceManagementOrchestratorService {
         payload: { advanceId, decision },
       },
       async () => {
-        const result = await this.unitOfWork.execute(dataSource, async (session) => {
-          const locked = (await session.manager.query(
-            `SELECT "id", "staff_id", "branch_id", "amount_minor", "currency", "reason", "status"
-             FROM "salary_advances"
-             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
-             FOR UPDATE`,
-            [advanceId, gymId],
-          )) as Array<Record<string, unknown>>;
-          const row = locked[0];
-          if (!row) {
-            throw new NotFoundException({
-              message: 'Salary advance request not found.',
-              error: 'NOT_FOUND',
-              errorCode: 'SALARY_ADVANCE.REQUEST.NOT_FOUND',
-              statusCode: HttpStatus.NOT_FOUND,
-            });
-          }
-          if (String(row.status) !== 'PENDING') {
-            throw new ConflictException({
-              message: `Salary advance is already ${String(row.status)}.`,
-              error: 'CONFLICT',
-              errorCode: 'SALARY_ADVANCE.STATE.INVALID',
-              statusCode: HttpStatus.CONFLICT,
-            });
-          }
-          await session.manager.query(
-            `UPDATE "salary_advances"
-             SET "status" = $3::salary_advances_status_enum,
-                 "disbursed_at" = CASE WHEN $3 = 'DISBURSED' THEN now() ELSE "disbursed_at" END,
-                 "recorded_by_user_id" = $4::uuid,
-                 "updated_at" = now()
-             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
-            [advanceId, gymId, nextStatus, actor.userId],
-          );
-          let journalId: string | null = null;
-          if (decision === 'APPROVE') {
-            journalId = await this.writeRepo.postAdvanceLedgerJournal(session.manager, {
+        try {
+          const result = await this.unitOfWork.execute(dataSource, async (session) => {
+            const locked = (await session.manager.query(
+              `SELECT "id", "staff_id", "branch_id", "amount_minor", "currency", "payment_mode", "reason", "status"
+               FROM "salary_advances"
+               WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
+               FOR UPDATE`,
+              [advanceId, gymId],
+            )) as Array<Record<string, unknown>>;
+            const row = locked[0];
+            if (!row) {
+              throw new NotFoundException({
+                message: 'Salary advance request not found.',
+                error: ERROR_CATEGORIES.NOT_FOUND,
+                errorCode: 'SALARY_ADVANCE.REQUEST.NOT_FOUND',
+                statusCode: HttpStatus.NOT_FOUND,
+              });
+            }
+            if (String(row.status) !== 'PENDING') {
+              throw new ConflictException({
+                message: `Salary advance is already ${String(row.status)}.`,
+                error: ERROR_CATEGORIES.CONFLICT,
+                errorCode: 'SALARY_ADVANCE.STATE.INVALID',
+                statusCode: HttpStatus.CONFLICT,
+              });
+            }
+            const amountMinor = Number(row.amount_minor);
+            if (decision === 'APPROVE' && (!Number.isSafeInteger(amountMinor) || amountMinor <= 0)) {
+              throw new SalaryAdvanceInvalidAmountException();
+            }
+            await session.manager.query(
+              `UPDATE "salary_advances"
+               SET "status" = $3::salary_advances_status_enum,
+                   "disbursed_at" = CASE WHEN $3 = 'DISBURSED' THEN now() ELSE "disbursed_at" END,
+                   "recorded_by_user_id" = $4::uuid,
+                   "updated_at" = now()
+               WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
+              [advanceId, gymId, nextStatus, actor.userId],
+            );
+            let journalId: string | null = null;
+            const resolvedPaymentMode = row.payment_mode ? String(row.payment_mode) : 'BANK_TRANSFER';
+            if (decision === 'APPROVE') {
+              journalId = await this.writeRepo.postAdvanceLedgerJournal(session.manager, {
+                gymId,
+                branchId: String(row.branch_id),
+                staffId: String(row.staff_id),
+                advanceId,
+                amountMinor,
+                currency: String(row.currency ?? 'INR'),
+                paymentMethod: resolvedPaymentMode,
+                narration: row.reason ? String(row.reason) : 'Approved salary advance disbursed',
+              });
+            }
+            const eventName = decision === 'APPROVE' ? SALARY_ADVANCE_EVENTS.APPROVED : SALARY_ADVANCE_EVENTS.REJECTED;
+            await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId,
               branchId: String(row.branch_id),
-              staffId: String(row.staff_id),
-              advanceId,
-              amountMinor: Number(row.amount_minor),
-              currency: String(row.currency ?? 'INR'),
-              paymentMethod: 'BANK_TRANSFER',
-              narration: row.reason ? String(row.reason) : 'Approved salary advance disbursed',
+              actorId: actor.userId,
+              actorRole: actor.role,
+              aggregateId: advanceId,
+              correlationId: requestId,
+              eventName,
+              eventPayload: { id: advanceId, decision, status: nextStatus, journalId, paymentMode: decision === 'APPROVE' ? resolvedPaymentMode : null },
+              newValue: { id: advanceId, status: nextStatus, journalId },
             });
-          }
-          await this.writeRepo.recordEventAndAudit(session.manager, {
-            gymId,
-            branchId: String(row.branch_id),
-            actorId: actor.userId,
-            actorRole: actor.role,
-            aggregateId: advanceId,
-            correlationId: requestId,
-            eventName: SALARY_ADVANCE_EVENTS.CREATED,
-            eventPayload: { id: advanceId, decision, status: nextStatus, journalId },
-            newValue: { id: advanceId, status: nextStatus, journalId },
+            session.onAfterCommit(() => this.bumpCacheVersion(gymId));
+            return { id: advanceId, status: nextStatus };
           });
-          session.onAfterCommit(() => this.bumpCacheVersion(gymId));
-          return { id: advanceId, status: nextStatus };
-        });
 
-        return {
-          statusCode: HttpStatus.OK,
-          body: {
-            success: true as const,
-            message: decision === 'APPROVE' ? 'Salary advance approved and disbursed.' : 'Salary advance rejected.',
-            data: result,
-            requestId,
-          },
-        };
+          return {
+            statusCode: HttpStatus.OK,
+            body: {
+              success: true as const,
+              message: decision === 'APPROVE' ? 'Salary advance approved and disbursed.' : 'Salary advance rejected.',
+              data: result,
+              requestId,
+            },
+          };
+        } catch (error) {
+          if (error instanceof HttpException) throw error;
+          this.logger.error(
+            `Salary advance decision failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`,
+          );
+          throw new SalaryAdvanceMutationFailedException();
+        }
       },
     );
   }

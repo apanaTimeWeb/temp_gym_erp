@@ -59,7 +59,7 @@ export class SuperadminBroadcastsBridgeService {
       );
       return true;
     } catch (error) {
-      this.logger.warn(`Failed to deliver broadcast ${input.broadcastId} to gym ${input.gymId}: ${error instanceof Error ? error.message : 'unknown'}`);
+      this.logger.warn(`Failed to deliver broadcast ${input.broadcastId} to gym ${input.gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
       return false;
     }
   }

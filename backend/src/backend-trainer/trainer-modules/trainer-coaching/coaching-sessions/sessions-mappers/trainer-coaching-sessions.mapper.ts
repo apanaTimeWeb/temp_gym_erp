@@ -14,8 +14,8 @@ import type {
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-types/trainer-coaching-sessions.types';
 
 /** Maps raw coaching_sessions + member join row into FE TrainerSessionsTrainerSessionSchema shape in tenant TZ. */
-export function mapSessionRowToWire(row: RawTrainerSessionRow): TrainerSessionWireData {
-  const { sessionDate, time } = formatInstantInSessionTimezone(row.scheduled_at, 'Asia/Kolkata');
+export function mapSessionRowToWire(row: RawTrainerSessionRow, timezone = 'Asia/Kolkata'): TrainerSessionWireData {
+  const { sessionDate, time } = formatInstantInSessionTimezone(row.scheduled_at, timezone);
   const status = toWireSessionStatus(row.status);
   const memberEntry: TrainerSessionMemberWireData = {
     id: row.member_id,

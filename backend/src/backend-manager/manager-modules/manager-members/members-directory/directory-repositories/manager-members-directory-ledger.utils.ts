@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Local WET balanced double-entry ledger helpers for manager members-directory writes (Rule 119).
 // FLOW: WriteRepo / AssignmentsRepo -> postBalancedMembershipLedger() -> ledger_accounts / ledger_entries inside caller TX.
 
+import { BadRequestException, HttpStatus, InternalServerErrorException } from '@nestjs/common';
+
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -46,7 +49,16 @@ export async function ensureMembershipSystemAccount(
       [gymId, code, name, accountType],
     ),
   )[0]?.id;
-  return insertedId ?? String((await pick()) ?? '');
+  const resolved = insertedId ?? (await pick());
+  if (!resolved) {
+    throw new InternalServerErrorException({
+      message: 'Required ledger account could not be initialized.',
+      error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+      errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
+      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+    });
+  }
+  return resolved;
 }
 
 /** Posts balanced DEBIT (ASSET_CASH/ASSET_BANK) and CREDIT (REV_MEMBERSHIP) rows atomically (Rule 119). */
@@ -54,6 +66,14 @@ export async function postBalancedMembershipLedger(
   manager: EntityManager,
   input: MembershipLedgerEntryInput,
 ): Promise<void> {
+  if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0) {
+    throw new BadRequestException({
+      message: 'Ledger entry amount must be a positive integer in minor units.',
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: 'FINANCE_LEDGER.AMOUNT.INVALID',
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
   const isCash = input.method === 'CASH';
   const debitAccountId = await ensureMembershipSystemAccount(
     manager,

@@ -1,13 +1,17 @@
 // RESPONSIBILITY: Pure-SQL 4-predicate coupon validation/redemption and balanced double-entry POS ledger helper (Rules 109, 119).
 // FLOW: POS Orchestrator/CommandController -> LedgerCouponService -> TENANT_DB (coupons, coupon_redemptions, ledger_accounts, ledger_entries).
 
-import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, InternalServerErrorException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
+
+import { STORE_POS_LIMITS } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-constants/manager-store-point-of-sale.constants';
 
 import type { EntityManager } from 'typeorm';
 
@@ -66,11 +70,18 @@ export class ManagerStorePointOfSaleLedgerCouponService {
       input.subtotalMinor,
       true,
     );
-    await manager.query(
-      `UPDATE "coupons" SET "used_count" = "used_count" + 1, "updated_at" = now()
-       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
-      [validated.couponId, input.gymId],
+    const updatedRows = extractReturningRows<{ id: string }>(
+      await manager.query(
+        `UPDATE "coupons" SET "used_count" = "used_count" + 1, "updated_at" = now()
+         WHERE "id" = $1::uuid AND "gym_id" = $2::uuid
+           AND ("max_uses" IS NULL OR "used_count" < "max_uses")
+         RETURNING "id"`,
+        [validated.couponId, input.gymId],
+      ),
     );
+    if (updatedRows.length !== 1) {
+      throw this.couponError('STORE_POS.COUPON.LIMIT_REACHED', 'Coupon usage limit has been reached.');
+    }
     if (input.memberId) {
       await manager.query(
         `INSERT INTO "coupon_redemptions" ("gym_id", "branch_id", "coupon_id", "member_id", "payment_id", "discount_minor", "currency")
@@ -149,6 +160,9 @@ export class ManagerStorePointOfSaleLedgerCouponService {
     subtotalMinor: number,
     forUpdate: boolean,
   ): Promise<ValidatedCouponResult> {
+    if (!Number.isSafeInteger(subtotalMinor) || subtotalMinor < 0) {
+      throw this.couponError('STORE_POS.COUPON.INVALID_SUBTOTAL', 'Order subtotal must be a non-negative integer.');
+    }
     const code = codeRaw.trim().toUpperCase();
     const row = extractReturningRows<CouponRow>(
       await manager.query(
@@ -179,7 +193,7 @@ export class ManagerStorePointOfSaleLedgerCouponService {
         [gymId],
       ),
     )[0];
-    const today = todayRow?.today ?? new Date().toISOString().slice(0, 10);
+    const today = todayRow?.today ?? formatDateInTimezone(new Date(), STORE_POS_LIMITS.DEFAULT_TIMEZONE);
     if (today < row.valid_from_date || today > row.valid_until_date) {
       throw this.couponError('STORE_POS.COUPON.EXPIRED', 'Coupon is outside its valid date range.');
     }
@@ -193,7 +207,10 @@ export class ManagerStorePointOfSaleLedgerCouponService {
 
     let discountMinor = 0;
     if (row.discount_type === 'PERCENT') {
-      discountMinor = Math.round((subtotalMinor * Number(row.discount_percent ?? 0)) / 100);
+      const pct = Number(row.discount_percent ?? 0);
+      discountMinor = Number.isInteger(pct) && pct >= 0
+        ? Number((BigInt(subtotalMinor) * BigInt(pct) + 50n) / 100n)
+        : Math.round((subtotalMinor * pct) / 100);
       const maxCap = Number(row.max_discount_minor ?? 0);
       if (maxCap > 0) discountMinor = Math.min(discountMinor, maxCap);
     } else {
@@ -212,7 +229,7 @@ export class ManagerStorePointOfSaleLedgerCouponService {
   }
 
   private couponError(errorCode: string, message: string): BadRequestException {
-    return new BadRequestException({ message, error: 'VALIDATION_ERROR', errorCode, statusCode: HttpStatus.BAD_REQUEST });
+    return new BadRequestException({ message, error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode, statusCode: HttpStatus.BAD_REQUEST });
   }
 
   private async ensureAccount(
@@ -236,6 +253,15 @@ export class ManagerStorePointOfSaleLedgerCouponService {
         [gymId, code, name, accountType],
       ),
     )[0]?.id;
-    return created ?? String((await pick()) ?? '');
+    const resolved = created ?? (await pick());
+    if (!resolved) {
+      throw new InternalServerErrorException({
+        message: 'Required ledger account could not be initialized.',
+        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+        errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+    }
+    return resolved;
   }
 }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Idempotent auto-invoice renewal engine advancing auto_renew subscriptions and generating ISSUED RECURRING platform_saas_invoices.
-// FLOW: OnModuleInit (when SAAS_RENEWAL_WORKER_ENABLED=true) or POST /run-renewals -> FOR UPDATE lock -> insert invoice + extend expires_at.
+// RESPONSIBILITY: Idempotent auto-invoice renewal engine moving due auto_renew subscriptions to PAST_DUE and generating ISSUED RECURRING platform_saas_invoices.
+// FLOW: OnModuleInit (when SAAS_RENEWAL_WORKER_ENABLED=true) or POST /run-renewals -> FOR UPDATE lock -> re-check status & amount -> insert invoice + mark PAST_DUE (no unpaid expiry extension).
 
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
@@ -26,14 +26,17 @@ interface DueSubscriptionRow {
   billing_cycle: string | null;
 }
 
-function advanceExpiry(current: Date, billingCycle: string | null): Date {
-  const next = new Date(current.getTime());
-  const cycle = (billingCycle ?? 'MONTHLY').toUpperCase();
-  if (cycle === 'YEARLY' || cycle === 'ANNUAL') next.setUTCFullYear(next.getUTCFullYear() + 1);
-  else if (cycle === 'QUARTERLY') next.setUTCMonth(next.getUTCMonth() + 3);
-  else if (cycle === 'WEEKLY') next.setUTCDate(next.getUTCDate() + 7);
-  else next.setUTCMonth(next.getUTCMonth() + 1);
-  return next;
+const RENEWABLE_SUBSCRIPTION_STATUSES = new Set(['ACTIVE', 'TRIAL']);
+// Platform GST rate (18% = 1800 bps) applied only to INR invoices until central tax-policy config exists.
+const DEFAULT_INR_GST_RATE_BPS = 1800n;
+
+function computeRenewalAmounts(subtotalMinor: bigint, currency: string): {
+  readonly taxMinor: bigint;
+  readonly totalMinor: bigint;
+} {
+  const rateBps = currency.trim().toUpperCase() === 'INR' ? DEFAULT_INR_GST_RATE_BPS : 0n;
+  const taxMinor = rateBps > 0n ? (subtotalMinor * rateBps + 5000n) / 10000n : 0n;
+  return { taxMinor, totalMinor: subtotalMinor + taxMinor };
 }
 
 /**
@@ -109,9 +112,22 @@ export class SuperadminBillingRenewalService implements OnModuleInit, OnModuleDe
             [candidate.id],
           )) as Array<{ id: string; expires_at: Date | string; status: string; auto_renew: boolean; amount_minor: number; currency: string }>;
           const locked = lockedRows[0];
-          if (!locked || !locked.auto_renew || new Date(locked.expires_at).getTime() > Date.now()) {
+          if (
+            !locked ||
+            !locked.auto_renew ||
+            !RENEWABLE_SUBSCRIPTION_STATUSES.has(locked.status) ||
+            new Date(locked.expires_at).getTime() > Date.now()
+          ) {
             await qr.rollbackTransaction();
             skipped += 1;
+            continue;
+          }
+
+          const rawAmount = Number(locked.amount_minor);
+          if (!Number.isSafeInteger(rawAmount) || rawAmount <= 0) {
+            await qr.rollbackTransaction();
+            skipped += 1;
+            this.logger.warn(`Auto-renewal skipped invalid amount sub=${candidate.id} amount=${String(locked.amount_minor)}`);
             continue;
           }
 
@@ -129,11 +145,8 @@ export class SuperadminBillingRenewalService implements OnModuleInit, OnModuleDe
             continue;
           }
 
-          const rawAmount = Number(locked.amount_minor);
-          const subtotalMinor = Number.isSafeInteger(rawAmount) && rawAmount > 0 ? rawAmount : 0;
-          const taxMinor = Math.round((subtotalMinor * 18) / 100);
-          const totalMinor = subtotalMinor + taxMinor;
-          const nextExpiry = advanceExpiry(currentExpiry, candidate.billing_cycle);
+          const subtotalMinor = BigInt(rawAmount);
+          const { taxMinor, totalMinor } = computeRenewalAmounts(subtotalMinor, locked.currency);
           const dueAt = new Date(Date.now() + 7 * 86_400_000);
           const invoiceId = generateUuidV4();
 
@@ -154,9 +167,9 @@ export class SuperadminBillingRenewalService implements OnModuleInit, OnModuleDe
               candidate.gym_id,
               locked.id,
               refNumber,
-              String(subtotalMinor),
-              String(taxMinor),
-              String(totalMinor),
+              subtotalMinor.toString(),
+              taxMinor.toString(),
+              totalMinor.toString(),
               locked.currency,
               candidate.plan_name ?? 'SaaS Subscription',
               dueAt.toISOString(),
@@ -164,11 +177,12 @@ export class SuperadminBillingRenewalService implements OnModuleInit, OnModuleDe
             ],
           );
 
+          // Hold subscription as PAST_DUE until payment settles; do not extend expires_at on an unpaid invoice.
           await qr.query(
             `UPDATE "platform_saas_subscriptions"
-             SET "expires_at" = $2::timestamptz, "status" = 'ACTIVE'::"plat_saas_sub_status_enum", "updated_at" = now()
+             SET "status" = 'PAST_DUE'::"plat_saas_sub_status_enum", "updated_at" = now()
              WHERE "id" = $1::uuid`,
-            [locked.id, nextExpiry.toISOString()],
+            [locked.id],
           );
 
           await qr.commitTransaction();

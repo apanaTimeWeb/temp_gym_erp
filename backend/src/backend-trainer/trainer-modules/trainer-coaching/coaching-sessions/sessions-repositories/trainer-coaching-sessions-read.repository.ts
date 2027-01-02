@@ -3,16 +3,18 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { buildScheduledAtUtc } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
+import { isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
-import type { EntityManager } from 'typeorm';
+import { buildScheduledAtUtc } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-domain/trainer-coaching-sessions.domain';
+
 import type {
   RawTrainerSessionMemberRow,
   RawTrainerSessionRow,
   RawTrainerSessionStaffRow,
 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-types/trainer-coaching-sessions.types';
+import type { EntityManager } from 'typeorm';
 
 const SESSION_SELECT = `
 SELECT cs."id", cs."branch_id", cs."member_id", m."full_name" AS "member_name", m."phone" AS "member_phone",
@@ -36,12 +38,32 @@ export class TrainerSessionReadRepository {
     return rows[0] ?? null;
   }
 
-  /** Lists active coaching sessions for the trainer optionally filtered by UTC calendar date. */
+  /** Resolves valid IANA branch timezone, falling back to tenant_settings.business_timezone then Asia/Kolkata. */
+  async findTenantTimezone(gymId: string, branchId?: string | null): Promise<string> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    if (branchId) {
+      const bRows = (await ds.manager.query(
+        `SELECT "timezone" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+        [gymId, branchId],
+      )) as Array<{ timezone?: string | null }>;
+      const bTz = bRows[0]?.timezone;
+      if (bTz && isValidIanaTimezone(bTz)) return bTz;
+    }
+    const tRows = (await ds.manager.query(
+      `SELECT "business_timezone" FROM "tenant_settings" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "updated_at" DESC LIMIT 1`,
+      [gymId],
+    )) as Array<{ business_timezone?: string | null }>;
+    const tTz = tRows[0]?.business_timezone;
+    return tTz && isValidIanaTimezone(tTz) ? tTz : 'Asia/Kolkata';
+  }
+
+  /** Lists active coaching sessions for the trainer optionally filtered by tenant/branch calendar date. */
   async findSessionsForTrainer(
     gymId: string,
     branchId: string | null,
     trainerStaffId: string,
     date?: string,
+    timezone?: string,
   ): Promise<RawTrainerSessionRow[]> {
     const values: unknown[] = [gymId, branchId, trainerStaffId];
     const predicates = [
@@ -52,8 +74,9 @@ export class TrainerSessionReadRepository {
       `cs."status" <> 'CANCELLED'::coach_sess_status_enum`,
     ];
     if (date) {
-      const startUtc = buildScheduledAtUtc(date, '00:00', 'Asia/Kolkata');
-      const endUtc = new Date(buildScheduledAtUtc(date, '23:59', 'Asia/Kolkata').getTime() + 59_999);
+      const tz = timezone && isValidIanaTimezone(timezone) ? timezone : await this.findTenantTimezone(gymId, branchId);
+      const startUtc = buildScheduledAtUtc(date, '00:00', tz);
+      const endUtc = new Date(buildScheduledAtUtc(date, '23:59', tz).getTime() + 59_999);
       values.push(startUtc.toISOString(), endUtc.toISOString());
       predicates.push(`cs."scheduled_at" >= $${values.length - 1}::timestamptz AND cs."scheduled_at" <= $${values.length}::timestamptz`);
     }

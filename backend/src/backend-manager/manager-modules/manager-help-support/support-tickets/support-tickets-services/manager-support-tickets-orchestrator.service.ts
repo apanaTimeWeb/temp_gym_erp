@@ -83,7 +83,17 @@ export class ManagerSupportTicketsOrchestratorService {
       scope,
       SUPPORT_TICKET_CACHE_CONFIG.STATS_VERSION_KEY,
     );
-    await this.redisCache.set(verKey, generateUuidV4(), SUPPORT_TICKET_CACHE_CONFIG.TTL_SECONDS * 24);
+    try {
+      await this.redisCache.set(verKey, generateUuidV4(), SUPPORT_TICKET_CACHE_CONFIG.TTL_SECONDS * 24);
+    } catch (err) {
+      this.logger.warn(`Support ticket cache invalidation failed gymId=${gymId} branchId=${branchId} err=${err instanceof Error ? err.name : 'unknown'}`);
+    }
+  }
+
+  private runBridgeSafely(op: string, gymId: string, ticketNumber: string, task: Promise<unknown>): void {
+    void task.catch((err: unknown) => {
+      this.logger.warn(`Support ticket bridge ${op} failed gymId=${gymId} ticket=${ticketNumber} err=${err instanceof Error ? err.name : 'unknown'}`);
+    });
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
@@ -142,13 +152,18 @@ export class ManagerSupportTicketsOrchestratorService {
             session.onAfterCommit(() => {
               void this.invalidateStatsCache(gymId, branchId);
               if (this.bridge) {
-                void this.bridge.mirrorCreatedTicket({
+                this.runBridgeSafely(
+                  'mirrorCreatedTicket',
                   gymId,
                   ticketNumber,
-                  subject: dto.subject,
-                  description: dto.description,
-                  priority: dto.priority,
-                });
+                  this.bridge.mirrorCreatedTicket({
+                    gymId,
+                    ticketNumber,
+                    subject: dto.subject,
+                    description: dto.description,
+                    priority: dto.priority,
+                  }),
+                );
               }
             });
             return toSupportTicketWire(toSupportTicketDomain(created));
@@ -211,13 +226,18 @@ export class ManagerSupportTicketsOrchestratorService {
             session.onAfterCommit(() => {
               void this.invalidateStatsCache(gymId, branchId);
               if (this.bridge) {
-                void this.bridge.mirrorManagerReply({
+                this.runBridgeSafely(
+                  'mirrorManagerReply',
                   gymId,
-                  ticketNumber: locked.ticketNumber,
-                  senderId: actor.userId,
-                  senderName: SUPPORT_TICKET_LIMITS.DEFAULT_SENDER_NAME,
-                  message: dto.message,
-                });
+                  locked.ticketNumber,
+                  this.bridge.mirrorManagerReply({
+                    gymId,
+                    ticketNumber: locked.ticketNumber,
+                    senderId: actor.userId,
+                    senderName: SUPPORT_TICKET_LIMITS.DEFAULT_SENDER_NAME,
+                    message: dto.message,
+                  }),
+                );
               }
             });
             return toSupportTicketWire(toSupportTicketDomain(updated));

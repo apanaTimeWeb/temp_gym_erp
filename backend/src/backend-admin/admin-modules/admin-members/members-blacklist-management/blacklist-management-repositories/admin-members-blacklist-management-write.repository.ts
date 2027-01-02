@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Transactional TENANT_DB writes for member_blacklist_entries, audit_logs, and events_outbox (Rules 8A.1, 30, 50, 99).
 // FLOW: Orchestrator -> UnitOfWork -> WriteRepo -> TENANT_DB (atomically syncs members.status on GLOBAL blacklist changes — BUG-0265).
 
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, InternalServerErrorException } from '@nestjs/common';
 
+import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -41,7 +42,16 @@ export class AdminMembersBlacklistManagementWriteRepository {
     values: QueryDeepPartialEntity<MemberBlacklistEntryEntity>,
   ): Promise<string> {
     const res = await manager.getRepository(MemberBlacklistEntryEntity).insert(values);
-    return String(res.identifiers[0]?.id ?? '');
+    const id = res.identifiers[0]?.id;
+    if (!id) {
+      throw new InternalServerErrorException({
+        message: 'Blacklist entry could not be created.',
+        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+        errorCode: CORE_ERROR_CODES.SYSTEM_INTERNAL_ERROR,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+    }
+    return String(id);
   }
 
   /** Updates active/lifted status and appends immutable history atomically. */
@@ -116,6 +126,11 @@ export class AdminMembersBlacklistManagementWriteRepository {
       );
       return;
     }
+    // Lock member row first to serialize concurrent lift/remove operations for the same member.
+    await manager.query(
+      `SELECT "id" FROM "members" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL FOR UPDATE`,
+      [gymId, memberId],
+    );
     const remaining = extractReturningRows<{ cnt: number }>(
       await manager.query(
         `SELECT COUNT(*)::int AS "cnt" FROM "member_blacklist_entries"
@@ -157,7 +172,7 @@ export class AdminMembersBlacklistManagementWriteRepository {
                    )
                  )
              ) THEN 'EXPIRED'::"members_status_enum"
-             ELSE 'ACTIVE'::"members_status_enum"
+             ELSE 'INACTIVE'::"members_status_enum"
            END
          ), "updated_at" = now()
          WHERE m."gym_id" = $1::uuid AND m."id" = $2::uuid AND m."status" = 'BLACKLISTED'::"members_status_enum" AND m."deleted_at" IS NULL`,

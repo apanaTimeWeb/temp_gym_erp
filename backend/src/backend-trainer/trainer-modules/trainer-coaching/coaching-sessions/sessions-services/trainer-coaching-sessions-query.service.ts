@@ -40,8 +40,9 @@ export class TrainerSessionQueryService {
     if (query.filter === 'Group') {
       return [];
     }
-    const rows = await this.readRepo.findSessionsForTrainer(gymId, branchId, staff.id, query.date);
-    return rows.map(mapSessionRowToWire);
+    const tz = await this.readRepo.findTenantTimezone(gymId, branchId);
+    const rows = await this.readRepo.findSessionsForTrainer(gymId, branchId, staff.id, query.date, tz);
+    return rows.map((row) => mapSessionRowToWire(row, tz));
   }
 
   /** Lists trainer-assigned PT members with remaining/total session counts. */

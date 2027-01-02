@@ -120,8 +120,14 @@ export class ManagerStorePointOfSaleOrchestratorService {
             }
             const taxableMinor = Math.max(0, priced.totalMinor - discountMinor);
             const taxRateBps = dto.taxRateBps ?? 0;
-            const gstAmountMinor = taxRateBps > 0 ? Math.round((taxableMinor * taxRateBps) / 10000) : 0;
-            const finalTotalMinor = taxableMinor + gstAmountMinor;
+            if (!Number.isInteger(taxRateBps) || taxRateBps < 0 || taxRateBps > 2800) {
+              throw new StorePosInvalidTotalException();
+            }
+            const gstAmountBig = taxRateBps > 0 ? (BigInt(taxableMinor) * BigInt(taxRateBps) + 5000n) / 10000n : 0n;
+            const finalTotalBig = BigInt(taxableMinor) + gstAmountBig;
+            if (finalTotalBig > 2_147_483_647n) throw new StorePosInvalidTotalException();
+            const gstAmountMinor = Number(gstAmountBig);
+            const finalTotalMinor = Number(finalTotalBig);
 
             for (const line of priced.lines) {
               const decremented = await this.writeRepo.decrementStock(session.manager, gymId, branchId, line.productId, line.qty, actor.userId);

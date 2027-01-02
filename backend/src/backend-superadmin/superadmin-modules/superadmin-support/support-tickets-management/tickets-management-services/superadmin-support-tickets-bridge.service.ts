@@ -77,7 +77,7 @@ export class SuperadminSupportTicketsBridgeService {
         [input.gymId, ticketNumber, JSON.stringify([entry]), tenantStatus],
       );
     } catch (error) {
-      this.logger.warn(`Failed to sync reply for ${ticketNumber} to TENANT_DB: ${error instanceof Error ? error.message : 'unknown'}`);
+      this.logger.warn(`Failed to sync reply for ${ticketNumber} to TENANT_DB err=${error instanceof Error ? error.name : 'unknown'}`);
     }
   }
 
@@ -99,7 +99,7 @@ export class SuperadminSupportTicketsBridgeService {
         [input.gymId, ticketNumber, tenantStatus],
       );
     } catch (error) {
-      this.logger.warn(`Failed to sync status for ${ticketNumber} to TENANT_DB: ${error instanceof Error ? error.message : 'unknown'}`);
+      this.logger.warn(`Failed to sync status for ${ticketNumber} to TENANT_DB err=${error instanceof Error ? error.name : 'unknown'}`);
     }
   }
 }

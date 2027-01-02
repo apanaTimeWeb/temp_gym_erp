@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Coordinates durable idempotent broadcast mutations and delivery queueing inside single-DB UnitOfWork (Rules 8B, 30, 103, 113).
 // FLOW: CommandController -> IdempotencyService.executeOnce -> UnitOfWork -> Write/Delivery Repository -> ApiSuccess.
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
@@ -37,6 +37,8 @@ type BroadcastSuccessEnvelope<T> = {
 /** Write-side CQRS orchestrator enforcing UUIDv4 idempotency and single-DB transactions. */
 @Injectable()
 export class SuperadminBroadcastsOrchestratorService {
+  private readonly logger = new Logger(SuperadminBroadcastsOrchestratorService.name);
+
   constructor(
     private readonly masterDb: MasterDataSourceProvider,
     private readonly unitOfWork: UnitOfWorkService,
@@ -172,14 +174,21 @@ export class SuperadminBroadcastsOrchestratorService {
         const result = await this.unitOfWork.execute(ds, async (s) => {
           const out = await this.deliveryRepo.queueDelivery(s.manager, broadcastId, recipientId, meta);
           if (this.bridge) {
+            const bridge = this.bridge;
             s.onAfterCommit(() => {
-              void this.bridge?.publishBroadcastToTenant({
-                broadcastId,
-                gymId: recipientId,
-                title: out.broadcast.title,
-                body: out.broadcast.body,
-                actorId,
-              });
+              void bridge
+                .publishBroadcastToTenant({
+                  broadcastId,
+                  gymId: recipientId,
+                  title: out.broadcast.title,
+                  body: out.broadcast.body,
+                  actorId,
+                })
+                .catch((err: unknown) => {
+                  this.logger.warn(
+                    `Broadcast bridge delivery failed broadcastId=${broadcastId} gymId=${recipientId} err=${err instanceof Error ? err.name : 'unknown'}`,
+                  );
+                });
             });
           }
           return out;
