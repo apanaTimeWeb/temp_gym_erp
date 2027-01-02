@@ -1,3 +1,9 @@
+/** Fail closed for empty/reserved path IDs: browsers normalize dot segments before fetch. */
+function encodeSuperadminBillingPlansPathSegment(id: string): string {
+  if (!id || !id.trim() || id === '.' || id === '..') throw new TypeError('Invalid path identifier');
+  return encodeURIComponent(id);
+}
+
 /** Canonical URL contracts for the autonomous Superadmin Plans Management sub-module. */
 export const SUPERADMIN_BILLING_PLANS_MANAGEMENT_ROUTES = {
   MAIN: "/frontend_superadmin/superadmin_billing/billing_plans_management",
@@ -6,13 +12,13 @@ export const SUPERADMIN_BILLING_PLANS_MANAGEMENT_ROUTES = {
 
 export const SUPERADMIN_BILLING_PLANS_MANAGEMENT_API = {
   BASE: '/api/v1/superadmin/saas-billing/plans',
-  BY_ID: (planId: string) => `/api/v1/superadmin/saas-billing/plans/${encodeURIComponent(planId)}`,
-  ARCHIVE: (planId: string) => `/api/v1/superadmin/saas-billing/plans/${encodeURIComponent(planId)}/archive`,
+  BY_ID: (planId: string) => `/api/v1/superadmin/saas-billing/plans/${encodeSuperadminBillingPlansPathSegment(planId)}`,
+  ARCHIVE: (planId: string) => `/api/v1/superadmin/saas-billing/plans/${encodeSuperadminBillingPlansPathSegment(planId)}/archive`,
   BUSINESS_CONTROLS: { BACKEND_API: { BASE: '/api/v1/superadmin/saas-billing/plans/business-controls' } },
   UPGRADE_REQUESTS: '/api/v1/superadmin/saas-billing/plans/upgrade-requests',
   APPROVE_UPGRADE_REQUEST: (requestId: string) =>
-    `/api/v1/superadmin/saas-billing/plans/upgrade-requests/${encodeURIComponent(requestId)}/approve`,
+    `/api/v1/superadmin/saas-billing/plans/upgrade-requests/${encodeSuperadminBillingPlansPathSegment(requestId)}/approve`,
   REJECT_UPGRADE_REQUEST: (requestId: string) =>
-    `/api/v1/superadmin/saas-billing/plans/upgrade-requests/${encodeURIComponent(requestId)}/reject`,
+    `/api/v1/superadmin/saas-billing/plans/upgrade-requests/${encodeSuperadminBillingPlansPathSegment(requestId)}/reject`,
 } as const;
 

@@ -59,7 +59,7 @@ export function useManagerMembershipLifecycleMembershipForms() {
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(isDirty);
 
   const resolvedOverview = overviewQuery.data ?? null;
-  const memberOptions = useMemo(() => (resolvedOverview?.memberOptions ?? []).map((member) => ({ value: member.id, label: `${member.name} (${member.phone})` })), [resolvedOverview]);
+  const memberOptions = useMemo(() => (resolvedOverview?.memberOptions ?? []).filter((member) => member.status !== 'BLACKLISTED').map((member) => ({ value: member.id, label: `${member.name} (${member.phone})` })), [resolvedOverview]);
   const planOptions = useMemo(() => plans.map((plan) => ({ value: plan.id, label: `${plan.name} — ${plan.tier}` })), [plans]);
   const freezeMemberOptions = useMemo(() => (resolvedOverview?.memberOptions ?? []).filter((member) => member.status === MANAGER_MEMBERSHIP_LIFECYCLE_ACTIVE_MEMBER_STATUS).map((member) => ({ value: member.id, label: `${member.name} (${member.phone})` })), [resolvedOverview]);
   const formatExpiry = (value: string) => { const parsed = parseISO(value); return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(parsed); };

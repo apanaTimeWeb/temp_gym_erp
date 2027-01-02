@@ -23,6 +23,8 @@ function buildQuery(params?: AdminPayoutsQueryParams): string {
   return serialized ? `?${serialized}` : '';
 }
 
+export const payoutDecisionSchema = z.object({ id: z.string(), status: z.string() });
+
 export const AdminPayoutsApi = {
   fetchPayouts: async (params?: AdminPayoutsQueryParams) =>
     apiFetch<GymPayout[]>(`${ADMIN_PAYOUTS_API.base}${buildQuery(params)}`, { method: 'GET', dataSchema: z.array(gymPayoutSchema) }),
@@ -32,4 +34,14 @@ export const AdminPayoutsApi = {
     apiFetch<PayoutsKPIData>(`${ADMIN_PAYOUTS_API.kpis}${buildQuery(params)}`, { method: 'GET', dataSchema: payoutsKpiDataSchema }),
   fetchPayoutById: async (id: string) =>
     apiFetch<GymPayout>(ADMIN_PAYOUTS_API.detail(id), { method: 'GET', dataSchema: gymPayoutSchema }),
+  decidePayout: async (id: string, action: 'settle' | 'reject', idempotencyKey: string) =>
+    apiFetch<z.infer<typeof payoutDecisionSchema>>(
+      action === 'settle' ? ADMIN_PAYOUTS_API.settle(id) : ADMIN_PAYOUTS_API.reject(id),
+      {
+        method: 'PATCH',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({}),
+        dataSchema: payoutDecisionSchema,
+      },
+    ),
 };

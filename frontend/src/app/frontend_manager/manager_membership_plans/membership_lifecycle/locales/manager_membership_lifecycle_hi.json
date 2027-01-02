@@ -162,6 +162,9 @@
     "COPY_TRANSFERRING": "स्थानांतरण हो रहा है…",
     "VALIDATION_MEMBER_REQUIRED": "कृपया एक सदस्य चुनें।",
     "VALIDATION_REASON_MIN": "कृपया कम से कम 3 अक्षर लिखें।",
-    "VALIDATION_BRANCH_REQUIRED": "कृपया लक्ष्य शाखा चुनें।"
+    "VALIDATION_BRANCH_REQUIRED": "कृपया लक्ष्य शाखा चुनें।",
+    "VALIDATION_UNFREEZE_BEFORE_FREEZE": "अनफ्रीज़ तिथि फ्रीज़ प्रारंभ तिथि से पहले नहीं हो सकती।",
+    "COPY_COUPON_CODE_OPTIONAL": "कूपन कोड (वैकल्पिक)",
+    "COPY_COUPON_CODE_PLACEHOLDER": "उदा. SAVE10"
   }
 }

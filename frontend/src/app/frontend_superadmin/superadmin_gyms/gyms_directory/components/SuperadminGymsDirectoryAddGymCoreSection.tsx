@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Eye, EyeOff, Sparkles, Copy, Check, AlertCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Eye, EyeOff, Sparkles, AlertCircle } from 'lucide-react';
 import { formatAadhaar } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
 import { SuperadminGymsDirectoryPasswordStrengthBar } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryPasswordStrengthBar';
 import type { PasswordValidationResult } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
@@ -11,12 +12,11 @@ export interface SuperadminGymsDirectoryAddGymCoreSectionProps {
   tenantSlug: string; setTenantSlug: (val: string) => void;
   ownerName: string; setOwnerName: (val: string) => void; ownerNameInputRef: React.RefObject<HTMLInputElement | null>;
   adminEmail: string; setAdminEmail: (val: string) => void; adminEmailInputRef: React.RefObject<HTMLInputElement | null>;
-  isCheckingEmail: boolean; emailExistsError: string | null;
   phone: string; setPhone: (val: string) => void; phoneInputRef: React.RefObject<HTMLInputElement | null>;
   rawAadhaar: string; setRawAadhaar: (val: string) => void; aadhaarInputRef: React.RefObject<HTMLInputElement | null>;
   temporaryPassword: string; setTemporaryPassword: (val: string) => void; temporaryPasswordInputRef: React.RefObject<HTMLInputElement | null>;
-  showPassword: boolean; setShowPassword: (val: boolean) => void; copiedPassword: boolean;
-  passwordResult: PasswordValidationResult; handleGeneratePassword: () => void; handleCopyPassword: () => void;
+  showPassword: boolean; setShowPassword: (val: boolean) => void;
+  passwordResult: PasswordValidationResult; handleGeneratePassword: () => void;
   isProvisioning: boolean; provisioningDone: boolean;
   errors: { [key: string]: string | undefined }; touched: { [key: string]: boolean }; handleBlur: (field: string) => void;
 }
@@ -24,16 +24,17 @@ export interface SuperadminGymsDirectoryAddGymCoreSectionProps {
 export function SuperadminGymsDirectoryAddGymCoreSection({
   gymName, setGymName, gymNameInputRef, tenantSlug, setTenantSlug,
   ownerName, setOwnerName, ownerNameInputRef, adminEmail, setAdminEmail, adminEmailInputRef,
-  isCheckingEmail, emailExistsError, phone, setPhone, phoneInputRef,
+  phone, setPhone, phoneInputRef,
   rawAadhaar, setRawAadhaar, aadhaarInputRef, temporaryPassword, setTemporaryPassword, temporaryPasswordInputRef,
-  showPassword, setShowPassword, copiedPassword, passwordResult,
-  handleGeneratePassword, handleCopyPassword, isProvisioning, provisioningDone,
+  showPassword, setShowPassword, passwordResult,
+  handleGeneratePassword, isProvisioning, provisioningDone,
   errors, touched, handleBlur,
 }: SuperadminGymsDirectoryAddGymCoreSectionProps) {
+  const t = useTranslations('superadmin_gyms');
   return (
     <div>
       <h2 className="text-sm font-bold text-text-primary uppercase tracking-wider mb-4 border-b border-border pb-2">
-        Core Facility & Owner Details
+        {t('ui.provision_core_section_title')}
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Gym Name (*) */}
@@ -124,22 +125,14 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
               onBlur={() => handleBlur('adminEmail')}
               placeholder="admin@titangym.com"
               disabled={isProvisioning || provisioningDone}
+              aria-invalid={Boolean(touched.adminEmail && errors.adminEmail)}
+              aria-describedby={touched.adminEmail && errors.adminEmail ? 'provision-admin-email-error' : undefined}
               className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
-            {isCheckingEmail && (
-              <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-text-secondary">
-                Checking...
-              </span>
-            )}
           </div>
           {touched.adminEmail && errors.adminEmail && (
-            <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
-              <AlertCircle size={12} /> {errors.adminEmail}
-            </p>
-          )}
-          {emailExistsError && !errors.adminEmail && (
-            <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
-              <AlertCircle size={12} /> {emailExistsError}
+            <p id="provision-admin-email-error" className="text-xs text-danger-text mt-1 flex items-center gap-1">
+              <AlertCircle size={12} aria-hidden="true" /> {errors.adminEmail}
             </p>
           )}
         </div>
@@ -204,9 +197,9 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
               type="button"
               onClick={handleGeneratePassword}
               disabled={isProvisioning || provisioningDone}
-              className="text-xs text-text-primary hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs text-text-primary hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
             >
-              <Sparkles size={12} /> Generate
+              <Sparkles size={12} aria-hidden="true" /> {t('ui.provision_generate_password')}
             </button>
           </div>
           <div className="relative">
@@ -217,28 +210,21 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
               value={temporaryPassword}
               onChange={(e) => setTemporaryPassword(e.target.value)}
               onBlur={() => handleBlur('temporaryPassword')}
+              autoComplete="new-password"
               placeholder="Min 10 chars (upper, lower, num, sym)"
               disabled={isProvisioning || provisioningDone}
-              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 pe-20 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
+              aria-invalid={Boolean(touched.temporaryPassword && errors.temporaryPassword)}
+              aria-describedby={touched.temporaryPassword && errors.temporaryPassword ? 'provision-password-error' : undefined}
+              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 pe-12 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
             />
             <div className="absolute end-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-              {temporaryPassword && (
-                <button
-                  type="button"
-                  onClick={handleCopyPassword}
-                  title="Copy Password"
-                  className="p-1.5 text-text-secondary hover:text-text-primary rounded"
-                >
-                  {copiedPassword ? <Check size={14} className="text-success-text" /> : <Copy size={14} />}
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="p-1.5 text-text-secondary hover:text-text-primary rounded"
+                aria-label={showPassword ? t('ui.hide_password') : t('ui.show_password')}
+                className="min-h-9 min-w-9 inline-flex items-center justify-center p-1.5 text-text-secondary hover:text-text-primary rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                {showPassword ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -249,8 +235,8 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
           )}
 
           {touched.temporaryPassword && errors.temporaryPassword && (
-            <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
-              <AlertCircle size={12} /> {errors.temporaryPassword}
+            <p id="provision-password-error" className="text-xs text-danger-text mt-1 flex items-center gap-1">
+              <AlertCircle size={12} aria-hidden="true" /> {errors.temporaryPassword}
             </p>
           )}
         </div>

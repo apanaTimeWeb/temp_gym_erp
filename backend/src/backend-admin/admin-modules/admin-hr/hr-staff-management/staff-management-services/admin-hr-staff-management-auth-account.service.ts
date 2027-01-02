@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { BadRequestException, ConflictException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { normalizeEmail, sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -56,7 +57,7 @@ export class AdminHrStaffManagementAuthAccountService {
     if (!role) {
       throw new BadRequestException({
         message: `Role "${sanitizePlainText(rawRole)}" does not support app login accounts. Use Manager, Trainer, or Gym Admin.`,
-        error: 'VALIDATION_ERROR',
+        error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: 'HR_STAFF.LOGIN_ROLE.UNSUPPORTED',
         statusCode: HttpStatus.BAD_REQUEST,
       });
@@ -97,7 +98,7 @@ export class AdminHrStaffManagementAuthAccountService {
       if (existing.length > 0) {
         throw new ConflictException({
           message: 'A login account with this email already exists.',
-          error: 'CONFLICT',
+          error: ERROR_CATEGORIES.CONFLICT,
           errorCode: 'HR_STAFF.LOGIN_EMAIL.DUPLICATE',
           statusCode: HttpStatus.CONFLICT,
         });
@@ -207,6 +208,12 @@ export class AdminHrStaffManagementAuthAccountService {
       `UPDATE "auth_device_sessions"
        SET "revoked_at" = COALESCE("revoked_at", now()), "updated_at" = now()
        WHERE "user_id" = ANY($1::uuid[]) AND "revoked_at" IS NULL`,
+      [userIds],
+    );
+    await manager.query(
+      `UPDATE "auth_push_devices"
+       SET "is_active" = false, "updated_at" = now()
+       WHERE "user_id" = ANY($1::uuid[]) AND "is_active" = true`,
       [userIds],
     );
   }

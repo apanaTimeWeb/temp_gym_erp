@@ -3,6 +3,7 @@
 
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -253,7 +254,12 @@ export class SuperadminBillingPlanUpgradesService {
     const amountMinor = Number(
       isAnnual && Number(plan.price_annual_minor) > 0 ? plan.price_annual_minor : plan.price_minor,
     );
-    const expiresAt = new Date(now.getTime() + (isAnnual ? 365 : 30) * 86_400_000);
+    if (!Number.isSafeInteger(amountMinor) || amountMinor < 0 || amountMinor > 2_147_483_647) {
+      throw new SuperadminPlanConflictException(
+        'Selected plan price exceeds supported billing limit.',
+        SUPERADMIN_PLANS_ERROR_CODES.UPGRADE_ALREADY_DECIDED,
+      );
+    }
 
     await manager.query(
       `UPDATE "platform_saas_plan_upgrade_requests"
@@ -266,12 +272,17 @@ export class SuperadminBillingPlanUpgradesService {
     );
 
     const existingSubRaw: unknown = await manager.query(
-      `SELECT "id" FROM "platform_saas_subscriptions"
+      `SELECT "id", "expires_at" FROM "platform_saas_subscriptions"
        WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL AND "status" IN ('TRIAL', 'ACTIVE', 'PAST_DUE')
        ORDER BY "created_at" DESC LIMIT 1 FOR UPDATE`,
       [reqRow.gym_id],
     );
-    let subscriptionId = extractReturningRows<{ id: string }>(existingSubRaw)[0]?.id ?? null;
+    const existingSub = extractReturningRows<{ id: string; expires_at: Date | string | null }>(existingSubRaw)[0];
+    // Preserve remaining active paid days instead of discarding them on upgrade.
+    const existingExpiryMs = existingSub?.expires_at ? new Date(existingSub.expires_at).getTime() : 0;
+    const baseMs = Number.isFinite(existingExpiryMs) && existingExpiryMs > now.getTime() ? existingExpiryMs : now.getTime();
+    const expiresAt = new Date(baseMs + (isAnnual ? 365 : 30) * 86_400_000);
+    let subscriptionId = existingSub?.id ?? null;
     if (subscriptionId) {
       await manager.query(
         `UPDATE "platform_saas_subscriptions"
@@ -336,17 +347,18 @@ export class SuperadminBillingPlanUpgradesService {
 
   private async lockPendingRequest(manager: EntityManager, id: string): Promise<LockedUpgradeRow> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "gym_id", "requested_plan_id", "status", "note"
-       FROM "platform_saas_plan_upgrade_requests"
-       WHERE "id" = $1::uuid AND "deleted_at" IS NULL
-       LIMIT 1 FOR UPDATE`,
+      `SELECT ur."id", ur."gym_id", ur."requested_plan_id", ur."status", ur."note"
+       FROM "platform_saas_plan_upgrade_requests" ur
+       INNER JOIN "platform_gyms" g ON g."id" = ur."gym_id" AND g."deleted_at" IS NULL
+       WHERE ur."id" = $1::uuid AND ur."deleted_at" IS NULL
+       LIMIT 1 FOR UPDATE OF ur`,
       [id],
     );
     const row = extractReturningRows<LockedUpgradeRow>(raw)[0];
     if (!row) {
       throw new NotFoundException({
-        message: 'Upgrade request not found.',
-        error: 'NOT_FOUND',
+        message: 'Upgrade request not found for an active gym.',
+        error: ERROR_CATEGORIES.NOT_FOUND,
         errorCode: SUPERADMIN_PLANS_ERROR_CODES.UPGRADE_NOT_FOUND,
         statusCode: HttpStatus.NOT_FOUND,
       });

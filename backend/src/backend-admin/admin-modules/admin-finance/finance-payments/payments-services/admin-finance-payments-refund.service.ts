@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Executes atomic bidirectional member payment refunds/reversals with balanced ledger entries & coupon rollback (Rules 8B, 30, 103, 109, 119).
 // FLOW: CommandController -> AdminFinancePaymentsRefundService -> UnitOfWork(FOR UPDATE + ledger_entries + payment_refunds + audit + outbox).
 
-import { ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -26,7 +27,9 @@ interface LockedPaymentRow {
   id: string;
   branch_id: string | null;
   member_id: string | null;
+  subscription_id?: string | null;
   amount_minor: number | string;
+  gst_amount_minor?: number | string | null;
   currency: string;
   method: string;
   status: string;
@@ -124,7 +127,7 @@ export class AdminFinancePaymentsRefundService {
   ): Promise<RefundPaymentResult> {
     const locked = extractReturningRows<LockedPaymentRow>(
       await manager.query(
-        `SELECT "id", "branch_id", "member_id", "amount_minor", "currency", "method", "status", "coupon_code"
+        `SELECT "id", "branch_id", "member_id", "subscription_id", "amount_minor", "gst_amount_minor", "currency", "method", "status", "coupon_code"
          FROM "payments"
          WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
          LIMIT 1 FOR UPDATE`,
@@ -134,7 +137,7 @@ export class AdminFinancePaymentsRefundService {
     if (!locked) {
       throw new NotFoundException({
         message: 'Payment not found for this gym.',
-        error: 'NOT_FOUND',
+        error: ERROR_CATEGORIES.NOT_FOUND,
         errorCode: 'FINANCE_PAYMENTS.PAYMENT.NOT_FOUND',
         statusCode: HttpStatus.NOT_FOUND,
       });
@@ -142,7 +145,7 @@ export class AdminFinancePaymentsRefundService {
     if (!REFUNDABLE_STATUSES.has(locked.status)) {
       throw new ConflictException({
         message: `Payment in status ${locked.status} cannot be refunded.`,
-        error: 'CONFLICT',
+        error: ERROR_CATEGORIES.CONFLICT,
         errorCode: 'FINANCE_PAYMENTS.REFUND.INVALID_STATUS',
         statusCode: HttpStatus.CONFLICT,
       });
@@ -165,7 +168,7 @@ export class AdminFinancePaymentsRefundService {
     if (refundMinor <= 0 || refundMinor > remaining) {
       throw new ConflictException({
         message: `Refund amount exceeds remaining refundable balance (${remaining}).`,
-        error: 'CONFLICT',
+        error: ERROR_CATEGORIES.CONFLICT,
         errorCode: 'FINANCE_PAYMENTS.REFUND.EXCEEDS_BALANCE',
         statusCode: HttpStatus.CONFLICT,
       });
@@ -188,18 +191,50 @@ export class AdminFinancePaymentsRefundService {
       'REVENUE',
     );
 
+    const originalGstMinor = Math.max(0, Math.min(Number(locked.gst_amount_minor ?? 0), originalMinor));
+    const refundGstMinor = originalMinor > 0 && originalGstMinor > 0
+      ? Math.round((originalGstMinor * refundMinor) / originalMinor)
+      : 0;
+    const refundNetMinor = Math.max(0, refundMinor - refundGstMinor);
     const narration = `Refund: ${dto.reason}`.slice(0, 300);
     await manager.query(
       `INSERT INTO "ledger_entries"
          ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
           "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $6::bigint, $7,
-          'PAYMENT_REFUND', 'PAYMENT_REFUND', $8::uuid, $9::uuid, $10, $11),
-         ($1::uuid, $2::uuid, $3::uuid, $5::uuid, 'CREDIT'::"ledger_entry_direction_enum", $6::bigint, $7,
-          'PAYMENT_REFUND', 'PAYMENT_REFUND', $8::uuid, $9::uuid, $10, $11)`,
-      [gymId, locked.branch_id, journalId, revAcctId, assetAcctId, String(refundMinor), locked.currency, paymentId, locked.member_id, locked.method, narration],
+         ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'CREDIT'::"ledger_entry_direction_enum", $5::bigint, $6,
+          'PAYMENT_REFUND', 'PAYMENT_REFUND', $7::uuid, $8::uuid, $9, $10)`,
+      [gymId, locked.branch_id, journalId, assetAcctId, String(refundMinor), locked.currency, paymentId, locked.member_id, locked.method, narration],
     );
+    if (refundNetMinor > 0) {
+      await manager.query(
+        `INSERT INTO "ledger_entries"
+           ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
+            "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $5::bigint, $6,
+            'PAYMENT_REFUND', 'PAYMENT_REFUND', $7::uuid, $8::uuid, $9, $10)`,
+        [gymId, locked.branch_id, journalId, revAcctId, String(refundNetMinor), locked.currency, paymentId, locked.member_id, locked.method, narration],
+      );
+    }
+    if (refundGstMinor > 0) {
+      const gstAcctId = await this.ensureSystemAccount(
+        manager,
+        gymId,
+        'TAX_GST_OUTPUT',
+        'GST Output Tax Liability',
+        'LIABILITY',
+      );
+      await manager.query(
+        `INSERT INTO "ledger_entries"
+           ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
+            "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $5::bigint, $6,
+            'PAYMENT_REFUND', 'PAYMENT_REFUND', $7::uuid, $8::uuid, $9, $10)`,
+        [gymId, locked.branch_id, journalId, gstAcctId, String(refundGstMinor), locked.currency, paymentId, locked.member_id, locked.method, narration],
+      );
+    }
 
     const refundId = generateUuidV4();
     await manager.query(
@@ -217,6 +252,31 @@ export class AdminFinancePaymentsRefundService {
         `UPDATE "payments" SET "status" = 'REFUNDED'::payments_status_enum, "updated_at" = now() WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
         [paymentId, gymId],
       );
+      if (locked.subscription_id) {
+        await manager.query(
+          `UPDATE "member_subscriptions"
+           SET "status" = 'CANCELLED'::"member_subs_status_enum", "freeze_from" = NULL, "freeze_until" = NULL, "updated_at" = now()
+           WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "status"::text IN ('ACTIVE', 'FROZEN', 'PENDING') AND "deleted_at" IS NULL`,
+          [locked.subscription_id, gymId],
+        );
+        if (locked.member_id) {
+          const otherActive = extractReturningRows<{ id: string }>(
+            await manager.query(
+              `SELECT "id" FROM "member_subscriptions"
+               WHERE "gym_id" = $1::uuid AND "member_id" = $2::uuid AND "id" <> $3::uuid
+                 AND "status"::text = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`,
+              [gymId, locked.member_id, locked.subscription_id],
+            ),
+          );
+          if (otherActive.length === 0) {
+            await manager.query(
+              `UPDATE "members" SET "status" = 'INACTIVE'::"members_status_enum", "updated_at" = now()
+               WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "status"::text <> 'BLACKLISTED' AND "deleted_at" IS NULL`,
+              [locked.member_id, gymId],
+            );
+          }
+        }
+      }
     }
 
     let couponReversed = false;
@@ -286,7 +346,7 @@ export class AdminFinancePaymentsRefundService {
     gymId: string,
     code: string,
     name: string,
-    accountType: 'ASSET' | 'REVENUE',
+    accountType: 'ASSET' | 'REVENUE' | 'LIABILITY',
   ): Promise<string> {
     const pick = async (): Promise<string | undefined> =>
       extractReturningRows<{ id: string }>(
@@ -305,6 +365,15 @@ export class AdminFinancePaymentsRefundService {
         [gymId, code, name, accountType],
       ),
     )[0]?.id;
-    return created ?? String((await pick()) ?? '');
+    const resolved = created ?? (await pick());
+    if (!resolved) {
+      throw new InternalServerErrorException({
+        message: 'Required ledger account could not be initialized.',
+        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+        errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+    }
+    return resolved;
   }
 }

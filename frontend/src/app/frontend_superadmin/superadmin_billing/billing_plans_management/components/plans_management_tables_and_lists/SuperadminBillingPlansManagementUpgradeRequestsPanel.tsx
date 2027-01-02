@@ -1,17 +1,25 @@
 // RESPONSIBILITY: Displays tenant SaaS plan upgrade requests with atomic Approve & Reject-with-reason workflows.
-// DATA FLOW: TanStack Query -> planUpgradesApi -> useConfirm / Reject modal -> invalidate plans & upgrade requests.
+// DATA FLOW: TanStack Query -> planUpgradesApi -> useConfirm / Reject modal -> scoped invalidate plans & upgrade requests.
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, Loader2, RefreshCw, X, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { SUPERADMIN_BILLING_PLANS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.query_keys';
 import {
   planUpgradesApi,
   type UpgradeRequestFilterStatus,
   type UpgradeRequestItem,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management_upgrades.api';
+import SuperadminBillingPlansManagementUpgradeRejectModal from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/components/plans_management_modals/SuperadminBillingPlansManagementUpgradeRejectModal';
+import { resolveSuperadminBillingPlansManagementFeedback } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFeedback';
+import {
+  createSuperadminBillingPlansFormApiError,
+  createSuperadminBillingPlansIdempotencyKey,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormApiErrors';
 import { formatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormatCurrency';
 import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 import { toast } from '@/lib/toast';
@@ -32,26 +40,51 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
   const { confirm } = useConfirm();
   const queryClient = useQueryClient();
   const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({ tenantId: user?.tenantId ?? 'global', userId: user?.id ?? 'anonymous' }),
+    [user?.tenantId, user?.id],
+  );
   const [statusFilter, setStatusFilter] = useState<UpgradeRequestFilterStatus>('PENDING');
   const [rejectTarget, setRejectTarget] = useState<UpgradeRequestItem | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectError, setRejectError] = useState('');
-
-  const queryKey = ['superadmin', 'saas-billing', 'upgrade-requests', user?.id ?? 'anon', statusFilter] as const;
+  const approveKeyRef = useRef<Map<string, string>>(new Map());
+  const rejectKeyRef = useRef<Map<string, string>>(new Map());
 
   const { data: requests = [], isPending, isError, refetch } = useQuery({
-    queryKey,
-    queryFn: async () => (await planUpgradesApi.listUpgradeRequests(statusFilter)).data ?? [],
+    queryKey: SUPERADMIN_BILLING_PLANS_QUERY_KEYS.scopedUpgradeRequests(scope, statusFilter),
+    queryFn: async () => {
+      const res = await planUpgradesApi.listUpgradeRequests(statusFilter);
+      if (!res.success) {
+        throw createSuperadminBillingPlansFormApiError(res, t('upgrades.loadFailed'));
+      }
+      return res.data ?? [];
+    },
   });
 
   const invalidateAll = () => {
-    void queryClient.invalidateQueries({ queryKey: ['superadmin', 'saas-billing', 'upgrade-requests'] });
-    void queryClient.invalidateQueries({ queryKey: ['superadmin_billing_plans'] });
+    void queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_PLANS_QUERY_KEYS.scoped(scope) });
+  };
+
+  const getOrCreateKey = (map: Map<string, string>, mapKey: string): string => {
+    let existing = map.get(mapKey);
+    if (!existing) {
+      existing = createSuperadminBillingPlansIdempotencyKey();
+      map.set(mapKey, existing);
+    }
+    return existing;
   };
 
   const approveMutation = useMutation({
-    mutationFn: (item: UpgradeRequestItem) =>
-      planUpgradesApi.approveUpgradeRequest(item.id, undefined, crypto.randomUUID()),
+    mutationFn: async (item: UpgradeRequestItem) => {
+      const key = getOrCreateKey(approveKeyRef.current, item.id);
+      const res = await planUpgradesApi.approveUpgradeRequest(item.id, undefined, key);
+      if (!res.success) {
+        throw createSuperadminBillingPlansFormApiError(res, t('errors.unexpected'));
+      }
+      approveKeyRef.current.delete(item.id);
+      return res;
+    },
     onSuccess: (res) => {
       toast.success(
         res.data?.invoiceNumber
@@ -62,14 +95,23 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
       invalidateAll();
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : t('errors.unexpected');
-      toast.error(msg, { id: 'superadmin-upgrade-approve-err' });
+      toast.error(resolveSuperadminBillingPlansManagementFeedback(err, t('errors.unexpected')), {
+        id: 'superadmin-upgrade-approve-err',
+      });
     },
   });
 
   const rejectMutation = useMutation({
-    mutationFn: ({ id, note }: { id: string; note: string }) =>
-      planUpgradesApi.rejectUpgradeRequest(id, note, crypto.randomUUID()),
+    mutationFn: async ({ id, note }: { id: string; note: string }) => {
+      const mapKey = `${id}:${note}`;
+      const key = getOrCreateKey(rejectKeyRef.current, mapKey);
+      const res = await planUpgradesApi.rejectUpgradeRequest(id, note, key);
+      if (!res.success) {
+        throw createSuperadminBillingPlansFormApiError(res, t('errors.unexpected'));
+      }
+      rejectKeyRef.current.delete(mapKey);
+      return res;
+    },
     onSuccess: (res) => {
       toast.success(res.message, { id: 'superadmin-upgrade-reject-ok' });
       setRejectTarget(null);
@@ -78,7 +120,7 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
       invalidateAll();
     },
     onError: (err: unknown) => {
-      setRejectError(err instanceof Error ? err.message : t('errors.unexpected'));
+      setRejectError(resolveSuperadminBillingPlansManagementFeedback(err, t('errors.unexpected')));
     },
   });
 
@@ -88,13 +130,13 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
       message: t('upgrades.confirmApproveMessage', { gymName: item.gymName, planName: item.requestedPlanName }),
       type: 'info',
       confirmText: t('upgrades.approve'),
-      cancelText: t('common.cancel'),
+      cancelText: t('actions.cancel'),
     });
     if (!ok) return;
     approveMutation.mutate(item);
   };
 
-  const handleRejectSubmit = (event: React.FormEvent) => {
+  const handleRejectSubmit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = rejectReason.trim();
     if (trimmed.length < 3) {
@@ -114,9 +156,7 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
     >
       <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="min-w-0">
-          <h2 id="superadmin-upgrade-requests-heading" className="text-section-title font-bold text-text-primary">
-            {t('upgrades.title')}
-          </h2>
+          <h2 id="superadmin-upgrade-requests-heading" className="text-section-title font-bold text-text-primary">{t('upgrades.title')}</h2>
           <p className="mt-0.5 text-sm text-text-secondary">{t('upgrades.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('upgrades.filterAria')}>
@@ -130,9 +170,7 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
                 aria-pressed={active}
                 data-testid={`superadmin_billing_plans-upgrade-filter-${status}`}
                 className={`min-h-11 rounded-xl border px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-                  active
-                    ? 'border-primary bg-primary-subtle text-primary-text'
-                    : 'border-border bg-input text-text-secondary hover:bg-surface-hover hover:text-text-primary'
+                  active ? 'border-primary bg-primary-subtle text-primary-text' : 'border-border bg-input text-text-secondary hover:bg-surface-hover hover:text-text-primary'
                 }`}
               >
                 {t(`upgrades.status.${status}`)}
@@ -144,46 +182,35 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
 
       {isPending ? (
         <div className="space-y-3 p-6" role="status" aria-busy="true" aria-live="polite">
-          {[1, 2].map((k) => (
-            <div key={k} className="h-16 rounded-xl bg-skeleton-base motion-safe:animate-pulse" aria-hidden="true" />
-          ))}
+          {[1, 2].map((k) => <div key={k} className="h-16 rounded-xl bg-skeleton-base motion-safe:animate-pulse" aria-hidden="true" />)}
         </div>
       ) : isError ? (
         <div className="p-6 text-center" role="alert">
           <p className="text-sm font-medium text-danger-text">{t('upgrades.loadFailed')}</p>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-          >
+          <button type="button" onClick={() => void refetch()} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
             <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
             {t('upgrades.retry')}
           </button>
         </div>
       ) : requests.length === 0 ? (
-        <div className="p-8 text-center text-sm text-text-secondary" data-testid="superadmin_billing_plans-upgrade-empty">
-          {t('upgrades.empty')}
-        </div>
+        <div className="p-8 text-center text-sm text-text-secondary" data-testid="superadmin_billing_plans-upgrade-empty">{t('upgrades.empty')}</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-180 border-collapse text-start">
             <thead className="bg-floating text-xs uppercase tracking-wider text-text-secondary">
               <tr className="border-b border-border">
-                <th className="px-4 py-3 text-start font-semibold">{t('upgrades.colGym')}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t('upgrades.colPlanChange')}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t('upgrades.colAmount')}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t('upgrades.colStatus')}</th>
-                <th className="px-4 py-3 text-start font-semibold">{t('upgrades.colNote')}</th>
-                <th className="px-4 py-3 text-end font-semibold">{t('upgrades.colActions')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">{t('upgrades.colGym')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">{t('upgrades.colPlanChange')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">{t('upgrades.colAmount')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">{t('upgrades.colStatus')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-semibold">{t('upgrades.colNote')}</th>
+                <th scope="col" className="px-4 py-3 text-end font-semibold">{t('upgrades.colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-sm">
               {requests.map((item) => (
                 <tr key={item.id} data-testid={`superadmin_billing_plans-upgrade-row-${item.id}`} className="hover:bg-surface-hover">
-                  <td className="px-4 py-3.5">
-                    <div className="font-semibold text-text-primary">{item.gymName}</div>
-                    <div className="text-xs text-text-secondary">{item.gymCode}</div>
-                  </td>
+                  <td className="px-4 py-3.5"><div className="font-semibold text-text-primary">{item.gymName}</div><div className="text-xs text-text-secondary">{item.gymCode}</div></td>
                   <td className="px-4 py-3.5">
                     <div className="inline-flex items-center gap-1.5 font-medium text-text-primary">
                       <span className="text-text-secondary">{item.currentPlanName ?? '—'}</span>
@@ -191,44 +218,20 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
                       <span>{item.requestedPlanName}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 tabular-nums font-semibold text-text-primary">
-                    {formatCurrency(item.requestedPlanPriceMinor, item.currency, locale)}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-badge font-semibold ${STATUS_BADGE_CLASS[item.status]}`}>
-                      {t(`upgrades.status.${item.status}`)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5 max-w-60 truncate text-text-secondary" title={item.note ?? undefined}>
-                    {item.note ?? '—'}
-                  </td>
+                  <td className="px-4 py-3.5 tabular-nums font-semibold text-text-primary">{formatCurrency(item.requestedPlanPriceMinor, item.currency, locale)}</td>
+                  <td className="px-4 py-3.5"><span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-badge font-semibold ${STATUS_BADGE_CLASS[item.status]}`}>{t(`upgrades.status.${item.status}`)}</span></td>
+                  <td className="px-4 py-3.5 max-w-60 truncate text-text-secondary" title={item.note ?? undefined}>{item.note ?? '—'}</td>
                   <td className="px-4 py-3.5 text-end">
                     {item.status === 'PENDING' ? (
                       <div className="inline-flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void handleApprove(item)}
-                          disabled={approveMutation.isPending || rejectMutation.isPending}
-                          data-testid={`superadmin_billing_plans-upgrade-approve-${item.id}`}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                        >
-                          <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
-                          {t('upgrades.approve')}
+                        <button type="button" onClick={() => void handleApprove(item)} disabled={approveMutation.isPending || rejectMutation.isPending} data-testid={`superadmin_billing_plans-upgrade-approve-${item.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+                          <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />{t('upgrades.approve')}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => { setRejectTarget(item); setRejectReason(''); setRejectError(''); }}
-                          disabled={approveMutation.isPending || rejectMutation.isPending}
-                          data-testid={`superadmin_billing_plans-upgrade-reject-${item.id}`}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                        >
-                          <XCircle size={18} strokeWidth={2} aria-hidden="true" />
-                          {t('upgrades.reject')}
+                        <button type="button" onClick={() => { setRejectTarget(item); setRejectReason(''); setRejectError(''); }} disabled={approveMutation.isPending || rejectMutation.isPending} data-testid={`superadmin_billing_plans-upgrade-reject-${item.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+                          <XCircle size={18} strokeWidth={2} aria-hidden="true" />{t('upgrades.reject')}
                         </button>
                       </div>
-                    ) : (
-                      <span className="text-xs text-text-secondary">—</span>
-                    )}
+                    ) : <span className="text-xs text-text-secondary">—</span>}
                   </td>
                 </tr>
               ))}
@@ -238,73 +241,15 @@ export default function SuperadminBillingPlansManagementUpgradeRequestsPanel() {
       )}
 
       {rejectTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="superadmin-reject-upgrade-title"
-          data-testid="superadmin_billing_plans-upgrade-reject-modal"
-          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4"
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-floating shadow-dialog">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h3 id="superadmin-reject-upgrade-title" className="text-base font-bold text-text-primary">
-                {t('upgrades.rejectModalTitle')}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setRejectTarget(null)}
-                aria-label={t('common.cancel')}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-              >
-                <X size={18} strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-            <form onSubmit={handleRejectSubmit} className="space-y-4 p-5">
-              <p className="text-sm text-text-secondary">
-                {t('upgrades.rejectModalDesc', { gymName: rejectTarget.gymName, planName: rejectTarget.requestedPlanName })}
-              </p>
-              <div>
-                <label htmlFor="superadmin-reject-upgrade-reason" className="mb-1.5 block text-sm font-medium text-text-primary">
-                  {t('upgrades.rejectReasonLabel')}
-                </label>
-                <textarea
-                  id="superadmin-reject-upgrade-reason"
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  maxLength={500}
-                  rows={3}
-                  data-testid="superadmin_billing_plans-upgrade-reject-reason"
-                  placeholder={t('upgrades.rejectReasonPlaceholder')}
-                  aria-invalid={Boolean(rejectError)}
-                  className="w-full rounded-xl border border-border-input bg-input px-3.5 py-2.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                />
-                {rejectError && (
-                  <p role="alert" data-testid="superadmin_billing_plans-upgrade-reject-error" className="mt-1.5 text-xs text-danger-text">
-                    {rejectError}
-                  </p>
-                )}
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setRejectTarget(null)}
-                  className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                >
-                  {t('common.cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={rejectMutation.isPending}
-                  data-testid="superadmin_billing_plans-upgrade-reject-confirm"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-5 text-sm font-semibold text-on-danger hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                >
-                  {rejectMutation.isPending && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
-                  {t('upgrades.confirmReject')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <SuperadminBillingPlansManagementUpgradeRejectModal
+          target={rejectTarget}
+          reason={rejectReason}
+          error={rejectError}
+          isPending={rejectMutation.isPending}
+          onReasonChange={(v) => { setRejectReason(v); if (rejectError) setRejectError(''); }}
+          onClose={() => setRejectTarget(null)}
+          onSubmit={handleRejectSubmit}
+        />
       )}
     </section>
   );

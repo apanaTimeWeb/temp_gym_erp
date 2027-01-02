@@ -18,6 +18,9 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'en-IN',
   useTranslations: () => (key: string) => key,
 }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ user: { id: 'user-1', tenantId: 'tenant-1' } }),
+}));
 
 const setShowPayrollModal = vi.fn();
 const savePayroll = vi.fn();

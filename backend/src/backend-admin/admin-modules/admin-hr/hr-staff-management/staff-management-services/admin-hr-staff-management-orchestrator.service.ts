@@ -4,6 +4,7 @@
 
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -287,7 +288,7 @@ export class AdminHrStaffManagementOrchestratorService {
             if (existing.userId && existing.userId === actor.userId) {
               throw new ConflictException({
                 message: 'You cannot delete your own linked staff profile.',
-                error: 'CONFLICT',
+                error: ERROR_CATEGORIES.CONFLICT,
                 errorCode: 'HR_STAFF.DELETE.SELF_DELETE_FORBIDDEN',
                 statusCode: HttpStatus.CONFLICT,
               });
@@ -323,12 +324,13 @@ export class AdminHrStaffManagementOrchestratorService {
       this.idempotency.executeOnce(
         { dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: 'POST /api/v1/admin/hr/staff/bulk-deactivate', idempotencyKey, payload: { ids: [...ids].sort() } },
         async () => {
+          let deactivatedUserIds: string[] = [];
           await this.unitOfWork.execute(dataSource, async (session) => {
             const includesSelf = await this.writeRepo.containsLinkedUser(session.manager, gymId, ids, actor.userId);
             if (includesSelf) {
               throw new ConflictException({
                 message: 'You cannot deactivate your own linked staff profile.',
-                error: 'CONFLICT',
+                error: ERROR_CATEGORIES.CONFLICT,
                 errorCode: 'HR_STAFF.BULK_DEACTIVATE.SELF_DEACTIVATE_FORBIDDEN',
                 statusCode: HttpStatus.CONFLICT,
               });
@@ -340,6 +342,7 @@ export class AdminHrStaffManagementOrchestratorService {
                   [gymId, updatedIds],
                 )) as Array<{ user_id: string }>)
               : [];
+            deactivatedUserIds = linkedRows.map((r) => r.user_id);
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: HR_STAFF_EVENTS.BULK_DEACTIVATED, gymId, branchId: null, aggregateId: gymId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
@@ -348,11 +351,11 @@ export class AdminHrStaffManagementOrchestratorService {
             });
             session.onAfterCommit(() => {
               this.redisCache.delMany(updatedIds.map((id) => this.detailKey(gymId, id)));
-              if (linkedRows.length > 0 && this.authAccountService) {
-                void this.authAccountService.deactivateMemberships(gymId, linkedRows.map((r) => r.user_id), false);
-              }
             });
           });
+          if (deactivatedUserIds.length > 0 && this.authAccountService) {
+            await this.authAccountService.deactivateMemberships(gymId, deactivatedUserIds, false);
+          }
           return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff deactivated successfully.', data: null, requestId } };
         },
       ),
@@ -373,7 +376,7 @@ export class AdminHrStaffManagementOrchestratorService {
     if (nextStatus !== 'APPROVED' && nextStatus !== 'REJECTED') {
       throw new BadRequestException({
         message: 'Leave decision status must be APPROVED or REJECTED.',
-        error: 'VALIDATION_ERROR',
+        error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: 'HR_STAFF.LEAVE.INVALID_STATUS',
         statusCode: HttpStatus.BAD_REQUEST,
       });
@@ -399,7 +402,7 @@ export class AdminHrStaffManagementOrchestratorService {
             if (String(row.status) !== 'PENDING') {
               throw new ConflictException({
                 message: `Leave request is already ${String(row.status)}.`,
-                error: 'CONFLICT',
+                error: ERROR_CATEGORIES.CONFLICT,
                 errorCode: 'HR_STAFF.LEAVE.ALREADY_DECIDED',
                 statusCode: HttpStatus.CONFLICT,
               });
@@ -456,7 +459,7 @@ export class AdminHrStaffManagementOrchestratorService {
     if (!SAFE_ADMIN_STAFF_ROLE_PATTERN.test(normalized)) {
       throw new BadRequestException({
         message: 'Staff role must be 2 to 40 alphanumeric characters.',
-        error: 'VALIDATION_ERROR',
+        error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: 'HR_STAFF.ROLE.INVALID',
         statusCode: HttpStatus.BAD_REQUEST,
       });
@@ -464,7 +467,7 @@ export class AdminHrStaffManagementOrchestratorService {
     if (FORBIDDEN_ADMIN_ASSIGN_ROLES.has(normalized)) {
       throw new ForbiddenException({
         message: 'You do not have permission to assign a platform-privileged role.',
-        error: 'FORBIDDEN',
+        error: ERROR_CATEGORIES.FORBIDDEN,
         errorCode: 'AUTH.ROLE.FORBIDDEN',
         statusCode: HttpStatus.FORBIDDEN,
       });

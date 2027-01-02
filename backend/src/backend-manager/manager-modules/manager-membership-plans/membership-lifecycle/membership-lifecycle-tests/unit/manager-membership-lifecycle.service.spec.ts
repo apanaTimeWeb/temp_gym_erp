@@ -167,4 +167,42 @@ describe('ManagerMembershipLifecycle', () => {
       ),
     ).rejects.toThrow(MembershipPlanDuplicateException);
   });
+
+  it('blocks renewal expiry tampering beyond plan duration and uses tenant timezone', async () => {
+    const h = await createMembershipLifecycleHarness();
+    h.subsRepo.getTenantTimezone.mockResolvedValue('UTC');
+    h.subsRepo.lockMemberById.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, status: 'ACTIVE' });
+    h.plansRepo.findPlanById.mockResolvedValueOnce(buildSeededPlanRow({ duration_days: 30, price_1_month_minor: 300000 }));
+    h.subsRepo.lockLatestSubscriptionForMember.mockResolvedValueOnce(
+      buildSeededSubscription({ endDate: '2026-12-31', dueMinor: 0 }),
+    );
+    await expect(
+      h.orchestrator.renewMembership(
+        ACTOR,
+        { memberId: HARNESS_MEMBER_ID, planId: HARNESS_PLAN_ID, newExpiryDate: '2099-12-31' },
+        IDEM_KEY,
+      ),
+    ).rejects.toThrow(MembershipInvalidDateRangeException);
+    expect(h.subsRepo.getTenantTimezone).toHaveBeenCalledWith(HARNESS_GYM_ID);
+  });
+
+  it('blocks unfreezing blacklisted members and backdated unfreeze dates', async () => {
+    const h = await createMembershipLifecycleHarness();
+    h.subsRepo.lockMemberById.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, status: 'BLACKLISTED' });
+    await expect(
+      h.transitions.unfreezeMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, unfreezeDate: '2027-01-10' }, IDEM_KEY),
+    ).rejects.toThrow(MembershipMemberBlacklistedException);
+
+    h.subsRepo.lockMemberById.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, status: 'FROZEN', isBlacklisted: false });
+    h.subsRepo.lockLatestSubscriptionForMember.mockResolvedValueOnce(
+      buildSeededSubscription({
+        status: MemberSubscriptionStatus.FROZEN,
+        freezeFrom: '2027-01-10',
+        freezeUntil: '2027-01-20',
+      }),
+    );
+    await expect(
+      h.transitions.unfreezeMembership(ACTOR, { memberId: HARNESS_MEMBER_ID, unfreezeDate: '2027-01-05' }, IDEM_KEY),
+    ).rejects.toThrow(MembershipInvalidDateRangeException);
+  });
 });

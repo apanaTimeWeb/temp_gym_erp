@@ -14,6 +14,7 @@ export const payrollCalculationBreakdownSchema = z.object({
   dailyRateMinor: z.number(),
   leaveDeductionMinor: z.number(),
   openAdvanceIds: z.array(z.string()),
+  openAdvances: z.array(z.object({ id: z.string(), amountMinor: z.number() })).optional(),
   advanceDeductionMinor: z.number(),
   completedPtSessions: z.number(),
   completedPtValueMinor: z.number(),

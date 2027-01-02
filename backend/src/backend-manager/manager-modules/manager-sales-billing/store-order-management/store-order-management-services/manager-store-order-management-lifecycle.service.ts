@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Atomic store order cancel/return orchestrator enforcing FOR UPDATE locks, stock restock, and balanced double-entry reversal (Rules 8B, 30, 103, 109, 119).
 // FLOW: CommandController -> LifecycleService -> UnitOfWork(restock + ledger_entries + outbox + audit) -> StoreOrderLifecycleResult.
 
-import { ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -142,7 +143,7 @@ export class ManagerStoreOrderManagementLifecycleService {
     if (!order) {
       throw new NotFoundException({
         message: 'Store order not found for this branch.',
-        error: 'NOT_FOUND',
+        error: ERROR_CATEGORIES.NOT_FOUND,
         errorCode: 'STORE_ORDERS.ORDER.NOT_FOUND',
         statusCode: HttpStatus.NOT_FOUND,
       });
@@ -150,7 +151,7 @@ export class ManagerStoreOrderManagementLifecycleService {
     if (order.status !== 'PAID') {
       throw new ConflictException({
         message: `Store order in status ${order.status} cannot be changed to ${ctx.nextStatus}.`,
-        error: 'CONFLICT',
+        error: ERROR_CATEGORIES.CONFLICT,
         errorCode: 'STORE_ORDERS.ORDER.INVALID_STATUS',
         statusCode: HttpStatus.CONFLICT,
       });
@@ -318,6 +319,15 @@ export class ManagerStoreOrderManagementLifecycleService {
         [gymId, code, name, accountType],
       ),
     )[0]?.id;
-    return created ?? String((await pick()) ?? '');
+    const resolved = created ?? (await pick());
+    if (!resolved) {
+      throw new InternalServerErrorException({
+        message: 'Required ledger account could not be initialized.',
+        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+        errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+    }
+    return resolved;
   }
 }

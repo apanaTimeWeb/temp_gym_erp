@@ -2,13 +2,12 @@
 // DATA FLOW: Form submit (RHF+Zod) -> AdminSubscriptionsApi.addPaymentMethod -> TanStack Query invalidation -> toast.
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
 
 import {
   AdminSubscriptionsApi,
@@ -16,50 +15,13 @@ import {
 } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/api/admin_billing_subscription_payment_methods_api';
 import { adminToast } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/feedback/AdminBillingSubscriptionPaymentMethodsToastService';
 import { ADMIN_SUBSCRIPTIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/constants/AdminBillingSubscriptionPaymentMethodsQueryKeys';
+import {
+  addPaymentMethodFormSchema,
+  type AddPaymentMethodFormValues,
+} from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/schemas/AdminBillingSubscriptionPaymentMethodsAddSchema';
+import { createAdminIdempotencyKey } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/utils/AdminBillingSubscriptionPaymentMethodsCreateIdempotencyKey';
 import { extractSafePaymentMethodErrorMessage } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/utils/AdminBillingSubscriptionPaymentMethodsSafeError';
 import { usePermissions } from '@/lib/usePermissions';
-
-const addMethodSchema = z
-  .object({
-    methodType: z.enum(['CARD', 'UPI', 'NETBANKING']),
-    brand: z.string().max(40).optional(),
-    last4: z.string().optional(),
-    expiryMonth: z.string().optional(),
-    expiryYear: z.string().optional(),
-    upiId: z.string().max(120).optional(),
-    bankName: z.string().max(120).optional(),
-    isDefault: z.boolean(),
-  })
-  .superRefine((vals, ctx) => {
-    if (vals.methodType === 'CARD') {
-      if (!vals.brand?.trim()) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['brand'], message: 'brandRequired' });
-      }
-      if (!/^\d{4}$/.test(vals.last4?.trim() ?? '')) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['last4'], message: 'last4Invalid' });
-      }
-      if (vals.expiryMonth?.trim()) {
-        const m = Number(vals.expiryMonth);
-        if (!Number.isInteger(m) || m < 1 || m > 12) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['expiryMonth'], message: 'expiryMonthInvalid' });
-        }
-      }
-      if (vals.expiryYear?.trim()) {
-        const y = Number(vals.expiryYear);
-        if (!Number.isInteger(y) || y < 2025 || y > 2060) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['expiryYear'], message: 'expiryYearInvalid' });
-        }
-      }
-    } else if (vals.methodType === 'UPI') {
-      if (!/^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z0-9]{2,32}$/.test(vals.upiId?.trim() ?? '')) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['upiId'], message: 'upiInvalid' });
-      }
-    } else if ((vals.bankName?.trim().length ?? 0) < 2) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['bankName'], message: 'bankRequired' });
-    }
-  });
-
-type AddMethodFormValues = z.infer<typeof addMethodSchema>;
 
 interface Props {
   isOpen: boolean;
@@ -71,15 +33,10 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
   const queryClient = useQueryClient();
   const { user } = usePermissions();
   const [rootError, setRootError] = useState('');
+  const idemRef = useRef<{ fp: string; key: string } | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<AddMethodFormValues>({
-    resolver: zodResolver(addMethodSchema),
+  const { register, handleSubmit, control, reset, formState: { errors } } = useForm<AddPaymentMethodFormValues>({
+    resolver: zodResolver(addPaymentMethodFormSchema),
     defaultValues: {
       methodType: 'CARD',
       brand: 'VISA',
@@ -95,9 +52,15 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
   const methodType = useWatch({ control, name: 'methodType' });
 
   const mutation = useMutation({
-    mutationFn: (payload: AddPaymentMethodPayload) =>
-      AdminSubscriptionsApi.addPaymentMethod(payload, crypto.randomUUID()),
+    mutationFn: (payload: AddPaymentMethodPayload) => {
+      const fp = JSON.stringify(payload);
+      if (idemRef.current?.fp !== fp) {
+        idemRef.current = { fp, key: createAdminIdempotencyKey() };
+      }
+      return AdminSubscriptionsApi.addPaymentMethod(payload, idemRef.current.key);
+    },
     onSuccess: (res) => {
+      idemRef.current = null;
       adminToast.success(res.message, 'admin-pm-add-success');
       void queryClient.invalidateQueries({
         queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.scopedKey(
@@ -116,12 +79,21 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
     },
   });
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !mutation.isPending) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, mutation.isPending, onClose]);
+
   if (!isOpen) return null;
 
   const translateErr = (code?: string) =>
     code ? t(`admin_billing_subscription_payment_methods.addModal.validation.${code}`) : '';
 
-  const onSubmit = (vals: AddMethodFormValues) => {
+  const onSubmit = (vals: AddPaymentMethodFormValues) => {
     setRootError('');
     const payload: AddPaymentMethodPayload = {
       methodType: vals.methodType,
@@ -140,6 +112,8 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
     mutation.mutate(payload);
   };
 
+  const inputCls = 'min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
+
   return (
     <div
       role="dialog"
@@ -156,8 +130,9 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
           <button
             type="button"
             onClick={onClose}
+            disabled={mutation.isPending}
             aria-label={t('admin_billing_subscription_payment_methods.addModal.cancel')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -179,12 +154,7 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
             <label htmlFor="admin-pm-method-type" className="mb-1.5 block text-sm font-medium text-text-primary">
               {t('admin_billing_subscription_payment_methods.addModal.methodType')}
             </label>
-            <select
-              id="admin-pm-method-type"
-              data-testid="admin_subscriptions-add-pm-type"
-              {...register('methodType')}
-              className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
+            <select id="admin-pm-method-type" data-testid="admin_subscriptions-add-pm-type" {...register('methodType')} className={inputCls}>
               <option value="CARD">{t('admin_billing_subscription_payment_methods.addModal.typeCard')}</option>
               <option value="UPI">{t('admin_billing_subscription_payment_methods.addModal.typeUpi')}</option>
               <option value="NETBANKING">{t('admin_billing_subscription_payment_methods.addModal.typeNetbanking')}</option>
@@ -197,70 +167,37 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
                 <label htmlFor="admin-pm-brand" className="mb-1.5 block text-sm font-medium text-text-primary">
                   {t('admin_billing_subscription_payment_methods.addModal.brand')}
                 </label>
-                <select
-                  id="admin-pm-brand"
-                  data-testid="admin_subscriptions-add-pm-brand"
-                  {...register('brand')}
-                  className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
+                <select id="admin-pm-brand" data-testid="admin_subscriptions-add-pm-brand" aria-invalid={Boolean(errors.brand)} aria-describedby={errors.brand ? 'admin-pm-brand-error' : undefined} {...register('brand')} className={inputCls}>
                   <option value="VISA">VISA</option>
                   <option value="MASTERCARD">MASTERCARD</option>
                   <option value="RUPAY">RUPAY</option>
                   <option value="AMEX">AMEX</option>
                 </select>
-                {errors.brand && <p role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.brand.message)}</p>}
+                {errors.brand && <p id="admin-pm-brand-error" role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.brand.message)}</p>}
               </div>
 
               <div>
                 <label htmlFor="admin-pm-last4" className="mb-1.5 block text-sm font-medium text-text-primary">
                   {t('admin_billing_subscription_payment_methods.addModal.last4')}
                 </label>
-                <input
-                  id="admin-pm-last4"
-                  data-testid="admin_subscriptions-add-pm-last4"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="4242"
-                  {...register('last4')}
-                  aria-invalid={Boolean(errors.last4)}
-                  className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                />
-                {errors.last4 && <p role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.last4.message)}</p>}
+                <input id="admin-pm-last4" data-testid="admin_subscriptions-add-pm-last4" type="text" inputMode="numeric" maxLength={4} placeholder="4242" aria-invalid={Boolean(errors.last4)} aria-describedby={errors.last4 ? 'admin-pm-last4-error' : undefined} {...register('last4')} className={inputCls} />
+                {errors.last4 && <p id="admin-pm-last4-error" role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.last4.message)}</p>}
               </div>
 
               <div>
                 <label htmlFor="admin-pm-exp-month" className="mb-1.5 block text-sm font-medium text-text-primary">
                   {t('admin_billing_subscription_payment_methods.addModal.expiryMonth')}
                 </label>
-                <input
-                  id="admin-pm-exp-month"
-                  data-testid="admin_subscriptions-add-pm-exp-month"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={2}
-                  placeholder="08"
-                  {...register('expiryMonth')}
-                  className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                />
-                {errors.expiryMonth && <p role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.expiryMonth.message)}</p>}
+                <input id="admin-pm-exp-month" data-testid="admin_subscriptions-add-pm-exp-month" type="text" inputMode="numeric" maxLength={2} placeholder="08" aria-invalid={Boolean(errors.expiryMonth)} aria-describedby={errors.expiryMonth ? 'admin-pm-exp-month-error' : undefined} {...register('expiryMonth')} className={inputCls} />
+                {errors.expiryMonth && <p id="admin-pm-exp-month-error" role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.expiryMonth.message)}</p>}
               </div>
 
               <div>
                 <label htmlFor="admin-pm-exp-year" className="mb-1.5 block text-sm font-medium text-text-primary">
                   {t('admin_billing_subscription_payment_methods.addModal.expiryYear')}
                 </label>
-                <input
-                  id="admin-pm-exp-year"
-                  data-testid="admin_subscriptions-add-pm-exp-year"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="2030"
-                  {...register('expiryYear')}
-                  className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                />
-                {errors.expiryYear && <p role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.expiryYear.message)}</p>}
+                <input id="admin-pm-exp-year" data-testid="admin_subscriptions-add-pm-exp-year" type="text" inputMode="numeric" maxLength={4} placeholder="2030" aria-invalid={Boolean(errors.expiryYear)} aria-describedby={errors.expiryYear ? 'admin-pm-exp-year-error' : undefined} {...register('expiryYear')} className={inputCls} />
+                {errors.expiryYear && <p id="admin-pm-exp-year-error" role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.expiryYear.message)}</p>}
               </div>
             </div>
           )}
@@ -270,17 +207,8 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
               <label htmlFor="admin-pm-upi" className="mb-1.5 block text-sm font-medium text-text-primary">
                 {t('admin_billing_subscription_payment_methods.addModal.upiId')}
               </label>
-              <input
-                id="admin-pm-upi"
-                data-testid="admin_subscriptions-add-pm-upi"
-                type="text"
-                maxLength={120}
-                placeholder="gymowner@okaxis"
-                {...register('upiId')}
-                aria-invalid={Boolean(errors.upiId)}
-                className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              />
-              {errors.upiId && <p role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.upiId.message)}</p>}
+              <input id="admin-pm-upi" data-testid="admin_subscriptions-add-pm-upi" type="text" maxLength={120} placeholder="gymowner@okaxis" aria-invalid={Boolean(errors.upiId)} aria-describedby={errors.upiId ? 'admin-pm-upi-error' : undefined} {...register('upiId')} className={inputCls} />
+              {errors.upiId && <p id="admin-pm-upi-error" role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.upiId.message)}</p>}
             </div>
           )}
 
@@ -289,45 +217,22 @@ export default function AdminBillingSubscriptionPaymentMethodsAddModal({ isOpen,
               <label htmlFor="admin-pm-bank" className="mb-1.5 block text-sm font-medium text-text-primary">
                 {t('admin_billing_subscription_payment_methods.addModal.bankName')}
               </label>
-              <input
-                id="admin-pm-bank"
-                data-testid="admin_subscriptions-add-pm-bank"
-                type="text"
-                maxLength={120}
-                placeholder="HDFC Bank"
-                {...register('bankName')}
-                aria-invalid={Boolean(errors.bankName)}
-                className="min-h-11 w-full rounded-xl border border-border-input bg-input px-3.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              />
-              {errors.bankName && <p role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.bankName.message)}</p>}
+              <input id="admin-pm-bank" data-testid="admin_subscriptions-add-pm-bank" type="text" maxLength={120} placeholder="HDFC Bank" aria-invalid={Boolean(errors.bankName)} aria-describedby={errors.bankName ? 'admin-pm-bank-error' : undefined} {...register('bankName')} className={inputCls} />
+              {errors.bankName && <p id="admin-pm-bank-error" role="alert" className="mt-1 text-xs text-danger-text">{translateErr(errors.bankName.message)}</p>}
             </div>
           )}
 
           <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary">
-            <input
-              type="checkbox"
-              data-testid="admin_subscriptions-add-pm-default"
-              {...register('isDefault')}
-              className="h-4 w-4 rounded border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            />
+            <input type="checkbox" data-testid="admin_subscriptions-add-pm-default" {...register('isDefault')} className="h-4 w-4 rounded border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             {t('admin_billing_subscription_payment_methods.addModal.setDefault')}
           </label>
 
           <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-            >
+            <button type="button" onClick={onClose} disabled={mutation.isPending} className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-text-secondary hover:bg-surface-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               {t('admin_billing_subscription_payment_methods.addModal.cancel')}
             </button>
-            <button
-              type="submit"
-              disabled={mutation.isPending}
-              data-testid="admin_subscriptions-add-pm-submit"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-            >
-              {mutation.isPending && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+            <button type="submit" disabled={mutation.isPending} aria-busy={mutation.isPending} data-testid="admin_subscriptions-add-pm-submit" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+              {mutation.isPending && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />}
               {t('admin_billing_subscription_payment_methods.addModal.submit')}
             </button>
           </div>

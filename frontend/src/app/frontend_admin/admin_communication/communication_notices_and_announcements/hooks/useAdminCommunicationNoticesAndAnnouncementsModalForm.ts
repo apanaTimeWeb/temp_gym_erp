@@ -13,7 +13,9 @@ import type { Path } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminAnnouncementsApi } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/api/admin_communication_notices_and_announcements_api';
+import { ADMIN_ANNOUNCEMENTS_QUERY_KEYS } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/constants/AdminCommunicationNoticesAndAnnouncementsQueryKeys';
 import { useAdminAnnouncementsLogic } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsLogic';
 import { useAdminAnnouncementsStore } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/state/useAdminCommunicationNoticesAndAnnouncementsStore';
 import { useAdminAnnouncementsUnsavedChangesGuard } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsUnsavedChangesGuard';
@@ -33,8 +35,13 @@ export function useAdminAnnouncementsModalForm() {
   });
   const { confirmDiscardIfDirty } = useAdminAnnouncementsUnsavedChangesGuard(isDirty);
 
+  const { user } = usePermissions();
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }),
+    [user?.tenantId, user?.id],
+  );
   const branchesQuery = useQuery({
-    queryKey: ['admin_announcements', 'branch_options'],
+    queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.scopedKey(tenantScope, 'branch_options'),
     queryFn: () => AdminAnnouncementsApi.fetchBranches(),
     enabled: showModal,
     staleTime: 60_000,

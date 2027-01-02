@@ -4,7 +4,7 @@ owner_role: "superadmin"
 module_version: 18
 source_archive: "frontend-superadmin-v12-FINAL.zip"
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-30"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "v12-source-static-audited; host-runtime-deferred"
 portability_score: "NOT_YET_VERIFIED (target 8/8)"
@@ -546,4 +546,13 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - **Lifecycle Guards:** `PATCH /:id/archive` sets `is_active = false` keeping active subscriptions safe; `DELETE /:id` enforces `409 PLAN.DELETE.HAS_ACTIVE_TENANTS` when active/trial/past-due subscriptions reference the plan; duplicate active plan name returns `409 PLAN.NAME.DUPLICATE`.
 - **Business Controls Honesty:** `addons` returns `[]` (no addons table yet); `migration` aggregates real `PENDING` upgrade requests currency-safely (`None` / `0` when empty).
 - **FE Fix Applied:** `useSuperadminBillingPlansManagementList.ts` sanitizes unsupported URL `status` and `sortBy` params back to `'ALL'`/`'name'` (+ Vitest regression test). Live Redis/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
+
+### Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **Upgrade Requests Panel repairs (6 files):**
+  - `components/plans_management_modals/SuperadminBillingPlansManagementUpgradeRejectModal.tsx`: extracted from `UpgradeRequestsPanel.tsx` (`311L` → `<250L`, under `300L` hard ceiling); added Escape close, initial textarea focus, `aria-describedby`, `motion-reduce:hidden`, and fixed missing locale key `common.cancel` → `actions.cancel`.
+  - `components/plans_management_tables_and_lists/SuperadminBillingPlansManagementUpgradeRequestsPanel.tsx`: fixed **swallowed `ApiFailure`** on `listUpgradeRequests`, `approveUpgradeRequest`, and `rejectUpgradeRequest` (500/404/409 no longer render as empty state or fake success toasts); added retry-safe per-intent `Idempotency-Key` ref maps; moved query key to `SUPERADMIN_BILLING_PLANS_QUERY_KEYS.scopedUpgradeRequests(scope, statusFilter)` with scoped invalidation; replaced raw `err.message` leaks with `resolveSuperadminBillingPlansManagementFeedback`; added `scope="col"` on all 6 `<th>` headers; fixed `common.cancel` → `actions.cancel`.
+  - `api/superadmin_billing_plans_management.query_keys.ts`: added `scopedUpgradeRequests`.
+  - `config/superadmin_billing_plans_management.url_config.ts`: added fail-closed empty/`.`/`..` path-segment guard on `BY_ID`, `ARCHIVE`, `APPROVE_UPGRADE_REQUEST`, `REJECT_UPGRADE_REQUEST`.
+  - `tests/SuperadminBillingPlansManagementUpgradeRequestsPanel.test.tsx`: regression tests for `ApiFailure` handling, 500 masking, retry-safe `Idempotency-Key`, scoped query key, and dot-segment URL guards.
+- **Remaining honest `⚠️` gaps:** `34` counted exec files (`>25`, cohesive Plans CRUD + Upgrade Requests review), residual shared host/role infra imports, live Redis (`127.0.0.1:6379` down), browser/Playwright/EN↔HI visual checks (`DEFERRED_TO_HOST_RUNTIME`).
 

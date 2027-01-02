@@ -112,6 +112,18 @@
     "COPY_CLEAR_FILTERS": "Clear Filters",
     "BOUNDARY_TITLE": "Section temporarily unavailable",
     "BOUNDARY_MESSAGE": "The orders view encountered an unexpected error. Try reloading to recover.",
-    "BOUNDARY_RETRY": "Retry section"
+    "BOUNDARY_RETRY": "Retry section",
+    "LIFECYCLE_CANCEL_TITLE": "Cancel Order & Restock",
+    "LIFECYCLE_RETURN_TITLE": "Return Order, Refund & Restock",
+    "LIFECYCLE_CLOSE_ARIA": "Close dialog",
+    "LIFECYCLE_DESC": "Order {orderNumber} will restock all items and post a reversing double-entry ledger journal.",
+    "LIFECYCLE_REASON_LABEL": "Reason",
+    "LIFECYCLE_REASON_PLACEHOLDER": "Enter reason (minimum 3 characters)...",
+    "LIFECYCLE_REASON_MIN": "Enter at least 3 characters.",
+    "LIFECYCLE_ERROR_FALLBACK": "Unable to update order.",
+    "LIFECYCLE_CONFIRM_CANCEL": "Confirm Cancel",
+    "LIFECYCLE_CONFIRM_RETURN": "Confirm Return",
+    "LIFECYCLE_CANCEL_ARIA": "Cancel order {value}",
+    "LIFECYCLE_RETURN_ARIA": "Return order {value}"
   }
 }

@@ -3,7 +3,7 @@ feature: "admin_billing_subscription_payment_methods"
 owner_role: "admin"
 module_version: 3
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -38,6 +38,7 @@ portability_score: "NOT_VERIFIED"
 
 - All routes and API endpoints are centralized in `config/admin_billing_subscription_payment_methods.url_config.ts` exporting strictly `ADMIN_SUBSCRIPTIONS_ROUTES` and `ADMIN_SUBSCRIPTIONS_API`:
   - `ADMIN_SUBSCRIPTIONS_API.paymentMethods`: `/api/v1/admin/subscriptions/fetchPaymentMethods`
+  - `ADMIN_SUBSCRIPTIONS_API.addPaymentMethod`: `/api/v1/admin/subscriptions/addPaymentMethod`
   - `ADMIN_SUBSCRIPTIONS_API.setDefaultPaymentMethod`: `/api/v1/admin/subscriptions/setDefaultPaymentMethod`
   - `ADMIN_SUBSCRIPTIONS_API.removePaymentMethod`: `/api/v1/admin/subscriptions/removePaymentMethod`
 
@@ -172,3 +173,11 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
   - Upgraded pending loading state in `AdminBillingSubscriptionPaymentMethodsPaymentMethod.tsx` to accessible `motion-safe:animate-pulse` skeleton rows (`bg-skeleton-base`, `role="status"`, `aria-busy="true"`, `sr-only` label) and deduplicated `extractSafePaymentMethodErrorMessage` computation.
   - Updated `AdminBillingSubscriptionPaymentMethodsMockHandlers.ts` to use `StatusCodes.*` (`BAD_REQUEST`/`NOT_FOUND`/`CONFLICT`/`INTERNAL_SERVER_ERROR`) and validate strict `{ id }` UUID payloads matching BE `PaymentMethodIdDto` (removed `body.paymentMethodId` fallback).
   - Added regression test `tests/components/AdminBillingSubscriptionPaymentMethodsPaymentMethod.test.tsx` (uppercase `CARD`/`UPI`/`NETBANKING` Zod parsing, masked UPI idempotency, skeleton loader, active default remove guard, 5xx raw SQL error redaction).
+
+## Audit & Deep Business-Logic Parity Repair (2027-01-02, v4)
+- **AddModal ceiling, idempotency & safe error repairs (5 files):**
+  - `schemas/AdminBillingSubscriptionPaymentMethodsAddSchema.ts`: extracted `addPaymentMethodFormSchema` & `AddPaymentMethodFormValues` so `AddModal.tsx` drops from `338L` below the `300L` hard component ceiling.
+  - `components/payment_method/AdminBillingSubscriptionPaymentMethodsAddModal.tsx`: replaced per-click `crypto.randomUUID()` with fingerprint-scoped `idemRef` + `createAdminIdempotencyKey()`; added Escape close, `aria-invalid`/`aria-describedby` on all 6 inputs, `aria-busy`, `disabled:cursor-not-allowed`, and `motion-reduce:hidden`.
+  - `components/feedback/AdminBillingSubscriptionPaymentMethodsBackendMessage.ts`: routed through `extractSafePaymentMethodErrorMessage` (zero raw `error.message` leak).
+  - `tests/components/AdminBillingSubscriptionPaymentMethodsAddModal.test.tsx`: regression test verifying raw error masking & retry-safe `Idempotency-Key` reuse.
+- **Count & Open Gaps:** `49` counted `.ts`/`.tsx` exec files (`>25`, pre-split helpers retained per Rule 01/03); `ConfirmContext` bridge from `admin_navigation`, live Redis (`127.0.0.1:6379` down), browser/Playwright/EN↔HI checks remain `DEFERRED_TO_HOST_RUNTIME`.

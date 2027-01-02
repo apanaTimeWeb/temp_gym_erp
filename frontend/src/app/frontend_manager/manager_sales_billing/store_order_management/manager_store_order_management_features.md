@@ -90,3 +90,13 @@ This autonomous leaf is intended to be independently auditable and removable wit
 ## V28 API ownership boundary (RBG-35–RBG-50)
 
 Read-only order-history query. Order creation is owned by the POS leaf; catalogue CRUD and store summary are owned by the products-catalog leaf.
+
+## Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **Order Cancel / Return Lifecycle & Ceiling repairs (9 files):**
+  - `config/manager_sales_billing_store_order_management.url_config.ts`: added fail-closed dot-segment guard on `PRODUCT_UPDATE`, `PRODUCT_DELETE`, `ORDER_CANCEL`, and `ORDER_RETURN`.
+  - `api/manager_sales_billing_store_order_management.api.ts`: added standalone `cancelStoreOrder()` & `returnStoreOrder()` (+ `storeOrderLifecycleResponseSchema`), preserving `ManagerStoreProductsApi` ownership test (`fetchOrders`).
+  - `components/ManagerStoreOrderManagementLifecycleModal.tsx`: removed direct `@/lib/api` import & hardcoded URL; added per-intent retry-safe `Idempotency-Key` ref; masked raw `err.message` leaks via `ManagerStoreOrderManagementDomainError` + `getManagerStoreOrderManagementErrorMessage`; localized all hardcoded English copy into EN/HI (`LIFECYCLE_*`); added Escape close, initial focus, `aria-describedby`, `aria-busy`, `disabled:cursor-not-allowed`, `motion-reduce:hidden`.
+  - `components/ManagerStoreOrderManagementPrintReceipt.tsx`: extracted from `OrderTable.tsx` (`305L` → `<290L`, under `300L` ceiling) with `scope="col"`.
+  - `components/ManagerStoreOrderManagementOrderTable.tsx`: added `scope="col"` on all 6 `<th>` headers, localized Cancel/Return button `aria-label` & `title`.
+  - `tests/ManagerStoreOrderManagementLifecycleModal.test.tsx`: regression test for 500 masking, retry-safe `Idempotency-Key`, and dot-segment URL guards.
+- **Open Gaps:** `29` counted `.ts`/`.tsx` exec files (`>25`, legacy dormant store/form schemas noted in §19); live Redis (`127.0.0.1:6379` down), browser/Playwright/EN↔HI checks remain `DEFERRED_TO_HOST_RUNTIME`.

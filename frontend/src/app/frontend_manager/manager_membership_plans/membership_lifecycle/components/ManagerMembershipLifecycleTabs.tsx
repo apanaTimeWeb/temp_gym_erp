@@ -75,8 +75,8 @@ export default function ManagerMembershipLifecycleTabs() {
               <LifecycleFieldError id="manager-activate-date-error" message={activateErrors.startDate?.message} />
             </div>
             <div>
-              <label htmlFor="manager-plan-activate-coupon" className="block text-sm font-medium mb-1">Coupon Code (Optional)</label>
-              <input data-testid="manager_plans-activate-coupon" id="manager-plan-activate-coupon" type="text" maxLength={40} placeholder="e.g. SAVE10" {...activateForm.register('couponCode')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+              <label htmlFor="manager-plan-activate-coupon" className="block text-sm font-medium mb-1">{t("COPY_COUPON_CODE_OPTIONAL")}</label>
+              <input data-testid="manager_plans-activate-coupon" id="manager-plan-activate-coupon" type="text" maxLength={40} placeholder={t("COPY_COUPON_CODE_PLACEHOLDER")} aria-invalid={Boolean(activateErrors.couponCode)} aria-describedby={activateErrors.couponCode ? 'manager-activate-coupon-error' : undefined} {...activateForm.register('couponCode')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
               <LifecycleFieldError id="manager-activate-coupon-error" message={activateErrors.couponCode?.message} />
             </div>
             <button data-testid="manager_plans-manager-plans-main-button-submit-1" type="submit" disabled={isActivating} aria-busy={isActivating} className="min-h-11 min-w-32 w-full py-2 bg-primary-subtle text-primary-text font-semibold rounded-lg disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:bg-primary hover:text-on-primary">{isActivating ? t('COPY_ACTIVATING') : t('CONFIRM_MEMBERSHIP_ACTIVATE')}</button>
@@ -98,10 +98,10 @@ export default function ManagerMembershipLifecycleTabs() {
                   <table className="w-full text-start border-collapse">
                     <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                       <tr>
-                        <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_MEMBER_NAME_1")}</th>
-                        <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_CURRENT_PLAN")}</th>
-                        <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_EXPIRY_DATE")}</th>
-                        <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap text-end">{t("COPY_ACTION")}</th>
+                        <th scope="col" className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_MEMBER_NAME_1")}</th>
+                        <th scope="col" className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_CURRENT_PLAN")}</th>
+                        <th scope="col" className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_EXPIRY_DATE")}</th>
+                        <th scope="col" className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap text-end">{t("COPY_ACTION")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -147,7 +147,7 @@ export default function ManagerMembershipLifecycleTabs() {
                   <LifecycleFieldError id="manager-renew-date-error" message={renewErrors.newExpiryDate?.message} />
                 </div>
                 <div>
-                  <input data-testid="manager_plans-renew-coupon" type="text" maxLength={40} aria-label="Coupon Code (Optional)" placeholder="Coupon code (optional)" {...renewForm.register('couponCode')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  <input data-testid="manager_plans-renew-coupon" type="text" maxLength={40} aria-label={t("COPY_COUPON_CODE_OPTIONAL")} placeholder={t("COPY_COUPON_CODE_OPTIONAL")} aria-invalid={Boolean(renewErrors.couponCode)} aria-describedby={renewErrors.couponCode ? 'manager-renew-coupon-error' : undefined} {...renewForm.register('couponCode')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
                   <LifecycleFieldError id="manager-renew-coupon-error" message={renewErrors.couponCode?.message} />
                 </div>
                 <button data-testid="manager_plans-manager-plans-main-button-submit-2" type="submit" disabled={isRenewing} aria-busy={isRenewing} className="min-h-11 min-w-32 bg-primary-subtle text-primary-text rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:bg-primary hover:text-on-primary">{isRenewing ? t('COPY_RENEWING') : t('COPY_SUBMIT_RENEWAL')}</button>
@@ -198,10 +198,10 @@ export default function ManagerMembershipLifecycleTabs() {
                   <table className="w-full text-start border-collapse">
                     <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                       <tr>
-                        <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_MEMBER_NAME_2")}</th>
-                        <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_PHONE")}</th>
-                        <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_PLAN_2")}</th>
-                        <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_EXPIRES")}</th>
+                        <th scope="col" className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_MEMBER_NAME_2")}</th>
+                        <th scope="col" className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_PHONE")}</th>
+                        <th scope="col" className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_PLAN_2")}</th>
+                        <th scope="col" className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">{t("COPY_EXPIRES")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

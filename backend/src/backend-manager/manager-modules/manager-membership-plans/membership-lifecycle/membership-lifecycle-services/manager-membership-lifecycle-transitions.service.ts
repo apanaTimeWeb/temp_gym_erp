@@ -96,11 +96,15 @@ export class ManagerMembershipLifecycleTransitionsService {
           const data = await this.unitOfWork.execute(ds, async (session) => {
             const member = await this.subsRepo.lockMemberById(session.manager, gymId, branchId, dto.memberId);
             if (!member) throw new MembershipMemberNotFoundException();
+            if (member.status === 'BLACKLISTED' || member.isBlacklisted) throw new MembershipMemberBlacklistedException();
             const latest = await this.subsRepo.lockLatestSubscriptionForMember(session.manager, gymId, branchId, dto.memberId);
             if (!latest) throw new MembershipSubscriptionNotFoundException();
             if (latest.status !== MemberSubscriptionStatus.FROZEN) throw new MembershipSubscriptionNotFrozenException();
 
             const freezeStart = latest.freezeFrom ?? effectiveDate;
+            if (effectiveDate < freezeStart) {
+              throw new MembershipInvalidDateRangeException('unfreezeDate cannot be earlier than freeze start date.');
+            }
             const cappedEnd = latest.freezeUntil && effectiveDate > latest.freezeUntil ? latest.freezeUntil : effectiveDate;
             const extendedDays = diffCalendarDays(freezeStart, cappedEnd);
             const newEndDate = addCalendarDays(latest.endDate, extendedDays);

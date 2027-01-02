@@ -1,20 +1,24 @@
 // RESPONSIBILITY: Renders Admin HR staff/trainer leave request approval panel with Approve/Reject actions (Rules 15, 36, 79).
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import {
   decideAdminHrLeave,
   fetchAdminHrLeaves,
   type AdminHrLeaveItem,
 } from '@/app/frontend_admin/admin_hr/hr_staff_management/api/admin_hr_staff_management_leaves.api';
+import { ADMIN_HR_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementConfirm';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_hr/hr_staff_management/state/useAdminHrStaffManagementToastStore';
 import { createAdminIdempotencyKey } from '@/app/frontend_admin/admin_hr/hr_staff_management/utils/AdminHrStaffManagementCreateIdempotencyKey';
+import { getSafeHrStaffErrorMessage } from '@/app/frontend_admin/admin_hr/hr_staff_management/utils/AdminHrStaffManagementSafeError';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const;
 type LeaveStatusFilter = (typeof STATUS_FILTERS)[number];
@@ -37,16 +41,20 @@ function inclusiveDays(startIso: string, endIso: string): number {
 export default function AdminHrStaffManagementLeavesPanel() {
   const t = useTranslations('admin_hr_leaves');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, user?.role, user?.id],
+  );
   const { confirm } = useAdminNavigationLayoutConfirm();
   const showToast = useAdminNavigationLayoutToastStore((s) => s.showToast);
   const [statusFilter, setStatusFilter] = useState<LeaveStatusFilter>('ALL');
   const idempotencyRef = useRef<Map<string, string>>(new Map());
 
   const query = useQuery({
-    queryKey: ['admin-hr-leaves', statusFilter],
+    queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'leaves', statusFilter),
     queryFn: async () => {
       const res = await fetchAdminHrLeaves(statusFilter);
-      if (!res.success) throw new Error(res.message || t('error'));
       return res.data;
     },
   });
@@ -60,17 +68,15 @@ export default function AdminHrStaffManagementLeavesPanel() {
         idempotencyRef.current.set(mapKey, key);
       }
       const res = await decideAdminHrLeave(id, status, key);
-      if (!res.success) throw new Error(res.message || t('error'));
       idempotencyRef.current.delete(mapKey);
       return res;
     },
     onSuccess: (res) => {
       showToast(res.message, 'success', `hr-leave-ok-${res.data.id}`);
-      void queryClient.invalidateQueries({ queryKey: ['admin-hr-leaves'] });
+      void queryClient.invalidateQueries({ queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'leaves') });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : t('error');
-      showToast(msg, 'error', 'hr-leave-err');
+      showToast(getSafeHrStaffErrorMessage(err, t('error')), 'error', 'hr-leave-err');
     },
   });
 
@@ -127,7 +133,7 @@ export default function AdminHrStaffManagementLeavesPanel() {
       ) : query.isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4">
           <p className="text-sm font-medium text-danger-text">{t('error')}</p>
-          <button type="button" onClick={() => { void query.refetch(); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary cursor-pointer hover:bg-surface-hover">
+          <button type="button" onClick={() => { void query.refetch(); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
             {t('retry')}
           </button>
@@ -139,12 +145,12 @@ export default function AdminHrStaffManagementLeavesPanel() {
           <table className="w-full text-start border-collapse">
             <thead className="bg-surface-highlight border-b border-border">
               <tr>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStaff')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colDates')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colDays')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colReason')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStatus')}</th>
-                <th className="py-3 px-4 text-end text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colActions')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStaff')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colDates')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colDays')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colReason')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStatus')}</th>
+                <th scope="col" className="py-3 px-4 text-end text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -168,7 +174,7 @@ export default function AdminHrStaffManagementLeavesPanel() {
                             disabled={decideMutation.isPending}
                             data-testid={`admin_hr-leaves-approve-${item.id}`}
                             onClick={() => { void handleDecision(item, 'APPROVED'); }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 text-xs font-semibold text-on-success cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 text-xs font-semibold text-on-success cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           >
                             <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" />
                             {t('approve')}
@@ -178,7 +184,7 @@ export default function AdminHrStaffManagementLeavesPanel() {
                             disabled={decideMutation.isPending}
                             data-testid={`admin_hr-leaves-reject-${item.id}`}
                             onClick={() => { void handleDecision(item, 'REJECTED'); }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-danger px-3 text-xs font-semibold text-on-danger cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-danger px-3 text-xs font-semibold text-on-danger cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           >
                             <XCircle size={16} strokeWidth={2} aria-hidden="true" />
                             {t('reject')}

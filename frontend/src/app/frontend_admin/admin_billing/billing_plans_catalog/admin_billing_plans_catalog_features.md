@@ -3,7 +3,7 @@ feature: "plans_catalog"
 owner_role: "admin"
 module_version: 26
 api_contract_source: "enterprise-audit-repair"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -368,3 +368,20 @@ Tests: four new feature-local Vitest/RTL regressions plus one host-only authenti
   - `src/lib/adminMockHandlers.ts` imports fixtures from this leaf (host file left read-only).
   - Open `ISSUE-038`: API monetary DTOs do not yet carry an explicit ISO-4217 currency code (`Grid` displays `'INR'`); backend/product contract required.
   - RPC-style backend endpoint ownership, RBAC/401/403 enforcement, and browser/Playwright runtime checks remain `⚠️`.
+
+## Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **Business source file count (Rule 11c):** **58** counted `.ts`/`.tsx` files (excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Membership Plans Catalog CRUD** + embedded gym `membership_change_requests` review panel); cohesive module-local primitives inflate the raw count.
+- **1:1 HTTP endpoint ownership verified against `backend/src/backend-admin/admin-modules/admin-billing/billing-plans-catalog/`:**
+  - `GET /api/v1/admin/plans/fetchAllPlans` ↔ `AdminBillingPlansCatalogQueryController.fetchAllPlans`
+  - `GET /api/v1/admin/plans/:id` ↔ `AdminBillingPlansCatalogQueryController.fetchPlanById`
+  - `POST /api/v1/admin/plans/createPlan` ↔ `AdminBillingPlansCatalogCommandController.createPlan`
+  - `POST /api/v1/admin/plans/updatePlan` ↔ `AdminBillingPlansCatalogCommandController.updatePlan`
+  - `DELETE /api/v1/admin/plans/deletePlan` ↔ `AdminBillingPlansCatalogCommandController.deletePlan`
+  - `GET /api/v1/admin/plans/change-requests` ↔ `AdminBillingPlansCatalogQueryController.listChangeRequests`
+  - `PATCH /api/v1/admin/plans/change-requests/:id` ↔ `AdminBillingPlansCatalogCommandController.decideChangeRequest`
+- **Change Requests Panel repairs (5 files):**
+  - `api/admin_billing_plans_catalog_change_requests.api.ts`: switched from direct `@/lib/api` `apiFetch` to module-owned `adminPlansCatalogApiFetch` (`ApiResponse<T>` envelope + Zod validation).
+  - `components/change_requests/AdminBillingPlansCatalogChangeRequestsPanel.tsx`: added `usePermissions()` tenant/user cache scoping (`ADMIN_PLANS_QUERY_KEYS.key('change-requests', tenantScope, statusFilter)`) and scoped invalidation; replaced raw `err.message` toast with `extractSafePlanErrorMessage(err, t('error'))`; disabled **Approve** when `!item.subscriptionId` (with `title={t('noSubscription')}`, keeping **Reject** enabled) to prevent guaranteed backend `409 MEMBERSHIP.CHANGE_REQUEST.NOT_APPLICABLE`; added `scope="col"` on `<th>` and `focus-visible:ring-2` on Retry button.
+  - `locales/admin_billing_plans_catalog_{en,hi}.json`: added `admin_plans_change_requests.noSubscription`.
+  - `tests/components/AdminBillingPlansCatalogChangeRequestsPanel.test.tsx`: regression test verifying tenant-scoped query key and `subscriptionId: null` Approve disablement while keeping Reject enabled.
+- **Remaining honest `⚠️` / host-boundary gaps:** `ConfirmProvider` imports `ConfirmContext` from `admin_navigation`; `src/lib/adminMockHandlers.ts` imports leaf fixtures; open `ISSUE-038` (currency field on monetary DTOs); live Redis (`127.0.0.1:6379` down), browser/Playwright, and EN↔HI live visual verification remain `DEFERRED_TO_HOST_RUNTIME`.

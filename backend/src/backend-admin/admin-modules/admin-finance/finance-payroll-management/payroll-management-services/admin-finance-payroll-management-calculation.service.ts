@@ -3,6 +3,7 @@
 
 import { BadRequestException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -22,6 +23,7 @@ export interface PayrollCalculationBreakdown {
   readonly dailyRateMinor: number;
   readonly leaveDeductionMinor: number;
   readonly openAdvanceIds: readonly string[];
+  readonly openAdvances: ReadonlyArray<{ readonly id: string; readonly amountMinor: number }>;
   readonly advanceDeductionMinor: number;
   readonly completedPtSessions: number;
   readonly completedPtValueMinor: number;
@@ -51,10 +53,10 @@ export class AdminFinancePayrollManagementCalculationService {
     manager?: EntityManager,
   ): Promise<PayrollCalculationBreakdown> {
     if (!UUID_RE.test(staffId)) {
-      throw new BadRequestException({ message: 'Invalid staffId.', error: 'BAD_REQUEST', errorCode: 'PAYROLL.CALC.INVALID_STAFF_ID', statusCode: HttpStatus.BAD_REQUEST });
+      throw new BadRequestException({ message: 'Invalid staffId.', error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode: 'PAYROLL.CALC.INVALID_STAFF_ID', statusCode: HttpStatus.BAD_REQUEST });
     }
     if (!MONTH_RE.test(periodMonth)) {
-      throw new BadRequestException({ message: 'Month must use YYYY-MM format.', error: 'BAD_REQUEST', errorCode: 'PAYROLL.CALC.INVALID_MONTH', statusCode: HttpStatus.BAD_REQUEST });
+      throw new BadRequestException({ message: 'Month must use YYYY-MM format.', error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode: 'PAYROLL.CALC.INVALID_MONTH', statusCode: HttpStatus.BAD_REQUEST });
     }
     const bps = Math.max(0, Math.min(10000, Math.trunc(Number(ptCommissionRateBps || 0))));
     const exec = async <T>(sql: string, params: unknown[]): Promise<T[]> => {
@@ -69,7 +71,7 @@ export class AdminFinancePayrollManagementCalculationService {
       [gymId, staffId],
     ))[0];
     if (!staff) {
-      throw new NotFoundException({ message: 'Staff member not found.', error: 'NOT_FOUND', errorCode: 'PAYROLL.STAFF.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+      throw new NotFoundException({ message: 'Staff member not found.', error: ERROR_CATEGORIES.NOT_FOUND, errorCode: 'PAYROLL.STAFF.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
     }
 
     const { start, end, daysInMonth } = monthBounds(periodMonth);
@@ -97,21 +99,53 @@ export class AdminFinancePayrollManagementCalculationService {
        ORDER BY "created_at" ASC${manager ? ' FOR UPDATE' : ''}`,
       [gymId, staffId, currency],
     );
-    const openAdvanceIds = advances.map((a) => a.id);
-    const advanceDeductionMinor = advances.reduce((sum, a) => sum + Math.max(0, Math.trunc(Number(a.amount_minor ?? 0))), 0);
+    const openAdvances = advances.map((a) => ({
+      id: a.id,
+      amountMinor: Math.max(0, Math.trunc(Number(a.amount_minor ?? 0))),
+    }));
+    const openAdvanceIds = openAdvances.map((a) => a.id);
+    const availableBeforeAdvances = Math.max(0, baseSalaryMinor - leaveDeductionMinor);
+    // Select only advances fully covered (FIFO) so ledger recovery always matches RECOVERED rows 1:1.
+    let advanceDeductionMinor = 0;
+    for (const adv of openAdvances) {
+      if (advanceDeductionMinor + adv.amountMinor <= availableBeforeAdvances) {
+        advanceDeductionMinor += adv.amountMinor;
+      }
+    }
 
-    const ptRows = await exec<{ completed_sessions: number; total_sessions: number; price_minor: number }>(
-      `SELECT "completed_sessions", "total_sessions", "price_minor" FROM "pt_assignments"
-       WHERE "gym_id" = $1::uuid AND "trainer_staff_id" = $2::uuid
-         AND "currency" = $3 AND "deleted_at" IS NULL
-         AND "status"::text IN ('ACTIVE', 'COMPLETED')
-         AND "updated_at" >= $4::date AND "updated_at" < ($5::date + INTERVAL '1 day')`,
+    // Count strictly COMPLETED coaching sessions occurring inside the target payroll month
+    // (avoids double-paying cumulative pt_assignments.completed_sessions across months).
+    const ptRows = await exec<{ session_count: number; price_minor: number; total_sessions: number }>(
+      `SELECT COUNT(*)::int AS "session_count",
+              MAX(pa."price_minor")::bigint AS "price_minor",
+              MAX(pa."total_sessions")::int AS "total_sessions"
+       FROM "coaching_sessions" cs
+       INNER JOIN LATERAL (
+         SELECT p."price_minor", p."total_sessions"
+         FROM "pt_assignments" p
+         WHERE p."gym_id" = cs."gym_id"
+           AND p."trainer_staff_id" = cs."trainer_staff_id"
+           AND p."member_id" = cs."member_id"
+           AND p."currency" = $3
+           AND p."deleted_at" IS NULL
+           AND p."status"::text IN ('ACTIVE', 'COMPLETED')
+           AND p."total_sessions" > 0
+         ORDER BY p."created_at" DESC
+         LIMIT 1
+       ) pa ON true
+       WHERE cs."gym_id" = $1::uuid
+         AND cs."trainer_staff_id" = $2::uuid
+         AND cs."status"::text = 'COMPLETED'
+         AND cs."deleted_at" IS NULL
+         AND cs."scheduled_at" >= $4::date
+         AND cs."scheduled_at" < ($5::date + INTERVAL '1 day')
+       GROUP BY cs."member_id"`,
       [gymId, staffId, currency, start, end],
     );
     let completedPtSessions = 0;
     let completedPtValueMinor = 0;
     for (const row of ptRows) {
-      const done = Math.max(0, Math.trunc(Number(row.completed_sessions ?? 0)));
+      const done = Math.max(0, Math.trunc(Number(row.session_count ?? 0)));
       const total = Math.max(0, Math.trunc(Number(row.total_sessions ?? 0)));
       const price = Math.max(0, Math.trunc(Number(row.price_minor ?? 0)));
       completedPtSessions += done;
@@ -132,6 +166,7 @@ export class AdminFinancePayrollManagementCalculationService {
       dailyRateMinor,
       leaveDeductionMinor,
       openAdvanceIds,
+      openAdvances,
       advanceDeductionMinor,
       completedPtSessions,
       completedPtValueMinor,
@@ -149,6 +184,20 @@ export class AdminFinancePayrollManagementCalculationService {
        SET "status" = 'RECOVERED'::"salary_advances_status_enum", "updated_at" = now()
        WHERE "gym_id" = $1::uuid AND "id" = ANY($2::uuid[])
          AND "status"::text = 'DISBURSED' AND "deleted_at" IS NULL
+       RETURNING "id"`,
+      [gymId, [...advanceIds]],
+    );
+    return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Restores previously recovered advances back to DISBURSED on full payroll reversal inside active TX. */
+  async restoreAdvancesDisbursed(manager: EntityManager, gymId: string, advanceIds: readonly string[]): Promise<number> {
+    if (advanceIds.length === 0) return 0;
+    const raw: unknown = await manager.query(
+      `UPDATE "salary_advances"
+       SET "status" = 'DISBURSED'::"salary_advances_status_enum", "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "id" = ANY($2::uuid[])
+         AND "status"::text = 'RECOVERED' AND "deleted_at" IS NULL
        RETURNING "id"`,
       [gymId, [...advanceIds]],
     );

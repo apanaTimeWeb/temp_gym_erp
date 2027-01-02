@@ -84,12 +84,14 @@ export function useChangeAccessStatus() {
         accessStatus,
         reason,
         note,
+        idempotencyKey,
       }: {
         id: string;
         accessStatus: 'ACTIVE' | 'INACTIVE';
         reason: string;
         note?: string;
-      }) => tenantService.changeAccessStatus(id, accessStatus, reason, note),
+        idempotencyKey?: string;
+      }) => tenantService.changeAccessStatus(id, accessStatus, reason, note, idempotencyKey),
       onSuccess: (updated) => {
         queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEYS.lists() });
         queryClient.setQueryData(TENANT_QUERY_KEYS.detail(updated.id), updated);
@@ -104,8 +106,8 @@ export function useUpdateTenant() {
   const queryClient = useSafeQueryClient();
   return useMutation(
     {
-      mutationFn: ({ id, payload }: { id: string; payload: UpdateTenantInput }) =>
-        tenantService.updateTenant(id, payload),
+      mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: UpdateTenantInput; idempotencyKey?: string }) =>
+        tenantService.updateTenant(id, payload, idempotencyKey),
       onSuccess: (updated) => {
         queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEYS.lists() });
         queryClient.setQueryData(TENANT_QUERY_KEYS.detail(updated.id), updated);
@@ -120,8 +122,8 @@ export function useDeleteTenant() {
   const queryClient = useSafeQueryClient();
   return useMutation(
     {
-      mutationFn: ({ id, reason, note }: { id: string; reason: string; note?: string }) =>
-        tenantService.deleteTenant(id, reason, note),
+      mutationFn: ({ id, reason, note, idempotencyKey }: { id: string; reason: string; note?: string; idempotencyKey?: string }) =>
+        tenantService.deleteTenant(id, reason, note, idempotencyKey),
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEYS.lists() });
       },

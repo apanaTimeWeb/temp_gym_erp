@@ -81,7 +81,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
 
   private async redeemCouponForMembership(
     manager: EntityManager,
-    input: { gymId: string; branchId: string; memberId: string; code: string; subtotalMinor: number; currency: string },
+    input: { gymId: string; branchId: string; memberId: string; code: string; subtotalMinor: number; currency: string; timezone: string },
   ): Promise<{ couponId: string; code: string; discountMinor: number }> {
     const code = input.code.trim().toUpperCase();
     const row = extractReturningRows<LockedCouponRow>(
@@ -102,7 +102,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
     if (!assigned.includes('all') && !assigned.includes(input.branchId)) {
       throw new BadRequestException({ message: 'Coupon is not valid for this branch.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.BRANCH_NOT_ALLOWED', statusCode: HttpStatus.BAD_REQUEST });
     }
-    const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+    const today = formatDateInTimezone(new Date(), input.timezone);
     if (today < row.valid_from_date || today > row.valid_until_date) {
       throw new BadRequestException({ message: 'Coupon is outside its valid date range.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.EXPIRED', statusCode: HttpStatus.BAD_REQUEST });
     }
@@ -182,6 +182,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
               ? await this.redeemCouponForMembership(session.manager, {
                   gymId, branchId, memberId: dto.memberId, code: dto.couponCode,
                   subtotalMinor: preDiscountSubtotal, currency: plan.currency,
+                  timezone: await this.subsRepo.getTenantTimezone(gymId),
                 })
               : null;
             const discountMinor = coupon?.discountMinor ?? 0;
@@ -257,10 +258,11 @@ export class ManagerMembershipLifecycleOrchestratorService {
             if (!plan || !plan.is_active) throw new MembershipPlanNotFoundException();
             const charge = computeMembershipChargeMinor(plan, false);
             if (charge.baseMinor <= 0) throw new MembershipPlanPriceMissingException();
+            const timezone = await this.subsRepo.getTenantTimezone(gymId);
             const coupon = dto.couponCode
               ? await this.redeemCouponForMembership(session.manager, {
                   gymId, branchId, memberId: dto.memberId, code: dto.couponCode,
-                  subtotalMinor: charge.baseMinor, currency: plan.currency,
+                  subtotalMinor: charge.baseMinor, currency: plan.currency, timezone,
                 })
               : null;
             const discountMinor = coupon?.discountMinor ?? 0;
@@ -269,11 +271,17 @@ export class ManagerMembershipLifecycleOrchestratorService {
             const renewalMinor = taxableMinor + gstMinor;
 
             const latest = await this.subsRepo.lockLatestSubscriptionForMember(session.manager, gymId, branchId, dto.memberId);
-            const todayCivil = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+            const todayCivil = formatDateInTimezone(new Date(), timezone);
             // Preserve remaining paid days on early renewal; start today if expired or first renewal.
             const startDate = latest && latest.endDate >= todayCivil ? latest.endDate : todayCivil;
+            const maxDurationDays = Math.max(1, Math.trunc(Number(plan.duration_days || MEMBERSHIP_LIMITS.DEFAULT_DURATION_DAYS)));
+            // Allow +1 day for 31-day calendar month rollovers while blocking arbitrary multi-year expiry tampering.
+            const maxExpiryDate = addCalendarDays(startDate, maxDurationDays + 1);
             if (dto.newExpiryDate < startDate) {
               throw new MembershipInvalidDateRangeException('newExpiryDate must be on or after the renewal start date.');
+            }
+            if (dto.newExpiryDate > maxExpiryDate) {
+              throw new MembershipInvalidDateRangeException(`newExpiryDate cannot exceed plan duration (${maxExpiryDate}).`);
             }
             const priorDueMinor = latest ? Math.max(0, Math.trunc(Number(latest.dueMinor))) : 0;
             const totalMinor = renewalMinor + priorDueMinor;

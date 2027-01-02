@@ -5,9 +5,10 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronsUpDown, ChevronUp, Plus, RotateCcw } from 'lucide-react';
+import { Plus, RotateCcw } from 'lucide-react';
 import AdminFinancePaymentsRecordModal from '@/app/frontend_admin/admin_finance/finance_payments/components/payments_table/AdminFinancePaymentsRecordModal';
 import AdminFinancePaymentsRefundModal, { type RefundPaymentTarget } from '@/app/frontend_admin/admin_finance/finance_payments/components/payments_table/AdminFinancePaymentsRefundModal';
+import AdminFinancePaymentsTableHeader from '@/app/frontend_admin/admin_finance/finance_payments/components/payments_table/AdminFinancePaymentsTableHeader';
 import { useLocale, useTranslations } from 'next-intl';
 import { CopyButton } from '@/components/ui/CopyButton';
 import AdminFinanceEmptyState from '@/app/frontend_admin/admin_finance/finance_payments/components/empty_state/AdminFinancePaymentsEmptyState';
@@ -18,8 +19,6 @@ import {
   FINANCE_METHOD_STYLES,
   FINANCE_PAYMENT_METHOD_LABEL_KEYS,
   FINANCE_PAYMENT_STATUS_LABEL_KEYS,
-  FINANCE_PAYMENT_TABLE_HEADER_LABEL_KEYS,
-  FINANCE_STATUS_STYLES,
   PAYMENTS_TABLE_HEADERS,
 } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsConstants';
 import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsQueryKeys';
@@ -29,27 +28,12 @@ import type { AdminFinancePaymentSortKey } from '@/app/frontend_admin/admin_fina
 import { displayValue } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsDisplayValue';
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormatCurrency';
 import { formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormatters';
+import {
+  normalizePaymentMethodKey,
+  resolvePaymentStatusStyle,
+} from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsTableStyles';
 
 const TABLE_COLUMN_COUNT = 7;
-const PAYMENT_SORT_KEYS: AdminFinancePaymentSortKey[] = ['invoiceNo', 'member', 'amount', 'method', 'status', 'paidAt'];
-
-function normalizeMethodKey(raw: string): string {
-  const upper = raw.toUpperCase();
-  if (upper === 'UPI') return 'UPI';
-  if (upper === 'CASH') return 'Cash';
-  if (upper === 'CARD') return 'Card';
-  if (upper === 'NETBANKING' || upper === 'BANK_TRANSFER' || upper === 'ONLINE_GATEWAY' || upper === 'CHEQUE') return 'NetBanking';
-  return raw;
-}
-
-function resolveStatusStyle(raw: string): { bg: string; text: string } {
-  if (FINANCE_STATUS_STYLES[raw]) return FINANCE_STATUS_STYLES[raw];
-  const upper = raw.toUpperCase();
-  if (upper === 'PAID' || upper === 'COMPLETED' || upper === 'SETTLED') return { bg: 'bg-success-bg', text: 'text-success-text' };
-  if (upper === 'FAILED' || upper === 'REVERSED' || upper === 'DUE') return { bg: 'bg-danger-bg', text: 'text-danger-text' };
-  if (upper === 'PENDING' || upper === 'PARTIAL' || upper === 'REFUNDED') return { bg: 'bg-warning-bg', text: 'text-warning-text' };
-  return { bg: 'bg-input', text: 'text-secondary' };
-}
 
 export default function AdminFinanceOverviewPaymentsTable() {
   const locale = useLocale();
@@ -86,52 +70,6 @@ export default function AdminFinanceOverviewPaymentsTable() {
 
   const totalPages = Math.max(1, Math.ceil(totalPayments / FINANCE_ITEMS_PER_PAGE));
 
-  const renderTableHeader = (testIdPrefix: string) => (
-    <thead className="sticky top-0 z-10 bg-floating text-secondary">
-      <tr className="border-b border-border">
-        {PAYMENTS_TABLE_HEADERS.map((header, index) => {
-          const key = PAYMENT_SORT_KEYS[index];
-          const label = t(FINANCE_PAYMENT_TABLE_HEADER_LABEL_KEYS[header]);
-          return (
-            <th
-              key={header}
-              scope="col"
-              aria-sort={key ? (sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
-              className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ${
-                index === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
-              }`}
-            >
-              {label}
-              {key && (
-                <button
-                  type="button"
-                  onClick={() => handleSort(key)}
-                  className="min-h-11 min-w-11 ms-1 inline-flex align-middle items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95"
-                  aria-label={t('admin_finance_payments_table.auto_sortBy', { header: label })}
-                  title={t('admin_finance_payments_table.auto_sortBy', { header: label })}
-                  data-testid={`${testIdPrefix}-${index}-1`}
-                >
-                  {sortKey === key ? (
-                    sortDir === 'asc' ? (
-                      <ChevronUp size={18} className="text-text-primary" strokeWidth={2} aria-hidden="true" />
-                    ) : (
-                      <ChevronDown size={18} className="text-text-primary" strokeWidth={2} aria-hidden="true" />
-                    )
-                  ) : (
-                    <ChevronsUpDown size={18} className="text-disabled" strokeWidth={2} aria-hidden="true" />
-                  )}
-                </button>
-              )}
-            </th>
-          );
-        })}
-        <th scope="col" className="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
-          Actions
-        </th>
-      </tr>
-    </thead>
-  );
-
   if (paymentsStatus === 'pending') {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
@@ -141,7 +79,12 @@ export default function AdminFinanceOverviewPaymentsTable() {
           aria-label={t('finance.admin_finance_payments_table.text_bc48c55226')}
         >
           <table className="w-full md:min-w-200 border-collapse">
-            {renderTableHeader('admin_finance-admin_finance-payments-table-click-map40')}
+            <AdminFinancePaymentsTableHeader
+              sortKey={sortKey}
+              sortDir={sortDir}
+              testIdPrefix="admin_finance-admin_finance-payments-table-click-map40"
+              onSort={handleSort}
+            />
             <tbody className="divide-y divide-border">
               {['payment-s1', 'payment-s2', 'payment-s3', 'payment-s4', 'payment-s5'].map((rowKey) => (
                 <tr key={rowKey} className="motion-safe:animate-pulse motion-safe:duration-base">
@@ -153,6 +96,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
                       <div className="h-4 rounded bg-skeleton-base" />
                     </td>
                   ))}
+                  <td className="px-4 py-4"><div className="h-8 rounded bg-skeleton-base w-20 ms-auto" /></td>
                 </tr>
               ))}
             </tbody>
@@ -195,7 +139,12 @@ export default function AdminFinanceOverviewPaymentsTable() {
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="md:max-h-160 md:overflow-auto">
         <table data-admin-responsive-table className="w-full md:min-w-200 border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
-          {renderTableHeader('admin_finance-admin_finance-payments-table-click-2-map63')}
+          <AdminFinancePaymentsTableHeader
+            sortKey={sortKey}
+            sortDir={sortDir}
+            testIdPrefix="admin_finance-admin_finance-payments-table-click-2-map63"
+            onSort={handleSort}
+          />
           <tbody className="divide-y divide-border">
             {payments.length === 0 ? (
               <tr>
@@ -208,9 +157,9 @@ export default function AdminFinanceOverviewPaymentsTable() {
               </tr>
             ) : (
               sortedPayments.map((payment) => {
-                const methodKey = normalizeMethodKey(payment.method);
+                const methodKey = normalizePaymentMethodKey(payment.method);
                 const methodStyle = FINANCE_METHOD_STYLES[methodKey] ?? { bg: 'bg-input', text: 'text-secondary' };
-                const statusStyle = resolveStatusStyle(payment.status);
+                const statusStyle = resolvePaymentStatusStyle(payment.status);
                 return (
                   <tr key={payment.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
                     <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-mono text-secondary md:whitespace-nowrap">

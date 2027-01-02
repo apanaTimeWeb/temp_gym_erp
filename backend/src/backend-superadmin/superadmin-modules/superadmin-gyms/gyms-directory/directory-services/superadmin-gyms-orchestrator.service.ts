@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 
 import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
@@ -416,7 +417,7 @@ export class SuperadminGymsOrchestratorService {
       if (!dbReady) {
         throw new ConflictException({
           message: `Cannot mark gym ACTIVE: tenant database "${existing.dbName}" is unreachable or unmigrated.`,
-          error: 'CONFLICT',
+          error: ERROR_CATEGORIES.CONFLICT,
           errorCode: 'GYMS.PROVISIONING.DB_UNREACHABLE',
           statusCode: HttpStatus.CONFLICT,
         });
@@ -454,19 +455,18 @@ export class SuperadminGymsOrchestratorService {
     if (!(await this.verifyTenantDbReady(gym.dbName)) || !this.tenantDbManager) return false;
     const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName).catch(() => null);
     if (!tds) return false;
-    const existing = (await tds
-      .query(`SELECT COUNT(*)::int AS "c" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`, [gym.id])
-      .catch(() => [{ c: 1 }])) as Array<{ c: number }>;
+    const existing = (await tds.query(
+      `SELECT COUNT(*)::int AS "c" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`,
+      [gym.id],
+    )) as Array<{ c: number }>;
     if (Number(existing[0]?.c ?? 0) > 0) return false;
     const code = `HQ-${gym.code.replace(/[^A-Z0-9]/gi, '').slice(-8).toUpperCase() || 'MAIN'}`;
-    await tds
-      .query(
-        `INSERT INTO "branches" ("gym_id", "code", "name", "city", "state", "is_primary", "is_active", "timezone", "currency")
-         VALUES ($1::uuid, $2, $3, $4, $5, true, true, $6, $7)
-         ON CONFLICT DO NOTHING`,
-        [gym.id, code, `${gym.gymName} - HQ`.slice(0, 120), gym.city ?? null, gym.state ?? null, gym.timezone || 'Asia/Kolkata', gym.currency || 'INR'],
-      )
-      .catch(() => undefined);
+    await tds.query(
+      `INSERT INTO "branches" ("gym_id", "code", "name", "city", "state", "is_primary", "is_active", "timezone", "currency")
+       VALUES ($1::uuid, $2, $3, $4, $5, true, true, $6, $7)
+       ON CONFLICT DO NOTHING`,
+      [gym.id, code, `${gym.gymName} - HQ`.slice(0, 120), gym.city ?? null, gym.state ?? null, gym.timezone || 'Asia/Kolkata', gym.currency || 'INR'],
+    );
     return true;
   }
 

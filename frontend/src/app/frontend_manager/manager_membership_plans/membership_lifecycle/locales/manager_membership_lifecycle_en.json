@@ -162,6 +162,9 @@
     "COPY_TRANSFERRING": "Transferring…",
     "VALIDATION_MEMBER_REQUIRED": "Please select a member.",
     "VALIDATION_REASON_MIN": "Please enter at least 3 characters.",
-    "VALIDATION_BRANCH_REQUIRED": "Please select a target branch."
+    "VALIDATION_BRANCH_REQUIRED": "Please select a target branch.",
+    "VALIDATION_UNFREEZE_BEFORE_FREEZE": "Unfreeze date cannot be earlier than the freeze start date.",
+    "COPY_COUPON_CODE_OPTIONAL": "Coupon Code (Optional)",
+    "COPY_COUPON_CODE_PLACEHOLDER": "e.g. SAVE10"
   }
 }

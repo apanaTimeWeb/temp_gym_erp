@@ -1,12 +1,18 @@
+/** Fail closed for empty/reserved path IDs: browsers normalize dot segments before fetch. */
+function encodeSuperadminGymsPathSegment(id: string): string {
+  if (!id || !id.trim() || id === '.' || id === '..') throw new TypeError('Invalid path identifier');
+  return encodeURIComponent(id);
+}
+
 const SUPERADMIN_GYMS_PHYSICAL_ROUTES = {
   MAIN: '/frontend_superadmin/superadmin_gyms',
   DIRECTORY_LEAF: '/frontend_superadmin/superadmin_gyms/gyms_directory',
-  DETAIL_LEAF: (gymId: string) => `/frontend_superadmin/superadmin_gyms/gyms_detail/${encodeURIComponent(gymId)}`,
+  DETAIL_LEAF: (gymId: string) => `/frontend_superadmin/superadmin_gyms/gyms_detail/${encodeSuperadminGymsPathSegment(gymId)}`,
 } as const;
 const SUPERADMIN_GYMS_PUBLIC_ROUTES = {
   MAIN: '/superadmin/gyms',
   ADD: '/superadmin/gyms/add',
-  DETAIL: (gymId: string) => `/superadmin/gyms/${encodeURIComponent(gymId)}`,
+  DETAIL: (gymId: string) => `/superadmin/gyms/${encodeSuperadminGymsPathSegment(gymId)}`,
 } as const;
 /** Feature-owned navigation and frozen wire endpoints. Only these two contracts are exported. */
 export const SUPERADMIN_GYMS_DIRECTORY_ROUTES = {
@@ -31,10 +37,10 @@ export const SUPERADMIN_GYMS_DIRECTORY_ROUTES = {
 export const SUPERADMIN_GYMS_DIRECTORY_API = {
   ...({
   BASE: '/api/v1/superadmin/gyms',
-  BY_ID: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}`,
-  STATUS: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}/status`,
-  IMPERSONATE_GYM: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}/impersonate`,
-  EMAIL_OWNER: (gymId: string) => `/api/v1/superadmin/gyms/${encodeURIComponent(gymId)}/email`,
+  BY_ID: (gymId: string) => `/api/v1/superadmin/gyms/${encodeSuperadminGymsPathSegment(gymId)}`,
+  STATUS: (gymId: string) => `/api/v1/superadmin/gyms/${encodeSuperadminGymsPathSegment(gymId)}/status`,
+  IMPERSONATE_GYM: (gymId: string) => `/api/v1/superadmin/gyms/${encodeSuperadminGymsPathSegment(gymId)}/impersonate`,
+  EMAIL_OWNER: (gymId: string) => `/api/v1/superadmin/gyms/${encodeSuperadminGymsPathSegment(gymId)}/email`,
   EXPORT: '/api/v1/superadmin/gyms/export',
   STATS: '/api/v1/superadmin/gyms/stats',
   PROVISION: '/api/v1/superadmin/gyms/provision',

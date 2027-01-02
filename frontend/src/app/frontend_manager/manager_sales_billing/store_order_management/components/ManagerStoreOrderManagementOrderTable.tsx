@@ -7,6 +7,7 @@ import { MANAGER_STORE_PRODUCTS_API } from '@/app/frontend_manager/manager_sales
 import { Printer, MessageCircle, RefreshCw, Ban, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import ManagerStoreOrderManagementLifecycleModal, { type StoreOrderLifecycleModalTarget } from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementLifecycleModal';
+import ManagerStoreOrderManagementPrintReceipt from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementPrintReceipt';
 import { useTranslations, useLocale } from 'next-intl';
 
 import ManagerPagination from '@/components/ui/manager_pagination/ManagerPagination';
@@ -144,6 +145,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                   {[t('COPY_ORDER_ID'), t('COPY_TOTAL_1'), t('COPY_METHOD'), t('COPY_STATUS'), t('COPY_DATE_2'), t('COPY_RECEIPT')].map((h, idx) => (
                     <th
                       key={h}
+                      scope="col"
                       className={`text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap ${
                         idx === 0 ? 'sticky start-0 z-10 bg-floating border-e border-border' : ''
                       }`}
@@ -221,8 +223,8 @@ export default function ManagerStoreOrderManagementOrderTable() {
                                   e.stopPropagation();
                                   setLifecycleTarget({ id: o.id, orderNumber: receiptRef, mode: 'CANCEL' });
                                 }}
-                                aria-label={`Cancel order ${receiptRef}`}
-                                title="Cancel order & restock"
+                                aria-label={t('LIFECYCLE_CANCEL_ARIA', { value: receiptRef })}
+                                title={t('LIFECYCLE_CANCEL_TITLE')}
                                 className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-warning-bg text-warning-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                               >
                                 <Ban size={18} strokeWidth={2} aria-hidden="true" />
@@ -234,8 +236,8 @@ export default function ManagerStoreOrderManagementOrderTable() {
                                   e.stopPropagation();
                                   setLifecycleTarget({ id: o.id, orderNumber: receiptRef, mode: 'RETURN' });
                                 }}
-                                aria-label={`Return order ${receiptRef}`}
-                                title="Return, refund & restock"
+                                aria-label={t('LIFECYCLE_RETURN_ARIA', { value: receiptRef })}
+                                title={t('LIFECYCLE_RETURN_TITLE')}
                                 className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                               >
                                 <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
@@ -276,27 +278,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
         onSuccess={() => void loadAll()}
       />
     )}
-    {printData && (
-      <section id="store-order-print-receipt" aria-label={t('COPY_PAYMENT_RECEIPT')} className="hidden print:block mx-auto w-full max-w-xs bg-page p-4 font-mono text-sm text-text-primary">
-        <header className="mb-3 border-b border-border pb-3 text-center">
-          <h1 className="text-lg font-bold uppercase">{printData.gymName}</h1>
-          <p className="text-xs">{t('COPY_PH')}{printData.gymPhone}</p>
-          <h2 className="mt-2 font-bold">{t('COPY_PAYMENT_RECEIPT')}</h2>
-        </header>
-        <div className="mb-3 space-y-1 text-xs">
-          <p><strong>{t('COPY_RECEIPT_NO')}</strong> {printData.receiptNo}</p>
-          <p><strong>{t('COPY_DATE_1')}</strong> {printData.date}</p>
-          <p><strong>{t('COPY_MEMBER')}</strong> {printData.customerName}</p>
-        </div>
-        <table className="mb-3 w-full text-xs">
-          <thead><tr><th className="py-1 text-start">{t('COPY_DESCRIPTION_1')}</th><th className="py-1 text-end">{t('COPY_AMOUNT')}</th></tr></thead>
-          <tbody>{printData.items.map((item, index) => <tr key={`${item.name}-${item.price}-${index}`}><td className="py-1 pe-2">{item.name}{item.qty && item.qty > 1 ? <span className="block">{item.qty}{t('COPY_X')}{ManagerStoreProductsFormatCurrency(item.price, printData.currency || ManagerEnvConfig.currencyCode, locale)}</span> : null}</td><td className="py-1 text-end">{ManagerStoreProductsFormatCurrency(item.amount, printData.currency || ManagerEnvConfig.currencyCode, locale)}</td></tr>)}</tbody>
-        </table>
-        <div className="mb-3 flex justify-between border-t border-border pt-2 font-bold"><span>{t('COPY_TOTAL_2')}</span><span>{ManagerStoreProductsFormatCurrency(printData.total, printData.currency || ManagerEnvConfig.currencyCode, locale)}</span></div>
-        <p className="text-xs"><strong>{t('COPY_PAID_VIA')}</strong> {printData.paymentMethod}</p>
-        <footer className="mt-4 border-t border-border pt-3 text-center font-bold">{t('COPY_THANK_YOU')}</footer>
-      </section>
-    )}
+    {printData && <ManagerStoreOrderManagementPrintReceipt printData={printData} />}
     </>
   );
 }

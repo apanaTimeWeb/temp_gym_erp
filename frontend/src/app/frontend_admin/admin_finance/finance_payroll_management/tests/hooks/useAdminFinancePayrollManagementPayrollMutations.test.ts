@@ -73,4 +73,16 @@ describe('useAdminFinancePayrollManagementPayrollMutations', () => {
       payload: { paidAmount: 10000 },
     }));
   });
+
+  it('never fires forbidden client-side advanceSalary PATCH when creating payroll for staff with an advance', async () => {
+    const staffWithAdvance: Staff[] = [{ ...staff[0]!, advanceSalary: 500000 }];
+    const { result } = renderHook(() => useAdminFinancePayrollManagementPayrollMutations(staffWithAdvance, payrolls, setShowPayrollModal, showToast));
+    await act(async () => {
+      await result.current.savePayroll({ staffId: staffWithAdvance[0]!.id, month: '2026-12', amount: 25000, paidAmount: 0, applyDeductions: false });
+    });
+    expect(mutationMocks[0].mutateAsync).toHaveBeenCalledTimes(1);
+    expect(mutationMocks[1].mutateAsync).not.toHaveBeenCalled();
+    expect(mutationMocks[2].mutateAsync).not.toHaveBeenCalled();
+    expect(mutationMocks[3].mutateAsync).not.toHaveBeenCalled();
+  });
 });

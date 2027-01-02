@@ -88,8 +88,6 @@ export default function SuperadminGymsDirectoryAddGymForm() {
                   adminEmail={form.adminEmail}
                   setAdminEmail={form.setAdminEmail}
                   adminEmailInputRef={form.adminEmailInputRef}
-                  isCheckingEmail={form.isCheckingEmail}
-                  emailExistsError={form.emailExistsError}
                   phone={form.phone}
                   setPhone={form.setPhone}
                   phoneInputRef={form.phoneInputRef}
@@ -101,10 +99,8 @@ export default function SuperadminGymsDirectoryAddGymForm() {
                   temporaryPasswordInputRef={form.temporaryPasswordInputRef}
                   showPassword={form.showPassword}
                   setShowPassword={form.setShowPassword}
-                  copiedPassword={form.copiedPassword}
                   passwordResult={form.passwordResult}
                   handleGeneratePassword={form.handleGeneratePassword}
-                  handleCopyPassword={form.handleCopyPassword}
                   isProvisioning={form.isProvisioning}
                   provisioningDone={form.provisioningDone}
                   errors={form.errors}
@@ -171,16 +167,17 @@ export default function SuperadminGymsDirectoryAddGymForm() {
                   <button
                     type="submit"
                     disabled={form.isProvisioning || form.provisioningDone}
+                    aria-busy={form.isProvisioning}
                     className="min-h-11 px-6 py-2.5 rounded-lg text-sm font-bold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-card"
                   >
                     {form.isProvisioning ? (
                       <>
-                        <Loader2 size={18} className="motion-safe:animate-spin" />
+                        <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
                         <span>Provisioning Tenant Database...</span>
                       </>
                     ) : (
                       <>
-                        <Save size={18} />
+                        <Save size={18} aria-hidden="true" />
                         <span>Provision Gym</span>
                       </>
                     )}

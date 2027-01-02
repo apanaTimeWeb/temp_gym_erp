@@ -30,7 +30,6 @@ export function useAdminFinancePayrollManagementPayrollMutations(
   const createPayrollMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Payroll> & { applyDeductions?: boolean; ptCommissionRateBps?: number }; idempotencyKey: string }) => AdminFinancePayrollManagementApi.createPayroll(payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-create-error') });
   const updatePayrollMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updatePayroll(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-update-error') });
   const reversePayrollMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: { reason: string; amountMinor?: number }; idempotencyKey: string }) => AdminFinancePayrollManagementApi.reversePayroll(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-reverse-error') });
-  const updateStaffMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Staff>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updateStaff(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-staff-update-error') });
 
   const savePayroll = useCallback(async (data: Partial<Payroll> & { amount?: string | number; paidAmount?: string | number; applyDeductions?: boolean; ptCommissionRateBps?: number }) => {
     const staffMember = staff.find((member) => String(member.id) === String(data.staffId));
@@ -42,21 +41,8 @@ export function useAdminFinancePayrollManagementPayrollMutations(
     const intentId = `create-payroll:${String(data.staffId)}:${String(data.month ?? '')}:${amount}:${paidAmount}:${useServerDeductions}:${data.ptCommissionRateBps ?? 0}`;
     const confirmed = await confirm({ title: t('hr.AdminHrMutations.auto_disburseTitle'), message: t('hr.AdminHrMutations.auto_disburseMessage', { amount: String(amountMajor), staffName: staffMember?.name ?? data.staffId ?? '' }), confirmText: t('hr.AdminHrMutations.auto_disburseConfirm'), type: 'warning' });
     if (!confirmed) { clearIntentKey(intentId); return false; }
-    const deduction = !useServerDeductions && staffMember?.advanceSalary && staffMember.advanceSalary > 0
-      ? Math.min(staffMember.salary || 0, staffMember.advanceSalary)
-      : 0;
-    const deductionIntentId = staffMember ? `payroll-advance-deduction:${staffMember.id}:${String(data.month ?? '')}` : '';
-    let advanceDeducted = false;
     try {
-      if (staffMember && deduction > 0) {
-        await updateStaffMutation.mutateAsync({
-          id: staffMember.id,
-          payload: { advanceSalary: staffMember.advanceSalary! - deduction },
-          idempotencyKey: getIntentKey(deductionIntentId),
-        });
-        advanceDeducted = true;
-      }
-      // Send only BE CreatePayrollDto allowlisted fields (server derives pendingMinor, status, paidAt, staff).
+      // Send only BE CreatePayrollDto allowlisted fields; advance recovery is strictly server-owned and atomic (UpdateStaffDto forbids advanceSalary).
       const createPayload: Partial<Payroll> & { applyDeductions?: boolean; ptCommissionRateBps?: number } = {
         ...(data.staffId !== undefined ? { staffId: data.staffId } : {}),
         ...(data.month !== undefined ? { month: data.month } : {}),
@@ -73,27 +59,13 @@ export function useAdminFinancePayrollManagementPayrollMutations(
         idempotencyKey: getIntentKey(intentId),
       });
       clearIntentKey(intentId);
-      if (deductionIntentId) clearIntentKey(deductionIntentId);
       showToast(response.message, 'success', 'hr-payroll-create-success');
       setShowPayrollModal(false);
     } catch (error) {
-      // Compensate the advance deduction when payroll creation fails. If compensation also fails,
-      // invalidate HR queries so the UI re-reads authoritative server state rather than implying rollback.
-      if (advanceDeducted && staffMember) {
-        try {
-          await updateStaffMutation.mutateAsync({
-            id: staffMember.id,
-            payload: { advanceSalary: staffMember.advanceSalary ?? 0 },
-            idempotencyKey: getIntentKey(`payroll-advance-rollback:${staffMember.id}:${String(data.month ?? '')}`),
-          });
-        } catch {
-          showToast(t('hr.AdminHrMutations.advanceRollbackFailed'), 'error', 'hr-payroll-advance-rollback-failed');
-        }
-      }
       void invalidateFinancePayroll();
       throw error;
     }
-  }, [clearIntentKey, confirm, createPayrollMutation, getIntentKey, invalidateFinancePayroll, setShowPayrollModal, showToast, staff, t, updateStaffMutation]);
+  }, [clearIntentKey, confirm, createPayrollMutation, getIntentKey, invalidateFinancePayroll, setShowPayrollModal, showToast, staff, t]);
 
   const markPayrollPaid = useCallback(async (id: string, amount: number) => {
     const payroll = payrolls.find((item) => String(item.id) === String(id));
@@ -113,7 +85,7 @@ export function useAdminFinancePayrollManagementPayrollMutations(
     // Send only BE UpdatePayrollDto allowlisted fields (server derives pendingMinor, status, paidAt under FOR UPDATE lock).
     const paidAmount = payroll.paidAmount + amountMinor;
     const response = await updatePayrollMutation.mutateAsync({ id, payload: { paidAmount }, idempotencyKey: getIntentKey(intentId) });
-    idempotencyKeysRef.current.delete(intentId);
+    clearIntentKey(intentId);
     showToast(response.message, 'success', 'hr-payroll-payment-success');
   }, [clearIntentKey, confirm, getIntentKey, payrolls, showToast, updatePayrollMutation, t]);
 
@@ -140,6 +112,6 @@ export function useAdminFinancePayrollManagementPayrollMutations(
     savePayroll,
     markPayrollPaid,
     reversePayroll,
-    isPending: createPayrollMutation.isPending || updatePayrollMutation.isPending || reversePayrollMutation.isPending || updateStaffMutation.isPending,
+    isPending: createPayrollMutation.isPending || updatePayrollMutation.isPending || reversePayrollMutation.isPending,
   };
 }

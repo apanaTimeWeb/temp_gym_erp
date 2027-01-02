@@ -127,6 +127,10 @@
     "POS_BOUNDARY_MESSAGE": "The point-of-sale workspace encountered an unexpected error. Try reloading to recover.",
     "POS_BOUNDARY_RETRY": "Retry section",
     "COPY_DISMISS_NOTIFICATION": "Dismiss notification",
-    "TEXT_COUPON_SERVER_PENDING": "Preview discount only — server-side coupon validation is pending backend contract; the order submits the full subtotal."
+    "TEXT_COUPON_SERVER_PENDING": "Preview discount only — server-side coupon validation is pending backend contract; the order submits the full subtotal.",
+    "TEXT_GST_LABEL": "GST (%)",
+    "TEXT_GST_NONE": "0% (No GST)",
+    "TEXT_GST_OPTION": "{rate}% GST",
+    "TEXT_GST_SUMMARY": "GST ({rate}%)"
   }
 }

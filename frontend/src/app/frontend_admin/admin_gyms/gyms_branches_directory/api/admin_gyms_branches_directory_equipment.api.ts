@@ -1,9 +1,18 @@
 // RESPONSIBILITY: Typed API client for gym equipment inventory CRUD inside admin_gyms/gyms_branches_directory (Rule 59).
-// DATA FLOW: EquipmentPanel -> apiFetch<T> + Zod validation -> /api/v1/admin/branches/equipment.
+// DATA FLOW: EquipmentPanel -> adminBranchesDirectoryApiFetch<T> + Zod validation -> /api/v1/admin/branches/equipment.
 
 import { z } from 'zod';
 
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { ADMIN_GYMS_BRANCHES_DIRECTORY_API } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/config/admin_gyms_branches_directory.url_config';
+import {
+  adminBranchesDirectoryApiFetch,
+  type AdminGymsBranchesDirectoryApiSuccess,
+} from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/utils/AdminGymsBranchesDirectoryApiResponse';
+
+export const equipmentBranchOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
 
 export const equipmentItemSchema = z.object({
   id: z.string(),
@@ -17,6 +26,7 @@ export const equipmentItemSchema = z.object({
   createdAt: z.string(),
 });
 
+export type EquipmentBranchOption = z.infer<typeof equipmentBranchOptionSchema>;
 export type EquipmentItem = z.infer<typeof equipmentItemSchema>;
 
 export interface CreateEquipmentPayload {
@@ -28,9 +38,19 @@ export interface CreateEquipmentPayload {
   status?: 'ACTIVE' | 'MAINTENANCE' | 'RETIRED';
 }
 
-export async function fetchEquipmentList(branchId?: string): Promise<ApiResponse<EquipmentItem[]>> {
+export async function fetchEquipmentBranchOptions(): Promise<AdminGymsBranchesDirectoryApiSuccess<EquipmentBranchOption[]>> {
+  return adminBranchesDirectoryApiFetch<EquipmentBranchOption[]>(ADMIN_GYMS_BRANCHES_DIRECTORY_API.base, {
+    method: 'GET',
+    dataSchema: z.array(equipmentBranchOptionSchema),
+  });
+}
+
+export async function fetchEquipmentList(
+  branchId?: string,
+): Promise<AdminGymsBranchesDirectoryApiSuccess<EquipmentItem[]>> {
   const qs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<EquipmentItem[]>(`/api/v1/admin/branches/equipment${qs}`, {
+  return adminBranchesDirectoryApiFetch<EquipmentItem[]>(`${ADMIN_GYMS_BRANCHES_DIRECTORY_API.equipment}${qs}`, {
+    method: 'GET',
     dataSchema: z.array(equipmentItemSchema),
   });
 }
@@ -38,8 +58,8 @@ export async function fetchEquipmentList(branchId?: string): Promise<ApiResponse
 export async function createEquipmentItem(
   payload: CreateEquipmentPayload,
   idempotencyKey: string,
-): Promise<ApiResponse<EquipmentItem>> {
-  return apiFetch<EquipmentItem>('/api/v1/admin/branches/equipment', {
+): Promise<AdminGymsBranchesDirectoryApiSuccess<EquipmentItem>> {
+  return adminBranchesDirectoryApiFetch<EquipmentItem>(ADMIN_GYMS_BRANCHES_DIRECTORY_API.equipment, {
     method: 'POST',
     headers: { 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify(payload),
@@ -51,8 +71,8 @@ export async function updateEquipmentItem(
   id: string,
   payload: Partial<Omit<CreateEquipmentPayload, 'branchId'>>,
   idempotencyKey: string,
-): Promise<ApiResponse<EquipmentItem>> {
-  return apiFetch<EquipmentItem>(`/api/v1/admin/branches/equipment/${encodeURIComponent(id)}`, {
+): Promise<AdminGymsBranchesDirectoryApiSuccess<EquipmentItem>> {
+  return adminBranchesDirectoryApiFetch<EquipmentItem>(ADMIN_GYMS_BRANCHES_DIRECTORY_API.equipmentById(id), {
     method: 'PATCH',
     headers: { 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify(payload),
@@ -63,8 +83,8 @@ export async function updateEquipmentItem(
 export async function deleteEquipmentItem(
   id: string,
   idempotencyKey: string,
-): Promise<ApiResponse<{ id: string }>> {
-  return apiFetch<{ id: string }>(`/api/v1/admin/branches/equipment/${encodeURIComponent(id)}`, {
+): Promise<AdminGymsBranchesDirectoryApiSuccess<{ id: string }>> {
+  return adminBranchesDirectoryApiFetch<{ id: string }>(ADMIN_GYMS_BRANCHES_DIRECTORY_API.equipmentById(id), {
     method: 'DELETE',
     headers: { 'Idempotency-Key': idempotencyKey },
     dataSchema: z.object({ id: z.string() }),

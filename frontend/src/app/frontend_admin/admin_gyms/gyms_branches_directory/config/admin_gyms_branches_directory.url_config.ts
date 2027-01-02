@@ -32,4 +32,6 @@ export const ADMIN_GYMS_BRANCHES_DIRECTORY_API = {
   updateStatus: (branchId: string) => `/api/v1/admin/branches/${encodeAdminGymsBranchesDirectoryPathSegment(branchId)}/status` as const,
   detailPattern: '/api/v1/admin/branches/:branchId' as const,
   statusPattern: '/api/v1/admin/branches/:branchId/status' as const,
+  equipment: '/api/v1/admin/branches/equipment' as const,
+  equipmentById: (id: string) => `/api/v1/admin/branches/equipment/${encodeAdminGymsBranchesDirectoryPathSegment(id)}` as const,
 } as const;

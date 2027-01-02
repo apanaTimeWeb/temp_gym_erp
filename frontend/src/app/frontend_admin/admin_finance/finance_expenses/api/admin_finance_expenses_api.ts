@@ -27,6 +27,8 @@ export interface ExpensesListResponse {
   hasMixedCurrencies?: boolean;
 }
 
+export const expenseDecisionSchema = z.object({ id: z.string(), status: z.string() });
+
 export const AdminFinanceApi = {
   fetchSummary: async (branchId?: string, range?: string, dateRange?: { startDate?: string; endDate?: string }) => {
     const params = new URLSearchParams();
@@ -44,6 +46,17 @@ export const AdminFinanceApi = {
     return apiFetch<ExpensesListResponse>(`${ADMIN_FINANCE_EXPENSES_API.expenses}${suffix}`, {
       method: 'GET',
       dataSchema: expensesListResponseSchema,
+    });
+  },
+  decideExpense: async (expenseId: string, action: 'approve' | 'reject', idempotencyKey: string) => {
+    const endpoint = action === 'approve'
+      ? ADMIN_FINANCE_EXPENSES_API.approve(expenseId)
+      : ADMIN_FINANCE_EXPENSES_API.reject(expenseId);
+    return apiFetch<z.infer<typeof expenseDecisionSchema>>(endpoint, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({}),
+      dataSchema: expenseDecisionSchema,
     });
   },
 };

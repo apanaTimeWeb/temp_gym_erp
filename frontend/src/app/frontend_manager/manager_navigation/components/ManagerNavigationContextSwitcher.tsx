@@ -32,6 +32,18 @@ interface ManagerNavigationContextSwitcherProps {
 }
 
 const SWITCH_CONTEXT_URL = '/frontend_auth/auth/switch_context' as const;
+const UNSAFE_SWITCH_ERR_PATTERN = /(sql|trace|stack|exception|select\s+|postgres|typeorm|prisma|econnrefused|etimedout|<\/?[a-z])/i;
+
+function createContextSwitchKey(): string {
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+    const rand = Math.floor(Math.random() * 16);
+    const val = ch === 'x' ? rand : (rand & 0x3) | 0x8;
+    return val.toString(16);
+  });
+}
 
 function buildContextKey(ctx: { gymId?: string | null; branchId?: string | null }): string {
   return `${ctx.gymId ?? ''}:${ctx.branchId ?? ''}`;
@@ -49,6 +61,7 @@ export default function ManagerNavigationContextSwitcher({
   const [switchingKey, setSwitchingKey] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const switchKeyRef = useRef<Map<string, string>>(new Map());
 
   const contexts = sessionUser?.availableContexts ?? [];
   const activeKey = buildContextKey({ gymId: sessionUser?.tenantId, branchId: sessionUser?.branchId });
@@ -99,6 +112,11 @@ export default function ManagerNavigationContextSwitcher({
       return;
     }
     setSwitchingKey(targetKey);
+    let idempotencyKey = switchKeyRef.current.get(targetKey);
+    if (!idempotencyKey) {
+      idempotencyKey = createContextSwitchKey();
+      switchKeyRef.current.set(targetKey, idempotencyKey);
+    }
     try {
       const response = await fetch(SWITCH_CONTEXT_URL, {
         method: 'POST',
@@ -108,7 +126,7 @@ export default function ManagerNavigationContextSwitcher({
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          'Idempotency-Key': crypto.randomUUID(),
+          'Idempotency-Key': idempotencyKey,
         },
         body: JSON.stringify({
           gymId: option.gymId,
@@ -117,14 +135,19 @@ export default function ManagerNavigationContextSwitcher({
       });
       const payload = (await response.json().catch(() => null)) as { success?: boolean; message?: unknown } | null;
       if (!response.ok || !payload?.success) {
-        const safeMessage =
-          typeof payload?.message === 'string' && payload.message.trim().length > 0 && payload.message.trim().length <= 180
-            ? payload.message.trim()
-            : t('CONTEXT_SWITCH_ERROR');
+        const isSafeClientErr =
+          response.status >= 400 &&
+          response.status < 500 &&
+          typeof payload?.message === 'string' &&
+          payload.message.trim().length > 0 &&
+          payload.message.trim().length <= 180 &&
+          !UNSAFE_SWITCH_ERR_PATTERN.test(payload.message.trim());
+        const safeMessage = isSafeClientErr ? (payload.message as string).trim() : t('CONTEXT_SWITCH_ERROR');
         toast.error(safeMessage, { id: 'manager-context-switch-error' });
         setSwitchingKey(null);
         return;
       }
+      switchKeyRef.current.delete(targetKey);
       queryClient?.clear();
       notifyLocalSessionInvalidated();
       setOpen(false);
@@ -143,12 +166,13 @@ export default function ManagerNavigationContextSwitcher({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-busy={Boolean(switchingKey)}
         disabled={Boolean(switchingKey)}
         data-testid="manager-header-context-switcher"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base cursor-pointer"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base cursor-pointer"
       >
         {switchingKey ? (
-          <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+          <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
         ) : (
           <Building2 size={18} strokeWidth={2} aria-hidden="true" />
         )}
@@ -174,7 +198,7 @@ export default function ManagerNavigationContextSwitcher({
                   disabled={Boolean(switchingKey)}
                   onClick={() => void handleSelect(option)}
                   data-testid={`manager-context-option-${option.branchId ?? option.gymId}`}
-                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs font-medium motion-safe:transition-colors motion-safe:duration-fast cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs font-medium motion-safe:transition-colors motion-safe:duration-fast cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     isSelected
                       ? 'bg-primary-subtle text-primary-text font-semibold'
                       : 'text-text-primary hover:bg-surface-hover'

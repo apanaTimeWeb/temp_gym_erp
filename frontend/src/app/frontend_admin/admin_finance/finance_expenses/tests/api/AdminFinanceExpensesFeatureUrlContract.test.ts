@@ -14,9 +14,11 @@ describe('finance_expenses route and API contract', () => {
   });
 
   it('declares only finance_expenses-owned API endpoints without sibling payments routes', () => {
-    expect(ADMIN_FINANCE_EXPENSES_API).toEqual({
-      expenses: '/api/v1/admin/finance/expenses/fetchExpenses',
-      summary: '/api/v1/admin/finance/summary',
-    });
+    expect(ADMIN_FINANCE_EXPENSES_API.expenses).toBe('/api/v1/admin/finance/expenses/fetchExpenses');
+    expect(ADMIN_FINANCE_EXPENSES_API.summary).toBe('/api/v1/admin/finance/summary');
+    expect(ADMIN_FINANCE_EXPENSES_API.approve('e/1?x#y')).toBe('/api/v1/admin/finance/expenses/e%2F1%3Fx%23y/approve');
+    expect(ADMIN_FINANCE_EXPENSES_API.reject('e-1')).toBe('/api/v1/admin/finance/expenses/e-1/reject');
+    expect(() => ADMIN_FINANCE_EXPENSES_API.approve('..')).toThrow('Invalid path identifier');
+    expect(() => ADMIN_FINANCE_EXPENSES_API.reject('.')).toThrow('Invalid path identifier');
   });
 });

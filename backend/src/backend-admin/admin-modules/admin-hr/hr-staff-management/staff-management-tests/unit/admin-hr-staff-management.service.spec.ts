@@ -24,6 +24,7 @@ import {
   StaffStatus,
   type StaffEntity,
 } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/staff.entity';
+import { AdminHrStaffManagementAuthAccountService } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-auth-account.service';
 import { AdminHrStaffManagementOrchestratorService } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-orchestrator.service';
 import { parseCivilIsoDate } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-pii.utils';
 import { AdminHrStaffManagementQueryService } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-query.service';
@@ -217,6 +218,61 @@ describe('HrStaffManagement services security & lifecycle behavior', () => {
       response: expect.objectContaining({ errorCode: 'HR_STAFF.BULK_DEACTIVATE.SELF_DEACTIVATE_FORBIDDEN' }),
     });
     expect(bulkSpy).not.toHaveBeenCalled();
+    await moduleRef.close();
+  });
+
+  it('awaits authAccountService.deactivateMemberships after commit on bulkDeactivate and deactivates auth_push_devices', async () => {
+    const { moduleRef, stubs } = await createHrStaffTestModule();
+    const readRepo = moduleRef.get(AdminHrStaffManagementReadRepository);
+    const writeRepo = moduleRef.get(AdminHrStaffManagementWriteRepository);
+    const callOrder: string[] = [];
+    const deactivateMemberships = jest.fn(async () => {
+      callOrder.push('deactivateMemberships');
+    });
+    const hooks: Array<() => Promise<void> | void> = [];
+    stubs.tenantDbManager.getCurrentTenantDataSource.mockResolvedValue({});
+    stubs.idempotency.executeOnce.mockImplementation(async (_in, action: () => Promise<unknown>) => ({
+      replayed: false, ...(await (action() as Promise<{ statusCode: number; body: Record<string, unknown> }>)),
+    }));
+    stubs.unitOfWork.execute.mockImplementation(async (_ds, work: (s: unknown) => Promise<unknown>) => {
+      const out = await work({
+        manager: { query: jest.fn().mockResolvedValue([{ user_id: '77777777-7777-4777-8777-777777777777' }]) },
+        onAfterCommit: (fn: () => Promise<void> | void) => hooks.push(fn),
+      });
+      callOrder.push('txCommitted');
+      return out;
+    });
+    jest.spyOn(writeRepo, 'containsLinkedUser').mockResolvedValueOnce(false);
+    jest.spyOn(writeRepo, 'bulkDeactivate').mockResolvedValueOnce([HR_HARNESS_IDS.STAFF_1]);
+    jest.spyOn(writeRepo, 'recordEventAndAudit').mockResolvedValueOnce();
+
+    const orch = new AdminHrStaffManagementOrchestratorService(
+      stubs.tenantContext as never,
+      stubs.tenantDbManager as never,
+      stubs.unitOfWork as never,
+      stubs.idempotency as never,
+      stubs.encryption as never,
+      stubs.redisCache as never,
+      readRepo,
+      writeRepo,
+      undefined,
+      { deactivateMemberships } as never,
+    );
+
+    const res = await orch.bulkDeactivateStaff([HR_HARNESS_IDS.STAFF_1], HR_HARNESS_IDS.IDEM_KEY);
+    expect(res.statusCode).toBe(HttpStatus.OK);
+    expect(deactivateMemberships).toHaveBeenCalledWith(HR_HARNESS_IDS.GYM_A, ['77777777-7777-4777-8777-777777777777'], false);
+    expect(callOrder).toEqual(['txCommitted', 'deactivateMemberships']);
+
+    const executedSql: string[] = [];
+    const authSvc = new AdminHrStaffManagementAuthAccountService({
+      getDataSource: async () => ({
+        transaction: async (fn: (m: { query: (sql: string) => Promise<unknown[]> }) => Promise<void>) =>
+          fn({ query: async (sql: string) => { executedSql.push(sql); return []; } }),
+      }),
+    } as never);
+    await authSvc.deactivateMemberships(HR_HARNESS_IDS.GYM_A, ['77777777-7777-4777-8777-777777777777'], false);
+    expect(executedSql.some((s) => s.includes('UPDATE "auth_push_devices"') && s.includes('"is_active" = false'))).toBe(true);
     await moduleRef.close();
   });
 });

@@ -1,11 +1,13 @@
 // RESPONSIBILITY: Typed API client for Admin HR staff/trainer leave requests list & approve/reject (Rule 59).
-// DATA FLOW: LeavesPanel -> apiFetch<T> + Zod validation -> /api/v1/admin/hr/staff/leaves.
+// DATA FLOW: LeavesPanel -> adminHrManagementApiFetch<T> + Zod validation -> /api/v1/admin/hr/staff/leaves.
 
 import { z } from 'zod';
 
-import { apiFetch, type ApiResponse } from '@/lib/api';
-
 import { ADMIN_HR_STAFF_MANAGEMENT_API } from '@/app/frontend_admin/admin_hr/hr_staff_management/config/admin_hr_staff_management.url_config';
+import {
+  adminHrManagementApiFetch,
+  type AdminHrManagementApiSuccess,
+} from '@/app/frontend_admin/admin_hr/hr_staff_management/utils/AdminHrStaffManagementApiResponse';
 
 export const adminHrLeaveItemSchema = z.object({
   id: z.string(),
@@ -28,9 +30,12 @@ export type AdminHrLeaveItem = z.infer<typeof adminHrLeaveItemSchema>;
 export type AdminHrLeaveDecision = z.infer<typeof adminHrLeaveDecisionSchema>;
 
 /** Lists gym-scoped staff/trainer leave requests with optional status filter. */
-export async function fetchAdminHrLeaves(status?: string): Promise<ApiResponse<AdminHrLeaveItem[]>> {
+export async function fetchAdminHrLeaves(
+  status?: string,
+): Promise<AdminHrManagementApiSuccess<AdminHrLeaveItem[]>> {
   const qs = status && status !== 'ALL' ? `?status=${encodeURIComponent(status)}` : '';
-  return apiFetch<AdminHrLeaveItem[]>(`${ADMIN_HR_STAFF_MANAGEMENT_API.leavesList}${qs}`, {
+  return adminHrManagementApiFetch<AdminHrLeaveItem[]>(`${ADMIN_HR_STAFF_MANAGEMENT_API.leavesList}${qs}`, {
+    method: 'GET',
     dataSchema: z.array(adminHrLeaveItemSchema),
   });
 }
@@ -40,8 +45,8 @@ export async function decideAdminHrLeave(
   id: string,
   status: 'APPROVED' | 'REJECTED',
   idempotencyKey: string,
-): Promise<ApiResponse<AdminHrLeaveDecision>> {
-  return apiFetch<AdminHrLeaveDecision>(ADMIN_HR_STAFF_MANAGEMENT_API.leaveDecision(id), {
+): Promise<AdminHrManagementApiSuccess<AdminHrLeaveDecision>> {
+  return adminHrManagementApiFetch<AdminHrLeaveDecision>(ADMIN_HR_STAFF_MANAGEMENT_API.leaveDecision(id), {
     method: 'PATCH',
     headers: { 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify({ status }),

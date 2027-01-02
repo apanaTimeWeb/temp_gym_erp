@@ -14,7 +14,13 @@ const MANAGER_MEMBERSHIP_LIFECYCLE_BACKEND_API_MEMBERSHIP_UNFREEZE_URL = '/api/v
 const MANAGER_MEMBERSHIP_LIFECYCLE_BACKEND_API_MEMBERSHIP_CANCEL_URL = '/api/v1/manager/plans/membership-cancel';
 const MANAGER_MEMBERSHIP_LIFECYCLE_BACKEND_API_MEMBERSHIP_TRANSFER_URL = '/api/v1/manager/plans/membership-branch-transfer';
 const MANAGER_MEMBERSHIP_LIFECYCLE_BACKEND_API_CHANGE_REQUESTS_URL = '/api/v1/manager/plans/change-requests';
-const MANAGER_MEMBERSHIP_LIFECYCLE_BACKEND_API_GET_ONE_URL = (id: string) => `/api/v1/manager/plans/${encodeURIComponent(id)}`;
+/** Fail closed for empty/reserved path IDs: browsers normalize dot segments before fetch. */
+function encodeManagerMembershipLifecyclePathSegment(id: string): string {
+  if (!id || !id.trim() || id === '.' || id === '..') throw new TypeError('Invalid path identifier');
+  return encodeURIComponent(id);
+}
+
+const MANAGER_MEMBERSHIP_LIFECYCLE_BACKEND_API_GET_ONE_URL = (id: string) => `/api/v1/manager/plans/${encodeManagerMembershipLifecyclePathSegment(id)}`;
 
 export const MANAGER_MEMBERSHIP_LIFECYCLE_ROUTES = {
   PAGES: {

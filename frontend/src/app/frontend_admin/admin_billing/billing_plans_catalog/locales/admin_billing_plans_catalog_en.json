@@ -216,6 +216,7 @@
     "confirmApproveMessage": "Approving will apply this change to the linked subscription if applicable.",
     "confirmRejectTitle": "Reject Change Request",
     "confirmRejectMessage": "Are you sure you want to reject this membership change request?",
-    "appliedBadge": "Applied"
+    "appliedBadge": "Applied",
+    "noSubscription": "No linked subscription to apply this request."
   }
 }

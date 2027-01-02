@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Displays read-only Finance KPIs and exposes only the meaningful Pending Amount status filter.
 // DATA FLOW: feature data/state and user input → AdminFinanceOverviewKPIs → accessible UI/events routed to owning hooks
 
-import { CreditCard, FileText, IndianRupee, TrendingUp } from 'lucide-react';
+import { CreditCard, FileText, TrendingUp, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   FINANCE_DEFAULT_CURRENCY_CODE,
@@ -30,7 +30,7 @@ export default function AdminFinanceOverviewKPIs() {
     {
       label: t('finance.AdminAuditRepair.monthlyRevenue'),
       value: AdminFinanceFormatCurrency(summary.monthlyRevenue, FINANCE_DEFAULT_CURRENCY_CODE, locale),
-      icon: IndianRupee,
+      icon: Wallet,
       colorClass: 'text-primary-text',
       bgClass: 'bg-primary-subtle',
       topBarClass: 'bg-primary',

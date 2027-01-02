@@ -3,6 +3,7 @@
 
 import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -89,11 +90,11 @@ export class AdminBillingPlansCatalogChangeRequestsService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<{ success: true; message: string; data: { requestId: string; status: string; applied: boolean }; requestId: string }>> {
     if (!UUID_RE.test(id)) {
-      throw new BadRequestException({ message: 'Invalid change request ID.', error: 'BAD_REQUEST', errorCode: 'MEMBERSHIP.CHANGE_REQUEST.INVALID_ID', statusCode: HttpStatus.BAD_REQUEST });
+      throw new BadRequestException({ message: 'Invalid change request ID.', error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode: 'MEMBERSHIP.CHANGE_REQUEST.INVALID_ID', statusCode: HttpStatus.BAD_REQUEST });
     }
     const nextStatus = (rawStatus ?? '').trim().toUpperCase();
     if (nextStatus !== 'APPROVED' && nextStatus !== 'REJECTED') {
-      throw new BadRequestException({ message: 'Status must be APPROVED or REJECTED.', error: 'BAD_REQUEST', errorCode: 'MEMBERSHIP.CHANGE_REQUEST.INVALID_STATUS', statusCode: HttpStatus.BAD_REQUEST });
+      throw new BadRequestException({ message: 'Status must be APPROVED or REJECTED.', error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode: 'MEMBERSHIP.CHANGE_REQUEST.INVALID_STATUS', statusCode: HttpStatus.BAD_REQUEST });
     }
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -115,14 +116,22 @@ export class AdminBillingPlansCatalogChangeRequestsService {
           ));
           const row = locked[0];
           if (!row) {
-            throw new NotFoundException({ message: 'Change request not found.', error: 'NOT_FOUND', errorCode: 'MEMBERSHIP.CHANGE_REQUEST.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+            throw new NotFoundException({ message: 'Change request not found.', error: ERROR_CATEGORIES.NOT_FOUND, errorCode: 'MEMBERSHIP.CHANGE_REQUEST.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
           }
           if (row.status !== 'PENDING') {
-            throw new ConflictException({ message: `Change request is already ${row.status}.`, error: 'CONFLICT', errorCode: 'MEMBERSHIP.CHANGE_REQUEST.ALREADY_DECIDED', statusCode: HttpStatus.CONFLICT });
+            throw new ConflictException({ message: `Change request is already ${row.status}.`, error: ERROR_CATEGORIES.CONFLICT, errorCode: 'MEMBERSHIP.CHANGE_REQUEST.ALREADY_DECIDED', statusCode: HttpStatus.CONFLICT });
           }
           const applied = nextStatus === 'APPROVED' && row.subscription_id
             ? await this.applyChange(session.manager, gymId, row.branch_id, actor.userId, row)
             : false;
+          if (nextStatus === 'APPROVED' && !applied) {
+            throw new ConflictException({
+              message: 'Change request could not be applied to the current subscription state.',
+              error: ERROR_CATEGORIES.CONFLICT,
+              errorCode: 'MEMBERSHIP.CHANGE_REQUEST.NOT_APPLICABLE',
+              statusCode: HttpStatus.CONFLICT,
+            });
+          }
 
           await session.manager.query(
             `UPDATE "membership_change_requests"
@@ -167,18 +176,34 @@ export class AdminBillingPlansCatalogChangeRequestsService {
     if (!sub) return false;
     const kind = String(req.request_type || 'PLAN_CHANGE').toUpperCase();
     if (kind === 'PLAN_CHANGE' && req.requested_plan_id) {
-      const plan = extractReturningRows<{ id: string; price_1_month_minor: number; price_minor: number; duration_days: number }>(
+      const plan = extractReturningRows<{
+        id: string;
+        price_1_month_minor: number;
+        price_3_month_minor: number;
+        price_6_month_minor: number;
+        price_12_month_minor: number;
+        price_minor: number;
+        duration_days: number;
+      }>(
         await manager.query(
-          `SELECT "id", "price_1_month_minor", "price_minor", "duration_days" FROM "membership_plans"
+          `SELECT "id", "price_1_month_minor", "price_3_month_minor", "price_6_month_minor", "price_12_month_minor", "price_minor", "duration_days"
+           FROM "membership_plans"
            WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
           [req.requested_plan_id, gymId],
         ),
       )[0];
-      if (!plan) throw new NotFoundException({ message: 'Requested plan not found.', error: 'NOT_FOUND', errorCode: 'MEMBERSHIP.PLAN.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
-      const total = Math.max(0, Math.trunc(Number(plan.price_1_month_minor > 0 ? plan.price_1_month_minor : plan.price_minor)));
+      if (!plan) throw new NotFoundException({ message: 'Requested plan not found.', error: ERROR_CATEGORIES.NOT_FOUND, errorCode: 'MEMBERSHIP.PLAN.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+      const days = Math.max(1, Math.trunc(Number(plan.duration_days || 30)));
+      const tieredPrice =
+        days >= 330 && plan.price_12_month_minor > 0 ? plan.price_12_month_minor
+          : days >= 165 && plan.price_6_month_minor > 0 ? plan.price_6_month_minor
+            : days >= 75 && plan.price_3_month_minor > 0 ? plan.price_3_month_minor
+              : plan.price_1_month_minor > 0 ? plan.price_1_month_minor
+                : plan.price_minor;
+      const total = Math.max(0, Math.trunc(Number(tieredPrice)));
       const due = Math.max(0, total - Math.max(0, Math.trunc(Number(sub.paid_minor ?? 0))));
       const base = new Date(`${sub.start_date}T00:00:00.000Z`);
-      base.setUTCDate(base.getUTCDate() + Math.max(1, Math.trunc(Number(plan.duration_days || 30))));
+      base.setUTCDate(base.getUTCDate() + days);
       const endDate = base.toISOString().slice(0, 10);
       await manager.query(
         `UPDATE "member_subscriptions" SET "plan_id" = $3::uuid, "total_minor" = $4::int, "due_minor" = $5::int, "end_date" = $6::date, "actor_id" = $7::uuid, "updated_at" = now()
@@ -196,7 +221,17 @@ export class AdminBillingPlansCatalogChangeRequestsService {
          WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
         [sub.id, gymId, from, until, actorId],
       );
-      await manager.query(`UPDATE "members" SET "status" = 'FROZEN'::"members_status_enum", "updated_at" = now() WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`, [sub.member_id, gymId]);
+      const otherActive = extractReturningRows<{ id: string }>(
+        await manager.query(
+          `SELECT "id" FROM "member_subscriptions"
+           WHERE "gym_id" = $1::uuid AND "member_id" = $2::uuid AND "id" <> $3::uuid
+             AND "status"::text = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`,
+          [gymId, sub.member_id, sub.id],
+        ),
+      );
+      if (otherActive.length === 0) {
+        await manager.query(`UPDATE "members" SET "status" = 'FROZEN'::"members_status_enum", "updated_at" = now() WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`, [sub.member_id, gymId]);
+      }
       return true;
     }
     if (kind === 'CANCEL' && (sub.status === 'ACTIVE' || sub.status === 'FROZEN' || sub.status === 'PENDING')) {
@@ -205,7 +240,17 @@ export class AdminBillingPlansCatalogChangeRequestsService {
          WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
         [sub.id, gymId, actorId],
       );
-      await manager.query(`UPDATE "members" SET "status" = 'INACTIVE'::"members_status_enum", "updated_at" = now() WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`, [sub.member_id, gymId]);
+      const otherActive = extractReturningRows<{ id: string }>(
+        await manager.query(
+          `SELECT "id" FROM "member_subscriptions"
+           WHERE "gym_id" = $1::uuid AND "member_id" = $2::uuid AND "id" <> $3::uuid
+             AND "status"::text = 'ACTIVE' AND "deleted_at" IS NULL LIMIT 1`,
+          [gymId, sub.member_id, sub.id],
+        ),
+      );
+      if (otherActive.length === 0) {
+        await manager.query(`UPDATE "members" SET "status" = 'INACTIVE'::"members_status_enum", "updated_at" = now() WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`, [sub.member_id, gymId]);
+      }
       return true;
     }
     return false;

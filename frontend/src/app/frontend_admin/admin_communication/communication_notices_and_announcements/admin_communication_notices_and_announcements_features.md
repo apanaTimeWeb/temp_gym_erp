@@ -343,3 +343,7 @@ All in-scope mutation failure toasts use bilingual generic retry guidance; backe
 
 ### RBG 79–81 repair evidence
 RBG79: Announcements KPI errors now expose only localized retry feedback. Pin and unpin retries have action-specific identities; server toggle concurrency remains unverified.
+
+## Audit & Tenant-Scope Repair (2027-01-02)
+- `hooks/useAdminCommunicationNoticesAndAnnouncementsModalForm.ts`: replaced unscoped literal `queryKey: ['admin_announcements', 'branch_options']` with `usePermissions()` + `ADMIN_ANNOUNCEMENTS_QUERY_KEYS.scopedKey(tenantScope, 'branch_options')` (fixes P0 cross-tenant branch dropdown cache leak).
+- `tests/hooks/useAdminCommunicationNoticesAndAnnouncementsModalForm.test.ts`: added assertion verifying tenant/user-scoped `branch_options` query key.

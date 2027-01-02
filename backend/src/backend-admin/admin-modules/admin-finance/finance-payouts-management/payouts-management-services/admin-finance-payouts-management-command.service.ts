@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Atomic Admin payout settle (PAID) and reject (FAILED) workflows with FOR UPDATE, audit/outbox, durable PG idempotency, and post-commit cache invalidation (Rules 8B, 103, 106).
 // FLOW: CommandController -> CommandService -> IdempotencyService -> UnitOfWork -> post-commit Redis version bump.
 
-import { ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -35,7 +36,8 @@ interface LockedPayoutRow {
 
 type ApiBody<T> = { success: true; message: string; data: T; requestId: string };
 
-const MUTABLE_PAYOUT_STATUSES = new Set(['PENDING', 'PROCESSING']);
+const SETTLEABLE_PAYOUT_STATUSES = new Set(['PENDING', 'PROCESSING']);
+const REJECTABLE_PAYOUT_STATUSES = new Set(['PENDING']);
 
 /** Executes atomic Admin payout settlement (`PAID`) or rejection (`FAILED`) matching `payouts_status_enum`. */
 @Injectable()
@@ -110,15 +112,16 @@ export class AdminFinancePayoutsManagementCommandService {
           if (!locked) {
             throw new NotFoundException({
               message: 'Payout not found for this gym.',
-              error: 'NOT_FOUND',
+              error: ERROR_CATEGORIES.NOT_FOUND,
               errorCode: 'PAYOUTS.RECORD.NOT_FOUND',
               statusCode: HttpStatus.NOT_FOUND,
             });
           }
-          if (!MUTABLE_PAYOUT_STATUSES.has(locked.status)) {
+          const allowedSet = nextStatus === 'PAID' ? SETTLEABLE_PAYOUT_STATUSES : REJECTABLE_PAYOUT_STATUSES;
+          if (!allowedSet.has(locked.status)) {
             throw new ConflictException({
-              message: `Payout in status ${locked.status} cannot be updated.`,
-              error: 'CONFLICT',
+              message: `Payout in status ${locked.status} cannot be updated to ${nextStatus}.`,
+              error: ERROR_CATEGORIES.CONFLICT,
               errorCode: 'PAYOUTS.STATUS.INVALID_TRANSITION',
               statusCode: HttpStatus.CONFLICT,
             });
@@ -136,6 +139,53 @@ export class AdminFinancePayoutsManagementCommandService {
                WHERE "id" = $3::uuid AND "gym_id" = $4::uuid`,
               [actor.userId, meta.referenceCode ?? null, payoutId, gymId],
             );
+            const amountMinor = Math.max(0, Math.trunc(Number(locked.amount_minor ?? 0)));
+            if (amountMinor > 0) {
+              const ensureAcct = async (code: string, name: string, type: 'LIABILITY' | 'ASSET'): Promise<string> => {
+                const pick = async (): Promise<string | undefined> =>
+                  extractReturningRows<{ id: string }>(
+                    await session.manager.query(
+                      `SELECT "id" FROM "ledger_accounts" WHERE "gym_id" = $1::uuid AND "code" = $2 AND "deleted_at" IS NULL LIMIT 1`,
+                      [gymId, code],
+                    ),
+                  )[0]?.id;
+                const existingId = await pick();
+                if (existingId) return existingId;
+                const createdId = extractReturningRows<{ id: string }>(
+                  await session.manager.query(
+                    `INSERT INTO "ledger_accounts" ("gym_id", "code", "name", "account_type", "is_system")
+                     VALUES ($1::uuid, $2, $3, $4::"ledger_account_type_enum", true)
+                     ON CONFLICT DO NOTHING RETURNING "id"`,
+                    [gymId, code, name, type],
+                  ),
+                )[0]?.id;
+                const resolved = createdId ?? (await pick());
+                if (!resolved) {
+                  throw new InternalServerErrorException({
+                    message: 'Required ledger account could not be initialized.',
+                    error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+                    errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
+                    statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+                  });
+                }
+                return resolved;
+              };
+              const liabAcctId = await ensureAcct('PAYOUT_PAYABLE', 'Payouts Payable', 'LIABILITY');
+              const assetAcctId = await ensureAcct('CASH_BANK', 'Cash and Bank Clearing', 'ASSET');
+              const journalId = generateUuidV4();
+              const narration = `Payout settled ${meta.referenceCode ?? payoutId.slice(0, 8).toUpperCase()}`.slice(0, 300);
+              await session.manager.query(
+                `INSERT INTO "ledger_entries"
+                   ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
+                    "entry_type", "reference_type", "reference_id", "narration")
+                 VALUES
+                   ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $6::bigint, $7,
+                    'PAYOUT_SETTLED', 'PAYOUT', $8::uuid, $9),
+                   ($1::uuid, $2::uuid, $3::uuid, $5::uuid, 'CREDIT'::"ledger_entry_direction_enum", $6::bigint, $7,
+                    'PAYOUT_SETTLED', 'PAYOUT', $8::uuid, $9)`,
+                [gymId, locked.branch_id, journalId, liabAcctId, assetAcctId, String(amountMinor), locked.currency, payoutId, narration],
+              );
+            }
           } else {
             await session.manager.query(
               `UPDATE "payouts"

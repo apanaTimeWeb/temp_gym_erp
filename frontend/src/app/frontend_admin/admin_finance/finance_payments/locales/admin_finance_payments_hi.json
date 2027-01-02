@@ -222,6 +222,47 @@
       "searchLabel": "विकल्प खोजें",
       "searchPlaceholder": "खोजें...",
       "empty": "कोई विकल्प नहीं मिला"
+    },
+    "recordModal": {
+      "title": "भुगतान दर्ज करें",
+      "closeAria": "भुगतान दर्ज संवाद बंद करें",
+      "branch": "शाखा",
+      "member": "सदस्य",
+      "amount": "राशि (INR)",
+      "amountPlaceholder": "उदा. 1500",
+      "gst": "GST % (शामिल)",
+      "method": "भुगतान विधि",
+      "notes": "टिप्पणी (वैकल्पिक)",
+      "notesPlaceholder": "उदा. डेस्क पर लिया गया मासिक शुल्क",
+      "cancel": "रद्द करें",
+      "save": "भुगतान सहेजें",
+      "recordedToast": "{invoiceNumber} ({receiptNumber}) दर्ज किया गया।",
+      "optionsError": "विकल्प लोड नहीं हो सके",
+      "selectRequired": "कृपया शाखा और सदस्य चुनें।",
+      "amountInvalid": "कृपया एक मान्य सकारात्मक भुगतान राशि दर्ज करें।",
+      "submitError": "भुगतान दर्ज नहीं किया जा सका।",
+      "discardPrompt": "बिना सहेजे गए भुगतान बदलाव हटाएं?",
+      "keepEditing": "संपादन जारी रखें",
+      "discard": "हटाएं"
+    },
+    "refundModal": {
+      "title": "भुगतान रिफ़ंड / रिवर्स करें",
+      "closeAria": "रिफ़ंड संवाद बंद करें",
+      "invoice": "चालान",
+      "original": "मूल राशि",
+      "amount": "रिफ़ंड राशि (वैकल्पिक — पूर्ण के लिए खाली छोड़ें)",
+      "amountPlaceholder": "पूर्ण रिफ़ंड के लिए खाली छोड़ें",
+      "reason": "कारण",
+      "reasonPlaceholder": "रिफ़ंड का कारण लिखें...",
+      "cancel": "रद्द करें",
+      "confirm": "रिफ़ंड की पुष्टि करें",
+      "reasonRequired": "रिफ़ंड का कारण दर्ज करें (न्यूनतम 3 अक्षर)।",
+      "amountInvalid": "कृपया एक मान्य सकारात्मक रिफ़ंड राशि दर्ज करें।",
+      "amountExceeds": "रिफ़ंड राशि मूल भुगतान से अधिक है।",
+      "submitError": "रिफ़ंड प्रक्रिया पूरी नहीं हो सकी।",
+      "discardPrompt": "बिना सहेजे गए रिफ़ंड बदलाव हटाएं?",
+      "keepEditing": "संपादन जारी रखें",
+      "discard": "हटाएं"
     }
   }
 }

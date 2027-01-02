@@ -109,6 +109,21 @@
       "searchLabel": "विकल्प खोजें",
       "searchPlaceholder": "खोजें...",
       "empty": "कोई विकल्प नहीं मिला"
+    },
+    "summaryTable": {
+      "actions": "कार्रवाई",
+      "settle": "निपटान करें",
+      "reject": "अस्वीकृत करें",
+      "settleAria": "पेआउट निपटान करें",
+      "rejectAria": "पेआउट अस्वीकृत करें",
+      "settledToast": "पेआउट निपटाया गया (PAID)।",
+      "rejectedToast": "पेआउट अस्वीकृत किया गया।",
+      "submitError": "पेआउट अपडेट नहीं हो सका।",
+      "confirmSettleTitle": "पेआउट निपटान की पुष्टि करें",
+      "confirmRejectTitle": "पेआउट अस्वीकृति की पुष्टि करें",
+      "confirmSettleBody": "निपटान से यह पेआउट PAID चिह्नित होगा और संतुलित लेज़र प्रविष्टि दर्ज होगी। आगे बढ़ें?",
+      "confirmRejectBody": "इससे यह लंबित पेआउट FAILED चिह्नित हो जाएगा। आगे बढ़ें?",
+      "cancel": "रद्द करें"
     }
   }
 }

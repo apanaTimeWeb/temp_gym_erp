@@ -3,6 +3,7 @@
 
 import { BadRequestException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
@@ -95,7 +96,7 @@ export class AdminGymsBranchesDirectoryEquipmentService {
             ),
           )[0];
           if (!br) {
-            throw new NotFoundException({ message: 'Branch not found.', error: 'NOT_FOUND', errorCode: 'EQUIPMENT.BRANCH.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+            throw new NotFoundException({ message: 'Branch not found.', error: ERROR_CATEGORIES.NOT_FOUND, errorCode: 'EQUIPMENT.BRANCH.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
           }
           const ins = extractReturningRows<Record<string, unknown>>(
             await session.manager.query(
@@ -127,7 +128,7 @@ export class AdminGymsBranchesDirectoryEquipmentService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<{ success: true; message: string; data: EquipmentWire; requestId: string }>> {
     if (!UUID_RE.test(id)) {
-      throw new BadRequestException({ message: 'Invalid equipment ID.', error: 'BAD_REQUEST', errorCode: 'EQUIPMENT.ASSET.INVALID_ID', statusCode: HttpStatus.BAD_REQUEST });
+      throw new BadRequestException({ message: 'Invalid equipment ID.', error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode: 'EQUIPMENT.ASSET.INVALID_ID', statusCode: HttpStatus.BAD_REQUEST });
     }
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -152,10 +153,24 @@ export class AdminGymsBranchesDirectoryEquipmentService {
           );
           const updated = rows[0];
           if (!updated) {
-            throw new NotFoundException({ message: 'Equipment not found.', error: 'NOT_FOUND', errorCode: 'EQUIPMENT.ASSET.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+            throw new NotFoundException({ message: 'Equipment not found.', error: ERROR_CATEGORIES.NOT_FOUND, errorCode: 'EQUIPMENT.ASSET.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
           }
+          await session.manager.getRepository(AuditLogEntity).insert({
+            gymId, branchId: String(updated.branch_id), actorId: actor.userId, actorRole: actor.role,
+            action: 'EQUIPMENT.ASSET.UPDATED', entityType: 'equipment', entityId: id,
+            oldValue: null,
+            newValue: {
+              name: updated.name,
+              quantity: updated.quantity,
+              status: updated.status,
+            } as QueryDeepPartialEntity<Record<string, unknown>>,
+            correlationId: requestId, ipAddress: getCurrentRequestContext()?.client.ipAddress ?? null,
+          });
           const brRows = extractReturningRows<{ name: string }>(
-            await session.manager.query(`SELECT "name" FROM "branches" WHERE "id" = $1::uuid LIMIT 1`, [updated.branch_id]),
+            await session.manager.query(
+              `SELECT "name" FROM "branches" WHERE "id" = $1::uuid AND "gym_id" = $2::uuid LIMIT 1`,
+              [updated.branch_id, gymId],
+            ),
           );
           return mapRow({ ...updated, branch_name: brRows[0]?.name ?? null });
         });
@@ -170,7 +185,7 @@ export class AdminGymsBranchesDirectoryEquipmentService {
     idempotencyKey: string | undefined,
   ): Promise<IdempotencyResult<{ success: true; message: string; data: { id: string }; requestId: string }>> {
     if (!UUID_RE.test(id)) {
-      throw new BadRequestException({ message: 'Invalid equipment ID.', error: 'BAD_REQUEST', errorCode: 'EQUIPMENT.ASSET.INVALID_ID', statusCode: HttpStatus.BAD_REQUEST });
+      throw new BadRequestException({ message: 'Invalid equipment ID.', error: ERROR_CATEGORIES.VALIDATION_ERROR, errorCode: 'EQUIPMENT.ASSET.INVALID_ID', statusCode: HttpStatus.BAD_REQUEST });
     }
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -178,16 +193,27 @@ export class AdminGymsBranchesDirectoryEquipmentService {
     return this.idempotency.executeOnce(
       { dataSource: ds, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: `DELETE /api/v1/admin/branches/equipment/${id}`, idempotencyKey, payload: { id } },
       async () => {
-        const res = extractReturningRows<{ id: string }>(
-          await ds.query(
-            `UPDATE "equipment" SET "deleted_at" = now(), "updated_at" = now()
-             WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL RETURNING "id"`,
-            [id, gymId],
-          ),
-        );
-        if (res.length === 0) {
-          throw new NotFoundException({ message: 'Equipment not found.', error: 'NOT_FOUND', errorCode: 'EQUIPMENT.ASSET.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
-        }
+        await this.unitOfWork.execute(ds, async (session) => {
+          const res = extractReturningRows<{ id: string; branch_id: string }>(
+            await session.manager.query(
+              `UPDATE "equipment" SET "deleted_at" = now(), "updated_at" = now()
+               WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL
+               RETURNING "id", "branch_id"`,
+              [id, gymId],
+            ),
+          );
+          const deleted = res[0];
+          if (!deleted) {
+            throw new NotFoundException({ message: 'Equipment not found.', error: ERROR_CATEGORIES.NOT_FOUND, errorCode: 'EQUIPMENT.ASSET.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+          }
+          await session.manager.getRepository(AuditLogEntity).insert({
+            gymId, branchId: deleted.branch_id, actorId: actor.userId, actorRole: actor.role,
+            action: 'EQUIPMENT.ASSET.DELETED', entityType: 'equipment', entityId: id,
+            oldValue: { deleted: false } as QueryDeepPartialEntity<Record<string, unknown>>,
+            newValue: { deleted: true } as QueryDeepPartialEntity<Record<string, unknown>>,
+            correlationId: requestId, ipAddress: getCurrentRequestContext()?.client.ipAddress ?? null,
+          });
+        });
         return { statusCode: HttpStatus.OK, body: { success: true, message: 'Equipment deleted.', data: { id }, requestId } };
       },
     );

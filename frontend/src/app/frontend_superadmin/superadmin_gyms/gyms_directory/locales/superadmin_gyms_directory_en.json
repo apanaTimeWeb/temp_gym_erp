@@ -253,7 +253,14 @@
       "loading_state": "Loading page content",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "provision_fix_errors": "Please fix errors: {error}",
+      "provision_initiating": "[INFO] Initiating isolated database provisioning for {gymName}...",
+      "provision_completed": "[SUCCESS] Tenant provisioning completed! Isolated tenant database online.",
+      "provision_success": "Gym \"{gymName}\" provisioned successfully!",
+      "provision_failed": "Provisioning failed",
+      "provision_generate_password": "Generate",
+      "provision_core_section_title": "Core Facility & Owner Details"
     },
     "actions": {
       "retry": "Retry",

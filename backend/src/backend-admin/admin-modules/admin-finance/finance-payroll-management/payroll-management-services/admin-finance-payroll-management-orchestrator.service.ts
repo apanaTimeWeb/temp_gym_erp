@@ -112,18 +112,34 @@ export class AdminFinancePayrollManagementOrchestratorService {
             let finalTotalInput = dto.amount;
             let notes = baseNotes;
             let recoveredAdvanceMinor = 0;
-            let recoveredAdvanceIds: readonly string[] = [];
-            let allAdvancesCovered = false;
+            let recoveredAdvanceIds: string[] = [];
 
             if (dto.applyDeductions && this.calcService) {
               const breakdown = await this.calcService.calculateBreakdown(
                 gymId, staff.id, dto.month, dto.ptCommissionRateBps ?? 0, session.manager,
               );
-              finalTotalInput = breakdown.netPayableMinor;
-              recoveredAdvanceIds = breakdown.openAdvanceIds;
-              recoveredAdvanceMinor = Math.max(0, Math.min(breakdown.advanceDeductionMinor, breakdown.baseSalaryMinor - breakdown.leaveDeductionMinor + breakdown.ptCommissionMinor));
-              allAdvancesCovered = recoveredAdvanceMinor >= breakdown.advanceDeductionMinor;
-              const calcNote = this.calcService.formatBreakdownNote(breakdown);
+              const availableForAdvances = Math.max(
+                0,
+                breakdown.baseSalaryMinor - breakdown.leaveDeductionMinor + breakdown.ptCommissionMinor,
+              );
+              // FIFO full-advance recovery keeps ledger ADVANCE_RECOVERY 1:1 with RECOVERED rows (no double-deduction).
+              let pickedTotal = 0;
+              const pickedIds: string[] = [];
+              for (const adv of breakdown.openAdvances) {
+                if (adv.amountMinor > 0 && pickedTotal + adv.amountMinor <= availableForAdvances) {
+                  pickedTotal += adv.amountMinor;
+                  pickedIds.push(adv.id);
+                }
+              }
+              recoveredAdvanceIds = pickedIds;
+              recoveredAdvanceMinor = pickedTotal;
+              finalTotalInput = Math.max(0, availableForAdvances - recoveredAdvanceMinor);
+              const calcNote = this.calcService.formatBreakdownNote({
+                ...breakdown,
+                openAdvanceIds: recoveredAdvanceIds,
+                advanceDeductionMinor: recoveredAdvanceMinor,
+                netPayableMinor: finalTotalInput,
+              });
               notes = (baseNotes ? `${baseNotes} | ${calcNote}` : calcNote).slice(0, PAYROLL_LIMITS.MAX_NOTES_LENGTH);
             }
             const amounts = computePayrollAmounts(finalTotalInput, dto.paidAmount ?? 0, 0);
@@ -135,9 +151,7 @@ export class AdminFinancePayrollManagementOrchestratorService {
               currency, status: amounts.status, paidAt, paymentMode: dto.paymentMode ?? null, notes, referenceCode,
             });
             if (recoveredAdvanceIds.length > 0 && this.calcService && recoveredAdvanceMinor > 0) {
-              if (allAdvancesCovered) {
-                await this.calcService.markAdvancesRecovered(session.manager, gymId, recoveredAdvanceIds);
-              }
+              await this.calcService.markAdvancesRecovered(session.manager, gymId, recoveredAdvanceIds);
               await this.writeRepo.postBalancedJournal(session.manager, {
                 gymId, branchId: staff.primary_branch_id,
                 debitCode: 'SALARY_EXPENSE', debitName: 'Staff Salary Expense', debitType: 'EXPENSE',
@@ -147,7 +161,11 @@ export class AdminFinancePayrollManagementOrchestratorService {
                 paymentMethod: null, narration: `Salary advance recovered in payroll ${dto.month}`,
               });
             }
-            const snapshot = { id, staffId: staff.id, branchId: staff.primary_branch_id, month: dto.month, ...amounts, currency, paymentMode: dto.paymentMode ?? null };
+            const snapshot = {
+              id, staffId: staff.id, branchId: staff.primary_branch_id, month: dto.month, ...amounts,
+              currency, paymentMode: dto.paymentMode ?? null,
+              ...(recoveredAdvanceIds.length > 0 ? { recoveredAdvanceIds, recoveredAdvanceMinor } : {}),
+            };
             let genJournalId = generateUuidV4();
             if (amounts.totalMinor > 0) {
               genJournalId = await this.writeRepo.postBalancedJournal(session.manager, {
@@ -312,8 +330,31 @@ export class AdminFinancePayrollManagementOrchestratorService {
               paymentMethod: paymentMode ?? null, narration: `Payroll reversal (${existing.periodMonth}): ${cleanReason}`,
             });
 
+            // Restore any salary advances that were marked RECOVERED on this payroll when fully reversed.
+            let restoredAdvanceIds: string[] = [];
+            if (nextPaidMinor === 0 && this.calcService && typeof session.manager.query === 'function') {
+              const auditRows = (await session.manager.query(
+                `SELECT "new_value" FROM "audit_logs"
+                 WHERE "gym_id" = $1::uuid AND "entity_type" = 'payrolls' AND "entity_id" = $2::uuid
+                   AND "action" = $3
+                 ORDER BY "created_at" ASC LIMIT 1`,
+                [gymId, id, PAYROLL_EVENTS.CREATED],
+              )) as Array<{ new_value?: { recoveredAdvanceIds?: unknown } | null }>;
+              const rawIds = auditRows[0]?.new_value?.recoveredAdvanceIds;
+              if (Array.isArray(rawIds)) {
+                restoredAdvanceIds = rawIds.filter((v): v is string => typeof v === 'string' && PAYROLL_PATTERNS.UUID.test(v));
+                if (restoredAdvanceIds.length > 0) {
+                  await this.calcService.restoreAdvancesDisbursed(session.manager, gymId, restoredAdvanceIds);
+                }
+              }
+            }
+
             const oldValue = { totalMinor: existing.totalMinor, paidMinor: existing.paidMinor, pendingMinor: existing.pendingMinor, status: existing.status };
-            const newValue = { totalMinor: existing.totalMinor, paidMinor: nextPaidMinor, pendingMinor: nextPendingMinor, status: nextStatus, reversalMinor, reason: cleanReason };
+            const newValue = {
+              totalMinor: existing.totalMinor, paidMinor: nextPaidMinor, pendingMinor: nextPendingMinor,
+              status: nextStatus, reversalMinor, reason: cleanReason,
+              ...(restoredAdvanceIds.length > 0 ? { restoredAdvanceIds } : {}),
+            };
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: existing.branchId, actorId: actor.userId, actorRole: actor.role,
               aggregateId: id, correlationId: requestId, eventName: PAYROLL_EVENTS.REVERSED,

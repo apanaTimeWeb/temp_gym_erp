@@ -25,6 +25,7 @@ import {
   ExpensesUnauthenticatedException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-exceptions/admin-finance-expenses.exceptions';
 import { mapExpensesToRag } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-mappers/admin-finance-expenses-rag.mapper';
+import { AdminFinanceExpensesCommandService } from '@/backend-admin/admin-modules/admin-finance/finance-expenses/expenses-services/admin-finance-expenses-command.service';
 import {
   EXPENSES_MOCK_SCENARIOS,
   FIXTURE_ADMIN_USER_ID,
@@ -158,5 +159,49 @@ describe('AdminFinanceExpensesQueryService & Controller', () => {
     });
     const errors = await validate(invalidDto);
     expect(errors.map((e) => e.property).sort()).toEqual(['category', 'format', 'limit', 'page', 'sortDir', 'sortKey', 'status']);
+  });
+
+  it('blocks approving DRAFT expenses and posts balanced EXP_OPERATING/CASH_BANK ledger entries on PENDING approval', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: jest.fn<Promise<unknown[]>, [string, unknown[]?]>(async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM "expenses"')) {
+          return [{ id: '11111111-1111-4111-8111-111111111111', branch_id: FIXTURE_BRANCH_ID, status: 'DRAFT', notes: null, amount_minor: 50000, currency: 'INR' }];
+        }
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn().mockResolvedValue({}) })),
+      insert: jest.fn().mockResolvedValue({}),
+    };
+    const svc = new AdminFinanceExpensesCommandService(
+      { getGymId: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', getRequestId: () => 'req-exp-1' } as never,
+      { getCurrentTenantDataSource: async () => ({}) } as never,
+      { execute: async (_ds: unknown, fn: (s: { manager: unknown }) => Promise<unknown>) => fn({ manager }) } as never,
+      { executeOnce: async (_in: unknown, fn: () => Promise<unknown>) => fn() } as never,
+      { buildKey: (...p: string[]) => p.join(':'), set: jest.fn().mockResolvedValue(undefined) } as never,
+    );
+    await expect(
+      svc.decideExpense(ACTOR, '11111111-1111-4111-8111-111111111111', 'APPROVED', {}, '44444444-4444-4444-8444-444444444444'),
+    ).rejects.toMatchObject({ status: 409, response: expect.objectContaining({ errorCode: 'EXPENSES.STATUS.INVALID_TRANSITION' }) });
+
+    queries.length = 0;
+    manager.query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      queries.push({ sql, params });
+      if (sql.includes('FROM "expenses"')) {
+        return [{ id: '11111111-1111-4111-8111-111111111111', branch_id: FIXTURE_BRANCH_ID, status: 'PENDING', notes: null, amount_minor: 50000, currency: 'INR' }];
+      }
+      if (sql.includes('FROM "ledger_accounts"')) return [{ id: `acct-${String(params?.[1] ?? 'x')}` }];
+      return [];
+    });
+    const res = await svc.decideExpense(ACTOR, '11111111-1111-4111-8111-111111111111', 'APPROVED', {}, '44444444-4444-4444-8444-444444444445');
+    expect(res).toMatchObject({ statusCode: 200 });
+    expect(queries.some((q) => q.params?.includes('EXP_OPERATING'))).toBe(true);
+    expect(queries.some((q) => q.params?.includes('CASH_BANK'))).toBe(true);
+    const ledgerInserts = queries.filter((q) => q.sql.includes('INSERT INTO "ledger_entries"'));
+    expect(ledgerInserts).toHaveLength(1);
+    expect(ledgerInserts[0]?.sql).toContain("'DEBIT'");
+    expect(ledgerInserts[0]?.sql).toContain("'CREDIT'");
+    expect(ledgerInserts[0]?.sql).toContain("'EXPENSE_APPROVED'");
   });
 });

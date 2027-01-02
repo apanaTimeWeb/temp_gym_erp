@@ -1,20 +1,24 @@
 // RESPONSIBILITY: Renders Admin review table for gym membership_change_requests with Approve/Reject actions (Rules 15, 36, 79).
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import {
   decideAdminChangeRequest,
   fetchAdminChangeRequests,
   type AdminChangeRequestItem,
 } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/api/admin_billing_plans_catalog_change_requests.api';
+import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/constants/admin_billing_plans_catalog.query_keys';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/hooks/useAdminBillingPlansCatalogConfirm';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/state/useAdminBillingPlansCatalogToastStore';
 import { createAdminIdempotencyKey } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogCreateIdempotencyKey';
+import { extractSafePlanErrorMessage } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogSafeError';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const;
 type StatusFilter = (typeof STATUS_FILTERS)[number];
@@ -29,16 +33,20 @@ const STATUS_STYLES: Record<string, string> = {
 export default function AdminBillingPlansCatalogChangeRequestsPanel() {
   const t = useTranslations('admin_plans_change_requests');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId ?? 'anonymous', userId: user?.id ?? 'anonymous' }),
+    [user?.tenantId, user?.id],
+  );
   const { confirm } = useAdminNavigationLayoutConfirm();
   const showToast = useAdminNavigationLayoutToastStore((s) => s.showToast);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const idempotencyRef = useRef<Map<string, string>>(new Map());
 
   const query = useQuery({
-    queryKey: ['admin-plans-change-requests', statusFilter],
+    queryKey: ADMIN_PLANS_QUERY_KEYS.key('change-requests', tenantScope, statusFilter),
     queryFn: async () => {
       const res = await fetchAdminChangeRequests(statusFilter);
-      if (!res.success) throw new Error(res.message || t('error'));
       return res.data;
     },
   });
@@ -52,17 +60,15 @@ export default function AdminBillingPlansCatalogChangeRequestsPanel() {
         idempotencyRef.current.set(mapKey, key);
       }
       const res = await decideAdminChangeRequest(id, status, key);
-      if (!res.success) throw new Error(res.message || t('error'));
       idempotencyRef.current.delete(mapKey);
       return res;
     },
     onSuccess: (res) => {
       showToast(res.message, 'success', `chg-req-ok-${res.data.requestId}`);
-      void queryClient.invalidateQueries({ queryKey: ['admin-plans-change-requests'] });
+      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.key('change-requests', tenantScope) });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : t('error');
-      showToast(msg, 'error', 'chg-req-err');
+      showToast(extractSafePlanErrorMessage(err, t('error')), 'error', 'chg-req-err');
     },
   });
 
@@ -114,7 +120,7 @@ export default function AdminBillingPlansCatalogChangeRequestsPanel() {
       ) : query.isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4">
           <p className="text-sm font-medium text-danger-text">{t('error')}</p>
-          <button type="button" onClick={() => { void query.refetch(); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary cursor-pointer hover:bg-surface-hover">
+          <button type="button" onClick={() => { void query.refetch(); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
             {t('retry')}
           </button>
@@ -126,18 +132,19 @@ export default function AdminBillingPlansCatalogChangeRequestsPanel() {
           <table className="w-full text-start border-collapse">
             <thead className="bg-surface-highlight border-b border-border">
               <tr>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colBranch')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colType')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colPlan')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colReason')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStatus')}</th>
-                <th className="py-3 px-4 text-end text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colActions')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colBranch')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colType')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colPlan')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colReason')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStatus')}</th>
+                <th scope="col" className="py-3 px-4 text-end text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((item) => {
                 const badgeCls = STATUS_STYLES[item.status] ?? 'bg-input text-text-secondary';
                 const pending = item.status === 'PENDING';
+                const canApprove = Boolean(item.subscriptionId);
                 return (
                   <tr key={item.id} data-testid={`admin_plans-chgreq-row-${item.id}`} className="hover:bg-surface-hover motion-safe:transition-colors">
                     <td className="py-3 px-4 text-sm text-text-primary whitespace-nowrap">{item.branchName ?? '—'}</td>
@@ -152,10 +159,11 @@ export default function AdminBillingPlansCatalogChangeRequestsPanel() {
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
-                            disabled={decideMutation.isPending}
+                            disabled={decideMutation.isPending || !canApprove}
+                            title={!canApprove ? t('noSubscription') : undefined}
                             data-testid={`admin_plans-chgreq-approve-${item.id}`}
                             onClick={() => { void handleDecision(item, 'APPROVED'); }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 text-xs font-semibold text-on-success cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 text-xs font-semibold text-on-success cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           >
                             <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" />
                             {t('approve')}

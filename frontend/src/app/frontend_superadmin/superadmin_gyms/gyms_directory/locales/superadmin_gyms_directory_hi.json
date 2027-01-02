@@ -253,7 +253,14 @@
       "loading_state": "पृष्ठ सामग्री लोड हो रही है",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "provision_fix_errors": "कृपया त्रुटियाँ ठीक करें: {error}",
+      "provision_initiating": "[INFO] {gymName} के लिए अलग डेटाबेस प्रोविज़निंग शुरू हो रही है...",
+      "provision_completed": "[SUCCESS] टेनेंट प्रोविज़निंग पूरी हुई! अलग टेनेंट डेटाबेस ऑनलाइन है।",
+      "provision_success": "जिम \"{gymName}\" सफलतापूर्वक प्रोविज़न हुआ!",
+      "provision_failed": "प्रोविज़निंग विफल रही",
+      "provision_generate_password": "बनाएँ",
+      "provision_core_section_title": "मुख्य सुविधा और मालिक विवरण"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

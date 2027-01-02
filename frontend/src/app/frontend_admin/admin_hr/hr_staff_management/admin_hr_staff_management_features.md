@@ -3,7 +3,7 @@ feature: "admin_hr_staff_management"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -198,3 +198,10 @@ Provided join dates are validated as real ISO calendar dates before conversion. 
 - **P0 Cross-Submodule Reference Gap Logged (`SOURCE_CONFLICT`):** `ADMIN_HR_STAFF_MANAGEMENT_API.branchReference` (`/api/v1/admin/branches/fetchBranches`) calls sibling `gyms-branches-directory`; preserved to avoid breaking dropdowns/profile assignments pending owner endpoint contract decision.
 - **P1 Sticky Z-Index, Modal Layer & Role Normalization:** `ConfirmModal.tsx:71` `z-50→z-30`; `StaffTable.tsx:87,123` `th z-20→z-10` and lines `101,137` `tbody td` dropped `z-10`; `StaffProfileModal.tsx:220` `th z-20→z-10` and line `234` `tbody td` dropped `z-10`; normalized `role.trim().toUpperCase() === 'MANAGER'` in both components.
 - **BE Hardening & Regression Test:** Added `ESCAPE '\\'` wildcard escaping in `admin-hr-staff-management-read.repository.ts`; added `tests/components/AdminHrStaffManagementParityAndSticky.test.tsx`.
+
+## Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **Leaves Panel repairs (4 files):**
+  - `api/admin_hr_staff_management_leaves.api.ts`: switched from direct `@/lib/api` `apiFetch` to module-owned `adminHrManagementApiFetch` (`ApiResponse<T>` envelope + Zod validation).
+  - `components/leaves/AdminHrStaffManagementLeavesPanel.tsx`: added `usePermissions()` + `ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'leaves', statusFilter)` and scoped invalidation (fixes P0 cross-tenant cache leak); replaced raw `err.message` toast with `getSafeHrStaffErrorMessage(err, t('error'))`; added `scope="col"` on all 6 `<th>` headers, `focus-visible:ring-2` on Retry button, and `disabled:cursor-not-allowed` on Approve/Reject.
+  - `tests/components/AdminHrStaffManagementLeavesPanel.test.tsx`: regression test verifying tenant-scoped query key, 500 error masking, and retry-safe `Idempotency-Key` reuse.
+- **Count & Open Gaps:** `69` counted `.ts`/`.tsx` exec files; `branchReference` cross-domain read (`/api/v1/admin/branches/fetchBranches`) and `ConfirmContext` bridge remain documented; live Redis (`127.0.0.1:6379` down), browser/Playwright/EN↔HI checks remain `DEFERRED_TO_HOST_RUNTIME`.

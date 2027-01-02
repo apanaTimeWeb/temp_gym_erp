@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import AdminFinancePayrollManagementPayrollTable from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/payroll_table/AdminFinancePayrollManagementPayrollTable';
 import AdminNavigationLayoutConfirmModal from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/feedback/AdminFinancePayrollManagementConfirmModal';
-import { AdminFinancePayrollManagementApi } from '@/app/frontend_admin/admin_finance/finance_payroll_management/api/admin_finance_payroll_management_api';
+import {
+  AdminFinancePayrollManagementApi,
+  payrollCalculationBreakdownSchema,
+} from '@/app/frontend_admin/admin_finance/finance_payroll_management/api/admin_finance_payroll_management_api';
 import { payrollSchema } from '@/app/frontend_admin/admin_finance/finance_payroll_management/schemas/AdminFinancePayrollManagementSchemas';
 import { PAYROLL_STATUS } from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants';
 
@@ -169,5 +172,27 @@ describe('AdminFinancePayrollManagement live BE parity & z-index hygiene', () =>
     const overlay = screen.getByTestId('admin_navigation-admin-confirm-modal-overlay');
     expect(overlay.className).toContain('z-30');
     expect(overlay.className).not.toContain('z-50');
+  });
+
+  it('parses optional openAdvances from backend payroll breakdown response', () => {
+    const parsed = payrollCalculationBreakdownSchema.parse({
+      staffId: '22222222-2222-4222-8222-222222222221',
+      month: '2026-12',
+      currency: 'INR',
+      daysInMonth: 31,
+      baseSalaryMinor: 500000,
+      approvedLeaveDays: 0,
+      dailyRateMinor: 16129,
+      leaveDeductionMinor: 0,
+      openAdvanceIds: ['adv-1'],
+      openAdvances: [{ id: 'adv-1', amountMinor: 200000 }],
+      advanceDeductionMinor: 200000,
+      completedPtSessions: 2,
+      completedPtValueMinor: 200000,
+      ptCommissionRateBps: 1000,
+      ptCommissionMinor: 20000,
+      netPayableMinor: 320000,
+    });
+    expect(parsed.openAdvances).toEqual([{ id: 'adv-1', amountMinor: 200000 }]);
   });
 });

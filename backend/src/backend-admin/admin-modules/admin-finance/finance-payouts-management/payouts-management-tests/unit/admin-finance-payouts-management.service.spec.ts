@@ -34,6 +34,7 @@ import {
   mapPayoutsListToRag,
   mapPnlToRag,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-mappers/admin-finance-payouts-management-rag.mapper';
+import { AdminFinancePayoutsManagementCommandService } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-services/admin-finance-payouts-management-command.service';
 import {
   FIXTURE_ADMIN_USER_ID,
   FIXTURE_BRANCH_ID,
@@ -176,5 +177,42 @@ describe('AdminFinancePayoutsManagementQueryService & Controller', () => {
 
     const invalidPnl = plainToInstance(AdminPayoutsPnlQueryDto, { sortKey: 'password', format: 'csv' });
     expect((await validate(invalidPnl)).map((e) => e.property).sort()).toEqual(['format', 'sortKey']);
+  });
+
+  it('blocks rejecting PROCESSING payouts and posts balanced PAYOUT_PAYABLE/CASH_BANK ledger entries on settlement', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: jest.fn<Promise<unknown[]>, [string, unknown[]?]>(async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM "payouts"')) {
+          return [{ id: FIXTURE_PAYOUT_ID, branch_id: FIXTURE_BRANCH_ID, status: 'PROCESSING', amount_minor: 75000, currency: 'INR', reference_code: 'REF-1' }];
+        }
+        if (sql.includes('FROM "ledger_accounts"')) return [{ id: `acct-${String(params?.[1] ?? 'x')}` }];
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn().mockResolvedValue({}) })),
+      insert: jest.fn().mockResolvedValue({}),
+    };
+    const svc = new AdminFinancePayoutsManagementCommandService(
+      { getGymId: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', getRequestId: () => 'req-pay-1' } as never,
+      { getCurrentTenantDataSource: async () => ({}) } as never,
+      { execute: async (_ds: unknown, fn: (s: { manager: unknown }) => Promise<unknown>) => fn({ manager }) } as never,
+      { executeOnce: async (_in: unknown, fn: () => Promise<unknown>) => fn() } as never,
+      { buildKey: (...p: string[]) => p.join(':'), set: jest.fn().mockResolvedValue(undefined) } as never,
+    );
+    await expect(
+      svc.rejectPayout(ACTOR, FIXTURE_PAYOUT_ID, 'Too late', '44444444-4444-4444-8444-444444444446'),
+    ).rejects.toMatchObject({ status: 409, response: expect.objectContaining({ errorCode: 'PAYOUTS.STATUS.INVALID_TRANSITION' }) });
+
+    queries.length = 0;
+    const settled = await svc.settlePayout(ACTOR, FIXTURE_PAYOUT_ID, 'UTR-123', '44444444-4444-4444-8444-444444444447');
+    expect(settled).toMatchObject({ statusCode: 200 });
+    expect(queries.some((q) => q.params?.includes('PAYOUT_PAYABLE'))).toBe(true);
+    expect(queries.some((q) => q.params?.includes('CASH_BANK'))).toBe(true);
+    const ledgerInserts = queries.filter((q) => q.sql.includes('INSERT INTO "ledger_entries"'));
+    expect(ledgerInserts).toHaveLength(1);
+    expect(ledgerInserts[0]?.sql).toContain("'DEBIT'");
+    expect(ledgerInserts[0]?.sql).toContain("'CREDIT'");
+    expect(ledgerInserts[0]?.sql).toContain("'PAYOUT_SETTLED'");
   });
 });

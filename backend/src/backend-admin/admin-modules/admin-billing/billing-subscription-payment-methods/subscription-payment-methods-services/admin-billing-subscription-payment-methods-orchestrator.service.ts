@@ -3,6 +3,7 @@
 
 import { BadRequestException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -97,7 +98,7 @@ export class AdminBillingSubscriptionPaymentMethodsOrchestratorService {
     if (dto.methodType === TenantPaymentMethodType.CARD && (!dto.last4 || !dto.brand)) {
       throw new BadRequestException({
         message: 'Card payment method requires brand and last 4 digits.',
-        error: 'VALIDATION_ERROR',
+        error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: 'PAYMENT_METHODS.CARD.INCOMPLETE',
         statusCode: HttpStatus.BAD_REQUEST,
       });
@@ -105,7 +106,7 @@ export class AdminBillingSubscriptionPaymentMethodsOrchestratorService {
     if (dto.methodType === TenantPaymentMethodType.UPI && !dto.upiId) {
       throw new BadRequestException({
         message: 'UPI payment method requires a valid UPI ID.',
-        error: 'VALIDATION_ERROR',
+        error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: 'PAYMENT_METHODS.UPI.INCOMPLETE',
         statusCode: HttpStatus.BAD_REQUEST,
       });
@@ -113,7 +114,7 @@ export class AdminBillingSubscriptionPaymentMethodsOrchestratorService {
     if (dto.methodType === TenantPaymentMethodType.NETBANKING && !dto.bankName) {
       throw new BadRequestException({
         message: 'Netbanking payment method requires a bank name.',
-        error: 'VALIDATION_ERROR',
+        error: ERROR_CATEGORIES.VALIDATION_ERROR,
         errorCode: 'PAYMENT_METHODS.NETBANKING.INCOMPLETE',
         statusCode: HttpStatus.BAD_REQUEST,
       });

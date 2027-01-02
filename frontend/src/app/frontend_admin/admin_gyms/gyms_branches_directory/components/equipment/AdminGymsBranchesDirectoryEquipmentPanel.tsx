@@ -1,26 +1,29 @@
 // RESPONSIBILITY: Renders gym equipment inventory CRUD panel inside Admin Branches Directory (Rules 15, 36, 79).
 'use client';
 
-import { useContext, useRef, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dumbbell, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { z } from 'zod';
 
-import { apiFetch } from '@/lib/api';
 import { toast } from '@/lib/toast';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { ConfirmContext } from '@/app/frontend_admin/admin_navigation/components/feedback/AdminNavigationLayoutConfirmProvider';
 
 import {
   createEquipmentItem,
   deleteEquipmentItem,
+  fetchEquipmentBranchOptions,
   fetchEquipmentList,
   updateEquipmentItem,
   type EquipmentItem,
 } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/api/admin_gyms_branches_directory_equipment.api';
+import { ADMIN_BRANCHES_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
+import { createBranchIdempotencyKey } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/utils/AdminGymsBranchesDirectoryIdempotency';
+import { getSafeBranchesDirectoryErrorMessage } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/utils/AdminGymsBranchesDirectorySafeError';
 
 const STATUS_OPTIONS = ['ACTIVE', 'MAINTENANCE', 'RETIRED'] as const;
 const STATUS_BADGE: Record<string, string> = {
@@ -28,12 +31,16 @@ const STATUS_BADGE: Record<string, string> = {
   MAINTENANCE: 'bg-warning-bg text-warning-text',
   RETIRED: 'bg-input text-text-secondary',
 };
-const branchOptSchema = z.array(z.object({ id: z.string(), name: z.string() }));
 
 /** Manages gym-wide branch equipment inventory (add, update status/qty, soft-delete). */
 export default function AdminGymsBranchesDirectoryEquipmentPanel() {
   const t = useTranslations('admin_gyms_equipment');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, user?.role, user?.id],
+  );
   const confirmCtx = useContext(ConfirmContext);
   const idemRef = useRef<Map<string, string>>(new Map());
 
@@ -43,23 +50,27 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
   const [quantity, setQuantity] = useState('1');
   const [formError, setFormError] = useState<string | null>(null);
 
+  const equipmentListKey = ADMIN_BRANCHES_QUERY_KEYS.scopedKey(tenantScope, 'equipment');
+  const branchOptsKey = ADMIN_BRANCHES_QUERY_KEYS.scopedKey(tenantScope, 'equipment-branches');
+
   const branchesQuery = useQuery({
-    queryKey: ['admin-branches-equipment-opts'],
-    queryFn: async () => {
-      const res = await apiFetch<z.infer<typeof branchOptSchema>>('/api/v1/admin/branches/fetchBranches', { dataSchema: branchOptSchema });
-      if (!res.success) return [];
-      return res.data;
-    },
+    queryKey: branchOptsKey,
+    queryFn: async () => (await fetchEquipmentBranchOptions()).data,
   });
 
   const listQuery = useQuery({
-    queryKey: ['admin-branches-equipment'],
-    queryFn: async () => {
-      const res = await fetchEquipmentList();
-      if (!res.success) throw new Error(res.message || t('error'));
-      return res.data;
-    },
+    queryKey: equipmentListKey,
+    queryFn: async () => (await fetchEquipmentList()).data,
   });
+
+  const getOrCreateKey = (mapKey: string): string => {
+    let idem = idemRef.current.get(mapKey);
+    if (!idem) {
+      idem = createBranchIdempotencyKey();
+      idemRef.current.set(mapKey, idem);
+    }
+    return idem;
+  };
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -73,55 +84,46 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
         status: 'ACTIVE' as const,
       };
       const k = `add:${JSON.stringify(payload)}`;
-      let idem = idemRef.current.get(k);
-      if (!idem) { idem = globalThis.crypto.randomUUID(); idemRef.current.set(k, idem); }
-      const res = await createEquipmentItem(payload, idem);
-      if (!res.success) throw new Error(res.message || t('error'));
+      const res = await createEquipmentItem(payload, getOrCreateKey(k));
       idemRef.current.delete(k);
       return res;
     },
     onSuccess: (res) => {
       setName(''); setAssetCode(''); setQuantity('1'); setFormError(null);
       toast.success(res.message, { id: 'eq-add-ok' });
-      void queryClient.invalidateQueries({ queryKey: ['admin-branches-equipment'] });
+      void queryClient.invalidateQueries({ queryKey: equipmentListKey });
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : t('error'), { id: 'eq-add-err' });
+      toast.error(getSafeBranchesDirectoryErrorMessage(err, t('error')), { id: 'eq-add-err' });
     },
   });
 
   const statusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: (typeof STATUS_OPTIONS)[number] }) => {
       const k = `st:${id}:${status}`;
-      let idem = idemRef.current.get(k);
-      if (!idem) { idem = globalThis.crypto.randomUUID(); idemRef.current.set(k, idem); }
-      const res = await updateEquipmentItem(id, { status }, idem);
-      if (!res.success) throw new Error(res.message || t('error'));
+      const res = await updateEquipmentItem(id, { status }, getOrCreateKey(k));
       idemRef.current.delete(k);
       return res;
     },
     onSuccess: (res) => {
       toast.success(res.message, { id: `eq-st-${res.data.id}` });
-      void queryClient.invalidateQueries({ queryKey: ['admin-branches-equipment'] });
+      void queryClient.invalidateQueries({ queryKey: equipmentListKey });
     },
-    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : t('error'), { id: 'eq-st-err' }),
+    onError: (err: unknown) => toast.error(getSafeBranchesDirectoryErrorMessage(err, t('error')), { id: 'eq-st-err' }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const k = `del:${id}`;
-      let idem = idemRef.current.get(k);
-      if (!idem) { idem = globalThis.crypto.randomUUID(); idemRef.current.set(k, idem); }
-      const res = await deleteEquipmentItem(id, idem);
-      if (!res.success) throw new Error(res.message || t('error'));
+      const res = await deleteEquipmentItem(id, getOrCreateKey(k));
       idemRef.current.delete(k);
       return res;
     },
     onSuccess: (res) => {
       toast.success(res.message, { id: `eq-del-${res.data.id}` });
-      void queryClient.invalidateQueries({ queryKey: ['admin-branches-equipment'] });
+      void queryClient.invalidateQueries({ queryKey: equipmentListKey });
     },
-    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : t('error'), { id: 'eq-del-err' }),
+    onError: (err: unknown) => toast.error(getSafeBranchesDirectoryErrorMessage(err, t('error')), { id: 'eq-del-err' }),
   });
 
   const handleAdd = (e: FormEvent) => {
@@ -133,15 +135,14 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
   };
 
   const handleDelete = async (item: EquipmentItem) => {
-    if (confirmCtx) {
-      const ok = await confirmCtx.confirm({
-        title: t('confirmDeleteTitle'),
-        message: t('confirmDeleteMessage', { name: item.name }),
-        confirmText: t('delete'),
-        type: 'danger',
-      });
-      if (!ok) return;
-    }
+    if (!confirmCtx) return;
+    const ok = await confirmCtx.confirm({
+      title: t('confirmDeleteTitle'),
+      message: t('confirmDeleteMessage', { name: item.name }),
+      confirmText: t('delete'),
+      type: 'danger',
+    });
+    if (!ok) return;
     deleteMutation.mutate(item.id);
   };
 
@@ -162,14 +163,14 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
       <form noValidate onSubmit={handleAdd} data-testid="admin_eq-create-form" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
         <div className="lg:col-span-1">
           <label htmlFor="admin-eq-branch" className="block text-xs font-medium text-text-secondary mb-1">{t('colBranch')}</label>
-          <select id="admin-eq-branch" data-testid="admin_eq-branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className={`${inputCls} w-full`}>
+          <select id="admin-eq-branch" data-testid="admin_eq-branch" value={branchId} aria-invalid={Boolean(formError && !branchId)} aria-describedby={formError ? 'admin-eq-form-error' : undefined} onChange={(e) => { setBranchId(e.target.value); if (formError) setFormError(null); }} className={`${inputCls} w-full`}>
             <option value="">{t('selectBranch')}</option>
             {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
         </div>
         <div className="lg:col-span-2">
           <label htmlFor="admin-eq-name" className="block text-xs font-medium text-text-secondary mb-1">{t('colName')}</label>
-          <input id="admin-eq-name" data-testid="admin_eq-name" type="text" maxLength={140} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('namePlaceholder')} className={`${inputCls} w-full`} />
+          <input id="admin-eq-name" data-testid="admin_eq-name" type="text" maxLength={140} value={name} aria-invalid={Boolean(formError && name.trim().length < 2)} aria-describedby={formError ? 'admin-eq-form-error' : undefined} onChange={(e) => { setName(e.target.value); if (formError) setFormError(null); }} placeholder={t('namePlaceholder')} className={`${inputCls} w-full`} />
         </div>
         <div>
           <label htmlFor="admin-eq-code" className="block text-xs font-medium text-text-secondary mb-1">{t('colCode')}</label>
@@ -180,12 +181,12 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
           <input id="admin-eq-qty" data-testid="admin_eq-qty" type="number" min="1" max="10000" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-full tabular-nums`} />
         </div>
         <div className="flex items-end gap-2">
-          <button type="submit" disabled={createMutation.isPending} data-testid="admin_eq-submit" className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary cursor-pointer disabled:opacity-60">
+          <button type="submit" disabled={createMutation.isPending} data-testid="admin_eq-submit" className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             {t('add')}
           </button>
         </div>
-        {formError && <p role="alert" className="sm:col-span-2 lg:col-span-6 text-xs font-medium text-danger-text">{formError}</p>}
+        {formError && <p id="admin-eq-form-error" role="alert" className="sm:col-span-2 lg:col-span-6 text-xs font-medium text-danger-text">{formError}</p>}
       </form>
 
       {listQuery.isPending ? (
@@ -193,7 +194,7 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
       ) : listQuery.isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4">
           <p className="text-sm font-medium text-danger-text">{t('error')}</p>
-          <button type="button" onClick={() => { void listQuery.refetch(); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary cursor-pointer hover:bg-surface-hover">
+          <button type="button" onClick={() => { void listQuery.refetch(); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
             {t('retry')}
           </button>
@@ -205,12 +206,12 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
           <table className="w-full text-start border-collapse">
             <thead className="bg-surface-highlight border-b border-border">
               <tr>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colName')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colCode')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colBranch')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colQty')}</th>
-                <th className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStatus')}</th>
-                <th className="py-3 px-4 text-end text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colActions')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colName')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colCode')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colBranch')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colQty')}</th>
+                <th scope="col" className="py-3 px-4 text-start text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colStatus')}</th>
+                <th scope="col" className="py-3 px-4 text-end text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -227,7 +228,7 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
                       value={item.status}
                       disabled={statusMutation.isPending}
                       onChange={(e) => statusMutation.mutate({ id: item.id, status: e.target.value as (typeof STATUS_OPTIONS)[number] })}
-                      className={`min-h-9 rounded-lg border border-border-input px-2.5 text-xs font-semibold cursor-pointer ${STATUS_BADGE[item.status] ?? 'bg-input text-text-primary'}`}
+                      className={`min-h-11 rounded-lg border border-border-input px-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${STATUS_BADGE[item.status] ?? 'bg-input text-text-primary'}`}
                     >
                       {STATUS_OPTIONS.map((opt) => (
                         <option key={opt} value={opt} className="bg-floating text-text-primary">{opt}</option>
@@ -241,7 +242,7 @@ export default function AdminGymsBranchesDirectoryEquipmentPanel() {
                       aria-label={`${t('delete')} ${item.name}`}
                       data-testid={`admin_eq-delete-${item.id}`}
                       onClick={() => { void handleDelete(item); }}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer disabled:opacity-60"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     >
                       <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
                     </button>

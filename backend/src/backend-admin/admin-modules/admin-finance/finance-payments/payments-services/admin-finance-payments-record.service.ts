@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Atomic Admin payment recording with balanced double-entry ledger, tenant receipt_prefix enforcement, audit/outbox, and post-commit cache invalidation (Rules 8B, 103, 106, 109, 119).
 // FLOW: CommandController -> RecordService -> IdempotencyService -> UnitOfWork -> post-commit Redis version bump.
 
-import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpStatus, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
@@ -146,23 +147,32 @@ export class AdminFinancePaymentsRecordService {
     if (branchRows.length === 0) {
       throw new NotFoundException({
         message: 'Branch not found for this gym.',
-        error: 'NOT_FOUND',
+        error: ERROR_CATEGORIES.NOT_FOUND,
         errorCode: 'FINANCE_PAYMENTS.BRANCH.NOT_FOUND',
         statusCode: HttpStatus.NOT_FOUND,
       });
     }
-    const memberRows = extractReturningRows<{ id: string }>(
+    const memberRows = extractReturningRows<{ id: string; branch_id: string }>(
       await manager.query(
-        `SELECT "id" FROM "members" WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+        `SELECT "id", "branch_id" FROM "members" WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
         [dto.memberId, gymId],
       ),
     );
-    if (memberRows.length === 0) {
+    const member = memberRows[0];
+    if (!member) {
       throw new NotFoundException({
         message: 'Member not found for this gym.',
-        error: 'NOT_FOUND',
+        error: ERROR_CATEGORIES.NOT_FOUND,
         errorCode: 'FINANCE_PAYMENTS.MEMBER.NOT_FOUND',
         statusCode: HttpStatus.NOT_FOUND,
+      });
+    }
+    if (member.branch_id !== dto.branchId) {
+      throw new ConflictException({
+        message: 'Member belongs to a different branch than the selected payment branch.',
+        error: ERROR_CATEGORIES.CONFLICT,
+        errorCode: 'FINANCE_PAYMENTS.MEMBER.BRANCH_MISMATCH',
+        statusCode: HttpStatus.CONFLICT,
       });
     }
 
@@ -219,18 +229,46 @@ export class AdminFinancePaymentsRecordService {
       'REVENUE',
     );
 
+    const netRevenueMinor = Math.max(0, dto.amountMinor - gstAmountMinor);
     const narration = `Manual collection ${invoiceNumber}`.slice(0, 300);
     await manager.query(
       `INSERT INTO "ledger_entries"
          ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
           "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $6::bigint, $7,
-          'PAYMENT_RECEIVED', 'PAYMENT', $8::uuid, $9::uuid, $10, $11),
-         ($1::uuid, $2::uuid, $3::uuid, $5::uuid, 'CREDIT'::"ledger_entry_direction_enum", $6::bigint, $7,
-          'PAYMENT_RECEIVED', 'PAYMENT', $8::uuid, $9::uuid, $10, $11)`,
-      [gymId, dto.branchId, journalId, assetAcctId, revAcctId, String(dto.amountMinor), currency, paymentId, dto.memberId, dto.method, narration],
+         ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'DEBIT'::"ledger_entry_direction_enum", $5::bigint, $6,
+          'PAYMENT_RECEIVED', 'PAYMENT', $7::uuid, $8::uuid, $9, $10)`,
+      [gymId, dto.branchId, journalId, assetAcctId, String(dto.amountMinor), currency, paymentId, dto.memberId, dto.method, narration],
     );
+    if (netRevenueMinor > 0) {
+      await manager.query(
+        `INSERT INTO "ledger_entries"
+           ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
+            "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'CREDIT'::"ledger_entry_direction_enum", $5::bigint, $6,
+            'PAYMENT_RECEIVED', 'PAYMENT', $7::uuid, $8::uuid, $9, $10)`,
+        [gymId, dto.branchId, journalId, revAcctId, String(netRevenueMinor), currency, paymentId, dto.memberId, dto.method, narration],
+      );
+    }
+    if (gstAmountMinor > 0) {
+      const gstAcctId = await this.ensureSystemAccount(
+        manager,
+        gymId,
+        'TAX_GST_OUTPUT',
+        'GST Output Tax Liability',
+        'LIABILITY',
+      );
+      await manager.query(
+        `INSERT INTO "ledger_entries"
+           ("gym_id", "branch_id", "journal_id", "account_id", "direction", "amount_minor", "currency",
+            "entry_type", "reference_type", "reference_id", "member_id", "payment_method", "narration")
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'CREDIT'::"ledger_entry_direction_enum", $5::bigint, $6,
+            'PAYMENT_RECEIVED', 'PAYMENT', $7::uuid, $8::uuid, $9, $10)`,
+        [gymId, dto.branchId, journalId, gstAcctId, String(gstAmountMinor), currency, paymentId, dto.memberId, dto.method, narration],
+      );
+    }
 
     const payload = { paymentId, journalId, invoiceNumber, receiptNumber, amountMinor: dto.amountMinor, gstAmountMinor, currency, method: dto.method, status: 'PAID' };
     await manager.getRepository(EventsOutboxEntity).insert({
@@ -270,7 +308,7 @@ export class AdminFinancePaymentsRecordService {
     gymId: string,
     code: string,
     name: string,
-    accountType: 'ASSET' | 'REVENUE',
+    accountType: 'ASSET' | 'REVENUE' | 'LIABILITY',
   ): Promise<string> {
     const pick = async (): Promise<string | undefined> =>
       extractReturningRows<{ id: string }>(
@@ -289,6 +327,15 @@ export class AdminFinancePaymentsRecordService {
         [gymId, code, name, accountType],
       ),
     )[0]?.id;
-    return created ?? String((await pick()) ?? '');
+    const resolved = created ?? (await pick());
+    if (!resolved) {
+      throw new InternalServerErrorException({
+        message: 'Required ledger account could not be initialized.',
+        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+        errorCode: 'FINANCE_LEDGER.ACCOUNT.INIT_FAILED',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+    }
+    return resolved;
   }
 }

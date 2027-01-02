@@ -2,11 +2,12 @@
 // RESPONSIBILITY: Owns React Hook Form state, automatic payroll amount calculation, dirty-state protection, and modal lifecycle.
 // DATA FLOW: Staff query → selected staff/month → form amount → Zod validation → HR payroll mutation → TanStack Query refresh.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
+import { usePermissions } from '@/lib/usePermissions';
 import {
   AdminFinancePayrollManagementApi,
 } from '@/app/frontend_admin/admin_finance/finance_payroll_management/api/admin_finance_payroll_management_api';
@@ -14,6 +15,10 @@ import {
   ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE,
   EMPTY_PAYROLL_FORM,
 } from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants';
+import {
+  ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS,
+  type AdminFinancePayrollQueryTenantScope,
+} from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementQueryKeys';
 import { useAdminFinancePayrollManagementUnsavedChangesGuard } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementUnsavedChangesGuard';
 import { useAdminFinancePayrollManagementViewModel } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementViewModel';
 import { payrollFormSchema } from '@/app/frontend_admin/admin_finance/finance_payroll_management/schemas/AdminFinancePayrollManagementPayrollFormSchema';
@@ -26,6 +31,11 @@ import { AdminFinancePayrollManagementFormatCurrency } from '@/app/frontend_admi
 export function useAdminFinancePayrollManagementPayrollModalForm() {
   const locale = useLocale();
   const t = useTranslations();
+  const { user } = usePermissions();
+  const tenantScope = useMemo<AdminFinancePayrollQueryTenantScope>(
+    () => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }),
+    [user?.tenantId, user?.id],
+  );
   const { showPayrollModal, setShowPayrollModal, savePayroll, saving, staff } = useAdminFinancePayrollManagementViewModel();
   const form = useForm<PayrollFormValues>({ resolver: zodResolver(payrollFormSchema), defaultValues: EMPTY_PAYROLL_FORM });
   const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty } } = form;
@@ -47,7 +57,7 @@ export function useAdminFinancePayrollManagementPayrollModalForm() {
   const canCalculate = Boolean(showPayrollModal && selectedStaffId && /^\d{4}-\d{2}$/.test(selectedMonth));
 
   const breakdownQuery = useQuery({
-    queryKey: ['admin-hr-payroll-breakdown', selectedStaffId, selectedMonth, ptCommissionRateBps],
+    queryKey: ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'breakdown', selectedStaffId, selectedMonth, ptCommissionRateBps),
     enabled: canCalculate,
     queryFn: async () => {
       const res = await AdminFinancePayrollManagementApi.calculatePayroll(selectedStaffId, selectedMonth, ptCommissionRateBps);
@@ -61,15 +71,8 @@ export function useAdminFinancePayrollManagementPayrollModalForm() {
 
   let calculationInfo = '';
   if (selectedStaff) {
-    const advanceMinor = selectedStaff.advanceSalary ?? 0;
-    const netMinor = Math.max(0, selectedStaff.salary - advanceMinor);
     const baseText = AdminFinancePayrollManagementFormatCurrency(selectedStaff.salary, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale);
-    const advanceText = AdminFinancePayrollManagementFormatCurrency(advanceMinor, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale);
-    const netText = AdminFinancePayrollManagementFormatCurrency(netMinor, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale);
-    calculationInfo =
-      advanceMinor > 0
-        ? t('hr.admin_hr_payroll_modal.calcWithAdvance', { base: baseText, advance: advanceText, net: netText })
-        : t('hr.admin_hr_payroll_modal.calcNoAdvance', { base: baseText });
+    calculationInfo = t('hr.admin_hr_payroll_modal.calcNoAdvance', { base: baseText });
   }
 
   // EFFECT: Resets the payroll draft when the modal opens.
@@ -86,10 +89,9 @@ export function useAdminFinancePayrollManagementPayrollModalForm() {
       return;
     }
     if (!selectedStaff) return;
+    // Do not deduct advanceSalary client-side; server handles FIFO advance recovery atomically when applyDeductions is enabled.
     const baseSalaryMajor = AdminFinancePayrollManagementFromMinorUnits(selectedStaff.salary);
-    const advanceMajor = selectedStaff.advanceSalary ? AdminFinancePayrollManagementFromMinorUnits(selectedStaff.advanceSalary) : 0;
-    const netAmountMajor = Math.max(0, baseSalaryMajor - advanceMajor);
-    setValue('amount', netAmountMajor, { shouldDirty: true });
+    setValue('amount', baseSalaryMajor, { shouldDirty: true });
   }, [applyDeductions, breakdown, selectedStaff, setValue]);
 
   const handleClose = useCallback(async () => {

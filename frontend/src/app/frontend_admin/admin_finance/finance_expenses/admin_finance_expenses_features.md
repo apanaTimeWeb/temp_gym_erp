@@ -3,7 +3,7 @@ feature: "admin_finance_expenses"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -162,3 +162,12 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
 - **Fixed sticky table z-index layering (`ExpensesTable.tsx`):** corner header `th` `z-20 -> z-10`, skeleton/body sticky `td` dropped `z-10`.
 - **Updated mocks & added regression test:** aligned `MOCK_ADMIN_EXPENSES` + `MockHandlers.ts` with uppercase category, `currency: 'INR'`, `status`, and `*Minor` totals; added `tests/components/AdminFinanceExpensesParityAndSticky.test.tsx`.
 - **Remaining honest cross-unit debt (`⚠️`):** `ADMIN_FINANCE_EXPENSES_API.summary` (`/api/v1/admin/finance/summary`) belongs to `admin-finance/finance-summary` (Unit 27); `KPIs.tsx` & `RevenueByMethod.tsx` still depend on `FINANCE_DEFAULT_CURRENCY_CODE` until `finance-summary` parity audit. Live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.
+
+### Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- Fixed **P0 live `409 Conflict` bug**: extracted `AdminFinanceExpensesStatusActions.tsx` showing Approve/Reject buttons strictly for `status === 'PENDING'` (matching backend `DECIDABLE_EXPENSE_STATUSES = Set(['PENDING'])`; `DRAFT` expenses cannot be approved/rejected directly).
+- Removed direct `@/lib/api` import from `ExpensesTable.tsx`; centralized `decideExpense()` + `expenseDecisionSchema` in `api/admin_finance_expenses_api.ts`, and added dot-only ID segment guard to `url_config.ts` `approve`/`reject` builders.
+- Fixed **P0 retry-unsafe `Idempotency-Key`** by storing UUIDv4 intent keys in `useRef<Map<string, string>>` keyed by `${expenseId}:${action}` (reused on retry, cleared on success).
+- Fixed **P0 raw `err.message` leak** by routing errors through `getSafeAdminFinanceExpensesErrorMessage()`.
+- Fixed **7-cell loading skeleton mismatch** (`ExpensesTable.tsx` now ≤ 300 lines), replaced `<IndianRupee />` in `KPIs.tsx` with `<Wallet />`, added `motion-reduce:hidden` spinner fallback, and localized all approve/reject strings into `admin_finance_expenses_{en,hi}.json`.
+- Fixed 2 pre-existing failing tests (`AdminFinanceExpensesParityAndSticky.test.tsx` missing `QueryClientProvider` + added `DRAFT` vs `PENDING` button regression; `AdminFinanceExpensesFeatureUrlContract.test.ts` updated for `approve`/`reject` builders).
+- Added accessible module-local `AdminFinanceExpensesConfirmDialog.tsx` (`role="dialog"`, `z-30`, Escape close, EN/HI keys, `motion-reduce:hidden`) gating Approve/Reject actions before mutating.

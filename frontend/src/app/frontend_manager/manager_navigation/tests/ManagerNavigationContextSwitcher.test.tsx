@@ -98,4 +98,46 @@ describe('ManagerNavigationContextSwitcher', () => {
       }),
     );
   });
+
+  it('masks 5xx error details and reuses the same Idempotency-Key across retries', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: false, message: 'Postgres ECONNREFUSED stack' }), {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: false, message: 'Postgres ECONNREFUSED stack' }), {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    mockUser = {
+      tenantId: 'g1',
+      branchId: 'b1',
+      branchName: 'Branch One',
+      availableContexts: [
+        { gymId: 'g1', gymName: 'Iron Peak', branchId: 'b1', branchName: 'Branch One', role: 'MANAGER', isPrimary: true },
+        { gymId: 'g1', gymName: 'Iron Peak', branchId: 'b2', branchName: 'Branch Two', role: 'MANAGER', isPrimary: false },
+      ],
+    };
+
+    render(<ManagerNavigationContextSwitcher />);
+    fireEvent.click(screen.getByTestId('manager-header-context-switcher'));
+    fireEvent.click(screen.getByTestId('manager-context-option-b2'));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith('CONTEXT_SWITCH_ERROR', {
+        id: 'manager-context-switch-error',
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId('manager-context-option-b2'));
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
+    const key1 = (fetchSpy.mock.calls[0]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
+    const key2 = (fetchSpy.mock.calls[1]?.[1]?.headers as Record<string, string>)['Idempotency-Key'];
+    expect(key1).toBeTruthy();
+    expect(key1).toBe(key2);
+  });
 });
