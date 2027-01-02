@@ -5,6 +5,7 @@ import { TENANT_RUNTIME_MIGRATIONS as CORE_TENANT_MIGRATIONS } from '@/core/data
 
 import { AdminAttendanceCreateAttendanceRecordsTable1766478840000 } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-migrations/1766478840000-AdminAttendance-CreateAttendanceRecordsTable';
 import { AdminAttendanceAddDashboardMetadataAndConstraints1766481300000 } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-migrations/1766481300000-AdminAttendance-AddDashboardMetadataAndConstraints';
+import { AdminAttendanceAddHalfDayStatus1766501000000 } from '@/backend-admin/admin-modules/admin-attendance/attendance-dashboard/dashboard-migrations/1766501000000-AdminAttendance-AddHalfDayStatus';
 import { AdminBillingCouponsCreateCouponsTables1766478720000 } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-migrations/1766478720000-AdminBillingCoupons-CreateCouponsTables';
 import { AdminBillingCouponsAddMetadataAndScopeColumns1766481180000 } from '@/backend-admin/admin-modules/admin-billing/billing-coupons-management/coupons-management-migrations/1766481180000-AdminBillingCoupons-AddMetadataAndScopeColumns';
 import { AdminBillingPlansCreateMembershipPlansTable1766478660000 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-migrations/1766478660000-AdminBillingPlans-CreateMembershipPlansTable';
@@ -187,4 +188,5 @@ export const TENANT_RUNTIME_MIGRATIONS = [
   TrainerAccountProfileCreateTrainerProfilesTable1766483460000,
   ManagerMembershipLifecycleAddPaidLteTotalCheck1766483520000,
   AdminFinanceExpensesAddAmountGtZeroCheck1766483580000,
+  AdminAttendanceAddHalfDayStatus1766501000000,
 ] as const;

@@ -21,7 +21,7 @@ export function computeAddGymExpiryDate(startDate: string, startType: 'TRIAL' | 
   return new Date(base.getTime() + addDuration * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 }
 
-export function validateAddGymField(field: string, values: AddGymFormStateValues, emailExistsError: string | null): string | undefined {
+export function validateAddGymField(field: string, values: AddGymFormStateValues, emailExistsError: string | null = null): string | undefined {
   switch (field) {
     case 'gymName': return validateGymName(values.gymName).isValid ? undefined : validateGymName(values.gymName).error;
     case 'tenantSlug': {

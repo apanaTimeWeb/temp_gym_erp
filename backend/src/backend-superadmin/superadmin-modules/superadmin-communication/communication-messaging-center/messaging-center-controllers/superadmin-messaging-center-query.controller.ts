@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Exposes CQRS read endpoints for Messaging Center matching FE url_config.ts 1:1 (Rules 12, 48, 83, 94, 117).
 // FLOW: JwtAuthGuard + RolesGuard(SUPERADMIN) -> QueryService -> ResponseInterceptor.
 
-import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Optional, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -13,6 +13,7 @@ import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 import { SuperadminMessagesListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-dto/superadmin-messages-list-query.dto';
 import { SuperadminMessageUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-exceptions/superadmin-messaging-center.exceptions';
 import { mapMessagesToRag } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-mappers/superadmin-messaging-center-rag.mapper';
+import { SuperadminMessagingCenterLeadsService, type PublicBookingLeadWire, type PublicContactLeadWire } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-services/superadmin-messaging-center-leads.service';
 import { SuperadminMessagingQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-services/superadmin-messaging-center-query.service';
 
 import type {
@@ -28,7 +29,34 @@ import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 @Roles(UserRole.SUPERADMIN)
 @Controller('superadmin/messaging')
 export class SuperadminMessagingQueryController {
-  constructor(private readonly queryService: SuperadminMessagingQueryService) {}
+  constructor(
+    private readonly queryService: SuperadminMessagingQueryService,
+    @Optional() private readonly leadsService?: SuperadminMessagingCenterLeadsService,
+  ) {}
+
+  /** Returns public landing demo booking requests stored in MASTER_DB.public_bookings. */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('public-bookings')
+  @ApiOperation({ summary: 'List public landing demo booking inquiries' })
+  async listPublicBookings(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('status') status?: string,
+  ): Promise<PublicBookingLeadWire[]> {
+    if (!actor) throw new SuperadminMessageUnauthenticatedException();
+    return this.leadsService ? this.leadsService.listPublicBookings(status) : [];
+  }
+
+  /** Returns public landing contact inquiries stored in MASTER_DB.public_contacts. */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('public-contacts')
+  @ApiOperation({ summary: 'List public landing contact form inquiries' })
+  async listPublicContacts(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('status') status?: string,
+  ): Promise<PublicContactLeadWire[]> {
+    if (!actor) throw new SuperadminMessageUnauthenticatedException();
+    return this.leadsService ? this.leadsService.listPublicContacts(status) : [];
+  }
 
   /** Returns filtered, paginated direct tenant messages (supports ?format=rag). */
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)

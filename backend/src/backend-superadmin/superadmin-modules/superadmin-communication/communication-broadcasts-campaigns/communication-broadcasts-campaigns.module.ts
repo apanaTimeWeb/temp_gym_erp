@@ -9,6 +9,7 @@ import { SuperadminBroadcastsDeliveryRepository } from '@/backend-superadmin/sup
 import { SuperadminBroadcastsLifecycleRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-lifecycle.repository';
 import { SuperadminBroadcastsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-read.repository';
 import { SuperadminBroadcastsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-write.repository';
+import { SuperadminBroadcastsBridgeService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-services/superadmin-broadcasts-bridge.service';
 import { SuperadminBroadcastsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-services/superadmin-broadcasts-orchestrator.service';
 import { SuperadminBroadcastsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-services/superadmin-broadcasts-query.service';
 
@@ -22,6 +23,7 @@ import { SuperadminBroadcastsQueryService } from '@/backend-superadmin/superadmi
     SuperadminBroadcastsDeliveryRepository,
     SuperadminBroadcastsQueryService,
     SuperadminBroadcastsOrchestratorService,
+    SuperadminBroadcastsBridgeService,
   ],
 })
 export class CommunicationBroadcastsCampaignsModule {}

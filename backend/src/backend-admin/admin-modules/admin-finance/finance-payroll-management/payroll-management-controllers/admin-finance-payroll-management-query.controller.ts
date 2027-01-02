@@ -10,10 +10,13 @@ import { RagResponse } from '@/core/decorators/rag-response.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
+import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+
 import { AdminPayrollsListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-query.dto';
 import { PayrollsListDataResponseDto } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-response.dto';
 import { PayrollUnauthenticatedException } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-exceptions/admin-finance-payroll-management.exceptions';
 import { mapPayrollsToRag } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-mappers/admin-finance-payroll-management-rag.mapper';
+import { AdminFinancePayrollManagementCalculationService, type PayrollCalculationBreakdown } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-services/admin-finance-payroll-management-calculation.service';
 import { AdminFinancePayrollManagementQueryService } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-services/admin-finance-payroll-management-query.service';
 
 import type {
@@ -28,7 +31,25 @@ import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 @Roles(UserRole.ADMIN)
 @Controller('admin/hr/payrolls')
 export class AdminFinancePayrollManagementQueryController {
-  constructor(private readonly queryService: AdminFinancePayrollManagementQueryService) {}
+  constructor(
+    private readonly queryService: AdminFinancePayrollManagementQueryService,
+    private readonly calcService: AdminFinancePayrollManagementCalculationService,
+    private readonly tenantContext: TenantContextService,
+  ) {}
+
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('calculate')
+  @ApiOperation({ summary: 'Preview payroll breakdown including approved leaves, open advances, and PT sessions' })
+  async calculatePayroll(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('staffId') staffId: string,
+    @Query('month') month: string,
+    @Query('ptCommissionRateBps') ptCommissionRateBps?: string,
+  ): Promise<PayrollCalculationBreakdown> {
+    if (!actor) throw new PayrollUnauthenticatedException();
+    const bps = ptCommissionRateBps ? Number(ptCommissionRateBps) : 0;
+    return this.calcService.calculateBreakdown(this.tenantContext.getGymId(), staffId, month, Number.isFinite(bps) ? bps : 0);
+  }
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<PayrollsListData>(mapPayrollsToRag)

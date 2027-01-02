@@ -18,6 +18,8 @@ export const AuthRoleRedirectUtilities = {
         return AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.MANAGER_DASHBOARD;
       case AuthRoleConstants.TRAINER:
         return AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.TRAINER_DASHBOARD;
+      case AuthRoleConstants.MEMBER:
+        return AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.MEMBER_DASHBOARD;
       default:
         return null;
     }

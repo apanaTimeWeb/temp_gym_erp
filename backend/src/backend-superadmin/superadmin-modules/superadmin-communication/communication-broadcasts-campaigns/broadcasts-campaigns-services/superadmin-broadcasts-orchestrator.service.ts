@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Coordinates durable idempotent broadcast mutations and delivery queueing inside single-DB UnitOfWork (Rules 8B, 30, 103, 113).
 // FLOW: CommandController -> IdempotencyService.executeOnce -> UnitOfWork -> Write/Delivery Repository -> ApiSuccess.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
@@ -16,6 +16,7 @@ import { mapBroadcastRowToWire } from '@/backend-superadmin/superadmin-modules/s
 import { SuperadminBroadcastsDeliveryRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-delivery.repository';
 import { SuperadminBroadcastsLifecycleRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-lifecycle.repository';
 import { SuperadminBroadcastsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-write.repository';
+import { SuperadminBroadcastsBridgeService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-services/superadmin-broadcasts-bridge.service';
 
 import type { SuperadminBroadcastCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-dto/superadmin-broadcasts-create.dto';
 import type { SuperadminBroadcastUpdateDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-dto/superadmin-broadcasts-update.dto';
@@ -36,6 +37,8 @@ type BroadcastSuccessEnvelope<T> = {
 /** Write-side CQRS orchestrator enforcing UUIDv4 idempotency and single-DB transactions. */
 @Injectable()
 export class SuperadminBroadcastsOrchestratorService {
+  private readonly logger = new Logger(SuperadminBroadcastsOrchestratorService.name);
+
   constructor(
     private readonly masterDb: MasterDataSourceProvider,
     private readonly unitOfWork: UnitOfWorkService,
@@ -43,6 +46,7 @@ export class SuperadminBroadcastsOrchestratorService {
     private readonly writeRepo: SuperadminBroadcastsWriteRepository,
     private readonly lifecycleRepo: SuperadminBroadcastsLifecycleRepository,
     private readonly deliveryRepo: SuperadminBroadcastsDeliveryRepository,
+    @Optional() private readonly bridge?: SuperadminBroadcastsBridgeService,
   ) {}
 
   /** Creates a platform broadcast campaign idempotently (201 Created). */
@@ -167,9 +171,28 @@ export class SuperadminBroadcastsOrchestratorService {
         payload: { broadcastId, recipientId },
       },
       async () => {
-        const result = await this.unitOfWork.execute(ds, (s) =>
-          this.deliveryRepo.queueDelivery(s.manager, broadcastId, recipientId, meta),
-        );
+        const result = await this.unitOfWork.execute(ds, async (s) => {
+          const out = await this.deliveryRepo.queueDelivery(s.manager, broadcastId, recipientId, meta);
+          if (this.bridge) {
+            const bridge = this.bridge;
+            s.onAfterCommit(() => {
+              void bridge
+                .publishBroadcastToTenant({
+                  broadcastId,
+                  gymId: recipientId,
+                  title: out.broadcast.title,
+                  body: out.broadcast.body,
+                  actorId,
+                })
+                .catch((err: unknown) => {
+                  this.logger.warn(
+                    `Broadcast bridge delivery failed broadcastId=${broadcastId} gymId=${recipientId} err=${err instanceof Error ? err.name : 'unknown'}`,
+                  );
+                });
+            });
+          }
+          return out;
+        });
         const mapped = mapDeliveryResultToWire(result.broadcast, result.delivery);
         const message = result.alreadyQueued
           ? 'Broadcast delivery already queued for this recipient.'

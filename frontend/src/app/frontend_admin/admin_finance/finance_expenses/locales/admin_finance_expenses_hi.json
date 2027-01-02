@@ -224,6 +224,21 @@
       "selectOption": "एक विकल्प चुनें",
       "searchPlaceholder": "विकल्प खोजें...",
       "noResults": "कोई मिलता हुआ विकल्प नहीं मिला।"
+    },
+    "expensesTable": {
+      "actions": "कार्रवाई",
+      "approve": "स्वीकृत करें",
+      "reject": "अस्वीकृत करें",
+      "approveAria": "खर्च स्वीकृत करें",
+      "rejectAria": "खर्च अस्वीकृत करें",
+      "approvedToast": "खर्च स्वीकृत किया गया।",
+      "rejectedToast": "खर्च अस्वीकृत किया गया।",
+      "submitError": "खर्च की स्थिति अपडेट नहीं हो सकी।",
+      "confirmApproveTitle": "खर्च स्वीकृति की पुष्टि करें",
+      "confirmRejectTitle": "खर्च अस्वीकृति की पुष्टि करें",
+      "confirmApproveBody": "स्वीकृति से संतुलित परिचालन खर्च लेज़र प्रविष्टि दर्ज होगी। आगे बढ़ें?",
+      "confirmRejectBody": "इससे यह लंबित खर्च अस्वीकृत चिह्नित हो जाएगा। आगे बढ़ें?",
+      "cancel": "रद्द करें"
     }
   }
 }

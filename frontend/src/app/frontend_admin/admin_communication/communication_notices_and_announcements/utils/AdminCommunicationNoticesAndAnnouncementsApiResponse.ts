@@ -48,7 +48,9 @@ export async function adminAnnouncementsManagementApiFetch<T>(
   endpoint: string,
   options?: RequestInit & { dataSchema?: z.ZodType<T> },
 ): Promise<AdminCommunicationNoticesAndAnnouncementsApiSuccess<T>> {
-  const response = await apiFetch<T>(endpoint, options) as ApiResponse<T>;
+  const { dataSchema, ...transportOptions } = options ?? {};
+  // Parse dataSchema exactly once here so schemas with .transform() (e.g. nullable ISO -> '') are not re-validated on transformed output.
+  const response = await apiFetch<T>(endpoint, transportOptions) as ApiResponse<T>;
   if (!response || typeof response !== 'object' || typeof response.success !== 'boolean') {
     throw new AdminCommunicationNoticesAndAnnouncementsApiResponseError({ success: false, message: 'The server returned an invalid API response envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope' });
   }
@@ -74,8 +76,8 @@ export async function adminAnnouncementsManagementApiFetch<T>(
   if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || typeof response.requestId !== 'string' || !response.requestId.trim()) {
     throw new AdminCommunicationNoticesAndAnnouncementsApiResponseError({ success: false, message: 'The server response does not satisfy the required success envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope' });
   }
-  if (options?.dataSchema) {
-    const parsed = options.dataSchema.safeParse(response.data);
+  if (dataSchema) {
+    const parsed = dataSchema.safeParse(response.data);
     if (!parsed.success) {
       throw new AdminCommunicationNoticesAndAnnouncementsApiResponseError({ success: false, message: 'The server response payload failed runtime schema validation.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: response.requestId });
     }

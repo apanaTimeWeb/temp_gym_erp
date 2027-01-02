@@ -27,35 +27,23 @@ export function useAdminFinancePayrollManagementPayrollMutations(
   const clearIntentKey = useCallback((intentId: string) => clearAdminIdempotencyKey(idempotencyKeysRef.current, intentId), []);
   const queryClient = useQueryClient();
   const invalidateFinancePayroll = useCallback(() => queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS.key() }), [queryClient]);
-  const createPayrollMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.createPayroll(payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-create-error') });
+  const createPayrollMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Payroll> & { applyDeductions?: boolean; ptCommissionRateBps?: number }; idempotencyKey: string }) => AdminFinancePayrollManagementApi.createPayroll(payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-create-error') });
   const updatePayrollMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updatePayroll(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-update-error') });
-  const updateStaffMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Staff>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updateStaff(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-staff-update-error') });
+  const reversePayrollMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: { reason: string; amountMinor?: number }; idempotencyKey: string }) => AdminFinancePayrollManagementApi.reversePayroll(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-reverse-error') });
 
-  const savePayroll = useCallback(async (data: Partial<Payroll> & { amount?: string | number; paidAmount?: string | number }) => {
+  const savePayroll = useCallback(async (data: Partial<Payroll> & { amount?: string | number; paidAmount?: string | number; applyDeductions?: boolean; ptCommissionRateBps?: number }) => {
     const staffMember = staff.find((member) => String(member.id) === String(data.staffId));
     const amountMajor = Number(data.amount ?? 0);
     const paidAmountMajor = Number(data.paidAmount ?? 0);
     const amount = AdminFinancePayrollManagementToMinorUnits(amountMajor);
     const paidAmount = AdminFinancePayrollManagementToMinorUnits(paidAmountMajor);
-    const intentId = `create-payroll:${String(data.staffId)}:${String(data.month ?? '')}:${amount}:${paidAmount}`;
+    const useServerDeductions = Boolean(data.applyDeductions);
+    const intentId = `create-payroll:${String(data.staffId)}:${String(data.month ?? '')}:${amount}:${paidAmount}:${useServerDeductions}:${data.ptCommissionRateBps ?? 0}`;
     const confirmed = await confirm({ title: t('hr.AdminHrMutations.auto_disburseTitle'), message: t('hr.AdminHrMutations.auto_disburseMessage', { amount: String(amountMajor), staffName: staffMember?.name ?? data.staffId ?? '' }), confirmText: t('hr.AdminHrMutations.auto_disburseConfirm'), type: 'warning' });
     if (!confirmed) { clearIntentKey(intentId); return false; }
-    const deduction = staffMember?.advanceSalary && staffMember.advanceSalary > 0
-      ? Math.min(staffMember.salary || 0, staffMember.advanceSalary)
-      : 0;
-    const deductionIntentId = staffMember ? `payroll-advance-deduction:${staffMember.id}:${String(data.month ?? '')}` : '';
-    let advanceDeducted = false;
     try {
-      if (staffMember && deduction > 0) {
-        await updateStaffMutation.mutateAsync({
-          id: staffMember.id,
-          payload: { advanceSalary: staffMember.advanceSalary! - deduction },
-          idempotencyKey: getIntentKey(deductionIntentId),
-        });
-        advanceDeducted = true;
-      }
-      // Send only BE CreatePayrollDto allowlisted fields (server derives pendingMinor, status, paidAt, staff).
-      const createPayload: Partial<Payroll> = {
+      // Send only BE CreatePayrollDto allowlisted fields; advance recovery is strictly server-owned and atomic (UpdateStaffDto forbids advanceSalary).
+      const createPayload: Partial<Payroll> & { applyDeductions?: boolean; ptCommissionRateBps?: number } = {
         ...(data.staffId !== undefined ? { staffId: data.staffId } : {}),
         ...(data.month !== undefined ? { month: data.month } : {}),
         amount,
@@ -64,33 +52,20 @@ export function useAdminFinancePayrollManagementPayrollMutations(
         ...(data.paymentMode !== undefined ? { paymentMode: data.paymentMode } : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
         ...(data.referenceCode !== undefined ? { referenceCode: data.referenceCode } : {}),
+        ...(useServerDeductions ? { applyDeductions: true, ptCommissionRateBps: Math.max(0, Math.min(10000, Math.round(data.ptCommissionRateBps ?? 0))) } : {}),
       };
       const response = await createPayrollMutation.mutateAsync({
         payload: createPayload,
         idempotencyKey: getIntentKey(intentId),
       });
       clearIntentKey(intentId);
-      if (deductionIntentId) clearIntentKey(deductionIntentId);
       showToast(response.message, 'success', 'hr-payroll-create-success');
       setShowPayrollModal(false);
     } catch (error) {
-      // Compensate the advance deduction when payroll creation fails. If compensation also fails,
-      // invalidate HR queries so the UI re-reads authoritative server state rather than implying rollback.
-      if (advanceDeducted && staffMember) {
-        try {
-          await updateStaffMutation.mutateAsync({
-            id: staffMember.id,
-            payload: { advanceSalary: staffMember.advanceSalary ?? 0 },
-            idempotencyKey: getIntentKey(`payroll-advance-rollback:${staffMember.id}:${String(data.month ?? '')}`),
-          });
-        } catch {
-          showToast(t('hr.AdminHrMutations.advanceRollbackFailed'), 'error', 'hr-payroll-advance-rollback-failed');
-        }
-      }
       void invalidateFinancePayroll();
       throw error;
     }
-  }, [clearIntentKey, confirm, createPayrollMutation, getIntentKey, invalidateFinancePayroll, setShowPayrollModal, showToast, staff, t, updateStaffMutation]);
+  }, [clearIntentKey, confirm, createPayrollMutation, getIntentKey, invalidateFinancePayroll, setShowPayrollModal, showToast, staff, t]);
 
   const markPayrollPaid = useCallback(async (id: string, amount: number) => {
     const payroll = payrolls.find((item) => String(item.id) === String(id));
@@ -110,14 +85,33 @@ export function useAdminFinancePayrollManagementPayrollMutations(
     // Send only BE UpdatePayrollDto allowlisted fields (server derives pendingMinor, status, paidAt under FOR UPDATE lock).
     const paidAmount = payroll.paidAmount + amountMinor;
     const response = await updatePayrollMutation.mutateAsync({ id, payload: { paidAmount }, idempotencyKey: getIntentKey(intentId) });
-    idempotencyKeysRef.current.delete(intentId);
+    clearIntentKey(intentId);
     showToast(response.message, 'success', 'hr-payroll-payment-success');
   }, [clearIntentKey, confirm, getIntentKey, payrolls, showToast, updatePayrollMutation, t]);
 
 
+  const reversePayroll = useCallback(async (id: string, reason: string, amountMajor?: number) => {
+    const payroll = payrolls.find((item) => String(item.id) === String(id));
+    if (!payroll || payroll.paidAmount <= 0) return false;
+    const cleanReason = reason.trim();
+    if (cleanReason.length < 3) return false;
+    const amountMinor = amountMajor !== undefined ? AdminFinancePayrollManagementToMinorUnits(amountMajor) : undefined;
+    if (amountMinor !== undefined && (amountMinor <= 0 || amountMinor > payroll.paidAmount)) return false;
+    const intentId = `payroll-reverse:${id}:${amountMinor ?? 'full'}:${cleanReason}`;
+    const response = await reversePayrollMutation.mutateAsync({
+      id,
+      payload: { reason: cleanReason, ...(amountMinor !== undefined ? { amountMinor } : {}) },
+      idempotencyKey: getIntentKey(intentId),
+    });
+    clearIntentKey(intentId);
+    showToast(response.message, 'success', 'hr-payroll-reverse-success');
+    return true;
+  }, [clearIntentKey, getIntentKey, payrolls, reversePayrollMutation, showToast]);
+
   return {
     savePayroll,
     markPayrollPaid,
-    isPending: createPayrollMutation.isPending || updatePayrollMutation.isPending || updateStaffMutation.isPending,
+    reversePayroll,
+    isPending: createPayrollMutation.isPending || updatePayrollMutation.isPending || reversePayrollMutation.isPending,
   };
 }

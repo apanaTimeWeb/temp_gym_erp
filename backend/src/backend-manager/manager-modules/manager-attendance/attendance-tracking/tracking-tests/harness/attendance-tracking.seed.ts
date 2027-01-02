@@ -27,7 +27,7 @@ export function buildSeededAttendanceRow(overrides: Partial<RawAttendanceRow> = 
 export function buildSeededLockedRow(overrides: Partial<LockedAttendanceRow> = {}): LockedAttendanceRow {
   return {
     id: HARNESS_RECORD_ID, branch_id: HARNESS_BRANCH_ID, subject_type: 'MEMBER',
-    subject_id: HARNESS_MEMBER_ID, status: 'PRESENT',
+    subject_id: HARNESS_MEMBER_ID, attendance_date: '2026-12-26', status: 'PRESENT',
     check_in_at: '2026-12-26T03:30:00.000Z', check_out_at: null,
     ...overrides,
   };

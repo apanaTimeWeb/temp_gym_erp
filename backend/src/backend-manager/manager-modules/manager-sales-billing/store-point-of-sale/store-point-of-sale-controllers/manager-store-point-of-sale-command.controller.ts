@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command HTTP controller owning POST /api/v1/manager/store/orders (Rules 9, 44, 48, 83, 103).
 // FLOW: JwtAuthGuard + RolesGuard(MANAGER) -> CommandController -> Orchestrator -> ApiSuccess<StorePosOrderWire>.
 
-import { Body, Controller, Headers, HttpStatus, Post, Res } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -12,8 +12,15 @@ import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
 import { StorePosOrderResponseDto } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-dto/manager-store-point-of-sale-response.dto';
-import { CreateStorePosOrderDto } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-dto/manager-store-point-of-sale-write.dto';
+import {
+  CreateStorePosOrderDto,
+  ValidateStorePosCouponDto,
+} from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-dto/manager-store-point-of-sale-write.dto';
 import { StorePosUnauthenticatedException } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-exceptions/manager-store-point-of-sale.exceptions';
+import {
+  ManagerStorePointOfSaleLedgerCouponService,
+  type ValidatedCouponResult,
+} from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-services/manager-store-point-of-sale-ledger-coupon.service';
 import { ManagerStorePointOfSaleOrchestratorService } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-services/manager-store-point-of-sale-orchestrator.service';
 
 import type { StorePosOrderWire } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-types/manager-store-point-of-sale.types';
@@ -26,7 +33,24 @@ import type { Response } from 'express';
 @Roles(UserRole.MANAGER)
 @Controller('manager/store')
 export class ManagerStorePointOfSaleCommandController {
-  constructor(private readonly orchestrator: ManagerStorePointOfSaleOrchestratorService) {}
+  constructor(
+    private readonly orchestrator: ManagerStorePointOfSaleOrchestratorService,
+    private readonly ledgerCoupon: ManagerStorePointOfSaleLedgerCouponService,
+  ) {}
+
+  /** Server-side 4-predicate coupon validation for POS checkout UI (re-verified under FOR UPDATE on submit). */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @HttpCode(HttpStatus.OK)
+  @Post('validate-coupon')
+  @ApiOperation({ summary: 'Validate a promo coupon against live TENANT_DB.coupons (4-predicate guard)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Coupon validated with exact minor-unit discount.' })
+  async validateCoupon(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Body() dto: ValidateStorePosCouponDto,
+  ): Promise<ValidatedCouponResult> {
+    if (!actor) throw new StorePosUnauthenticatedException();
+    return this.ledgerCoupon.validateCoupon(dto.code, dto.subtotalMinor);
+  }
 
   /** Places an atomic branch POS order (server-side pricing, stock decrement, outbox event, audit log). */
   @Idempotent()

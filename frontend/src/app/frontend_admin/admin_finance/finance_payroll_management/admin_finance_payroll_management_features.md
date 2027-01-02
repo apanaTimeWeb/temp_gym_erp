@@ -3,7 +3,7 @@ feature: "admin_finance_payroll_management"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -36,11 +36,13 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `staffBase` — `/admin/hr/staff` (read-only staff context used by Finance payroll).
-- `staffUpdate` — `/admin/hr/staff/${id}` (source-verified compensation/advance deduction update used by payroll).
-- `payrollsBase` — `/admin/hr/payrolls`.
-- `payrollUpdate` — `/admin/hr/payrolls/${id}`.
-- `summary` — `/admin/hr/summary`.
+- `staffBase` — `/api/v1/admin/hr/staff` (read-only staff context used by Finance payroll; cross-domain ownership exception pending backend 1:1 owner endpoint).
+- `staffUpdate` — `/api/v1/admin/hr/staff/${id}` (declared in `url_config.ts` only; **no longer called** for advance deductions — backend `UpdateStaffDto` forbids `advanceSalary` and handles FIFO advance recovery atomically on `POST /api/v1/admin/hr/payrolls`).
+- `payrollsBase` — `/api/v1/admin/hr/payrolls`.
+- `payrollCalculate` — `/api/v1/admin/hr/payrolls/calculate` (live breakdown including `openAdvances`, approved leaves, and per-month completed PT coaching sessions).
+- `payrollUpdate` — `/api/v1/admin/hr/payrolls/${id}`.
+- `payrollReverse` — `/api/v1/admin/hr/payrolls/${id}/reverse` (atomic compensating reversal; restores recovered advances on full reversal).
+- `summary` — `/api/v1/admin/hr/summary` (cross-domain ownership note pending backend 1:1 owner endpoint).
 - `config/admin_finance_payroll_management.url_config.ts` exports strictly `ADMIN_FINANCE_PAYROLL_ROUTES` and `ADMIN_FINANCE_PAYROLL_API`.
 
 The API client exposes only operations consumed by this Finance leaf with runtime Zod validation in `AdminFinancePayrollManagementApiResponse.ts`.
@@ -198,3 +200,12 @@ Mock-only guard rejects invalid financial mutation amounts before modifying in-m
 - Fixed sticky table z-index (`PayrollTable.tsx`: corner `th z-20→z-10`, skeleton & body `td` dropped `z-10`) and `ConfirmModal.tsx` (`z-50→z-30`).
 - Added `currency: 'INR'` to payroll mock fixtures/handlers and made MSW `status`/`month`/`branchId` filters case-insensitive.
 - Added `tests/components/AdminFinancePayrollParityAndSticky.test.tsx` and updated `tests/hooks/useAdminFinancePayrollManagementPayrollMutations.test.ts`.
+
+### Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- Removed forbidden client-side `advanceSalary` PATCH (`updateStaffMutation`) from `hooks/useAdminFinancePayrollManagementPayrollMutations.ts` (backend `UpdateStaffDto` explicitly forbids `advanceSalary` under `forbidNonWhitelisted: true`). Advance recovery is strictly server-owned and atomic via `POST /api/v1/admin/hr/payrolls` (`applyDeductions: true` FIFO recovery).
+- Updated `hooks/useAdminFinancePayrollManagementPayrollModalForm.ts` to scope `breakdownQuery` with `ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'breakdown', ...)` and stop subtracting `advanceSalary` client-side when `applyDeductions` is unchecked.
+- Added optional `openAdvances: Array<{ id, amountMinor }>` to `payrollCalculationBreakdownSchema` in `api/admin_finance_payroll_management_api.ts` for 1:1 parity with backend `calculateBreakdown`.
+- Replaced hardcoded `<IndianRupee />` input adornment with explicit `{currencyCode}` / `{currency}` code badges in `PaymentModal` and `ReverseModal`; kept `PaymentModal` submit button clickable on invalid/empty input (disabled only while `isSubmitting`).
+- Added `useAdminFinancePayrollManagementUnsavedChangesGuard(isDirty)`, `aria-invalid`/`aria-describedby`, first-invalid-field focus, and `motion-reduce:hidden` spinner fallback to `ReverseModal`.
+- Fixed missing `ReverseModal` mock in `tests/AdminFinancePayrollManagementMain.test.tsx` (eliminated swallowed `No QueryClient set` stderr error) and added regression tests for `openAdvances` parity and zero forbidden `advanceSalary` PATCH calls.
+- Verified: `VITEST_AFTER_EXIT=0` (25/25 files, 73/73 tests), `ESLINT_FE_EXIT=0`, `FE_TYPECHECK_EXIT=0`. Open items: cross-domain `/api/v1/admin/hr/*` ownership (`06`), 67 small exec files (`11`), live Redis/browser checks (`22/23/30/32` `DEFERRED_TO_HOST_RUNTIME`).

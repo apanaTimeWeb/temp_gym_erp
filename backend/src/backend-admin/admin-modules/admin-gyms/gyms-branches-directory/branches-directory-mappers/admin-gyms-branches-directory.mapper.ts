@@ -54,6 +54,8 @@ export class AdminGymsBranchesDirectoryMapper {
       branchCode: row.code,
       gstNumber: row.gst_number,
       address: row.address,
+      city: row.city,
+      state: row.state,
       location: buildLocation(row.city, row.state, row.address),
       contactPhone: row.phone,
       contactEmail: row.email,
@@ -91,7 +93,11 @@ export class AdminGymsBranchesDirectoryMapper {
       branchCode: domain.branchCode,
       ...(domain.gstNumber ? { gstNumber: domain.gstNumber } : {}),
       ...(domain.address ? { address: domain.address } : {}),
+      ...(domain.city ? { city: domain.city } : {}),
+      ...(domain.state ? { state: domain.state } : {}),
       location: domain.location,
+      timezone: domain.timezone,
+      isPrimary: domain.isPrimary,
       ...(domain.contactPhone
         ? { contactPhone: maskContactPii ? maskPhone(domain.contactPhone) : domain.contactPhone }
         : {}),

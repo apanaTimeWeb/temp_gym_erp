@@ -41,6 +41,7 @@ import {
   PayrollPaymentMode,
   PayrollStatus,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-repositories/payroll.entity';
+import { AdminFinancePayrollManagementCalculationService } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-services/admin-finance-payroll-management-calculation.service';
 import {
   FIXTURE_ADMIN_USER_ID,
   FIXTURE_BRANCH_ID,
@@ -209,5 +210,84 @@ describe('AdminFinancePayrollManagement Controllers & Services', () => {
       paidAmount: 300000,
     });
     expect((await validate(extraUpdate, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
+  });
+
+  it('reverses paid payroll (partial/full) with balanced SALARY_REVERSED journal and rejects invalid reversals', async () => {
+    const h = await createFinancePayrollHarness();
+    h.writeRepo.lockActiveById.mockResolvedValueOnce({
+      id: FIXTURE_PAYROLL_ID, staffId: FIXTURE_STAFF_ID, branchId: FIXTURE_BRANCH_ID, periodMonth: '2026-12',
+      totalMinor: 1000000, paidMinor: 1000000, pendingMinor: 0, currency: 'INR',
+      status: PayrollStatus.PAID, paidAt: new Date(), paymentMode: PayrollPaymentMode.BANK_TRANSFER, notes: null, referenceCode: null,
+    });
+    h.readRepo.findById.mockResolvedValueOnce({ ...MOCK_RAW_PAYROLL_ROW, total_minor: 1000000, paid_minor: 600000, pending_minor: 400000, status: PayrollStatus.PARTIAL });
+
+    const reversed = await h.commandController.reversePayroll(
+      ACTOR,
+      FIXTURE_PAYROLL_ID,
+      { reason: 'Overpayment adjustment', amountMinor: 400000 },
+      FIXTURE_IDEMPOTENCY_KEY,
+      undefined,
+      makeRes(),
+    );
+    expect(reversed.data.paidMinor).toBe(600000);
+    expect(reversed.data.status).toBe(PayrollStatus.PARTIAL);
+    expect(h.writeRepo.postBalancedJournal).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ entryType: 'SALARY_REVERSED', amountMinor: 400000, debitCode: 'CASH_BANK', creditCode: 'STAFF_PAYABLE' }),
+    );
+    expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ eventName: PAYROLL_EVENTS.REVERSED }),
+    );
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce({
+      id: FIXTURE_PAYROLL_ID, staffId: FIXTURE_STAFF_ID, branchId: FIXTURE_BRANCH_ID, periodMonth: '2026-12',
+      totalMinor: 1000000, paidMinor: 0, pendingMinor: 1000000, currency: 'INR',
+      status: PayrollStatus.PENDING, paidAt: null, paymentMode: null, notes: null, referenceCode: null,
+    });
+    await expect(
+      h.commandController.reversePayroll(ACTOR, FIXTURE_PAYROLL_ID, { reason: 'Nothing paid' }, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes()),
+    ).rejects.toThrow();
+  });
+
+  it('computes per-month PT commission from coaching_sessions and selects FIFO full-advance recovery', async () => {
+    const seenSql: string[] = [];
+    const manager = {
+      query: jest.fn(async (sql: string) => {
+        seenSql.push(sql);
+        if (sql.includes('FROM "staff"')) return [{ salary_minor: 500000, currency: 'INR' }];
+        if (sql.includes('FROM "trainer_leave_requests"')) return [];
+        if (sql.includes('FROM "salary_advances"')) {
+          return [
+            { id: 'adv-1', amount_minor: 200000 },
+            { id: 'adv-2', amount_minor: 400000 },
+          ];
+        }
+        if (sql.includes('FROM "coaching_sessions"')) {
+          return [{ session_count: 2, total_sessions: 10, price_minor: 1000000 }];
+        }
+        return [];
+      }),
+    };
+    const calc = new AdminFinancePayrollManagementCalculationService({
+      getCurrentTenantDataSource: async () => manager,
+    } as never);
+    const breakdown = await calc.calculateBreakdown(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      FIXTURE_STAFF_ID,
+      '2026-12',
+      1000,
+      manager as never,
+    );
+    expect(seenSql.some((s) => s.includes('FROM "coaching_sessions"') && s.includes("'COMPLETED'"))).toBe(true);
+    expect(breakdown.advanceDeductionMinor).toBe(200000);
+    expect(breakdown.openAdvances).toEqual([
+      { id: 'adv-1', amountMinor: 200000 },
+      { id: 'adv-2', amountMinor: 400000 },
+    ]);
+    expect(breakdown.completedPtSessions).toBe(2);
+    expect(breakdown.completedPtValueMinor).toBe(200000);
+    expect(breakdown.ptCommissionMinor).toBe(20000);
+    expect(breakdown.netPayableMinor).toBe(320000);
   });
 });

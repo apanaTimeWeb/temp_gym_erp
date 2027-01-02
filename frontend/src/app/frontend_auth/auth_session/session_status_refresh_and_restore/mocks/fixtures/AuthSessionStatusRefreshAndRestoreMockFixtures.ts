@@ -14,5 +14,6 @@ export const AuthMockFixtures = {
     [AuthRoleConstants.ADMIN]: { password: 'demo123', user: AuthMockPublicFixtures.USERS[AuthRoleConstants.ADMIN] },
     [AuthRoleConstants.MANAGER]: { password: 'demo123', user: AuthMockPublicFixtures.USERS[AuthRoleConstants.MANAGER] },
     [AuthRoleConstants.TRAINER]: { password: 'demo123', user: AuthMockPublicFixtures.USERS[AuthRoleConstants.TRAINER] },
+    [AuthRoleConstants.MEMBER]: { password: 'demo123', user: AuthMockPublicFixtures.USERS[AuthRoleConstants.MEMBER] },
   } satisfies Record<AuthRole, AuthMockDemoEntry>,
 } as const;

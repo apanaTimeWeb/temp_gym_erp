@@ -3,7 +3,7 @@ feature: "branches_directory"
 owner_role: "admin"
 module_version: 24
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -287,3 +287,12 @@ The existing ADMIN_BRANCHES_DETAIL_URL dynamic URL builder refuses empty, whites
 - Fixed per-item currency formatting in `AdminGymsBranchesDirectoryDetailContent.tsx` (`item.currency ?? branch.currency ?? DEFAULT_BRANCH_CURRENCY_CODE`) for revenue and expense drawer rows.
 - Added `currency: 'INR'` to `MOCK_BRANCHES` in `AdminGymsBranchesDirectoryMockFixtures.ts`.
 - Added `tests/components/AdminGymsBranchesDirectoryParity.test.tsx`.
+
+### Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **Equipment Panel & URL Config repairs (5 files):**
+  - `config/admin_gyms_branches_directory.url_config.ts`: added `equipment` and fail-closed dot-segment-guarded `equipmentById(id)`.
+  - `api/admin_gyms_branches_directory_equipment.api.ts`: switched to `adminBranchesDirectoryApiFetch`, removed hardcoded URLs, added `fetchEquipmentBranchOptions()`.
+  - `components/equipment/AdminGymsBranchesDirectoryEquipmentPanel.tsx`: removed direct `@/lib/api` import from JSX; scoped query keys & invalidations via `usePermissions()` + `ADMIN_BRANCHES_QUERY_KEYS.scopedKey`; replaced 3 raw `err.message` toasts with `getSafeBranchesDirectoryErrorMessage`; fixed **fail-open delete** (`if (!confirmCtx) return;`); added `scope="col"` on 6 `<th>`, `min-h-11` status select, `focus-visible:ring-2`, `aria-invalid`/`aria-describedby`.
+  - `components/feedback/AdminGymsBranchesDirectoryBackendMessage.ts`: routed through `getSafeBranchesDirectoryErrorMessage` (zero raw `error.message` leak).
+  - `tests/components/AdminGymsBranchesDirectoryEquipmentPanel.test.tsx`: regression test for tenant-scoped keys, 500 error masking, fail-closed delete, and dot-segment guard on `equipmentById`.
+- **Count & Open Gaps:** `45` counted `.ts`/`.tsx` exec files; `ConfirmContext` import from `admin_navigation`, live Redis (`127.0.0.1:6379` down), browser/Playwright/EN↔HI visual checks remain `DEFERRED_TO_HOST_RUNTIME`.

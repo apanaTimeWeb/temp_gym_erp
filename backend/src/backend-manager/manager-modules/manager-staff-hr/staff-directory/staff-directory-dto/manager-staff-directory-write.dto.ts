@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
@@ -33,6 +33,8 @@ class StaffMutableFieldsDto {
   @ApiPropertyOptional({ enum: STAFF_DIR_SALARY_TYPES }) @IsOptional() @IsIn(STAFF_DIR_SALARY_TYPES) salaryType?: string;
   @ApiPropertyOptional({ enum: STAFF_DIR_PAYMENT_CYCLES }) @IsOptional() @IsIn(STAFF_DIR_PAYMENT_CYCLES) paymentCycle?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) joinDate?: string;
+  @ApiPropertyOptional({ description: 'Optional temporary password to provision or reset Manager/Trainer login (never stored in TENANT_DB.staff).' })
+  @IsOptional() @ValidateIf((_, v) => v !== undefined && v !== null && v !== '') @IsString() @MinLength(8) @MaxLength(128) temporaryPassword?: string;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(32) aadhaar?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(32) panNumber?: string;

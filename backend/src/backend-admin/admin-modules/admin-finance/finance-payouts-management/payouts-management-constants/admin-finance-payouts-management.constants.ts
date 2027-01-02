@@ -56,6 +56,7 @@ export const PAYOUTS_LIMITS = {
 export const PAYOUTS_CACHE_CONFIG = {
   NAMESPACE: 'admin-finance-payouts',
   TTL_SECONDS: 45,
+  VERSION_TTL_SECONDS: 86_400,
 } as const;
 
 export const PAYOUTS_PATTERNS = {

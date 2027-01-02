@@ -48,6 +48,7 @@ export enum StaffAttendanceStatus {
   PRESENT = 'PRESENT',
   LATE = 'LATE',
   ON_LEAVE = 'ON_LEAVE',
+  HALF_DAY = 'HALF_DAY',
 }
 
 /** Staff attendance status filter including ALL sentinel. */
@@ -56,6 +57,7 @@ export enum StaffStatusFilter {
   PRESENT = 'PRESENT',
   LATE = 'LATE',
   ON_LEAVE = 'ON_LEAVE',
+  HALF_DAY = 'HALF_DAY',
 }
 
 export const ATTENDANCE_LIMITS = {

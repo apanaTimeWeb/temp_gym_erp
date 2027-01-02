@@ -5,7 +5,15 @@
       "notFound": "Branch was not found.",
       "invalidId": "Branch identifier must be a valid UUID.",
       "invalidDateRange": "A valid startDate and endDate (YYYY-MM-DD, startDate <= endDate) are required for custom range.",
-      "queryFailed": "Failed to load branch directory data."
+      "invalidTimeRange": "Opening time and closing time cannot be identical.",
+      "invalidTimezone": "Invalid IANA timezone identifier.",
+      "duplicateCode": "A branch with this code already exists in this gym.",
+      "quotaExceeded": "Branch limit reached for your current subscription plan. Upgrade your plan to add or reactivate a branch.",
+      "lastActiveBranch": "Cannot deactivate the last active branch of the gym.",
+      "invalidStatusTransition": "Branch is already in the requested status.",
+      "emptyUpdate": "At least one mutable branch field must be provided.",
+      "queryFailed": "Failed to load branch directory data.",
+      "mutationFailed": "Failed to save branch changes."
     }
   }
 }

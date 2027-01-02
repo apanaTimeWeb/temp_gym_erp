@@ -71,6 +71,20 @@
       "auto_60628c6169": "Recording...",
       "validation_amount": "Enter a valid positive payment amount."
     },
+    "admin_hr_reverse_modal": {
+      "action": "Reverse",
+      "title": "Reverse Payroll Payment",
+      "paidLabel": "Currently Paid:",
+      "amountLabel": "Reversal Amount",
+      "reverseFull": "Reverse Full",
+      "reasonLabel": "Reason *",
+      "reasonPlaceholder": "e.g. Overpayment correction or bounced bank transfer...",
+      "confirm": "Confirm Reversal",
+      "submitting": "Reversing...",
+      "validationAmount": "Enter a positive amount up to the currently paid balance.",
+      "validationReason": "Please enter a reversal reason (at least 3 characters).",
+      "reverseAria": "Reverse payroll payment for {name}"
+    },
     "admin_hr_payroll_modal": {
       "text_998b7ddeda": "Disburse Payroll",
       "text_261fa12181": "Staff Member",
@@ -84,7 +98,15 @@
       "auto_a44beb691d": "Saving...",
       "auto_0b653ad05a": "Amount is automatically set to the staff's base salary.",
       "calcWithAdvance": "Base Salary: {base} | Advance Deducted: -{advance} | Net Payable: {net}",
-      "calcNoAdvance": "Base Salary: {base} (No advance deductions)"
+      "calcNoAdvance": "Base Salary: {base} (No advance deductions)",
+      "applyAdjustments": "Apply Leave / Advance / PT adjustments",
+      "ptCommissionPct": "PT Comm. %",
+      "breakdownError": "Unable to load live payroll breakdown.",
+      "breakdownBase": "Base Salary",
+      "breakdownLeaves": "Approved Leaves ({days}d)",
+      "breakdownAdvances": "Open Salary Advances ({count})",
+      "breakdownPt": "PT Commission ({sessions} sessions)",
+      "breakdownNet": "Net Payable"
     },
     "admin_hr_payroll_table": {
       "text_c3cd636a58": "Actions",

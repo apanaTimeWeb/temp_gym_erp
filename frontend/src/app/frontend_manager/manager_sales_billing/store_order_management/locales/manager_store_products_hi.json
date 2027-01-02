@@ -112,6 +112,18 @@
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
     "BOUNDARY_TITLE": "यह अनुभाग अस्थायी रूप से अनुपलब्ध है",
     "BOUNDARY_MESSAGE": "ऑर्डर दृश्य में एक अप्रत्याशित त्रुटि आई। पुनः प्रयास करने के लिए रीलोड करें।",
-    "BOUNDARY_RETRY": "अनुभाग पुनः लोड करें"
+    "BOUNDARY_RETRY": "अनुभाग पुनः लोड करें",
+    "LIFECYCLE_CANCEL_TITLE": "ऑर्डर रद्द करें और स्टॉक वापस जोड़ें",
+    "LIFECYCLE_RETURN_TITLE": "ऑर्डर वापसी, रिफंड और रीस्टॉक",
+    "LIFECYCLE_CLOSE_ARIA": "संवाद बंद करें",
+    "LIFECYCLE_DESC": "ऑर्डर {orderNumber} के सभी आइटम वापस स्टॉक में जोड़े जाएँगे और रिवर्सिंग डबल-एंट्री लेज़र जर्नल दर्ज होगा।",
+    "LIFECYCLE_REASON_LABEL": "कारण",
+    "LIFECYCLE_REASON_PLACEHOLDER": "कारण दर्ज करें (कम से कम 3 अक्षर)...",
+    "LIFECYCLE_REASON_MIN": "कम से कम 3 अक्षर दर्ज करें।",
+    "LIFECYCLE_ERROR_FALLBACK": "ऑर्डर अपडेट नहीं किया जा सका।",
+    "LIFECYCLE_CONFIRM_CANCEL": "रद्द करने की पुष्टि करें",
+    "LIFECYCLE_CONFIRM_RETURN": "वापसी की पुष्टि करें",
+    "LIFECYCLE_CANCEL_ARIA": "ऑर्डर {value} रद्द करें",
+    "LIFECYCLE_RETURN_ARIA": "ऑर्डर {value} वापस करें"
   }
 }

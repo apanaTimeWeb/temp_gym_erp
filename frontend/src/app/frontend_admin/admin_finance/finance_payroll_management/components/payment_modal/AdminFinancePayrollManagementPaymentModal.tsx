@@ -3,7 +3,7 @@
 // DATA FLOW: feature data/state and user input → AdminFinancePayrollManagementPaymentModal → accessible UI/events routed to owning hooks
 
 import { useRef } from 'react';
-import { IndianRupee, Loader2, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants';
 import { useAdminFinancePayrollManagementDialogFocus } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementDialogFocus';
 import { useAdminFinancePayrollManagementPaymentModalForm } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementPaymentModalForm';
@@ -17,6 +17,7 @@ export default function AdminFinancePayrollManagementPaymentModal() {
   if (!paymentModal) return null;
 
   const maxMajor = AdminFinancePayrollManagementFromMinorUnits(paymentModal.pendingAmount);
+  const currencyCode = paymentModal.currency ?? ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE;
 
   return (
     <div
@@ -71,7 +72,7 @@ export default function AdminFinancePayrollManagementPaymentModal() {
             </div>
             <div className="relative">
               <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
-                <IndianRupee size={18} className="text-secondary" strokeWidth={2} aria-hidden="true" />
+                <span className="text-xs font-semibold text-secondary" aria-hidden="true">{currencyCode}</span>
               </div>
               <input
                 id="admin_hr-payment-amount"
@@ -83,7 +84,7 @@ export default function AdminFinancePayrollManagementPaymentModal() {
                 onChange={(e) => form.setValue('amount', Number(e.target.value), { shouldDirty: true, shouldValidate: true })}
                 aria-invalid={Boolean(form.formState.errors.amount)}
                 aria-describedby="admin_hr-payment-amount-error"
-                className="w-full min-h-11 ps-9 pe-4 py-2.5 bg-input border border-border-input rounded-xl text-sm tabular-nums focus-visible:outline-none focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus-ring text-text-primary motion-safe:transition-all motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                className="w-full min-h-11 ps-12 pe-4 py-2.5 bg-input border border-border-input rounded-xl text-sm tabular-nums focus-visible:outline-none focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus-ring text-text-primary motion-safe:transition-all motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                 data-testid="admin_hr-admin_hr-payment-modal-amount"
               />
             </div>
@@ -96,7 +97,7 @@ export default function AdminFinancePayrollManagementPaymentModal() {
           <div className="sticky bottom-0 bg-overlay border-t border-border pt-4 mt-6 shrink-0">
             <button
               type="submit"
-              disabled={form.formState.isSubmitting || !form.formState.isValid || Number(amount) <= 0 || Number(amount) > maxMajor}
+              disabled={form.formState.isSubmitting}
               className="w-full min-h-11 min-w-11 inline-flex items-center justify-center gap-2 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover motion-safe:transition-all motion-safe:hover:scale-105 motion-safe:active:scale-95 shadow-dialog disabled:opacity-50 motion-safe:disabled:hover:scale-100 disabled:shadow-none motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="admin_hr-adminhrpaymentmodal-button-1"
             >

@@ -38,14 +38,22 @@ export function useAdminHrStaffModalForm() {
   const rawAssignedBranches = formValues.assignedBranches ?? (editData as StaffFormValues)?.assignedBranches;
   const assignedBranches = useMemo(() => rawAssignedBranches ?? [], [rawAssignedBranches]);
 
-  // EFFECT: Rehydrates the staff form when the create/edit modal opens with the current record.
+  // EFFECT: Rehydrates the staff form only when opening the modal or switching the edited record, never on background re-renders.
+  const hydratedSessionKeyRef = React.useRef<string | null>(null);
   useEffect(() => {
-    if (showModal) reset({
+    if (!showModal) {
+      hydratedSessionKeyRef.current = null;
+      return;
+    }
+    const nextKey = `${editId ?? 'new'}:${editData?.id ?? ''}`;
+    if (hydratedSessionKeyRef.current === nextKey) return;
+    hydratedSessionKeyRef.current = nextKey;
+    reset({
       ...EMPTY_STAFF,
       ...(editData || {}),
       salary: AdminHrFromMinorUnits(editData?.salary),
     } as StaffFormValues);
-  }, [editData, reset, showModal]);
+  }, [editData, editId, reset, showModal]);
 
   const handleClose = useCallback(async () => {
     if (await confirmDiscardIfDirty()) setShowModal(false);

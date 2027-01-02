@@ -21,4 +21,6 @@ export const ADMIN_PLANS_API = {
   getOne: (id: string) => `/api/v1/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
   update: (id: string) => `/api/v1/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
   delete: (id: string) => `/api/v1/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
+  changeRequests: '/api/v1/admin/plans/change-requests' as const,
+  decideChangeRequest: (id: string) => `/api/v1/admin/plans/change-requests/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
 } as const;

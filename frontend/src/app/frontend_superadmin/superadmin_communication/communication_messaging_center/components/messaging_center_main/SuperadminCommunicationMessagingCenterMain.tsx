@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { SuperadminCommunicationMessagingCenterComposeModal } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/components/messaging_center_modals/SuperadminCommunicationMessagingCenterComposeModal';
 import { SuperadminCommunicationMessagingCenterSectionErrorBoundary } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/components/messaging_center_states_and_feedback/SuperadminCommunicationMessagingCenterSectionErrorBoundary';
 import { SuperadminCommunicationMessagingCenterMessagesTab } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/components/messaging_center_tabs/SuperadminCommunicationMessagingCenterMessagesTab';
+import { SuperadminCommunicationMessagingCenterPublicLeadsPanel } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/components/messaging_center_tabs/SuperadminCommunicationMessagingCenterPublicLeadsPanel';
 import { SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_ROUTES } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/config/superadmin_communication_messaging_center.url_config';
 import { useSuperadminCommunicationMessagingCenterMainViewModel } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenterMainViewModel';
 
@@ -103,6 +104,9 @@ export default function SuperadminCommunicationMessagingCenterMain() {
       )}
       <SuperadminCommunicationMessagingCenterSectionErrorBoundary onRetry={() => void messaging.refetchMessages()}>
         {renderMessagesSection()}
+      </SuperadminCommunicationMessagingCenterSectionErrorBoundary>
+      <SuperadminCommunicationMessagingCenterSectionErrorBoundary onRetry={() => void messaging.refetchMessages()}>
+        <SuperadminCommunicationMessagingCenterPublicLeadsPanel />
       </SuperadminCommunicationMessagingCenterSectionErrorBoundary>
       {messaging.composeOpen && (
         <SuperadminCommunicationMessagingCenterComposeModal

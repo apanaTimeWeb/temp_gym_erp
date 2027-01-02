@@ -20,6 +20,27 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 /** Write repository executing strictly inside caller-owned UnitOfWork transaction. */
 @Injectable()
 export class AdminBillingSubscriptionPaymentMethodsWriteRepository {
+  /** Inserts a tokenized payment method row inside the caller-owned UnitOfWork transaction. */
+  async insertPaymentMethod(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      provider: string;
+      gatewayTokenId: string;
+      methodType: TenantPaymentMethodEntity['methodType'];
+      brand: string | null;
+      last4: string | null;
+      upiIdMasked: string | null;
+      bankName: string | null;
+      expiryMonth: number | null;
+      expiryYear: number | null;
+      isDefault: boolean;
+    },
+  ): Promise<TenantPaymentMethodEntity> {
+    const repo = manager.getRepository(TenantPaymentMethodEntity);
+    return repo.save(repo.create(input));
+  }
+
   /** Locks all active payment method rows for `gymId` in ascending ID order to eliminate deadlocks. */
   async lockAllActiveByGym(
     manager: EntityManager,

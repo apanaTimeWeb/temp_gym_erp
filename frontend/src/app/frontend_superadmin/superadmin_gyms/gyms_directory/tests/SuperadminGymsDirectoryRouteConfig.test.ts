@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { SUPERADMIN_GYMS_DIRECTORY_ROUTES as SUPERADMIN_GYMS_MANAGEMENT_ROUTES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/config/superadmin_gyms_directory.url_config';
+import {
+  SUPERADMIN_GYMS_DIRECTORY_API,
+  SUPERADMIN_GYMS_DIRECTORY_ROUTES as SUPERADMIN_GYMS_MANAGEMENT_ROUTES,
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/config/superadmin_gyms_directory.url_config';
 
 describe('Superadmin Gyms route contract', () => {
   it('routes primary navigation to the module-owned App Router page', () => {
@@ -25,5 +28,16 @@ describe('Superadmin Gyms route contract', () => {
     expect(SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('detail', 'gym/a b')).toBe(
       '/frontend_superadmin/superadmin_gyms/gyms_detail/gym%2Fa%20b',
     );
+  });
+
+  it('fails closed on empty or dot-segment gym identifiers across routes and API builders', () => {
+    for (const bad of ['', '   ', '.', '..']) {
+      expect(() => SUPERADMIN_GYMS_MANAGEMENT_ROUTES.DETAIL_LEAF(bad)).toThrow(TypeError);
+      expect(() => SUPERADMIN_GYMS_MANAGEMENT_ROUTES.DETAIL(bad)).toThrow(TypeError);
+      expect(() => SUPERADMIN_GYMS_DIRECTORY_API.BY_ID(bad)).toThrow(TypeError);
+      expect(() => SUPERADMIN_GYMS_DIRECTORY_API.STATUS(bad)).toThrow(TypeError);
+      expect(() => SUPERADMIN_GYMS_DIRECTORY_API.IMPERSONATE_GYM(bad)).toThrow(TypeError);
+      expect(() => SUPERADMIN_GYMS_DIRECTORY_API.EMAIL_OWNER(bad)).toThrow(TypeError);
+    }
   });
 });

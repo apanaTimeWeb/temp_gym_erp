@@ -172,14 +172,15 @@ export class ManagerMembersDirectoryWriteRepository {
          RETURNING "id"`,
         [input.gymId, input.branchId, memberId, subscriptionId, input.planId, input.paidMinor, memberCurrency, input.paymentMethod, `INV-${input.memberCode}`, now],
       );
-      const paymentId = extractReturningRows<{ id: string }>(payRaw)[0]?.id ?? '';
-      if (paymentId) {
-        await postBalancedMembershipLedger(manager, {
-          gymId: input.gymId, branchId: input.branchId, memberId, paymentId,
-          amountMinor: input.paidMinor, currency: memberCurrency,
-          method: input.paymentMethod, narration: `Initial payment for member ${input.memberCode}`,
-        });
+      const paymentId = extractReturningRows<{ id: string }>(payRaw)[0]?.id;
+      if (!paymentId) {
+        throw new Error('Initial member payment INSERT returned no ID.');
       }
+      await postBalancedMembershipLedger(manager, {
+        gymId: input.gymId, branchId: input.branchId, memberId, paymentId,
+        amountMinor: input.paidMinor, currency: memberCurrency,
+        method: input.paymentMethod, narration: `Initial payment for member ${input.memberCode}`,
+      });
     }
     await this.recordAudit(manager, MANAGER_MEMBERS_EVENTS.CREATED, memberId, now, input, { memberCode: input.memberCode, status: input.status });
     return memberId;

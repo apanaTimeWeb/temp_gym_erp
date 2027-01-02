@@ -45,6 +45,20 @@ export const SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS = {
       buildSuperadminCommunicationMessagingScopeKey(scope),
       'tenants',
     ] as const,
+  scopedPublicBookings: (scope?: SuperadminCommunicationMessagingScope | string | null) =>
+    [
+      'superadmin_communication_messaging',
+      'messaging',
+      buildSuperadminCommunicationMessagingScopeKey(scope),
+      'public-bookings',
+    ] as const,
+  scopedPublicContacts: (scope?: SuperadminCommunicationMessagingScope | string | null) =>
+    [
+      'superadmin_communication_messaging',
+      'messaging',
+      buildSuperadminCommunicationMessagingScopeKey(scope),
+      'public-contacts',
+    ] as const,
   whatsappBulkCenter: ['superadmin_communication_messaging', 'messaging', 'whatsapp-bulk-center'] as const,
   templateInsights: ['superadmin_communication_messaging', 'messaging_template_insights'] as const,
 } as const;

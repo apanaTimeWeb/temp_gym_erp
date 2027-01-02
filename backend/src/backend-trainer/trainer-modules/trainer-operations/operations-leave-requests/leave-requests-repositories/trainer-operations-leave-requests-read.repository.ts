@@ -3,14 +3,16 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { isValidIanaTimezone } from '@/core/utils/date-timezone.utils';
+
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
-import type { EntityManager } from 'typeorm';
 import type { TrainerLeaveWireStatus } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-constants/trainer-operations-leave-requests.constants';
 import type {
   RawLeaveStaffRow,
   RawTrainerLeaveRow,
 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-types/trainer-operations-leave-requests.types';
+import type { EntityManager } from 'typeorm';
 
 /** Read-only repository enforcing gym_id, branch_id, staff_id, and deleted_at IS NULL. */
 @Injectable()
@@ -26,6 +28,25 @@ export class TrainerLeaveReadRepository {
       [gymId, userId],
     )) as RawLeaveStaffRow[];
     return rows[0] ?? null;
+  }
+
+  /** Resolves valid IANA branch timezone, falling back to tenant_settings.business_timezone then Asia/Kolkata. */
+  async findTenantTimezone(gymId: string, branchId?: string | null): Promise<string> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    if (branchId) {
+      const bRows = (await ds.manager.query(
+        `SELECT "timezone" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL LIMIT 1`,
+        [gymId, branchId],
+      )) as Array<{ timezone?: string | null }>;
+      const bTz = bRows[0]?.timezone;
+      if (bTz && isValidIanaTimezone(bTz)) return bTz;
+    }
+    const tRows = (await ds.manager.query(
+      `SELECT "business_timezone" FROM "tenant_settings" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL ORDER BY "updated_at" DESC LIMIT 1`,
+      [gymId],
+    )) as Array<{ business_timezone?: string | null }>;
+    const tTz = tRows[0]?.business_timezone;
+    return tTz && isValidIanaTimezone(tTz) ? tTz : 'Asia/Kolkata';
   }
 
   /** Lists paginated non-cancelled leave requests for authenticated trainer. */

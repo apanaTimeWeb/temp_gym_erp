@@ -135,7 +135,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
         ),
       )[0];
       return row ? toRawRow(row) : null;
-    }).catch(() => null);
+    });
   }
 
   async fetchKpis(gymId: string): Promise<AuditLogKpisView> {
@@ -163,12 +163,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
 
     const masterK = await kpiQuery(this.run.bind(this));
     if (!this.tenantDbManager) return masterK;
-    const tenantK = await kpiQuery(this.runTenant.bind(this)).catch(() => ({
-      totalLogs: 0,
-      actionsToday: 0,
-      uniqueActors: 0,
-      criticalEvents: 0,
-    }));
+    const tenantK = await kpiQuery(this.runTenant.bind(this));
     const actors = await this.listActors(gymId);
     return {
       totalLogs: masterK.totalLogs + tenantK.totalLogs,
@@ -195,7 +190,7 @@ export class AdminSecurityAuditLogsExplorerReadRepository {
 
     const masterActors = await actorQuery(this.run.bind(this));
     if (!this.tenantDbManager) return masterActors;
-    const tenantActors = await actorQuery(this.runTenant.bind(this)).catch(() => [] as string[]);
+    const tenantActors = await actorQuery(this.runTenant.bind(this));
     return [...new Set([...masterActors, ...tenantActors])].sort().slice(0, AUDIT_LOGS_DEFAULTS.MAX_ACTORS);
   }
 

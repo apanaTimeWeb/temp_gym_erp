@@ -222,6 +222,47 @@
       "searchLabel": "Search options",
       "searchPlaceholder": "Search...",
       "empty": "No options found"
+    },
+    "recordModal": {
+      "title": "Record Payment",
+      "closeAria": "Close record payment dialog",
+      "branch": "Branch",
+      "member": "Member",
+      "amount": "Amount (INR)",
+      "amountPlaceholder": "e.g. 1500",
+      "gst": "GST % (incl.)",
+      "method": "Payment Method",
+      "notes": "Notes (Optional)",
+      "notesPlaceholder": "e.g. Monthly fee collected at desk",
+      "cancel": "Cancel",
+      "save": "Save Payment",
+      "recordedToast": "Recorded {invoiceNumber} ({receiptNumber}).",
+      "optionsError": "Unable to load options",
+      "selectRequired": "Select a branch and member.",
+      "amountInvalid": "Enter a valid positive payment amount.",
+      "submitError": "Unable to record payment.",
+      "discardPrompt": "Discard unsaved payment changes?",
+      "keepEditing": "Keep editing",
+      "discard": "Discard"
+    },
+    "refundModal": {
+      "title": "Refund / Reverse Payment",
+      "closeAria": "Close refund dialog",
+      "invoice": "Invoice",
+      "original": "Original",
+      "amount": "Refund Amount (Optional — blank for full)",
+      "amountPlaceholder": "Leave blank for full refund",
+      "reason": "Reason",
+      "reasonPlaceholder": "Enter refund reason...",
+      "cancel": "Cancel",
+      "confirm": "Confirm Refund",
+      "reasonRequired": "Enter a refund reason (minimum 3 characters).",
+      "amountInvalid": "Enter a valid positive refund amount.",
+      "amountExceeds": "Refund amount exceeds original payment.",
+      "submitError": "Unable to process refund.",
+      "discardPrompt": "Discard unsaved refund changes?",
+      "keepEditing": "Keep editing",
+      "discard": "Discard"
     }
   }
 }

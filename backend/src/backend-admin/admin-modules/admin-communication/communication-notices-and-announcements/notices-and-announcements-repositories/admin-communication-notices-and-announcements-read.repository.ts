@@ -65,6 +65,12 @@ export class AdminCommNoticesReadRepository {
     return this.withRunner(async (q) => extractReturningRows<{ id: string; name: string }>(await q(sql, [gymId, branchIds])));
   }
 
+  /** Returns all active branches for the authenticated gym (compose/filter options). */
+  async findAllActiveBranches(gymId: string): Promise<Array<{ id: string; name: string }>> {
+    const sql = `SELECT "id", "name" FROM "branches" WHERE "gym_id" = $1::uuid AND "is_active" = true AND "deleted_at" IS NULL ORDER BY "is_primary" DESC, "name" ASC`;
+    return this.withRunner(async (q) => extractReturningRows<{ id: string; name: string }>(await q(sql, [gymId])));
+  }
+
   async findById(gymId: string, id: string): Promise<RawAnnouncementRow | null> {
     const sql = `${ANNOUNCEMENT_SELECT} WHERE a."gym_id" = $1::uuid AND a."id" = $2::uuid AND a."deleted_at" IS NULL LIMIT 1`;
     return this.withRunner(async (q) => extractReturningRows<RawAnnouncementRow>(await q(sql, [gymId, id]))[0] ?? null);

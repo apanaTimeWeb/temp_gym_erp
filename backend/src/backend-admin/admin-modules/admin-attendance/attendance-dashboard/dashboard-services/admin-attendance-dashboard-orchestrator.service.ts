@@ -4,7 +4,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
-
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -80,7 +79,16 @@ export class AdminAttendanceDashboardOrchestratorService {
     const rawOut = dto.checkOutTime?.trim();
     const checkOutAt = rawOut && rawOut !== '—' ? parseAttendanceTimestamp(rawOut, date, tz) : null;
     if (checkOutAt && checkOutAt.getTime() < checkInAt.getTime()) throw new AttendanceInvalidTimeOrderException();
-    return { status: dto.status === StaffAttendanceStatus.LATE ? AttendanceStatus.LATE : AttendanceStatus.PRESENT, checkInAt, checkOutAt };
+    return {
+      status:
+        dto.status === StaffAttendanceStatus.LATE
+          ? AttendanceStatus.LATE
+          : dto.status === StaffAttendanceStatus.HALF_DAY
+            ? AttendanceStatus.HALF_DAY
+            : AttendanceStatus.PRESENT,
+      checkInAt,
+      checkOutAt,
+    };
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {

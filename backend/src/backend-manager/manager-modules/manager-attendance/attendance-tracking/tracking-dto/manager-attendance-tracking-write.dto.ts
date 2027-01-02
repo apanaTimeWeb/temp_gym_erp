@@ -35,8 +35,8 @@ export class MarkAttendanceDto {
   @IsOptional() @Transform(trimStr) @IsString() @MaxLength(40)
   checkIn?: string;
 
-  @ApiPropertyOptional({ enum: ['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE'], default: 'PRESENT' })
-  @IsOptional() @Transform(normalizeUpperOptional) @IsIn(['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE'])
+  @ApiPropertyOptional({ enum: ['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE', 'HALF_DAY'], default: 'PRESENT' })
+  @IsOptional() @Transform(normalizeUpperOptional) @IsIn(['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE', 'HALF_DAY'])
   status?: string;
 
   @ApiPropertyOptional({ enum: ['General', 'PT', 'Class', 'GENERAL', 'CLASS'] })
@@ -50,6 +50,25 @@ export class MarkAttendanceDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional() @IsUUID()
   trainerId?: string;
+
+  @ApiPropertyOptional({ maxLength: 300 })
+  @IsOptional() @Transform(trimStr) @IsString() @MaxLength(ATTENDANCE_LIMITS.MAX_NOTES_LEN)
+  notes?: string;
+}
+
+/** Validated DTO for correcting an existing attendance record (status, check-in/out times, notes). */
+export class UpdateAttendanceDto {
+  @ApiPropertyOptional({ enum: ['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE'] })
+  @IsOptional() @Transform(normalizeUpperOptional) @IsIn(['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE'])
+  status?: string;
+
+  @ApiPropertyOptional({ example: '09:15', description: 'ISO-8601 timestamp or HH:mm local clock time.' })
+  @IsOptional() @Transform(trimStr) @IsString() @MaxLength(40)
+  checkIn?: string;
+
+  @ApiPropertyOptional({ example: '17:30', description: 'ISO-8601 timestamp or HH:mm local clock time.' })
+  @IsOptional() @Transform(trimStr) @IsString() @MaxLength(40)
+  checkOut?: string;
 
   @ApiPropertyOptional({ maxLength: 300 })
   @IsOptional() @Transform(trimStr) @IsString() @MaxLength(ATTENDANCE_LIMITS.MAX_NOTES_LEN)

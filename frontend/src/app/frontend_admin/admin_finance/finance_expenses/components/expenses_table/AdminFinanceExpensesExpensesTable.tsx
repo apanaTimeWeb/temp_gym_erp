@@ -2,13 +2,19 @@
 // RESPONSIBILITY: Renders Finance expense records from the module-owned server query, exposing documented category filtering and pagination.
 // DATA FLOW: feature data/state and user input → AdminFinanceOverviewExpensesTable → accessible UI/events routed to owning hooks
 
-import type { ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { toast } from '@/lib/toast';
+import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_expenses/api/admin_finance_expenses_api';
 import AdminFinanceEmptyState from '@/app/frontend_admin/admin_finance/finance_expenses/components/empty_state/AdminFinanceExpensesEmptyState';
+import AdminFinanceExpensesConfirmDialog from '@/app/frontend_admin/admin_finance/finance_expenses/components/expenses_table/AdminFinanceExpensesConfirmDialog';
+import AdminFinanceExpensesStatusActions from '@/app/frontend_admin/admin_finance/finance_expenses/components/expenses_table/AdminFinanceExpensesStatusActions';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_finance/finance_expenses/components/AdminFinanceExpensesPagination';
 import { ADMIN_FINANCE_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_finance/finance_expenses/config/admin_finance_expenses.url_config';
+import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_expenses/constants/AdminFinanceExpensesQueryKeys';
 import {
   EXPENSE_CATEGORIES,
   FINANCE_EXPENSE_CATEGORY_LABEL_KEYS,
@@ -20,17 +26,14 @@ import type { Expense } from '@/app/frontend_admin/admin_finance/finance_expense
 import { displayValue } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesDisplayValue';
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesFormatCurrency';
 import { formatDate } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesFormatters';
+import { resolveAdminFinanceExpensesSafeErrorMessage } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesSafeError';
+import {
+  getExpenseStatusBadgeClass,
+  isSafeExpenseReceiptUrl,
+} from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesTableHelpers';
 
-const TABLE_COLUMN_COUNT = 6;
+const TABLE_COLUMN_COUNT = 7;
 
-function isSafeReceiptUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl, typeof window !== 'undefined' ? window.location.origin : 'https://invalid.local');
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 const TABLE_HEADING_KEYS = [
   'finance.admin_finance_expenses_table.date',
   'finance.admin_finance_expenses_table.category',
@@ -43,26 +46,46 @@ const TABLE_HEADING_KEYS = [
 export default function AdminFinanceOverviewExpensesTable() {
   const locale = useLocale();
   const t = useTranslations();
+  const tTable = useTranslations('admin_finance_expenses.expensesTable');
+  const queryClient = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [pendingDecision, setPendingDecision] = useState<{ expenseId: string; action: 'approve' | 'reject' } | null>(null);
+  const intentKeysRef = useRef(new Map<string, string>());
 
   const {
-    expenses,
-    totalExpenses,
-    totalExpenseAmount,
-    expensesCurrency,
-    expenseCategory,
-    expensePage,
-    setExpenseCategory,
-    setExpensePage,
-    expensesStatus,
-    loadAll,
+    expenses, totalExpenses, totalExpenseAmount, expensesCurrency, expenseCategory,
+    expensePage, setExpenseCategory, setExpensePage, expensesStatus, loadAll,
   } = useAdminFinanceLogic();
 
-  const getExpenseStatusBadgeClass = (status: string): string => {
-    const normalized = status.toUpperCase();
-    if (normalized === 'APPROVED' || normalized === 'PAID') return 'bg-success-bg text-success-text';
-    if (normalized === 'REJECTED') return 'bg-danger-bg text-danger-text';
-    if (normalized === 'DRAFT') return 'bg-input text-secondary';
-    return 'bg-warning-bg text-warning-text';
+  const getIntentKey = (intentId: string): string => {
+    const existing = intentKeysRef.current.get(intentId);
+    if (existing) return existing;
+    const next = crypto.randomUUID();
+    intentKeysRef.current.set(intentId, next);
+    return next;
+  };
+
+  const handleExpenseDecision = async (expenseId: string, action: 'approve' | 'reject') => {
+    const intentId = `${expenseId}:${action}`;
+    setBusyId(expenseId);
+    try {
+      const res = await AdminFinanceApi.decideExpense(expenseId, action, getIntentKey(intentId));
+      if (!res.success) {
+        toast.error(resolveAdminFinanceExpensesSafeErrorMessage(res, tTable('submitError')), { id: `exp-err-${expenseId}` });
+        return;
+      }
+      intentKeysRef.current.delete(intentId);
+      toast.success(
+        action === 'approve' ? tTable('approvedToast') : tTable('rejectedToast'),
+        { id: `exp-ok-${expenseId}` },
+      );
+      await queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_QUERY_KEYS.all });
+      await loadAll();
+    } catch (err: unknown) {
+      toast.error(resolveAdminFinanceExpensesSafeErrorMessage(err, tTable('submitError')), { id: `exp-err-${expenseId}` });
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -114,6 +137,9 @@ export default function AdminFinanceOverviewExpensesTable() {
                     {t(heading)}
                   </th>
                 ))}
+                <th scope="col" className="px-4 py-3 text-end text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap">
+                  {tTable('actions')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -121,13 +147,11 @@ export default function AdminFinanceOverviewExpensesTable() {
                 ['expense-row-1', 'expense-row-2', 'expense-row-3', 'expense-row-4', 'expense-row-5'].map((key) => (
                   <tr key={key} className="motion-safe:animate-pulse motion-safe:duration-base">
                     {['expense-a', 'expense-b', 'expense-c', 'expense-d', 'expense-e', 'expense-f'].map((cell, cIdx) => (
-                      <td
-                        key={`${key}-${cell}`}
-                        className={`px-4 py-4 ${cIdx === 0 ? 'max-md:static sticky start-0 bg-card md:border-e md:border-border' : ''}`}
-                      >
+                      <td key={`${key}-${cell}`} className={`px-4 py-4 ${cIdx === 0 ? 'max-md:static sticky start-0 bg-card md:border-e md:border-border' : ''}`}>
                         <div className="h-4 rounded bg-skeleton-base" />
                       </td>
                     ))}
+                    <td className="px-4 py-4"><div className="h-8 rounded bg-skeleton-base w-24 ms-auto" /></td>
                   </tr>
                 ))
               ) : expensesStatus === 'error' ? (
@@ -222,7 +246,7 @@ export default function AdminFinanceOverviewExpensesTable() {
                                   {t('finance.admin_finance_expenses_table.refLabel', { ref: expense.billNumber })}
                                 </span>
                               )}
-                              {expense.receiptUrl && isSafeReceiptUrl(expense.receiptUrl) && (
+                              {expense.receiptUrl && isSafeExpenseReceiptUrl(expense.receiptUrl) && (
                                 <a
                                   href={expense.receiptUrl}
                                   target="_blank"
@@ -237,6 +261,14 @@ export default function AdminFinanceOverviewExpensesTable() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary">{displayValue(expense.recordedBy)}</td>
+                      <td className="px-4 py-3 text-end whitespace-nowrap">
+                        <AdminFinanceExpensesStatusActions
+                          expenseId={expense.id}
+                          status={expense.status}
+                          busy={busyId === expense.id}
+                          onDecide={(expenseId, action) => setPendingDecision({ expenseId, action })}
+                        />
+                      </td>
                     </tr>
                   );
                 })
@@ -254,6 +286,16 @@ export default function AdminFinanceOverviewExpensesTable() {
           />
         </div>
       </div>
+      <AdminFinanceExpensesConfirmDialog
+        action={pendingDecision?.action ?? null}
+        busy={busyId !== null}
+        onCancel={() => setPendingDecision(null)}
+        onConfirm={() => {
+          if (!pendingDecision) return;
+          const { expenseId, action } = pendingDecision;
+          void handleExpenseDecision(expenseId, action).finally(() => setPendingDecision(null));
+        }}
+      />
     </div>
   );
 }

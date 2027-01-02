@@ -42,7 +42,7 @@ export interface InsertAttendanceInput {
 export class ManagerAttendanceTrackingWriteRepository {
   async lockRecordById(manager: EntityManager, gymId: string, branchId: string, id: string): Promise<LockedAttendanceRow | null> {
     const raw: unknown = await manager.query(
-      `SELECT "id", "branch_id", "subject_type", "subject_id", "status", "check_in_at", "check_out_at"
+      `SELECT "id", "branch_id", "subject_type", "subject_id", "attendance_date"::text AS "attendance_date", "status", "check_in_at", "check_out_at"
        FROM "attendance_records"
        WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL
        FOR UPDATE`,

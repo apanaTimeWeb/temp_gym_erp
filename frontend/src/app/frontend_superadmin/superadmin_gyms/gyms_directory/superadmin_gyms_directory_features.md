@@ -3,7 +3,7 @@ feature: "superadmin_gyms_directory"
 owner_role: "superadmin"
 module_version: 18
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-30"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "v12-source-static-audited; host-runtime-deferred"
 portability_score: "NOT_VERIFIED"
@@ -222,4 +222,15 @@ The Gyms Directory frontend features a strict service layer abstraction (`servic
   - `PATCH /:gymId`, `PATCH /:gymId/status`, `POST /provision`, and `DELETE /:gymId` accept `Idempotency-Key` headers but do not yet wire durable PG replay (only `POST /` and `POST /:gymId/email` enforce `IdempotencyService.executeOnce`).
   - Legacy `TenantService` section-23 paths (`/access`, `/events`, `/check-email`, `/superadmin/plans`) remain unbacked by `gyms-directory`.
 - Unit 20 code-level audit refresh (`2026-12-28`): Added `/api/v1` prefix to all 10 `/superadmin/gyms*` `_API` entries in `url_config.ts` and `superadminMockHandlers.ts` (regex route matching, `400`/`404`, `limit<=100`, `totalPages=0`, removed fake `currentGyms[0]`/`'Iron Paradise'` fallbacks; `/auth/set-cookie` & `/auth/exit-ghost-login` preserved per central `auth-session`), migrated 17 `'sonner'` imports/mocks (11 source + 6 tests) to `@/lib/toast` (`host-stubs.d.ts` `5/7` core infrastructure families), added `ApiFailure.error` + `limit<=100` + `totalPages=0` in feature MSW handlers, and added `ResponseInterceptor` JSON + PII-free `?format=rag` BE contract test. Live PG, Redis, export worker, impersonation ledger, and browser execution remain `DEFERRED_TO_HOST_RUNTIME`.
+
+### Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **URL path-segment safety (`url_config.ts`):** added fail-closed `encodeSuperadminGymsPathSegment(id)` rejecting empty/whitespace/`.`/`..` across `DETAIL_LEAF`, `DETAIL`, `BY_ID`, `STATUS`, `IMPERSONATE_GYM`, and `EMAIL_OWNER` (+ regression test in `SuperadminGymsDirectoryRouteConfig.test.ts`).
+- **Line ceilings & toast hygiene:** removed unused `ContractTenant` import in `SuperadminGymsDirectoryTenantService.ts`; trimmed redundant comment headers in `useSuperadminGymsDirectoryGymEditModal.ts` (`162L` → `<150L`); compacted `formValues` memo and added deterministic toast ID `'superadmin-gyms-edit-success'` in `useSuperadminGymsDirectoryTenantEditForm.ts` (`156L` → `<150L`).
+- **Open Gaps:** `101` counted `.ts`/`.tsx` exec files (`>25`, large multi-tab directory + provision/edit/history/ghost-login workflows); BE `export`/`impersonate` stubs and legacy `TenantService` unbacked endpoints remain documented in §24; live Redis (`127.0.0.1:6379` down), browser/Playwright/EN↔HI visual checks remain `DEFERRED_TO_HOST_RUNTIME`.
+
+### Gate 10 Re-Open Repair (2027-01-02)
+- **Removed unbacked/unscoped `checkEmailExists` query (`useSuperadminGymsDirectoryProvisionForm.ts`, `AddGymCoreSection.tsx`, `AddGymForm.tsx`):** removed literal `queryKey: ['checkEmailExists', debouncedEmail]` calling `tenantService.checkEmailExists()` (which always throws because no backend `/check-email` endpoint exists). Server-side uniqueness runs on submit; `tenantService.checkEmailExists` remains fail-loud in the service contract for §24 documentation compatibility.
+- **Removed plaintext credential copy (`Rule 24 [P0]`):** removed `handleCopyPassword` (`navigator.clipboard.writeText(temporaryPassword)`) and the password Copy button; preserved `Generate` and `Show/Hide password` with localized `aria-label`, `autoComplete="new-password"`, `aria-invalid`, and `aria-describedby`.
+- **Retry-safe `Idempotency-Key` (`Rule 08`):** added optional `idempotencyKey` forwarding to `TenantService` (`createTenant`, `updateTenant`, `changeAccessStatus`, `deleteTenant`) and `useSuperadminGymsDirectoryTenantQueries`; wired intent-scoped ref maps in `useSuperadminGymsDirectoryProvisionForm` and `useSuperadminGymsDirectoryTenantEditForm` so retries reuse the same key and success clears/rotates it.
+- **Guard, i18n & ceiling (`Rules 15, 21, 32`):** replaced bare `beforeunload` with `useSuperadminGymsDirectoryUnsavedChangesGuard`; localized provision hook toast/console strings and core section labels into EN/HI; compacted `SuperadminGymsDirectoryTenantService.ts` from `201L` to `<=200L`; added `aria-busy` + `motion-reduce:hidden` on `AddGymForm` submit button; added `tests/useSuperadminGymsDirectoryProvisionForm.test.tsx`.
 

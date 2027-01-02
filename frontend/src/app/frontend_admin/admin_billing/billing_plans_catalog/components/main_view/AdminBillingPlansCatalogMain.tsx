@@ -4,6 +4,7 @@
 
 import { useAdminPlansLogic } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/hooks/useAdminBillingPlansCatalogLogic';
 import AdminPlansToolbar from '@/app/frontend_admin/admin_billing/billing_plans_catalog/components/toolbar/AdminBillingPlansCatalogToolbar';
+import AdminBillingPlansCatalogChangeRequestsPanel from '@/app/frontend_admin/admin_billing/billing_plans_catalog/components/change_requests/AdminBillingPlansCatalogChangeRequestsPanel';
 import AdminPlansGrid from '@/app/frontend_admin/admin_billing/billing_plans_catalog/components/grid/AdminBillingPlansCatalogGrid';
 import AdminPlansModal from '@/app/frontend_admin/admin_billing/billing_plans_catalog/components/modal/AdminBillingPlansCatalogModal';
 import { AdminBillingPlansCatalogSectionErrorBoundary } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/components/shell/AdminBillingPlansCatalogSectionErrorBoundary';
@@ -23,6 +24,9 @@ export default function AdminBillingPlansCatalogMain() {
         </AdminBillingPlansCatalogSectionErrorBoundary>
         <AdminBillingPlansCatalogSectionErrorBoundary sectionName="grid">
           <AdminPlansGrid logic={logic} />
+        </AdminBillingPlansCatalogSectionErrorBoundary>
+        <AdminBillingPlansCatalogSectionErrorBoundary sectionName="change-requests">
+          <AdminBillingPlansCatalogChangeRequestsPanel />
         </AdminBillingPlansCatalogSectionErrorBoundary>
       </div>
       <AdminBillingPlansCatalogSectionErrorBoundary sectionName="modal">

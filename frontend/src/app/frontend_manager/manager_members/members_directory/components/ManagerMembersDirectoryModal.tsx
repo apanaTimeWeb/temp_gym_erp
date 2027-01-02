@@ -55,7 +55,14 @@ export default function ManagerMembersDirectoryModal() {
             </p>
           )}
 
-          <ManagerMembersDirectoryMemberProfilePictureUpload />
+          <ManagerMembersDirectoryMemberProfilePictureUpload
+            memberId={editId}
+            initialPhotoUrl={
+              editData && 'photoUrl' in editData && typeof editData.photoUrl === 'string'
+                ? editData.photoUrl
+                : null
+            }
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
             <ManagerMembersDirectoryModalIdentityFields formState={formState} editId={editId} />

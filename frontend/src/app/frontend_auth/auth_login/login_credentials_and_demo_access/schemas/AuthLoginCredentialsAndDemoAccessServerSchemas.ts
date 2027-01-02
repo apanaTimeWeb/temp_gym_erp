@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { StatusCodes } from 'http-status-codes';
 import { AuthLoginRoleConstants, AuthLoginSessionConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessServerConstants';
-export const AuthLoginRoleSchema = z.enum([AuthLoginRoleConstants.SUPERADMIN, AuthLoginRoleConstants.ADMIN, AuthLoginRoleConstants.MANAGER, AuthLoginRoleConstants.TRAINER]);
+export const AuthLoginRoleSchema = z.enum([AuthLoginRoleConstants.SUPERADMIN, AuthLoginRoleConstants.ADMIN, AuthLoginRoleConstants.MANAGER, AuthLoginRoleConstants.TRAINER, AuthLoginRoleConstants.MEMBER]);
 export const AuthLoginUserSchema = z.object({ id:z.string().min(1), name:z.string().min(1), email:z.string().email(), role:AuthLoginRoleSchema, tenantId:z.string().min(1).optional() });
 export const AuthLoginCredentialsSchema = z.object({ email: z.string().email().max(254), password: z.string().min(AuthLoginSessionConstants.PASSWORD_MIN_LENGTH).max(128) });
 export const AuthDemoLoginRequestSchema = z.object({ role:AuthLoginRoleSchema });

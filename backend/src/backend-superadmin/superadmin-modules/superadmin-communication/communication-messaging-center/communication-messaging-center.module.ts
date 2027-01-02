@@ -7,6 +7,7 @@ import { SuperadminMessagingCommandController } from '@/backend-superadmin/super
 import { SuperadminMessagingQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-controllers/superadmin-messaging-center-query.controller';
 import { SuperadminMessagingReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-repositories/superadmin-messaging-center-read.repository';
 import { SuperadminMessagingWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-repositories/superadmin-messaging-center-write.repository';
+import { SuperadminMessagingCenterLeadsService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-services/superadmin-messaging-center-leads.service';
 import { SuperadminMessagingOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-services/superadmin-messaging-center-orchestrator.service';
 import { SuperadminMessagingQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-services/superadmin-messaging-center-query.service';
 
@@ -18,6 +19,7 @@ import { SuperadminMessagingQueryService } from '@/backend-superadmin/superadmin
     SuperadminMessagingWriteRepository,
     SuperadminMessagingQueryService,
     SuperadminMessagingOrchestratorService,
+    SuperadminMessagingCenterLeadsService,
   ],
 })
 export class CommunicationMessagingCenterModule {}

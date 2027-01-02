@@ -3,7 +3,7 @@
 // DATA FLOW: feature data/state and user input → AdminFinancePayrollManagementPayrollTable → accessible UI/events routed to owning hooks
 
 import Link from 'next/link';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CopyButton } from '@/components/ui/CopyButton';
 import AdminFinancePayrollManagementEmptyState from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/empty_state/AdminFinancePayrollManagementEmptyState';
@@ -47,6 +47,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
     currentPage,
     setCurrentPage,
     setPaymentModal,
+    setReverseModal,
     setShowPayrollModal,
     payrollStatus,
     payrollError,
@@ -225,7 +226,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
                       {payroll.paidAt ? formatDate(payroll.paidAt, locale) : displayValue(null)}
                     </td>
                     <td className="px-4 py-3 text-start md:text-end">
-                      <div className="flex justify-start md:justify-end gap-2">
+                      <div className="flex justify-start md:justify-end gap-1.5 whitespace-nowrap">
                         {payroll.status.toLowerCase() !== PAYROLL_STATUS.PAID.toLowerCase() && (
                           <button
                             type="button"
@@ -237,12 +238,31 @@ export default function AdminFinancePayrollManagementPayrollTable() {
                                 currency: rowCurrency,
                               })
                             }
-                            className="min-h-11 min-w-11 flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-on-primary bg-primary rounded-xl hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base"
+                            className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-on-primary bg-primary rounded-xl hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base"
                             aria-label={t('admin_hr_payroll_table.auto_payStaff', { name: payroll.staff?.name ?? payroll.staffId })}
                             data-testid={`admin_hr-admin_hr-payroll-table-click-3-map45-${__testIdIndex45}-2`}
                           >
-                            <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
+                            <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
                             {t('hr.admin_hr_payroll_table.text_80c37573af')}
+                          </button>
+                        )}
+                        {payroll.paidAmount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReverseModal({
+                                payrollId: payroll.id,
+                                staffName: payroll.staff?.name || t('admin_hr_payroll_table.auto_staffFallback', { id: payroll.staffId }),
+                                paidAmount: payroll.paidAmount,
+                                currency: rowCurrency,
+                              })
+                            }
+                            className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-danger-text bg-danger-bg border border-danger rounded-xl hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95"
+                            aria-label={t('hr.admin_hr_reverse_modal.reverseAria', { name: payroll.staff?.name ?? payroll.staffId })}
+                            data-testid={`admin_hr-payroll-table-reverse-${__testIdIndex45}`}
+                          >
+                            <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+                            {t('hr.admin_hr_reverse_modal.action')}
                           </button>
                         )}
                       </div>

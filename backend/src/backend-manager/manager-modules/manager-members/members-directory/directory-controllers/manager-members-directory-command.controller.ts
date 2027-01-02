@@ -21,8 +21,10 @@ import {
   CreateManagerMemberDto,
   UpdateManagerMemberDto,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory-create.dto';
+import { UploadMemberPhotoDto } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory-photo.dto';
 import { MembersDirectoryUnauthenticatedException } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions';
 import { ManagerMembersDirectoryOrchestratorService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-orchestrator.service';
+import { ManagerMembersDirectoryPhotoService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-photo.service';
 
 import type {
   MemberCommandResult,
@@ -44,7 +46,24 @@ function applyReplay<T>(res: Response, result: MemberCommandResult<T>): MemberCo
 @Roles(UserRole.MANAGER)
 @Controller('manager/members')
 export class ManagerMembersDirectoryCommandController {
-  constructor(private readonly orchestrator: ManagerMembersDirectoryOrchestratorService) {}
+  constructor(
+    private readonly orchestrator: ManagerMembersDirectoryOrchestratorService,
+    private readonly photoService: ManagerMembersDirectoryPhotoService,
+  ) {}
+
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @HttpCode(HttpStatus.OK)
+  @Post(':id/photo')
+  @ApiOperation({ summary: 'Upload and persist verified member face photo (JPEG/PNG/WEBP, max 2 MB)' })
+  async uploadPhoto(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UploadMemberPhotoDto,
+  ): Promise<{ success: true; message: string; data: { photoUrl: string; sizeBytes: number; mimeType: string }; requestId: string }> {
+    if (!actor) throw new MembersDirectoryUnauthenticatedException();
+    const { requestId, ...data } = await this.photoService.uploadMemberPhoto(id, dto.dataBase64, dto.mimeType);
+    return { success: true, message: 'Member photo uploaded successfully.', data, requestId };
+  }
 
   @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)

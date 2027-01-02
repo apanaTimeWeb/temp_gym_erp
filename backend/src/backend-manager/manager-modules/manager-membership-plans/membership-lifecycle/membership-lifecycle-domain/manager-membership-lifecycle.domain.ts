@@ -29,8 +29,17 @@ export function isValidMembershipCivilDate(value: string): boolean {
 export function addCalendarDays(isoDate: string, days: number): string {
   const [y = 1970, m = 1, d = 1] = isoDate.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
-  dt.setUTCDate(dt.getUTCDate() + Math.max(1, Math.trunc(days)));
+  dt.setUTCDate(dt.getUTCDate() + Math.max(0, Math.trunc(days)));
   return dt.toISOString().slice(0, 10);
+}
+
+/** Computes whole calendar days between two YYYY-MM-DD dates (clamped >= 0). */
+export function diffCalendarDays(fromIsoDate: string, toIsoDate: string): number {
+  const [fy = 1970, fm = 1, fd = 1] = fromIsoDate.split('-').map(Number);
+  const [ty = 1970, tm = 1, td = 1] = toIsoDate.split('-').map(Number);
+  const fromMs = Date.UTC(fy, fm - 1, fd);
+  const toMs = Date.UTC(ty, tm - 1, td);
+  return Math.max(0, Math.round((toMs - fromMs) / 86_400_000));
 }
 
 /** Converts tax percentage (0..100) to integer basis points (0..10000) once at boundary. */
@@ -44,6 +53,19 @@ export function resolveAuthoritativePlanPriceMinor(plan: RawMembershipPlanRow): 
   const candidate = plan.price_1_month_minor > 0 ? plan.price_1_month_minor : plan.price_minor;
   const minor = Math.trunc(Number(candidate));
   return Number.isFinite(minor) && minor > 0 ? minor : 0;
+}
+
+/** Computes server-authoritative membership charge including optional joining fee and integer BPS GST (Rule 109). */
+export function computeMembershipChargeMinor(
+  plan: RawMembershipPlanRow,
+  includeJoiningFee: boolean,
+): { baseMinor: number; joiningFeeMinor: number; gstMinor: number; taxRateBps: number; totalMinor: number } {
+  const baseMinor = resolveAuthoritativePlanPriceMinor(plan);
+  const joiningFeeMinor = includeJoiningFee ? Math.max(0, Math.trunc(Number(plan.joining_fee_minor ?? 0))) : 0;
+  const taxRateBps = Math.max(0, Math.min(10000, Math.trunc(Number(plan.tax_rate_bps ?? 0))));
+  const subtotalMinor = baseMinor + joiningFeeMinor;
+  const gstMinor = Math.round((subtotalMinor * taxRateBps) / 10_000);
+  return { baseMinor, joiningFeeMinor, gstMinor, taxRateBps, totalMinor: subtotalMinor + gstMinor };
 }
 
 /** Checks whether an ISO YYYY-MM-DD expiry date falls within the tenant-TZ renewal candidate window. */

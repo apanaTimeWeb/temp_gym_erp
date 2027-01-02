@@ -109,6 +109,21 @@
       "searchLabel": "Search options",
       "searchPlaceholder": "Search...",
       "empty": "No options found"
+    },
+    "summaryTable": {
+      "actions": "Actions",
+      "settle": "Settle",
+      "reject": "Reject",
+      "settleAria": "Settle payout",
+      "rejectAria": "Reject payout",
+      "settledToast": "Payout settled (PAID).",
+      "rejectedToast": "Payout rejected.",
+      "submitError": "Unable to update payout.",
+      "confirmSettleTitle": "Confirm Payout Settlement",
+      "confirmRejectTitle": "Confirm Payout Rejection",
+      "confirmSettleBody": "Settling marks this payout as PAID and posts a balanced ledger entry. Continue?",
+      "confirmRejectBody": "Rejecting marks this pending payout as FAILED. Continue?",
+      "cancel": "Cancel"
     }
   }
 }

@@ -2,7 +2,7 @@
 // Verified against the original Auth session constants in RBG02; do not change wire values.
 import { z } from 'zod';
 
-export const AuthLoginRoleConstants = { SUPERADMIN:'SUPERADMIN', ADMIN:'ADMIN', MANAGER:'MANAGER', TRAINER:'TRAINER' } as const;
+export const AuthLoginRoleConstants = { SUPERADMIN:'SUPERADMIN', ADMIN:'ADMIN', MANAGER:'MANAGER', TRAINER:'TRAINER', MEMBER:'MEMBER' } as const;
 export const AuthLoginSessionConstants = {
   PASSWORD_MIN_LENGTH: 6,
   COOKIES: { ACCESS_TOKEN:'gymsmart_token', REFRESH_TOKEN:'gymsmart_refresh_token', USER:'gymsmart_user' },

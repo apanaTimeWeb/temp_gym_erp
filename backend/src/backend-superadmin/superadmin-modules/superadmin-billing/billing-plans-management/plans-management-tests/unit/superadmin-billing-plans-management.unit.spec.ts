@@ -10,6 +10,7 @@ import {
   resolvePlanOrderBySql,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-domain/superadmin-billing-plans-management.domain';
 import {
+  SuperadminPlanConflictException,
   SuperadminPlanInvalidPayloadException,
   SuperadminPlanNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-exceptions/superadmin-billing-plans-management.exceptions';
@@ -18,6 +19,7 @@ import {
   mapBusinessControlsToWire,
   mapPlanRowToWire,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-mappers/superadmin-billing-plans-management.mapper';
+import { SuperadminBillingPlanUpgradesService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plan-upgrades.service';
 import { createPlansTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-tests/harness/superadmin-billing-plans-management.harness';
 
 import type { RawPlatformPlanRow } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-types/superadmin-billing-plans-management.types';
@@ -118,5 +120,66 @@ describe('billing-plans-management domain & mappers', () => {
       ),
     ).rejects.toThrow(SuperadminPlanInvalidPayloadException);
     expect(h.writeRepo.update).not.toHaveBeenCalled();
+  });
+
+  it('blocks upgrade approval for deleted gyms, rejects int4 price overflow, and preserves remaining paid days', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: jest.fn<Promise<unknown[]>, [string, unknown[]?]>(async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('INNER JOIN "platform_gyms"')) return [];
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn().mockResolvedValue({}) })),
+      insert: jest.fn().mockResolvedValue({}),
+    };
+    const svc = new SuperadminBillingPlanUpgradesService(
+      { getDataSource: async () => ({}) } as never,
+      { execute: async (_ds: unknown, fn: (s: { manager: unknown }) => Promise<unknown>) => fn({ manager }) } as never,
+      { executeOnce: async (_in: unknown, fn: () => Promise<unknown>) => fn() } as never,
+    );
+
+    await expect(
+      svc.approveUpgradeRequest('actor-1', 'SUPERADMIN', '11111111-1111-4111-8111-111111111199', { note: 'ok' }, '44444444-4444-4444-8444-444444444446'),
+    ).rejects.toMatchObject({ status: HttpStatus.NOT_FOUND });
+    expect(queries[0]?.sql).toContain('INNER JOIN "platform_gyms" g ON g."id" = ur."gym_id" AND g."deleted_at" IS NULL');
+    expect(queries[0]?.sql).toContain('FOR UPDATE OF ur');
+
+    // Overflow price guard (> int4 max) must throw Conflict.
+    manager.query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      queries.push({ sql, params });
+      if (sql.includes('INNER JOIN "platform_gyms"')) {
+        return [{ id: 'req-1', gym_id: 'gym-1', requested_plan_id: 'plan-1', status: 'PENDING', note: null }];
+      }
+      if (sql.includes('FROM "platform_saas_plans"')) {
+        return [{ id: 'plan-1', name: 'Giant', price_minor: 3_000_000_000, price_annual_minor: 0, billing_cycle: 'MONTHLY', currency: 'INR' }];
+      }
+      return [];
+    });
+    await expect(
+      svc.approveUpgradeRequest('actor-1', 'SUPERADMIN', '11111111-1111-4111-8111-111111111198', { note: 'ok' }, '44444444-4444-4444-8444-444444444447'),
+    ).rejects.toBeInstanceOf(SuperadminPlanConflictException);
+
+    // Remaining paid days (10 days in the future) must carry over on upgrade.
+    const futureExpiry = new Date(Date.now() + 10 * 86_400_000);
+    queries.length = 0;
+    manager.query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      queries.push({ sql, params });
+      if (sql.includes('INNER JOIN "platform_gyms"')) {
+        return [{ id: 'req-2', gym_id: 'gym-2', requested_plan_id: 'plan-2', status: 'PENDING', note: null }];
+      }
+      if (sql.includes('FROM "platform_saas_plans"')) {
+        return [{ id: 'plan-2', name: 'Pro', price_minor: 199900, price_annual_minor: 0, billing_cycle: 'MONTHLY', currency: 'INR' }];
+      }
+      if (sql.includes('SELECT "id", "expires_at" FROM "platform_saas_subscriptions"')) {
+        return [{ id: 'sub-2', expires_at: futureExpiry.toISOString() }];
+      }
+      return [{ id: 'inv-2' }];
+    });
+    const approved = await svc.approveUpgradeRequest('actor-1', 'SUPERADMIN', '11111111-1111-4111-8111-111111111197', { note: 'ok' }, '44444444-4444-4444-8444-444444444448');
+    const subUpdate = queries.find((q) => q.sql.includes('UPDATE "platform_saas_subscriptions"'));
+    const nextExpiry = subUpdate?.params?.[5] as Date;
+    expect(nextExpiry.getTime()).toBeGreaterThan(futureExpiry.getTime() + 29 * 86_400_000);
+    expect(approved.statusCode).toBe(HttpStatus.OK);
   });
 });

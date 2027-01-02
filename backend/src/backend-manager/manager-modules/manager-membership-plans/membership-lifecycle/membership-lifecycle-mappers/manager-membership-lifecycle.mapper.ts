@@ -43,5 +43,8 @@ export function toMemberOptionWire(row: RawMemberOverviewRow): MembershipMemberO
     planName: row.plan_name ?? '',
     planId: row.plan_id ?? '',
     expiryDate: row.end_date ?? '',
+    ...(row.subscription_status ? { subscriptionStatus: row.subscription_status } : {}),
+    freezeFrom: row.freeze_from ?? null,
+    freezeUntil: row.freeze_until ?? null,
   };
 }

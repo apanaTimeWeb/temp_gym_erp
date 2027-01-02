@@ -36,10 +36,13 @@ export class ManagerMembershipSubscriptionsRepository {
   async fetchOverviewRows(gymId: string, branchId: string): Promise<RawMemberOverviewRow[]> {
     const sql = `
       SELECT m."id", m."full_name", m."phone", m."status"::text AS "member_status",
-             s."plan_id", p."name" AS "plan_name", s."end_date"::text AS "end_date"
+             s."plan_id", p."name" AS "plan_name", s."end_date"::text AS "end_date",
+             s."status"::text AS "subscription_status",
+             s."freeze_from"::text AS "freeze_from",
+             s."freeze_until"::text AS "freeze_until"
       FROM "members" m
       LEFT JOIN LATERAL (
-        SELECT ms."plan_id", ms."end_date"
+        SELECT ms."plan_id", ms."end_date", ms."status", ms."freeze_from", ms."freeze_until"
         FROM "member_subscriptions" ms
         WHERE ms."member_id" = m."id" AND ms."gym_id" = $1::uuid AND ms."branch_id" = $2::uuid AND ms."deleted_at" IS NULL
         ORDER BY ms."end_date" DESC, ms."created_at" DESC
@@ -173,12 +176,92 @@ export class ManagerMembershipSubscriptionsRepository {
   }
 
   /** Updates a member status (and optionally increments cached_due_minor) scoped strictly to caller branch inside TX. */
-  async updateMemberStatus(manager: EntityManager, gymId: string, branchId: string, memberId: string, status: 'ACTIVE' | 'FROZEN', addDueMinor: number = 0): Promise<void> {
+  async updateMemberStatus(manager: EntityManager, gymId: string, branchId: string, memberId: string, status: 'ACTIVE' | 'FROZEN' | 'INACTIVE', addDueMinor: number = 0): Promise<void> {
     await manager.query(
       `UPDATE "members" SET "status" = $4::"members_status_enum", "cached_due_minor" = GREATEST(0, COALESCE("cached_due_minor", 0) + $5::int), "updated_at" = now()
        WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL`,
       [memberId, gymId, branchId, status, Math.max(0, Math.trunc(addDueMinor))],
     );
+  }
+
+  /** Unfreezes a FROZEN subscription, extends end_date, and clears freeze bounds inside TX. */
+  async unfreezeSubscriptionById(
+    manager: EntityManager, gymId: string, branchId: string, id: string, newEndDate: string, actorId: string,
+  ): Promise<number> {
+    const raw: unknown = await manager.query(
+      `UPDATE "member_subscriptions"
+       SET "status" = $4::"member_subs_status_enum", "end_date" = $5::date, "freeze_from" = NULL, "freeze_until" = NULL, "actor_id" = $6::uuid, "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL AND "status" = 'FROZEN'::"member_subs_status_enum"
+       RETURNING "id"`,
+      [gymId, branchId, id, MemberSubscriptionStatus.ACTIVE, newEndDate, actorId],
+    );
+    return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Cancels an ACTIVE, FROZEN, or PENDING subscription inside TX. */
+  async cancelSubscriptionById(
+    manager: EntityManager, gymId: string, branchId: string, id: string, actorId: string,
+  ): Promise<number> {
+    const raw: unknown = await manager.query(
+      `UPDATE "member_subscriptions"
+       SET "status" = $4::"member_subs_status_enum", "freeze_from" = NULL, "freeze_until" = NULL, "actor_id" = $5::uuid, "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL
+         AND "status" IN ('ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum", 'PENDING'::"member_subs_status_enum")
+       RETURNING "id"`,
+      [gymId, branchId, id, MemberSubscriptionStatus.CANCELLED, actorId],
+    );
+    return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Lists active sibling branches within the same gym for transfer dropdown options. */
+  async fetchTargetBranches(gymId: string, excludeBranchId: string): Promise<Array<{ id: string; name: string }>> {
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+    const runner = ds.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.query(`SET statement_timeout = ${TIMEOUT_CONFIG.DB_QUERY_DEFAULT_MS}`);
+      return extractReturningRows<{ id: string; name: string }>(
+        await runner.query(
+          `SELECT "id", "name" FROM "branches"
+           WHERE "gym_id" = $1::uuid AND "id" <> $2::uuid AND "is_active" = true AND "deleted_at" IS NULL
+           ORDER BY "name" ASC`,
+          [gymId, excludeBranchId],
+        ),
+      );
+    } finally {
+      await runner.query('RESET statement_timeout').catch(() => undefined);
+      await runner.release();
+    }
+  }
+
+  /** Verifies that a target branch is active inside the caller gym within TX. */
+  async existsActiveTargetBranch(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+    const raw: unknown = await manager.query(
+      `SELECT "id" FROM "branches" WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "is_active" = true AND "deleted_at" IS NULL LIMIT 1`,
+      [gymId, branchId],
+    );
+    return extractReturningRows<{ id: string }>(raw).length > 0;
+  }
+
+  /** Atomically transfers a member and their active/frozen/pending subscriptions to targetBranchId. */
+  async transferMemberBranch(
+    manager: EntityManager, gymId: string, sourceBranchId: string, targetBranchId: string, memberId: string, actorId: string,
+  ): Promise<number> {
+    const memRes: unknown = await manager.query(
+      `UPDATE "members" SET "branch_id" = $4::uuid, "updated_at" = now()
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
+       RETURNING "id"`,
+      [memberId, gymId, sourceBranchId, targetBranchId],
+    );
+    if (extractReturningRows<{ id: string }>(memRes).length === 0) return 0;
+    const subRes: unknown = await manager.query(
+      `UPDATE "member_subscriptions" SET "branch_id" = $4::uuid, "actor_id" = $5::uuid, "updated_at" = now()
+       WHERE "member_id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
+         AND "status" IN ('ACTIVE'::"member_subs_status_enum", 'FROZEN'::"member_subs_status_enum", 'PENDING'::"member_subs_status_enum")
+       RETURNING "id"`,
+      [memberId, gymId, sourceBranchId, targetBranchId, actorId],
+    );
+    return extractReturningRows<{ id: string }>(subRes).length;
   }
 
   /** Inserts a new membership_change_requests record inside active TX. */

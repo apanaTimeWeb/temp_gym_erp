@@ -10,6 +10,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -139,4 +140,12 @@ export class DeletePlanDto {
   @ApiProperty({ description: 'Membership plan UUID scoped to caller gym.' })
   @IsUUID()
   id!: string;
+}
+
+/** Payload for `PATCH /api/v1/admin/plans/change-requests/:id`. */
+export class DecideAdminChangeRequestDto {
+  @ApiProperty({ enum: ['APPROVED', 'REJECTED'] })
+  @IsString()
+  @IsIn(['APPROVED', 'REJECTED'])
+  status!: 'APPROVED' | 'REJECTED';
 }

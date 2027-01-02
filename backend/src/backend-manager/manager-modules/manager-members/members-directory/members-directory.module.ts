@@ -10,6 +10,7 @@ import { ManagerMembersDirectoryLookupsRepository } from '@/backend-manager/mana
 import { ManagerMembersDirectoryReadRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-read.repository';
 import { ManagerMembersDirectoryWriteRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-write.repository';
 import { ManagerMembersDirectoryOrchestratorService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-orchestrator.service';
+import { ManagerMembersDirectoryPhotoService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-photo.service';
 import { ManagerMembersDirectoryQueryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-query.service';
 
 /** Autonomous members-directory sub-module with zero .forRoot() calls and zero sibling imports. */
@@ -25,6 +26,7 @@ import { ManagerMembersDirectoryQueryService } from '@/backend-manager/manager-m
     ManagerMembersDirectoryAssignmentsRepository,
     ManagerMembersDirectoryQueryService,
     ManagerMembersDirectoryOrchestratorService,
+    ManagerMembersDirectoryPhotoService,
   ],
 })
 export class MembersDirectoryModule {}

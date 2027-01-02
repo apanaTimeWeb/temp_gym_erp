@@ -88,6 +88,7 @@
       "RETRY": "Try Again"
     },
     "DEMO_LOADING": "Loading demo…",
+    "GYMSMART_FORGOT_PASSWORD": "Forgot password?",
     "NOT_FOUND": {
       "TITLE": "Login Page Not Found",
       "DESCRIPTION": "The requested Login page is not available. Return to the home page to continue.",

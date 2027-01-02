@@ -35,12 +35,18 @@ describe('SuperadminGymsOrchestratorService', () => {
   it('encrypts Aadhaar PII, writes lifecycle event + outbox, and returns 201 envelope without ciphertext', async () => {
     const encrypt = jest.fn().mockReturnValue('v1:iv:tag:cipher');
     const createGym = jest.fn().mockResolvedValue(buildGymDomainSeed());
+    const provisionOnboardingSubscriptionAndInvoice = jest.fn().mockResolvedValue({
+      subscriptionId: 'sub-1',
+      invoiceId: null,
+      invoiceNumber: null,
+      planName: 'TRIAL',
+    });
     const appendLifecycleEvent = jest.fn().mockResolvedValue(undefined);
     const recordEventAndAudit = jest.fn().mockResolvedValue(undefined);
 
     const moduleRef = await createGymsDirectoryTestHarness({
       readRepo: { existsByUniqueIdentifiers: jest.fn().mockResolvedValue(false) },
-      writeRepo: { createGym, appendLifecycleEvent, recordEventAndAudit },
+      writeRepo: { createGym, provisionOnboardingSubscriptionAndInvoice, appendLifecycleEvent, recordEventAndAudit },
       encryption: { encrypt },
     });
     const service = moduleRef.get(SuperadminGymsOrchestratorService);

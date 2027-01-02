@@ -58,12 +58,22 @@ export interface MembershipMemberOptionWire {
   readonly planName: string;
   readonly planId: string;
   readonly expiryDate: string;
+  readonly subscriptionStatus?: string;
+  readonly freezeFrom?: string | null;
+  readonly freezeUntil?: string | null;
+}
+
+/** Active sibling branch option for membership branch transfers. */
+export interface MembershipTransferBranchWire {
+  readonly id: string;
+  readonly name: string;
 }
 
 /** Membership overview payload matching frontend schema 1:1. */
 export interface MembershipOverviewWire {
   readonly memberOptions: MembershipMemberOptionWire[];
   readonly renewalCandidates: MembershipMemberOptionWire[];
+  readonly transferBranchOptions?: MembershipTransferBranchWire[];
 }
 
 /** Scoped repository filter input for paginated plan queries. */
@@ -109,6 +119,9 @@ export interface RawMemberOverviewRow {
   readonly plan_id: string | null;
   readonly plan_name: string | null;
   readonly end_date: string | null;
+  readonly subscription_status?: string | null;
+  readonly freeze_from?: string | null;
+  readonly freeze_until?: string | null;
 }
 
 /** Input contract for transactional events_outbox + redacted audit_logs writes. */

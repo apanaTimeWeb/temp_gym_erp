@@ -4,13 +4,20 @@
  * @dependencies Only module routing/API contract consumers; no business logic.
  * @edge-case Dynamic resource paths preserve the supplied identifier/query string exactly.
  */
+/** Fail closed for empty/reserved path IDs: browsers normalize dot segments before fetch. */
+function encodeStorePosPathSegment(id: string): string {
+  if (!id || !id.trim() || id === '.' || id === '..') throw new TypeError('Invalid path identifier');
+  return encodeURIComponent(id);
+}
+
 const MANAGER_STORE_PRODUCTS_PAGES_PRODUCTS_URL = '/frontend_manager/manager_sales_billing/store_point_of_sale';
 const MANAGER_STORE_PRODUCTS_PAGES_ORDERS_URL = '/frontend_manager/manager_sales_billing/store_point_of_sale';
 const MANAGER_STORE_PRODUCTS_BACKEND_API_BASE_URL = '/api/v1/manager/store';
 const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCTS_BASE_URL = '/api/v1/manager/store/products';
-const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_UPDATE_URL = (id: string) => `/api/v1/manager/store/products/${encodeURIComponent(id)}`;
-const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_DELETE_URL = (id: string) => `/api/v1/manager/store/products/${encodeURIComponent(id)}`;
+const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_UPDATE_URL = (id: string) => `/api/v1/manager/store/products/${encodeStorePosPathSegment(id)}`;
+const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_DELETE_URL = (id: string) => `/api/v1/manager/store/products/${encodeStorePosPathSegment(id)}`;
 const MANAGER_STORE_PRODUCTS_BACKEND_API_ORDERS_BASE_URL = '/api/v1/manager/store/orders';
+const MANAGER_STORE_PRODUCTS_BACKEND_API_VALIDATE_COUPON_URL = '/api/v1/manager/store/validate-coupon';
 const MANAGER_STORE_PRODUCTS_BACKEND_API_SUMMARY_URL = '/api/v1/manager/store/summary';
 const MANAGER_STORE_PRODUCTS_INTEGRATIONS_WHATSAPP_WEB_BASE_URL = 'https://wa.me';
 
@@ -28,6 +35,7 @@ export const MANAGER_STORE_PRODUCTS_API = {
     PRODUCT_UPDATE: MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_UPDATE_URL,
     PRODUCT_DELETE: MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_DELETE_URL,
     ORDERS_BASE: MANAGER_STORE_PRODUCTS_BACKEND_API_ORDERS_BASE_URL,
+    VALIDATE_COUPON: MANAGER_STORE_PRODUCTS_BACKEND_API_VALIDATE_COUPON_URL,
     SUMMARY: MANAGER_STORE_PRODUCTS_BACKEND_API_SUMMARY_URL,
   INTEGRATIONS: {
     WHATSAPP_WEB_BASE: MANAGER_STORE_PRODUCTS_INTEGRATIONS_WHATSAPP_WEB_BASE_URL

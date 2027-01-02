@@ -68,7 +68,9 @@ export class TrainerLeaveOrchestratorService {
         const staff = await this.readRepo.findTrainerStaffByUserId(gymId, actor.userId);
         if (!staff) throw new TrainerLeaveStaffMissingException();
         const { startDate, endDate, totalDays } = validateAndComputeLeaveRange(dto.startDate, dto.endDate);
-        const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+        const branchId = branchIdFromJwt ?? staff.primary_branch_id;
+        const tz = await this.readRepo.findTenantTimezone(gymId, branchId);
+        const today = formatDateInTimezone(new Date(), tz);
         if (startDate < today && !String(dto.leaveType ?? '').toUpperCase().includes('SICK')) {
           throw new TrainerLeaveInvalidDateRangeException('Leave startDate cannot be in the past except for Sick Leave.');
         }
@@ -76,7 +78,6 @@ export class TrainerLeaveOrchestratorService {
         if (sanitizedReason.length < TRAINER_LEAVE_MIN_REASON_LEN) {
           throw new TrainerLeaveInvalidDateRangeException('Reason must contain at least 5 visible characters.');
         }
-        const branchId = branchIdFromJwt ?? staff.primary_branch_id;
         const wire = await this.unitOfWork.execute(dataSource, async (session) => {
           await this.writeRepo.lockTrainerStaffRow(session.manager, gymId, staff.id);
           const overlaps = await this.readRepo.hasOverlappingLeave(gymId, staff.id, startDate, endDate, session.manager);

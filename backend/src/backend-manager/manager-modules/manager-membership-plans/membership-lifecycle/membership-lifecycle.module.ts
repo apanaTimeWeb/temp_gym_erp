@@ -10,6 +10,7 @@ import { ManagerMembershipSubscriptionsRepository } from '@/backend-manager/mana
 import { ManagerMembershipLifecycleOrchestratorService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-orchestrator.service';
 import { ManagerMembershipLifecyclePlansService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-plans.service';
 import { ManagerMembershipLifecycleQueryService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-query.service';
+import { ManagerMembershipLifecycleTransitionsService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-transitions.service';
 
 /** Autonomous sub-module with zero .forRoot() calls and zero sibling business module imports. */
 @Module({
@@ -23,6 +24,7 @@ import { ManagerMembershipLifecycleQueryService } from '@/backend-manager/manage
     ManagerMembershipLifecycleQueryService,
     ManagerMembershipLifecyclePlansService,
     ManagerMembershipLifecycleOrchestratorService,
+    ManagerMembershipLifecycleTransitionsService,
   ],
 })
 export class MembershipLifecycleModule {}

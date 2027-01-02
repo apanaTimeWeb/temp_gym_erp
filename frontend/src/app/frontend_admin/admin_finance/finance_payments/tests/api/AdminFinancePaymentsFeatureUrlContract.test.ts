@@ -22,5 +22,11 @@ describe('finance_payments route and API contract', () => {
   it('rejects reserved dot-only ID path segments before browser normalization', () => {
     expect(() => ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('.')).toThrow('Invalid path identifier');
     expect(() => ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('..')).toThrow('Invalid path identifier');
+    expect(() => ADMIN_FINANCE_PAYMENTS_API.refund('..')).toThrow('Invalid path identifier');
+  });
+
+  it('declares encoded options and refund endpoints owned by finance_payments', () => {
+    expect(ADMIN_FINANCE_PAYMENTS_API.options).toBe('/api/v1/admin/finance/payments/options');
+    expect(ADMIN_FINANCE_PAYMENTS_API.refund('p/1?x#y')).toBe('/api/v1/admin/finance/payments/p%2F1%3Fx%23y/refund');
   });
 });

@@ -89,3 +89,12 @@ This autonomous leaf is intended to be independently auditable and removable wit
 ## V28 API ownership boundary (RBG-35–RBG-50)
 
 Owns product reads needed by checkout and order creation. The API client exposes only `fetchProducts` and `createOrder`.
+
+## Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **POS Modal apiFetch, Ceiling & i18n repairs (7 files):**
+  - `config/manager_sales_billing_store_point_of_sale.url_config.ts`: added fail-closed dot-segment guard on `PRODUCT_UPDATE` & `PRODUCT_DELETE`.
+  - `api/manager_sales_billing_store_point_of_sale.api.ts`: added standalone `validateStoreCoupon()` + `storeCouponValidationSchema` (keeping `ManagerStoreProductsApi` ownership keys exact `['createOrder', 'fetchProducts']`).
+  - `components/ManagerStorePointOfSaleCouponSection.tsx`: extracted from `PosModal.tsx` (`312L` → `217L`, under `300L` ceiling) with localized GST labels, `aria-invalid`/`aria-describedby`, `aria-busy`, and `motion-reduce:hidden`.
+  - `components/ManagerStorePointOfSalePosModal.tsx`: removed direct `@/lib/api` import & inline Zod schema; masked raw `err.message`/5xx errors via `ManagerStorePointOfSaleDomainError`; localized `TEXT_GST_SUMMARY`; added `motion-reduce:hidden` on submit spinner.
+  - `locales/manager_store_products_{en,hi}.json`: added `TEXT_GST_LABEL`, `TEXT_GST_NONE`, `TEXT_GST_OPTION`, `TEXT_GST_SUMMARY`.
+  - `tests/ManagerStorePointOfSaleCouponFlow.test.tsx`: regression test verifying 500/SQL error masking and dot-segment URL guards.

@@ -25,6 +25,13 @@ export interface FinancePayrollPaymentModalState {
   currency?: string;
 }
 
+export interface FinancePayrollReverseModalState {
+  payrollId: string;
+  staffName: string;
+  paidAmount: number;
+  currency?: string;
+}
+
 export interface FinancePayrollUiContextType {
   visibleColumns: string[];
   setVisibleColumns: (cols: string[]) => void;
@@ -50,6 +57,8 @@ export interface FinancePayrollUiContextType {
   setShowPayrollModal: (show: boolean) => void;
   paymentModal: FinancePayrollPaymentModalState | null;
   setPaymentModal: (modal: FinancePayrollPaymentModalState | null) => void;
+  reverseModal: FinancePayrollReverseModalState | null;
+  setReverseModal: (modal: FinancePayrollReverseModalState | null) => void;
   showProfileModal: boolean;
   setShowProfileModal: (show: boolean) => void;
   editId: string | null;
@@ -83,6 +92,7 @@ export interface FinancePayrollServerState {
   loadAll: () => Promise<void>;
   savePayroll: (data: Partial<Payroll> & { amount?: string | number; paidAmount?: string | number }) => Promise<void | boolean>;
   markPayrollPaid: (id: string, amount: number) => Promise<void | boolean>;
+  reversePayroll: (id: string, reason: string, amountMajor?: number) => Promise<void | boolean>;
 }
 
 export type FinancePayrollContextType = FinancePayrollUiContextType & FinancePayrollServerState;

@@ -12,6 +12,17 @@ import type { Product, Order } from '@/app/frontend_manager/manager_sales_billin
  * @dependencies @/lib/api; @/app/frontend_manager/manager_sales_billing/manager_store_schemas/ManagerStoreProductsSchema; @/app/frontend_manager/manager_sales_billing/manager_store_url_config; @/app/frontend_manager/manager_sales_billing/manager_store_types/ManagerStoreProductsTypes; @/lib/api
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
+export const storeCouponValidationSchema = z.object({
+  couponId: z.string(),
+  code: z.string(),
+  discountType: z.enum(['FLAT', 'PERCENT']),
+  discountMinor: z.number().int().nonnegative(),
+  currency: z.string().length(3),
+  finalSubtotalMinor: z.number().int().nonnegative(),
+});
+
+export type StoreCouponValidationResult = z.infer<typeof storeCouponValidationSchema>;
+
 export const ManagerStoreProductsApi = {
   fetchProducts: async (params?: Record<string, string>): Promise<ApiResponse<{ products: Product[], total: number }>> => {
     const query = new URLSearchParams(params || {}).toString();
@@ -22,3 +33,15 @@ export const ManagerStoreProductsApi = {
     return apiFetch(MANAGER_STORE_PRODUCTS_API.ORDERS_BASE, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: orderSchema });
   }
 };
+
+/** Validates a store promo coupon server-side without mutating ManagerStoreProductsApi ownership keys. */
+export async function validateStoreCoupon(
+  code: string,
+  subtotalMinor: number,
+): Promise<ApiResponse<StoreCouponValidationResult>> {
+  return apiFetch<StoreCouponValidationResult>(MANAGER_STORE_PRODUCTS_API.VALIDATE_COUPON, {
+    method: 'POST',
+    body: JSON.stringify({ code, subtotalMinor }),
+    dataSchema: storeCouponValidationSchema,
+  });
+}

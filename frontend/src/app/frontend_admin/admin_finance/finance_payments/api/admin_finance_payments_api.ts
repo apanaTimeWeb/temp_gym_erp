@@ -12,6 +12,48 @@ const paymentsListResponseSchema = z.object({
   total: z.number(),
 });
 
+export const paymentRecordOptionsSchema = z.object({
+  branches: z.array(z.object({ id: z.string(), name: z.string() })),
+  members: z.array(z.object({ id: z.string(), name: z.string(), branchId: z.string() })),
+});
+
+export const recordPaymentResponseSchema = z.object({
+  paymentId: z.string(),
+  invoiceNumber: z.string(),
+  receiptNumber: z.string(),
+  journalId: z.string(),
+  amountMinor: z.number().int().positive(),
+  gstAmountMinor: z.number().int().nonnegative(),
+  currency: z.string(),
+  status: z.string(),
+});
+
+export const refundPaymentResponseSchema = z.object({
+  refundId: z.string(),
+  paymentId: z.string(),
+  reversalJournalId: z.string(),
+  refundedAmountMinor: z.number().int().positive(),
+  totalRefundedMinor: z.number().int().positive(),
+  paymentStatus: z.string(),
+  currency: z.string(),
+  couponReversed: z.boolean(),
+});
+
+export type PaymentRecordOptions = z.infer<typeof paymentRecordOptionsSchema>;
+export type RecordPaymentPayload = {
+  branchId: string;
+  memberId: string;
+  amountMinor: number;
+  currency: string;
+  method: string;
+  taxRateBps: number;
+  notes?: string;
+};
+export type RefundPaymentPayload = {
+  amountMinor?: number;
+  reason: string;
+};
+
 export const AdminFinanceApi = {
   fetchPayments: async (params?: Record<string, string>) => {
     const query = new URLSearchParams();
@@ -22,6 +64,25 @@ export const AdminFinanceApi = {
       dataSchema: paymentsListResponseSchema,
     });
   },
+  fetchRecordOptions: async () =>
+    apiFetch<PaymentRecordOptions>(ADMIN_FINANCE_PAYMENTS_API.options, {
+      method: 'GET',
+      dataSchema: paymentRecordOptionsSchema,
+    }),
+  recordPayment: async (payload: RecordPaymentPayload, idempotencyKey: string) =>
+    apiFetch<z.infer<typeof recordPaymentResponseSchema>>(ADMIN_FINANCE_PAYMENTS_API.paymentsBase, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify(payload),
+      dataSchema: recordPaymentResponseSchema,
+    }),
+  refundPayment: async (paymentId: string, payload: RefundPaymentPayload, idempotencyKey: string) =>
+    apiFetch<z.infer<typeof refundPaymentResponseSchema>>(ADMIN_FINANCE_PAYMENTS_API.refund(paymentId), {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify(payload),
+      dataSchema: refundPaymentResponseSchema,
+    }),
   fetchSummary: async (branchId?: string, range?: string, dateRange?: { startDate?: string; endDate?: string }) => {
     const params = new URLSearchParams();
     if (branchId) params.set('branchId', branchId);

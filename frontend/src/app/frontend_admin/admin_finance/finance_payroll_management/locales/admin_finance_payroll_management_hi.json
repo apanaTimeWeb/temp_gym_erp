@@ -71,6 +71,20 @@
       "auto_60628c6169": "रिकॉर्ड किया जा रहा है...",
       "validation_amount": "मान्य धनात्मक भुगतान राशि दर्ज करें।"
     },
+    "admin_hr_reverse_modal": {
+      "action": "रिवर्स करें",
+      "title": "पेरोल भुगतान रिवर्स करें",
+      "paidLabel": "वर्तमान भुगतान:",
+      "amountLabel": "रिवर्स राशि",
+      "reverseFull": "पूरा रिवर्स करें",
+      "reasonLabel": "कारण *",
+      "reasonPlaceholder": "उदा. अधिक भुगतान सुधार या बैंक ट्रांसफर विफल...",
+      "confirm": "रिवर्सल की पुष्टि करें",
+      "submitting": "रिवर्स हो रहा है...",
+      "validationAmount": "वर्तमान भुगतान राशि तक धनात्मक राशि दर्ज करें।",
+      "validationReason": "कृपया कम से कम 3 अक्षरों का रिवर्सल कारण दर्ज करें।",
+      "reverseAria": "{name} का पेरोल भुगतान रिवर्स करें"
+    },
     "admin_hr_payroll_modal": {
       "text_998b7ddeda": "पेरोल वितरित करें",
       "text_261fa12181": "स्टाफ सदस्य",
@@ -84,7 +98,15 @@
       "auto_a44beb691d": "सहेजा जा रहा है...",
       "auto_0b653ad05a": "राशि स्टाफ के बेस वेतन के आधार पर स्वतः निर्धारित होती है।",
       "calcWithAdvance": "मूल वेतन: {base} | अग्रिम कटौती: -{advance} | शुद्ध देय: {net}",
-      "calcNoAdvance": "मूल वेतन: {base} (कोई अग्रिम कटौती नहीं)"
+      "calcNoAdvance": "मूल वेतन: {base} (कोई अग्रिम कटौती नहीं)",
+      "applyAdjustments": "अवकाश / अग्रिम / PT समायोजन लागू करें",
+      "ptCommissionPct": "PT कमीशन %",
+      "breakdownError": "लाइव पेरोल विवरण लोड नहीं हो सका।",
+      "breakdownBase": "मूल वेतन",
+      "breakdownLeaves": "स्वीकृत अवकाश ({days} दिन)",
+      "breakdownAdvances": "खुले वेतन अग्रिम ({count})",
+      "breakdownPt": "PT कमीशन ({sessions} सत्र)",
+      "breakdownNet": "शुद्ध देय"
     },
     "admin_hr_payroll_table": {
       "text_c3cd636a58": "कार्रवाइयाँ",

@@ -80,9 +80,11 @@ export function mapStaffRowToWire(row: RawStaffAttendanceRow, timezone: string):
   const checkOutDate = row.check_out_at ? new Date(row.check_out_at) : null;
   const status = isLeave
     ? StaffAttendanceStatus.ON_LEAVE
-    : row.status === AttendanceStatus.LATE
-      ? StaffAttendanceStatus.LATE
-      : StaffAttendanceStatus.PRESENT;
+    : row.status === AttendanceStatus.HALF_DAY
+      ? StaffAttendanceStatus.HALF_DAY
+      : row.status === AttendanceStatus.LATE
+        ? StaffAttendanceStatus.LATE
+        : StaffAttendanceStatus.PRESENT;
 
   return {
     id: row.id,

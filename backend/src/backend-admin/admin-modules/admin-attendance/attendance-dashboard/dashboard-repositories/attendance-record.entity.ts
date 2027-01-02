@@ -17,6 +17,7 @@ export enum AttendanceStatus {
   ABSENT = 'ABSENT',
   LATE = 'LATE',
   ON_LEAVE = 'ON_LEAVE',
+  HALF_DAY = 'HALF_DAY',
 }
 
 /** Optional member workout session classification. */

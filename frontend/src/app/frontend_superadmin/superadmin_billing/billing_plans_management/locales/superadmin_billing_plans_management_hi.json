@@ -116,6 +116,38 @@
     },
     "errors": {
       "unexpected": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
+    },
+    "upgrades": {
+      "title": "प्लान अपग्रेड अनुरोध",
+      "subtitle": "सब्सक्रिप्शन अपडेट करने और इनवॉइस जारी करने के लिए स्वीकार करें, या कारण सहित अस्वीकार करें।",
+      "filterAria": "स्थिति के अनुसार अपग्रेड अनुरोध फ़िल्टर करें",
+      "colGym": "जिम",
+      "colPlanChange": "प्लान बदलाव",
+      "colAmount": "राशि",
+      "colStatus": "स्थिति",
+      "colNote": "नोट",
+      "colActions": "कार्रवाई",
+      "approve": "स्वीकार करें",
+      "reject": "अस्वीकार करें",
+      "retry": "पुनः प्रयास करें",
+      "loadFailed": "अपग्रेड अनुरोध लोड नहीं हो सके।",
+      "empty": "इस फ़िल्टर के लिए कोई अपग्रेड अनुरोध नहीं मिला।",
+      "confirmApproveTitle": "प्लान अपग्रेड स्वीकार करें",
+      "confirmApproveMessage": "क्या {gymName} को {planName} में अपग्रेड करना स्वीकार करें? इससे सक्रिय सब्सक्रिप्शन अपडेट होगा और SaaS इनवॉइस जारी होगा।",
+      "approvedWithInvoice": "अपग्रेड स्वीकार हुआ। इनवॉइस {invoiceNumber} जारी किया गया।",
+      "rejectModalTitle": "अपग्रेड अनुरोध अस्वीकार करें",
+      "rejectModalDesc": "{gymName} के {planName} अपग्रेड को अस्वीकार करने का कारण दर्ज करें।",
+      "rejectReasonLabel": "अस्वीकृति कारण",
+      "rejectReasonPlaceholder": "कारण दर्ज करें (कम से कम 3 अक्षर)...",
+      "rejectReasonMin": "कम से कम 3 अक्षर दर्ज करें।",
+      "confirmReject": "अस्वीकार पुष्टि करें",
+      "status": {
+        "ALL": "सभी",
+        "PENDING": "लंबित",
+        "APPROVED": "स्वीकृत",
+        "REJECTED": "अस्वीकृत",
+        "CANCELLED": "रद्द"
+      }
     }
   }
 }

@@ -3,6 +3,8 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 
+import { CACHE_HEADER_VALUES } from '@/core/constants/http-headers.constants';
+
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { RedisCacheService } from '@/infrastructure/redis/redis-cache.service';
 
@@ -40,6 +42,12 @@ export class AdminFinanceSummaryQueryService {
     private readonly redisCache: RedisCacheService,
   ) {}
 
+  private async getCacheVersion(gymId: string): Promise<string> {
+    const key = this.redisCache.buildKey(FIN_SUMMARY_CACHE_CONFIG.NAMESPACE, gymId, 'ver');
+    const hit = await this.redisCache.get<string>(key);
+    return hit.status === CACHE_HEADER_VALUES.HIT && hit.value ? hit.value : 'v1';
+  }
+
   async fetchSummary(query: FinanceSummaryQueryDto): Promise<FinanceSummaryResult | string> {
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -52,7 +60,8 @@ export class AdminFinanceSummaryQueryService {
         const exists = await this.readRepo.existsBranch(gymId, branchId);
         if (!exists) throw new FinanceSummaryBranchNotFoundException();
       }
-      const cacheSuffix = `${branchId ?? 'ALL'}:${range}:${window.periodStart ?? 'ALL'}:${window.periodEnd ?? 'ALL'}`;
+      const ver = await this.getCacheVersion(gymId);
+      const cacheSuffix = `${ver}:${branchId ?? 'ALL'}:${range}:${window.periodStart ?? 'ALL'}:${window.periodEnd ?? 'ALL'}`;
       const cacheKey = this.redisCache.buildKey(FIN_SUMMARY_CACHE_CONFIG.NAMESPACE, gymId, cacheSuffix);
       const cached = await this.redisCache.get<FinanceSummaryResult>(cacheKey);
       let payload = cached.status === 'HIT' ? cached.value : null;

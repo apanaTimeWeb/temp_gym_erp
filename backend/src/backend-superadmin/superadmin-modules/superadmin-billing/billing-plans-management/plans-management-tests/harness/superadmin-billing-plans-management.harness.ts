@@ -3,6 +3,7 @@
 
 import { SuperadminBillingPlansCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-controllers/superadmin-billing-plans-command.controller';
 import { SuperadminBillingPlansQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-controllers/superadmin-billing-plans-query.controller';
+import { SuperadminBillingPlanUpgradesService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plan-upgrades.service';
 import { SuperadminBillingPlansOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plans-orchestrator.service';
 import { SuperadminBillingPlansQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plans-query.service';
 
@@ -23,6 +24,7 @@ export interface PlansTestHarness {
   idempotency: { executeOnce: jest.Mock };
   queryService: SuperadminBillingPlansQueryService;
   orchestrator: SuperadminBillingPlansOrchestratorService;
+  upgradesService: { listUpgradeRequests: jest.Mock; approveUpgradeRequest: jest.Mock; rejectUpgradeRequest: jest.Mock };
   queryController: SuperadminBillingPlansQueryController;
   commandController: SuperadminBillingPlansCommandController;
 }
@@ -61,6 +63,11 @@ export function createPlansTestHarness(): PlansTestHarness {
     writeRepo as unknown as SuperadminBillingPlansWriteRepository,
     lifecycleRepo as unknown as SuperadminBillingPlansLifecycleRepository,
   );
+  const upgradesService = {
+    listUpgradeRequests: jest.fn().mockResolvedValue([]),
+    approveUpgradeRequest: jest.fn(),
+    rejectUpgradeRequest: jest.fn(),
+  };
   return {
     readRepo,
     writeRepo,
@@ -69,7 +76,14 @@ export function createPlansTestHarness(): PlansTestHarness {
     idempotency,
     queryService,
     orchestrator,
-    queryController: new SuperadminBillingPlansQueryController(queryService),
-    commandController: new SuperadminBillingPlansCommandController(orchestrator),
+    upgradesService,
+    queryController: new SuperadminBillingPlansQueryController(
+      queryService,
+      upgradesService as unknown as SuperadminBillingPlanUpgradesService,
+    ),
+    commandController: new SuperadminBillingPlansCommandController(
+      orchestrator,
+      upgradesService as unknown as SuperadminBillingPlanUpgradesService,
+    ),
   };
 }

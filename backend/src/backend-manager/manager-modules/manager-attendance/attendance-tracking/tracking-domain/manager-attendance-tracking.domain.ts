@@ -84,11 +84,12 @@ export function normalizeStatusToDb(raw: string | undefined): DbAttendanceStatus
   if (!raw) return undefined;
   const u = raw.trim().toUpperCase();
   if (u === 'LEAVE' || u === 'ON_LEAVE') return 'ON_LEAVE';
+  if (u === 'HALF_DAY') return 'HALF_DAY';
   if (u === 'ABSENT') return 'ABSENT';
   if (u === 'LATE') return 'LATE';
   return u === 'PRESENT' ? 'PRESENT' : undefined;
 }
-export const toWireStatus = (s: DbAttendanceStatus): WireAttendanceStatus => (s === 'ON_LEAVE' ? 'LEAVE' : s === 'ABSENT' ? 'ABSENT' : s === 'LATE' ? 'LATE' : 'PRESENT');
+export const toWireStatus = (s: DbAttendanceStatus): WireAttendanceStatus => (s === 'ON_LEAVE' ? 'LEAVE' : s === 'HALF_DAY' ? 'HALF_DAY' : s === 'ABSENT' ? 'ABSENT' : s === 'LATE' ? 'LATE' : 'PRESENT');
 export const toWireSession = (s: DbSessionType | null): WireSessionType | undefined => (s === 'PT' ? 'PT' : s === 'CLASS' ? 'Class' : s === 'GENERAL' ? 'General' : undefined);
 export const toWireMethod = (m: DbCheckInMethod | null): WireCheckInMethod | undefined => (m === 'QR' ? 'QR' : m === 'BIOMETRIC' ? 'Biometric' : m === 'MANUAL' ? 'Manual' : undefined);
 export const toDbSession = (s: string | undefined): DbSessionType | null => (!s ? null : s.toUpperCase() === 'PT' ? 'PT' : s.toUpperCase() === 'CLASS' ? 'CLASS' : 'GENERAL');

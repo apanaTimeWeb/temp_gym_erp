@@ -14,9 +14,13 @@ function buildQuery(params: AdminAnnouncementsQueryParams): string {
   return query.toString() ? `?${query.toString()}` : '';
 }
 
+export const announcementBranchOptionSchema = z.object({ id: z.string(), name: z.string() });
+export type AnnouncementBranchOption = z.infer<typeof announcementBranchOptionSchema>;
+
 export const AdminAnnouncementsApi = {
   fetchAnnouncements: async (params: AdminAnnouncementsQueryParams) => apiFetch<Announcement[]>(`${ADMIN_ANNOUNCEMENTS_API.base}${buildQuery(params)}`, { method: 'GET', dataSchema: z.array(announcementSchema) }),
   fetchKPIs: async () => apiFetch<AnnouncementKPIData>(ADMIN_ANNOUNCEMENTS_API.kpis, { method: 'GET', dataSchema: announcementKpiDataSchema }),
+  fetchBranches: async () => apiFetch<AnnouncementBranchOption[]>(ADMIN_ANNOUNCEMENTS_API.branches, { method: 'GET', dataSchema: z.array(announcementBranchOptionSchema) }),
   createAnnouncement: async (payload: AnnouncementFormValues, idempotencyKey: string) => apiFetch<Announcement>(ADMIN_ANNOUNCEMENTS_API.base, { method: 'POST', body: JSON.stringify(payload), dataSchema: announcementSchema, headers: { 'Idempotency-Key': idempotencyKey } }),
   updateAnnouncement: async (id: string, payload: AnnouncementFormValues, idempotencyKey: string) => apiFetch<Announcement>(ADMIN_ANNOUNCEMENTS_API.detail(id), { method: 'PATCH', body: JSON.stringify(payload), dataSchema: announcementSchema, headers: { 'Idempotency-Key': idempotencyKey } }),
   deleteAnnouncement: async (id: string, idempotencyKey: string) => apiFetch<null>(ADMIN_ANNOUNCEMENTS_API.detail(id), { method: 'DELETE', headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: z.null() }),

@@ -9,6 +9,8 @@ export const SUPERADMIN_PLANS_ERROR_CODES = Object.freeze({
   HAS_ACTIVE_TENANTS: 'PLAN.DELETE.HAS_ACTIVE_TENANTS',
   INVALID_PAYLOAD: 'PLAN.PAYLOAD.INVALID',
   CONFLICT: 'PLAN.RECORD.CONFLICT',
+  UPGRADE_NOT_FOUND: 'PLAN.UPGRADE_REQUEST.NOT_FOUND',
+  UPGRADE_ALREADY_DECIDED: 'PLAN.UPGRADE_REQUEST.ALREADY_DECIDED',
 } as const);
 
 /** Durable transactional outbox event names (Rule 50). */
@@ -17,6 +19,8 @@ export const SUPERADMIN_PLANS_EVENTS = Object.freeze({
   UPDATED: 'SUPERADMIN.PLAN.UPDATED',
   ARCHIVED: 'SUPERADMIN.PLAN.ARCHIVED',
   DELETED: 'SUPERADMIN.PLAN.DELETED',
+  UPGRADE_APPROVED: 'SUPERADMIN.UPGRADE_REQUEST.APPROVED',
+  UPGRADE_REJECTED: 'SUPERADMIN.UPGRADE_REQUEST.REJECTED',
 } as const);
 
 /** Allowed status filters from FE url_config / list controls. */
@@ -41,4 +45,6 @@ export const SUPERADMIN_PLANS_LIMITS = Object.freeze({
   UPDATE_ENDPOINT: 'PATCH /api/v1/superadmin/saas-billing/plans/:id',
   ARCHIVE_ENDPOINT: 'PATCH /api/v1/superadmin/saas-billing/plans/:id/archive',
   DELETE_ENDPOINT: 'DELETE /api/v1/superadmin/saas-billing/plans/:id',
+  APPROVE_UPGRADE_ENDPOINT: 'POST /api/v1/superadmin/saas-billing/plans/upgrade-requests/:id/approve',
+  REJECT_UPGRADE_ENDPOINT: 'POST /api/v1/superadmin/saas-billing/plans/upgrade-requests/:id/reject',
 } as const);

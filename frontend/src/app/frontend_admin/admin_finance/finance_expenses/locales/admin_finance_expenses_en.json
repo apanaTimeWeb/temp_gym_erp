@@ -224,6 +224,21 @@
       "selectOption": "Select an option",
       "searchPlaceholder": "Search options...",
       "noResults": "No matching options found."
+    },
+    "expensesTable": {
+      "actions": "Actions",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveAria": "Approve expense",
+      "rejectAria": "Reject expense",
+      "approvedToast": "Expense approved.",
+      "rejectedToast": "Expense rejected.",
+      "submitError": "Unable to update expense status.",
+      "confirmApproveTitle": "Confirm Expense Approval",
+      "confirmRejectTitle": "Confirm Expense Rejection",
+      "confirmApproveBody": "Approving posts a balanced operating expense ledger entry. Continue?",
+      "confirmRejectBody": "Rejecting marks this pending expense as rejected. Continue?",
+      "cancel": "Cancel"
     }
   }
 }

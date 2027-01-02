@@ -1,0 +1,37 @@
+{
+  "MEMBER_DASHBOARD_OVERVIEW": {
+    "WELCOME": "Welcome, {name}",
+    "MEMBER_ID": "ID",
+    "LOADING": "Loading your dashboard...",
+    "QR_CHECKIN": "QR Check-In",
+    "CHECKING_IN": "Checking in...",
+    "CHECKIN_SUCCESS": "Checked in successfully!",
+    "CHECKIN_ALREADY": "Already checked in today.",
+    "KPI": {
+      "ACTIVE_PLAN": "Active Plan",
+      "NO_PLAN": "None",
+      "VALID_TILL": "Valid till {date}",
+      "NO_SUBSCRIPTION": "No active subscription",
+      "VISITS_THIS_MONTH": "Visits This Month",
+      "TOTAL_PAID": "Total Paid",
+      "OUTSTANDING_DUE": "Outstanding Due"
+    },
+    "ACTIONS": {
+      "RETRY": "Try Again"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load your dashboard right now.",
+      "CHECKIN_FAILED": "Could not complete check-in. Please try again.",
+      "NOT_FOUND": "No member profile is linked to this account.",
+      "NETWORK": "Network error. Check your connection and try again."
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Dashboard Unavailable",
+      "DESCRIPTION": "We could not load your member dashboard. Please retry."
+    },
+    "NOT_FOUND": {
+      "TITLE": "Dashboard Page Not Found",
+      "DESCRIPTION": "The requested dashboard page could not be found."
+    }
+  }
+}

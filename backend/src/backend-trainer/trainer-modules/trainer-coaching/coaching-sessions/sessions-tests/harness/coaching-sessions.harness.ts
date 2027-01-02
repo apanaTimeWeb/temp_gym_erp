@@ -44,6 +44,7 @@ export async function createSessionsHarness(): Promise<SessionsHarness> {
   };
   const readRepo = {
     findTrainerStaffByUserId: jest.fn(),
+    findTenantTimezone: jest.fn().mockResolvedValue('Asia/Kolkata'),
     findSessionsForTrainer: jest.fn(),
     findSessionById: jest.fn(),
     hasOverlappingSession: jest.fn(),

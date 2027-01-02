@@ -8,6 +8,7 @@ import { SuperadminBillingPlansQueryController } from '@/backend-superadmin/supe
 import { SuperadminBillingPlansLifecycleRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-repositories/superadmin-billing-plans-lifecycle.repository';
 import { SuperadminBillingPlansReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-repositories/superadmin-billing-plans-read.repository';
 import { SuperadminBillingPlansWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-repositories/superadmin-billing-plans-write.repository';
+import { SuperadminBillingPlanUpgradesService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plan-upgrades.service';
 import { SuperadminBillingPlansOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plans-orchestrator.service';
 import { SuperadminBillingPlansQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plans-query.service';
 
@@ -20,6 +21,7 @@ import { SuperadminBillingPlansQueryService } from '@/backend-superadmin/superad
     SuperadminBillingPlansLifecycleRepository,
     SuperadminBillingPlansQueryService,
     SuperadminBillingPlansOrchestratorService,
+    SuperadminBillingPlanUpgradesService,
   ],
 })
 export class BillingPlansManagementModule {}

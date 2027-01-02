@@ -2,16 +2,23 @@
 // RESPONSIBILITY: Renders the Admin payout summary with server-side filtering, pagination, and sortable headers.
 // DATA FLOW: feature data/state and user input → AdminFinancePayoutsManagementSummaryTable → accessible UI/events routed to owning hooks
 
+import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Clock, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { toast } from '@/lib/toast';
+import { AdminPayoutsApi } from '@/app/frontend_admin/admin_finance/finance_payouts_management/api/admin_finance_payouts_management_api';
 import AdminFinancePayoutsManagementEmptyState from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/empty_state/AdminFinancePayoutsManagementEmptyState';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/AdminFinancePayoutsManagementPagination';
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/searchable_dropdown/AdminFinancePayoutsManagementSearchableDropdown';
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/AdminFinancePayoutsManagementTableSkeleton';
+import AdminFinancePayoutsManagementConfirmDialog from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/summary_table/AdminFinancePayoutsManagementConfirmDialog';
+import AdminFinancePayoutsManagementRowActions from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/summary_table/AdminFinancePayoutsManagementRowActions';
 import AdminPayoutsSummaryTableSortIcon from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/summary_table/AdminFinancePayoutsManagementSummaryTableSortIcon';
 import { ADMIN_PAYOUTS_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payouts_management/config/admin_finance_payouts_management.url_config';
+import { ADMIN_PAYOUTS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementQueryKeys';
 import {
   PAYOUT_GYM_OPTIONS,
   PAYOUT_MONTH_OPTIONS,
@@ -24,19 +31,53 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementConstants';
 import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
 import { AdminPayoutsFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payouts_management/utils/AdminFinancePayoutsManagementFormatCurrency';
+import { getSafeAdminFinancePayoutsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payouts_management/utils/AdminFinancePayoutsManagementSafeError';
 
-const TABLE_COLUMN_COUNT = 8;
+const TABLE_COLUMN_COUNT = 9;
 const NUMERIC_SUMMARY_KEYS = new Set(['grossRevenue', 'staffPayroll', 'operationalExpenses', 'platformFee', 'netProfit']);
 
 export default function AdminFinancePayoutsManagementSummaryTable() {
   const t = useTranslations();
+  const tTable = useTranslations('admin_finance_payouts_management.summaryTable');
   const locale = useLocale();
+  const queryClient = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [pendingDecision, setPendingDecision] = useState<{ id: string; action: 'settle' | 'reject' } | null>(null);
+  const intentKeysRef = useRef(new Map<string, string>());
   const tableColumns = PAYOUT_SUMMARY_COLUMN_OPTIONS.map((column) => ({ ...column, label: t(column.labelKey) }));
 
   const formatAmount = (val: number | undefined, currency?: string) =>
     val == null || !Number.isFinite(val) ? '—' : AdminPayoutsFormatCurrency(val, currency, locale);
 
   const logic = useAdminPayoutsLogic();
+
+  const getIntentKey = (intentId: string): string => {
+    const existing = intentKeysRef.current.get(intentId);
+    if (existing) return existing;
+    const next = crypto.randomUUID();
+    intentKeysRef.current.set(intentId, next);
+    return next;
+  };
+
+  const handlePayoutDecision = async (id: string, action: 'settle' | 'reject') => {
+    const intentId = `${id}:${action}`;
+    setBusyId(id);
+    try {
+      const res = await AdminPayoutsApi.decidePayout(id, action, getIntentKey(intentId));
+      if (!res.success) {
+        toast.error(getSafeAdminFinancePayoutsErrorMessage(res, tTable('submitError')), { id: `payout-err-${id}` });
+        return;
+      }
+      intentKeysRef.current.delete(intentId);
+      toast.success(action === 'settle' ? tTable('settledToast') : tTable('rejectedToast'), { id: `payout-ok-${id}` });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_PAYOUTS_QUERY_KEYS.all });
+      await logic.retryPayouts();
+    } catch (err: unknown) {
+      toast.error(getSafeAdminFinancePayoutsErrorMessage(err, tTable('submitError')), { id: `payout-err-${id}` });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
     <div className="space-y-3">
@@ -116,6 +157,9 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                       </th>
                     );
                   })}
+                  <th scope="col" className="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap">
+                    {tTable('actions')}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -130,7 +174,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                   </tr>
                 ) : (
                   logic.payouts.map((p) => (
-                    <tr key={`${p.gymId}-${p.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
+                    <tr key={p.id ?? `${p.gymId}-${p.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
                       <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-medium text-text-primary">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <Link
@@ -175,6 +219,14 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                           {PAYOUT_STATUS_LABEL_KEYS[p.payoutStatus] ? t(PAYOUT_STATUS_LABEL_KEYS[p.payoutStatus] as string) : p.payoutStatus}
                         </span>
                       </td>
+                      <td className="px-4 py-3 text-end whitespace-nowrap">
+                        <AdminFinancePayoutsManagementRowActions
+                          payoutId={p.id}
+                          status={p.payoutStatus}
+                          busy={busyId === p.id}
+                          onDecide={(id, action) => setPendingDecision({ id, action })}
+                        />
+                      </td>
                     </tr>
                   ))
                 )}
@@ -192,6 +244,16 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
           </div>
         </div>
       )}
+      <AdminFinancePayoutsManagementConfirmDialog
+        action={pendingDecision?.action ?? null}
+        busy={busyId !== null}
+        onCancel={() => setPendingDecision(null)}
+        onConfirm={() => {
+          if (!pendingDecision) return;
+          const { id, action } = pendingDecision;
+          void handlePayoutDecision(id, action).finally(() => setPendingDecision(null));
+        }}
+      />
     </div>
   );
 }

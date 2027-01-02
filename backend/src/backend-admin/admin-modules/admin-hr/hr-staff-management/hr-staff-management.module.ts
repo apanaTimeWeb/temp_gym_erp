@@ -7,6 +7,7 @@ import { AdminHrStaffManagementCommandController } from '@/backend-admin/admin-m
 import { AdminHrStaffManagementQueryController } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-controllers/admin-hr-staff-management-query.controller';
 import { AdminHrStaffManagementReadRepository } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/admin-hr-staff-management-read.repository';
 import { AdminHrStaffManagementWriteRepository } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/admin-hr-staff-management-write.repository';
+import { AdminHrStaffManagementAuthAccountService } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-auth-account.service';
 import { AdminHrStaffManagementOrchestratorService } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-orchestrator.service';
 import { AdminHrStaffManagementQueryService } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-query.service';
 
@@ -16,6 +17,7 @@ import { AdminHrStaffManagementQueryService } from '@/backend-admin/admin-module
   providers: [
     AdminHrStaffManagementReadRepository,
     AdminHrStaffManagementWriteRepository,
+    AdminHrStaffManagementAuthAccountService,
     AdminHrStaffManagementQueryService,
     AdminHrStaffManagementOrchestratorService,
   ],

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Orchestrates idempotent ticket update, reply, close, and assign inside UnitOfWork (Rules 8A.1, 75, 103).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork -> ReadRepo/WriteRepo.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 
@@ -30,6 +30,7 @@ import {
 import { SuperadminSupportTicketsMapper } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-mappers/superadmin-support-tickets.mapper';
 import { SuperadminSupportTicketsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-repositories/superadmin-support-tickets-read.repository';
 import { SuperadminSupportTicketsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-repositories/superadmin-support-tickets-write.repository';
+import { SuperadminSupportTicketsBridgeService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-services/superadmin-support-tickets-bridge.service';
 
 import type {
   SuperadminTicketAssignDto,
@@ -45,6 +46,8 @@ import type { EntityManager } from 'typeorm';
 /** Command orchestrator protecting all 4 ticket mutations with durable PG idempotency. */
 @Injectable()
 export class SuperadminSupportTicketsOrchestratorService {
+  private readonly logger = new Logger(SuperadminSupportTicketsOrchestratorService.name);
+
   constructor(
     private readonly masterDb: MasterDataSourceProvider,
     private readonly unitOfWork: UnitOfWorkService,
@@ -52,7 +55,16 @@ export class SuperadminSupportTicketsOrchestratorService {
     private readonly tenantContext: TenantContextService,
     private readonly readRepo: SuperadminSupportTicketsReadRepository,
     private readonly writeRepo: SuperadminSupportTicketsWriteRepository,
+    @Optional() private readonly bridge?: SuperadminSupportTicketsBridgeService,
   ) {}
+
+  private runBridgeSafely(op: string, gymId: string, ticketId: string, task: Promise<unknown>): void {
+    void task.catch((err: unknown) => {
+      this.logger.warn(
+        `Support ticket bridge ${op} failed gymId=${gymId} ticketId=${ticketId} err=${err instanceof Error ? err.name : 'unknown'}`,
+      );
+    });
+  }
 
   private async hydrateTicket(
     manager: EntityManager,
@@ -121,6 +133,12 @@ export class SuperadminSupportTicketsOrchestratorService {
             correlationId: requestId,
             payload: { ticketId, updatedFields: changed, status: nextStatus },
           });
+          if (this.bridge && dto.status !== undefined) {
+            const bridge = this.bridge;
+            session.onAfterCommit(() => {
+              this.runBridgeSafely('syncStatusToTenant', locked.gym_id, ticketId, bridge.syncStatusToTenant({ gymId: locked.gym_id, subject: locked.subject, nextStatus }));
+            });
+          }
           return this.hydrateTicket(session.manager, ticketId);
         });
         return this.ok('Ticket updated successfully.', wire, requestId);
@@ -189,6 +207,23 @@ export class SuperadminSupportTicketsOrchestratorService {
             correlationId: requestId,
             payload: { ticketId, messageId, isInternalNote, nextStatus },
           });
+          if (this.bridge && !isInternalNote) {
+            const bridge = this.bridge;
+            session.onAfterCommit(() => {
+              this.runBridgeSafely(
+                'syncReplyToTenant',
+                locked.gym_id,
+                ticketId,
+                bridge.syncReplyToTenant({
+                  gymId: locked.gym_id,
+                  subject: locked.subject,
+                  replyText: content,
+                  nextStatus,
+                  isInternalNote,
+                }),
+              );
+            });
+          }
           return this.hydrateTicket(session.manager, ticketId);
         });
         return this.ok('Reply sent.', wire, requestId);
@@ -240,6 +275,21 @@ export class SuperadminSupportTicketsOrchestratorService {
               nextStatus: PlatformSupportStatus.CLOSED,
             },
           });
+          if (this.bridge) {
+            const bridge = this.bridge;
+            session.onAfterCommit(() => {
+              this.runBridgeSafely(
+                'syncStatusToTenant',
+                locked.gym_id,
+                ticketId,
+                bridge.syncStatusToTenant({
+                  gymId: locked.gym_id,
+                  subject: locked.subject,
+                  nextStatus: PlatformSupportStatus.CLOSED,
+                }),
+              );
+            });
+          }
           return this.hydrateTicket(session.manager, ticketId);
         });
         return this.ok('Ticket closed successfully.', wire, requestId);

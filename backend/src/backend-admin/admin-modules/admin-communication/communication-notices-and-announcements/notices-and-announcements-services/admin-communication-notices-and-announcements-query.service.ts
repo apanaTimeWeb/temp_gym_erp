@@ -128,4 +128,16 @@ export class AdminCommNoticesQueryService {
       throw new AnnouncementsQueryFailedException();
     }
   }
+
+  async fetchBranchOptions(): Promise<{ success: true; message: string; data: Array<{ id: string; name: string }>; requestId: string }> {
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    try {
+      const data = await this.readRepo.findAllActiveBranches(gymId);
+      return { success: true, message: 'Branches fetched successfully.', data, requestId };
+    } catch (error) {
+      this.logger.error(`Announcements branches failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
+      throw new AnnouncementsQueryFailedException();
+    }
+  }
 }

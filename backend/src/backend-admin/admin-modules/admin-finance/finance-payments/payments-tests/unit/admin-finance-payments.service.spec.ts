@@ -29,6 +29,8 @@ import {
   PaymentsUnauthenticatedException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions';
 import { mapPaymentsToRag } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments-rag.mapper';
+import { AdminFinancePaymentsRecordService } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-services/admin-finance-payments-record.service';
+import { AdminFinancePaymentsRefundService } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-services/admin-finance-payments-refund.service';
 import {
   FIXTURE_BRANCH_ID,
   FIXTURE_JOURNAL_ID,
@@ -155,5 +157,85 @@ describe('AdminFinancePaymentsQueryService & Controller', () => {
 
     const invalidMember = plainToInstance(AdminMemberPaymentsQueryDto, { page: PAYMENTS_LIMITS.MAX_PAGE + 1 });
     expect((await validate(invalidMember)).map((e) => e.property)).toEqual(['page']);
+  });
+
+  it('rejects cross-branch member payments (409) and splits GST into TAX_GST_OUTPUT on record & full refund', async () => {
+    const ledgerSql: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: jest.fn<Promise<unknown[]>, [string, unknown[]?]>(async (sql: string, params?: unknown[]) => {
+        ledgerSql.push({ sql, params });
+        if (sql.includes('FROM "branches"')) return [{ id: FIXTURE_BRANCH_ID }];
+        if (sql.includes('FROM "members"')) return [{ id: FIXTURE_MEMBER_ID, branch_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' }];
+        return [];
+      }),
+      getRepository: jest.fn(() => ({ insert: jest.fn().mockResolvedValue({}) })),
+      insert: jest.fn().mockResolvedValue({}),
+    };
+    const recordSvc = new AdminFinancePaymentsRecordService(
+      { getGymId: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', getRequestId: () => 'req-rec-1' } as never,
+      { getCurrentTenantDataSource: async () => ({}) } as never,
+      { execute: async (_ds: unknown, fn: (s: { manager: unknown }) => Promise<unknown>) => fn({ manager }) } as never,
+      { executeOnce: async (_in: unknown, fn: () => Promise<unknown>) => fn() } as never,
+      { buildKey: (...p: string[]) => p.join(':'), set: jest.fn().mockResolvedValue(undefined) } as never,
+    );
+    await expect(
+      recordSvc.recordPayment(
+        ACTOR,
+        { branchId: FIXTURE_BRANCH_ID, memberId: FIXTURE_MEMBER_ID, amountMinor: 118000, currency: 'INR', method: 'UPI', taxRateBps: 1800 } as never,
+        '44444444-4444-4444-8444-444444444441',
+      ),
+    ).rejects.toMatchObject({
+      status: 409,
+      response: expect.objectContaining({ errorCode: 'FINANCE_PAYMENTS.MEMBER.BRANCH_MISMATCH' }),
+    });
+
+    ledgerSql.length = 0;
+    manager.query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      ledgerSql.push({ sql, params });
+      if (sql.includes('FROM "branches"')) return [{ id: FIXTURE_BRANCH_ID }];
+      if (sql.includes('FROM "members"')) return [{ id: FIXTURE_MEMBER_ID, branch_id: FIXTURE_BRANCH_ID }];
+      if (sql.includes('FROM "tenant_settings"')) return [];
+      if (sql.includes('FROM "ledger_accounts"')) return [{ id: `acct-${String(params?.[1] ?? 'x')}` }];
+      return [];
+    });
+    const recorded = await recordSvc.recordPayment(
+      ACTOR,
+      { branchId: FIXTURE_BRANCH_ID, memberId: FIXTURE_MEMBER_ID, amountMinor: 118000, currency: 'INR', method: 'UPI', taxRateBps: 1800 } as never,
+      '44444444-4444-4444-8444-444444444442',
+    );
+    expect(recorded).toMatchObject({ statusCode: 201 });
+    expect(ledgerSql.some((q) => q.params?.includes('TAX_GST_OUTPUT'))).toBe(true);
+    const ledgerInserts = ledgerSql.filter((q) => q.sql.includes('INSERT INTO "ledger_entries"'));
+    expect(ledgerInserts).toHaveLength(3);
+
+    ledgerSql.length = 0;
+    manager.query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      ledgerSql.push({ sql, params });
+      if (sql.includes('FROM "payments"')) {
+        return [{
+          id: 'pay-1', branch_id: FIXTURE_BRANCH_ID, member_id: FIXTURE_MEMBER_ID, subscription_id: 'sub-1',
+          amount_minor: 118000, gst_amount_minor: 18000, currency: 'INR', method: 'UPI', status: 'PAID', coupon_code: null,
+        }];
+      }
+      if (sql.includes('FROM "payment_refunds"')) return [{ total: '0' }];
+      if (sql.includes('FROM "ledger_accounts"')) return [{ id: `acct-${String(params?.[1] ?? 'x')}` }];
+      if (sql.includes('FROM "member_subscriptions"')) return [];
+      return [];
+    });
+    const refundSvc = new AdminFinancePaymentsRefundService(
+      { getGymId: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', getRequestId: () => 'req-ref-1' } as never,
+      { getCurrentTenantDataSource: async () => ({}) } as never,
+      { execute: async (_ds: unknown, fn: (s: { manager: unknown }) => Promise<unknown>) => fn({ manager }) } as never,
+      { executeOnce: async (_in: unknown, fn: () => Promise<unknown>) => fn() } as never,
+      { buildKey: (...p: string[]) => p.join(':'), set: jest.fn().mockResolvedValue(undefined) } as never,
+    );
+    await refundSvc.refundPayment(
+      ACTOR,
+      '55555555-5555-4555-8555-555555555555',
+      { reason: 'Customer cancelled' } as never,
+      '44444444-4444-4444-8444-444444444443',
+    );
+    expect(ledgerSql.filter((q) => q.sql.includes('INSERT INTO "ledger_entries"'))).toHaveLength(3);
+    expect(ledgerSql.some((q) => q.sql.includes('UPDATE "member_subscriptions"') && q.sql.includes("'CANCELLED'"))).toBe(true);
   });
 });

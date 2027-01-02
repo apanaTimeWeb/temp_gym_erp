@@ -26,7 +26,16 @@ export class AdminFinanceSalaryAdvanceManagementWriteRepository {
     values: QueryDeepPartialEntity<SalaryAdvanceEntity>,
   ): Promise<string> {
     const res = await manager.getRepository(SalaryAdvanceEntity).insert(values);
-    return String(res.identifiers[0]?.id ?? '');
+    const id = res.identifiers[0]?.id;
+    if (!id) {
+      throw new InternalServerErrorException({
+        message: 'Salary advance record could not be created.',
+        error: ERROR_CATEGORIES.INTERNAL_SERVER_ERROR,
+        errorCode: CORE_ERROR_CODES.SYSTEM_INTERNAL_ERROR,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+    }
+    return String(id);
   }
 
   /** Posts balanced ADVANCE_GIVEN double-entry journal inside caller transaction (Rule 119, BUG-0261). */

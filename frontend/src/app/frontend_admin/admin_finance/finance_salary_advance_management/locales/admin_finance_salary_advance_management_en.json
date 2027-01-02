@@ -364,6 +364,24 @@
     "typeToConfirmAria": "Type {phrase} to confirm",
     "notFoundTitle": "Page Not Found",
     "notFoundDescription": "The requested salary advance page could not be found.",
-    "returnToDashboard": "Return to Dashboard"
+    "returnToDashboard": "Return to Dashboard",
+    "pendingTitle": "Pending Advance Requests",
+    "pendingSubtitle": "Approve and disburse or reject salary advance requests submitted by staff.",
+    "pendingEmpty": "No pending salary advance requests right now.",
+    "pendingLoadError": "Unable to load pending advance requests.",
+    "pendingActionError": "Unable to update advance request.",
+    "pendingApproveBtn": "Approve & Disburse",
+    "pendingRejectBtn": "Reject",
+    "pendingApproveTitle": "Approve Salary Advance",
+    "pendingRejectTitle": "Reject Salary Advance",
+    "pendingApproveMessage": "Approve and disburse {amount} to {name}? A balanced ledger journal will be posted.",
+    "pendingRejectMessage": "Reject the {amount} salary advance request from {name}?",
+    "pendingApproveSuccess": "Salary advance approved and disbursed.",
+    "pendingRejectSuccess": "Salary advance request rejected.",
+    "pendingColStaff": "Staff",
+    "pendingColAmount": "Amount",
+    "pendingColReason": "Reason",
+    "pendingColStatus": "Status",
+    "pendingColActions": "Actions"
   }
 }

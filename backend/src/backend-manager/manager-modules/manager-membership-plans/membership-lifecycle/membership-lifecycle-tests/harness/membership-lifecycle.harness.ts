@@ -14,6 +14,7 @@ import { ManagerMembershipSubscriptionsRepository } from '@/backend-manager/mana
 import { ManagerMembershipLifecycleOrchestratorService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-orchestrator.service';
 import { ManagerMembershipLifecyclePlansService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-plans.service';
 import { ManagerMembershipLifecycleQueryService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-query.service';
+import { ManagerMembershipLifecycleTransitionsService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-transitions.service';
 import {
   HARNESS_BRANCH_ID,
   HARNESS_GYM_ID,
@@ -24,6 +25,7 @@ export interface MembershipLifecycleHarness {
   readonly queryService: ManagerMembershipLifecycleQueryService;
   readonly plansService: ManagerMembershipLifecyclePlansService;
   readonly orchestrator: ManagerMembershipLifecycleOrchestratorService;
+  readonly transitions: ManagerMembershipLifecycleTransitionsService;
   readonly plansRepo: jest.Mocked<ManagerMembershipPlansRepository>;
   readonly subsRepo: jest.Mocked<ManagerMembershipSubscriptionsRepository>;
 }
@@ -47,6 +49,11 @@ export async function createMembershipLifecycleHarness(): Promise<MembershipLife
     supersedeSubscriptionOnRenew: jest.fn().mockResolvedValue(undefined),
     insertSubscription: jest.fn(),
     freezeSubscriptionById: jest.fn(),
+    unfreezeSubscriptionById: jest.fn(),
+    cancelSubscriptionById: jest.fn(),
+    fetchTargetBranches: jest.fn().mockResolvedValue([]),
+    existsActiveTargetBranch: jest.fn(),
+    transferMemberBranch: jest.fn(),
     updateMemberStatus: jest.fn(),
     insertChangeRequest: jest.fn(),
     recordEventAndAudit: jest.fn(),
@@ -57,6 +64,7 @@ export async function createMembershipLifecycleHarness(): Promise<MembershipLife
       ManagerMembershipLifecycleQueryService,
       ManagerMembershipLifecyclePlansService,
       ManagerMembershipLifecycleOrchestratorService,
+      ManagerMembershipLifecycleTransitionsService,
       { provide: ManagerMembershipPlansRepository, useValue: plansRepo },
       { provide: ManagerMembershipSubscriptionsRepository, useValue: subsRepo },
       {
@@ -105,6 +113,7 @@ export async function createMembershipLifecycleHarness(): Promise<MembershipLife
     queryService: moduleRef.get(ManagerMembershipLifecycleQueryService),
     plansService: moduleRef.get(ManagerMembershipLifecyclePlansService),
     orchestrator: moduleRef.get(ManagerMembershipLifecycleOrchestratorService),
+    transitions: moduleRef.get(ManagerMembershipLifecycleTransitionsService),
     plansRepo,
     subsRepo,
   };

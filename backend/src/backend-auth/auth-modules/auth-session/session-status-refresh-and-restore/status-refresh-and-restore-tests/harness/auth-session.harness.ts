@@ -15,6 +15,8 @@ import { AuthSessionCommandController } from '@/backend-auth/auth-modules/auth-s
 import { AuthSessionQueryController } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-controllers/auth-session-query.controller';
 import { AuthSessionReadRepository } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-session-read.repository';
 import { AuthSessionWriteRepository } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-session-write.repository';
+import { AuthSessionContextService } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-services/auth-session-context.service';
+import { AuthSessionMfaService } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-services/auth-session-mfa.service';
 import { AuthSessionOrchestratorService } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-services/auth-session-orchestrator.service';
 
 export const TEST_SESSION_CONFIG: Record<string, string | number> = {
@@ -41,6 +43,17 @@ export async function createAuthSessionTestHarness(overrides: {
     controllers: [AuthSessionQueryController, AuthSessionCommandController],
     providers: [
       AuthSessionOrchestratorService,
+      {
+        provide: AuthSessionContextService,
+        useValue: {
+          enrichProfileContexts: async <T>(profile: T): Promise<T> => profile,
+          switchContext: jest.fn(),
+        },
+      },
+      {
+        provide: AuthSessionMfaService,
+        useValue: { enroll: jest.fn(), enable: jest.fn(), disable: jest.fn() },
+      },
       { provide: JwtService, useValue: new JwtService() },
       { provide: AppConfigService, useValue: { get: (key: string) => TEST_SESSION_CONFIG[key] } },
       {

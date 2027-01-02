@@ -88,6 +88,20 @@ export const EnvSchema = z.object({
   METRICS_ENABLED: BooleanStringSchema,
 
   FEATURE_FLAG_CACHE_TTL_SECONDS: z.coerce.number().int().min(5).max(3600).default(60),
+
+  // Optional background worker, provisioning & SMTP integration settings (safe defaults for local/test).
+  OUTBOX_WORKER_ENABLED: BooleanStringSchema,
+  OUTBOX_WORKER_INTERVAL_MS: z.coerce.number().int().min(1000).max(300000).default(15000),
+  SAAS_RENEWAL_WORKER_ENABLED: BooleanStringSchema,
+  SAAS_RENEWAL_WORKER_INTERVAL_MS: z.coerce.number().int().min(60000).max(86400000).default(3600000),
+  TENANT_AUTO_PROVISION_DB: BooleanStringSchema,
+  LOCAL_STORAGE_FALLBACK_ENABLED: BooleanStringSchema,
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: BooleanStringSchema,
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  SMTP_FROM: z.string().default('no-reply@smartgym360.local'),
 });
 
 /** Strongly typed validated runtime environment object. */
@@ -119,6 +133,16 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv {
     if (!env.REDIS_URL.startsWith('rediss://')) {
       throw new Error(
         'Fatal security violation: REDIS_URL must use TLS (rediss://) in production.',
+      );
+    }
+    if (env.LOCAL_STORAGE_FALLBACK_ENABLED) {
+      throw new Error(
+        'Fatal security violation: LOCAL_STORAGE_FALLBACK_ENABLED must be false in production.',
+      );
+    }
+    if (env.SMTP_HOST.trim() && env.SMTP_USER && env.SMTP_PASS && !env.SMTP_SECURE) {
+      throw new Error(
+        'Fatal security violation: SMTP_SECURE must be true when SMTP credentials are set in production.',
       );
     }
   }

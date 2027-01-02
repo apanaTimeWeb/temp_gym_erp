@@ -221,7 +221,8 @@ export class AdminMembersBlacklistManagementOrchestratorService {
             const nextLifted = nextActive ? null : new Date();
             const action = nextActive ? 'ACTIVATED' : 'LIFTED';
             const history = appendBlacklistHistory(locked.history, { action, actor: actor.role, timestamp: new Date().toISOString(), note: `Status set to ${nextActive ? 'ACTIVE' : 'INACTIVE'}` });
-            await this.writeRepo.updateActiveStatus(session.manager, gymId, entryId, nextActive, nextLifted, history);
+            const affected = await this.writeRepo.updateActiveStatus(session.manager, gymId, entryId, nextActive, nextLifted, history);
+            if (affected === 0) throw new BlacklistNotFoundException();
             if (locked.scope === BlacklistScope.GLOBAL) {
               await this.writeRepo.syncMemberBlacklistStatus(session.manager, gymId, locked.memberId, nextActive);
             }
@@ -264,7 +265,8 @@ export class AdminMembersBlacklistManagementOrchestratorService {
             if (!locked) throw new BlacklistNotFoundException();
             if (locked.scope !== BlacklistScope.GLOBAL) {
               const history = appendBlacklistHistory(locked.history, { action: 'PROPAGATED', actor: actor.role, timestamp: new Date().toISOString(), note: 'Propagated to all branches' });
-              await this.writeRepo.propagateScope(session.manager, gymId, entryId, BlacklistScope.GLOBAL, [BLACKLIST_LIMITS.ALL_SENTINEL], history);
+              const affected = await this.writeRepo.propagateScope(session.manager, gymId, entryId, BlacklistScope.GLOBAL, [BLACKLIST_LIMITS.ALL_SENTINEL], history);
+              if (affected === 0) throw new BlacklistNotFoundException();
               if (locked.isActive) {
                 await this.writeRepo.syncMemberBlacklistStatus(session.manager, gymId, locked.memberId, true);
               }

@@ -32,7 +32,7 @@ export function useManagerStoreProductsOrderMutations(
   const scope = { tenantId: user?.tenantId ?? null, branchId: null, userId: user?.id ?? null };
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const place = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (extras?: { couponCode?: string; taxRateBps?: number }) => {
       const orderPayload = {
         items: orderItems.map((item) => ({ productId: item.productId, qty: item.qty, price: item.price })),
         method: orderMethod,
@@ -40,12 +40,16 @@ export function useManagerStoreProductsOrderMutations(
         customerName: customerPhone || t('TEXT_WALK_IN'),
         total: orderTotal,
         status: MANAGER_STORE_PRODUCTS_STATUS_VALUES.PAID,
+        ...(extras?.couponCode ? { couponCode: extras.couponCode } : {}),
+        ...(typeof extras?.taxRateBps === 'number' && extras.taxRateBps > 0 ? { taxRateBps: extras.taxRateBps } : {}),
       };
       const fingerprint = JSON.stringify({
         items: orderPayload.items,
         method: orderPayload.method,
         notes: orderPayload.notes,
         customerName: orderPayload.customerName,
+        couponCode: extras?.couponCode ?? null,
+        taxRateBps: extras?.taxRateBps ?? 0,
       });
       if (idempotencyKeyRef.current?.fingerprint !== fingerprint) {
         idempotencyKeyRef.current = { fingerprint, key: createManagerStorePointOfSaleIdempotencyKey() };
@@ -69,7 +73,7 @@ export function useManagerStoreProductsOrderMutations(
       showManagerStorePointOfSaleErrorToast(error, 'manager-store-order-error', t('TEXT_GENERIC_ERROR')),
   });
   return {
-    placeOrder: () => place.mutateAsync(),
+    placeOrder: (extras?: { couponCode?: string; taxRateBps?: number }) => place.mutateAsync(extras),
     isPlacingOrder: place.isPending,
     resetIdempotency: () => {
       idempotencyKeyRef.current = null;

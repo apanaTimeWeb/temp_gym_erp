@@ -43,8 +43,8 @@ export function mapSubscriptionInvoiceRow(row: SubscriptionInvoiceRawRow): Subsc
     invoiceType: row.invoice_type,
     planName: row.plan_name?.trim() || 'SaaS Subscription',
     billingCycle: row.billing_cycle ?? 'MONTHLY',
-    pdfUrl: null,
-    hasPdf: Boolean(row.has_pdf),
+    pdfUrl: `/api/v1/admin/subscriptions/invoices/${row.id}/pdf`,
+    hasPdf: true,
     notes: row.notes,
   };
 }

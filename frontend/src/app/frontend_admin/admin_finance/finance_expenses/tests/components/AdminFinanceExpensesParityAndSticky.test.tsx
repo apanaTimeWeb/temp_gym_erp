@@ -1,8 +1,14 @@
 // RESPONSIBILITY: Regression test proving FE<->BE parity for finance_expenses (FCR-050/051, Rule 118 badges, numeric/string *Minor, sticky z-index).
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import AdminFinanceOverviewExpensesTable from '@/app/frontend_admin/admin_finance/finance_expenses/components/expenses_table/AdminFinanceExpensesExpensesTable';
 import { expenseSchema } from '@/app/frontend_admin/admin_finance/finance_expenses/schemas/AdminFinanceExpensesSchemas';
+
+function renderWithQuery(ui: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 
 vi.mock('next-intl', () => ({
   useLocale: () => 'en-IN',
@@ -84,7 +90,7 @@ describe('finance_expenses FE/BE parity & sticky z-index', () => {
   });
 
   it('maps uppercase BE categories, Rule 118 status badges, explicit currency anti-100x, and sticky z-index', () => {
-    const { container } = render(<AdminFinanceOverviewExpensesTable />);
+    const { container } = renderWithQuery(<AdminFinanceOverviewExpensesTable />);
 
     const cornerTh = container.querySelector('thead th');
     expect(cornerTh?.className).toContain('z-10');
@@ -108,5 +114,25 @@ describe('finance_expenses FE/BE parity & sticky z-index', () => {
     expect(bodyRows[0]?.textContent).toContain('₹85,000.00');
     expect(bodyRows[1]?.textContent).toContain('—');
     expect(bodyRows[1]?.textContent).not.toContain('₹1,200.00');
+  });
+
+  it('shows approve/reject buttons strictly for PENDING rows and hides them for DRAFT rows', () => {
+    const prev = mockHookState.expenses;
+    mockHookState.expenses = [
+      { ...prev[0]!, id: 'exp-draft', status: 'DRAFT' },
+      { ...prev[0]!, id: 'exp-pending', status: 'PENDING' },
+    ];
+    try {
+      renderWithQuery(<AdminFinanceOverviewExpensesTable />);
+      expect(screen.queryByTestId('expense-approve-exp-draft')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('expense-reject-exp-draft')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('expense-approve-exp-pending'));
+      expect(screen.getByTestId('expense-confirm-dialog')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('expense-confirm-cancel'));
+      expect(screen.queryByTestId('expense-confirm-dialog')).not.toBeInTheDocument();
+      expect(screen.getByTestId('expense-reject-exp-pending')).toBeInTheDocument();
+    } finally {
+      mockHookState.expenses = prev;
+    }
   });
 });

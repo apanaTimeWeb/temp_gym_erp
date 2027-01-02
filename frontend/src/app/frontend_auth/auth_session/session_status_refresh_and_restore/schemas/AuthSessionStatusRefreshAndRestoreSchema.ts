@@ -19,6 +19,7 @@ export const AuthRoleSchema = z.enum([
   AuthRoleConstants.ADMIN,
   AuthRoleConstants.MANAGER,
   AuthRoleConstants.TRAINER,
+  AuthRoleConstants.MEMBER,
 ]);
 
 export const AuthPermissionKeySchema = z
@@ -27,12 +28,24 @@ export const AuthPermissionKeySchema = z
   .max(80)
   .regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/);
 
+export const AuthContextOptionSchema = z.object({
+  gymId: z.string().min(1),
+  gymName: z.string().min(1),
+  branchId: z.string().min(1).optional(),
+  branchName: z.string().min(1).optional(),
+  role: AuthRoleSchema,
+  isPrimary: z.boolean(),
+});
+
 export const AuthUserSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   email: z.string().email(),
   role: AuthRoleSchema,
   tenantId: z.string().min(1).optional(),
+  branchId: z.string().min(1).optional(),
+  branchName: z.string().min(1).optional(),
+  availableContexts: z.array(AuthContextOptionSchema).optional(),
   permissions: z.array(AuthPermissionKeySchema).max(200).optional(),
   isGhost: z.boolean().optional(),
   ghostGymName: z.string().min(1).optional(),
@@ -104,6 +117,21 @@ export const AuthBackendLoginDataSchema = z.object({
 export const AuthBackendRefreshDataSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1).optional(),
+});
+
+export const AuthSwitchContextRequestSchema = z
+  .object({
+    gymId: z.string().uuid().optional(),
+    branchId: z.string().uuid().optional(),
+  })
+  .refine((val) => Boolean(val.gymId || val.branchId), {
+    message: 'gymId or branchId is required.',
+  });
+
+export const AuthBackendSwitchContextDataSchema = z.object({
+  accessToken: z.string().min(1),
+  refreshToken: z.string().min(1),
+  user: AuthUserSchema,
 });
 
 function applyNonPaginatedAuthEnvelopeRules<T extends z.ZodRawShape>(schema: z.ZodObject<T>) {

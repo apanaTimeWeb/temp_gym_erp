@@ -1,0 +1,15 @@
+{
+  "MEMBER_NAVIGATION": {
+    "BRAND": "Smart Gym 360",
+    "SUBTITLE": "सदस्य पोर्टल",
+    "NAV_ARIA": "सदस्य पोर्टल नेविगेशन",
+    "DASHBOARD": "डैशबोर्ड",
+    "MEMBERSHIP": "सदस्यता",
+    "ATTENDANCE": "उपस्थिति",
+    "BOOKINGS": "प्लान और PT",
+    "PAYMENTS": "भुगतान",
+    "PROFILE": "प्रोफ़ाइल",
+    "SIGN_OUT": "साइन आउट",
+    "SIGNING_OUT": "साइन आउट हो रहा है..."
+  }
+}

@@ -123,15 +123,19 @@ export class AuthSessionReadRepository {
     const rows = (await ds.query(
       `SELECT t."id", t."session_id", t."token_family_id", t."expires_at",
               t."rotated_at", t."reused_at", s."user_id", s."revoked_at" AS session_revoked_at,
-              m."role", m."gym_id", m."branch_id", m."perm_version"
+              COALESCE(s."active_role", m."role"::text) AS "role",
+              COALESCE(s."active_gym_id", m."gym_id") AS "gym_id",
+              CASE WHEN s."active_gym_id" IS NOT NULL THEN s."active_branch_id" ELSE m."branch_id" END AS "branch_id",
+              m."perm_version"
        FROM "auth_refresh_tokens" t
        INNER JOIN "auth_device_sessions" s ON s."id" = t."session_id" AND s."deleted_at" IS NULL
        INNER JOIN "auth_user_tenant_memberships" m
          ON m."user_id" = s."user_id" AND m."is_active" = true AND m."deleted_at" IS NULL
+         AND (s."active_gym_id" IS NULL OR m."gym_id" = s."active_gym_id")
        LEFT JOIN "platform_gyms" g
-         ON g."id" = m."gym_id"
+         ON g."id" = COALESCE(s."active_gym_id", m."gym_id")
        WHERE t."token_hash" = $1
-         AND (m."gym_id" IS NULL OR (g."deleted_at" IS NULL AND g."access_status" = 'ACTIVE'))
+         AND (COALESCE(s."active_gym_id", m."gym_id") IS NULL OR (g."deleted_at" IS NULL AND g."access_status" = 'ACTIVE'))
        ORDER BY m."is_primary" DESC, m."created_at" ASC
        LIMIT 1`,
       [tokenHash],

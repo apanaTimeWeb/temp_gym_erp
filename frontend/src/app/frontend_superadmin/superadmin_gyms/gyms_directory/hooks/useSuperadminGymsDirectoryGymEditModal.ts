@@ -20,29 +20,8 @@ import { applySuperadminGymsDirectoryFormApiErrors, createSuperadminGymsDirector
 
 import type { GymEditFormValues } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/schemas/superadmin_gyms_directory.schemas';
 
-// DATA FLOW: Superadmin UI → useSuperadminGymsDirectoryGymEditModal → Superadmin module API/state → consuming component
 // RESPONSIBILITY: Handles form validation, modal state, and API submission for editing a Gym.
-// DATA FLOW: SuperadminGymsGymEditModal -> useSuperadminGymsDirectoryGymEditModal -> API
-
-
-/**
- * Purpose: Handles form validation, modal state, and API submission for editing a Gym.
- * Inputs: values defined by the exported hook signature.
- * Output: the hook's typed state/actions/query contract.
- * Side effects: remain scoped to the owning feature or approved application infrastructure.
- * Invariant: does not move feature business state into unrelated modules.
- */
-/**
- * @description Manages gyms state, queries, and UI interactions for useSuperadminGymsDirectoryGymEditModal.
- * @dependencies Consumes only owning-module state/API contracts and approved global infrastructure.
- * @edge-case Preserves loading, error, cancellation, retry, and repeated-action behavior.
- */
-// DATA FLOW: Module API/query/store state → useSuperadminGymsDirectoryGymEditModal → consuming feature component.
-/**
- * @description Coordinates the use Superadmin gyms gym edit modal concern within its owning Superadmin feature.
- * @dependencies Uses the typed arguments and module-local API, query-key, schema, and utility imports declared in this file; it must not depend on sibling business modules.
- * @edge-case Keep null or empty inputs safe, preserve pending/error/retry/cancellation behavior where applicable, and avoid stale or duplicate mutation effects.
- */
+// DATA FLOW: SuperadminGymsGymEditModal -> useSuperadminGymsDirectoryGymEditModal -> gymsApi.updateGym.
 export function useSuperadminGymsDirectoryGymEditModal() {
     const t = useTranslations('superadmin_gyms');
     const { confirm } = useConfirm();
@@ -56,10 +35,7 @@ export function useSuperadminGymsDirectoryGymEditModal() {
     const { register, handleSubmit, reset, control, setError, formState: { errors, isSubmitting, isDirty }, } = useForm<GymEditFormValues>({
         resolver: zodResolver(gymEditSchema),
     });
-    // RESPONSIBILITY: Handle side-effects for useSuperadminGymsDirectoryGymEditModal
-    // EXPLANATION: Synchronize component state with external dependencies.
-    // EFFECT DEPENDENCIES: Documented intentionally.
-    // EFFECT INTENT: Synchronize local/UI state with the listed external dependencies.
+    // Sync form state and reset idempotency key when target gym or modal visibility changes.
     useEffect(() => {
         if (!isEditModalOpen || !selectedGym) {
             idempotencyKeyRef.current = null;

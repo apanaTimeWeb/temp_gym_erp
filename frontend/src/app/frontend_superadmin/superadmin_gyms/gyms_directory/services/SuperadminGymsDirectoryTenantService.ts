@@ -10,8 +10,6 @@ import {
   toDirectoryTenant,
 } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantAdapter';
 
-import type { Tenant as ContractTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/superadmin_gyms_directory.types';
-
 import type {
   CreateTenantInput,
   ListParams,
@@ -93,18 +91,10 @@ function toUpdateBody(payload: UpdateTenantInput): Record<string, unknown> {
 interface SuperadminGymsDirectoryTenantServiceContract {
   listTenants: (params?: ListParams) => Promise<ListResponse<Tenant>>;
   getTenant: (id: string) => Promise<Tenant>;
-  createTenant: (
-    payload: CreateTenantInput,
-    onProgress?: (step: ProvisioningStepProgress) => void
-  ) => Promise<Tenant>;
-  updateTenant: (id: string, payload: UpdateTenantInput) => Promise<Tenant>;
-  changeAccessStatus: (
-    id: string,
-    accessStatus: 'ACTIVE' | 'INACTIVE',
-    reason: string,
-    note?: string
-  ) => Promise<Tenant>;
-  deleteTenant: (id: string, reason: string, note?: string) => Promise<{ success: boolean }>;
+  createTenant: (payload: CreateTenantInput, onProgress?: (step: ProvisioningStepProgress) => void, idempotencyKey?: string) => Promise<Tenant>;
+  updateTenant: (id: string, payload: UpdateTenantInput, idempotencyKey?: string) => Promise<Tenant>;
+  changeAccessStatus: (id: string, accessStatus: 'ACTIVE' | 'INACTIVE', reason: string, note?: string, idempotencyKey?: string) => Promise<Tenant>;
+  deleteTenant: (id: string, reason: string, note?: string, idempotencyKey?: string) => Promise<{ success: boolean }>;
   getPlans: () => Promise<Plan[]>;
   getEvents: (tenantId: string, eventType?: string) => Promise<TenantEvent[]>;
   checkEmailExists: (email: string) => Promise<boolean>;
@@ -129,52 +119,31 @@ export const tenantService: SuperadminGymsDirectoryTenantServiceContract = {
     return toDirectoryTenant(response.data);
   },
 
-  createTenant: async (
-    payload: CreateTenantInput,
-    onProgress?: (step: ProvisioningStepProgress) => void
-  ): Promise<Tenant> => {
-    onProgress?.({
-      stepIndex: 0,
-      totalSteps: 1,
-      stepKey: 'database',
-      label: 'Database',
-      status: 'running',
-      message: 'Sending provisioning request...',
-    });
-    const response = await gymsApi.createGym(toCreateBody(payload), newIdempotencyKey());
+  createTenant: async (payload: CreateTenantInput, onProgress?: (step: ProvisioningStepProgress) => void, idempotencyKey?: string): Promise<Tenant> => {
+    onProgress?.({ stepIndex: 0, totalSteps: 1, stepKey: 'database', label: 'Database', status: 'running', message: 'Sending provisioning request...' });
+    const response = await gymsApi.createGym(toCreateBody(payload), idempotencyKey ?? newIdempotencyKey());
     assertSuccess(response);
     if (!response.data) throw new Error('Provisioning returned no tenant.');
-    onProgress?.({
-      stepIndex: 0,
-      totalSteps: 1,
-      stepKey: 'database',
-      label: 'Database',
-      status: 'success',
-      message: 'Tenant database provisioned.',
-    });
+    onProgress?.({ stepIndex: 0, totalSteps: 1, stepKey: 'database', label: 'Database', status: 'success', message: 'Tenant database provisioned.' });
     return toDirectoryTenant(response.data);
   },
 
-  updateTenant: async (id: string, payload: UpdateTenantInput): Promise<Tenant> => {
-    const response = await gymsApi.updateGym(id, toUpdateBody(payload), newIdempotencyKey());
+  updateTenant: async (id: string, payload: UpdateTenantInput, idempotencyKey?: string): Promise<Tenant> => {
+    const response = await gymsApi.updateGym(id, toUpdateBody(payload), idempotencyKey ?? newIdempotencyKey());
     assertSuccess(response);
     if (!response.data) throw new Error('Gym not found.');
     return toDirectoryTenant(response.data);
   },
 
-  changeAccessStatus: async (id, accessStatus) => {
-    const response = await gymsApi.updateGymStatus(
-      id,
-      accessStatus === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED',
-      newIdempotencyKey()
-    );
+  changeAccessStatus: async (id, accessStatus, _reason, _note, idempotencyKey) => {
+    const response = await gymsApi.updateGymStatus(id, accessStatus === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED', idempotencyKey ?? newIdempotencyKey());
     assertSuccess(response);
     if (!response.data) throw new Error('Gym not found.');
     return toDirectoryTenant(response.data);
   },
 
-  deleteTenant: async (id) => {
-    const response = await gymsApi.deleteGym(id, newIdempotencyKey());
+  deleteTenant: async (id, _reason, _note, idempotencyKey) => {
+    const response = await gymsApi.deleteGym(id, idempotencyKey ?? newIdempotencyKey());
     assertSuccess(response);
     return { success: true };
   },

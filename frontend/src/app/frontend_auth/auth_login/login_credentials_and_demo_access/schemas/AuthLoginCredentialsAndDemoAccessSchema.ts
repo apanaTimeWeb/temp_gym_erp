@@ -19,6 +19,7 @@ export const AuthRoleSchema = z.enum([
   AuthRoleConstants.ADMIN,
   AuthRoleConstants.MANAGER,
   AuthRoleConstants.TRAINER,
+  AuthRoleConstants.MEMBER,
 ]);
 
 export const AuthUserSchema = z.object({

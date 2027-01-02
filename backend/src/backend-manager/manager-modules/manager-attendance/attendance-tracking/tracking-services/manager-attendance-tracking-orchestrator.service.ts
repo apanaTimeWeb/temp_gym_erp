@@ -3,7 +3,6 @@
 import { ConflictException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
-
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -44,7 +43,10 @@ import { ManagerAttendanceTrackingLookupRepository } from '@/backend-manager/man
 import { ManagerAttendanceTrackingReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-repositories/manager-attendance-tracking-read.repository';
 import { ManagerAttendanceTrackingWriteRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-repositories/manager-attendance-tracking-write.repository';
 
-import type { MarkAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-dto/manager-attendance-tracking-write.dto';
+import type {
+  MarkAttendanceDto,
+  UpdateAttendanceDto,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-dto/manager-attendance-tracking-write.dto';
 import type { AttendanceWire } from '@/backend-manager/manager-modules/manager-attendance/attendance-tracking/tracking-types/manager-attendance-tracking.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
@@ -149,6 +151,71 @@ export class ManagerAttendanceTrackingOrchestratorService {
           });
           return { statusCode: HttpStatus.CREATED, body: { success: true, message: ATTENDANCE_MESSAGES.MARKED, data, requestId } };
         } catch (error) { this.rethrowKnownOrFail(error, 'mark', gymId, requestId); }
+      },
+    );
+  }
+
+  async updateAttendance(
+    actor: AuthenticatedActor,
+    id: string,
+    dto: UpdateAttendanceDto,
+    idempotencyKey: string | undefined,
+  ): Promise<IdempotencyResult<ApiBody<AttendanceWire>>> {
+    if (!ATTENDANCE_PATTERNS.UUID.test(id)) throw new AttendanceInvalidIdException();
+    const gymId = this.tenantContext.getGymId();
+    const branchId = this.tenantContext.getBranchId();
+    const requestId = this.tenantContext.getRequestId();
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.idempotency.executeOnce(
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `PATCH /api/v1/manager/attendance/${id}`, idempotencyKey, payload: { id, ...dto } },
+      async () => {
+        try {
+          const data = await this.unitOfWork.execute(ds, async (session) => {
+            const locked = await this.writeRepo.lockRecordById(session.manager, gymId, branchId, id);
+            if (!locked) throw new AttendanceNotFoundException();
+            const tz = await this.readRepo.getTenantTimezone(gymId, session.manager);
+            const nextStatus = dto.status ? (normalizeStatusToDb(dto.status) ?? locked.status) : locked.status;
+            const dateStr = locked.attendance_date;
+            const toDateOrNull = (v: string | Date | null): Date | null => (v ? (v instanceof Date ? v : new Date(v)) : null);
+            const nextCheckIn = nextStatus === 'ABSENT' || nextStatus === 'ON_LEAVE'
+              ? null
+              : dto.checkIn
+                ? parseCheckInTimestamp(dto.checkIn, dateStr, tz)
+                : toDateOrNull(locked.check_in_at);
+            const nextCheckOut = nextStatus === 'ABSENT' || nextStatus === 'ON_LEAVE'
+              ? null
+              : dto.checkOut
+                ? parseCheckInTimestamp(dto.checkOut, dateStr, tz)
+                : toDateOrNull(locked.check_out_at);
+            if (nextCheckIn && nextCheckOut && nextCheckOut.getTime() < nextCheckIn.getTime()) {
+              throw new AttendanceInvalidTimeException();
+            }
+            const nextNotes = dto.notes !== undefined ? (dto.notes ? sanitizePlainText(dto.notes) : null) : undefined;
+            await session.manager.query(
+              `UPDATE "attendance_records"
+               SET "status" = $1::"attend_status_enum",
+                   "check_in_at" = $2::timestamptz,
+                   "check_out_at" = $3::timestamptz,
+                   "admin_notes" = CASE WHEN $4::boolean THEN $5 ELSE "admin_notes" END,
+                   "updated_at" = now()
+               WHERE "id" = $6::uuid AND "gym_id" = $7::uuid AND "branch_id" = $8::uuid AND "deleted_at" IS NULL`,
+              [nextStatus, nextCheckIn, nextCheckOut, nextNotes !== undefined, nextNotes ?? null, id, gymId, locked.branch_id],
+            );
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: MANAGER_ATTENDANCE_TRACKING_EVENTS.MARKED, gymId, branchId: locked.branch_id, aggregateId: id,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+              oldValue: { status: locked.status },
+              newValue: { status: nextStatus, checkInAt: nextCheckIn, checkOutAt: nextCheckOut },
+              eventPayload: { attendanceRecordId: id, subjectType: locked.subject_type, subjectId: locked.subject_id, status: nextStatus, updated: true },
+            });
+            const row = await this.readRepo.findById(gymId, id, session.manager);
+            if (!row) throw new AttendanceNotFoundException();
+            session.onAfterCommit(() => this.invalidateCache(gymId));
+            return toAttendanceWire(row);
+          });
+          return { statusCode: HttpStatus.OK, body: { success: true, message: 'Attendance record updated.', data, requestId } };
+        } catch (error) { this.rethrowKnownOrFail(error, 'update', gymId, requestId); }
       },
     );
   }

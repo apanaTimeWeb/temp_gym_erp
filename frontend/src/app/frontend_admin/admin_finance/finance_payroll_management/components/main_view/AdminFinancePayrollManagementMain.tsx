@@ -7,6 +7,7 @@ import AdminFinancePayrollManagementKPIs from '@/app/frontend_admin/admin_financ
 import AdminFinancePayrollManagementPayrollTable from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/payroll_table/AdminFinancePayrollManagementPayrollTable';
 import AdminFinancePayrollManagementPayrollModal from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/payroll_modal/AdminFinancePayrollManagementPayrollModal';
 import AdminFinancePayrollManagementPaymentModal from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/payment_modal/AdminFinancePayrollManagementPaymentModal';
+import AdminFinancePayrollManagementReverseModal from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/reverse_modal/AdminFinancePayrollManagementReverseModal';
 import { AdminNavigationLayoutConfirmProvider as AdminFinancePayrollManagementConfirmProvider } from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/feedback/AdminFinancePayrollManagementConfirmProvider';
 import { AdminFinancePayrollManagementSectionErrorBoundary } from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/shell/AdminFinancePayrollManagementSectionErrorBoundary';
 
@@ -28,6 +29,9 @@ function AdminFinancePayrollManagementPageContent() {
       </AdminFinancePayrollManagementSectionErrorBoundary>
       <AdminFinancePayrollManagementSectionErrorBoundary sectionId="payment-modal">
         <AdminFinancePayrollManagementPaymentModal />
+      </AdminFinancePayrollManagementSectionErrorBoundary>
+      <AdminFinancePayrollManagementSectionErrorBoundary sectionId="reverse-modal">
+        <AdminFinancePayrollManagementReverseModal />
       </AdminFinancePayrollManagementSectionErrorBoundary>
     </main>
   );

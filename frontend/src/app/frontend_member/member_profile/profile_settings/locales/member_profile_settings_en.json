@@ -1,0 +1,44 @@
+{
+  "MEMBER_PROFILE_SETTINGS": {
+    "TITLE": "My Profile",
+    "LABELS": {
+      "PHONE": "Phone",
+      "ADDRESS": "Address",
+      "BLOOD_GROUP": "Blood Group",
+      "EMERGENCY_NAME": "Emergency Contact",
+      "EMERGENCY_PHONE": "Emergency Phone"
+    },
+    "PLACEHOLDERS": {
+      "BLOOD_GROUP": "e.g. O+"
+    },
+    "ACTIONS": {
+      "SAVE": "Save Changes",
+      "SAVING": "Saving...",
+      "RETRY": "Try Again"
+    },
+    "MESSAGES": {
+      "SAVED": "Profile updated successfully."
+    },
+    "VALIDATION": {
+      "PHONE_MIN": "Phone number must be at least 7 characters.",
+      "PHONE_MAX": "Phone number cannot exceed 20 characters.",
+      "ADDRESS_MAX": "Address cannot exceed 300 characters.",
+      "BLOOD_GROUP": "Enter a valid blood group (A+, A-, B+, B-, AB+, AB-, O+, O-).",
+      "EMERGENCY_NAME_MAX": "Emergency contact name cannot exceed 120 characters.",
+      "EMERGENCY_PHONE_MAX": "Emergency phone cannot exceed 20 characters."
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load your profile right now.",
+      "SAVE_FAILED": "Failed to save profile changes. Please try again.",
+      "NETWORK": "Network error. Check your connection and try again."
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Profile Unavailable",
+      "DESCRIPTION": "We could not load your profile settings. Please retry."
+    },
+    "NOT_FOUND": {
+      "TITLE": "Profile Page Not Found",
+      "DESCRIPTION": "The requested profile page could not be found."
+    }
+  }
+}

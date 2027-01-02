@@ -1,0 +1,41 @@
+{
+  "MEMBER_BOOKINGS_OVERVIEW": {
+    "TITLE": "Plans & Personal Training",
+    "SECTIONS": {
+      "WORKOUT_PLANS": "Assigned Workout Plans",
+      "DIET_PLANS": "Assigned Diet Plans",
+      "PT_AND_SESSIONS": "PT Packages & Sessions"
+    },
+    "EMPTY": {
+      "WORKOUT_PLANS": "No workout plans assigned yet.",
+      "DIET_PLANS": "No diet plans assigned yet.",
+      "PT_AND_SESSIONS": "No personal training sessions booked yet."
+    },
+    "FALLBACK": {
+      "GENERAL_FITNESS": "General Fitness",
+      "ALL_LEVELS": "ALL",
+      "BALANCED": "Balanced",
+      "CUSTOM": "Custom"
+    },
+    "SINCE": "Since {date}",
+    "KCAL": "{value} kcal",
+    "TRAINER": "Trainer: {name}",
+    "SESSIONS_PROGRESS": "{completed}/{total} completed ({remaining} left)",
+    "SESSION_MINUTES": "{minutes} min",
+    "ACTIONS": {
+      "RETRY": "Try Again"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load bookings and plans right now.",
+      "NETWORK": "Network error. Check your connection and try again."
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Bookings Unavailable",
+      "DESCRIPTION": "We could not load your plans and sessions. Please retry."
+    },
+    "NOT_FOUND": {
+      "TITLE": "Bookings Page Not Found",
+      "DESCRIPTION": "The requested bookings page could not be found."
+    }
+  }
+}

@@ -95,7 +95,7 @@ export default function GymSmartLogin({
       try {
         await onDemoLogin(role);
       } catch (problem) {
-        setError(problem instanceof Error ? problem.message : t("ERRORS.UNAVAILABLE"));
+        setError(problem instanceof LoginSubmissionError ? problem.message : t("ERRORS.UNAVAILABLE"));
         submitting.current = false;
         setPending(false);
       }
@@ -117,7 +117,7 @@ export default function GymSmartLogin({
         else if (nextFieldErrors.password) passwordRef.current?.focus();
       }
     }
-    setError(problem instanceof Error ? problem.message : t("ERRORS.UNAVAILABLE"));
+    setError(problem instanceof LoginSubmissionError ? problem.message : t("ERRORS.UNAVAILABLE"));
   }
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
@@ -186,6 +186,11 @@ export default function GymSmartLogin({
                   {error && <p data-testid="auth_login-form-error" className={styles.error} role="alert">{error}</p>}
                 </div>
                 <button data-testid="auth_login-form-submit" className={styles.submit} type="submit" disabled={pending || offline}>{pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? t("FORM_SUBMITTING") : t("FORM_SUBMIT")}</button>
+                <div className="flex justify-end">
+                  <Link href="/frontend_auth/auth_password_reset" data-testid="auth_login-forgot-password" className="min-h-11 inline-flex items-center px-1 rounded-md text-xs font-medium text-secondary hover:text-primary-text underline-offset-4 hover:underline motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                    {t("GYMSMART_FORGOT_PASSWORD")}
+                  </Link>
+                </div>
                 {quickAccessRoles.length > 0 && (
                   <section className={styles.quickAccess} aria-label={t("QUICK_ACCESS_ARIA")}>
                     <p className={styles.quickAccessLabel}>{t("QUICK_ACCESS_LABEL")} <span>{t("QUICK_ACCESS_DEV_BADGE")}</span></p>

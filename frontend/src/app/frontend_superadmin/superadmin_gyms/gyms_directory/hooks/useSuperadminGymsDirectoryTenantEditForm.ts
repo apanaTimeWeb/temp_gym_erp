@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { toast } from '@/lib/toast';
 import { useChangeAccessStatus, useUpdateTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import {
@@ -29,6 +29,7 @@ export function useSuperadminGymsDirectoryTenantEditForm({
 }: UseSuperadminGymsDirectoryTenantEditFormProps) {
   const updateMutation = useUpdateTenant();
   const statusMutation = useChangeAccessStatus();
+  const saveKeysRef = useRef<{ update?: { sig: string; key: string }; status?: { sig: string; key: string } }>({});
 
   const [gymName, setGymName] = useState(tenant.gymName);
   const [ownerName, setOwnerName] = useState(tenant.ownerName);
@@ -62,38 +63,8 @@ export function useSuperadminGymsDirectoryTenantEditForm({
   );
 
   const formValues = useMemo(
-    () => ({
-      gymName,
-      ownerName,
-      adminEmail,
-      phone,
-      planId,
-      planExpiresAt,
-      accessStatus,
-      statusReason,
-      password,
-      city,
-      state,
-      address,
-      postalCode,
-      gstNumber,
-    }),
-    [
-      gymName,
-      ownerName,
-      adminEmail,
-      phone,
-      planId,
-      planExpiresAt,
-      accessStatus,
-      statusReason,
-      password,
-      city,
-      state,
-      address,
-      postalCode,
-      gstNumber,
-    ]
+    () => ({ gymName, ownerName, adminEmail, phone, planId, planExpiresAt, accessStatus, statusReason, password, city, state, address, postalCode, gstNumber }),
+    [gymName, ownerName, adminEmail, phone, planId, planExpiresAt, accessStatus, statusReason, password, city, state, address, postalCode, gstNumber]
   );
 
   const validateField = (field: string) => {
@@ -115,12 +86,22 @@ export function useSuperadminGymsDirectoryTenantEditForm({
 
     try {
       if (hasMetadataChanges) {
-        await updateMutation.mutateAsync({ id: tenant.id, payload: metadataPayload });
+        const updateSig = JSON.stringify({ id: tenant.id, payload: metadataPayload });
+        if (saveKeysRef.current.update?.sig !== updateSig) {
+          saveKeysRef.current.update = { sig: updateSig, key: crypto.randomUUID() };
+        }
+        await updateMutation.mutateAsync({ id: tenant.id, payload: metadataPayload, idempotencyKey: saveKeysRef.current.update.key });
+        saveKeysRef.current.update = undefined;
       }
       if (hasStatusChange) {
-        await statusMutation.mutateAsync({ id: tenant.id, accessStatus: nextAccessStatus, reason });
+        const statusSig = JSON.stringify({ id: tenant.id, accessStatus: nextAccessStatus, reason });
+        if (saveKeysRef.current.status?.sig !== statusSig) {
+          saveKeysRef.current.status = { sig: statusSig, key: crypto.randomUUID() };
+        }
+        await statusMutation.mutateAsync({ id: tenant.id, accessStatus: nextAccessStatus, reason, idempotencyKey: saveKeysRef.current.status.key });
+        saveKeysRef.current.status = undefined;
       }
-      toast.success(`Successfully updated details for ${tenant.gymName}`);
+      toast.success(`Successfully updated details for ${tenant.gymName}`, { id: 'superadmin-gyms-edit-success' });
       setShowConfirmDialog(false);
       onSuccess?.();
       onClose();

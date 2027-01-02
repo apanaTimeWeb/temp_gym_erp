@@ -3,6 +3,7 @@
 
 import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -73,12 +74,13 @@ export class TrainerSessionOrchestratorService {
         if (!(await this.readRepo.isMemberAssignedToTrainer(gymId, branchId, staff.id, dto.memberId))) {
           throw new TrainerSessionMemberNotAssignedException();
         }
-        const scheduledAt = buildScheduledAtUtc(dto.date, dto.time);
-        const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+        const tz = await this.readRepo.findTenantTimezone(gymId, resolvedBranchId);
+        const scheduledAt = buildScheduledAtUtc(dto.date, dto.time, tz);
+        const today = formatDateInTimezone(new Date(), tz);
         if (dto.date.slice(0, 10) < today) {
           throw new BadRequestException({
             message: 'Coaching sessions cannot be scheduled in the past.',
-            error: 'VALIDATION_ERROR',
+            error: ERROR_CATEGORIES.VALIDATION_ERROR,
             errorCode: 'COACHING.SESSION.PAST_DATE_FORBIDDEN',
             statusCode: HttpStatus.BAD_REQUEST,
           });
@@ -102,7 +104,7 @@ export class TrainerSessionOrchestratorService {
         });
         const row = await this.readRepo.findSessionById(gymId, staff.id, createdId);
         if (!row) throw new TrainerSessionNotFoundException();
-        return { statusCode: HttpStatus.CREATED, body: { success: true as const, message: TRAINER_SESSION_MESSAGES.CREATED, data: mapSessionRowToWire(row), requestId } };
+        return { statusCode: HttpStatus.CREATED, body: { success: true as const, message: TRAINER_SESSION_MESSAGES.CREATED, data: mapSessionRowToWire(row, tz), requestId } };
       },
     );
   }
@@ -117,7 +119,7 @@ export class TrainerSessionOrchestratorService {
         if (dto.time === undefined && dto.duration === undefined && dto.location === undefined && dto.room === undefined) {
           throw new BadRequestException({
             message: 'At least one updatable field must be provided.',
-            error: 'VALIDATION_ERROR',
+            error: ERROR_CATEGORIES.VALIDATION_ERROR,
             errorCode: 'TRAINER_SESSIONS.PAYLOAD.EMPTY_UPDATE',
             statusCode: HttpStatus.BAD_REQUEST,
           });
@@ -127,9 +129,10 @@ export class TrainerSessionOrchestratorService {
         const existing = await this.readRepo.findSessionById(gymId, staff.id, id);
         if (!existing) throw new TrainerSessionNotFoundException();
         if (existing.status !== 'SCHEDULED') throw new TrainerSessionInvalidStateException();
+        const tz = await this.readRepo.findTenantTimezone(gymId, existing.branch_id ?? branchId);
         const curDt = existing.scheduled_at instanceof Date ? existing.scheduled_at : new Date(existing.scheduled_at);
-        const dateStr = formatInstantInSessionTimezone(curDt, 'Asia/Kolkata').sessionDate;
-        const scheduledAt = dto.time ? buildScheduledAtUtc(dateStr, dto.time) : curDt;
+        const dateStr = formatInstantInSessionTimezone(curDt, tz).sessionDate;
+        const scheduledAt = dto.time ? buildScheduledAtUtc(dateStr, dto.time, tz) : curDt;
         const durationMinutes = dto.duration ? parseDurationMinutes(dto.duration) : existing.duration_minutes;
         const notes = dto.location !== undefined || dto.room !== undefined ? formatLocationNotes(dto.location, dto.room) : existing.notes;
         await this.unitOfWork.execute(dataSource, async (session) => {
@@ -145,7 +148,7 @@ export class TrainerSessionOrchestratorService {
         });
         const updated = await this.readRepo.findSessionById(gymId, staff.id, id);
         if (!updated) throw new TrainerSessionNotFoundException();
-        return { statusCode: HttpStatus.OK, body: { success: true as const, message: TRAINER_SESSION_MESSAGES.UPDATED, data: mapSessionRowToWire(updated), requestId } };
+        return { statusCode: HttpStatus.OK, body: { success: true as const, message: TRAINER_SESSION_MESSAGES.UPDATED, data: mapSessionRowToWire(updated, tz), requestId } };
       },
     );
   }

@@ -113,6 +113,80 @@ export class AdminCommNoticesWriteRepository {
     await manager.getRepository(AnnouncementEntity).update({ id, gymId, deletedAt: IsNull() }, { isPinned });
   }
 
+  /** Resolves active TENANT_DB recipient user IDs for staff/members matching audience and target branches. */
+  async findTenantRecipientUserIds(
+    manager: EntityManager,
+    gymId: string,
+    audience: readonly string[],
+    targetBranchIds: readonly string[],
+  ): Promise<string[]> {
+    const hasAll = audience.includes('ALL');
+    const includeStaff = hasAll || audience.includes('STAFF');
+    const includeTrainers = hasAll || audience.includes('TRAINERS');
+    const includeMembers = hasAll || audience.includes('MEMBERS');
+    const ids = new Set<string>();
+
+    if (includeStaff || includeTrainers) {
+      const params: unknown[] = [gymId];
+      const where = ['s."gym_id" = $1::uuid', 's."user_id" IS NOT NULL', `s."status" = 'ACTIVE'`, 's."deleted_at" IS NULL'];
+      if (!includeStaff && includeTrainers) {
+        where.push(`UPPER(s."role_code") LIKE '%TRAINER%'`);
+      }
+      if (targetBranchIds.length > 0) {
+        params.push(targetBranchIds);
+        where.push(`(s."primary_branch_id" = ANY($${params.length}::uuid[]) OR EXISTS (SELECT 1 FROM "branch_staff" bs WHERE bs."gym_id" = s."gym_id" AND bs."staff_id" = s."id" AND bs."branch_id" = ANY($${params.length}::uuid[]) AND bs."deleted_at" IS NULL))`);
+      }
+      const rows = extractReturningRows<{ user_id: string }>(
+        await manager.query(`SELECT DISTINCT s."user_id" FROM "staff" s WHERE ${where.join(' AND ')}`, params),
+      );
+      for (const r of rows) if (r.user_id) ids.add(r.user_id);
+    }
+
+    if (includeMembers) {
+      const params: unknown[] = [gymId];
+      const where = ['m."gym_id" = $1::uuid', 'm."user_id" IS NOT NULL', 'm."deleted_at" IS NULL'];
+      if (targetBranchIds.length > 0) {
+        params.push(targetBranchIds);
+        where.push(`m."branch_id" = ANY($${params.length}::uuid[])`);
+      }
+      const rows = extractReturningRows<{ user_id: string }>(
+        await manager.query(`SELECT DISTINCT m."user_id" FROM "members" m WHERE ${where.join(' AND ')}`, params),
+      );
+      for (const r of rows) if (r.user_id) ids.add(r.user_id);
+    }
+
+    return [...ids];
+  }
+
+  /** Bulk-inserts fan-out notification rows into TENANT_DB.notifications for deduplicated recipients. */
+  async insertNotificationsFanOut(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string | null;
+      recipientUserIds: readonly string[];
+      title: string;
+      body: string;
+      severity: 'INFO' | 'WARNING' | 'CRITICAL';
+    },
+  ): Promise<number> {
+    const uniqueIds = [...new Set(input.recipientUserIds.filter((uid) => typeof uid === 'string' && uid.length > 0))];
+    if (uniqueIds.length === 0) return 0;
+    const safeTitle = input.title.slice(0, 160);
+    const safeBody = input.body.slice(0, 1000);
+    const params: unknown[] = [input.gymId, input.branchId, safeTitle, safeBody, input.severity];
+    const valuesSql = uniqueIds.map((uid) => {
+      params.push(uid);
+      return `($1::uuid, $2::uuid, $${params.length}::uuid, $3, $4, $5, NULL)`;
+    });
+    await manager.query(
+      `INSERT INTO "notifications" ("gym_id", "branch_id", "recipient_user_id", "title", "body", "severity", "read_at")
+       VALUES ${valuesSql.join(', ')}`,
+      params,
+    );
+    return uniqueIds.length;
+  }
+
   async recordEventAndAudit(manager: EntityManager, input: AnnouncementAuditEventInput): Promise<void> {
     const outbox: QueryDeepPartialEntity<EventsOutboxEntity> = {
       eventId: generateUuidV4(),

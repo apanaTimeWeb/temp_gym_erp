@@ -69,3 +69,36 @@ export const ADMIN_BRANCH_STUDENT_STATUS_LABEL_KEYS: Record<keyof typeof ADMIN_B
   EXPIRED: 'branches.static.expired',
   INACTIVE: 'branches.static.inactive',
 };
+
+export const DEFAULT_BRANCH_TIMEZONE = 'Asia/Kolkata' as const;
+
+export const BRANCH_TIMEZONE_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST)' },
+  { value: 'Asia/Dubai', label: 'Asia/Dubai (GST)' },
+  { value: 'Asia/Singapore', label: 'Asia/Singapore (SGT)' },
+  { value: 'Europe/London', label: 'Europe/London (GMT/BST)' },
+  { value: 'America/New_York', label: 'America/New_York (EST/EDT)' },
+  { value: 'UTC', label: 'UTC' },
+];
+
+export const BRANCH_CURRENCY_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: 'INR', label: 'INR (₹)' },
+  { value: 'USD', label: 'USD ($)' },
+  { value: 'AED', label: 'AED' },
+  { value: 'GBP', label: 'GBP (£)' },
+  { value: 'EUR', label: 'EUR (€)' },
+  { value: 'SGD', label: 'SGD' },
+];
+
+export const BRANCH_FORM_LIMITS = {
+  NAME_MAX: 120,
+  CODE_MAX: 32,
+  GST_MAX: 20,
+  PHONE_MAX: 20,
+  EMAIL_MAX: 254,
+  ADDRESS_MAX: 300,
+  CITY_MAX: 120,
+  STATE_MAX: 120,
+  CAPACITY_MAX: 100000,
+  REASON_MAX: 300,
+} as const;

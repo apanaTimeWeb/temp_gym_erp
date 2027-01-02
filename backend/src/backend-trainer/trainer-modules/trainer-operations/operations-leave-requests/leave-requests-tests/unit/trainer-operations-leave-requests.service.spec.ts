@@ -49,6 +49,7 @@ function makeDeps(): {
   const idempotency = { executeOnce: jest.fn(async (_in: unknown, handler: () => Promise<{ statusCode: number; body: unknown }>) => ({ ...(await handler()), replayed: false })) };
   const readRepo = {
     findTrainerStaffByUserId: jest.fn().mockResolvedValue({ id: STAFF_ID, primary_branch_id: BRANCH_ID }),
+    findTenantTimezone: jest.fn().mockResolvedValue('Asia/Kolkata'),
     findLeavesPage: jest.fn().mockResolvedValue({ rows: [SAMPLE_LEAVE], total: 1 }),
     hasOverlappingLeave: jest.fn().mockResolvedValue(false),
     findLeaveByIdForGym: jest.fn(),

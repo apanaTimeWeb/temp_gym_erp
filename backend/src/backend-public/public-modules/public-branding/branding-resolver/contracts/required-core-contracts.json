@@ -1,0 +1,17 @@
+{
+  "submodule": "branding-resolver",
+  "role": "public",
+  "domain": "public-branding",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "MasterDataSourceProvider",
+    "RateLimitGuard",
+    "RagResponse"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

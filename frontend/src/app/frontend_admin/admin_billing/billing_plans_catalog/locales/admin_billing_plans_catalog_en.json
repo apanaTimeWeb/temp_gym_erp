@@ -193,5 +193,30 @@
   "admin_plans_grid": {
     "auto_edit": "Edit {name}",
     "auto_delete": "Delete {name}"
+  },
+  "admin_plans_change_requests": {
+    "title": "Membership Change Requests",
+    "subtitle": "Review manager requests and apply approved plan, freeze, or cancellation changes.",
+    "filterAll": "All",
+    "filterPending": "Pending",
+    "filterApproved": "Approved",
+    "filterRejected": "Rejected",
+    "colBranch": "Branch",
+    "colType": "Type",
+    "colPlan": "Requested Plan",
+    "colReason": "Reason",
+    "colStatus": "Status",
+    "colActions": "Actions",
+    "approve": "Approve",
+    "reject": "Reject",
+    "empty": "No membership change requests found.",
+    "error": "Unable to load membership change requests.",
+    "retry": "Retry",
+    "confirmApproveTitle": "Approve Change Request",
+    "confirmApproveMessage": "Approving will apply this change to the linked subscription if applicable.",
+    "confirmRejectTitle": "Reject Change Request",
+    "confirmRejectMessage": "Are you sure you want to reject this membership change request?",
+    "appliedBadge": "Applied",
+    "noSubscription": "No linked subscription to apply this request."
   }
 }

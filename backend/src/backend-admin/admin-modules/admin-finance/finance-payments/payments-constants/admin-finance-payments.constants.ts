@@ -51,7 +51,9 @@ export const PAYMENTS_LIMITS = {
 
 export const PAYMENTS_CACHE_CONFIG = {
   NAMESPACE: 'admin-finance-payments',
+  SUMMARY_NAMESPACE: 'admin_finance_summary',
   TTL_SECONDS: 45,
+  VERSION_TTL_SECONDS: 86_400,
 } as const;
 
 export const PAYMENTS_PATTERNS = {

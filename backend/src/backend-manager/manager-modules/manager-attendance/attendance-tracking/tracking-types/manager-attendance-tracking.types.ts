@@ -126,6 +126,7 @@ export interface LockedAttendanceRow {
   readonly branch_id: string;
   readonly subject_type: DbSubjectType;
   readonly subject_id: string;
+  readonly attendance_date: string;
   readonly status: DbAttendanceStatus;
   readonly check_in_at: string | Date | null;
   readonly check_out_at: string | Date | null;

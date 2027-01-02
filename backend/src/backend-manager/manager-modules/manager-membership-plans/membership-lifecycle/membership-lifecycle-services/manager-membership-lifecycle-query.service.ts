@@ -119,12 +119,15 @@ export class ManagerMembershipLifecycleQueryService {
 
     try {
       const timezone = await this.subsRepo.getTenantTimezone(gymId);
-      const rows = await this.subsRepo.fetchOverviewRows(gymId, branchId);
+      const [rows, transferBranchOptions] = await Promise.all([
+        this.subsRepo.fetchOverviewRows(gymId, branchId),
+        this.subsRepo.fetchTargetBranches ? this.subsRepo.fetchTargetBranches(gymId, branchId) : Promise.resolve([]),
+      ]);
       const memberOptions = rows.map(toMemberOptionWire);
       const renewalCandidates = rows
         .filter((row) => isRenewalCandidate(row.end_date, timezone))
         .map(toMemberOptionWire);
-      return { memberOptions, renewalCandidates };
+      return { memberOptions, renewalCandidates, transferBranchOptions };
     } catch (error) {
       this.logger.error(`Membership overview failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
       throw new MembershipQueryFailedException();

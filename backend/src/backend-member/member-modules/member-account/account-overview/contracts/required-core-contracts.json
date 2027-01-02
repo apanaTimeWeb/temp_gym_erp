@@ -1,0 +1,18 @@
+{
+  "submodule": "account-overview",
+  "role": "member",
+  "domain": "member-account",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "RateLimitGuard",
+    "RagResponse"
+  ],
+  "emittedEvents": ["MEMBER.ATTENDANCE.QR_CHECKED_IN", "MEMBER.PROFILE.UPDATED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

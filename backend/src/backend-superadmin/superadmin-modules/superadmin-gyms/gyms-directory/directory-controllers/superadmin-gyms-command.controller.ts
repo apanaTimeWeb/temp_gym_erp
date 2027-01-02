@@ -2,18 +2,8 @@
 // FLOW: HTTP POST/PATCH/DELETE -> RolesGuard(SUPERADMIN) -> Orchestrator -> ApiSuccess.
 
 import {
-  Body,
-  Controller,
-  Delete,
-  Headers,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Req,
-  Res,
+  Body, Controller, Delete, Headers, HttpCode, HttpStatus,
+  Param, ParseUUIDPipe, Patch, Post, Req, Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
@@ -24,23 +14,21 @@ import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers
 import { Idempotent } from '@/core/decorators/idempotent.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
+import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { readCookieValue } from '@/core/utils/cookie.utils';
+import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { SUPERADMIN_IMPERSONATION_TTL_SECONDS } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
 import { SuperadminGymCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-create.dto';
 import { SuperadminGymEmailOwnerDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-email-owner.dto';
-import {
-  SuperadminGymProvisionDto,
-  SuperadminGymStatusDto,
-  SuperadminGymUpdateDto,
-} from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-mutations.dto';
+import { SuperadminGymProvisionDto, SuperadminGymStatusDto, SuperadminGymUpdateDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-mutations.dto';
 import { SuperadminGymUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-exceptions/superadmin-gyms-directory.exceptions';
-import { SuperadminGymImpersonationService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
+import { SuperadminGymImpersonationService, type ImpersonationStartPayload } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
 import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-orchestrator.service';
 
-import type { ImpersonationStartPayload } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gym-impersonation.service';
 import type { SuperadminGymWireRecord } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-types/superadmin-gyms-directory.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { TenantProvisionResult } from '@/infrastructure/database/tenant-database-provisioner.service';
 import type { Request, Response } from 'express';
 
 /** Command controller managing gym creation, updates, status axes, email queueing, provisioning, soft-delete, and audited impersonation. */
@@ -54,6 +42,24 @@ export class SuperadminGymsCommandController {
     private readonly impersonation: SuperadminGymImpersonationService,
     private readonly appConfig: AppConfigService,
   ) {}
+
+  /** Creates the physical PostgreSQL tenant database and runs all registered tenant migrations. */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @HttpCode(HttpStatus.OK)
+  @Post(':gymId/provision-db')
+  @ApiOperation({ summary: 'Create physical PostgreSQL database and run all tenant migrations for a gym' })
+  async provisionDatabase(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('gymId', new ParseUUIDPipe()) gymId: string,
+  ): Promise<{ success: true; message: string; data: TenantProvisionResult; requestId: string }> {
+    if (!actor) throw new SuperadminGymUnauthenticatedException();
+    const data = await this.orchestrator.provisionPhysicalDatabase(gymId);
+    return {
+      success: true,
+      message: `Database ${data.dbName} provisioned (${data.migrationsExecuted} migrations executed).`,
+      data, requestId: getCurrentRequestContext()?.requestId ?? generateUuidV4(),
+    };
+  }
 
   /** Registers a new tenant gym idempotently with encrypted PII and lifecycle trail. */
   @Idempotent()
@@ -73,9 +79,7 @@ export class SuperadminGymsCommandController {
     if (!actor) throw new SuperadminGymUnauthenticatedException();
     const result = await this.orchestrator.createGym(dto, idempotencyKey ?? altIdempotencyKey);
     res.status(result.statusCode);
-    if (result.replayed) {
-      res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
-    }
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return result.body;
   }
 
@@ -112,15 +116,9 @@ export class SuperadminGymsCommandController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ success: true; message: string; data: Record<string, never>; requestId: string }> {
     if (!actor) throw new SuperadminGymUnauthenticatedException();
-    const result = await this.orchestrator.emailGymOwner(
-      gymId,
-      dto,
-      idempotencyKey ?? altIdempotencyKey,
-    );
+    const result = await this.orchestrator.emailGymOwner(gymId, dto, idempotencyKey ?? altIdempotencyKey);
     res.status(result.statusCode);
-    if (result.replayed) {
-      res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
-    }
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return result.body;
   }
 

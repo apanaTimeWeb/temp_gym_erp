@@ -11,13 +11,16 @@ import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
 import { SuperadminPlansListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-dto/superadmin-billing-plans-list-query.dto';
+import { SuperadminUpgradeRequestsQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-dto/superadmin-billing-plans-upgrade.dto';
 import { SuperadminPlanUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-exceptions/superadmin-billing-plans-management.exceptions';
 import { mapPlansToRag } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-mappers/superadmin-billing-plans-management-rag.mapper';
+import { SuperadminBillingPlanUpgradesService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plan-upgrades.service';
 import { SuperadminBillingPlansQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-services/superadmin-billing-plans-query.service';
 
 import type {
   PlanBusinessControlsWirePayload,
   PlanWireItem,
+  UpgradeRequestWireItem,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-types/superadmin-billing-plans-management.types';
 import type { PaginationMeta } from '@/core/types/pagination.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -28,7 +31,10 @@ import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 @Roles(UserRole.SUPERADMIN)
 @Controller('superadmin/saas-billing/plans')
 export class SuperadminBillingPlansQueryController {
-  constructor(private readonly queryService: SuperadminBillingPlansQueryService) {}
+  constructor(
+    private readonly queryService: SuperadminBillingPlansQueryService,
+    private readonly upgradesService: SuperadminBillingPlanUpgradesService,
+  ) {}
 
   /** Returns filtered, sorted, paginated SaaS subscription plans (supports ?format=rag). */
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
@@ -56,6 +62,19 @@ export class SuperadminBillingPlansQueryController {
   ): Promise<PlanBusinessControlsWirePayload> {
     if (!actor) throw new SuperadminPlanUnauthenticatedException();
     return this.queryService.getBusinessControls();
+  }
+
+  /** Static route BEFORE :id — returns tenant-initiated SaaS plan upgrade requests. */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('upgrade-requests')
+  @ApiOperation({ summary: 'List tenant SaaS plan upgrade requests' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Upgrade requests loaded.' })
+  async listUpgradeRequests(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query() query: SuperadminUpgradeRequestsQueryDto,
+  ): Promise<UpgradeRequestWireItem[]> {
+    if (!actor) throw new SuperadminPlanUnauthenticatedException();
+    return this.upgradesService.listUpgradeRequests(query);
   }
 
   /** Fetches one non-deleted SaaS plan by UUID. */

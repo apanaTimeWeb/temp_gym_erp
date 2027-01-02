@@ -7,6 +7,7 @@ import { ManagerStaffDirectoryCommandController } from '@/backend-manager/manage
 import { ManagerStaffDirectoryQueryController } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-controllers/manager-staff-directory-query.controller';
 import { ManagerStaffDirectoryReadRepository } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-repositories/manager-staff-directory-read.repository';
 import { ManagerStaffDirectoryWriteRepository } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-repositories/manager-staff-directory-write.repository';
+import { ManagerStaffDirectoryAuthAccountService } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-services/manager-staff-directory-auth-account.service';
 import { ManagerStaffDirectoryOrchestratorService } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-services/manager-staff-directory-orchestrator.service';
 import { ManagerStaffDirectoryQueryService } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-services/manager-staff-directory-query.service';
 
@@ -19,6 +20,7 @@ import { ManagerStaffDirectoryQueryService } from '@/backend-manager/manager-mod
   providers: [
     ManagerStaffDirectoryReadRepository,
     ManagerStaffDirectoryWriteRepository,
+    ManagerStaffDirectoryAuthAccountService,
     ManagerStaffDirectoryQueryService,
     ManagerStaffDirectoryOrchestratorService,
   ],

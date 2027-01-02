@@ -3,7 +3,7 @@ feature: "finance_payouts_management"
 owner_role: "admin"
 module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -296,3 +296,10 @@ Untrusted page changes from the URL synchronization adapter now accept only posi
 - **Fixed misplaced KPI i18n keys (`en.json` & `hi.json`):** moved orphaned root `admin_payouts_kpis.{auto_afterDeductions,auto_allGymsCombined,auto_payrollOps,auto_awaitingTransfer}` inside `payouts.admin_payouts_kpis` (caught via live Playwright check).
 - **Updated mocks & added regression test:** added `currency: 'INR'` to `MOCK_PAYOUTS`, `MOCK_PNL`, `MOCK_PAYOUTS_KPI`; added `tests/components/AdminFinancePayoutsParityAndSticky.test.tsx`.
 - **Remaining honest gaps (`⚠️`):** `PAYOUT_MONTH_OPTIONS` (`2026-03..2026-06`) and `PAYOUT_GYM_OPTIONS` static UUIDs (`CONTRACT_MISSING` lookup endpoint); live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.
+
+### Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- Fixed **P0 live `409 Conflict` bug**: extracted `AdminFinancePayoutsManagementRowActions.tsx` gating **Settle** to `pending`/`processing` and **Reject** strictly to `pending` (matching backend `SETTLEABLE_PAYOUT_STATUSES = Set(['PENDING', 'PROCESSING'])` and `REJECTABLE_PAYOUT_STATUSES = Set(['PENDING'])`).
+- Added accessible module-local `AdminFinancePayoutsManagementConfirmDialog.tsx` (`role="dialog"`, `z-30`, Escape close, EN/HI keys, `motion-reduce:hidden`) eliminating single-click financial settlement/rejection.
+- Removed direct `@/lib/api` import from `SummaryTable.tsx`; centralized `decidePayout()` + `payoutDecisionSchema` in `api/admin_finance_payouts_management_api.ts`, added retry-safe `Idempotency-Key` `useRef<Map<string, string>>`, and routed errors through `getSafeAdminFinancePayoutsErrorMessage()`.
+- Replaced hardcoded `<IndianRupee />` in `KPIs.tsx` with `<Wallet />` and localized all settle/reject/confirm strings into `admin_finance_payouts_management_{en,hi}.json`.
+- Fixed pre-existing failing test `AdminFinancePayoutsParityAndSticky.test.tsx` (wrapped `SummaryTable` in `QueryClientProvider` + added `processing` hides Reject / confirm dialog regression test).

@@ -1,6 +1,12 @@
 // RESPONSIBILITY: Regression test proving FE<->BE parity for finance_payouts_management (nullable fields, currency propagation, sticky z-index).
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+
+function renderWithQuery(ui: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 import AdminFinancePayoutsManagementKPIs from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/kpis/AdminFinancePayoutsManagementKPIs';
 import AdminFinancePayoutsManagementPnLStatement from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/pnl_statement/AdminFinancePayoutsManagementPnLStatement';
 import AdminFinancePayoutsManagementSummaryTable from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/summary_table/AdminFinancePayoutsManagementSummaryTable';
@@ -109,7 +115,7 @@ describe('finance_payouts_management FE/BE parity & sticky z-index', () => {
     const kpiRender = render(<AdminFinancePayoutsManagementKPIs />);
     expect(kpiRender.container.textContent).toContain('₹3,01,500.00');
 
-    const summaryRender = render(<AdminFinancePayoutsManagementSummaryTable />);
+    const summaryRender = renderWithQuery(<AdminFinancePayoutsManagementSummaryTable />);
     const sumTh = summaryRender.container.querySelector('thead th');
     const sumTd = summaryRender.container.querySelector('tbody tr td');
     expect(sumTh?.className).toContain('z-10');
@@ -126,5 +132,26 @@ describe('finance_payouts_management FE/BE parity & sticky z-index', () => {
     expect(pnlTd?.className).toContain('sticky');
     expect(pnlTd?.className).not.toContain('z-10');
     expect(pnlRender.container.textContent).toContain('₹5,900.00');
+  });
+
+  it('shows Settle only on PROCESSING payouts, gates Reject strictly to PENDING, and opens confirm dialog', () => {
+    const prev = mockState.payouts;
+    mockState.payouts = [
+      { ...prev[0]!, id: 'po-proc', payoutStatus: 'processing' } as never,
+      { ...prev[0]!, id: 'po-pend', payoutStatus: 'pending' } as never,
+    ];
+    try {
+      renderWithQuery(<AdminFinancePayoutsManagementSummaryTable />);
+      expect(screen.getByTestId('payout-settle-po-proc')).toBeInTheDocument();
+      expect(screen.queryByTestId('payout-reject-po-proc')).not.toBeInTheDocument();
+      expect(screen.getByTestId('payout-settle-po-pend')).toBeInTheDocument();
+      expect(screen.getByTestId('payout-reject-po-pend')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('payout-settle-po-proc'));
+      expect(screen.getByTestId('payout-confirm-dialog')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('payout-confirm-cancel'));
+      expect(screen.queryByTestId('payout-confirm-dialog')).not.toBeInTheDocument();
+    } finally {
+      mockState.payouts = prev;
+    }
   });
 });

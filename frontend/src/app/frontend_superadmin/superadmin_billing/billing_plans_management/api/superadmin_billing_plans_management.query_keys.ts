@@ -27,6 +27,8 @@ export const SUPERADMIN_BILLING_PLANS_QUERY_KEYS = {
   businessControls: ['superadmin_billing_plans', 'business-controls'] as const,
   scopedBusinessControls: (scope?: SuperadminBillingPlansScope) =>
     ['superadmin_billing_plans', resolveScopeKey(scope), 'business-controls'] as const,
+  scopedUpgradeRequests: (scope: SuperadminBillingPlansScope | undefined, status: string) =>
+    ['superadmin_billing_plans', resolveScopeKey(scope), 'upgrade-requests', status] as const,
 };
 
 /** Canonical business/status literals for this feature. */

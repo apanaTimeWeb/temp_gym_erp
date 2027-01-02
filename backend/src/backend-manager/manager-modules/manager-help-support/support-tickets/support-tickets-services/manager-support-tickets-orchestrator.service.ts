@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic orchestrator for support ticket create, reply, update, and soft-delete mutations (Rules 8, 41, 103, 106).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> onAfterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -41,6 +41,7 @@ import {
   BranchSupportStatus,
   type SupportTicketMessageRecord,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-repositories/support-ticket.entity';
+import { ManagerSupportTicketsBridgeService } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-services/manager-support-tickets-bridge.service';
 
 import type {
   CreateSupportTicketDto,
@@ -68,6 +69,7 @@ export class ManagerSupportTicketsOrchestratorService {
     private readonly redisCache: RedisCacheService,
     private readonly readRepo: ManagerSupportTicketsReadRepository,
     private readonly writeRepo: ManagerSupportTicketsWriteRepository,
+    @Optional() private readonly bridge?: ManagerSupportTicketsBridgeService,
   ) {}
 
   private assertUuid(id: string): void {
@@ -81,7 +83,17 @@ export class ManagerSupportTicketsOrchestratorService {
       scope,
       SUPPORT_TICKET_CACHE_CONFIG.STATS_VERSION_KEY,
     );
-    await this.redisCache.set(verKey, generateUuidV4(), SUPPORT_TICKET_CACHE_CONFIG.TTL_SECONDS * 24);
+    try {
+      await this.redisCache.set(verKey, generateUuidV4(), SUPPORT_TICKET_CACHE_CONFIG.TTL_SECONDS * 24);
+    } catch (err) {
+      this.logger.warn(`Support ticket cache invalidation failed gymId=${gymId} branchId=${branchId} err=${err instanceof Error ? err.name : 'unknown'}`);
+    }
+  }
+
+  private runBridgeSafely(op: string, gymId: string, ticketNumber: string, task: Promise<unknown>): void {
+    void task.catch((err: unknown) => {
+      this.logger.warn(`Support ticket bridge ${op} failed gymId=${gymId} ticket=${ticketNumber} err=${err instanceof Error ? err.name : 'unknown'}`);
+    });
   }
 
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
@@ -137,7 +149,23 @@ export class ManagerSupportTicketsOrchestratorService {
             });
             const created = await this.readRepo.findById(gymId, branchId, id, session.manager);
             if (!created) throw new SupportTicketMutationFailedException();
-            session.onAfterCommit(() => this.invalidateStatsCache(gymId, branchId));
+            session.onAfterCommit(() => {
+              void this.invalidateStatsCache(gymId, branchId);
+              if (this.bridge) {
+                this.runBridgeSafely(
+                  'mirrorCreatedTicket',
+                  gymId,
+                  ticketNumber,
+                  this.bridge.mirrorCreatedTicket({
+                    gymId,
+                    ticketNumber,
+                    subject: dto.subject,
+                    description: dto.description,
+                    priority: dto.priority,
+                  }),
+                );
+              }
+            });
             return toSupportTicketWire(toSupportTicketDomain(created));
           });
           return { statusCode: HttpStatus.CREATED, body: { success: true, message: SUPPORT_TICKET_MESSAGES.CREATED, data, requestId } };
@@ -195,7 +223,23 @@ export class ManagerSupportTicketsOrchestratorService {
             });
             const updated = await this.readRepo.findById(gymId, branchId, id, session.manager);
             if (!updated) throw new SupportTicketNotFoundException();
-            session.onAfterCommit(() => this.invalidateStatsCache(gymId, branchId));
+            session.onAfterCommit(() => {
+              void this.invalidateStatsCache(gymId, branchId);
+              if (this.bridge) {
+                this.runBridgeSafely(
+                  'mirrorManagerReply',
+                  gymId,
+                  locked.ticketNumber,
+                  this.bridge.mirrorManagerReply({
+                    gymId,
+                    ticketNumber: locked.ticketNumber,
+                    senderId: actor.userId,
+                    senderName: SUPPORT_TICKET_LIMITS.DEFAULT_SENDER_NAME,
+                    message: dto.message,
+                  }),
+                );
+              }
+            });
             return toSupportTicketWire(toSupportTicketDomain(updated));
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: SUPPORT_TICKET_MESSAGES.REPLIED, data, requestId } };

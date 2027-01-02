@@ -2,7 +2,7 @@
 // RESPONSIBILITY: KPI cards for the Payouts module.
 // DATA FLOW: feature data/state and user input → AdminFinancePayoutsManagementKPIs → accessible UI/events routed to owning hooks
 
-import { Clock, IndianRupee, TrendingDown, TrendingUp } from 'lucide-react';
+import { Clock, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import AdminNavigationLayoutStatCard from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/AdminFinancePayoutsManagementStatCard';
 import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
@@ -59,7 +59,7 @@ export default function AdminFinancePayoutsManagementKPIs() {
         value={AdminPayoutsFormatCurrency(kpis.totalGrossRevenue, kpis.currency, locale)}
         change={t('payouts.admin_payouts_kpis.auto_allGymsCombined')}
         changeType="neutral"
-        icon={IndianRupee}
+        icon={Wallet}
         iconBg="bg-primary-subtle"
         iconColor="text-primary-text"
         testId="admin_payouts-adminpayoutskpis-kpi-2"

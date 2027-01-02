@@ -24,7 +24,7 @@ The leaf owns the source-derived plans workflow. Existing view state and CRUD/us
 - Existing view/tab aliases and query parameters must be preserved; the current URL resolver and source tests remain the authority.
 
 ## 4. API Architecture
-The route/API configuration is leaf-owned at `config/manager_membership_lifecycle.url_config.ts`. Endpoint literals found in the original module URL config: /api/v1/manager/plans; /api/v1/manager/plans/change-requests; /api/v1/manager/plans/membership-activate; /api/v1/manager/plans/membership-freeze; /api/v1/manager/plans/membership-overview; /api/v1/manager/plans/membership-renew. Existing values are preserved. The authoritative backend specification is not included, so backend runtime enforcement and contract compatibility remain `NOT_VERIFIED`.
+The route/API configuration is leaf-owned at `config/manager_membership_lifecycle.url_config.ts`. Endpoint literals verified 1:1 against `backend/src/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-controllers/`: `/api/v1/manager/plans`, `/api/v1/manager/plans/:id`, `/api/v1/manager/plans/change-requests`, `/api/v1/manager/plans/membership-overview`, `/api/v1/manager/plans/membership-activate`, `/api/v1/manager/plans/membership-renew`, `/api/v1/manager/plans/membership-freeze`, `/api/v1/manager/plans/membership-unfreeze`, `/api/v1/manager/plans/membership-cancel`, `/api/v1/manager/plans/membership-branch-transfer`. Dynamic `GET_ONE(id)` rejects empty/whitespace/`.`/`..` segments before `encodeURIComponent`.
 
 ## 5. Schema and Types
 Source schema artifacts migrated into `schemas/`: manager_membership_lifecycle_change_request.schemas.ts, manager_membership_lifecycle_crud_form.schemas.ts, manager_membership_lifecycle_membership.schemas.ts, manager_membership_lifecycle_membership_forms.schemas.ts, manager_membership_lifecycle.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
@@ -119,3 +119,12 @@ The following inventory and flow descriptions are retained from the source docum
 1. Manager opens a member-plan context and selects activate/renew/freeze or change-request.
 2. The dedicated membership API sends the typed payload.
 3. The backend response and message drive the UI; no optimistic destructive update is used.
+
+## Audit & Deep Business-Logic Parity Repair (2027-01-02)
+- **URL path-segment safety:** `config/manager_membership_lifecycle.url_config.ts` `GET_ONE(id)` fails closed on empty/whitespace/`.`/`..` identifiers.
+- **Blacklist & backdated unfreeze parity with backend:**
+  - `hooks/useManagerMembershipLifecycleMembershipForms.ts`: excludes `BLACKLISTED` members from `memberOptions` (Activate & Renew).
+  - `components/ManagerMembershipLifecycleActionsPanel.tsx`: excludes `BLACKLISTED` members from `frozenOptions` (Unfreeze) while keeping Cancel available for blacklisted members' active/frozen/pending subscriptions (matching BE `transitions.service.ts`); adds `min={selectedFrozenMember?.freezeFrom ?? undefined}` and inline `VALIDATION_UNFREEZE_BEFORE_FREEZE` guard before confirm/mutation; adds `aria-invalid`/`aria-describedby` and clears stale alerts on input change.
+- **i18n & Table a11y:** localized hardcoded Coupon Code labels/placeholders in `components/ManagerMembershipLifecycleTabs.tsx` (`COPY_COUPON_CODE_OPTIONAL`, `COPY_COUPON_CODE_PLACEHOLDER` in EN/HI); added `aria-invalid`/`aria-describedby` on coupon inputs and `scope="col"` on all 8 `<th>` headers in Renew & Expiry tables.
+- **Regression tests:** expanded `ManagerMembershipLifecycleUrlContract.test.ts` (`UNFREEZE`/`CANCEL`/`TRANSFER` + dot-segment guards) and added `ManagerMembershipLifecycleActionsPanel.test.tsx`.
+- **Remaining honest `⚠️` gaps:** `COUNTED_BUSINESS_FILES=44` (`>25`, split requires approved route plan), shared `manager_infrastructure` helpers, host `src/lib/api.ts` CSRF/401, live Redis (`127.0.0.1:6379` down), browser/Playwright/`axe-core` runtime (`DEFERRED_TO_HOST_RUNTIME`).

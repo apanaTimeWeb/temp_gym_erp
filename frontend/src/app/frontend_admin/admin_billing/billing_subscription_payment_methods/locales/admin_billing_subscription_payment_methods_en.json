@@ -136,6 +136,32 @@
   },
   "admin_billing_subscription_payment_methods": {
     "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it.",
-    "requestFailed": "The billing change could not be completed. Please try again."
+    "requestFailed": "The billing change could not be completed. Please try again.",
+    "addModal": {
+      "trigger": "Add Payment Method",
+      "title": "Add Tokenized Payment Method",
+      "pciNotice": "For PCI security, never enter raw card numbers or CVV. Only tokenized metadata (last 4 digits, masked UPI ID, or bank name) is saved.",
+      "methodType": "Payment Method Type",
+      "typeCard": "Credit / Debit Card (Last 4 Only)",
+      "typeUpi": "UPI (Stored Masked)",
+      "typeNetbanking": "Netbanking",
+      "brand": "Card Brand",
+      "last4": "Last 4 Digits",
+      "expiryMonth": "Expiry Month (Optional)",
+      "expiryYear": "Expiry Year (Optional)",
+      "upiId": "UPI ID",
+      "bankName": "Bank Name",
+      "setDefault": "Set as default payment method",
+      "cancel": "Cancel",
+      "submit": "Save Method",
+      "validation": {
+        "brandRequired": "Select a card brand.",
+        "last4Invalid": "Enter exactly 4 digits.",
+        "expiryMonthInvalid": "Enter a month between 1 and 12.",
+        "expiryYearInvalid": "Enter a valid year (2025-2060).",
+        "upiInvalid": "Enter a valid UPI ID (e.g. name@bank).",
+        "bankRequired": "Enter at least 2 characters for bank name."
+      }
+    }
   }
 }

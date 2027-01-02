@@ -26,6 +26,7 @@ export const PAYOUT_STATUS_OPTIONS = [
   { value: 'paid', labelKey: 'payouts.AdminPayoutsFilters.paid' },
   { value: 'pending', labelKey: 'payouts.AdminPayoutsFilters.pending' },
   { value: 'processing', labelKey: 'payouts.AdminPayoutsFilters.processing' },
+  { value: 'failed', labelKey: 'payouts.AdminAuditRepair.failed' },
 ] as const;
 
 export const PAYOUTS_ITEMS_PER_PAGE = 10;

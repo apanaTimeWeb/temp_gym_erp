@@ -3,7 +3,7 @@ feature: "admin_finance_payments"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-12-29"
+last_verified_date: "2027-01-02"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -156,3 +156,12 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
 - **Fixed sticky table z-index layering (`PaymentsTable.tsx`):** corner header `th` `z-20 -> z-10`, skeleton/body sticky `td` dropped `z-10`.
 - **Added regression test:** `tests/components/AdminFinancePaymentsParityAndSticky.test.tsx`.
 - **Remaining honest cross-unit debt (`⚠️`):** `ADMIN_FINANCE_PAYMENTS_API.summary` (`/api/v1/admin/finance/summary`) belongs to `admin-finance/finance-summary` (Unit 27); `KPIs.tsx` & `RevenueByMethod.tsx` retain `FINANCE_DEFAULT_CURRENCY_CODE` until Unit 27 parity audit. Live backend/Redis/auth roundtrip remains `DEFERRED_TO_HOST_RUNTIME`.
+
+### Audit & Deep Hardening Repair (2027-01-02)
+- Centralized `options` and `refund` URL builders in `config/admin_finance_payments.url_config.ts` and moved `fetchRecordOptions`, `recordPayment`, `refundPayment` (with Zod schemas) into `api/admin_finance_payments_api.ts`; removed direct `@/lib/api` imports from `RecordModal` and `RefundModal`.
+- Fixed **P0 tenant-isolation cache leak** in `RecordModal` (`optionsQuery` now uses `ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'record-options')`).
+- Fixed **P0 double-payment / double-refund risk** by storing UUIDv4 `Idempotency-Key` in `useRef<Map<string, string>>` keyed by intent (reused on retry, cleared on success).
+- Fixed **P0 raw error leak** by routing `RecordModal` / `RefundModal` errors through `getSafeAdminFinancePaymentsErrorMessage()`.
+- Fixed **7-cell loading skeleton mismatch** in `PaymentsTable.tsx`, extracted `AdminFinancePaymentsTableHeader.tsx` and `AdminFinancePaymentsTableStyles.ts` so `PaymentsTable.tsx` dropped from `321` → `260` lines (≤ 300 ceiling), and replaced `<IndianRupee />` in `KPIs.tsx` with `<Wallet />`.
+- Localized all `RecordModal` / `RefundModal` strings into `admin_finance_payments_{en,hi}.json`, added `beforeunload` + inline discard confirmation when dirty, Escape close, `aria-invalid`/`aria-describedby`, first-invalid focus, and `motion-reduce:hidden` spinner fallback.
+- Extended `tests/api/AdminFinancePaymentsFeatureUrlContract.test.ts` with `options`/`refund` path-encoding assertions.

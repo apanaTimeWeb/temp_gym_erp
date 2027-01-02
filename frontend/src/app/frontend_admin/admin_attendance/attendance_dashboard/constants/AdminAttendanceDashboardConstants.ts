@@ -93,6 +93,7 @@ export const STAFF_SHIFT_OPTIONS: ReadonlyArray<{ value: StaffAttendanceShift; l
 export const STAFF_STATUS_OPTIONS: ReadonlyArray<{ value: StaffAttendanceStatus; labelKey: string }> = [
   { value: 'PRESENT', labelKey: 'attendance.staff.statuses.present' },
   { value: 'LATE', labelKey: 'attendance.staff.statuses.lateArrival' },
+  { value: 'HALF_DAY', labelKey: 'attendance.staff.statuses.halfDay' },
   { value: 'ON_LEAVE', labelKey: 'attendance.staff.statuses.onLeave' },
 ];
 
@@ -106,5 +107,6 @@ export const STAFF_FILTER_STATUS_OPTIONS = [
   { value: 'ALL', labelKey: 'attendance.staff.filters.allStatuses' },
   { value: 'PRESENT', labelKey: 'attendance.static.present' },
   { value: 'LATE', labelKey: 'attendance.static.late' },
+  { value: 'HALF_DAY', labelKey: 'attendance.staff.statuses.halfDay' },
   { value: 'ON_LEAVE', labelKey: 'attendance.staff.statuses.onLeave' },
 ] as const;

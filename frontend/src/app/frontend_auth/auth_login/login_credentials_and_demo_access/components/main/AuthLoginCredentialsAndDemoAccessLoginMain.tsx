@@ -17,7 +17,7 @@ import { AuthApiError } from '@/app/frontend_auth/auth_login/login_credentials_a
 
 import { AuthClientRuntimeConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessClientRuntimeConfig';
 
-import type { AuthRole } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessContracts';
+import type { AuthLoginDemoRole } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessLoginTypes';
 
 import AuthLoginErrorBoundary from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/error_boundary/AuthLoginCredentialsAndDemoAccessLoginErrorBoundary';
 
@@ -87,7 +87,7 @@ export default function AuthLoginMain() {
   }, [mutateCredentials, navigateToDashboard, t]);
 
   const handleDemoLogin = useCallback(async (role: DemoRole): Promise<void> => {
-    const authRole = role.toUpperCase() as AuthRole;
+    const authRole = role.toUpperCase() as AuthLoginDemoRole;
     const fingerprint = AuthIdempotencyFingerprintUtilities.forDemoRole(authRole);
     const idempotencyKey = demoIntentRef.current?.fingerprint === fingerprint
       ? demoIntentRef.current.key

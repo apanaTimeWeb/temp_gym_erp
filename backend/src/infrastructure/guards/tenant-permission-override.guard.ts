@@ -4,6 +4,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, HttpStatus, Injectable, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
@@ -12,27 +13,66 @@ import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 
+function matchesPrefix(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
 function resolvePermissionKey(method: string, rawPath: string): string | null {
   const m = method.toUpperCase();
   const isRead = m === 'GET' || m === 'HEAD';
   const path = (rawPath.split('?')[0] ?? '').toLowerCase().replace(/^\/api\/v\d+\//, '/').replace(/^\/api\//, '/');
 
-  if (path.startsWith('/manager/members')) {
+  if (matchesPrefix(path, '/manager/members')) {
     if (isRead) return 'members.view';
     if (m === 'POST') return 'members.create';
     if (m === 'DELETE') return 'members.delete';
     return 'members.edit';
   }
-  if (path.startsWith('/manager/finance')) return isRead ? 'finance.view' : 'finance.collect';
-  if (path.startsWith('/manager/expenses')) return isRead ? 'finance.view' : 'finance.expenses';
-  if (path.startsWith('/manager/hr') || path.startsWith('/manager/staff')) return isRead ? 'hr.view' : 'hr.manage';
-  if (path.startsWith('/manager/attendance')) return isRead ? 'attendance.view' : 'attendance.mark';
-  if (path.startsWith('/manager/reports')) return isRead ? 'reports.view' : 'reports.export';
-  if (path.startsWith('/manager/settings')) return isRead ? 'settings.view' : 'settings.edit';
-  if (path.startsWith('/manager/store')) return isRead ? 'store.view' : 'store.manage';
-  if (path.startsWith('/trainer/trainer_members')) return isRead ? 'members.view' : 'members.edit';
-  if (path.startsWith('/trainer/attendance') || path.startsWith('/trainer/trainer_member_attendance')) {
+  if (matchesPrefix(path, '/manager/finance')) return isRead ? 'finance.view' : 'finance.collect';
+  if (matchesPrefix(path, '/manager/expenses')) return isRead ? 'finance.view' : 'finance.expenses';
+  if (matchesPrefix(path, '/manager/hr') || matchesPrefix(path, '/manager/staff')) return isRead ? 'hr.view' : 'hr.manage';
+  if (matchesPrefix(path, '/manager/attendance')) return isRead ? 'attendance.view' : 'attendance.mark';
+  if (matchesPrefix(path, '/manager/reports')) return isRead ? 'reports.view' : 'reports.export';
+  if (matchesPrefix(path, '/manager/settings')) return isRead ? 'settings.view' : 'settings.edit';
+  if (matchesPrefix(path, '/manager/store') || matchesPrefix(path, '/manager/sales')) return isRead ? 'store.view' : 'store.manage';
+  if (matchesPrefix(path, '/manager/plans') || matchesPrefix(path, '/manager/referrals')) return isRead ? 'members.view' : 'members.edit';
+  if (matchesPrefix(path, '/manager/schedule') || matchesPrefix(path, '/manager/pt')) return isRead ? 'schedule.view' : 'schedule.manage';
+  if (
+    matchesPrefix(path, '/manager/communications') ||
+    matchesPrefix(path, '/manager/inquiries') ||
+    matchesPrefix(path, '/manager/grievance')
+  ) {
+    return isRead ? 'communications.view' : 'communications.manage';
+  }
+  if (matchesPrefix(path, '/manager/maintenance') || matchesPrefix(path, '/manager/support-tickets')) {
+    return isRead ? 'operations.view' : 'operations.manage';
+  }
+  if (matchesPrefix(path, '/manager/library') || matchesPrefix(path, '/manager/workout')) {
+    return isRead ? 'library.view' : 'library.manage';
+  }
+  if (
+    matchesPrefix(path, '/trainer/trainer_members') ||
+    matchesPrefix(path, '/trainer/trainer_progress_tracking') ||
+    matchesPrefix(path, '/trainer/trainer_progress_comparison')
+  ) {
+    return isRead ? 'members.view' : 'members.edit';
+  }
+  if (matchesPrefix(path, '/trainer/attendance') || matchesPrefix(path, '/trainer/trainer_member_attendance')) {
     return isRead ? 'attendance.view' : 'attendance.mark';
+  }
+  if (
+    matchesPrefix(path, '/trainer/schedule') ||
+    matchesPrefix(path, '/trainer/trainer_schedule') ||
+    matchesPrefix(path, '/trainer/sessions') ||
+    matchesPrefix(path, '/trainer/trainer_sessions')
+  ) {
+    return isRead ? 'schedule.view' : 'schedule.manage';
+  }
+  if (matchesPrefix(path, '/trainer/trainer_workout') || matchesPrefix(path, '/trainer/trainer_library')) {
+    return isRead ? 'library.view' : 'library.manage';
+  }
+  if (matchesPrefix(path, '/trainer/earnings') || matchesPrefix(path, '/trainer/trainer_earnings')) {
+    return isRead ? 'finance.view' : 'finance.collect';
   }
   return null;
 }
@@ -74,7 +114,7 @@ export class TenantPermissionOverrideGuard implements CanActivate {
       this.logger.error(`Permission override check failed to acquire tenant datasource: ${err instanceof Error ? err.name : 'unknown'}`);
       throw new ServiceUnavailableException({
         message: 'Permission verification service is temporarily unavailable.',
-        error: 'SERVICE_UNAVAILABLE',
+        error: ERROR_CATEGORIES.SERVICE_UNAVAILABLE,
         errorCode: 'PERMISSION.OVERRIDE.UNAVAILABLE',
         statusCode: HttpStatus.SERVICE_UNAVAILABLE,
       });
@@ -99,7 +139,7 @@ export class TenantPermissionOverrideGuard implements CanActivate {
         if (!staffOverride.is_allowed) {
           throw new ForbiddenException({
             message: `Access denied by staff permission override (${permissionKey}).`,
-            error: 'FORBIDDEN',
+            error: ERROR_CATEGORIES.FORBIDDEN,
             errorCode: 'PERMISSION.OVERRIDE.DENIED',
             statusCode: HttpStatus.FORBIDDEN,
           });
@@ -123,7 +163,7 @@ export class TenantPermissionOverrideGuard implements CanActivate {
       if (roleOverride && !roleOverride.is_allowed) {
         throw new ForbiddenException({
           message: `Access denied by role permission override (${permissionKey}).`,
-          error: 'FORBIDDEN',
+          error: ERROR_CATEGORIES.FORBIDDEN,
           errorCode: 'PERMISSION.OVERRIDE.DENIED',
           statusCode: HttpStatus.FORBIDDEN,
         });
@@ -134,7 +174,7 @@ export class TenantPermissionOverrideGuard implements CanActivate {
       this.logger.error(`Permission override check failed due to DB error: ${err instanceof Error ? err.name : 'unknown'}`);
       throw new ServiceUnavailableException({
         message: 'Permission verification service is temporarily unavailable.',
-        error: 'SERVICE_UNAVAILABLE',
+        error: ERROR_CATEGORIES.SERVICE_UNAVAILABLE,
         errorCode: 'PERMISSION.OVERRIDE.UNAVAILABLE',
         statusCode: HttpStatus.SERVICE_UNAVAILABLE,
       });

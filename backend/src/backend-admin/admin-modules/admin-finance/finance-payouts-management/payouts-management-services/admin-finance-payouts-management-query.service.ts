@@ -81,6 +81,12 @@ export class AdminFinancePayoutsManagementQueryService {
     throw new PayoutsQueryFailedException();
   }
 
+  private async getCacheVersion(gymId: string): Promise<string> {
+    const key = this.redisCache.buildKey(PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, 'ver');
+    const hit = await this.redisCache.get<string>(key);
+    return hit.status === CACHE_HEADER_VALUES.HIT && hit.value ? hit.value : 'v1';
+  }
+
   async fetchPayouts(query: AdminPayoutsListQueryDto): Promise<PayoutsListResult> {
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
@@ -89,8 +95,9 @@ export class AdminFinancePayoutsManagementQueryService {
     const limit = query.limit ?? PAYOUTS_LIMITS.DEFAULT_LIMIT;
     const sortKey = query.sortKey ?? 'month';
     const sortDir = query.sortDir ?? 'desc';
+    const ver = await this.getCacheVersion(gymId);
     const key = this.redisCache.buildKey(
-      PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, `list:${page}:${limit}:${branchId ?? 'ALL'}:${month ?? 'ALL'}:${query.status ?? ''}:${sortKey}:${sortDir}`,
+      PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, `list:${ver}:${page}:${limit}:${branchId ?? 'ALL'}:${month ?? 'ALL'}:${query.status ?? ''}:${sortKey}:${sortDir}`,
     );
 
     try {
@@ -144,7 +151,8 @@ export class AdminFinancePayoutsManagementQueryService {
     const gymId = this.tenantContext.getGymId();
     const requestId = this.tenantContext.getRequestId();
     const { branchId, month } = this.normalizeFilters(query.branchId, query.gymId, query.month);
-    const key = this.redisCache.buildKey(PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, `kpis:${branchId ?? 'ALL'}:${month ?? 'ALL'}`);
+    const ver = await this.getCacheVersion(gymId);
+    const key = this.redisCache.buildKey(PAYOUTS_CACHE_CONFIG.NAMESPACE, gymId, `kpis:${ver}:${branchId ?? 'ALL'}:${month ?? 'ALL'}`);
 
     try {
       if (branchId && !(await this.readRepo.existsActiveBranch(gymId, branchId))) throw new PayoutsBranchNotFoundException();

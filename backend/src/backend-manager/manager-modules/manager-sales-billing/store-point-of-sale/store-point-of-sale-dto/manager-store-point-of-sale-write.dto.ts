@@ -94,4 +94,35 @@ export class CreateStorePosOrderDto {
   @IsString()
   @MaxLength(32)
   status?: string;
+
+  @ApiPropertyOptional({ maxLength: 40, description: 'Optional promo coupon code validated and redeemed server-side under FOR UPDATE.' })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() ? value.trim().toUpperCase() : undefined))
+  @IsString()
+  @MaxLength(40)
+  couponCode?: string;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 2800, description: 'Optional GST rate in basis points (e.g. 1800 = 18%).' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(2800)
+  taxRateBps?: number;
+}
+
+/** Request payload for `POST /api/v1/manager/store/validate-coupon`. */
+export class ValidateStorePosCouponDto {
+  @ApiProperty({ maxLength: 40, example: 'WELCOME10' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(40)
+  code!: string;
+
+  @ApiProperty({ minimum: 0, description: 'Cart subtotal in integer minor units.' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  subtotalMinor!: number;
 }

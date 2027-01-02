@@ -39,8 +39,14 @@ export function useAdminHrStaffMutations(
     if (!data.joinDate && !generatedJoinDatesRef.current.has(generatedJoinDateIntent)) {
       generatedJoinDatesRef.current.set(generatedJoinDateIntent, new Date().toISOString());
     }
+    const cleanTempPassword = typeof data.temporaryPassword === 'string' && data.temporaryPassword.trim().length > 0
+      ? data.temporaryPassword.trim()
+      : undefined;
+    const baseData: Partial<Staff> = { ...data };
+    delete baseData.temporaryPassword;
     const payload: Partial<Staff> = {
-      ...data,
+      ...baseData,
+      ...(cleanTempPassword ? { temporaryPassword: cleanTempPassword } : {}),
       salary: AdminHrToMinorUnits(Number(data.salary ?? 0)),
       joinDate: data.joinDate ? getAdminHrStaffJoinDateIso(data.joinDate) : generatedJoinDatesRef.current.get(generatedJoinDateIntent)!,
       ...(editId ? (data.isActive === undefined ? {} : { isActive: data.isActive }) : { isActive: data.isActive ?? true }),

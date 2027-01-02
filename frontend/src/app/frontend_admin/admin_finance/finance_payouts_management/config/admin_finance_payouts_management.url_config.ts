@@ -17,4 +17,6 @@ export const ADMIN_PAYOUTS_API = {
   pnl: '/api/v1/admin/payouts/pnl',
   kpis: '/api/v1/admin/payouts/kpis',
   detail: (id: string) => `/api/v1/admin/payouts/${encodeAdminFinancePayoutsManagementPathSegment(id)}`,
+  settle: (id: string) => `/api/v1/admin/payouts/${encodeAdminFinancePayoutsManagementPathSegment(id)}/settle`,
+  reject: (id: string) => `/api/v1/admin/payouts/${encodeAdminFinancePayoutsManagementPathSegment(id)}/reject`,
 } as const;

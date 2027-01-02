@@ -22,7 +22,9 @@ import {
   MEMBERSHIP_PATTERNS,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-constants/manager-membership-lifecycle.constants';
 import {
+  addCalendarDays,
   isPgUniqueViolation,
+  resolveAuthoritativePlanPriceMinor,
   taxPercentToBps,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
 import {
@@ -287,13 +289,13 @@ export class ManagerMembershipLifecyclePlansService {
     );
   }
 
-  /** Approves or rejects a PENDING membership change request atomically (IMP-0048). */
+  /** Approves or rejects a PENDING membership change request atomically and applies APPROVED subscription changes (IMP-0048). */
   async decideChangeRequest(
     actor: AuthenticatedActor,
     id: string,
     rawStatus: string | undefined,
     idempotencyKey: string | undefined,
-  ): Promise<IdempotencyResult<ApiBody<{ requestId: string; status: string }>>> {
+  ): Promise<IdempotencyResult<ApiBody<{ requestId: string; status: string; applied: boolean }>>> {
     this.assertUuid(id);
     const nextStatus = (rawStatus ?? '').trim().toUpperCase();
     if (nextStatus !== 'APPROVED' && nextStatus !== 'REJECTED') {
@@ -318,11 +320,12 @@ export class ManagerMembershipLifecyclePlansService {
       async () => {
         const data = await this.unitOfWork.execute(ds, async (session) => {
           const locked = (await session.manager.query(
-            `SELECT "id", "status", "requested_plan_id" FROM "membership_change_requests"
+            `SELECT "id", "status", "subscription_id", "requested_plan_id", "request_type"
+             FROM "membership_change_requests"
              WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
              FOR UPDATE`,
             [id, gymId, branchId],
-          )) as Array<{ id: string; status: string; requested_plan_id: string }>;
+          )) as Array<{ id: string; status: string; subscription_id: string | null; requested_plan_id: string | null; request_type: string }>;
           const row = locked[0];
           if (!row) throw new MembershipPlanNotFoundException();
           if (String(row.status) !== 'PENDING') {
@@ -333,9 +336,13 @@ export class ManagerMembershipLifecyclePlansService {
               statusCode: HttpStatus.CONFLICT,
             });
           }
+          let applied = false;
+          if (nextStatus === 'APPROVED' && row.subscription_id) {
+            applied = await this.applyApprovedChangeRequest(session.manager, gymId, branchId, actor.userId, row);
+          }
           await session.manager.query(
             `UPDATE "membership_change_requests"
-             SET "status" = $4, "decided_at" = now(), "updated_at" = now()
+             SET "status" = $4::"mem_chg_req_status_enum", "decided_at" = now(), "updated_at" = now()
              WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid`,
             [id, gymId, branchId, nextStatus],
           );
@@ -343,13 +350,59 @@ export class ManagerMembershipLifecyclePlansService {
             eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.CHANGE_REQUEST_DECIDED,
             entityType: MEMBERSHIP_AUDIT_ENTITIES.CHANGE_REQUEST, gymId, branchId, aggregateId: id,
             actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
-            oldValue: { status: 'PENDING' }, newValue: { status: nextStatus },
-            eventPayload: { changeRequestId: id, planId: row.requested_plan_id, status: nextStatus },
+            oldValue: { status: 'PENDING' }, newValue: { status: nextStatus, applied },
+            eventPayload: { changeRequestId: id, subscriptionId: row.subscription_id, planId: row.requested_plan_id, status: nextStatus, applied },
           });
-          return { requestId: id, status: nextStatus };
+          return { requestId: id, status: nextStatus, applied };
         });
         return { statusCode: HttpStatus.OK, body: { success: true, message: `Change request ${nextStatus.toLowerCase()}.`, data, requestId } };
       },
     );
+  }
+
+  private async applyApprovedChangeRequest(
+    manager: Parameters<ManagerMembershipSubscriptionsRepository['freezeSubscriptionById']>[0],
+    gymId: string,
+    branchId: string,
+    actorId: string,
+    req: { subscription_id: string | null; requested_plan_id: string | null; request_type: string },
+  ): Promise<boolean> {
+    if (!req.subscription_id) return false;
+    const subRows = (await manager.query(
+      `SELECT "id", "member_id", "start_date"::text AS "start_date", "paid_minor", "status"::text AS "status"
+       FROM "member_subscriptions"
+       WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL
+       FOR UPDATE`,
+      [req.subscription_id, gymId, branchId],
+    )) as Array<{ id: string; member_id: string; start_date: string; paid_minor: number; status: string }>;
+    const sub = subRows[0];
+    if (!sub) return false;
+    const reqType = String(req.request_type || 'PLAN_CHANGE').toUpperCase();
+    if (reqType === 'PLAN_CHANGE' && req.requested_plan_id) {
+      const plan = await this.plansRepo.findPlanById(gymId, branchId, req.requested_plan_id, manager);
+      if (!plan) throw new MembershipPlanNotFoundException();
+      const newTotalMinor = resolveAuthoritativePlanPriceMinor(plan);
+      const newDueMinor = Math.max(0, newTotalMinor - Math.max(0, Math.trunc(Number(sub.paid_minor ?? 0))));
+      const newEndDate = addCalendarDays(sub.start_date, plan.duration_days || MEMBERSHIP_LIMITS.DEFAULT_DURATION_DAYS);
+      await manager.query(
+        `UPDATE "member_subscriptions"
+         SET "plan_id" = $4::uuid, "total_minor" = $5::int, "due_minor" = $6::int, "end_date" = $7::date, "actor_id" = $8::uuid, "updated_at" = now()
+         WHERE "id" = $1::uuid AND "gym_id" = $2::uuid AND "branch_id" = $3::uuid AND "deleted_at" IS NULL`,
+        [sub.id, gymId, branchId, plan.id, newTotalMinor, newDueMinor, newEndDate, actorId],
+      );
+      return true;
+    }
+    if (reqType === 'FREEZE' && sub.status === 'ACTIVE') {
+      const today = new Date().toISOString().slice(0, 10);
+      await this.subsRepo.freezeSubscriptionById(manager, gymId, branchId, sub.id, today, addCalendarDays(today, 30), actorId);
+      await this.subsRepo.updateMemberStatus(manager, gymId, branchId, sub.member_id, 'FROZEN');
+      return true;
+    }
+    if (reqType === 'CANCEL' && (sub.status === 'ACTIVE' || sub.status === 'FROZEN' || sub.status === 'PENDING')) {
+      await this.subsRepo.cancelSubscriptionById(manager, gymId, branchId, sub.id, actorId);
+      await this.subsRepo.updateMemberStatus(manager, gymId, branchId, sub.member_id, 'INACTIVE');
+      return true;
+    }
+    return false;
   }
 }

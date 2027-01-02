@@ -2,6 +2,14 @@
 import { mergeLocaleSources } from '@/i18n/merge_locale_sources';
 import type { LocaleMessages } from '@/i18n/merge_locale_sources';
 import authLoginHi from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/locales/hi.json';
+import authPasswordResetHi from '@/app/frontend_auth/auth_password_reset/password_reset_otp_recovery/locales/auth_password_reset_hi.json';
+import memberDashboardOverviewHi from '@/app/frontend_member/member_dashboard/dashboard_overview/locales/member_dashboard_overview_hi.json';
+import memberNavigationHi from '@/app/frontend_member/member_navigation/locales/member_navigation_hi.json';
+import memberMembershipOverviewHi from '@/app/frontend_member/member_membership/membership_overview/locales/member_membership_overview_hi.json';
+import memberAttendanceHistoryHi from '@/app/frontend_member/member_attendance/attendance_history/locales/member_attendance_history_hi.json';
+import memberBookingsOverviewHi from '@/app/frontend_member/member_bookings/bookings_overview/locales/member_bookings_overview_hi.json';
+import memberPaymentsHistoryHi from '@/app/frontend_member/member_payments/payments_history/locales/member_payments_history_hi.json';
+import memberProfileSettingsHi from '@/app/frontend_member/member_profile/profile_settings/locales/member_profile_settings_hi.json';
 import publicLandingHi from '@/app/frontend_public/public_landing/landing_experience/locales/public_landing_hi.json';
 import trainerNavigationHi from '@/app/frontend_trainer/trainer_navigation/locales/trainer_navigation_hi.json';
 import trainerDashboardOverviewHi from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/locales/trainer_dashboard_overview_hi.json';
@@ -147,6 +155,14 @@ import superadminTeamManagementHi from '@/app/frontend_superadmin/superadmin_tea
 
 const allSources: LocaleMessages[] = [
   authLoginHi,
+  authPasswordResetHi,
+  memberDashboardOverviewHi,
+  memberNavigationHi,
+  memberMembershipOverviewHi,
+  memberAttendanceHistoryHi,
+  memberBookingsOverviewHi,
+  memberPaymentsHistoryHi,
+  memberProfileSettingsHi,
   publicLandingHi,
   trainerNavigationHi,
   trainerDashboardOverviewHi,

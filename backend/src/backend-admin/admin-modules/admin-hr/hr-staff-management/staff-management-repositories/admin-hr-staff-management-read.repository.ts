@@ -171,4 +171,20 @@ export class AdminHrStaffManagementReadRepository {
     );
     return extractReturningRows<RawBranchLookupRow>(rows);
   }
+
+  /** Returns active branch UUIDs currently assigned to a staff member in TENANT_DB.branch_staff. */
+  async findActiveBranchIdsForStaff(
+    manager: EntityManager,
+    gymId: string,
+    staffId: string,
+  ): Promise<string[]> {
+    const rows: unknown = await manager.query(
+      `SELECT bs."branch_id"
+       FROM "branch_staff" bs
+       INNER JOIN "branches" b ON b."id" = bs."branch_id" AND b."gym_id" = bs."gym_id"
+       WHERE bs."gym_id" = $1::uuid AND bs."staff_id" = $2::uuid AND bs."deleted_at" IS NULL AND b."deleted_at" IS NULL`,
+      [gymId, staffId],
+    );
+    return extractReturningRows<{ branch_id: string }>(rows).map((r) => r.branch_id);
+  }
 }

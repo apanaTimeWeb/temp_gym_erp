@@ -57,4 +57,14 @@ export class AdminCommNoticesQueryController {
     if (!actor) throw new AnnouncementsUnauthenticatedException();
     return this.queryService.fetchKpis();
   }
+
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('branches')
+  @ApiOperation({ summary: 'Fetch active branches for caller gym to target announcements' })
+  async fetchBranches(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+  ): Promise<{ success: true; message: string; data: Array<{ id: string; name: string }>; requestId: string }> {
+    if (!actor) throw new AnnouncementsUnauthenticatedException();
+    return this.queryService.fetchBranchOptions();
+  }
 }

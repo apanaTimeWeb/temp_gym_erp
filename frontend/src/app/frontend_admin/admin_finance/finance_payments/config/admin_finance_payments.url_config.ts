@@ -15,6 +15,8 @@ export const ADMIN_FINANCE_PAYMENTS_ROUTES = {
 export const ADMIN_FINANCE_PAYMENTS_API = {
   paymentsBase: '/api/v1/admin/finance/payments',
   payments: '/api/v1/admin/finance/payments/fetchPayments',
+  options: '/api/v1/admin/finance/payments/options',
+  refund: (paymentId: string) => `/api/v1/admin/finance/payments/${encodeFinancePaymentsPathSegment(paymentId)}/refund`,
   summary: '/api/v1/admin/finance/summary',
   paymentsByMember: (memberId: string) => `/api/v1/admin/finance/payments/member/${encodeFinancePaymentsPathSegment(memberId)}`,
 } as const;

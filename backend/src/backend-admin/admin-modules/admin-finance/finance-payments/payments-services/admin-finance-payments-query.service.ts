@@ -61,6 +61,12 @@ export class AdminFinancePaymentsQueryService {
     throw new PaymentsQueryFailedException();
   }
 
+  private async getCacheVersion(gymId: string): Promise<string> {
+    const key = this.redisCache.buildKey(PAYMENTS_CACHE_CONFIG.NAMESPACE, gymId, 'ver');
+    const hit = await this.redisCache.get<string>(key);
+    return hit.status === CACHE_HEADER_VALUES.HIT && hit.value ? hit.value : 'v1';
+  }
+
   /** Lists paginated payments with real plan/refund metadata and masked member PII. */
   async fetchPayments(query: AdminPaymentsListQueryDto): Promise<PaymentsListResult> {
     const gymId = this.tenantContext.getGymId();
@@ -73,10 +79,11 @@ export class AdminFinancePaymentsQueryService {
     const limit = query.limit ?? PAYMENTS_LIMITS.DEFAULT_LIMIT;
     const sortKey = query.sortKey ?? 'paidAt';
     const sortDir = query.sortDir ?? 'desc';
+    const ver = await this.getCacheVersion(gymId);
     const cacheKey = this.redisCache.buildKey(
       PAYMENTS_CACHE_CONFIG.NAMESPACE,
       gymId,
-      `list:${page}:${limit}:${branchId ?? 'ALL'}:${query.method ?? ''}:${query.status ?? ''}:${sortKey}:${sortDir}:${this.hashSearch(query.search)}`,
+      `list:${ver}:${page}:${limit}:${branchId ?? 'ALL'}:${query.method ?? ''}:${query.status ?? ''}:${sortKey}:${sortDir}:${this.hashSearch(query.search)}`,
     );
 
     try {

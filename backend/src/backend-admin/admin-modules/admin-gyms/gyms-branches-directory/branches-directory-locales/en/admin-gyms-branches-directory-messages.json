@@ -2,7 +2,10 @@
   "messages": {
     "gyms_branches_directory": {
       "listLoaded": "Branches loaded successfully.",
-      "detailLoaded": "Branch details loaded successfully."
+      "detailLoaded": "Branch details loaded successfully.",
+      "created": "Branch created successfully.",
+      "updated": "Branch updated successfully.",
+      "statusChanged": "Branch status updated successfully."
     }
   }
 }

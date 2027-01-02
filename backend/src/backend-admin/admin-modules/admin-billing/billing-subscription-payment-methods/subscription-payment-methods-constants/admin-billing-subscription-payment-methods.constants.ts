@@ -12,6 +12,7 @@ export const PAYMENT_METHODS_AUDIT_ENTITY = 'tenant_payment_methods';
 
 /** Authoritative local event constants mirrored into EVENT_REGISTRY.ADMIN (Rule 50). */
 export const PAYMENT_METHODS_EVENTS = {
+  ADDED: 'BILLING.PAYMENT_METHOD.ADDED',
   DEFAULT_SET: 'BILLING.PAYMENT_METHOD.DEFAULT_SET',
   REMOVED: 'BILLING.PAYMENT_METHOD.REMOVED',
 } as const;
@@ -35,6 +36,7 @@ export const PAYMENT_METHODS_ERROR_CODES = {
 /** Public safe fallback messages (zero gateway token / SQL / exception leakage). */
 export const PAYMENT_METHODS_MESSAGES = {
   LIST_LOADED: 'Payment methods loaded successfully.',
+  ADDED: 'Payment method added successfully.',
   DEFAULT_UPDATED: 'Default payment method updated.',
   REMOVED: 'Payment method removed successfully.',
   ERR_UNAUTHENTICATED: 'Authentication required to manage payment methods.',

@@ -12,6 +12,7 @@ vi.mock('next/image', () => ({
   ),
 }));
 
+import { ManagerMembersDirectoryApi } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import ManagerMembersDirectoryMemberProfilePictureUpload, {
   hasValidImageMagicBytes,
 } from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryMemberProfilePictureUpload';
@@ -75,5 +76,39 @@ describe('ManagerMembersDirectoryMemberProfilePictureUpload (BUG-0415)', () => {
 
     unmount();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:test-2');
+  });
+
+  it('uploads via ManagerMembersDirectoryApi with UUIDv4 Idempotency-Key and hides raw errors', async () => {
+    const onUploaded = vi.fn();
+    const uploadSpy = vi
+      .spyOn(ManagerMembersDirectoryApi, 'uploadMemberPhoto')
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'Uploaded',
+        requestId: '11111111-1111-4111-8111-111111111111',
+        data: { photoUrl: '/api/v1/manager/members/m1/photo' },
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        message: 'RAW_STORAGE_SECRET',
+        data: null,
+        errorCode: 'NETWORK_ERROR',
+        statusCode: 0,
+        requestId: '22222222-2222-4222-8222-222222222222',
+      });
+
+    render(<ManagerMembersDirectoryMemberProfilePictureUpload memberId="m1" onUploaded={onUploaded} />);
+    const input = screen.getByTestId('manager_members-manager-members-modal-input-file-upload') as HTMLInputElement;
+
+    fireEvent.change(input, { target: { files: [new File([PNG_BYTES], 'a.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(onUploaded).toHaveBeenCalledWith('/api/v1/manager/members/m1/photo'));
+    expect(uploadSpy.mock.calls[0]?.[2]).toMatch(/^[0-9a-f-]{36}$/i);
+
+    fireEvent.change(input, { target: { files: [new File([JPEG_BYTES], 'b.jpg', { type: 'image/jpeg' })] } });
+    await waitFor(() => {
+      const alert = screen.getByRole('alert');
+      expect(alert).toHaveTextContent('COPY_PHOTO_UPLOAD_ERROR');
+      expect(alert).not.toHaveTextContent('RAW_STORAGE_SECRET');
+    });
   });
 });

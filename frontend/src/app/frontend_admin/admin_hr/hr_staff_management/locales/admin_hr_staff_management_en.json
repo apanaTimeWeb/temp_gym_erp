@@ -366,5 +366,28 @@
     "close_modal": "Close dialog",
     "section_error_title": "Section temporarily unavailable",
     "section_error_description": "This section ran into an unexpected problem. You can retry without reloading the page."
+  },
+  "admin_hr_leaves": {
+    "title": "Staff & Trainer Leave Requests",
+    "subtitle": "Approve or reject leave requests. Approved leaves are automatically considered in payroll calculation.",
+    "filterAll": "All",
+    "filterPending": "Pending",
+    "filterApproved": "Approved",
+    "filterRejected": "Rejected",
+    "colStaff": "Staff",
+    "colDates": "Date Range",
+    "colDays": "Days",
+    "colReason": "Reason",
+    "colStatus": "Status",
+    "colActions": "Actions",
+    "approve": "Approve",
+    "reject": "Reject",
+    "empty": "No leave requests found.",
+    "error": "Unable to load leave requests.",
+    "retry": "Retry",
+    "confirmApproveTitle": "Approve Leave Request",
+    "confirmApproveMessage": "Approve this leave request for {name} ({start} to {end})?",
+    "confirmRejectTitle": "Reject Leave Request",
+    "confirmRejectMessage": "Reject this leave request for {name} ({start} to {end})?"
   }
 }

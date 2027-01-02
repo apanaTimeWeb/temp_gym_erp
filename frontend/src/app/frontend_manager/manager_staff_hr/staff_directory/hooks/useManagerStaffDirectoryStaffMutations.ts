@@ -72,6 +72,7 @@ export function useManagerStaffPayrollAndAttendanceStaffMutations(
         ...(pickTrimmed(data.emergencyContactName) ? { emergencyContactName: pickTrimmed(data.emergencyContactName) } : {}),
         ...(pickTrimmed(data.emergencyContactPhone) ? { emergencyContactPhone: pickTrimmed(data.emergencyContactPhone) } : {}),
         ...(Array.isArray(data.certifications) ? { certifications: data.certifications } : {}),
+        ...(pickTrimmed(data.temporaryPassword) ? { temporaryPassword: pickTrimmed(data.temporaryPassword) } : {}),
       };
       const response = editId
         ? await ManagerStaffPayrollAndAttendanceApi.updateStaff(editId, cleanPayload, data.idempotencyKey)

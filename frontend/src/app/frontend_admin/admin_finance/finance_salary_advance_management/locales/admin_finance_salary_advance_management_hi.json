@@ -364,6 +364,24 @@
     "typeToConfirmAria": "पुष्टि के लिए {phrase} लिखें",
     "notFoundTitle": "पृष्ठ नहीं मिला",
     "notFoundDescription": "अनुरोधित वेतन एडवांस पृष्ठ नहीं मिला।",
-    "returnToDashboard": "डैशबोर्ड पर वापस जाएँ"
+    "returnToDashboard": "डैशबोर्ड पर वापस जाएँ",
+    "pendingTitle": "लंबित एडवांस अनुरोध",
+    "pendingSubtitle": "स्टाफ द्वारा भेजे गए वेतन एडवांस अनुरोध स्वीकृत व वितरित करें या अस्वीकार करें।",
+    "pendingEmpty": "अभी कोई लंबित वेतन एडवांस अनुरोध नहीं है।",
+    "pendingLoadError": "लंबित एडवांस अनुरोध लोड नहीं हो सके।",
+    "pendingActionError": "एडवांस अनुरोध अपडेट नहीं हो सका।",
+    "pendingApproveBtn": "स्वीकृत करें",
+    "pendingRejectBtn": "अस्वीकार करें",
+    "pendingApproveTitle": "वेतन एडवांस स्वीकृत करें",
+    "pendingRejectTitle": "वेतन एडवांस अस्वीकार करें",
+    "pendingApproveMessage": "क्या {name} को {amount} स्वीकृत व वितरित करना है? संतुलित लेजर प्रविष्टि दर्ज होगी।",
+    "pendingRejectMessage": "क्या {name} का {amount} का वेतन एडवांस अनुरोध अस्वीकार करना है?",
+    "pendingApproveSuccess": "वेतन एडवांस स्वीकृत और वितरित हो गया।",
+    "pendingRejectSuccess": "वेतन एडवांस अनुरोध अस्वीकार कर दिया गया।",
+    "pendingColStaff": "स्टाफ",
+    "pendingColAmount": "राशि",
+    "pendingColReason": "कारण",
+    "pendingColStatus": "स्थिति",
+    "pendingColActions": "कार्रवाइयाँ"
   }
 }

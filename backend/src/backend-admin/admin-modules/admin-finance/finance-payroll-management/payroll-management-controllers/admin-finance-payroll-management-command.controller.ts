@@ -14,6 +14,7 @@ import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 import { PayrollResponseDto } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-response.dto';
 import {
   CreatePayrollDto,
+  ReversePayrollDto,
   UpdatePayrollDto,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-write.dto';
 import { PayrollUnauthenticatedException } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-exceptions/admin-finance-payroll-management.exceptions';
@@ -69,6 +70,29 @@ export class AdminFinancePayrollManagementCommandController {
   ): Promise<{ success: true; message: string; data: PayrollWire; requestId: string }> {
     if (!actor) throw new PayrollUnauthenticatedException();
     const result = await this.orchestrator.updatePayroll(actor, id, dto, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
+
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Post(':id/reverse')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiParam({ name: 'id', description: 'Payroll UUID scoped to authenticated gym.' })
+  @ApiOperation({ summary: 'Reverse full or partial payroll disbursement with balanced reversing journal' })
+  @ApiResponse({ status: HttpStatus.OK, type: PayrollResponseDto })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Reversal invalid or exceeds paid amount.' })
+  async reversePayroll(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Body() dto: ReversePayrollDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: PayrollWire; requestId: string }> {
+    if (!actor) throw new PayrollUnauthenticatedException();
+    const result = await this.orchestrator.reversePayroll(actor, id, dto, key ?? altKey);
     res.status(result.statusCode);
     if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return result.body;

@@ -16,6 +16,9 @@ vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/component
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/components/payment_modal/AdminFinancePayrollManagementPaymentModal', () => ({
   default: () => <div data-testid="payment-modal-section" />,
 }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/components/reverse_modal/AdminFinancePayrollManagementReverseModal', () => ({
+  default: () => <div data-testid="reverse-modal-section" />,
+}));
 
 afterEach(() => cleanup());
 
@@ -28,5 +31,6 @@ describe('AdminFinancePayrollManagementMain', () => {
     expect(screen.getByTestId('payroll-table-section')).toBeInTheDocument();
     expect(screen.getByTestId('payroll-modal-section')).toBeInTheDocument();
     expect(screen.getByTestId('payment-modal-section')).toBeInTheDocument();
+    expect(screen.getByTestId('reverse-modal-section')).toBeInTheDocument();
   });
 });

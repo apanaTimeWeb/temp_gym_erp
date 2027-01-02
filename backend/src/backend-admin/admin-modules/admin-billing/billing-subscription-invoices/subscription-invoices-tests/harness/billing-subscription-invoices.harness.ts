@@ -20,6 +20,10 @@ export interface SubInvoicesHarness {
       Promise<{ rows: SubscriptionInvoiceRawRow[]; total: number }>,
       [{ readonly gymId: string; readonly status: SubscriptionInvoiceStatus | null; readonly page: number; readonly limit: number }]
     >;
+    findInvoiceById: jest.Mock<
+      Promise<(SubscriptionInvoiceRawRow & { gym_name?: string | null }) | null>,
+      [string, string]
+    >;
   };
   readonly redisCache: {
     buildKey: jest.Mock<string, [string, string, string]>;
@@ -50,6 +54,10 @@ export function createSubInvoicesHarness(gymId: string, requestId: string): SubI
       Promise<{ rows: SubscriptionInvoiceRawRow[]; total: number }>,
       [{ readonly gymId: string; readonly status: SubscriptionInvoiceStatus | null; readonly page: number; readonly limit: number }]
     >(async () => ({ rows: [], total: 0 })),
+    findInvoiceById: jest.fn<
+      Promise<(SubscriptionInvoiceRawRow & { gym_name?: string | null }) | null>,
+      [string, string]
+    >(async () => null),
   };
 
   const service = new AdminBillingSubscriptionInvoicesQueryService(

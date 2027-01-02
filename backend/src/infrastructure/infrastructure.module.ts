@@ -13,8 +13,10 @@ import { DatabaseConfig } from '@/infrastructure/config/database.config';
 import { RedisConfig } from '@/infrastructure/config/redis.config';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
+import { TenantDatabaseProvisionerService } from '@/infrastructure/database/tenant-database-provisioner.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
+import { EmailDeliveryService } from '@/infrastructure/email/email-delivery.service';
 import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
 import { TenantPermissionOverrideGuard } from '@/infrastructure/guards/tenant-permission-override.guard';
 import { HttpMetricsInterceptor } from '@/infrastructure/metrics/http-metrics.interceptor';
@@ -29,6 +31,7 @@ import { RedisDistributedLockService } from '@/infrastructure/redis/redis-distri
 import { RedisRateLimitGuard } from '@/infrastructure/redis/redis-rate-limit.guard';
 import { RedisStreamPublisherService } from '@/infrastructure/redis/redis-stream-publisher.service';
 import { S3StorageService } from '@/infrastructure/storage/s3-storage.service';
+import { OutboxRelayWorkerService } from '@/infrastructure/workflows/outbox-relay-worker.service';
 import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.service';
 
 /**
@@ -43,6 +46,7 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     RedisConfig,
     TenantContextService,
     MasterDataSourceProvider,
+    TenantDatabaseProvisionerService,
     TenantDataSourceManagerService,
     TenantPermissionOverrideGuard,
     { provide: APP_GUARD, useExisting: TenantPermissionOverrideGuard },
@@ -56,16 +60,19 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     BullmqQueueService,
     AesEncryptionService,
     S3StorageService,
+    EmailDeliveryService,
     RedisPubSubGatewayService,
     MetricsService,
     HttpMetricsInterceptor,
     OutboxRelayService,
+    OutboxRelayWorkerService,
   ],
   exports: [
     DatabaseConfig,
     RedisConfig,
     TenantContextService,
     MasterDataSourceProvider,
+    TenantDatabaseProvisionerService,
     TenantDataSourceManagerService,
     TenantPermissionOverrideGuard,
     UnitOfWorkService,
@@ -78,10 +85,12 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     BullmqQueueService,
     AesEncryptionService,
     S3StorageService,
+    EmailDeliveryService,
     RedisPubSubGatewayService,
     MetricsService,
     HttpMetricsInterceptor,
     OutboxRelayService,
+    OutboxRelayWorkerService,
   ],
 })
 export class InfrastructureModule implements OnModuleInit {

@@ -8,10 +8,24 @@ import type { ApiResponse } from '@/lib/api';
 
 
 import { managerPlansChangeRequestResponseSchema } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle_change_request.schemas';
-import { managerPlansMembershipOverviewSchema, managerPlansActionResponseSchema } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle_membership.schemas';
+import {
+  managerPlansMembershipOverviewSchema,
+  managerPlansActionResponseSchema,
+  managerPlansCancelResponseSchema,
+  managerPlansTransferResponseSchema,
+  managerPlansUnfreezeResponseSchema,
+} from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle_membership.schemas';
 import { planSchema } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle.schemas';
 import type { ManagerMembershipLifecycleChangeRequestPayload, ManagerMembershipLifecycleChangeRequestResponse } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_change_request.types';
-import type { ManagerMembershipLifecycleMembershipOverview, ManagerMembershipLifecycleActivatePayload, ManagerMembershipLifecycleRenewPayload, ManagerMembershipLifecycleFreezePayload } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_membership.types';
+import type {
+  ManagerMembershipLifecycleMembershipOverview,
+  ManagerMembershipLifecycleActivatePayload,
+  ManagerMembershipLifecycleRenewPayload,
+  ManagerMembershipLifecycleFreezePayload,
+  ManagerMembershipLifecycleUnfreezePayload,
+  ManagerMembershipLifecycleCancelPayload,
+  ManagerMembershipLifecycleTransferPayload,
+} from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_membership.types';
 import type { Plan } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle.types';
 
 
@@ -34,4 +48,7 @@ export const ManagerMembershipLifecycleApi = {
   activateMembership: async (body: ManagerMembershipLifecycleActivatePayload, idempotencyKey: string): Promise<ApiResponse<Record<string, never>>> => apiFetch(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_ACTIVATE, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: managerPlansActionResponseSchema }),
   renewMembership: async (body: ManagerMembershipLifecycleRenewPayload, idempotencyKey: string): Promise<ApiResponse<Record<string, never>>> => apiFetch(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_RENEW, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: managerPlansActionResponseSchema }),
   freezeMembership: async (body: ManagerMembershipLifecycleFreezePayload, idempotencyKey: string): Promise<ApiResponse<Record<string, never>>> => apiFetch(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_FREEZE, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: managerPlansActionResponseSchema }),
+  unfreezeMembership: async (body: ManagerMembershipLifecycleUnfreezePayload, idempotencyKey: string): Promise<ApiResponse<{ extendedDays: number; newEndDate: string }>> => apiFetch(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_UNFREEZE, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: managerPlansUnfreezeResponseSchema }),
+  cancelMembership: async (body: ManagerMembershipLifecycleCancelPayload, idempotencyKey: string): Promise<ApiResponse<{ subscriptionId: string; status: string }>> => apiFetch(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_CANCEL, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: managerPlansCancelResponseSchema }),
+  transferMembershipBranch: async (body: ManagerMembershipLifecycleTransferPayload, idempotencyKey: string): Promise<ApiResponse<{ memberId: string; targetBranchId: string; transferredSubscriptions: number }>> => apiFetch(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_TRANSFER, { method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: managerPlansTransferResponseSchema }),
 };

@@ -32,6 +32,7 @@ import {
   mapPlansListToRag,
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-mappers/admin-billing-plans-catalog-rag.mapper';
 import { MembershipPlanTier } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-repositories/membership-plan.entity';
+import { AdminBillingPlansCatalogChangeRequestsService } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-services/admin-billing-plans-catalog-change-requests.service';
 import { PLANS_MOCK_SCENARIOS } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-tests/fixtures/admin-billing-plans-catalog-mock-scenarios';
 import { createPlansHarness } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-tests/harness/billing-plans-catalog.harness';
 
@@ -230,5 +231,32 @@ describe('AdminBillingPlansCatalog Unit & Orchestrator Tests', () => {
     expect(noopRes.data.id).toBe(PLAN_ID);
     expect(writeRepo.updatePlan).not.toHaveBeenCalled();
     expect(writeRepo.recordEventAndAudit).not.toHaveBeenCalled();
+  });
+
+  it('rejects approving change request with 409 MEMBERSHIP.CHANGE_REQUEST.NOT_APPLICABLE when subscription state blocks apply', async () => {
+    const manager = {
+      query: jest.fn(async (sql: string) => {
+        if (sql.includes('FROM "membership_change_requests"')) {
+          return [{ id: PLAN_ID, branch_id: GYM_ID, subscription_id: PLAN_ID, requested_plan_id: null, request_type: 'FREEZE', status: 'PENDING' }];
+        }
+        if (sql.includes('FROM "member_subscriptions"')) {
+          return [{ id: PLAN_ID, member_id: GYM_ID, start_date: '2026-12-01', paid_minor: 100000, status: 'CANCELLED' }];
+        }
+        return [];
+      }),
+      insert: jest.fn().mockResolvedValue({}),
+    };
+    const svc = new AdminBillingPlansCatalogChangeRequestsService(
+      { getGymId: () => GYM_ID, getRequestId: () => REQ_ID } as never,
+      { getCurrentTenantDataSource: async () => ({}) } as never,
+      { execute: async (_ds: unknown, fn: (s: { manager: unknown }) => Promise<unknown>) => fn({ manager }) } as never,
+      { executeOnce: async (_in: unknown, fn: () => Promise<unknown>) => fn() } as never,
+    );
+    await expect(
+      svc.decideChangeRequest(ACTOR, PLAN_ID, 'APPROVED', IDEM_KEY),
+    ).rejects.toMatchObject({
+      status: HttpStatus.CONFLICT,
+      response: expect.objectContaining({ errorCode: 'MEMBERSHIP.CHANGE_REQUEST.NOT_APPLICABLE' }),
+    });
   });
 });

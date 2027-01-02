@@ -12,7 +12,7 @@ export type StaffAttendanceRoleFilter = 'ALL' | 'MANAGER' | 'STAFF';
 
 export type StaffAttendanceShift = 'MORNING' | 'EVENING' | 'GENERAL';
 
-export type StaffAttendanceStatus = 'PRESENT' | 'LATE' | 'ON_LEAVE';
+export type StaffAttendanceStatus = 'PRESENT' | 'LATE' | 'ON_LEAVE' | 'HALF_DAY';
 
 export type StaffAttendanceStatusFilter = 'ALL' | StaffAttendanceStatus;
 

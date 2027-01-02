@@ -1,18 +1,20 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useRef, useMemo, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
-import { useQuery } from '@tanstack/react-query';
 import { tenantService } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/services/SuperadminGymsDirectoryTenantService';
-import { validateEmail, validatePassword, generateStrongPassword } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
+import { validatePassword, generateStrongPassword } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
 import { computeAddGymExpiryDate, validateAddGymField, buildCreateTenantPayload } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryAddGymValidation';
 import { INITIAL_PROVISION_STEPS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymConsole';
+import { useSuperadminGymsDirectoryUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryUnsavedChangesGuard';
 import { resolveSuperadminGymsDirectoryFeedback } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryFeedback';
 
 export function useSuperadminGymsDirectoryProvisionForm() {
+  const t = useTranslations('superadmin_gyms');
   const [gymName, setGymName] = useState(''), [tenantSlug, setTenantSlug] = useState(''), [ownerName, setOwnerName] = useState('');
   const [adminEmail, setAdminEmail] = useState(''), [phone, setPhone] = useState(''), [temporaryPassword, setTemporaryPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false), [copiedPassword, setCopiedPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [planId, setPlanId] = useState(''), [memberCount, setMemberCount] = useState<number>(50);
   const [startType, setStartType] = useState<'TRIAL' | 'PAID'>('TRIAL'), [trialDays, setTrialDays] = useState<number>(14);
   const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
@@ -23,43 +25,28 @@ export function useSuperadminGymsDirectoryProvisionForm() {
 
   const [errors, setErrors] = useState<{ [key: string]: string | undefined }>({});
   const [touched, setTouched] = useState<{ [key: string]: boolean }>({});
-  const [debouncedEmail, setDebouncedEmail] = useState('');
 
   const [isProvisioning, setIsProvisioning] = useState(false), [provisioningDone, setProvisioningDone] = useState(false), [provisioningFailed, setProvisioningFailed] = useState(false);
   const [steps, setSteps] = useState(INITIAL_PROVISION_STEPS), [consoleLogs, setConsoleLogs] = useState<string[]>([]);
+  const provisionKeyRef = useRef<{ sig: string; key: string } | null>(null);
 
   const gymNameInputRef = useRef<HTMLInputElement>(null), ownerNameInputRef = useRef<HTMLInputElement>(null);
   const adminEmailInputRef = useRef<HTMLInputElement>(null), phoneInputRef = useRef<HTMLInputElement>(null);
   const temporaryPasswordInputRef = useRef<HTMLInputElement>(null), planSelectRef = useRef<HTMLSelectElement>(null);
   const memberCountInputRef = useRef<HTMLInputElement>(null), aadhaarInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedEmail(adminEmail.trim()), 400);
-    return () => clearTimeout(timer);
-  }, [adminEmail]);
-
-  const isEmailFormatValid = Boolean(debouncedEmail && validateEmail(debouncedEmail).isValid);
-  const { data: emailExists = false, isFetching: isCheckingEmail } = useQuery({
-    queryKey: ['checkEmailExists', debouncedEmail],
-    queryFn: () => tenantService.checkEmailExists(debouncedEmail),
-    enabled: isEmailFormatValid,
-  });
-
-  const emailExistsError = emailExists ? 'This email is already registered to another gym' : null;
   const expiryDate = useMemo(() => computeAddGymExpiryDate(startDate, startType, trialDays), [startDate, startType, trialDays]);
   const passwordResult = useMemo(() => validatePassword(temporaryPassword), [temporaryPassword]);
   const formValues = useMemo(() => ({ gymName, tenantSlug, ownerName, adminEmail, phone, temporaryPassword, planId, memberCount, rawAadhaar }), [gymName, tenantSlug, ownerName, adminEmail, phone, temporaryPassword, planId, memberCount, rawAadhaar]);
   const isDirty = useMemo(() => [gymName, ownerName, adminEmail, phone, temporaryPassword, city, rawAadhaar].some((v) => v.length > 0), [gymName, ownerName, adminEmail, phone, temporaryPassword, city, rawAadhaar]);
 
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (isDirty && !provisioningDone && !isProvisioning) { e.preventDefault(); e.returnValue = ''; }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty, provisioningDone, isProvisioning]);
+  useSuperadminGymsDirectoryUnsavedChangesGuard(
+    isDirty && !provisioningDone && !isProvisioning,
+    t('ui.unsaved_gym_details_discard_repair'),
+  );
 
-  const validateField = useCallback((f: string) => validateAddGymField(f, formValues, emailExistsError), [formValues, emailExistsError]);
+  // Server-side duplicate email check runs on submit; no live check-email endpoint exists.
+  const validateField = useCallback((f: string) => validateAddGymField(f, formValues, null), [formValues]);
 
   const handleBlur = (field: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -70,14 +57,6 @@ export function useSuperadminGymsDirectoryProvisionForm() {
     setTemporaryPassword(generateStrongPassword());
     setErrors((prev) => ({ ...prev, temporaryPassword: undefined }));
     setTouched((prev) => ({ ...prev, temporaryPassword: true }));
-  };
-
-  const handleCopyPassword = () => {
-    if (!temporaryPassword) return;
-    navigator.clipboard.writeText(temporaryPassword);
-    setCopiedPassword(true);
-    setTimeout(() => setCopiedPassword(false), 2000);
-    toast.success('Password copied to clipboard');
   };
 
   const handleProvision = async (e: React.FormEvent) => {
@@ -99,7 +78,7 @@ export function useSuperadminGymsDirectoryProvisionForm() {
     const firstInvalid = fields.find((f) => newErrors[f]);
     if (firstInvalid) {
       refMap[firstInvalid]?.current?.focus();
-      toast.error(`Please fix errors: ${newErrors[firstInvalid]}`);
+      toast.error(t('ui.provision_fix_errors', { error: newErrors[firstInvalid] ?? '' }), { id: 'superadmin-gyms-provision-validation' });
       return;
     }
 
@@ -107,22 +86,27 @@ export function useSuperadminGymsDirectoryProvisionForm() {
       ...formValues, startType, trialDays, startDate, expiryDate, city, state, gstNumber,
       sendWelcomeEmail, currency, timezone, address, postalCode, billingCycle,
     });
+    const intentSig = JSON.stringify({ gymName: payload.gymName, adminEmail: payload.adminEmail, tenantSlug: payload.tenantSlug, planId: payload.planId, startDate: payload.startDate });
+    if (provisionKeyRef.current?.sig !== intentSig) {
+      provisionKeyRef.current = { sig: intentSig, key: crypto.randomUUID() };
+    }
     setIsProvisioning(true);
     setProvisioningFailed(false);
     setProvisioningDone(false);
     setSteps(INITIAL_PROVISION_STEPS.map((s) => ({ ...s, status: 'pending' })));
-    setConsoleLogs([`[INFO] Initiating isolated database provisioning for ${payload.gymName}...`]);
+    setConsoleLogs([t('ui.provision_initiating', { gymName: payload.gymName })]);
 
     try {
       await tenantService.createTenant(payload, (prog) => {
         setSteps((prev) => prev.map((s) => (s.key === prog.stepKey ? { ...s, status: prog.status, message: prog.message } : s)));
         if (prog.message) setConsoleLogs((prev) => [...prev, `[${prog.status.toUpperCase()}] ${prog.message}`]);
-      });
+      }, provisionKeyRef.current.key);
+      provisionKeyRef.current = null;
       setProvisioningDone(true);
-      setConsoleLogs((prev) => [...prev, `[SUCCESS] Tenant provisioning completed! Isolated tenant database online.`]);
-      toast.success(`Gym "${payload.gymName}" provisioned successfully!`);
+      setConsoleLogs((prev) => [...prev, t('ui.provision_completed')]);
+      toast.success(t('ui.provision_success', { gymName: payload.gymName }), { id: 'superadmin-gyms-provision-success' });
     } catch (err: unknown) {
-      const msg = resolveSuperadminGymsDirectoryFeedback(err, 'Provisioning failed');
+      const msg = resolveSuperadminGymsDirectoryFeedback(err, t('ui.provision_failed'));
       setProvisioningFailed(true);
       setConsoleLogs((prev) => [...prev, `[ERROR] ${msg}`]);
       toast.error(msg, { id: 'superadmin-gyms-provision-error' });
@@ -133,15 +117,14 @@ export function useSuperadminGymsDirectoryProvisionForm() {
 
   return {
     gymName, setGymName, tenantSlug, setTenantSlug, ownerName, setOwnerName, adminEmail, setAdminEmail, phone, setPhone,
-    temporaryPassword, setTemporaryPassword, showPassword, setShowPassword, copiedPassword,
+    temporaryPassword, setTemporaryPassword, showPassword, setShowPassword,
     planId, setPlanId, memberCount, setMemberCount, startType, setStartType, trialDays, setTrialDays,
     startDate, setStartDate, currency, setCurrency, timezone, setTimezone, address, setAddress,
     city, setCity, state, setState, postalCode, setPostalCode, gstNumber, setGstNumber, rawAadhaar, setRawAadhaar,
-    billingCycle, setBillingCycle, sendWelcomeEmail, setSendWelcomeEmail, errors, setErrors, touched, isCheckingEmail,
-    emailExistsError, expiryDate, passwordResult, isProvisioning, provisioningDone, provisioningFailed, steps, consoleLogs,
+    billingCycle, setBillingCycle, sendWelcomeEmail, setSendWelcomeEmail, errors, setErrors, touched,
+    expiryDate, passwordResult, isProvisioning, provisioningDone, provisioningFailed, steps, consoleLogs,
     gymNameInputRef, ownerNameInputRef, adminEmailInputRef, phoneInputRef, temporaryPasswordInputRef,
-    planSelectRef, memberCountInputRef, aadhaarInputRef, handleBlur, handleGeneratePassword, handleCopyPassword,
-    handleProvision,
+    planSelectRef, memberCountInputRef, aadhaarInputRef, handleBlur, handleGeneratePassword, handleProvision,
   };
 }
 

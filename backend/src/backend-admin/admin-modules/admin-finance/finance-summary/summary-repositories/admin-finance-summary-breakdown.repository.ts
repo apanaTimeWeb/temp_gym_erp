@@ -94,9 +94,11 @@ export class AdminFinanceSummaryBreakdownRepository {
                    AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                    AND date_trunc('${truncUnit}', (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $3)::date)::date = b."bucket") AS "gross_revenue_minor",
                (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
+                 INNER JOIN "payments" p ON p."id" = r."payment_id" AND p."gym_id" = r."gym_id" AND p."deleted_at" IS NULL
                  WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
                    AND ($4::text IS NULL OR r."currency" = $4)
                    AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
+                   AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                    AND date_trunc('${truncUnit}', (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $3)::date)::date = b."bucket") AS "refunds_minor"
              FROM buckets b
              ORDER BY b."bucket" ASC`,
@@ -124,9 +126,11 @@ export class AdminFinanceSummaryBreakdownRepository {
                  AND (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date
                  AND date_trunc('month', (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $5)::date)::date = m."month_start") AS "gross_revenue_minor",
              (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
+               INNER JOIN "payments" p ON p."id" = r."payment_id" AND p."gym_id" = r."gym_id" AND p."deleted_at" IS NULL
                WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
                  AND ($6::text IS NULL OR r."currency" = $6)
                  AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
+                 AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
                  AND (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date
                  AND date_trunc('month', (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $5)::date)::date = m."month_start") AS "refunds_minor"
            FROM months m

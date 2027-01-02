@@ -9,6 +9,7 @@ import { ManagerStoreProductsCatalogReadRepository } from '@/backend-manager/man
 import { ManagerStoreProductsCatalogWriteRepository } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-repositories/manager-store-products-catalog-write.repository';
 import { ManagerStoreProductsCatalogOrchestratorService } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-services/manager-store-products-catalog-orchestrator.service';
 import { ManagerStoreProductsCatalogQueryService } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-services/manager-store-products-catalog-query.service';
+import { ManagerStoreProductsStockAdjustService } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-services/manager-store-products-stock-adjust.service';
 
 /** Standalone feature module for manager store product catalog CRUD and summary KPIs. */
 @Module({
@@ -21,6 +22,7 @@ import { ManagerStoreProductsCatalogQueryService } from '@/backend-manager/manag
     ManagerStoreProductsCatalogWriteRepository,
     ManagerStoreProductsCatalogQueryService,
     ManagerStoreProductsCatalogOrchestratorService,
+    ManagerStoreProductsStockAdjustService,
   ],
 })
 export class StoreProductsCatalogModule {}

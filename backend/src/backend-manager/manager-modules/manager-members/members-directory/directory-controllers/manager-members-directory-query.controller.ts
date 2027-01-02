@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only HTTP controller owning all 10 GET endpoints under /api/v1/manager/members (Rules 9, 48, 83, 117).
 // FLOW: Static routes declared strictly BEFORE /:id to prevent route shadowing.
 
-import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -26,6 +26,7 @@ import {
   mapMembersListToRag,
   mapMemberStatsToRag,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper';
+import { ManagerMembersDirectoryPhotoService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-photo.service';
 import { ManagerMembersDirectoryQueryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-query.service';
 
 import type {
@@ -39,6 +40,7 @@ import type {
   WorkoutSnapshotWire,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { Response } from 'express';
 
 /** Read-only query controller owning all 10 member directory GET routes. */
 @ApiTags('Manager — Members Directory')
@@ -46,7 +48,27 @@ import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 @Roles(UserRole.MANAGER)
 @Controller('manager/members')
 export class ManagerMembersDirectoryQueryController {
-  constructor(private readonly queryService: ManagerMembersDirectoryQueryService) {}
+  constructor(
+    private readonly queryService: ManagerMembersDirectoryQueryService,
+    private readonly photoService: ManagerMembersDirectoryPhotoService,
+  ) {}
+
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get(':id/photo')
+  @ApiOperation({ summary: 'Stream authenticated member profile photo' })
+  async fetchMemberPhoto(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query('key') key: string | undefined,
+    @Res() res: Response,
+  ): Promise<void> {
+    if (!actor) throw new MembersDirectoryUnauthenticatedException();
+    const { buffer, mimeType } = await this.photoService.getMemberPhoto(id, key);
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('Content-Length', String(buffer.length));
+    res.status(HttpStatus.OK).send(buffer);
+  }
 
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
   @RagResponse<{ members: MemberWireData[]; total: number }>(mapMembersListToRag)

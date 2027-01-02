@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
+import { announcementSchema } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/schemas/AdminCommunicationNoticesAndAnnouncementsSchemas';
 import { AdminCommunicationNoticesAndAnnouncementsApiResponseError, adminAnnouncementsManagementApiFetch, applyAdminCommunicationNoticesAndAnnouncementsApiValidationErrors } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsApiResponse';
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
@@ -92,5 +94,37 @@ describe('AdminCommunicationNoticesAndAnnouncements API envelope contract', () =
 
     expect(applyAdminCommunicationNoticesAndAnnouncementsApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('validates transforming dataSchema exactly once without forwarding it to apiFetch', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'test-nullable-expiry',
+      message: 'Loaded',
+      data: [{
+        id: '30092d3a-d507-4b39-bf8f-ba0a8d289e52',
+        title: 'Broadcast Notice',
+        body: 'Body text',
+        priority: 'HIGH',
+        status: 'ACTIVE',
+        audience: ['ALL'],
+        gymIds: [],
+        gymNames: [],
+        publishedAt: '2027-01-02T07:29:31.769Z',
+        expiresAt: null,
+        createdBy: 'Platform Superadmin',
+        createdAt: '2027-01-02T07:29:31.769Z',
+        viewCount: 0,
+        acknowledgedCount: 0,
+        isPinned: true,
+      }],
+    } as never);
+
+    const res = await adminAnnouncementsManagementApiFetch('/admin/announcements', {
+      method: 'GET',
+      dataSchema: z.array(announcementSchema),
+    });
+    expect(vi.mocked(apiFetch)).toHaveBeenCalledWith('/admin/announcements', { method: 'GET' });
+    expect(res.data[0]?.expiresAt).toBe('');
   });
 });

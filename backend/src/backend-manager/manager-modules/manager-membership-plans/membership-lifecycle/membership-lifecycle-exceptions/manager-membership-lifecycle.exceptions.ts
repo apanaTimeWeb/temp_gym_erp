@@ -95,6 +95,30 @@ export class MembershipSubscriptionNotFreezableException extends MembershipDomai
   }
 }
 
+export class MembershipSubscriptionNotFrozenException extends MembershipDomainException {
+  constructor() {
+    super(MEMBERSHIP_ERROR_CODES.SUBSCRIPTION_NOT_FROZEN, 'Only FROZEN subscriptions can be unfrozen.', HttpStatus.CONFLICT, 'errors.membership_lifecycle.subscription_not_frozen');
+  }
+}
+
+export class MembershipSubscriptionNotCancellableException extends MembershipDomainException {
+  constructor() {
+    super(MEMBERSHIP_ERROR_CODES.SUBSCRIPTION_NOT_CANCELLABLE, 'Only ACTIVE, FROZEN, or PENDING subscriptions can be cancelled.', HttpStatus.CONFLICT, 'errors.membership_lifecycle.subscription_not_cancellable');
+  }
+}
+
+export class MembershipBranchNotFoundException extends MembershipDomainException {
+  constructor() {
+    super(MEMBERSHIP_ERROR_CODES.BRANCH_NOT_FOUND, 'Target branch was not found or is inactive.', HttpStatus.NOT_FOUND, 'errors.membership_lifecycle.branch_not_found');
+  }
+}
+
+export class MembershipSameBranchTransferException extends MembershipDomainException {
+  constructor() {
+    super(MEMBERSHIP_ERROR_CODES.SAME_BRANCH_TRANSFER, 'Member is already assigned to the target branch.', HttpStatus.CONFLICT, 'errors.membership_lifecycle.same_branch_transfer');
+  }
+}
+
 export class MembershipQueryFailedException extends MembershipDomainException {
   constructor() {
     super(MEMBERSHIP_ERROR_CODES.QUERY_FAILED, 'Unable to load membership plan data right now.', HttpStatus.INTERNAL_SERVER_ERROR, 'errors.membership_lifecycle.query_failed');

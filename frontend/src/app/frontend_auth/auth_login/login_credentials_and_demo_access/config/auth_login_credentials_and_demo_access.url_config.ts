@@ -9,6 +9,7 @@ export const AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES = {
   ADMIN_DASHBOARD: '/frontend_admin/admin_dashboard/dashboard_overview',
   MANAGER_DASHBOARD: '/frontend_manager/manager_dashboard/dashboard_overview',
   TRAINER_DASHBOARD: '/frontend_trainer/trainer_dashboard/dashboard_overview',
+  MEMBER_DASHBOARD: '/frontend_member/member_dashboard/dashboard_overview',
   SUPERADMIN_DASHBOARD: '/frontend_superadmin/superadmin_dashboard',
 } as const;
 

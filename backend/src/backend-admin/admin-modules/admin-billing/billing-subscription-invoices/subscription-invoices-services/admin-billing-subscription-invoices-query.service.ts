@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Read-only query service for SaaS subscription invoice history with tenant-scoped Redis caching and ?format=rag.
 // FLOW: QueryController -> QueryService -> RedisCacheService -> ReadRepository (MASTER_DB) -> Mapper.
 
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
+
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+import { buildSimpleInvoicePdf } from '@/core/utils/pdf-invoice.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { RedisCacheService } from '@/infrastructure/redis/redis-cache.service';
@@ -70,5 +73,43 @@ export class AdminBillingSubscriptionInvoicesQueryService {
       this.logger.error(`Subscription invoices list failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
       throw new SubInvoicesQueryFailedException();
     }
+  }
+
+  /** Streams a server-generated PDF buffer for one invoice owned by the caller's gym. */
+  async getInvoicePdf(invoiceId: string): Promise<{ filename: string; buffer: Buffer }> {
+    const gymId = this.tenantContext.getGymId();
+    const row = await this.readRepo.findInvoiceById(gymId, invoiceId);
+    if (!row) {
+      throw new NotFoundException({
+        message: 'Subscription invoice was not found.',
+        error: ERROR_CATEGORIES.NOT_FOUND,
+        errorCode: 'BILLING.INVOICE.NOT_FOUND',
+        statusCode: HttpStatus.NOT_FOUND,
+      });
+    }
+    const safeNo = row.invoice_number.replace(/[^A-Za-z0-9_-]/g, '_');
+    const toIso = (v: Date | string | null): string | null => {
+      if (!v) return null;
+      const d = v instanceof Date ? v : new Date(v);
+      return Number.isNaN(d.getTime()) ? null : d.toISOString();
+    };
+    const buffer = buildSimpleInvoicePdf({
+      invoiceNumber: row.invoice_number,
+      gymName: row.gym_name?.trim() || 'Smart Gym Tenant',
+      planName: row.plan_name?.trim() || 'SaaS Subscription',
+      billingCycle: row.billing_cycle ?? 'MONTHLY',
+      status: row.status,
+      invoiceType: row.invoice_type,
+      currency: row.currency,
+      subtotalMinor: String(row.subtotal_minor),
+      discountMinor: String(row.discount_minor),
+      taxMinor: String(row.tax_minor),
+      totalMinor: String(row.total_minor),
+      issuedAt: toIso(row.issued_at) ?? toIso(row.created_at) ?? new Date().toISOString(),
+      dueAt: toIso(row.due_at),
+      paidAt: toIso(row.paid_at),
+      notes: row.notes,
+    });
+    return { filename: `invoice-${safeNo}.pdf`, buffer };
   }
 }

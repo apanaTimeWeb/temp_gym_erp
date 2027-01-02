@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import SuperadminBillingPlansPlanCreateModal from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/components/plans_management_modals/SuperadminBillingPlansManagementPlanCreateModal';
 import SuperadminBillingPlansPlanEditModal from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/components/plans_management_modals/SuperadminBillingPlansManagementPlanEditModal';
 import SuperadminBillingPlansList from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/components/plans_management_tables_and_lists/SuperadminBillingPlansManagementList';
+import SuperadminBillingPlansManagementUpgradeRequestsPanel from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/components/plans_management_tables_and_lists/SuperadminBillingPlansManagementUpgradeRequestsPanel';
 import SuperadminBillingPlansManagementSectionErrorBoundary from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/components/SuperadminBillingPlansManagementSectionErrorBoundary';
 import { useSuperadminBillingPlansManagementStore } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/state/useSuperadminBillingPlansManagementStore';
 
@@ -31,6 +32,9 @@ export default function SuperadminBillingPlansManagementMain() {
 
       <SuperadminBillingPlansManagementSectionErrorBoundary>
         <SuperadminBillingPlansList />
+      </SuperadminBillingPlansManagementSectionErrorBoundary>
+      <SuperadminBillingPlansManagementSectionErrorBoundary>
+        <SuperadminBillingPlansManagementUpgradeRequestsPanel />
       </SuperadminBillingPlansManagementSectionErrorBoundary>
       <SuperadminBillingPlansPlanCreateModal />
       <SuperadminBillingPlansPlanEditModal />

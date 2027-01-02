@@ -90,5 +90,17 @@ export const ManagerMembersDirectoryApi = {
   },
   assignWorkout: async (memberId: string, workoutId: string, idempotencyKey: string): Promise<ApiResponse<{ success: boolean }>> => {
     return apiFetch(MANAGER_MEMBERS_DIRECTORY_API.WORKOUT_ASSIGN(memberId), { method: 'POST', body: JSON.stringify({ workoutId }), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: z.object({ success: z.boolean() }) });
+  },
+  uploadMemberPhoto: async (
+    memberId: string,
+    body: { dataBase64: string; mimeType: string },
+    idempotencyKey: string,
+  ): Promise<ApiResponse<{ photoUrl: string }>> => {
+    return apiFetch<{ photoUrl: string }>(MANAGER_MEMBERS_DIRECTORY_API.PHOTO(memberId), {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
+      dataSchema: z.object({ photoUrl: z.string().min(1) }),
+    });
   }
 };

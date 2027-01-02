@@ -90,18 +90,22 @@ export class AdminFinanceSummaryReadRepository {
               AND p."currency" = $8
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")) AS "total_gross_revenue_minor",
           (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
+            INNER JOIN "payments" p ON p."id" = r."payment_id" AND p."gym_id" = r."gym_id" AND p."deleted_at" IS NULL
             WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
               AND r."currency" = $8
-              AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")) AS "total_refunds_minor",
+              AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
+              AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")) AS "total_refunds_minor",
           (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
             WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
               AND p."currency" = $8
               AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
               AND ($3::date IS NULL OR (COALESCE(p."paid_at", p."created_at") AT TIME ZONE $7)::date BETWEEN $3::date AND $4::date)) AS "period_gross_revenue_minor",
           (SELECT COALESCE(SUM(r."amount_minor"), 0)::text FROM "payment_refunds" r
+            INNER JOIN "payments" p ON p."id" = r."payment_id" AND p."gym_id" = r."gym_id" AND p."deleted_at" IS NULL
             WHERE r."gym_id" = $1::uuid AND ($2::uuid IS NULL OR r."branch_id" = $2::uuid) AND r."deleted_at" IS NULL
               AND r."currency" = $8
               AND r."status" IN ('PROCESSED'::"payment_refunds_status_enum", 'DISBURSED'::"payment_refunds_status_enum")
+              AND p."status" IN ('PAID'::"payments_status_enum", 'COMPLETED'::"payments_status_enum", 'SETTLED'::"payments_status_enum")
               AND ($3::date IS NULL OR (COALESCE(r."processed_at", r."created_at") AT TIME ZONE $7)::date BETWEEN $3::date AND $4::date)) AS "period_refunds_minor",
           (SELECT COALESCE(SUM(p."amount_minor"), 0)::text FROM "payments" p
             WHERE p."gym_id" = $1::uuid AND ($2::uuid IS NULL OR p."branch_id" = $2::uuid) AND p."deleted_at" IS NULL
