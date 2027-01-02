@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { X, Loader2, Megaphone } from 'lucide-react';
 import { useAdminAnnouncementsModalForm } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsModalForm';
-import { ANNOUNCEMENT_PRIORITY_OPTIONS, ANNOUNCEMENT_AUDIENCE_OPTIONS, ANNOUNCEMENT_COMPOSE_GYM_OPTIONS } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/constants/AdminCommunicationNoticesAndAnnouncementsConstants';
+import { ANNOUNCEMENT_PRIORITY_OPTIONS, ANNOUNCEMENT_AUDIENCE_OPTIONS } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/constants/AdminCommunicationNoticesAndAnnouncementsConstants';
 
 /**
  * AdminCommunicationNoticesAndAnnouncementsModal renders the admin announcements modal UI surface and coordinates only the state or handlers required by its owning module.
@@ -20,7 +20,7 @@ import { ANNOUNCEMENT_PRIORITY_OPTIONS, ANNOUNCEMENT_AUDIENCE_OPTIONS, ANNOUNCEM
 export default function AdminCommunicationNoticesAndAnnouncementsModal() {
   const t = useTranslations();
 
-  const { showModal, saving, register, handleSubmit, control, errors, handleClose, saveAnnouncement, toggleArrayValue, isEdit } = useAdminAnnouncementsModalForm();
+  const { showModal, saving, register, handleSubmit, control, errors, handleClose, saveAnnouncement, toggleArrayValue, isEdit, branchOptions } = useAdminAnnouncementsModalForm();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -180,7 +180,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsModal() {
                 control={control}
                 render={({ field }) => (
                   <div className="flex flex-wrap gap-2">
-                    {ANNOUNCEMENT_COMPOSE_GYM_OPTIONS.map((o, __testIdIndex136) => {
+                    {branchOptions.map((o, __testIdIndex136) => {
                       const selected = field.value.includes(o.value);
                       return (
                         <button
@@ -194,7 +194,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsModal() {
                               : 'bg-input text-secondary border-border hover:border-border-hover hover:text-primary-text'
                           }`}
                          data-testid={`admin_announcements-admin_announcements-modal-click-4-map136-${__testIdIndex136}-1`}>
-                          {t(o.labelKey)}
+                          {o.label}
                         </button>
                       );
                     })}

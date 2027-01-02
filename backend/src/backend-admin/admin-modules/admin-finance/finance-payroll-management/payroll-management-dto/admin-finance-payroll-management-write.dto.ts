@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
   PAYROLL_LIMITS,
@@ -49,6 +49,14 @@ export class CreatePayrollDto {
   @ApiPropertyOptional({ maxLength: 80 })
   @IsOptional() @Transform(trimOpt) @IsString() @MaxLength(80)
   referenceCode?: string;
+
+  @ApiPropertyOptional({ default: false, description: 'When true, server recomputes net payable from base - approved leaves - open advances + PT commission and marks advances RECOVERED.' })
+  @IsOptional() @IsBoolean()
+  applyDeductions?: boolean;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 10000, default: 0, description: 'Explicit PT commission rate in basis points (1000 = 10%).' })
+  @IsOptional() @IsInt() @Min(0) @Max(10000)
+  ptCommissionRateBps?: number;
 }
 
 /** Body DTO for `PATCH /api/v1/admin/hr/payrolls/:id`. */
@@ -76,4 +84,27 @@ export class UpdatePayrollDto {
   @ApiPropertyOptional({ maxLength: 80 })
   @IsOptional() @Transform(trimOpt) @IsString() @MaxLength(80)
   referenceCode?: string;
+
+  @ApiPropertyOptional({ default: false, description: 'When true, server recomputes net payable from base - approved leaves - open advances + PT commission and marks advances RECOVERED.' })
+  @IsOptional() @IsBoolean()
+  applyDeductions?: boolean;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 10000, default: 0, description: 'Explicit PT commission rate in basis points (1000 = 10%).' })
+  @IsOptional() @IsInt() @Min(0) @Max(10000)
+  ptCommissionRateBps?: number;
+}
+
+/** Body DTO for `POST /api/v1/admin/hr/payrolls/:id/reverse`. */
+export class ReversePayrollDto {
+  @ApiProperty({ minLength: 3, maxLength: PAYROLL_LIMITS.MAX_NOTES_LENGTH, description: 'Audit reason for reversing payroll disbursement.' })
+  @Transform(trimOpt) @IsString() @MinLength(3) @MaxLength(PAYROLL_LIMITS.MAX_NOTES_LENGTH)
+  reason!: string;
+
+  @ApiPropertyOptional({ minimum: 1, description: 'Optional partial reversal amount in integer minor units; defaults to full paid amount.' })
+  @IsOptional() @IsInt() @Min(1) @Max(2147483647)
+  amountMinor?: number;
+
+  @ApiPropertyOptional({ enum: PayrollPaymentMode })
+  @IsOptional() @IsEnum(PayrollPaymentMode)
+  paymentMode?: PayrollPaymentMode;
 }

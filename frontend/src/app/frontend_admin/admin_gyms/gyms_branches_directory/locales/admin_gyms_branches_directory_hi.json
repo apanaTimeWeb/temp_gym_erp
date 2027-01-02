@@ -188,5 +188,26 @@
     "notFoundTitle": "पृष्ठ नहीं मिला",
     "notFoundDescription": "अनुरोधित शाखा पृष्ठ नहीं मिला।",
     "returnToDashboard": "डैशबोर्ड पर वापस जाएँ"
+  },
+  "admin_gyms_equipment": {
+    "title": "उपकरण इन्वेंट्री",
+    "subtitle": "सभी शाखाओं में जिम मशीनों और उपकरणों का रिकॉर्ड प्रबंधित करें।",
+    "colBranch": "शाखा",
+    "colName": "उपकरण का नाम",
+    "colCode": "एसेट कोड",
+    "colQty": "मात्रा",
+    "colStatus": "स्थिति",
+    "colActions": "कार्रवाई",
+    "selectBranch": "शाखा चुनें…",
+    "namePlaceholder": "उदा. ट्रेडमिल प्रो X1",
+    "add": "जोड़ें",
+    "delete": "हटाएँ",
+    "empty": "अभी कोई उपकरण नहीं जोड़ा गया है।",
+    "error": "उपकरण इन्वेंट्री लोड नहीं हो सकी।",
+    "retry": "पुनः प्रयास करें",
+    "validationBranch": "कृपया एक शाखा चुनें।",
+    "validationName": "उपकरण का नाम कम से कम 2 अक्षर का होना चाहिए।",
+    "confirmDeleteTitle": "उपकरण हटाएँ",
+    "confirmDeleteMessage": "क्या आप शाखा इन्वेंट्री से {name} को हटाना चाहते हैं?"
   }
 }

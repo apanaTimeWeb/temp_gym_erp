@@ -166,4 +166,38 @@ describe('AdminCommNotices Controllers & Services', () => {
     const errors = await validate(dto);
     expect(errors.some((e) => e.property === 'page' && Boolean(e.constraints?.max))).toBe(true);
   });
+
+  it('fans out ACTIVE announcement notifications to recipients and bumps manager inbox cache version post-commit', async () => {
+    const h = await createCommNoticesHarness();
+    const mgrUserId = '88888888-8888-4888-8888-888888888888';
+    const now = Date.now();
+    const dto = {
+      title: 'Gym Closure Notice',
+      body: 'Closed tomorrow for deep cleaning.',
+      priority: AnnouncementPriority.HIGH,
+      audience: ['ALL'],
+      gymIds: [FIXTURE_BRANCH_ID_1],
+      publishedAt: new Date(now - 60_000).toISOString(),
+      expiresAt: new Date(now + 86_400_000).toISOString(),
+      isPinned: false,
+    };
+    h.readRepo.findActiveBranchesByIds.mockResolvedValueOnce([{ id: FIXTURE_BRANCH_ID_1, name: 'Main Branch' }]);
+    h.writeRepo.findTenantRecipientUserIds.mockResolvedValueOnce([mgrUserId, FIXTURE_ADMIN_USER_ID]);
+    h.writeRepo.insertNotificationsFanOut.mockResolvedValueOnce(1);
+    h.readRepo.findById.mockResolvedValueOnce({ ...SAMPLE_ROW, title: dto.title, body: dto.body, status: AnnouncementStatus.ACTIVE });
+
+    await h.commandController.create(ACTOR, dto, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes());
+    expect(h.writeRepo.insertNotificationsFanOut).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        recipientUserIds: [mgrUserId],
+        severity: 'CRITICAL',
+      }),
+    );
+    expect(h.redisCache.buildKey).toHaveBeenCalledWith(
+      'manager-notifs-inbox',
+      expect.stringContaining(mgrUserId),
+      'inbox:ver',
+    );
+  });
 });

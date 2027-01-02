@@ -1,0 +1,30 @@
+{
+  "MEMBER_MEMBERSHIP_OVERVIEW": {
+    "TITLE": "My Memberships",
+    "COLUMNS": {
+      "PLAN": "Plan",
+      "START": "Start",
+      "END": "End",
+      "TOTAL": "Total",
+      "PAID": "Paid",
+      "DUE": "Due",
+      "STATUS": "Status"
+    },
+    "EMPTY": "No membership records found.",
+    "ACTIONS": {
+      "RETRY": "Try Again"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Failed to load memberships right now.",
+      "NETWORK": "Network error. Check your connection and try again."
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Memberships Unavailable",
+      "DESCRIPTION": "We could not load your membership history. Please retry."
+    },
+    "NOT_FOUND": {
+      "TITLE": "Membership Page Not Found",
+      "DESCRIPTION": "The requested membership page could not be found."
+    }
+  }
+}

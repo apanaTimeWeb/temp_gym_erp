@@ -9,6 +9,7 @@ import { SuperadminBillingInvoicesQueryService } from '@/backend-superadmin/supe
 import type { SuperadminBillingInvoicesReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-repositories/superadmin-billing-invoices-read.repository';
 import type { SuperadminBillingInvoicesRecoveryReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-repositories/superadmin-billing-invoices-recovery-read.repository';
 import type { SuperadminBillingInvoicesWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-repositories/superadmin-billing-invoices-write.repository';
+import type { SuperadminBillingRenewalService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-services/superadmin-billing-renewal.service';
 import type { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import type { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import type { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
@@ -101,7 +102,11 @@ export function createInvoicesTestHarness(): InvoicesTestHarness {
     writeRepo as unknown as SuperadminBillingInvoicesWriteRepository,
   );
   const queryController = new SuperadminBillingInvoicesQueryController(queryService);
-  const commandController = new SuperadminBillingInvoicesCommandController(orchestrator);
+  const renewalService = { runRenewals: jest.fn().mockResolvedValue({ scanned: 0, renewed: 0, skipped: 0, invoiceIds: [] }) };
+  const commandController = new SuperadminBillingInvoicesCommandController(
+    orchestrator,
+    renewalService as unknown as SuperadminBillingRenewalService,
+  );
 
   return {
     readRepo,

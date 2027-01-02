@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic orchestrator for payroll create/update with Rule 103 idempotency, FOR UPDATE locking, outbox events, and afterCommit cache bump (Rules 0A.2, 50, 103, 106, 109, 119).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(payrolls + outbox + audit) -> onAfterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
@@ -22,6 +22,7 @@ import {
 import {
   assertPayrollCurrency,
   computePayrollAmounts,
+  derivePayrollStatus,
   isPgUniqueViolation,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-domain/admin-finance-payroll-management.domain';
 import {
@@ -31,6 +32,7 @@ import {
   PayrollInvalidCurrencyException,
   PayrollInvalidIdException,
   PayrollInvalidMonthException,
+  PayrollInvalidReversalException,
   PayrollMutationFailedException,
   PayrollRecordNotFoundException,
   PayrollReversalRequiredException,
@@ -40,9 +42,11 @@ import {
 import { mapPayrollRowToWire } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-mappers/admin-finance-payroll-management.mapper';
 import { AdminFinancePayrollManagementReadRepository } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-repositories/admin-finance-payroll-management-read.repository';
 import { AdminFinancePayrollManagementWriteRepository } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-repositories/admin-finance-payroll-management-write.repository';
+import { AdminFinancePayrollManagementCalculationService } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-services/admin-finance-payroll-management-calculation.service';
 
 import type {
   CreatePayrollDto,
+  ReversePayrollDto,
   UpdatePayrollDto,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-dto/admin-finance-payroll-management-write.dto';
 import type { PayrollWire } from '@/backend-admin/admin-modules/admin-finance/finance-payroll-management/payroll-management-types/admin-finance-payroll-management.types';
@@ -63,6 +67,7 @@ export class AdminFinancePayrollManagementOrchestratorService {
     private readonly readRepo: AdminFinancePayrollManagementReadRepository,
     private readonly writeRepo: AdminFinancePayrollManagementWriteRepository,
     private readonly redisCache: RedisCacheService,
+    @Optional() private readonly calcService?: AdminFinancePayrollManagementCalculationService,
   ) {}
 
   private async bumpCacheVersion(gymId: string): Promise<void> {
@@ -76,6 +81,7 @@ export class AdminFinancePayrollManagementOrchestratorService {
       error instanceof PayrollInvalidCurrencyException || error instanceof PayrollInvalidAmountException ||
       error instanceof PayrollEmptyUpdateException ||
       error instanceof PayrollStaffMismatchException || error instanceof PayrollReversalRequiredException ||
+      error instanceof PayrollInvalidReversalException ||
       error instanceof PayrollStaffNotFoundException || error instanceof PayrollRecordNotFoundException ||
       error instanceof PayrollDuplicateRunException
     ) { throw error; }
@@ -91,8 +97,7 @@ export class AdminFinancePayrollManagementOrchestratorService {
     if (!PAYROLL_PATTERNS.UUID.test(dto.staffId)) throw new PayrollInvalidIdException();
     if (!PAYROLL_PATTERNS.PERIOD_MONTH.test(dto.month)) throw new PayrollInvalidMonthException();
     const currency = assertPayrollCurrency(dto.currency ?? PAYROLL_LIMITS.DEFAULT_CURRENCY);
-    const amounts = computePayrollAmounts(dto.amount, dto.paidAmount ?? 0, 0);
-    const notes = dto.notes ? sanitizePlainText(dto.notes).slice(0, PAYROLL_LIMITS.MAX_NOTES_LENGTH) : null;
+    const baseNotes = dto.notes ? sanitizePlainText(dto.notes).slice(0, PAYROLL_LIMITS.MAX_NOTES_LENGTH) : null;
     const referenceCode = dto.referenceCode ? sanitizePlainText(dto.referenceCode).slice(0, 80) : null;
     const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
 
@@ -102,14 +107,46 @@ export class AdminFinancePayrollManagementOrchestratorService {
         try {
           const staff = await this.readRepo.findActiveStaffOwner(gymId, dto.staffId);
           if (!staff) throw new PayrollStaffNotFoundException();
-          const paidAt = amounts.paidMinor > 0 ? new Date() : null;
 
           const createdId = await this.unitOfWork.execute(dataSource, async (session) => {
+            let finalTotalInput = dto.amount;
+            let notes = baseNotes;
+            let recoveredAdvanceMinor = 0;
+            let recoveredAdvanceIds: readonly string[] = [];
+            let allAdvancesCovered = false;
+
+            if (dto.applyDeductions && this.calcService) {
+              const breakdown = await this.calcService.calculateBreakdown(
+                gymId, staff.id, dto.month, dto.ptCommissionRateBps ?? 0, session.manager,
+              );
+              finalTotalInput = breakdown.netPayableMinor;
+              recoveredAdvanceIds = breakdown.openAdvanceIds;
+              recoveredAdvanceMinor = Math.max(0, Math.min(breakdown.advanceDeductionMinor, breakdown.baseSalaryMinor - breakdown.leaveDeductionMinor + breakdown.ptCommissionMinor));
+              allAdvancesCovered = recoveredAdvanceMinor >= breakdown.advanceDeductionMinor;
+              const calcNote = this.calcService.formatBreakdownNote(breakdown);
+              notes = (baseNotes ? `${baseNotes} | ${calcNote}` : calcNote).slice(0, PAYROLL_LIMITS.MAX_NOTES_LENGTH);
+            }
+            const amounts = computePayrollAmounts(finalTotalInput, dto.paidAmount ?? 0, 0);
+            const paidAt = amounts.paidMinor > 0 ? new Date() : null;
+
             const id = await this.writeRepo.insertPayroll(session.manager, {
               gymId, branchId: staff.primary_branch_id, staffId: staff.id, periodMonth: dto.month,
               totalMinor: amounts.totalMinor, paidMinor: amounts.paidMinor, pendingMinor: amounts.pendingMinor,
               currency, status: amounts.status, paidAt, paymentMode: dto.paymentMode ?? null, notes, referenceCode,
             });
+            if (recoveredAdvanceIds.length > 0 && this.calcService && recoveredAdvanceMinor > 0) {
+              if (allAdvancesCovered) {
+                await this.calcService.markAdvancesRecovered(session.manager, gymId, recoveredAdvanceIds);
+              }
+              await this.writeRepo.postBalancedJournal(session.manager, {
+                gymId, branchId: staff.primary_branch_id,
+                debitCode: 'SALARY_EXPENSE', debitName: 'Staff Salary Expense', debitType: 'EXPENSE',
+                creditCode: 'STAFF_ADVANCE', creditName: 'Staff Salary Advances', creditType: 'ASSET',
+                debitStaffId: null, creditStaffId: staff.id, amountMinor: recoveredAdvanceMinor, currency,
+                entryType: 'ADVANCE_RECOVERY', referenceType: 'PAYROLL', referenceId: id,
+                paymentMethod: null, narration: `Salary advance recovered in payroll ${dto.month}`,
+              });
+            }
             const snapshot = { id, staffId: staff.id, branchId: staff.primary_branch_id, month: dto.month, ...amounts, currency, paymentMode: dto.paymentMode ?? null };
             let genJournalId = generateUuidV4();
             if (amounts.totalMinor > 0) {
@@ -222,6 +259,75 @@ export class AdminFinancePayrollManagementOrchestratorService {
           return { statusCode: HttpStatus.OK, body: { success: true, message: PAYROLL_MESSAGES.UPDATED, data: mapPayrollRowToWire(row), requestId } };
         } catch (error) {
           this.handleError(error, 'update', gymId, requestId);
+        }
+      },
+    );
+  }
+
+  /** Posts a compensating full or partial reversal against a paid payroll run with balanced reversing ledger entries. */
+  async reversePayroll(actor: AuthenticatedActor, id: string, dto: ReversePayrollDto, idempotencyKey: string | undefined): Promise<IdempotencyResult<ApiBody<PayrollWire>>> {
+    if (!PAYROLL_PATTERNS.UUID.test(id)) throw new PayrollInvalidIdException();
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    const cleanReason = sanitizePlainText(dto.reason).slice(0, 180).trim();
+    if (cleanReason.length < 3) throw new PayrollInvalidReversalException();
+    const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.idempotency.executeOnce<ApiBody<PayrollWire>>(
+      { dataSource, actorId: actor.userId, tenantScope: gymId, endpoint: `POST:/api/v1/admin/hr/payrolls/${id}/reverse`, idempotencyKey, payload: { id, ...dto, reason: cleanReason } },
+      async () => {
+        try {
+          await this.unitOfWork.execute(dataSource, async (session) => {
+            const existing = await this.writeRepo.lockActiveById(session.manager, gymId, id);
+            if (!existing) throw new PayrollRecordNotFoundException();
+            if (existing.paidMinor <= 0) throw new PayrollInvalidReversalException();
+
+            const reversalMinor = dto.amountMinor ?? existing.paidMinor;
+            if (!Number.isSafeInteger(reversalMinor) || reversalMinor <= 0 || reversalMinor > existing.paidMinor) {
+              throw new PayrollInvalidReversalException();
+            }
+
+            const nextPaidMinor = existing.paidMinor - reversalMinor;
+            const nextPendingMinor = existing.totalMinor - nextPaidMinor;
+            const nextStatus = derivePayrollStatus(existing.totalMinor, nextPaidMinor);
+            const nextPaidAt = nextPaidMinor > 0 ? existing.paidAt : null;
+            const paymentMode = dto.paymentMode ?? existing.paymentMode;
+            const suffix = `[Reversal: ${cleanReason}]`;
+            const nextNotes = (existing.notes ? `${existing.notes} | ${suffix}` : suffix).slice(0, PAYROLL_LIMITS.MAX_NOTES_LENGTH);
+
+            await this.writeRepo.updatePayroll(session.manager, gymId, id, {
+              paidMinor: nextPaidMinor,
+              pendingMinor: nextPendingMinor,
+              status: nextStatus,
+              paidAt: nextPaidAt,
+              notes: nextNotes,
+            });
+
+            const journalId = await this.writeRepo.postBalancedJournal(session.manager, {
+              gymId, branchId: existing.branchId,
+              debitCode: 'CASH_BANK', debitName: 'Cash and Bank Clearing', debitType: 'ASSET',
+              creditCode: 'STAFF_PAYABLE', creditName: 'Staff Salaries Payable', creditType: 'LIABILITY',
+              debitStaffId: null, creditStaffId: existing.staffId, amountMinor: reversalMinor, currency: existing.currency,
+              entryType: 'SALARY_REVERSED', referenceType: 'PAYROLL', referenceId: id,
+              paymentMethod: paymentMode ?? null, narration: `Payroll reversal (${existing.periodMonth}): ${cleanReason}`,
+            });
+
+            const oldValue = { totalMinor: existing.totalMinor, paidMinor: existing.paidMinor, pendingMinor: existing.pendingMinor, status: existing.status };
+            const newValue = { totalMinor: existing.totalMinor, paidMinor: nextPaidMinor, pendingMinor: nextPendingMinor, status: nextStatus, reversalMinor, reason: cleanReason };
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              gymId, branchId: existing.branchId, actorId: actor.userId, actorRole: actor.role,
+              aggregateId: id, correlationId: requestId, eventName: PAYROLL_EVENTS.REVERSED,
+              eventPayload: { id, staffId: existing.staffId, branchId: existing.branchId, month: existing.periodMonth, currency: existing.currency, journalId, entryType: 'SALARY_REVERSED', reversalMinor, reason: cleanReason },
+              oldValue, newValue,
+            });
+            session.onAfterCommit(() => this.bumpCacheVersion(gymId));
+          });
+
+          const row = await this.readRepo.findById(gymId, id);
+          if (!row) throw new PayrollRecordNotFoundException();
+          return { statusCode: HttpStatus.OK, body: { success: true, message: PAYROLL_MESSAGES.REVERSED, data: mapPayrollRowToWire(row), requestId } };
+        } catch (error) {
+          this.handleError(error, 'reverse', gymId, requestId);
         }
       },
     );

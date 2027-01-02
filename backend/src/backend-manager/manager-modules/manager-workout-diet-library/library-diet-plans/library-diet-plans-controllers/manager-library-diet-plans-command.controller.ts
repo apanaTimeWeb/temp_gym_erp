@@ -79,6 +79,26 @@ export class ManagerLibraryDietPlansCommandController {
 
   @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Post(':id/unassign')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiParam({ name: 'id', description: 'Diet plan UUID.' })
+  @ApiOperation({ summary: 'Soft-unassign all active member assignments for a diet plan prior to deletion' })
+  async unassignDietPlan(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: { dietPlanId: string; unassignedCount: number }; requestId: string }> {
+    if (!actor) throw new DietPlanUnauthenticatedException();
+    const result = await this.orchestrator.unassignDietPlan(actor, id, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
+
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
   @Delete(':id')
   @ApiHeader({ name: 'Idempotency-Key', required: true })
   @ApiParam({ name: 'id', description: 'Diet plan UUID.' })

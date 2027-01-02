@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic POS checkout orchestrator enforcing Idempotency-Key, server-side pricing, FOR UPDATE stock locks, outbox & audit (Rules 8, 41, 103, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> StorePosOrderWire.
 
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -30,6 +30,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-exceptions/manager-store-point-of-sale.exceptions';
 import { toStorePosOrderWire } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-mappers/manager-store-point-of-sale.mapper';
 import { ManagerStorePointOfSaleWriteRepository } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-repositories/manager-store-point-of-sale-write.repository';
+import { ManagerStorePointOfSaleLedgerCouponService } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-services/manager-store-point-of-sale-ledger-coupon.service';
 
 import type { CreateStorePosOrderDto } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-dto/manager-store-point-of-sale-write.dto';
 import type {
@@ -51,6 +52,7 @@ export class ManagerStorePointOfSaleOrchestratorService {
     private readonly unitOfWork: UnitOfWorkService,
     private readonly idempotency: IdempotencyService,
     private readonly writeRepo: ManagerStorePointOfSaleWriteRepository,
+    @Optional() private readonly ledgerCoupon?: ManagerStorePointOfSaleLedgerCouponService,
   ) {}
 
   /** Places an atomic retail POS order using authoritative DB product prices and stock locks. */
@@ -103,6 +105,24 @@ export class ManagerStorePointOfSaleOrchestratorService {
             if (priced.error === 'MIXED_CURRENCY') throw new StorePosMixedCurrencyException();
             if (priced.error === 'INVALID_TOTAL') throw new StorePosInvalidTotalException();
 
+            let discountMinor = 0;
+            let appliedCouponCode: string | null = null;
+            if (dto.couponCode && this.ledgerCoupon) {
+              const redeemed = await this.ledgerCoupon.redeemCouponLocked(session.manager, {
+                gymId,
+                branchId,
+                code: dto.couponCode,
+                subtotalMinor: priced.totalMinor,
+                memberId: dto.customerId ?? null,
+              });
+              discountMinor = redeemed.discountMinor;
+              appliedCouponCode = redeemed.code;
+            }
+            const taxableMinor = Math.max(0, priced.totalMinor - discountMinor);
+            const taxRateBps = dto.taxRateBps ?? 0;
+            const gstAmountMinor = taxRateBps > 0 ? Math.round((taxableMinor * taxRateBps) / 10000) : 0;
+            const finalTotalMinor = taxableMinor + gstAmountMinor;
+
             for (const line of priced.lines) {
               const decremented = await this.writeRepo.decrementStock(session.manager, gymId, branchId, line.productId, line.qty, actor.userId);
               if (!decremented) throw new StorePosInsufficientStockException(line.productName);
@@ -110,17 +130,35 @@ export class ManagerStorePointOfSaleOrchestratorService {
 
             const tz = await this.writeRepo.findBusinessTimezone(session.manager, gymId);
             const orderNumber = generatePosOrderNumber(tz);
+            const orderNotes = appliedCouponCode
+              ? `${notes ? `${notes} | ` : ''}COUPON:${appliedCouponCode}(-${discountMinor})`.slice(0, 500)
+              : notes;
             const order = await this.writeRepo.insertOrder(session.manager, {
               gymId,
               branchId,
               memberId: dto.customerId ?? null,
               orderNumber,
-              totalMinor: priced.totalMinor,
+              totalMinor: finalTotalMinor,
+              gstAmountMinor,
               currency: priced.currency,
               method,
-              notes,
+              notes: orderNotes,
             });
             const insertedLines = await this.writeRepo.insertOrderItems(session.manager, gymId, branchId, order.id, priced.lines);
+            if (this.ledgerCoupon) {
+              await this.ledgerCoupon.postBalancedPosSaleLedger(session.manager, {
+                gymId,
+                branchId,
+                orderId: order.id,
+                memberId: dto.customerId ?? null,
+                method,
+                taxableMinor,
+                gstMinor: gstAmountMinor,
+                totalMinor: finalTotalMinor,
+                currency: priced.currency,
+                narration: `POS Sale ${orderNumber}${appliedCouponCode ? ` (Coupon ${appliedCouponCode})` : ''}`.slice(0, 300),
+              });
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId,
               branchId,

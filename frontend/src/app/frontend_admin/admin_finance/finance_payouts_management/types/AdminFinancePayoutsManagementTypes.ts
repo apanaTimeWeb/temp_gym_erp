@@ -6,9 +6,10 @@ export type PayoutSortKey = 'gymName' | 'month' | 'grossRevenue' | 'staffPayroll
 export type PnlSortKey = 'gymName' | 'month' | 'revenue' | 'cogs' | 'grossProfit' | 'staffCost' | 'rentUtilities' | 'marketing' | 'miscExpenses' | 'ebitda' | 'tax' | 'netProfit';
 export type PnlSortDirection = 'asc' | 'desc';
 export type PayoutSortDirection = 'asc' | 'desc';
-export type GymPayoutStatus = 'paid' | 'pending' | 'processing';
+export type GymPayoutStatus = 'paid' | 'pending' | 'processing' | 'failed';
 
 export interface GymPayout {
+  id?: string;
   gymId: string;
   branchId?: string;
   gymName: string;

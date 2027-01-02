@@ -237,6 +237,58 @@ export class ManagerLibraryDietPlansOrchestratorService {
     );
   }
 
+  async unassignDietPlan(
+    actor: AuthenticatedActor,
+    id: string,
+    idempotencyKey: string | undefined,
+  ): Promise<IdempotencyResult<ApiBody<{ dietPlanId: string; unassignedCount: number }>>> {
+    if (!DIET_PLAN_PATTERNS.UUID.test(id)) throw new DietPlanInvalidIdException();
+    const gymId = this.tenantContext.getGymId();
+    const branchId = this.tenantContext.getBranchId();
+    const requestId = this.tenantContext.getRequestId();
+    const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.idempotency.executeOnce(
+      { dataSource: ds, actorId: actor.userId, tenantScope: gymId, endpoint: `POST /api/v1/manager/library/diet-plans/${id}/unassign`, idempotencyKey, payload: { id } },
+      async () => {
+        try {
+          const unassignedCount = await this.unitOfWork.execute(ds, async (session) => {
+            const locked = await this.writeRepo.lockActiveById(session.manager, gymId, id);
+            if (!locked) throw new DietPlanNotFoundException();
+            const rawResult: unknown = await session.manager.query(
+              `UPDATE "assigned_diet_plans"
+               SET "deleted_at" = now(), "updated_at" = now()
+               WHERE "gym_id" = $1::uuid AND "diet_plan_id" = $2::uuid AND "deleted_at" IS NULL
+               RETURNING "id"`,
+              [gymId, id],
+            );
+            const rows = Array.isArray(rawResult) && Array.isArray(rawResult[0]) ? rawResult[0] : Array.isArray(rawResult) ? rawResult : [];
+            const count = rows.length;
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: MANAGER_LIBRARY_DIET_PLANS_EVENTS.UPDATED, gymId, branchId, aggregateId: id,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+              oldValue: { activeAssignments: count }, newValue: { unassignedCount: count },
+              eventPayload: { dietPlanId: id, unassignedCount: count },
+            });
+            session.onAfterCommit(() => this.invalidateCache(gymId));
+            return count;
+          });
+          return {
+            statusCode: HttpStatus.OK,
+            body: {
+              success: true,
+              message: `Unassigned ${unassignedCount} active diet plan assignment(s).`,
+              data: { dietPlanId: id, unassignedCount },
+              requestId,
+            },
+          };
+        } catch (error) {
+          this.rethrowKnownOrFail(error, 'unassign', gymId, requestId);
+        }
+      },
+    );
+  }
+
   async deleteDietPlan(
     actor: AuthenticatedActor,
     id: string,

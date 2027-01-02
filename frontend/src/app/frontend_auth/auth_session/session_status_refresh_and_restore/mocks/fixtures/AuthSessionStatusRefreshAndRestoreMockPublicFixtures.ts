@@ -36,5 +36,12 @@ export const AuthMockPublicFixtures = {
       role: AuthRoleConstants.TRAINER,
       tenantId: 'tenant-demo',
     },
+    [AuthRoleConstants.MEMBER]: {
+      id: 'user-member-demo',
+      name: 'Demo Member',
+      email: 'member@gymsmart.com',
+      role: AuthRoleConstants.MEMBER,
+      tenantId: 'tenant-demo',
+    },
   } satisfies Record<AuthRole, AuthUser>,
 } as const;

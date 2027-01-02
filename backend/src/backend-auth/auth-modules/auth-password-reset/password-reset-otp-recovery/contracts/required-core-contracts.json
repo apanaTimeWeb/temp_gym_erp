@@ -1,0 +1,19 @@
+{
+  "submodule": "password-reset-otp-recovery",
+  "role": "auth",
+  "domain": "auth-password-reset",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "AppConfigService",
+    "TenantContext",
+    "UnitOfWorkService",
+    "MasterDataSourceProvider",
+    "EmailDeliveryService",
+    "RateLimitGuard"
+  ],
+  "emittedEvents": ["AUTH.PASSWORD.RESET_COMPLETED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

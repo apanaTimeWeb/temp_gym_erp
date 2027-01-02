@@ -62,7 +62,7 @@ export class AdminHrStaffManagementQueryController {
   async listLeaveRequests(
     @CurrentUser() actor: AuthenticatedActor | undefined,
     @Query('status') status?: string,
-  ) {
+  ): Promise<unknown[]> {
     if (!actor) throw new HrStaffUnauthenticatedException();
     return this.queryService.fetchStaffLeaves(status);
   }

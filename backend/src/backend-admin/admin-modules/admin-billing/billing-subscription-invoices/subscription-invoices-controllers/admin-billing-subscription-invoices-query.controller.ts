@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin read-only controller for GET /api/v1/admin/subscriptions/fetchInvoices (Rules 12, 48, 83, 94, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess or text/markdown (?format=rag).
 
-import { Controller, Get, Header, HttpStatus, Query, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpStatus, Param, ParseUUIDPipe, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -40,5 +40,22 @@ export class AdminBillingSubscriptionInvoicesQueryController {
     const result = await this.queryService.listInvoices(query);
     if (query.format === 'rag') res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
     return result;
+  }
+
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('invoices/:id/pdf')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Download printable PDF copy of a gym-owned SaaS invoice' })
+  async downloadInvoicePdf(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    if (!actor) throw new SubInvoicesUnauthenticatedException();
+    const { filename, buffer } = await this.queryService.getInvoicePdf(id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', String(buffer.length));
+    res.status(HttpStatus.OK).send(buffer);
   }
 }

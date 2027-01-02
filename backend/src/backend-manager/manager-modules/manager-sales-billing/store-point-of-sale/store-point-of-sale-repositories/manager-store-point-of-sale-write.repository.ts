@@ -94,17 +94,17 @@ export class ManagerStorePointOfSaleWriteRepository {
     manager: EntityManager,
     input: {
       gymId: string; branchId: string; memberId: string | null; orderNumber: string;
-      totalMinor: number; currency: string; method: StorePosPaymentMethod; notes: string | null;
+      totalMinor: number; gstAmountMinor?: number; currency: string; method: StorePosPaymentMethod; notes: string | null;
     },
   ): Promise<StorePosInsertedOrder> {
     const raw: unknown = await manager.query(
       `INSERT INTO "store_orders" (
          "gym_id", "branch_id", "member_id", "order_number", "total_minor", "gst_amount_minor",
          "currency", "method", "notes", "status", "return_status"
-       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::int, 0, $6, $7, $8, $9::store_orders_status_enum, $10::store_orders_return_status_enum)
+       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::int, $6::int, $7, $8, $9, $10::store_orders_status_enum, $11::store_orders_return_status_enum)
        RETURNING "id", "order_number", "total_minor", "gst_amount_minor", "currency", "method", "notes", "member_id", "status", "return_status", "created_at"`,
       [
-        input.gymId, input.branchId, input.memberId, input.orderNumber, input.totalMinor,
+        input.gymId, input.branchId, input.memberId, input.orderNumber, input.totalMinor, input.gstAmountMinor ?? 0,
         input.currency, input.method, input.notes, STORE_POS_ORDER_STATUS_PAID, STORE_POS_RETURN_STATUS_NONE,
       ],
     );

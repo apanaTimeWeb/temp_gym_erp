@@ -9,6 +9,7 @@ export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.
 export const payoutTabSchema = z.union([z.literal("summary"), z.literal("pnl")]);
 
 export const gymPayoutSchema = z.object({
+    id: z.string().optional(),
     gymId: z.string(),
     branchId: z.string().optional(),
     gymName: z.string(),
@@ -24,11 +25,7 @@ export const gymPayoutSchema = z.object({
     platformFeeMinor: z.string().optional(),
     netProfit: z.number().int(),
     netProfitMinor: z.string().optional(),
-    payoutStatus: z.preprocess((v) => {
-      if (typeof v !== 'string') return v;
-      const l = v.toLowerCase();
-      return l === 'failed' ? 'pending' : l;
-    }, z.union([z.literal("paid"), z.literal("pending"), z.literal("processing")])),
+    payoutStatus: z.preprocess((v) => (typeof v === 'string' ? v.toLowerCase() : v), z.union([z.literal("paid"), z.literal("pending"), z.literal("processing"), z.literal("failed")])),
     paidOn: z.string().nullable().optional().transform((v) => v ?? undefined),
     approvedBy: z.string().nullable().optional().transform((v) => v ?? undefined),
     approvedAt: z.string().nullable().optional().transform((v) => v ?? undefined),

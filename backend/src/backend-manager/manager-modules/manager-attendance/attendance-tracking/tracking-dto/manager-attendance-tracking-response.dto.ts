@@ -7,7 +7,7 @@ class AttendanceItemDto {
   @ApiPropertyOptional({ format: 'uuid' }) staffId?: string;
   @ApiProperty({ example: '2026-12-26' }) date!: string;
   @ApiProperty({ enum: ['MEMBER', 'STAFF'] }) type!: string;
-  @ApiProperty({ enum: ['PRESENT', 'LATE', 'LEAVE', 'ABSENT'] }) status!: string;
+  @ApiProperty({ enum: ['PRESENT', 'LATE', 'LEAVE', 'ABSENT', 'HALF_DAY'] }) status!: string;
   @ApiPropertyOptional() checkIn?: string;
   @ApiPropertyOptional() checkOut?: string;
   @ApiPropertyOptional() sessionType?: string;

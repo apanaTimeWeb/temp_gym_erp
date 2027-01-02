@@ -18,6 +18,8 @@ export const AuthRoleRedirectUtilities = {
         return AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_ROUTES.MANAGER_DASHBOARD;
       case AuthRoleConstants.TRAINER:
         return AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_ROUTES.TRAINER_DASHBOARD;
+      case AuthRoleConstants.MEMBER:
+        return AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_ROUTES.MEMBER_DASHBOARD;
       default:
         return null;
     }

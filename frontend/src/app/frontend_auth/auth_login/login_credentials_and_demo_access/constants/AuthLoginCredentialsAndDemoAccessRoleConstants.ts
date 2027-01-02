@@ -7,5 +7,6 @@ export const AuthRoleConstants = {
   ADMIN: 'ADMIN',
   MANAGER: 'MANAGER',
   TRAINER: 'TRAINER',
+  MEMBER: 'MEMBER',
 } as const;
 

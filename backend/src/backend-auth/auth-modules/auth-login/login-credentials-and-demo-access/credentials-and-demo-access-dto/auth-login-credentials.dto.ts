@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Validates POST /api/v1/auth/login credentials matching frontend AuthLoginCredentialsSchema (Rules 3, 37, 116).
 // FLOW: HTTP JSON body -> GlobalValidationPipe -> AuthLoginCredentialsDto -> AuthLoginOrchestratorService.
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { AUTH_LOGIN_PASSWORD_MIN_LENGTH } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-constants/auth-login-credentials-and-demo-access.constants';
 
@@ -33,4 +33,14 @@ export class AuthLoginCredentialsDto {
   @MinLength(AUTH_LOGIN_PASSWORD_MIN_LENGTH)
   @MaxLength(128)
   password!: string;
+
+  @ApiPropertyOptional({
+    description: 'Optional 6-digit RFC 6238 TOTP code required when mfa_enabled is true.',
+    example: '123456',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Matches(/^\d{6}$/, { message: 'totpCode must be a 6-digit numeric code.' })
+  totpCode?: string;
 }

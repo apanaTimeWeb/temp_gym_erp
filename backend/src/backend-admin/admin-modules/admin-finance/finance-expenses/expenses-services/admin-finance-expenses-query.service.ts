@@ -54,6 +54,12 @@ export class AdminFinanceExpensesQueryService {
     throw new ExpensesQueryFailedException();
   }
 
+  private async getCacheVersion(gymId: string): Promise<string> {
+    const key = this.redisCache.buildKey(EXPENSES_CACHE_CONFIG.NAMESPACE, gymId, 'ver');
+    const hit = await this.redisCache.get<string>(key);
+    return hit.status === CACHE_HEADER_VALUES.HIT && hit.value ? hit.value : 'v1';
+  }
+
   /** Lists paginated expenses with branch names, sanitized receipt URLs, and per-currency BIGINT totals. */
   async fetchExpenses(query: AdminExpensesListQueryDto): Promise<ExpensesListResult> {
     const gymId = this.tenantContext.getGymId();
@@ -66,10 +72,11 @@ export class AdminFinanceExpensesQueryService {
     const limit = query.limit ?? EXPENSES_LIMITS.DEFAULT_LIMIT;
     const sortKey = query.sortKey ?? 'date';
     const sortDir = query.sortDir ?? 'desc';
+    const ver = await this.getCacheVersion(gymId);
     const cacheKey = this.redisCache.buildKey(
       EXPENSES_CACHE_CONFIG.NAMESPACE,
       gymId,
-      `list:${page}:${limit}:${branchId ?? 'ALL'}:${query.category ?? ''}:${query.status ?? ''}:${sortKey}:${sortDir}:${this.hashSearch(query.search)}`,
+      `list:${ver}:${page}:${limit}:${branchId ?? 'ALL'}:${query.category ?? ''}:${query.status ?? ''}:${sortKey}:${sortDir}:${this.hashSearch(query.search)}`,
     );
 
     try {

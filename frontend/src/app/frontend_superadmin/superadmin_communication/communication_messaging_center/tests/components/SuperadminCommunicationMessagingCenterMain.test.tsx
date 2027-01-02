@@ -30,6 +30,13 @@ vi.mock(
 );
 
 vi.mock(
+  '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/components/messaging_center_tabs/SuperadminCommunicationMessagingCenterPublicLeadsPanel',
+  () => ({
+    SuperadminCommunicationMessagingCenterPublicLeadsPanel: () => <div data-testid="mock-public-leads-panel" />,
+  })
+);
+
+vi.mock(
   '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenterMainViewModel',
   () => ({
     useSuperadminCommunicationMessagingCenterMainViewModel: () => mockViewModel(),

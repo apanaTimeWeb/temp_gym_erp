@@ -13,6 +13,7 @@ import { usePermissions } from '@/lib/usePermissions';
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { useManagerInfrastructureMounted } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted';
 
+import ManagerNavigationContextSwitcher from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationContextSwitcher';
 import ManagerNavigationHeaderLogoutModal from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationHeaderLogoutModal';
 import ManagerNavigationHeaderNotificationsMenu from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationHeaderNotificationsMenu';
 import ManagerNavigationHeaderProfileMenu from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationHeaderProfileMenu';
@@ -109,14 +110,7 @@ export default function ManagerNavigationHeader({
             <span className="truncate text-sm sm:text-[15px] font-semibold tracking-tight text-text-primary">
               {ManagerEnvConfig.gymName}
             </span>
-            {branchName && (
-              <span
-                data-testid="manager-header-branch-badge"
-                className="inline-flex shrink-0 items-center rounded-md border border-pay-upi-text bg-pay-upi-bg px-2.5 py-0.5 text-xs font-semibold text-pay-upi-text shadow-card"
-              >
-                {branchName}
-              </span>
-            )}
+            <ManagerNavigationContextSwitcher fallbackBranchName={branchName} />
           </div>
         </div>
       </div>

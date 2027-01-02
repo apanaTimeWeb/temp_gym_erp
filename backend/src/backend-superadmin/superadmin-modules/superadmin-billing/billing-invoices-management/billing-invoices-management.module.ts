@@ -10,6 +10,7 @@ import { SuperadminBillingInvoicesRecoveryReadRepository } from '@/backend-super
 import { SuperadminBillingInvoicesWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-repositories/superadmin-billing-invoices-write.repository';
 import { SuperadminBillingInvoicesOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-services/superadmin-billing-invoices-orchestrator.service';
 import { SuperadminBillingInvoicesQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-services/superadmin-billing-invoices-query.service';
+import { SuperadminBillingRenewalService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-services/superadmin-billing-renewal.service';
 
 /** Autonomous sub-module owning /superadmin/saas-billing/invoices routes, subscriptions, and invoice ledger. */
 @Module({
@@ -23,6 +24,7 @@ import { SuperadminBillingInvoicesQueryService } from '@/backend-superadmin/supe
     SuperadminBillingInvoicesWriteRepository,
     SuperadminBillingInvoicesQueryService,
     SuperadminBillingInvoicesOrchestratorService,
+    SuperadminBillingRenewalService,
   ],
 })
 export class BillingInvoicesManagementModule {}

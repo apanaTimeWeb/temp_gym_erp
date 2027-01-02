@@ -4,6 +4,7 @@
 import { HttpStatus } from '@nestjs/common';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
 
 import {
   MembershipInvalidDateRangeException,
@@ -88,8 +89,9 @@ describe('ManagerMembershipLifecycle', () => {
     ).rejects.toThrow(MembershipSubscriptionAlreadyActiveException);
   });
 
-  it('renews subscription carrying forward prior dueMinor (300000 + 100000 = 400000)', async () => {
+  it('renews subscription with GST and carries forward prior dueMinor (300000*1.18 + 100000 = 454000)', async () => {
     const h = await createMembershipLifecycleHarness();
+    const todayCivil = formatDateInTimezone(new Date(), 'Asia/Kolkata');
     h.subsRepo.lockMemberById.mockResolvedValueOnce({ id: HARNESS_MEMBER_ID, status: 'ACTIVE' });
     h.plansRepo.findPlanById.mockResolvedValueOnce(buildSeededPlanRow({ price_1_month_minor: 300000 }));
     h.subsRepo.lockLatestSubscriptionForMember.mockResolvedValueOnce(
@@ -109,11 +111,11 @@ describe('ManagerMembershipLifecycle', () => {
       HARNESS_BRANCH_ID,
       HARNESS_SUB_ID,
       HARNESS_MEMBER_ID,
-      400000,
+      454000,
     );
     expect(h.subsRepo.insertSubscription).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ totalMinor: 400000, dueMinor: 400000, startDate: '2026-12-31', endDate: '2027-01-31' }),
+      expect.objectContaining({ totalMinor: 454000, dueMinor: 454000, startDate: todayCivil, endDate: '2027-01-31' }),
     );
     expect(h.subsRepo.recordEventAndAudit).toHaveBeenCalled();
   });

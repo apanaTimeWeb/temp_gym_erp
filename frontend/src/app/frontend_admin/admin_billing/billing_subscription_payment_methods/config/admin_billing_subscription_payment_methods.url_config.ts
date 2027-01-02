@@ -9,6 +9,7 @@ export const ADMIN_SUBSCRIPTIONS_ROUTES = {
 
 export const ADMIN_SUBSCRIPTIONS_API = {
   paymentMethods: '/api/v1/admin/subscriptions/fetchPaymentMethods',
+  addPaymentMethod: '/api/v1/admin/subscriptions/addPaymentMethod',
   setDefaultPaymentMethod: '/api/v1/admin/subscriptions/setDefaultPaymentMethod',
   removePaymentMethod: '/api/v1/admin/subscriptions/removePaymentMethod',
 } as const;

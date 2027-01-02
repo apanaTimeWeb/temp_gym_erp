@@ -30,8 +30,8 @@ export default function AdminHrManagementStaffModal() {
 
   return (
  <div data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-hr-staff-modal-title" tabIndex={-1} className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto" data-testid="admin_hr-admin_hr-staff-modal-control">
-  <div className="my-auto rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-desktop overflow-y-auto custom-scrollbar bg-overlay motion-safe:transition-all motion-safe:duration-base ease-in-out border-2 border-border">
-  <div className="sticky top-0 px-8 py-5 border-b border-border bg-card flex items-center justify-between z-10">
+  <div className="my-auto flex flex-col rounded-2xl shadow-dialog w-full max-w-xl max-h-dialog-desktop overflow-hidden bg-floating motion-safe:transition-all motion-safe:duration-base ease-in-out border-2 border-border">
+  <div className="shrink-0 px-8 py-5 border-b border-border bg-floating flex items-center justify-between z-10">
   <h2 id="admin-hr-staff-modal-title" className="text-xl font-bold text-text-primary">{editId ? t('hr.admin_hr_staff_modal.auto_6185ab8940') : t('hr.admin_hr_staff_modal.auto_b76695b470')}</h2>
   <button 
   type="button" 
@@ -42,7 +42,7 @@ export default function AdminHrManagementStaffModal() {
   <X size={18} strokeWidth={2} aria-hidden="true" />
   </button>
   </div>
-  <form onSubmit={handleSubmit(saveStaff)} className="p-8" data-testid="admin_hr-admin_hr-staff-modal-submit">
+  <form onSubmit={handleSubmit(saveStaff)} className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-8" data-testid="admin_hr-admin_hr-staff-modal-submit">
   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
   {STAFF_MODAL_FIELDS.map((f, __testIdIndex42) => (
   <div key={f.key} className={f.key === 'name' ? 'sm:col-span-2' : ''}>
@@ -178,7 +178,7 @@ export default function AdminHrManagementStaffModal() {
   </div>
 
   <div>
-  <label htmlFor="admin-hr-staff-temporary-password" className="block text-sm font-medium mb-1.5 text-secondary">{t('hr.admin_hr_staff_modal.text_1317681ecd')}<span className="font-normal text-xs">{t('hr.admin_hr_staff_modal.text_88074b4610')}</span></label>
+  <label htmlFor="admin-hr-staff-temporary-password" className="block text-sm font-medium mb-1.5 text-secondary">{t('hr.admin_hr_staff_modal.text_1317681ecd')}{' '}<span className="font-normal text-xs">{t('hr.admin_hr_staff_modal.text_88074b4610')}</span></label>
   <div className="relative">
     <input
     id="admin-hr-staff-temporary-password"
@@ -208,7 +208,7 @@ export default function AdminHrManagementStaffModal() {
     </div>
     <label className="relative inline-flex items-center cursor-pointer">
       <input type="checkbox" {...register('isActive')} className="sr-only peer motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"  data-testid="admin_hr-admin_hr-staff-modal-control-8"/>
-      <div className="w-11 h-6 bg-input peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full peer peer-checked:after:start-6 peer-checked:after:border-border after:content-none after:absolute after:top-0 after:start-0 after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-success-bg" data-testid="admin_hr-adminhrstaffmodal-status-1"></div>
+      <div className="w-11 h-6 bg-input border border-border peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-transform peer-checked:bg-success peer-checked:border-success" data-testid="admin_hr-adminhrstaffmodal-status-1"></div>
     </label>
   </div>
 

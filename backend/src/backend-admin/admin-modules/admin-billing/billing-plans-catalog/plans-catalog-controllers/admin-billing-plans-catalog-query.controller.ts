@@ -20,8 +20,10 @@ import {
   mapPlanDetailToRag,
   mapPlansListToRag,
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-mappers/admin-billing-plans-catalog-rag.mapper';
+import { AdminBillingPlansCatalogChangeRequestsService } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-services/admin-billing-plans-catalog-change-requests.service';
 import { AdminBillingPlansCatalogQueryService } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-services/admin-billing-plans-catalog-query.service';
 
+import type { AdminChangeRequestWire } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-services/admin-billing-plans-catalog-change-requests.service';
 import type {
   PlansListResult,
   PlanWire,
@@ -34,7 +36,22 @@ import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 @Roles(UserRole.ADMIN)
 @Controller('admin/plans')
 export class AdminBillingPlansCatalogQueryController {
-  constructor(private readonly queryService: AdminBillingPlansCatalogQueryService) {}
+  constructor(
+    private readonly queryService: AdminBillingPlansCatalogQueryService,
+    private readonly changeRequestsService: AdminBillingPlansCatalogChangeRequestsService,
+  ) {}
+
+  /** Lists membership change requests across all gym branches (`PENDING|APPROVED|REJECTED`). */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('change-requests')
+  @ApiOperation({ summary: 'List gym membership change requests awaiting admin decision' })
+  async listChangeRequests(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('status') status?: string,
+  ): Promise<AdminChangeRequestWire[]> {
+    if (!actor) throw new PlansUnauthenticatedException();
+    return this.changeRequestsService.listChangeRequests(status);
+  }
 
   /** Lists paginated membership plans with server-side filters (`?format=rag`). */
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)

@@ -4,7 +4,10 @@
 import { MASTER_RUNTIME_MIGRATIONS as CORE_MASTER_MIGRATIONS } from '@/core/database/master-runtime-migrations.registry';
 
 import { AuthLoginCreateUsersAndMemberships1766477020000 } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-migrations/1766477020000-AuthLogin-CreateUsersAndMemberships';
+import { AuthLoginAddMemberRole1766502000000 } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-migrations/1766502000000-AuthLogin-AddMemberRole';
+import { AuthPasswordResetCreateChallengesTable1766503000000 } from '@/backend-auth/auth-modules/auth-password-reset/password-reset-otp-recovery/otp-recovery-migrations/1766503000000-AuthPasswordReset-CreateChallengesTable';
 import { AuthSessionCreateSessionTables1766477080000 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-migrations/1766477080000-AuthSession-CreateSessionTables';
+import { AuthSessionAddActiveContextColumns1766500000000 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-migrations/1766500000000-AuthSession-AddActiveContextColumns';
 import { PublicLandingBookingCreateTable1766476900000 } from '@/backend-public/public-modules/public-landing/landing-booking/booking-migrations/1766476900000-PublicLandingBooking-CreateTable';
 import { PublicLandingContactCreateTable1766476960000 } from '@/backend-public/public-modules/public-landing/landing-contact/contact-migrations/1766476960000-PublicLandingContact-CreateTable';
 import { SuperadminAccountProfileCreateProfileTable1766478280000 } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-profile-overview/profile-overview-migrations/1766478280000-SuperadminAccountProfile-CreateProfileTable';
@@ -45,7 +48,7 @@ import { SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000 } from '@/
 import { SuperadminTeamCreateRbacAndAlertTables1766477200000 } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-migrations/1766477200000-SuperadminTeam-CreateRbacAndAlertTables';
 
 /**
- * Authoritative host-level ordered MASTER_DB migrations registry (41 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered MASTER_DB migrations registry (42 migrations total; ZERO globs — Rule 24A).
  */
 export const MASTER_RUNTIME_MIGRATIONS = [
   ...CORE_MASTER_MIGRATIONS,
@@ -89,4 +92,7 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminGymsDirectoryCreateImpersonationSessionsTable1766499000000,
   SuperadminBillingInvoicesAddActiveSubAndInvoiceRefUniqueIndexes1766499060000,
   SuperadminBillingPlansAddUniqueActivePlanName1766499120000,
+  AuthSessionAddActiveContextColumns1766500000000,
+  AuthLoginAddMemberRole1766502000000,
+  AuthPasswordResetCreateChallengesTable1766503000000,
 ] as const;

@@ -79,7 +79,9 @@ describe('AdminFinanceSummaryQueryService & Controller', () => {
     expect(result.data.revenueByMethodBreakdown).toHaveLength(6);
     expect(harness.readRepo.existsBranch).not.toHaveBeenCalled();
 
-    harness.redisCache.get.mockResolvedValueOnce({ status: 'HIT', value: result });
+    harness.redisCache.get
+      .mockResolvedValueOnce({ status: 'MISS', value: null })
+      .mockResolvedValueOnce({ status: 'HIT', value: result });
     await harness.service.fetchSummary({ branchId: 'all', range: 'custom', startDate: '2026-12-01', endDate: '2026-12-31' });
     expect(harness.readRepo.fetchHeadlineTotals).toHaveBeenCalledTimes(1);
   });

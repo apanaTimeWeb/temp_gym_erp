@@ -54,4 +54,29 @@ export class AuthDeviceSessionEntity extends BaseMasterEntity {
     comment: 'UTC timestamp when session was revoked.',
   })
   revokedAt!: Date | null;
+
+  @Column({
+    name: 'active_gym_id',
+    type: 'uuid',
+    nullable: true,
+    comment: 'Last explicitly selected gym context for this device session (preserves switch across refresh).',
+  })
+  activeGymId!: string | null;
+
+  @Column({
+    name: 'active_branch_id',
+    type: 'uuid',
+    nullable: true,
+    comment: 'Last explicitly selected branch context for this device session.',
+  })
+  activeBranchId!: string | null;
+
+  @Column({
+    name: 'active_role',
+    type: 'varchar',
+    length: 32,
+    nullable: true,
+    comment: 'Active ERP role bound to the selected gym membership.',
+  })
+  activeRole!: string | null;
 }

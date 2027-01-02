@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Atomic orchestrator for support ticket create, reply, update, and soft-delete mutations (Rules 8, 41, 103, 106).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + outbox + audit) -> onAfterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
@@ -41,6 +41,7 @@ import {
   BranchSupportStatus,
   type SupportTicketMessageRecord,
 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-repositories/support-ticket.entity';
+import { ManagerSupportTicketsBridgeService } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-services/manager-support-tickets-bridge.service';
 
 import type {
   CreateSupportTicketDto,
@@ -68,6 +69,7 @@ export class ManagerSupportTicketsOrchestratorService {
     private readonly redisCache: RedisCacheService,
     private readonly readRepo: ManagerSupportTicketsReadRepository,
     private readonly writeRepo: ManagerSupportTicketsWriteRepository,
+    @Optional() private readonly bridge?: ManagerSupportTicketsBridgeService,
   ) {}
 
   private assertUuid(id: string): void {
@@ -137,7 +139,18 @@ export class ManagerSupportTicketsOrchestratorService {
             });
             const created = await this.readRepo.findById(gymId, branchId, id, session.manager);
             if (!created) throw new SupportTicketMutationFailedException();
-            session.onAfterCommit(() => this.invalidateStatsCache(gymId, branchId));
+            session.onAfterCommit(() => {
+              void this.invalidateStatsCache(gymId, branchId);
+              if (this.bridge) {
+                void this.bridge.mirrorCreatedTicket({
+                  gymId,
+                  ticketNumber,
+                  subject: dto.subject,
+                  description: dto.description,
+                  priority: dto.priority,
+                });
+              }
+            });
             return toSupportTicketWire(toSupportTicketDomain(created));
           });
           return { statusCode: HttpStatus.CREATED, body: { success: true, message: SUPPORT_TICKET_MESSAGES.CREATED, data, requestId } };
@@ -195,7 +208,18 @@ export class ManagerSupportTicketsOrchestratorService {
             });
             const updated = await this.readRepo.findById(gymId, branchId, id, session.manager);
             if (!updated) throw new SupportTicketNotFoundException();
-            session.onAfterCommit(() => this.invalidateStatsCache(gymId, branchId));
+            session.onAfterCommit(() => {
+              void this.invalidateStatsCache(gymId, branchId);
+              if (this.bridge) {
+                void this.bridge.mirrorManagerReply({
+                  gymId,
+                  ticketNumber: locked.ticketNumber,
+                  senderId: actor.userId,
+                  senderName: SUPPORT_TICKET_LIMITS.DEFAULT_SENDER_NAME,
+                  message: dto.message,
+                });
+              }
+            });
             return toSupportTicketWire(toSupportTicketDomain(updated));
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: SUPPORT_TICKET_MESSAGES.REPLIED, data, requestId } };

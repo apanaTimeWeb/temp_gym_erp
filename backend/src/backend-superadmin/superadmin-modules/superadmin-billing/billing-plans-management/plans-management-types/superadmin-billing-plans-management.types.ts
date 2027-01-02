@@ -105,3 +105,33 @@ export interface PlanListQueryFilters {
   sortBy: PlanSortField;
   order: PlanSortOrder;
 }
+
+/** Wire DTO for tenant-initiated SaaS plan upgrade requests. */
+export interface UpgradeRequestWireItem {
+  id: string;
+  gymId: string;
+  gymName: string;
+  gymCode: string;
+  currentPlanId: string | null;
+  currentPlanName: string | null;
+  requestedPlanId: string;
+  requestedPlanName: string;
+  requestedPlanPriceMinor: number;
+  currency: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+  note: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+}
+
+/** Wire result returned after approving/rejecting an upgrade request. */
+export interface UpgradeRequestDecisionResult {
+  id: string;
+  gymId: string;
+  status: 'APPROVED' | 'REJECTED';
+  subscriptionId: string | null;
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+  decidedAt: string;
+  note: string | null;
+}

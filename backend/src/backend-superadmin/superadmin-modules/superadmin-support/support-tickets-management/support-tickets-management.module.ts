@@ -7,6 +7,7 @@ import { SuperadminSupportTicketsCommandController } from '@/backend-superadmin/
 import { SuperadminSupportTicketsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-controllers/superadmin-support-tickets-query.controller';
 import { SuperadminSupportTicketsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-repositories/superadmin-support-tickets-read.repository';
 import { SuperadminSupportTicketsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-repositories/superadmin-support-tickets-write.repository';
+import { SuperadminSupportTicketsBridgeService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-services/superadmin-support-tickets-bridge.service';
 import { SuperadminSupportTicketsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-services/superadmin-support-tickets-orchestrator.service';
 import { SuperadminSupportTicketsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-services/superadmin-support-tickets-query.service';
 
@@ -18,6 +19,7 @@ import { SuperadminSupportTicketsQueryService } from '@/backend-superadmin/super
     SuperadminSupportTicketsWriteRepository,
     SuperadminSupportTicketsQueryService,
     SuperadminSupportTicketsOrchestratorService,
+    SuperadminSupportTicketsBridgeService,
   ],
 })
 export class SupportTicketsManagementModule {}

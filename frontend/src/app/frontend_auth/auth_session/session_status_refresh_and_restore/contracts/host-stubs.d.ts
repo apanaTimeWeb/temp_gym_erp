@@ -47,7 +47,7 @@ declare module '@/components/ui/*' {
 
 // Host-owned, server-only demo authentication fixture contract.
 declare module '@/server/auth-demo/AuthDemoSessionService' {
-  export interface AuthDemoUser { id:string;name:string;email:string;role:'SUPERADMIN'|'ADMIN'|'MANAGER'|'TRAINER';tenantId:string }
+  export interface AuthDemoUser { id:string;name:string;email:string;role:'SUPERADMIN'|'ADMIN'|'MANAGER'|'TRAINER'|'MEMBER';tenantId:string }
   export interface AuthDemoCredentials { accessToken:string;refreshToken:string;user:AuthDemoUser }
   export const AuthDemoSessionService: {
     findByCredentials(email:string,password:string): AuthDemoUser|null;

@@ -5,6 +5,7 @@
 import AdminGymsBranchesDirectorySectionErrorBoundary from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/AdminGymsBranchesDirectorySectionErrorBoundary';
 import AdminBranchesCard from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/card/AdminGymsBranchesDirectoryCard';
 import AdminBranchesDetailDrawer from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/detail_drawer/AdminGymsBranchesDirectoryDetailDrawer';
+import AdminGymsBranchesDirectoryEquipmentPanel from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/equipment/AdminGymsBranchesDirectoryEquipmentPanel';
 import AdminBranchesFormModal from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/form_modal/AdminGymsBranchesDirectoryFormModal';
 import AdminBranchesStatusModal from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/status_modal/AdminGymsBranchesDirectoryStatusModal';
 import AdminBranchesToolbar from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/toolbar/AdminGymsBranchesDirectoryToolbar';
@@ -19,6 +20,9 @@ export default function AdminGymsBranchesDirectoryMain() {
         </AdminGymsBranchesDirectorySectionErrorBoundary>
         <AdminGymsBranchesDirectorySectionErrorBoundary sectionId="cards">
           <AdminBranchesCard />
+        </AdminGymsBranchesDirectorySectionErrorBoundary>
+        <AdminGymsBranchesDirectorySectionErrorBoundary sectionId="equipment">
+          <AdminGymsBranchesDirectoryEquipmentPanel />
         </AdminGymsBranchesDirectorySectionErrorBoundary>
       </div>
       <AdminGymsBranchesDirectorySectionErrorBoundary sectionId="detail-drawer">

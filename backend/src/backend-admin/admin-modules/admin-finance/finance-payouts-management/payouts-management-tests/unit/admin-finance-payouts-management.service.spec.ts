@@ -97,7 +97,9 @@ describe('AdminFinancePayoutsManagementQueryService & Controller', () => {
     expect(h.readRepo.findPaginated).toHaveBeenCalledWith(expect.objectContaining({ branchId: FIXTURE_BRANCH_ID, month: '2026-12' }));
     expect(h.redisCache.set).toHaveBeenCalledTimes(1);
 
-    h.redisCache.get.mockResolvedValueOnce({ status: CACHE_HEADER_VALUES.HIT, value: res });
+    h.redisCache.get
+      .mockResolvedValueOnce({ status: CACHE_HEADER_VALUES.MISS, value: null })
+      .mockResolvedValueOnce({ status: CACHE_HEADER_VALUES.HIT, value: res });
     const cached = await h.controller.fetchPayouts(ACTOR, { gymId: FIXTURE_BRANCH_ID, month: '2026-12', status: PayoutStatusFilter.PAID, page: 1, limit: 10 });
     expect(cached).toBe(res);
   });

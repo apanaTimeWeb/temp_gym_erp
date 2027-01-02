@@ -27,6 +27,7 @@ export interface CommNoticesHarness {
   readonly commandController: AdminCommNoticesCommandController;
   readonly readRepo: {
     findActiveBranchesByIds: jest.Mock;
+    findAllActiveBranches: jest.Mock;
     findById: jest.Mock;
     findPaginated: jest.Mock;
     aggregateKpis: jest.Mock;
@@ -37,6 +38,8 @@ export interface CommNoticesHarness {
     updateAnnouncement: jest.Mock;
     softDeleteAnnouncement: jest.Mock;
     setPinned: jest.Mock;
+    findTenantRecipientUserIds: jest.Mock;
+    insertNotificationsFanOut: jest.Mock;
     recordEventAndAudit: jest.Mock;
   };
   readonly idempotency: { executeOnce: jest.Mock };
@@ -47,6 +50,7 @@ export async function createCommNoticesHarness(gymId: string = FIXTURE_GYM_ID): 
   const afterCommitHooks: Array<() => Promise<void> | void> = [];
   const readRepo = {
     findActiveBranchesByIds: jest.fn().mockResolvedValue([]),
+    findAllActiveBranches: jest.fn().mockResolvedValue([]),
     findById: jest.fn().mockResolvedValue(null),
     findPaginated: jest.fn().mockResolvedValue({ rows: [], total: 0 }),
     aggregateKpis: jest.fn().mockResolvedValue(undefined),
@@ -57,6 +61,8 @@ export async function createCommNoticesHarness(gymId: string = FIXTURE_GYM_ID): 
     updateAnnouncement: jest.fn().mockResolvedValue(undefined),
     softDeleteAnnouncement: jest.fn().mockResolvedValue(undefined),
     setPinned: jest.fn().mockResolvedValue(undefined),
+    findTenantRecipientUserIds: jest.fn().mockResolvedValue([]),
+    insertNotificationsFanOut: jest.fn().mockResolvedValue(0),
     recordEventAndAudit: jest.fn().mockResolvedValue(undefined),
   };
   const idempotency = {

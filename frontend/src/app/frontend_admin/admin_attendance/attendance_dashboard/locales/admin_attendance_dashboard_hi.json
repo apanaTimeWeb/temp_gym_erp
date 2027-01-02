@@ -182,6 +182,7 @@
       "statuses": {
         "present": "उपस्थित",
         "lateArrival": "देर से आगमन",
+        "halfDay": "आधा दिन",
         "onLeave": "अवकाश पर"
       },
       "modal": {

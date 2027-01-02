@@ -57,7 +57,7 @@ export default function AdminBillingPlansCatalogToastViewport() {
       role={isUrgent ? 'alert' : 'status'}
       aria-live={isUrgent ? 'assertive' : 'polite'}
       aria-atomic="true"
-      className="fixed bottom-4 end-4 z-50 flex items-center gap-3 w-full max-w-xs sm:max-w-sm p-4 rounded-xl border border-border bg-card text-text-primary shadow-dialog"
+      className="fixed bottom-4 end-4 z-50 flex items-center gap-3 w-full max-w-xs sm:max-w-sm p-4 rounded-xl border border-border bg-floating text-text-primary shadow-dialog"
       data-testid="plans-toast-viewport"
     >
       <div className={`shrink-0 ${TOAST_ICON_CLASS[toast.type] ?? TOAST_ICON_CLASS.info}`}>

@@ -20,7 +20,7 @@ export function useAdminHrStaffProfileBranches(enabled: boolean){
   );
   return useQuery<AdminHrBranchReference[]>({
     queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),
-    queryFn: () => AdminHrBranchReferenceApi.fetchHrBranchReferences().then((response)=>response.data?.items??[]),
+    queryFn: () => AdminHrBranchReferenceApi.fetchHrBranchReferences().then((response) => response.data ?? []),
     enabled,
     staleTime: 1000 * 60 * 10,
     placeholderData: (previousData, previousQuery) =>

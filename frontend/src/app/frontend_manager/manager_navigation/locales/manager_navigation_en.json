@@ -151,6 +151,10 @@
     "COPY_CLOSE_NAVIGATION_MENU": "Close navigation menu",
     "COPY_CLEAR_MENU_SEARCH": "Clear menu search",
     "TEXT_NO_NOTIFICATIONS": "No unread notifications.",
-    "TEXT_NOTIFICATIONS_DROPDOWN": "Notifications Dropdown"
+    "TEXT_NOTIFICATIONS_DROPDOWN": "Notifications Dropdown",
+    "CONTEXT_SWITCH_BRANCH": "Switch Branch",
+    "CONTEXT_AVAILABLE_BRANCHES_ARIA": "Available gym branches",
+    "CONTEXT_SWITCH_ERROR": "Unable to switch branch context.",
+    "CONTEXT_SWITCH_NETWORK_ERROR": "Network error while switching branch context."
   }
 }

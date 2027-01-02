@@ -141,4 +141,64 @@ export class AuthSessionWriteRepository {
     };
     await manager.getRepository(AuditLogEntity).insert(auditPayload);
   }
+
+  /** Persists switched active gym/branch/role on the device session, rotates refresh tokens, and logs outbox event. */
+  async switchSessionContext(
+    manager: EntityManager,
+    input: {
+      sessionId: string;
+      userId: string;
+      gymId: string;
+      branchId: string | null;
+      role: UserRole;
+      tokenFamilyId: string;
+      newTokenHash: string;
+      newExpiresAt: Date;
+      correlationId: string;
+    },
+  ): Promise<void> {
+    const now = new Date();
+    await manager.query(
+      `UPDATE "auth_device_sessions"
+       SET "active_gym_id" = $3::uuid, "active_branch_id" = $4::uuid, "active_role" = $5, "updated_at" = now()
+       WHERE "id" = $1::uuid AND "user_id" = $2::uuid AND "revoked_at" IS NULL AND "deleted_at" IS NULL`,
+      [input.sessionId, input.userId, input.gymId, input.branchId, input.role],
+    );
+    await manager.query(
+      `UPDATE "auth_refresh_tokens"
+       SET "rotated_at" = COALESCE("rotated_at", now())
+       WHERE "session_id" = $1::uuid AND "rotated_at" IS NULL`,
+      [input.sessionId],
+    );
+    await manager.getRepository(AuthRefreshTokenEntity).insert({
+      sessionId: input.sessionId,
+      tokenFamilyId: input.tokenFamilyId,
+      tokenHash: input.newTokenHash,
+      expiresAt: input.newExpiresAt,
+      rotatedAt: null,
+      reusedAt: null,
+    });
+    const outboxRow: QueryDeepPartialEntity<EventsOutboxEntity> = {
+      eventId: generateUuidV4(),
+      eventName: AUTH_SESSION_EVENTS.CONTEXT_SWITCHED,
+      eventVersion: 1,
+      gymId: input.gymId,
+      branchId: input.branchId,
+      aggregateId: input.sessionId,
+      correlationId: input.correlationId,
+      occurredAt: now,
+      payload: {
+        sessionId: input.sessionId,
+        userId: input.userId,
+        gymId: input.gymId,
+        branchId: input.branchId,
+        role: input.role,
+      } as QueryDeepPartialEntity<Record<string, unknown>>,
+      status: OutboxEventStatus.PENDING,
+      attempts: 0,
+      publishedAt: null,
+      lastError: null,
+    };
+    await manager.getRepository(EventsOutboxEntity).insert(outboxRow);
+  }
 }

@@ -49,8 +49,8 @@ export function useManagerMembershipLifecycleMembershipForms() {
   const overviewQuery = useManagerMembershipLifecycleMembershipOverviewQuery();
   const { activateMutation, renewMutation, freezeMutation } = useManagerMembershipLifecycleMembershipMutations();
   const { confirm } = useConfirm();
-  const activateForm = useForm<ManagerMembershipLifecycleActivateForm>({ resolver: zodResolver(managerPlansActivateSchema), defaultValues: { memberId: '', planId: '', startDate: '' } });
-  const renewForm = useForm<ManagerMembershipLifecycleRenewForm>({ resolver: zodResolver(managerPlansRenewSchema), defaultValues: { memberId: '', planId: '', newExpiryDate: '' } });
+  const activateForm = useForm<ManagerMembershipLifecycleActivateForm>({ resolver: zodResolver(managerPlansActivateSchema), defaultValues: { memberId: '', planId: '', startDate: '', couponCode: '' } });
+  const renewForm = useForm<ManagerMembershipLifecycleRenewForm>({ resolver: zodResolver(managerPlansRenewSchema), defaultValues: { memberId: '', planId: '', newExpiryDate: '', couponCode: '' } });
   const freezeForm = useForm<ManagerMembershipLifecycleFreezeForm>({ resolver: zodResolver(managerPlansFreezeSchema), defaultValues: { memberId: '', freezeFrom: '', freezeUntil: '' } });
   const activateKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const renewKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
@@ -70,7 +70,8 @@ export function useManagerMembershipLifecycleMembershipForms() {
     if (!confirmed) return;
     const fingerprint = JSON.stringify(data);
     if (activateKeyRef.current?.fingerprint !== fingerprint) activateKeyRef.current = { fingerprint, key: createManagerMembershipLifecycleIdempotencyKey() };
-    try { const response = await activateMutation.mutateAsync({ payload: data, idempotencyKey: activateKeyRef.current.key }); activateForm.reset(); activateKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-activate-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'startDate'>(['memberId', 'planId', 'startDate']), activateForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-activate-error', t('TEXT_GENERIC_ERROR')); }
+    const cleaned = { ...data, ...(data.couponCode?.trim() ? { couponCode: data.couponCode.trim().toUpperCase() } : { couponCode: undefined }) };
+    try { const response = await activateMutation.mutateAsync({ payload: cleaned, idempotencyKey: activateKeyRef.current.key }); activateForm.reset(); activateKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-activate-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'startDate' | 'couponCode'>(['memberId', 'planId', 'startDate', 'couponCode']), activateForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-activate-error', t('TEXT_GENERIC_ERROR')); }
   })(event);
   const submitRenew = (event?: BaseSyntheticEvent) => renewForm.handleSubmit(async (data) => {
     renewForm.clearErrors('root');
@@ -78,7 +79,8 @@ export function useManagerMembershipLifecycleMembershipForms() {
     if (!confirmed) return;
     const fingerprint = JSON.stringify(data);
     if (renewKeyRef.current?.fingerprint !== fingerprint) renewKeyRef.current = { fingerprint, key: createManagerMembershipLifecycleIdempotencyKey() };
-    try { const response = await renewMutation.mutateAsync({ payload: data, idempotencyKey: renewKeyRef.current.key }); renewForm.reset(); renewKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-renew-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'newExpiryDate'>(['memberId', 'planId', 'newExpiryDate']), renewForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-renew-error', t('TEXT_GENERIC_ERROR')); }
+    const cleaned = { ...data, ...(data.couponCode?.trim() ? { couponCode: data.couponCode.trim().toUpperCase() } : { couponCode: undefined }) };
+    try { const response = await renewMutation.mutateAsync({ payload: cleaned, idempotencyKey: renewKeyRef.current.key }); renewForm.reset(); renewKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-renew-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'newExpiryDate' | 'couponCode'>(['memberId', 'planId', 'newExpiryDate', 'couponCode']), renewForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-renew-error', t('TEXT_GENERIC_ERROR')); }
   })(event);
   const submitFreeze = (event?: BaseSyntheticEvent) => freezeForm.handleSubmit(async (data) => {
     freezeForm.clearErrors('root');

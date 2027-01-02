@@ -19,6 +19,8 @@ export const ADMIN_FINANCE_PAYROLL_API = {
   staffBase: '/api/v1/admin/hr/staff',
   staffUpdate: (id: string) => `/api/v1/admin/hr/staff/${encodeFinancePayrollManagementPathSegment(id)}`,
   payrollsBase: '/api/v1/admin/hr/payrolls',
+  payrollCalculate: '/api/v1/admin/hr/payrolls/calculate',
   payrollUpdate: (id: string) => `/api/v1/admin/hr/payrolls/${encodeFinancePayrollManagementPathSegment(id)}`,
+  payrollReverse: (id: string) => `/api/v1/admin/hr/payrolls/${encodeFinancePayrollManagementPathSegment(id)}/reverse`,
   summary: '/api/v1/admin/hr/summary',
 } as const;

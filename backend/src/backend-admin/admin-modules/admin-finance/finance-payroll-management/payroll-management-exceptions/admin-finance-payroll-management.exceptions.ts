@@ -45,6 +45,9 @@ export class PayrollStaffMismatchException extends BadRequestException {
 export class PayrollReversalRequiredException extends ConflictException {
   constructor() { super(err(PAYROLL_MESSAGES.ERR_REVERSAL_REQUIRED, ERROR_CATEGORIES.CONFLICT, PAYROLL_ERROR_CODES.REVERSAL_REQUIRED, HttpStatus.CONFLICT)); }
 }
+export class PayrollInvalidReversalException extends ConflictException {
+  constructor() { super(err(PAYROLL_MESSAGES.ERR_INVALID_REVERSAL, ERROR_CATEGORIES.CONFLICT, PAYROLL_ERROR_CODES.INVALID_REVERSAL, HttpStatus.CONFLICT)); }
+}
 export class PayrollStaffNotFoundException extends NotFoundException {
   constructor() { super(err(PAYROLL_MESSAGES.ERR_STAFF_NOT_FOUND, ERROR_CATEGORIES.NOT_FOUND, PAYROLL_ERROR_CODES.STAFF_NOT_FOUND, HttpStatus.NOT_FOUND)); }
 }

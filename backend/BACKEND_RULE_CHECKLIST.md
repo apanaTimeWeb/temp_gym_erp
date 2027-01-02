@@ -345,3 +345,141 @@
 - **Rule 39A/39B & Security:** Pure read-only `Promise.all` slices over `staff`, `branches`, `trainer_availability`, `coaching_sessions`, `pt_assignments`, `assigned_workout_plans`, `attendance_records`, `member_progress_logs`, `members`, `member_subscriptions`, `membership_plans`. Strict `gym_id` + optional `branch_id` + `trainer_staff_id` + `deleted_at IS NULL` on every slice; `medical_notes_encrypted` NEVER selected/decrypted; zero raw phone/email PII; tenant IANA timezone via `branches.timezone`; honest `goalCompletionTrend: []` & zero-denominator `0%`. Core slots `2/7`.
 - **Documented Source Conflicts & Contract Gaps:** (1) `CONTRACT_MISSING`: no historical goal-target table (`goalCompletionTrend` returns `[]`); (2) `CONTRACT_MISSING`: `coaching_sessions` models 1:1 PT sessions only (upcoming items emit `type: 'PT'`); (3) FE `url_config.ts` omits `/api/v1` (Rule 26).
 - **Runtime Deferred:** Live `TENANT_DB` SQL execution and `information_schema`/`pg_catalog` diff (`DEFERRED_TO_HOST_RUNTIME`).
+
+
+---
+
+# Priority High-Risk Audit Scope (Y = 11 Units)
+
+- **Scope:** 11 high-risk new/flat/raw-fetch units identified from working tree scan (`357` files total; `STAGED_COUNT=0`).
+- **Completed (X):** `3 / 11`
+- **Next Pending Unit:** **Unit 4 (`frontend/src/app/frontend_auth/auth_password_reset`)** — `haan ka intezaar`
+
+## Priority Unit 1: `backend/src/backend-auth/auth-modules/auth-password-reset`
+- **Delivery Truth (Rule 113):** `LOCAL_RUNTIME_VERIFIED` (unit + build + lint + SQL parity + encoding + live `MASTER_DB` migration + live HTTP E2E passed; `Idempotency-Key` header coordination deferred to FE Unit 4)
+- **Fixes Applied:**
+  - Normalized flat 4-file folder into strict 4-tier V1 tree (`password-reset-otp-recovery/` leaf submodule, `EXEC_TS_COUNT=12`, doc trio w/ 22 §, `AI_REPAIR_SCOPE.md`, `contracts/` 7/7 slots, EN/HI locales, 8-state fixtures/harness, Jest unit suite).
+  - Replaced RAM-only `Map` OTP/grant storage with durable PostgreSQL table `MASTER_DB.auth_password_reset_challenges` + reversible migration `1766503000000-AuthPasswordReset-CreateChallengesTable.ts` (registered in `master-entities.registry.ts` & `master-runtime-migrations.registry.ts`, applied live to `MASTER_DB`).
+  - Removed sibling coupling to `AuthLoginCryptoService` via local `AuthPasswordResetCryptoService` (scrypt parity verified via live `/api/v1/auth/login` returning `403` instead of `401`).
+  - Fixed email enumeration vulnerability (`transport` now strictly config-derived, identical for known & unknown emails).
+  - Replaced synthetic `pw-*-${Date.now()}` `requestId` with real `TenantContextService.getRequestId()`.
+  - Added full transactional revocation in `confirmReset`: consumes grant (`consumed_at`), updates password, revokes `auth_device_sessions`, rotates `auth_refresh_tokens`, deactivates `auth_push_devices`, writes `audit_logs` + `events_outbox` (`AUTH.PASSWORD.RESET_COMPLETED`), and dispatches SMTP strictly outside DB TX (Rule 22).
+- **Checks Executed:** `type-check` (`EXIT 0`), `build` (`EXIT 0`), `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 1/1 suite, 7/7 tests), `test:sql-parity` (`EXIT 0`: 134 migrations, 107 entities, 104 tables), `test:encoding` (`EXIT 0`: 4574 files), `db:migrate` (`EXIT 0`), live HTTP+PG E2E (`ALL_UNIT1_LIVE_CHECKS_PASSED=true`, `SYNTHETIC_CLEANUP=done`).
+
+
+## Priority Unit 2: `backend/src/backend-member`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (build, type-check, ESLint `0`, Jest `7/7`, SQL parity & encoding passed; live HTTP E2E for refactored SQL joins `DEFERRED_TO_HOST_RUNTIME` / no live MEMBER token seeded)
+- **Fixes Applied:**
+  - Normalized flat 4-file `backend-member/` into strict 4-tier V1 tree (`member-modules/member-account/account-overview/` with CQRS-Lite query/command controllers, split query/command services, split read/write repos, mapper + PII-masked `?format=rag` mapper, EN/HI locales, 6/7 `contracts/` stubs, `AI_REPAIR_SCOPE.md`, 22-§ doc trio, 8-state fixtures/harness, Jest unit suite).
+  - Replaced monolithic `360L` `member-portal.service.ts` (Rule 75 violation) with ceiling-compliant files (max `188/200` repo, `145/300` service, `115/200` ctrl, `111/120` mapper).
+  - Added missing `gym_id` AND `deleted_at IS NULL` predicates on all joined tables (`branches`, `membership_plans`, `staff`, `diet_plans`, `workout_plans`).
+  - Wrapped `qrCheckIn` in `UnitOfWorkService` with `SELECT ... FOR UPDATE` member row lock to prevent duplicate daily check-in races, plus atomic `audit_logs` + `events_outbox` (`MEMBER.ATTENDANCE.QR_CHECKED_IN`, `MEMBER.PROFILE.UPDATED` registered in `EVENT_REGISTRY.MEMBER`).
+  - Replaced synthetic `mem-${Date.now()}` `requestId` and raw `404`/`401` exceptions with real `TenantContextService.getRequestId()`, typed exceptions, and `HttpStatus.*`.
+  - Preserved exact `/api/v1/member/*` routes and `snake_case` `dietPlans`/`workoutPlans` wire keys (`calories_target`, `start_date`, `end_date`) consumed by FE `bookings_overview` (flagged for FE Unit 8).
+- **Checks Executed:** `type-check` (`EXIT 0`), `build` (`EXIT 0`), `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 1/1 suite, 7/7 tests), `test:sql-parity` (`EXIT 0`: 134 mig / 107 ent / 104 tbl), `test:encoding` (`EXIT 0`: 4603 files).
+
+
+## Priority Unit 3: `backend/src/backend-public/public-modules/public-branding`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (build, type-check, ESLint `0`, Jest `5/5`, encoding `4630` files, `HYGIENE_HITS=0`; live HTTP re-check `DEFERRED_TO_HOST_RUNTIME`)
+- **Fixes Applied:**
+  - Normalized flat 2-file `public-branding/` into strict 4-tier V1 tree (`branding-resolver/` leaf submodule, pure aggregator `public-branding.module.ts`, EN/HI locales, 5/7 `contracts/` stubs, `AI_REPAIR_SCOPE.md`, 22-§ doc trio, 8-state fixtures/harness, Jest unit suite).
+  - Moved raw SQL out of controller into `PublicBrandingResolverReadRepository`.
+  - Replaced synthetic `brand-${Date.now()}` `requestId` with real `TenantContextService.getRequestId()`.
+  - Added validated `PublicBrandingQueryDto`, RFC hostname validation (`isValidHostname` rejecting `..` & leading hyphens), `sanitizeLogoUrl()` blocking `javascript:`/`data:`/`//` XSS vectors, and `sanitizePrimaryColor()` `#RRGGBB` fallback.
+  - Added `?format=rag` markdown mapper omitting internal `gymId` UUID.
+- **Checks Executed:** `type-check` (`EXIT 0`), `build` (`EXIT 0`), `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 1/1 suite, 5/5 tests), `test:encoding` (`EXIT 0`: 4630 files), `HYGIENE_HITS=0`.
+
+---
+
+# Backend Infra & Core Working-Tree Sweep (Y = 11 Units)
+
+- **Scope:** Changed/untracked files under `backend/src/infrastructure/` and `backend/src/core/` from `git status`.
+- **Completed (X):** `11 / 11` (all Infra/Core units complete; live PG/SMTP/HTTP-override/S3/worker-runtime/DI-boot checks `DEFERRED_TO_HOST_RUNTIME`)
+- **Next Pending Unit:** **NONE — All 11/11 Backend Infra/Core units complete!**
+
+## Infra/Core Unit 1: `backend/src/infrastructure/database/tenant-database-provisioner.service.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + caller Jest + type-check + build + ESLint passed; live disposable `CREATE DATABASE` run `DEFERRED_TO_HOST_RUNTIME`)
+- **Fixes Applied:** Replaced raw `statusCode: 400` and string `'VALIDATION_ERROR'` with `HttpStatus.BAD_REQUEST` and `ERROR_CATEGORIES.VALIDATION_ERROR`; added concurrent `42P04` (`duplicate_database`) idempotency handling on `CREATE DATABASE`; added focused unit spec `tenant-database-provisioner.service.spec.ts` (`4/4` tests).
+- **Checks Executed:** `type-check` (`EXIT 0`), `eslint` (`EXIT 0`), `jest` spec (`EXIT 0`: 1/1 suite, 4/4 tests), caller `superadmin-gyms-orchestrator.service.spec.ts` (`EXIT 0`: 1/1 suite, 6/6 tests), `build` (`EXIT 0`).
+
+## Infra/Core Unit 2: `backend/src/infrastructure/email` (`email-delivery.service.ts`)
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + caller Jest + type-check + build + ESLint passed; live external SMTP server handshake `DEFERRED_TO_HOST_RUNTIME` because `SMTP_HOST` is unset locally)
+- **Fixes Applied:** Added char-code `stripControlChars()` + `assertSafeAddress()` blocking SMTP header/angle-bracket/CRLF/NUL injection before socket open; enforced TLS (`SMTP_SECURE=true`) for `AUTH LOGIN` in production and explicit `rejectUnauthorized: true` on `tls.connect`; removed raw subject text from `[DEV_EMAIL_SINK]` logs (`subjectLen` only); added `settled` guard and premature `close` listener to prevent 10s hangs; added `email-delivery.service.spec.ts` (`5/5` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 2/2 suites, 12/12 tests incl. `auth-password-reset`), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Infra/Core Unit 3: `backend/src/infrastructure/guards/tenant-permission-override.guard.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + type-check + build + ESLint passed; live PG override HTTP E2E `DEFERRED_TO_HOST_RUNTIME`)
+- **Fixes Applied:** Added segment-boundary `matchesPrefix()` to prevent route prefix bleed (e.g. `/manager/plans-unmapped`); added missing `/trainer/schedule`, `/trainer/sessions`, `/trainer/trainer_sessions`, and `/trainer/earnings` mappings; replaced magic `'FORBIDDEN'`/`'SERVICE_UNAVAILABLE'` strings with `ERROR_CATEGORIES.*`; added `tenant-permission-override.guard.spec.ts` (`4/4` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 1/1 suite, 4/4 tests), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Infra/Core Unit 4: `backend/src/infrastructure/storage/s3-storage.service.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + caller Jest + type-check + build + ESLint passed; live S3 bucket read/write `DEFERRED_TO_HOST_RUNTIME`)
+- **Fixes Applied:** Added `shouldUseLocalFallback()` hard-blocking local disk fallback in production even if `LOCAL_STORAGE_FALLBACK_ENABLED=true`; added `assertSafePrefix()` + char-code `hasControlChar()` + Windows `:`/ADS rejection in `resolveSafeLocalPath()`; preserved `InternalServerErrorException` messages inside local/S3 catch blocks; added `s3-storage.service.spec.ts` (`4/4` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 5/5 suites, 22/22 tests incl. `billing-invoices-management` & `system-ops-backups`), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Infra/Core Unit 5: `backend/src/infrastructure/workflows/outbox-relay-worker.service.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + sibling relay Jest + type-check + build + ESLint passed; live Redis Streams + PG polling loop `DEFERRED_TO_HOST_RUNTIME`)
+- **Fixes Applied:** Added `provisioning_status = 'ACTIVE'::"platform_gyms_provisioning_status_enum"` + `ORDER BY "db_name" ASC` filter so unprovisioned trial gyms do not trigger failed tenant relay spam; clamped `intervalMs >= 1000`; added graceful `stopped` shutdown guard; isolated master relay failure so tenant DBs still drain; added `outbox-relay-worker.service.spec.ts` (`3/3` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 2/2 suites, 6/6 tests incl. `outbox-relay.service.spec.ts`), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Infra/Core Unit 6: `backend/src/infrastructure/infrastructure.module.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (ESLint `0`, verified `type-check`/`build` `0`, DDL column parity checked; zero bugs found — clean DI registration of Units 1, 2, 5; live Nest boot/session-validator SQL `DEFERRED_TO_HOST_RUNTIME`)
+- **Checks Executed:** `eslint` (`EXIT 0`), `git grep` verified `auth_device_sessions` columns match session validator SQL verbatim (`expires_at` lives on `auth_refresh_tokens`, not `auth_device_sessions`), `BE_TYPECHECK_EXIT=0`, `BE_BUILD_EXIT=0`.
+
+## Infra/Core Unit 7: `backend/src/core/config/env.schema.ts` (+ `backend/.env.example`)
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + 1:1 `.env.example` parity test + ESLint + `type-check` + `build` all `EXIT 0`)
+- **Fixes Applied:** Changed `LOCAL_STORAGE_FALLBACK_ENABLED` default from `'true'` to safe `BooleanStringSchema` (`'false'`); added production fail-fast checks rejecting `LOCAL_STORAGE_FALLBACK_ENABLED=true` and plaintext SMTP auth (`SMTP_HOST && SMTP_USER && SMTP_PASS && !SMTP_SECURE`); added all 12 missing env keys to `backend/.env.example` (Rule 13 1:1 parity); added `env.schema.spec.ts` (`4/4` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: 1/1 suite, 4/4 tests), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Infra/Core Unit 8: `backend/src/core/constants/auth.roles.constants.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (ESLint `0`, full 4-way `UserRole.MEMBER` enum parity verified across constant, migration `1766502000000-AuthLogin-AddMemberRole.ts` + registry, FE `session_identity.ts`, and `AuthRoleRedirectUtilities.ts`; zero bugs in `auth.roles.constants.ts`).
+- **Noted Outside Scope:** `auth-login/.../contracts/core-contracts.stub.ts:15` omits `'MEMBER'` in its ambient stub union.
+
+## Infra/Core Unit 9: `backend/src/core/event-registry.constants.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (ESLint `0`, all `225` registered event names pass `EVENT_NAME_PATTERN`, `EVENT_REGISTRY.MEMBER` included in `RegisteredEventName` union; zero bugs in diff).
+- **Pre-existing Note (not altered to preserve consumers):** `PAYROLL.RECORD.CREATED` (`L106, L198`) and `PAYROLL.RECORD.UPDATED` (`L107, L200`) intentionally share event strings across `ADMIN` and `MANAGER`.
+
+## Infra/Core Unit 10: `backend/src/core/utils/pdf-invoice.utils.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + caller Jest + ESLint + `type-check` + `build` all `EXIT 0`; `119/120` lines)
+- **Fixes Applied:** Replaced float `Number(minorStr) / 100` + `.toFixed(2)` with exact `BigInt` integer formatting (`parseMinorBigInt`/`formatMajor`); added `formatDiscount()` fixing `-INR 0.00` / `--INR` double-minus bugs; replaced `/[^\x20-\x7E]/g` with char-code loop in `escapePdfText()`; replaced non-null assertion `offsets[i]!` with `offsets[i] ?? 0`; added `pdf-invoice.utils.spec.ts` (`3/3` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: `pdf-invoice.utils.spec.ts` `3/3` + `billing-subscription-invoices` `2/2` suites `6/6` tests), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Infra/Core Unit 11: `backend/src/core/utils/totp.utils.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit incl. RFC 6238 vector + both auth callers Jest + ESLint + `type-check` + `build` + `test:encoding` all `EXIT 0`; `98/120` lines)
+- **Fixes Applied:** Added `!Number.isSafeInteger(counter) || counter < 0` guard in `computeTotpCode()`, `nowMs < 0` / finite check, `window` clamp `0..2`, and `targetCounter < 0` skip in `verifyTotpCode()`; added `totp.utils.spec.ts` (`4/4` tests).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: `7/7` suites, `36/36` tests incl. `auth-login` & `auth-session`), `type-check` (`EXIT 0`), `build` (`EXIT 0`), `test:encoding` (`EXIT 0`: `4637` files clean UTF-8 no-BOM).
+
+---
+
+# Final P0 Hygiene Cleanup Sweep (Y = 2 Units)
+
+- **Scope:** Last remaining hits from the 424-file working-tree P0 hygiene scan (`BE_HITS=1` + previously noted `MEMBER` ambient stub).
+- **Completed (X):** `2 / 2`
+- **Next Pending Unit:** **NONE — All 2/2 Final P0 Hygiene Cleanup units complete!**
+
+## Final Cleanup Unit 1: `backend/src/backend-admin/admin-modules/admin-billing/billing-subscription-invoices`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (unit + contract Jest `2/2` suites `7/7` tests, ESLint `0`, `type-check` `0`, `build` `0`; live PG PDF stream `DEFERRED_TO_HOST_RUNTIME`)
+- **Fixes Applied:** Replaced magic `statusCode: 404` and `'NOT_FOUND'` with `HttpStatus.NOT_FOUND` and `ERROR_CATEGORIES.NOT_FOUND`; guarded `toIso()` against invalid date strings; added `findInvoiceById` mock to harness and regression test in `admin-billing-subscription-invoices.service.spec.ts`.
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest` (`EXIT 0`: `2/2` suites, `7/7` tests), `type-check` (`EXIT 0`), `build` (`EXIT 0`).
+
+## Final Cleanup Unit 2: `backend/src/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/contracts/core-contracts.stub.ts`
+- **Delivery Truth (Rule 113):** `SOURCE_COMPLETE_LOCAL_TREE_VERIFIED` (`'MEMBER'` added to `HostCompactJwtClaimsStub.role` for 1:1 parity with `UserRole`, migration `1766502000000-AuthLogin-AddMemberRole.ts`, FE `session_identity.ts`, and `AuthDemoSessionService.ts`).
+- **Checks Executed:** `eslint` (`EXIT 0`), `jest auth-login` (`EXIT 0`: `2/2` suites, `14/14` tests), `type-check` (`EXIT 0`), `build` (`EXIT 0`), final monorepo hygiene scan (`FINAL_BE_SRC_COUNT=224 FINAL_BE_HITS=0`, `FINAL_FE_SRC_COUNT=200 FINAL_FE_HITS=2` infra-only proxies).
+
+---
+
+# Backend ESLint Zero-Error Cleanup Sweep (Y = 9 Units)
+
+- **Scope:** All 9 modified backend files flagged by the repo-wide batched `eslint --quiet` scan (`19` total errors: `18` `import/order` + `1` missing explicit return type).
+- **Completed (X):** `9 / 9` — **ZERO** ESLint errors remain across all `155` modified BE `.ts` files and all `102` modified FE `.ts/.tsx` files!
+- **Next Pending Unit:** **NONE — All 9/9 ESLint cleanup units complete!**
+- **Units Verified (`eslint --quiet` `EXIT 0` + unit/contract Jest `EXIT 0`):**
+  1. `admin-attendance/attendance-dashboard` (`import/order` x1, Jest `6/6`)
+  2. `admin-billing/billing-plans-catalog` (`Promise<AdminChangeRequestWire[]>` return type x1, Jest `6/6`)
+  3. `admin-finance/finance-payroll-management` (`import/order` x2, Jest `10/10`)
+  4. `manager-help-support/support-tickets` (`import/order` x1, Jest `12/12`)
+  5. `manager-maintenance/maintenance-requests` (`import/order` x7, Jest `12/12`)
+  6. `manager-staff-hr/payroll-and-ledger` (`import/order` x2, Jest `10/10`)
+  7. `superadmin-communication/communication-broadcasts-campaigns` (`import/order` x1, Jest `9/9`)
+  8. `superadmin-communication/communication-messaging-center` (`import/order` x4, Jest `8/8`)
+  9. `superadmin-support/support-tickets-management` (`import/order` x1, Jest `7/7`, `type-check` `0`, `build` `0`)

@@ -182,6 +182,7 @@
       "statuses": {
         "present": "Present",
         "lateArrival": "Late Arrival",
+        "halfDay": "Half Day",
         "onLeave": "On Leave"
       },
       "modal": {

@@ -1,0 +1,32 @@
+{
+  "MEMBER_ATTENDANCE_HISTORY": {
+    "TITLE": "Attendance History",
+    "CHECKIN_NOW": "Check In Now",
+    "CHECKING_IN": "Checking in...",
+    "CHECKIN_SUCCESS": "Checked in!",
+    "CHECKIN_ALREADY": "Already checked in today.",
+    "COLUMNS": {
+      "DATE": "Date",
+      "CHECK_IN": "Check In",
+      "METHOD": "Method",
+      "STATUS": "Status"
+    },
+    "EMPTY": "No attendance records yet.",
+    "ACTIONS": {
+      "RETRY": "Try Again"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load attendance right now.",
+      "CHECKIN_FAILED": "Could not complete check-in. Please try again.",
+      "NETWORK": "Network error. Check your connection and try again."
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Attendance Unavailable",
+      "DESCRIPTION": "We could not load your attendance history. Please retry."
+    },
+    "NOT_FOUND": {
+      "TITLE": "Attendance Page Not Found",
+      "DESCRIPTION": "The requested attendance page could not be found."
+    }
+  }
+}

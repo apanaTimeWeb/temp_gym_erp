@@ -27,6 +27,7 @@ const TABLE_COLUMN_COUNT = STAFF_ATTENDANCE_TABLE_HEADER_KEYS.length;
 const STATUS_BADGE_MAP: Record<StaffAttendanceStatus, { className: string; icon: typeof CheckCircle2; labelKey: string }> = {
   PRESENT: { className: 'bg-success-bg text-success-text border border-success', icon: CheckCircle2, labelKey: 'attendance.static.present' },
   LATE: { className: 'bg-warning-bg text-warning-text border border-warning', icon: AlertCircle, labelKey: 'attendance.static.late' },
+  HALF_DAY: { className: 'bg-info-bg text-info-text border border-border', icon: Calendar, labelKey: 'attendance.staff.statuses.halfDay' },
   ON_LEAVE: { className: 'bg-surface-highlight text-secondary border border-border', icon: Calendar, labelKey: 'attendance.staff.statuses.onLeave' },
 };
 

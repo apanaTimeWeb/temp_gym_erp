@@ -9,6 +9,7 @@ import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 import CopyButton from '@/components/ui/CopyButton';
 
+import ManagerMembershipLifecycleActionsPanel from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleActionsPanel';
 import ManagerMembershipLifecycleGrid from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleGrid';
 import ManagerMembershipLifecycleToolbar from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleToolbar';
 import { useManagerMembershipLifecycleMembershipForms } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMembershipForms';
@@ -72,6 +73,11 @@ export default function ManagerMembershipLifecycleTabs() {
               <label htmlFor="manager-plan-start-date" className="block text-sm font-medium mb-1">{t("COPY_START_DATE")}</label>
               <input data-testid="manager_plans-manager-plans-main-manager-plan-start-date" id="manager-plan-start-date" type="date" aria-invalid={Boolean(activateErrors.startDate)} aria-describedby={activateErrors.startDate ? 'manager-activate-date-error' : undefined} {...activateForm.register('startDate')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
               <LifecycleFieldError id="manager-activate-date-error" message={activateErrors.startDate?.message} />
+            </div>
+            <div>
+              <label htmlFor="manager-plan-activate-coupon" className="block text-sm font-medium mb-1">Coupon Code (Optional)</label>
+              <input data-testid="manager_plans-activate-coupon" id="manager-plan-activate-coupon" type="text" maxLength={40} placeholder="e.g. SAVE10" {...activateForm.register('couponCode')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+              <LifecycleFieldError id="manager-activate-coupon-error" message={activateErrors.couponCode?.message} />
             </div>
             <button data-testid="manager_plans-manager-plans-main-button-submit-1" type="submit" disabled={isActivating} aria-busy={isActivating} className="min-h-11 min-w-32 w-full py-2 bg-primary-subtle text-primary-text font-semibold rounded-lg disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:bg-primary hover:text-on-primary">{isActivating ? t('COPY_ACTIVATING') : t('CONFIRM_MEMBERSHIP_ACTIVATE')}</button>
           </div>
@@ -140,6 +146,10 @@ export default function ManagerMembershipLifecycleTabs() {
                   <input data-testid="manager_plans-manager-plans-main-input-date-1" type="date" aria-label={t("COPY_NEW_EXPIRY_DATE")} aria-invalid={Boolean(renewErrors.newExpiryDate)} aria-describedby={renewErrors.newExpiryDate ? 'manager-renew-date-error' : undefined} {...renewForm.register('newExpiryDate')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
                   <LifecycleFieldError id="manager-renew-date-error" message={renewErrors.newExpiryDate?.message} />
                 </div>
+                <div>
+                  <input data-testid="manager_plans-renew-coupon" type="text" maxLength={40} aria-label="Coupon Code (Optional)" placeholder="Coupon code (optional)" {...renewForm.register('couponCode')} className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  <LifecycleFieldError id="manager-renew-coupon-error" message={renewErrors.couponCode?.message} />
+                </div>
                 <button data-testid="manager_plans-manager-plans-main-button-submit-2" type="submit" disabled={isRenewing} aria-busy={isRenewing} className="min-h-11 min-w-32 bg-primary-subtle text-primary-text rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:bg-primary hover:text-on-primary">{isRenewing ? t('COPY_RENEWING') : t('COPY_SUBMIT_RENEWAL')}</button>
               </form>
             </div>
@@ -148,27 +158,30 @@ export default function ManagerMembershipLifecycleTabs() {
       )}
 
       {activeTab === 'MEMBERSHIP_FREEZE' && (
-        <form id="manager-membership-tabpanel-MEMBERSHIP_FREEZE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_FREEZE" aria-label={t("COPY_FREEZE_MEMBERSHIP")} data-testid="manager_plans-managerplanstabs-form-3" noValidate onSubmit={submitFreeze} className="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-card">
-          <h3 className="text-lg font-bold text-text-primary mb-4">{t("COPY_FREEZE_MEMBERSHIP")}</h3>
-          <div className="space-y-4 max-w-md">
-            <LifecycleFieldError id="manager-freeze-root-error" message={freezeErrors.root?.message} />
-            <div>
-              <Controller control={freezeForm.control} name="memberId" render={({ field }) => <ManagerSearchableDropdown dataTestId="manager_plans-managerplanstabs-managersearchabledropdown-5" options={freezeMemberOptions} value={String(field.value ?? '')} onChange={(value) => field.onChange(String(value))} placeholder={t("COPY_SELECT_ACTIVE_MEMBER")} data-testid="manager_plans-managerplanstabs-searchable-dropdown-5" />} />
-              <LifecycleFieldError id="manager-freeze-member-error" message={freezeErrors.memberId?.message} />
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1">
-                <input data-testid="manager_plans-manager-plans-main-input-date-2" aria-label={t("COPY_FREEZE")} type="date" aria-invalid={Boolean(freezeErrors.freezeFrom)} aria-describedby={freezeErrors.freezeFrom ? 'manager-freeze-from-error' : undefined} {...freezeForm.register('freezeFrom')} className="w-full min-h-11 bg-input border border-border-input rounded-xl px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
-                <LifecycleFieldError id="manager-freeze-from-error" message={freezeErrors.freezeFrom?.message} />
+        <div id="manager-membership-tabpanel-MEMBERSHIP_FREEZE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_FREEZE">
+          <form aria-label={t("COPY_FREEZE_MEMBERSHIP")} data-testid="manager_plans-managerplanstabs-form-3" noValidate onSubmit={submitFreeze} className="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-card">
+            <h3 className="text-lg font-bold text-text-primary mb-4">{t("COPY_FREEZE_MEMBERSHIP")}</h3>
+            <div className="space-y-4 max-w-md">
+              <LifecycleFieldError id="manager-freeze-root-error" message={freezeErrors.root?.message} />
+              <div>
+                <Controller control={freezeForm.control} name="memberId" render={({ field }) => <ManagerSearchableDropdown dataTestId="manager_plans-managerplanstabs-managersearchabledropdown-5" options={freezeMemberOptions} value={String(field.value ?? '')} onChange={(value) => field.onChange(String(value))} placeholder={t("COPY_SELECT_ACTIVE_MEMBER")} data-testid="manager_plans-managerplanstabs-searchable-dropdown-5" />} />
+                <LifecycleFieldError id="manager-freeze-member-error" message={freezeErrors.memberId?.message} />
               </div>
-              <div className="flex-1">
-                <input data-testid="manager_plans-manager-plans-main-input-date-3" aria-label={t("COPY_FREEZE_UNTIL")} type="date" aria-invalid={Boolean(freezeErrors.freezeUntil)} aria-describedby={freezeErrors.freezeUntil ? 'manager-freeze-until-error' : undefined} {...freezeForm.register('freezeUntil')} className="w-full min-h-11 bg-input border border-border-input rounded-xl px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
-                <LifecycleFieldError id="manager-freeze-until-error" message={freezeErrors.freezeUntil?.message} />
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1">
+                  <input data-testid="manager_plans-manager-plans-main-input-date-2" aria-label={t("COPY_FREEZE")} type="date" aria-invalid={Boolean(freezeErrors.freezeFrom)} aria-describedby={freezeErrors.freezeFrom ? 'manager-freeze-from-error' : undefined} {...freezeForm.register('freezeFrom')} className="w-full min-h-11 bg-input border border-border-input rounded-xl px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  <LifecycleFieldError id="manager-freeze-from-error" message={freezeErrors.freezeFrom?.message} />
+                </div>
+                <div className="flex-1">
+                  <input data-testid="manager_plans-manager-plans-main-input-date-3" aria-label={t("COPY_FREEZE_UNTIL")} type="date" aria-invalid={Boolean(freezeErrors.freezeUntil)} aria-describedby={freezeErrors.freezeUntil ? 'manager-freeze-until-error' : undefined} {...freezeForm.register('freezeUntil')} className="w-full min-h-11 bg-input border border-border-input rounded-xl px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  <LifecycleFieldError id="manager-freeze-until-error" message={freezeErrors.freezeUntil?.message} />
+                </div>
               </div>
+              <button data-testid="manager_plans-manager-plans-main-button-submit-3" type="submit" disabled={isFreezing} aria-busy={isFreezing} className="min-w-32 min-h-11 w-full py-2.5 bg-info text-on-info font-semibold rounded-xl disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:opacity-90">{isFreezing ? t('COPY_APPLYING') : t('CONFIRM_MEMBERSHIP_FREEZE')}</button>
             </div>
-            <button data-testid="manager_plans-manager-plans-main-button-submit-3" type="submit" disabled={isFreezing} aria-busy={isFreezing} className="min-w-32 min-h-11 w-full py-2.5 bg-info text-on-info font-semibold rounded-xl disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:opacity-90">{isFreezing ? t('COPY_APPLYING') : t('CONFIRM_MEMBERSHIP_FREEZE')}</button>
-          </div>
-        </form>
+          </form>
+          <ManagerMembershipLifecycleActionsPanel overview={overview} />
+        </div>
       )}
 
       {activeTab === 'EXPIRY_CHECK' && (

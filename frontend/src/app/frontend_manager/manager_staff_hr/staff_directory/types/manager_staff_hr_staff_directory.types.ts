@@ -58,6 +58,7 @@ export interface Staff {
   emergencyContactPhone?: string;
   certifications?: string[];
   documents?: StaffDocument[];
+  temporaryPassword?: string;
 }
 
 // ─── Payroll ──────────────────────────────────────────────────────────────────

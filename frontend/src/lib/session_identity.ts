@@ -1,10 +1,22 @@
 // RESPONSIBILITY: Validates the source-declared same-origin identity response without exposing tokens or capability claims.
+export interface UserContextOption {
+  gymId: string;
+  gymName: string;
+  branchId?: string;
+  branchName?: string;
+  role: string;
+  isPrimary: boolean;
+}
+
 export interface UserProfile {
   id?: string;
   name?: string;
   email?: string;
   role?: string;
   tenantId?: string;
+  branchId?: string;
+  branchName?: string;
+  availableContexts?: UserContextOption[];
   permissions?: string[];
   isGhost?: boolean;
   ghostGymName?: string;
@@ -29,9 +41,11 @@ export function getUser(): UserProfile | null {
  * ownership, browser credential reads, or generic apiFetch mock fallback.
  */
 const SESSION_STATUS_PATH = '/frontend_auth/auth/token' as const;
-const SESSION_ROLES = ['SUPERADMIN', 'ADMIN', 'MANAGER', 'TRAINER'] as const;
+const SESSION_ROLES = ['SUPERADMIN', 'ADMIN', 'MANAGER', 'TRAINER', 'MEMBER'] as const;
 const PERMISSION_KEY_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 const MAX_PERMISSION_KEYS = 200;
+const MAX_CONTEXT_OPTIONS = 50;
+const MAX_IDENTITY_FIELD_LENGTH = 160;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -48,6 +62,36 @@ function parseVerifiedPermissions(value: unknown): string[] | undefined {
   return unique.size > 0 ? Array.from(unique) : undefined;
 }
 
+function parseAvailableContexts(value: unknown): UserContextOption[] | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const out: UserContextOption[] = [];
+  const limit = Math.min(value.length, MAX_CONTEXT_OPTIONS);
+  for (let i = 0; i < limit; i += 1) {
+    const item: unknown = value[i];
+    if (!isRecord(item)) continue;
+    const { gymId, gymName, branchId, branchName, role, isPrimary } = item;
+    if (
+      typeof gymId !== 'string' || !gymId.trim() || gymId.length > MAX_IDENTITY_FIELD_LENGTH ||
+      typeof gymName !== 'string' || !gymName.trim() || gymName.length > MAX_IDENTITY_FIELD_LENGTH ||
+      typeof role !== 'string' || !SESSION_ROLES.some((r) => r === role) ||
+      typeof isPrimary !== 'boolean'
+    ) continue;
+    out.push({
+      gymId: gymId.trim(),
+      gymName: gymName.trim(),
+      ...(typeof branchId === 'string' && branchId.trim() && branchId.length <= MAX_IDENTITY_FIELD_LENGTH
+        ? { branchId: branchId.trim() }
+        : {}),
+      ...(typeof branchName === 'string' && branchName.trim() && branchName.length <= MAX_IDENTITY_FIELD_LENGTH
+        ? { branchName: branchName.trim() }
+        : {}),
+      role,
+      isPrimary,
+    });
+  }
+  return out.length > 0 ? out : undefined;
+}
+
 /** Project documented identity fields plus validated server-returned capability keys (never wildcards). */
 function parseSessionIdentity(payload: unknown): UserProfile | null {
   if (!isRecord(payload) || payload.success !== true ||
@@ -61,6 +105,9 @@ function parseSessionIdentity(payload: unknown): UserProfile | null {
     email,
     role,
     tenantId,
+    branchId,
+    branchName,
+    availableContexts,
     permissions,
     isGhost,
     ghostGymName,
@@ -73,12 +120,16 @@ function parseSessionIdentity(payload: unknown): UserProfile | null {
       typeof role !== 'string' || !SESSION_ROLES.some(value => value === role) ||
       (tenantId !== undefined && (typeof tenantId !== 'string' || !tenantId.trim()))) return null;
   const verifiedPermissions = parseVerifiedPermissions(permissions);
+  const parsedContexts = parseAvailableContexts(availableContexts);
   return {
     id,
     name,
     email,
     role,
     ...(typeof tenantId === 'string' ? { tenantId } : {}),
+    ...(typeof branchId === 'string' && branchId.trim() ? { branchId } : {}),
+    ...(typeof branchName === 'string' && branchName.trim() ? { branchName } : {}),
+    ...(parsedContexts ? { availableContexts: parsedContexts } : {}),
     ...(verifiedPermissions ? { permissions: verifiedPermissions } : {}),
     ...(isGhost === true ? { isGhost: true } : {}),
     ...(typeof ghostGymName === 'string' && ghostGymName.trim() ? { ghostGymName } : {}),

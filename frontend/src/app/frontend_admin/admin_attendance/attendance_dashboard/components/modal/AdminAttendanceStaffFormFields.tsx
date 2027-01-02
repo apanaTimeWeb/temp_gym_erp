@@ -38,6 +38,7 @@ interface StaffAttendanceFormFieldsProps {
 const STATUS_ACTIVE_STYLES: Record<StaffAttendanceStatus, string> = {
   PRESENT: 'bg-success-bg border-success text-success-text',
   LATE: 'bg-warning-bg border-warning text-warning-text',
+  HALF_DAY: 'bg-info-bg border-border text-info-text',
   ON_LEAVE: 'bg-surface-highlight border-primary text-primary-text',
 };
 

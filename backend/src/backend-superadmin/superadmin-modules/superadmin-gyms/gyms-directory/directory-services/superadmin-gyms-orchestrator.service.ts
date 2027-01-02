@@ -6,10 +6,14 @@ import { createHash } from 'node:crypto';
 
 import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
+import {
+  TenantDatabaseProvisionerService,
+  type TenantProvisionResult,
+} from '@/infrastructure/database/tenant-database-provisioner.service';
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
@@ -57,7 +61,28 @@ export class SuperadminGymsOrchestratorService {
     private readonly readRepo: SuperadminGymsReadRepository,
     private readonly writeRepo: SuperadminGymsWriteRepository,
     @Optional() private readonly tenantDbManager?: TenantDataSourceManagerService,
+    @Optional() private readonly tenantProvisioner?: TenantDatabaseProvisionerService,
   ) {}
+
+  /** Physically creates the tenant PostgreSQL database (if missing) and executes all TENANT_RUNTIME_MIGRATIONS. */
+  async provisionPhysicalDatabase(gymId: string): Promise<TenantProvisionResult> {
+    if (!this.tenantProvisioner) {
+      throw new BadRequestException('TenantDatabaseProvisionerService is not available.');
+    }
+    const masterDs = await this.masterDb.getDataSource();
+    const rows = (await masterDs.query(
+      `SELECT "id", "db_name" FROM "platform_gyms" WHERE "id" = $1::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [gymId],
+    )) as Array<{ id: string; db_name: string }>;
+    const gym = rows[0];
+    if (!gym) throw new SuperadminGymNotFoundException(gymId);
+    const result = await this.tenantProvisioner.provisionDatabase(gym.db_name);
+    await masterDs.query(
+      `UPDATE "platform_gyms" SET "provisioning_status" = 'ACTIVE'::"platform_gyms_provisioning_status_enum", "updated_at" = now() WHERE "id" = $1::uuid`,
+      [gym.id],
+    );
+    return result;
+  }
 
   private async assertPlanQuotaFitsTenantUsage(
     masterDs: { query: (sql: string, params?: unknown[]) => Promise<unknown> },
@@ -178,13 +203,25 @@ export class SuperadminGymsOrchestratorService {
                 passwordHash: ownerPasswordHash,
               });
             }
+            const onboardingBilling = await this.writeRepo.provisionOnboardingSubscriptionAndInvoice(
+              session.manager,
+              {
+                gymId: gym.id,
+                planIdentifier: dto.planId ?? persistenceInput.planLabel,
+                isTrial: persistenceInput.subscriptionState === 'TRIAL',
+                trialEndsAt: persistenceInput.trialEndsAt,
+                billingCycle: persistenceInput.billingCycle,
+              },
+            );
             await this.writeRepo.appendLifecycleEvent(session.manager, {
               gymId: gym.id,
               eventType: 'PROVISIONED',
               fromValue: null,
               toValue: gym.provisioningStatus,
               reason: 'Gym tenant registered',
-              note: null,
+              note: onboardingBilling.subscriptionId
+                ? `sub=${onboardingBilling.subscriptionId};inv=${onboardingBilling.invoiceNumber ?? 'none'}`
+                : 'sub=none',
               actorId: actor.userId,
               actorName: actor.role,
             });
@@ -200,10 +237,14 @@ export class SuperadminGymsOrchestratorService {
                 slug: gym.slug,
                 dbName: gym.dbName,
                 ownerAccountProvisioned: Boolean(ownerPasswordHash),
+                subscriptionId: onboardingBilling.subscriptionId,
+                invoiceNumber: onboardingBilling.invoiceNumber,
+                provisioningStatus: gym.provisioningStatus,
               },
             });
             return gym;
           });
+          await this.seedDefaultPrimaryBranchIfDbReady(created);
           return {
             statusCode: HttpStatus.CREATED,
             body: {
@@ -363,18 +404,70 @@ export class SuperadminGymsOrchestratorService {
     );
   }
 
-  /** Executes validated Rule 39 tenant database provisioning state transition. */
+  /** Executes validated Rule 39 tenant database provisioning state transition with physical DB honesty check for ACTIVE. */
   async transitionProvisioning(dto: SuperadminGymProvisionDto): Promise<SuperadminGymWireRecord> {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const existing = await this.readRepo.findActiveById(dto.gymId);
     if (!existing) throw new SuperadminGymNotFoundException(dto.gymId);
 
+    if (dto.targetStatus === 'ACTIVE' && this.tenantDbManager) {
+      const dbReady = await this.verifyTenantDbReady(existing.dbName);
+      if (!dbReady) {
+        throw new ConflictException({
+          message: `Cannot mark gym ACTIVE: tenant database "${existing.dbName}" is unreachable or unmigrated.`,
+          error: 'CONFLICT',
+          errorCode: 'GYMS.PROVISIONING.DB_UNREACHABLE',
+          statusCode: HttpStatus.CONFLICT,
+        });
+      }
+      await this.seedDefaultPrimaryBranchIfDbReady(existing);
+    }
+
     const dataSource = await this.masterDb.getDataSource();
     const updated = await this.unitOfWork.execute(dataSource, (session) =>
       this.lifecycle.applyProvisionTransition(session.manager, existing, dto, actor, requestId),
     );
     return SuperadminGymMapper.toWire(updated);
+  }
+
+  private async verifyTenantDbReady(dbName: string): Promise<boolean> {
+    if (!this.tenantDbManager || !dbName) return false;
+    const tds = await this.tenantDbManager.getTenantDataSource(dbName).catch(() => null);
+    if (!tds) return false;
+    const rows = (await tds
+      .query(`SELECT to_regclass('public.branches') AS "tbl"`)
+      .catch(() => [])) as Array<{ tbl: string | null }>;
+    return Boolean(rows[0]?.tbl);
+  }
+
+  private async seedDefaultPrimaryBranchIfDbReady(gym: {
+    id: string;
+    code: string;
+    gymName: string;
+    dbName: string;
+    city?: string | null;
+    state?: string | null;
+    timezone: string;
+    currency: string;
+  }): Promise<boolean> {
+    if (!(await this.verifyTenantDbReady(gym.dbName)) || !this.tenantDbManager) return false;
+    const tds = await this.tenantDbManager.getTenantDataSource(gym.dbName).catch(() => null);
+    if (!tds) return false;
+    const existing = (await tds
+      .query(`SELECT COUNT(*)::int AS "c" FROM "branches" WHERE "gym_id" = $1::uuid AND "deleted_at" IS NULL`, [gym.id])
+      .catch(() => [{ c: 1 }])) as Array<{ c: number }>;
+    if (Number(existing[0]?.c ?? 0) > 0) return false;
+    const code = `HQ-${gym.code.replace(/[^A-Z0-9]/gi, '').slice(-8).toUpperCase() || 'MAIN'}`;
+    await tds
+      .query(
+        `INSERT INTO "branches" ("gym_id", "code", "name", "city", "state", "is_primary", "is_active", "timezone", "currency")
+         VALUES ($1::uuid, $2, $3, $4, $5, true, true, $6, $7)
+         ON CONFLICT DO NOTHING`,
+        [gym.id, code, `${gym.gymName} - HQ`.slice(0, 120), gym.city ?? null, gym.state ?? null, gym.timezone || 'Asia/Kolkata', gym.currency || 'INR'],
+      )
+      .catch(() => undefined);
+    return true;
   }
 
   /** Soft-deletes a gym tenant record and appends immutable DELETED lifecycle event. */

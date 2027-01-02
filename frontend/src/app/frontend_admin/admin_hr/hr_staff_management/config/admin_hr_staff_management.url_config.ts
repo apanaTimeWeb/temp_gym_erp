@@ -25,4 +25,6 @@ export const ADMIN_HR_STAFF_MANAGEMENT_API = {
   staffUpdate: (id: string) => `/api/v1/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
   staffDelete: (id: string) => `/api/v1/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
   bulkDeactivate: '/api/v1/admin/hr/staff/bulk-deactivate',
+  leavesList: '/api/v1/admin/hr/staff/leaves',
+  leaveDecision: (id: string) => `/api/v1/admin/hr/staff/leaves/${encodeAdminHrStaffManagementPathSegment(id)}`,
 } as const;

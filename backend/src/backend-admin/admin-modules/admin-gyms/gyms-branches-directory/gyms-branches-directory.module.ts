@@ -8,6 +8,7 @@ import { AdminGymsBranchesDirectoryQueryController } from '@/backend-admin/admin
 import { AdminGymsBranchesDirectoryBreakdownRepository } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-repositories/admin-gyms-branches-directory-breakdown.repository';
 import { AdminGymsBranchesDirectoryReadRepository } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-repositories/admin-gyms-branches-directory-read.repository';
 import { AdminGymsBranchesDirectoryWriteRepository } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-repositories/admin-gyms-branches-directory-write.repository';
+import { AdminGymsBranchesDirectoryEquipmentService } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-services/admin-gyms-branches-directory-equipment.service';
 import { AdminGymsBranchesDirectoryOrchestratorService } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-services/admin-gyms-branches-directory-orchestrator.service';
 import { AdminGymsBranchesDirectoryQueryService } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-services/admin-gyms-branches-directory-query.service';
 
@@ -26,6 +27,7 @@ import { AdminGymsBranchesDirectoryQueryService } from '@/backend-admin/admin-mo
     AdminGymsBranchesDirectoryWriteRepository,
     AdminGymsBranchesDirectoryQueryService,
     AdminGymsBranchesDirectoryOrchestratorService,
+    AdminGymsBranchesDirectoryEquipmentService,
   ],
 })
 export class GymsBranchesDirectoryModule {}

@@ -4,8 +4,9 @@
 import ManagerStoreOrderManagementEmptyState from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementEmptyState';
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
 import { MANAGER_STORE_PRODUCTS_API } from '@/app/frontend_manager/manager_sales_billing/store_order_management/config/manager_sales_billing_store_order_management.url_config';
-import { Printer, MessageCircle, RefreshCw } from 'lucide-react';
-import { useEffect } from 'react';
+import { Printer, MessageCircle, RefreshCw, Ban, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import ManagerStoreOrderManagementLifecycleModal, { type StoreOrderLifecycleModalTarget } from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementLifecycleModal';
 import { useTranslations, useLocale } from 'next-intl';
 
 import ManagerPagination from '@/components/ui/manager_pagination/ManagerPagination';
@@ -45,6 +46,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
   const { 
     orders, totalOrders, isPending, isError, errorMessage, loadAll, currentPage, setCurrentPage, setPrintData, printData, search, setSearch, hasActiveFilters, clearFilters
   } = useManagerStoreProductsLogic();
+  const [lifecycleTarget, setLifecycleTarget] = useState<StoreOrderLifecycleModalTarget | null>(null);
 
   const handlePrint = (o: Order) => {
     const receiptRef = o.orderNumber?.trim() || `ORD-${o.id}`;
@@ -210,6 +212,36 @@ export default function ManagerStoreOrderManagementOrderTable() {
                           >
                             <Printer size={18} strokeWidth={2} aria-hidden="true" />
                           </button>
+                          {o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.PAID && (
+                            <>
+                              <button
+                                type="button"
+                                data-testid={`manager_store-order-cancel-${o.id}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setLifecycleTarget({ id: o.id, orderNumber: receiptRef, mode: 'CANCEL' });
+                                }}
+                                aria-label={`Cancel order ${receiptRef}`}
+                                title="Cancel order & restock"
+                                className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-warning-bg text-warning-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                              >
+                                <Ban size={18} strokeWidth={2} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                data-testid={`manager_store-order-return-${o.id}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setLifecycleTarget({ id: o.id, orderNumber: receiptRef, mode: 'RETURN' });
+                                }}
+                                aria-label={`Return order ${receiptRef}`}
+                                title="Return, refund & restock"
+                                className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                              >
+                                <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -237,6 +269,13 @@ export default function ManagerStoreOrderManagementOrderTable() {
         </div>
       </div>
     </div>
+    {lifecycleTarget && (
+      <ManagerStoreOrderManagementLifecycleModal
+        target={lifecycleTarget}
+        onClose={() => setLifecycleTarget(null)}
+        onSuccess={() => void loadAll()}
+      />
+    )}
     {printData && (
       <section id="store-order-print-receipt" aria-label={t('COPY_PAYMENT_RECEIPT')} className="hidden print:block mx-auto w-full max-w-xs bg-page p-4 font-mono text-sm text-text-primary">
         <header className="mb-3 border-b border-border pb-3 text-center">

@@ -9,5 +9,7 @@ export const ADMIN_FINANCE_EXPENSES_ROUTES = {
 
 export const ADMIN_FINANCE_EXPENSES_API = {
   expenses: '/api/v1/admin/finance/expenses/fetchExpenses',
+  approve: (id: string) => `/api/v1/admin/finance/expenses/${encodeURIComponent(id)}/approve`,
+  reject: (id: string) => `/api/v1/admin/finance/expenses/${encodeURIComponent(id)}/reject`,
   summary: '/api/v1/admin/finance/summary',
 } as const;

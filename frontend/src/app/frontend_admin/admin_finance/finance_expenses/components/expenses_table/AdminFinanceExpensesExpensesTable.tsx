@@ -2,13 +2,19 @@
 // RESPONSIBILITY: Renders Finance expense records from the module-owned server query, exposing documented category filtering and pagination.
 // DATA FLOW: feature data/state and user input → AdminFinanceOverviewExpensesTable → accessible UI/events routed to owning hooks
 
-import type { ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
+import { Check, Loader2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { z } from 'zod';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { apiFetch } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import AdminFinanceEmptyState from '@/app/frontend_admin/admin_finance/finance_expenses/components/empty_state/AdminFinanceExpensesEmptyState';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_finance/finance_expenses/components/AdminFinanceExpensesPagination';
-import { ADMIN_FINANCE_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_finance/finance_expenses/config/admin_finance_expenses.url_config';
+import { ADMIN_FINANCE_EXPENSES_API, ADMIN_FINANCE_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_finance/finance_expenses/config/admin_finance_expenses.url_config';
+import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_expenses/constants/AdminFinanceExpensesQueryKeys';
 import {
   EXPENSE_CATEGORIES,
   FINANCE_EXPENSE_CATEGORY_LABEL_KEYS,
@@ -21,7 +27,8 @@ import { displayValue } from '@/app/frontend_admin/admin_finance/finance_expense
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesFormatCurrency';
 import { formatDate } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesFormatters';
 
-const TABLE_COLUMN_COUNT = 6;
+const TABLE_COLUMN_COUNT = 7;
+const expenseDecisionSchema = z.object({ id: z.string(), status: z.string() });
 
 function isSafeReceiptUrl(rawUrl: string): boolean {
   try {
@@ -43,6 +50,8 @@ const TABLE_HEADING_KEYS = [
 export default function AdminFinanceOverviewExpensesTable() {
   const locale = useLocale();
   const t = useTranslations();
+  const queryClient = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const {
     expenses,
@@ -56,6 +65,35 @@ export default function AdminFinanceOverviewExpensesTable() {
     expensesStatus,
     loadAll,
   } = useAdminFinanceLogic();
+
+  const handleExpenseDecision = async (expenseId: string, action: 'approve' | 'reject') => {
+    setBusyId(expenseId);
+    try {
+      const endpoint = action === 'approve'
+        ? ADMIN_FINANCE_EXPENSES_API.approve(expenseId)
+        : ADMIN_FINANCE_EXPENSES_API.reject(expenseId);
+      const res = await apiFetch(endpoint, {
+        method: 'PATCH',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({}),
+        dataSchema: expenseDecisionSchema,
+      });
+      if (!res.success) {
+        toast.error(res.message || 'Unable to update expense status.', { id: `exp-err-${expenseId}` });
+        return;
+      }
+      toast.success(
+        action === 'approve' ? 'Expense approved.' : 'Expense rejected.',
+        { id: `exp-ok-${expenseId}` },
+      );
+      await queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_QUERY_KEYS.all });
+      await loadAll();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error && err.message ? err.message : 'Unable to update expense status.', { id: `exp-err-${expenseId}` });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const getExpenseStatusBadgeClass = (status: string): string => {
     const normalized = status.toUpperCase();
@@ -114,6 +152,9 @@ export default function AdminFinanceOverviewExpensesTable() {
                     {t(heading)}
                   </th>
                 ))}
+                <th scope="col" className="px-4 py-3 text-end text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -237,6 +278,36 @@ export default function AdminFinanceOverviewExpensesTable() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary">{displayValue(expense.recordedBy)}</td>
+                      <td className="px-4 py-3 text-end whitespace-nowrap">
+                        {expense.status && ['DRAFT', 'PENDING'].includes(expense.status.toUpperCase()) ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={busyId === expense.id}
+                              onClick={() => void handleExpenseDecision(expense.id, 'approve')}
+                              data-testid={`expense-approve-${expense.id}`}
+                              aria-label="Approve expense"
+                              className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-success px-3 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                            >
+                              {busyId === expense.id ? <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={16} strokeWidth={2} aria-hidden="true" />}
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === expense.id}
+                              onClick={() => void handleExpenseDecision(expense.id, 'reject')}
+                              data-testid={`expense-reject-${expense.id}`}
+                              aria-label="Reject expense"
+                              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                            >
+                              <X size={16} strokeWidth={2} aria-hidden="true" />
+                              Reject
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-secondary">—</span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })

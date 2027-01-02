@@ -39,7 +39,7 @@ export function generateEmployeeCode(): string {
 /** Redacts plaintext KYC fields before idempotency fingerprinting/storage, outbox, or audit logging (Rule 53). */
 export function redactKycFields(input: Record<string, unknown>): Record<string, unknown> {
   const clone: Record<string, unknown> = { ...input };
-  for (const key of ['aadhaar', 'panNumber', 'bankAccountNumber', 'upiId']) {
+  for (const key of ['aadhaar', 'panNumber', 'bankAccountNumber', 'upiId', 'temporaryPassword']) {
     if (key in clone && clone[key] !== undefined && clone[key] !== null && clone[key] !== '') {
       clone[key] = '[REDACTED]';
     }

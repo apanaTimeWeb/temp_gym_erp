@@ -19,6 +19,7 @@ export const ADMIN_ANNOUNCEMENTS_ROUTES = {
 export const ADMIN_ANNOUNCEMENTS_API = {
   base: '/api/v1/admin/announcements',
   kpis: '/api/v1/admin/announcements/kpis',
+  branches: '/api/v1/admin/announcements/branches',
   detail: (id: string) => `/api/v1/admin/announcements/${encodeAdminCommunicationNoticesAndAnnouncementsPathSegment(id)}`,
   pin: (id: string) => `/api/v1/admin/announcements/${encodeAdminCommunicationNoticesAndAnnouncementsPathSegment(id)}/pin`,
 } as const;

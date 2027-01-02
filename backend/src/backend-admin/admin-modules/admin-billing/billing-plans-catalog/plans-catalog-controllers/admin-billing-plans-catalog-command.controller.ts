@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Thin command controller for createPlan, updatePlan, and deletePlan RPC endpoints (Rules 12, 44, 48, 83, 103).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> CommandController -> Orchestrator -> ApiSuccess (idempotent, audited, outbox).
 
-import { Body, Controller, Delete, Headers, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Headers, HttpCode, HttpStatus, Param, Patch, Post, Res } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
 import { UserRole } from '@/core/constants/auth.roles.constants';
@@ -14,10 +14,12 @@ import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 import { PlanResponseDto } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-dto/admin-billing-plans-catalog-response.dto';
 import {
   CreatePlanDto,
+  DecideAdminChangeRequestDto,
   DeletePlanDto,
   UpdatePlanDto,
 } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-dto/admin-billing-plans-catalog-write.dto';
 import { PlansUnauthenticatedException } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-exceptions/admin-billing-plans-catalog.exceptions';
+import { AdminBillingPlansCatalogChangeRequestsService } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-services/admin-billing-plans-catalog-change-requests.service';
 import { AdminBillingPlansCatalogOrchestratorService } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-services/admin-billing-plans-catalog-orchestrator.service';
 
 import type { PlanWire } from '@/backend-admin/admin-modules/admin-billing/billing-plans-catalog/plans-catalog-types/admin-billing-plans-catalog.types';
@@ -30,7 +32,31 @@ import type { Response } from 'express';
 @Roles(UserRole.ADMIN)
 @Controller('admin/plans')
 export class AdminBillingPlansCatalogCommandController {
-  constructor(private readonly orchestrator: AdminBillingPlansCatalogOrchestratorService) {}
+  constructor(
+    private readonly orchestrator: AdminBillingPlansCatalogOrchestratorService,
+    private readonly changeRequestsService: AdminBillingPlansCatalogChangeRequestsService,
+  ) {}
+
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Patch('change-requests/:id')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiParam({ name: 'id', description: 'Membership change request UUID scoped to authenticated gym.' })
+  @ApiOperation({ summary: 'Approve or reject a pending membership change request and apply subscription updates atomically' })
+  async decideChangeRequest(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Body() body: DecideAdminChangeRequestDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: { requestId: string; status: string; applied: boolean }; requestId: string }> {
+    if (!actor) throw new PlansUnauthenticatedException();
+    const result = await this.changeRequestsService.decideChangeRequest(actor, id, body?.status, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
 
   @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)

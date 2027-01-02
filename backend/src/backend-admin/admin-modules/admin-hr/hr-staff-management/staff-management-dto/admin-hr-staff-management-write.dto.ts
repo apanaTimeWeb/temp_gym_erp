@@ -18,6 +18,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 import { HR_STAFF_PATTERNS } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-constants/admin-hr-staff-management.constants';
@@ -43,8 +44,8 @@ export class CreateStaffDto {
   @ApiProperty({ enum: StaffGender }) @IsEnum(StaffGender) gender!: StaffGender;
   @ApiPropertyOptional({ maxLength: 300 }) @IsOptional() @IsString() @MaxLength(300) address?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) joinDate?: string;
-  @ApiPropertyOptional({ description: 'Never stored in TENANT_DB.staff; triggers event invite metadata only.' })
-  @IsOptional() @IsString() @MinLength(8) @MaxLength(128) temporaryPassword?: string;
+  @ApiPropertyOptional({ description: 'Never stored in TENANT_DB.staff; provisions linked MASTER_DB login account.' })
+  @IsOptional() @ValidateIf((_, v) => v !== undefined && v !== null && v !== '') @IsString() @MinLength(8) @MaxLength(128) temporaryPassword?: string;
   @ApiPropertyOptional({ default: true }) @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(32) aadhaar?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(320) upiId?: string;
@@ -78,7 +79,9 @@ export class UpdateStaffDto {
   @ApiPropertyOptional({ maxLength: 300 }) @IsOptional() @IsString() @MaxLength(300) address?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) joinDate?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) terminationDate?: string;
-  @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
+  @ApiPropertyOptional({ description: 'Optional temporary password to provision or reset linked login account (never stored in TENANT_DB.staff).' })
+  @IsOptional() @ValidateIf((_, v) => v !== undefined && v !== null && v !== '') @IsString() @MinLength(8) @MaxLength(128) temporaryPassword?: string;
+  @ApiPropertyOptional({ default: true }) @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(32) aadhaar?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(320) upiId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(64) bankAccountNumber?: string;

@@ -12,7 +12,7 @@ export interface HostApiSuccessStub<T> {
 /** Ambient declaration of compact JWT claims signed by auth-login (Rule 52). */
 export interface HostCompactJwtClaimsStub {
   sub: string;
-  role: 'SUPERADMIN' | 'ADMIN' | 'MANAGER' | 'TRAINER';
+  role: 'SUPERADMIN' | 'ADMIN' | 'MANAGER' | 'TRAINER' | 'MEMBER';
   deviceSessionId: string;
   permVersion: number;
   gymId?: string;

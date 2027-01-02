@@ -11,8 +11,11 @@ import { ManagerMembershipLifecycleQueryKeys } from '@/app/frontend_manager/mana
 import { ManagerMembershipLifecycleValidationError } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMutations';
 import type {
   ManagerMembershipLifecycleActivatePayload,
+  ManagerMembershipLifecycleCancelPayload,
   ManagerMembershipLifecycleFreezePayload,
   ManagerMembershipLifecycleRenewPayload,
+  ManagerMembershipLifecycleTransferPayload,
+  ManagerMembershipLifecycleUnfreezePayload,
 } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_membership.types';
 
 type MembershipMutationInput<TPayload> = { payload: TPayload; idempotencyKey: string };
@@ -52,6 +55,21 @@ export function useManagerMembershipLifecycleMembershipMutations() {
       requireSuccess(ManagerMembershipLifecycleApi.freezeMembership(payload, idempotencyKey)),
     onSuccess: invalidate,
   });
+  const unfreezeMutation = useMutation({
+    mutationFn: ({ payload, idempotencyKey }: MembershipMutationInput<ManagerMembershipLifecycleUnfreezePayload>) =>
+      requireSuccess(ManagerMembershipLifecycleApi.unfreezeMembership(payload, idempotencyKey)),
+    onSuccess: invalidate,
+  });
+  const cancelMutation = useMutation({
+    mutationFn: ({ payload, idempotencyKey }: MembershipMutationInput<ManagerMembershipLifecycleCancelPayload>) =>
+      requireSuccess(ManagerMembershipLifecycleApi.cancelMembership(payload, idempotencyKey)),
+    onSuccess: invalidate,
+  });
+  const transferMutation = useMutation({
+    mutationFn: ({ payload, idempotencyKey }: MembershipMutationInput<ManagerMembershipLifecycleTransferPayload>) =>
+      requireSuccess(ManagerMembershipLifecycleApi.transferMembershipBranch(payload, idempotencyKey)),
+    onSuccess: invalidate,
+  });
 
-  return { activateMutation, renewMutation, freezeMutation };
+  return { activateMutation, renewMutation, freezeMutation, unfreezeMutation, cancelMutation, transferMutation };
 }

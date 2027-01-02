@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Composes Admin HR URL-backed UI state, transient Zustand UI state, TanStack Query server state, and mutation actions for views.
 // DATA FLOW: component event → feature hook → API client/query cache or UI state → component state and feedback (admin_hr/hr_staff_management/hooks/useAdminHrManagementViewModel.ts)
 
+import { useMemo } from 'react';
 import { format, isValid, parseISO } from 'date-fns';
 import { useAdminHrLogic } from '@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementLogic';
 import { useAdminHrUrlState } from '@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementUrlState';
@@ -15,8 +16,18 @@ export function useAdminHrViewModel(): HrContextType {
   const urlState = useAdminHrUrlState();
   const { showToast } = useAdminNavigationLayoutToastStore();
   const serverState = useAdminHrLogic({ editId: ui.editId, setShowModal: ui.setShowModal });
-  const selectedStaff = ui.editId ? serverState.staff.find((staff: Staff) => staff.id === ui.editId) ?? null : null;
-  const editData = ui.showModal ? (selectedStaff ? { ...selectedStaff, joinDate: (isValid(parseISO(selectedStaff.joinDate)) ? format(parseISO(selectedStaff.joinDate), 'yyyy-MM-dd') : '') } : { ...EMPTY_STAFF }) : null;
+  const selectedStaff = useMemo(
+    () => (ui.editId ? serverState.staff.find((staff: Staff) => staff.id === ui.editId) ?? null : null),
+    [serverState.staff, ui.editId],
+  );
+  const editData = useMemo(() => {
+    if (!ui.showModal) return null;
+    if (!selectedStaff) return EMPTY_STAFF;
+    return {
+      ...selectedStaff,
+      joinDate: isValid(parseISO(selectedStaff.joinDate)) ? format(parseISO(selectedStaff.joinDate), 'yyyy-MM-dd') : '',
+    };
+  }, [selectedStaff, ui.showModal]);
   const viewProfileData = ui.showProfileModal ? selectedStaff : null;
   return { ...ui, ...urlState, ...serverState, editData, viewProfileData, showToast };
 }

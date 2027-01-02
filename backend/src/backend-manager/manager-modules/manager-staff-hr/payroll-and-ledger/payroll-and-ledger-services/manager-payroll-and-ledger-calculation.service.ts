@@ -1,0 +1,143 @@
+// RESPONSIBILITY: Computes authoritative branch-scoped minor-unit payroll breakdown from approved leaves, open advances, and completed PT sessions (Rules 71, 109, 119).
+// FLOW: ManagerPayrollAndLedgerQueryController -> CalculationService -> TENANT_DB parameterized reads.
+
+import { BadRequestException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
+
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
+
+import type { EntityManager } from 'typeorm';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export interface ManagerPayrollCalculationBreakdown {
+  readonly staffId: string;
+  readonly month: string;
+  readonly currency: string;
+  readonly daysInMonth: number;
+  readonly baseSalaryMinor: number;
+  readonly approvedLeaveDays: number;
+  readonly dailyRateMinor: number;
+  readonly leaveDeductionMinor: number;
+  readonly openAdvanceIds: readonly string[];
+  readonly advanceDeductionMinor: number;
+  readonly completedPtSessions: number;
+  readonly completedPtValueMinor: number;
+  readonly ptCommissionRateBps: number;
+  readonly ptCommissionMinor: number;
+  readonly netPayableMinor: number;
+}
+
+function monthBounds(periodMonth: string): { start: string; end: string; daysInMonth: number } {
+  const [y = 2026, m = 1] = periodMonth.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const mm = String(m).padStart(2, '0');
+  return { start: `${y}-${mm}-01`, end: `${y}-${mm}-${String(daysInMonth).padStart(2, '0')}`, daysInMonth };
+}
+
+/** Pure branch-scoped payroll calculator for Manager (strict WET, zero sibling imports). */
+@Injectable()
+export class ManagerPayrollAndLedgerCalculationService {
+  constructor(private readonly tenantDbManager: TenantDataSourceManagerService) {}
+
+  async calculateBreakdown(
+    gymId: string,
+    branchId: string,
+    staffId: string,
+    periodMonth: string,
+    ptCommissionRateBps: number = 0,
+    manager?: EntityManager,
+  ): Promise<ManagerPayrollCalculationBreakdown> {
+    if (!UUID_RE.test(staffId)) {
+      throw new BadRequestException({ message: 'Invalid staffId.', error: 'BAD_REQUEST', errorCode: 'PAYROLL.CALC.INVALID_STAFF_ID', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    if (!MONTH_RE.test(periodMonth)) {
+      throw new BadRequestException({ message: 'Month must use YYYY-MM format.', error: 'BAD_REQUEST', errorCode: 'PAYROLL.CALC.INVALID_MONTH', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    const bps = Math.max(0, Math.min(10000, Math.trunc(Number(ptCommissionRateBps || 0))));
+    const exec = async <T>(sql: string, params: unknown[]): Promise<T[]> => {
+      if (manager) return extractReturningRows<T>(await manager.query(sql, params));
+      const ds = await this.tenantDbManager.getCurrentTenantDataSource();
+      return extractReturningRows<T>(await ds.query(sql, params));
+    };
+
+    const staff = (await exec<{ id: string; salary_minor: number; currency: string; salary_type: string }>(
+      `SELECT "id", "salary_minor", "currency", "salary_type" FROM "staff"
+       WHERE "gym_id" = $1::uuid AND "primary_branch_id" = $2::uuid AND "id" = $3::uuid AND "deleted_at" IS NULL LIMIT 1`,
+      [gymId, branchId, staffId],
+    ))[0];
+    if (!staff) {
+      throw new NotFoundException({ message: 'Staff member not found in this branch.', error: 'NOT_FOUND', errorCode: 'PAYROLL.STAFF.NOT_FOUND', statusCode: HttpStatus.NOT_FOUND });
+    }
+
+    const { start, end, daysInMonth } = monthBounds(periodMonth);
+    const baseSalaryMinor = Math.max(0, Math.trunc(Number(staff.salary_minor ?? 0)));
+    const currency = staff.currency || 'INR';
+    const dailyRateMinor = staff.salary_type === 'DAILY' ? baseSalaryMinor : Math.round(baseSalaryMinor / daysInMonth);
+
+    const leaveRow = (await exec<{ leave_days: number }>(
+      `SELECT COALESCE(SUM(
+         GREATEST(0, (LEAST("end_date", $4::date) - GREATEST("start_date", $3::date)) + 1)
+       ), 0)::int AS "leave_days"
+       FROM "trainer_leave_requests"
+       WHERE "gym_id" = $1::uuid AND "staff_id" = $2::uuid
+         AND "status"::text = 'APPROVED' AND "deleted_at" IS NULL
+         AND "start_date" <= $4::date AND "end_date" >= $3::date`,
+      [gymId, staffId, start, end],
+    ))[0];
+    const approvedLeaveDays = Math.min(daysInMonth, Math.max(0, Math.trunc(Number(leaveRow?.leave_days ?? 0))));
+    const leaveDeductionMinor = Math.min(baseSalaryMinor, approvedLeaveDays * dailyRateMinor);
+
+    const advances = await exec<{ id: string; amount_minor: number }>(
+      `SELECT "id", "amount_minor" FROM "salary_advances"
+       WHERE "gym_id" = $1::uuid AND "staff_id" = $2::uuid
+         AND "currency" = $3 AND "status"::text = 'DISBURSED' AND "deleted_at" IS NULL
+       ORDER BY "created_at" ASC${manager ? ' FOR UPDATE' : ''}`,
+      [gymId, staffId, currency],
+    );
+    const openAdvanceIds = advances.map((a) => a.id);
+    const advanceDeductionMinor = advances.reduce((sum, a) => sum + Math.max(0, Math.trunc(Number(a.amount_minor ?? 0))), 0);
+
+    const ptRows = await exec<{ completed_sessions: number; total_sessions: number; price_minor: number }>(
+      `SELECT "completed_sessions", "total_sessions", "price_minor" FROM "pt_assignments"
+       WHERE "gym_id" = $1::uuid AND "trainer_staff_id" = $2::uuid
+         AND "currency" = $3 AND "deleted_at" IS NULL
+         AND "status"::text IN ('ACTIVE', 'COMPLETED')
+         AND "updated_at" >= $4::date AND "updated_at" < ($5::date + INTERVAL '1 day')`,
+      [gymId, staffId, currency, start, end],
+    );
+    let completedPtSessions = 0;
+    let completedPtValueMinor = 0;
+    for (const row of ptRows) {
+      const done = Math.max(0, Math.trunc(Number(row.completed_sessions ?? 0)));
+      const total = Math.max(0, Math.trunc(Number(row.total_sessions ?? 0)));
+      const price = Math.max(0, Math.trunc(Number(row.price_minor ?? 0)));
+      completedPtSessions += done;
+      if (done > 0 && total > 0 && price > 0) {
+        completedPtValueMinor += Math.round((price * done) / total);
+      }
+    }
+    const ptCommissionMinor = bps > 0 ? Math.round((completedPtValueMinor * bps) / 10000) : 0;
+    const netPayableMinor = Math.max(0, baseSalaryMinor - leaveDeductionMinor - advanceDeductionMinor + ptCommissionMinor);
+
+    return {
+      staffId,
+      month: periodMonth,
+      currency,
+      daysInMonth,
+      baseSalaryMinor,
+      approvedLeaveDays,
+      dailyRateMinor,
+      leaveDeductionMinor,
+      openAdvanceIds,
+      advanceDeductionMinor,
+      completedPtSessions,
+      completedPtValueMinor,
+      ptCommissionRateBps: bps,
+      ptCommissionMinor,
+      netPayableMinor,
+    };
+  }
+}

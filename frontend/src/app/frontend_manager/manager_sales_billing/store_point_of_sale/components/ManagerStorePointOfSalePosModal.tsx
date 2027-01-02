@@ -1,13 +1,16 @@
 // RESPONSIBILITY: Renders ManagerStorePointOfSalePosModal's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
 import { useRef, useState } from 'react';
+import { z } from 'zod';
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { Loader2, X, Printer, Plus, Minus, Send, Tag, Check } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { apiFetch } from '@/lib/api';
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 
 import ManagerStorePointOfSaleEmptyState from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/components/ManagerStorePointOfSaleEmptyState';
+import { MANAGER_STORE_PRODUCTS_API } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/config/manager_sales_billing_store_point_of_sale.url_config';
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 
 import { PAYMENT_METHODS } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/constants/manager_store_products_shared.constants';
@@ -30,39 +33,57 @@ export default function ManagerStorePointOfSalePosModal() {
  } = useManagerStoreProductsLogic();
 
   const [couponCode, setCouponCode] = useState('');
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponDiscount, setCouponDiscount] = useState<number>(0);
+  const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState<string>('');
+  const [taxRateBps, setTaxRateBps] = useState<number>(0);
 
-  const handleApplyCoupon = () => {
+  const handleApplyCoupon = async () => {
     setCouponError('');
     const code = couponCode.trim().toUpperCase();
-    if (!code) return;
-    if (code === 'WELCOME10') {
-      const discount = Math.round(orderTotal * 0.1);
-      setAppliedCoupon(`WELCOME10 (${t('TEXT_COUPON_OFF_PERCENT', { percent: 10 })})`);
-      setCouponDiscount(discount);
-    } else if (code === 'FIT20') {
-      const discount = Math.round(orderTotal * 0.2);
-      setAppliedCoupon(`FIT20 (${t('TEXT_COUPON_OFF_PERCENT', { percent: 20 })})`);
-      setCouponDiscount(discount);
-    } else if (code === 'FLAT500') {
-      const discount = Math.min(orderTotal, 50000);
-      setAppliedCoupon(`FLAT500 (${t('TEXT_COUPON_OFF_FLAT', { amount: ManagerStoreProductsFormatCurrency(50000, ManagerEnvConfig.currencyCode, locale) })})`);
-      setCouponDiscount(discount);
-    } else {
-      setCouponError(t('TEXT_COUPON_INVALID'));
+    if (!code || orderTotal <= 0) return;
+    setCouponLoading(true);
+    try {
+      const schema = z.object({
+        couponId: z.string(),
+        code: z.string(),
+        discountType: z.enum(['FLAT', 'PERCENT']),
+        discountMinor: z.number().int().nonnegative(),
+        currency: z.string().length(3),
+        finalSubtotalMinor: z.number().int().nonnegative(),
+      });
+      const res = await apiFetch<z.infer<typeof schema>>(MANAGER_STORE_PRODUCTS_API.VALIDATE_COUPON, {
+        method: 'POST',
+        body: JSON.stringify({ code, subtotalMinor: orderTotal }),
+        dataSchema: schema,
+      });
+      if (!res.success || !res.data) {
+        setCouponError(res.message || t('TEXT_COUPON_INVALID'));
+        return;
+      }
+      setAppliedCouponCode(res.data.code);
+      setAppliedCoupon(`${res.data.code} (-${ManagerStoreProductsFormatCurrency(res.data.discountMinor, res.data.currency, locale)})`);
+      setCouponDiscount(res.data.discountMinor);
+    } catch (err: unknown) {
+      setCouponError(err instanceof Error && err.message ? err.message : t('TEXT_COUPON_INVALID'));
+    } finally {
+      setCouponLoading(false);
     }
   };
 
   const handleRemoveCoupon = () => {
+    setAppliedCouponCode(null);
     setAppliedCoupon(null);
     setCouponDiscount(0);
     setCouponCode('');
     setCouponError('');
   };
 
-  const finalTotal = Math.max(0, orderTotal - couponDiscount);
+  const taxableSubtotal = Math.max(0, orderTotal - couponDiscount);
+  const gstMinor = taxRateBps > 0 ? Math.round((taxableSubtotal * taxRateBps) / 10000) : 0;
+  const finalTotal = taxableSubtotal + gstMinor;
   let submitButtonContent = <><Printer size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_PRINT_BILL")}</>;
   if (saving) {
     submitButtonContent = <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />;
@@ -175,11 +196,12 @@ export default function ManagerStorePointOfSalePosModal() {
        />
        <button
          type="button"
-         onClick={handleApplyCoupon}
-         disabled={!couponCode.trim()}
+         onClick={() => void handleApplyCoupon()}
+         disabled={!couponCode.trim() || couponLoading || orderTotal <= 0}
+         data-testid="manager_store-pos-apply-coupon"
          className="min-h-11 px-4 py-2 text-xs font-semibold bg-primary text-on-primary rounded-lg hover:bg-primary-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
        >
-         {t('TEXT_COUPON_APPLY')}
+         {couponLoading ? <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : t('TEXT_COUPON_APPLY')}
        </button>
      </div>
    ) : (
@@ -198,27 +220,46 @@ export default function ManagerStorePointOfSalePosModal() {
      </div>
    )}
    {couponError && (
-     <p className="text-xs text-danger-text" role="alert">{couponError}</p>
+     <p className="text-xs text-danger-text" role="alert" data-testid="manager_store-pos-coupon-error">{couponError}</p>
    )}
-   {appliedCoupon && (
-     <p className="text-xs text-warning-text bg-warning-bg border border-warning rounded-lg px-2.5 py-1.5" role="note">
-       {t('TEXT_COUPON_SERVER_PENDING')}
-     </p>
-   )}
+   <div className="pt-2">
+     <label htmlFor="manager-pos-gst-rate" className="block text-xs font-semibold text-text-secondary uppercase mb-1">
+       GST (%)
+     </label>
+     <select
+       id="manager-pos-gst-rate"
+       data-testid="manager_store-pos-gst-select"
+       value={taxRateBps}
+       onChange={(e) => setTaxRateBps(Number(e.target.value))}
+       className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+     >
+       <option value={0}>0% (No GST)</option>
+       <option value={500}>5% GST</option>
+       <option value={1200}>12% GST</option>
+       <option value={1800}>18% GST</option>
+       <option value={2800}>28% GST</option>
+     </select>
+   </div>
  </div>
 
  <div className="mt-4 pt-3 border-t border-border space-y-1.5">
+ {(couponDiscount > 0 || gstMinor > 0) && (
+   <div className="flex justify-between text-xs text-text-secondary">
+     <span>{t('TEXT_COUPON_SUBTOTAL')}</span>
+     <span>{ManagerStoreProductsFormatCurrency(orderTotal, ManagerEnvConfig.currencyCode, locale)}</span>
+   </div>
+ )}
  {couponDiscount > 0 && (
-   <>
-     <div className="flex justify-between text-xs text-text-secondary">
-       <span>{t('TEXT_COUPON_SUBTOTAL')}</span>
-       <span>{ManagerStoreProductsFormatCurrency(orderTotal, ManagerEnvConfig.currencyCode, locale)}</span>
-     </div>
-     <div className="flex justify-between text-xs text-success-text font-semibold">
-       <span>{t('TEXT_COUPON_DISCOUNT')}</span>
-       <span>-{ManagerStoreProductsFormatCurrency(couponDiscount, ManagerEnvConfig.currencyCode, locale)}</span>
-     </div>
-   </>
+   <div className="flex justify-between text-xs text-success-text font-semibold">
+     <span>{t('TEXT_COUPON_DISCOUNT')}</span>
+     <span>-{ManagerStoreProductsFormatCurrency(couponDiscount, ManagerEnvConfig.currencyCode, locale)}</span>
+   </div>
+ )}
+ {gstMinor > 0 && (
+   <div className="flex justify-between text-xs text-text-secondary font-medium">
+     <span>GST ({taxRateBps / 100}%)</span>
+     <span>+{ManagerStoreProductsFormatCurrency(gstMinor, ManagerEnvConfig.currencyCode, locale)}</span>
+   </div>
  )}
  <div className="flex justify-between mb-3">
  <span className="font-semibold text-text-primary">{t("COPY_TOTAL_1")}</span>
@@ -251,7 +292,7 @@ export default function ManagerStorePointOfSalePosModal() {
  )}
 
  <button data-testid="manager_store-manager-store-pos-modal-place-order" 
- onClick={placeOrder} 
+ onClick={() => void placeOrder({ couponCode: appliedCouponCode ?? undefined, taxRateBps })} 
  aria-busy={saving}
  disabled={saving || orderItems.length === 0 || (sendViaWhatsapp && customerPhone.length !== 10)} 
  className="min-h-11 min-w-32 w-full py-3 rounded-xl text-sm font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors bg-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" 

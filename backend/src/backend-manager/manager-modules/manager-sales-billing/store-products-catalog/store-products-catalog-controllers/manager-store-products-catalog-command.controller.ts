@@ -21,6 +21,11 @@ import {
 } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-dto/manager-store-products-catalog-write.dto';
 import { StoreProductUnauthenticatedException } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-exceptions/manager-store-products-catalog.exceptions';
 import { ManagerStoreProductsCatalogOrchestratorService } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-services/manager-store-products-catalog-orchestrator.service';
+import {
+  AdjustStoreStockDto,
+  ManagerStoreProductsStockAdjustService,
+  type StockAdjustmentResult,
+} from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-services/manager-store-products-stock-adjust.service';
 
 import type {
   StoreProductDeleteResultWire,
@@ -35,7 +40,10 @@ import type { Response } from 'express';
 @Roles(UserRole.MANAGER)
 @Controller('manager/store')
 export class ManagerStoreProductsCatalogCommandController {
-  constructor(private readonly orchestrator: ManagerStoreProductsCatalogOrchestratorService) {}
+  constructor(
+    private readonly orchestrator: ManagerStoreProductsCatalogOrchestratorService,
+    private readonly stockAdjustService: ManagerStoreProductsStockAdjustService,
+  ) {}
 
   /** Creates a new branch store product SKU. */
   @Idempotent()
@@ -78,6 +86,28 @@ export class ManagerStoreProductsCatalogCommandController {
   ): Promise<{ success: true; message: string; data: StoreProductWire; requestId: string }> {
     if (!actor) throw new StoreProductUnauthenticatedException();
     const result = await this.orchestrator.updateProduct(actor, id, dto, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
+
+  /** Adjusts SKU stock atomically (RESTOCK, DAMAGE, RETURN, ADJUSTMENT) with full audit trail. */
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Post('products/:id/adjust-stock')
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiParam({ name: 'id', description: 'Store product UUID.' })
+  @ApiOperation({ summary: 'Adjust product stock quantity atomically with audit trail' })
+  async adjustStock(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Param('id') id: string,
+    @Body() dto: AdjustStoreStockDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: StockAdjustmentResult; requestId: string }> {
+    if (!actor) throw new StoreProductUnauthenticatedException();
+    const result = await this.stockAdjustService.adjustStock(actor, id, dto, key ?? altKey);
     res.status(result.statusCode);
     if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return result.body;

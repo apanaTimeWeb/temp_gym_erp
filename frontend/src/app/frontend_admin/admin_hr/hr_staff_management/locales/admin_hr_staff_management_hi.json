@@ -366,5 +366,28 @@
     "close_modal": "संवाद बंद करें",
     "section_error_title": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
     "section_error_description": "इस अनुभाग में एक अप्रत्याशित समस्या आई। आप पेज पुनः लोड किए बिना पुनः प्रयास कर सकते हैं।"
+  },
+  "admin_hr_leaves": {
+    "title": "स्टाफ एवं ट्रेनर अवकाश अनुरोध",
+    "subtitle": "अवकाश अनुरोध स्वीकृत या अस्वीकार करें। स्वीकृत अवकाश पेरोल गणना में अपने-आप जुड़ते हैं।",
+    "filterAll": "सभी",
+    "filterPending": "लंबित",
+    "filterApproved": "स्वीकृत",
+    "filterRejected": "अस्वीकृत",
+    "colStaff": "स्टाफ",
+    "colDates": "तिथि सीमा",
+    "colDays": "दिन",
+    "colReason": "कारण",
+    "colStatus": "स्थिति",
+    "colActions": "कार्रवाई",
+    "approve": "स्वीकृत करें",
+    "reject": "अस्वीकार करें",
+    "empty": "कोई अवकाश अनुरोध नहीं मिला।",
+    "error": "अवकाश अनुरोध लोड नहीं हो सके।",
+    "retry": "पुनः प्रयास करें",
+    "confirmApproveTitle": "अवकाश अनुरोध स्वीकृत करें",
+    "confirmApproveMessage": "क्या आप {name} ({start} से {end}) का अवकाश अनुरोध स्वीकृत करना चाहते हैं?",
+    "confirmRejectTitle": "अवकाश अनुरोध अस्वीकार करें",
+    "confirmRejectMessage": "क्या आप {name} ({start} से {end}) का अवकाश अनुरोध अस्वीकार करना चाहते हैं?"
   }
 }

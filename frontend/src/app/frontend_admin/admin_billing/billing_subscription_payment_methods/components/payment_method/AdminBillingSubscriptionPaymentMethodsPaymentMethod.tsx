@@ -2,10 +2,12 @@
 // RESPONSIBILITY: Payment method management — list, set default, remove.
 // DATA FLOW: feature data/state and user input → AdminSubscriptionsManagementPaymentMethod → accessible UI/events routed to owning hooks (admin_finance/finance_subscription_payment_methods/components/payment_method/AdminSubscriptionsManagementPaymentMethod.tsx)
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { CreditCard, Star, Trash2, CheckCircle } from 'lucide-react';
+import { CreditCard, Plus, Star, Trash2, CheckCircle } from 'lucide-react';
 import { useAdminSubscriptionsLogic } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/hooks/useAdminBillingSubscriptionPaymentMethodsLogic';
+import AdminBillingSubscriptionPaymentMethodsAddModal from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/payment_method/AdminBillingSubscriptionPaymentMethodsAddModal';
 import AdminSubscriptionsPaymentMethodIcon from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/payment_method/AdminBillingSubscriptionPaymentMethodsPaymentMethodIcon';
 import AdminSubscriptionsPaymentMethodLabel from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/payment_method/AdminBillingSubscriptionPaymentMethodsPaymentMethodLabel';
 import { extractSafePaymentMethodErrorMessage } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/utils/AdminBillingSubscriptionPaymentMethodsSafeError';
@@ -21,15 +23,25 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
   const t = useTranslations();
 
   const { paymentMethods, setDefaultPaymentMethod, handleRemovePaymentMethod, paymentMethodsStatus, paymentMethodsError, retryPaymentMethods, settingDefaultPaymentMethod, removingPaymentMethod } = useAdminSubscriptionsLogic();
+  const [showAddModal, setShowAddModal] = useState(false);
   const safeQueryError = extractSafePaymentMethodErrorMessage(paymentMethodsError, '');
 
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden">
-      <div className="flex items-center justify-between p-4 border-b border-border">
+      <div className="flex items-center justify-between gap-3 p-4 border-b border-border">
         <div className="flex items-center gap-2 min-w-0">
           <CreditCard size={18} className="text-primary-text shrink-0" aria-hidden="true" strokeWidth={2} />
           <h2 className="font-semibold text-text-primary text-sm truncate">{t('subscriptions.admin_subscriptions_payment_method.text_ad68e79c90')}</h2>
         </div>
+        <button
+          type="button"
+          onClick={() => setShowAddModal(true)}
+          data-testid="admin_subscriptions-add-payment-method-btn"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+        >
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />
+          {t('admin_billing_subscription_payment_methods.addModal.trigger')}
+        </button>
       </div>
       <div className="divide-y divide-border">
         {paymentMethodsStatus === 'pending' ? (
@@ -103,6 +115,9 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
           </div>
         ))}
       </div>
+      {showAddModal && (
+        <AdminBillingSubscriptionPaymentMethodsAddModal isOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+      )}
     </div>
   );
 }

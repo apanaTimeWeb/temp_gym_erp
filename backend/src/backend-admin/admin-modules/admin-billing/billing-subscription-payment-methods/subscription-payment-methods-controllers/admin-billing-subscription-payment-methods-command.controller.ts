@@ -11,10 +11,14 @@ import { Idempotent } from '@/core/decorators/idempotent.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
-import { PaymentMethodIdDto } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-dto/admin-billing-subscription-payment-methods-write.dto';
+import {
+  AddPaymentMethodDto,
+  PaymentMethodIdDto,
+} from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-dto/admin-billing-subscription-payment-methods-write.dto';
 import { PaymentMethodsUnauthenticatedException } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-exceptions/admin-billing-subscription-payment-methods.exceptions';
 import { AdminBillingSubscriptionPaymentMethodsOrchestratorService } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-services/admin-billing-subscription-payment-methods-orchestrator.service';
 
+import type { PaymentMethodWire } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-payment-methods/subscription-payment-methods-types/admin-billing-subscription-payment-methods.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 import type { Response } from 'express';
 
@@ -27,6 +31,27 @@ export class AdminBillingSubscriptionPaymentMethodsCommandController {
   constructor(
     private readonly orchestrator: AdminBillingSubscriptionPaymentMethodsOrchestratorService,
   ) {}
+
+  @Idempotent()
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @Post('addPaymentMethod')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @ApiOperation({ summary: 'Register a PCI-safe tokenized payment method for this gym' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Payment method added.' })
+  async addPaymentMethod(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Body() dto: AddPaymentMethodDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined,
+    @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: PaymentMethodWire; requestId: string }> {
+    if (!actor) throw new PaymentMethodsUnauthenticatedException();
+    const result = await this.orchestrator.addPaymentMethod(actor, dto, key ?? altKey);
+    res.status(result.statusCode);
+    if (result.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return result.body;
+  }
 
   @Idempotent()
   @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)

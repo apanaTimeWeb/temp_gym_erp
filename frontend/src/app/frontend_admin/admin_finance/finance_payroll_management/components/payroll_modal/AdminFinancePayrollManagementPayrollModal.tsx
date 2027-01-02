@@ -4,19 +4,26 @@
 
 import { useRef } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
+import AdminFinancePayrollManagementBreakdownCard from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/payroll_modal/AdminFinancePayrollManagementBreakdownCard';
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_finance/finance_payroll_management/components/searchable_dropdown/AdminFinancePayrollManagementSearchableDropdown';
+import { ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants';
 import { useAdminFinancePayrollManagementDialogFocus } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementDialogFocus';
 import { useAdminFinancePayrollManagementPayrollModalForm } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementPayrollModalForm';
+import { AdminFinancePayrollManagementFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementFormatCurrency';
 import { resolveAdminFinancePayrollManagementValidationMessage } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementValidationMessages';
 
 export default function AdminFinancePayrollManagementPayrollModal() {
+  const locale = useLocale();
   const t = useTranslations();
   const getValidationMessage = (message: unknown) => resolveAdminFinancePayrollManagementValidationMessage(message, (key) => t(key));
 
-  const { showPayrollModal, savePayroll, saving, staff, calculationInfo, register, handleSubmit, control, errors, handleClose } =
-    useAdminFinancePayrollManagementPayrollModalForm();
+  const {
+    showPayrollModal, savePayroll, saving, staff, calculationInfo, register, handleSubmit, control, errors, handleClose,
+    applyDeductions, setApplyDeductions, ptCommissionPct, setPtCommissionPct,
+    breakdown, breakdownLoading, breakdownError, selectedStaffId, selectedMonth,
+  } = useAdminFinancePayrollManagementPayrollModalForm();
 
   const dialogRef = useRef<HTMLDivElement>(null);
   useAdminFinancePayrollManagementDialogFocus(showPayrollModal, dialogRef, () => {
@@ -74,7 +81,10 @@ export default function AdminFinancePayrollManagementPayrollModal() {
                     ariaLabel={t('hr.admin_hr_payroll_modal.text_261fa12181')}
                     ariaInvalid={Boolean(errors.staffId)}
                     ariaDescribedBy={errors.staffId ? 'admin-hr-payroll-staff-error' : undefined}
-                    options={staff.map((s) => ({ label: `${s.name} (${s.role}) - ${s.salary}`, value: String(s.id) }))}
+                    options={staff.map((s) => ({
+                      label: `${s.name} (${s.role}) - ${AdminFinancePayrollManagementFormatCurrency(s.salary, ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE, locale)}`,
+                      value: String(s.id),
+                    }))}
                     testId="admin_hr-admin_hr-payroll-modal-change"
                   />
                 )}
@@ -107,6 +117,18 @@ export default function AdminFinancePayrollManagementPayrollModal() {
               )}
             </div>
 
+            {selectedStaffId && /^\d{4}-\d{2}$/.test(selectedMonth) && (
+              <AdminFinancePayrollManagementBreakdownCard
+                breakdown={breakdown}
+                loading={breakdownLoading}
+                error={breakdownError}
+                applyDeductions={applyDeductions}
+                onToggleApply={setApplyDeductions}
+                ptCommissionPct={ptCommissionPct}
+                onChangePtCommissionPct={setPtCommissionPct}
+              />
+            )}
+
             <div className="space-y-1.5">
               <label htmlFor="admin-hr-payroll-amount" className="text-sm font-semibold text-secondary">
                 {t('hr.admin_hr_payroll_modal.text_43dc8532f7')}
@@ -127,9 +149,11 @@ export default function AdminFinancePayrollManagementPayrollModal() {
                 className="w-full px-4 py-3 border border-dashed border-border rounded-xl text-sm bg-input text-text-primary cursor-default opacity-100 min-h-11 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                 data-testid="admin_hr-admin_hr-payroll-modal-control-3"
               />
-              <p className="text-xs text-secondary mt-1.5">
-                {calculationInfo || t('hr.admin_hr_payroll_modal.auto_0b653ad05a')}
-              </p>
+              {!(applyDeductions && breakdown) && (
+                <p className="text-xs text-secondary mt-1.5">
+                  {calculationInfo || t('hr.admin_hr_payroll_modal.auto_0b653ad05a')}
+                </p>
+              )}
               {errors.amount && (
                 <p id="admin-hr-payroll-amount-error" role="alert" className="text-danger-text text-xs mt-1.5">
                   {getValidationMessage(errors.amount.message)}

@@ -3,6 +3,16 @@
 
 import type { UserRole } from '@/core/constants/auth.roles.constants';
 
+/** Authorized gym/branch context option returned by GET /api/v1/auth/me for multi-branch/gym switching. */
+export interface AuthSessionContextOption {
+  readonly gymId: string;
+  readonly gymName: string;
+  readonly branchId?: string;
+  readonly branchName?: string;
+  readonly role: UserRole;
+  readonly isPrimary: boolean;
+}
+
 /** Sanitized authenticated user returned by GET /api/v1/auth/me (matches AuthUserSchema 1:1). */
 export interface AuthSessionPublicUser {
   readonly id: string;
@@ -10,11 +20,21 @@ export interface AuthSessionPublicUser {
   readonly email: string;
   readonly role: UserRole;
   readonly tenantId?: string;
+  readonly branchId?: string;
+  readonly branchName?: string;
+  readonly availableContexts?: readonly AuthSessionContextOption[];
   readonly permissions?: readonly string[];
   readonly isGhost?: boolean;
   readonly ghostGymName?: string;
   readonly ghostGymCode?: string;
   readonly impersonationSessionId?: string;
+}
+
+/** Response payload returned by POST /api/v1/auth/switch-context. */
+export interface AuthSessionSwitchContextPayload {
+  readonly accessToken: string;
+  readonly refreshToken: string;
+  readonly user: AuthSessionPublicUser;
 }
 
 /** Active ghost-login metadata looked up strictly from MASTER_DB.platform_impersonation_sessions (F-007). */

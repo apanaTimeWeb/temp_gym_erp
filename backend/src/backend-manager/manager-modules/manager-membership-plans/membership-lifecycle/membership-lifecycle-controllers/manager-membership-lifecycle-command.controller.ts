@@ -13,10 +13,13 @@ import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
 
 import {
   ActivateMembershipDto,
+  CancelMembershipDto,
   CreateMembershipChangeRequestDto,
   DecideChangeRequestDto,
   FreezeMembershipDto,
   RenewMembershipDto,
+  TransferMembershipBranchDto,
+  UnfreezeMembershipDto,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-dto/manager-membership-lifecycle-actions.dto';
 import {
   CreateManagerPlanDto,
@@ -30,6 +33,7 @@ import {
 import { MembershipUnauthenticatedException } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-exceptions/manager-membership-lifecycle.exceptions';
 import { ManagerMembershipLifecycleOrchestratorService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-orchestrator.service';
 import { ManagerMembershipLifecyclePlansService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-plans.service';
+import { ManagerMembershipLifecycleTransitionsService } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-services/manager-membership-lifecycle-transitions.service';
 
 import type {
   ChangeRequestResultWire,
@@ -48,6 +52,7 @@ export class ManagerMembershipLifecycleCommandController {
   constructor(
     private readonly plansService: ManagerMembershipLifecyclePlansService,
     private readonly orchestrator: ManagerMembershipLifecycleOrchestratorService,
+    private readonly transitions: ManagerMembershipLifecycleTransitionsService,
   ) {}
 
   @Idempotent() @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE) @Post('change-requests')
@@ -102,6 +107,48 @@ export class ManagerMembershipLifecycleCommandController {
   ): Promise<{ success: true; message: string; data: Record<string, never>; requestId: string }> {
     if (!actor) throw new MembershipUnauthenticatedException();
     const r = await this.orchestrator.freezeMembership(actor, dto, key ?? altKey);
+    res.status(r.statusCode);
+    if (r.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return r.body;
+  }
+
+  @Idempotent() @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE) @Post('membership-unfreeze')
+  @ApiHeader({ name: 'Idempotency-Key', required: true }) @ApiOperation({ summary: 'Unfreeze member subscription and extend expiry' })
+  async unfreezeMembership(
+    @CurrentUser() actor: AuthenticatedActor | undefined, @Body() dto: UnfreezeMembershipDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined, @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: { extendedDays: number; newEndDate: string }; requestId: string }> {
+    if (!actor) throw new MembershipUnauthenticatedException();
+    const r = await this.transitions.unfreezeMembership(actor, dto, key ?? altKey);
+    res.status(r.statusCode);
+    if (r.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return r.body;
+  }
+
+  @Idempotent() @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE) @Post('membership-cancel')
+  @ApiHeader({ name: 'Idempotency-Key', required: true }) @ApiOperation({ summary: 'Cancel active, frozen, or pending member subscription' })
+  async cancelMembership(
+    @CurrentUser() actor: AuthenticatedActor | undefined, @Body() dto: CancelMembershipDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined, @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: { subscriptionId: string; status: string }; requestId: string }> {
+    if (!actor) throw new MembershipUnauthenticatedException();
+    const r = await this.transitions.cancelMembership(actor, dto, key ?? altKey);
+    res.status(r.statusCode);
+    if (r.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
+    return r.body;
+  }
+
+  @Idempotent() @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE) @Post('membership-branch-transfer')
+  @ApiHeader({ name: 'Idempotency-Key', required: true }) @ApiOperation({ summary: 'Transfer member and active subscriptions to another branch' })
+  async transferMembershipBranch(
+    @CurrentUser() actor: AuthenticatedActor | undefined, @Body() dto: TransferMembershipBranchDto,
+    @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) key: string | undefined, @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altKey: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ success: true; message: string; data: { memberId: string; targetBranchId: string; transferredSubscriptions: number }; requestId: string }> {
+    if (!actor) throw new MembershipUnauthenticatedException();
+    const r = await this.transitions.transferBranch(actor, dto, key ?? altKey);
     res.status(r.statusCode);
     if (r.replayed) res.setHeader(HTTP_HEADERS.X_CACHE, CACHE_HEADER_VALUES.IDEMPOTENCY_HIT);
     return r.body;

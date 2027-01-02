@@ -1,17 +1,19 @@
 // RESPONSIBILITY: Orchestrates idempotent credential login, lockout, timing-safe JWT issuance, session & outbox (Rules 8B, 52, 54, 83, 103).
 // FLOW: LoginCommandController -> Orchestrator -> Lockout -> IdempotencyService -> ReadRepo/Crypto -> UnitOfWork.
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
 import { AppConfigService } from '@/core/config/app-config.service';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { normalizeEmail } from '@/core/utils/sanitization.utils';
+import { verifyTotpCode } from '@/core/utils/totp.utils';
 import { computePayloadHash, generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
+import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import {
@@ -58,6 +60,7 @@ export class AuthLoginOrchestratorService {
     private readonly writeRepo: AuthLoginWriteRepository,
     private readonly cryptoService: AuthLoginCryptoService,
     private readonly lockoutService: AuthLoginLockoutService,
+    @Optional() private readonly encryption?: AesEncryptionService,
   ) {}
 
   /** Authenticates user credentials idempotently and returns compact JWT + rotating refresh token. */
@@ -86,7 +89,7 @@ export class AuthLoginOrchestratorService {
         payload: { email, credentialDigest },
       },
       async () => {
-        const { user, primary } = await this.verifyActiveUser(email, dto.password, true);
+        const { user, primary } = await this.verifyActiveUser(email, dto.password, true, dto.totpCode);
         await this.lockoutService.reset(email);
         const sessionId = generateUuidV4();
         const tokenFamilyId = generateUuidV4();
@@ -140,7 +143,7 @@ export class AuthLoginOrchestratorService {
     if (typeof sessionId !== 'string' || !(await this.readRepo.isSessionActive(sessionId))) {
       throw new AuthLoginInvalidCredentialsException();
     }
-    const { user, primary } = await this.verifyActiveUser(email, dto.password, false);
+    const { user, primary } = await this.verifyActiveUser(email, dto.password, false, dto.totpCode);
     const tokenFamilyId = generateUuidV4();
     const pair = await this.signTokenPair(user.id, primary, sessionId, tokenFamilyId);
 
@@ -170,6 +173,7 @@ export class AuthLoginOrchestratorService {
     email: string,
     password: string,
     recordFailures: boolean,
+    totpCode?: string,
   ): Promise<{ user: AuthUserCredentialRecord; primary: AuthUserMembershipProjection }> {
     const user = await this.readRepo.findCredentialsByEmail(email);
     const valid = await this.cryptoService.verifyPassword(
@@ -194,7 +198,13 @@ export class AuthLoginOrchestratorService {
       throw new AuthLoginAccountInactiveException();
     }
     if (user.mfaEnabled) {
-      throw new AuthLoginMfaRequiredException();
+      const secret =
+        user.mfaSecretEncrypted && this.encryption
+          ? this.encryption.decrypt(user.mfaSecretEncrypted)
+          : null;
+      if (!secret || !verifyTotpCode(secret, totpCode)) {
+        throw new AuthLoginMfaRequiredException();
+      }
     }
     return { user, primary };
   }

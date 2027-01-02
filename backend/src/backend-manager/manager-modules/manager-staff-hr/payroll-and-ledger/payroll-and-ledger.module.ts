@@ -8,6 +8,7 @@ import { ManagerPayrollAndLedgerQueryController } from '@/backend-manager/manage
 import { ManagerPayrollAndLedgerLedgerWriteRepository } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-repositories/manager-payroll-and-ledger-ledger-write.repository';
 import { ManagerPayrollAndLedgerPayrollWriteRepository } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-repositories/manager-payroll-and-ledger-payroll-write.repository';
 import { ManagerPayrollAndLedgerReadRepository } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-repositories/manager-payroll-and-ledger-read.repository';
+import { ManagerPayrollAndLedgerCalculationService } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-services/manager-payroll-and-ledger-calculation.service';
 import { ManagerPayrollAndLedgerOrchestratorService } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-services/manager-payroll-and-ledger-orchestrator.service';
 import { ManagerPayrollAndLedgerQueryService } from '@/backend-manager/manager-modules/manager-staff-hr/payroll-and-ledger/payroll-and-ledger-services/manager-payroll-and-ledger-query.service';
 
@@ -22,6 +23,7 @@ import { ManagerPayrollAndLedgerQueryService } from '@/backend-manager/manager-m
     ManagerPayrollAndLedgerPayrollWriteRepository,
     ManagerPayrollAndLedgerLedgerWriteRepository,
     ManagerPayrollAndLedgerQueryService,
+    ManagerPayrollAndLedgerCalculationService,
     ManagerPayrollAndLedgerOrchestratorService,
   ],
 })

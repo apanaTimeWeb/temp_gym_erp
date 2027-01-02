@@ -14,7 +14,7 @@ import type { EntityManager } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 export interface StaffInsertValues {
-  gymId: string; branchId: string; employeeCode: string; fullName: string; email: string; phone: string;
+  gymId: string; branchId: string; userId?: string | null; employeeCode: string; fullName: string; email: string; phone: string;
   roleCode: string; gender: string; address: string | null; department: string | null;
   salaryMinor: number; currency: string; salaryType: string; paymentCycle: string | null;
   status: string; joinedDate: string | null; aadhaarEnc: string | null; panEnc: string | null;
@@ -40,16 +40,16 @@ export class ManagerStaffDirectoryWriteRepository {
   async insertStaffWithBranchLink(manager: EntityManager, v: StaffInsertValues): Promise<string> {
     const raw: unknown = await manager.query(
       `INSERT INTO "staff" (
-         "gym_id", "primary_branch_id", "employee_code", "full_name", "email", "phone", "role_code",
+         "gym_id", "primary_branch_id", "user_id", "employee_code", "full_name", "email", "phone", "role_code",
          "gender", "address", "department", "salary_minor", "currency", "salary_type", "payment_cycle",
          "status", "joined_date", "aadhaar_encrypted", "pan_encrypted", "bank_account_encrypted", "upi_id_encrypted",
          "bank_name", "ifsc_code", "emergency_contact_name", "emergency_contact_phone", "certifications"
        ) VALUES (
-         $1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11::int, $12, $13, $14,
-         $15::staff_status_enum, $16::date, $17, $18, $19, $20, $21, $22, $23, $24, $25::jsonb
+         $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, $9, $10, $11, $12::int, $13, $14, $15,
+         $16::staff_status_enum, $17::date, $18, $19, $20, $21, $22, $23, $24, $25, $26::jsonb
        ) RETURNING "id"`,
       [
-        v.gymId, v.branchId, v.employeeCode, v.fullName, v.email, v.phone, v.roleCode,
+        v.gymId, v.branchId, v.userId ?? null, v.employeeCode, v.fullName, v.email, v.phone, v.roleCode,
         v.gender, v.address, v.department, v.salaryMinor, v.currency, v.salaryType, v.paymentCycle,
         v.status, v.joinedDate, v.aadhaarEnc, v.panEnc, v.bankAccountEnc, v.upiIdEnc,
         v.bankName, v.ifscCode, v.emergencyName, v.emergencyPhone, JSON.stringify(v.certifications),
@@ -74,6 +74,7 @@ export class ManagerStaffDirectoryWriteRepository {
       bank_account_encrypted: '"bank_account_encrypted"', upi_id_encrypted: '"upi_id_encrypted"',
       bank_name: '"bank_name"', ifsc_code: '"ifsc_code"', emergency_contact_name: '"emergency_contact_name"',
       emergency_contact_phone: '"emergency_contact_phone"', certifications: '"certifications"::jsonb',
+      user_id: '"user_id"::uuid',
     };
     const sets: string[] = [];
     const params: unknown[] = [gymId, branchId, id];

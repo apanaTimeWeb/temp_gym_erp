@@ -9,6 +9,7 @@ export const PAYROLL_EVENTS = {
   CREATED: EVENT_REGISTRY.ADMIN.PAYROLL_RECORD_CREATED,
   UPDATED: EVENT_REGISTRY.ADMIN.PAYROLL_RECORD_UPDATED,
   PAID: EVENT_REGISTRY.ADMIN.PAYROLL_RECORD_PAID,
+  REVERSED: EVENT_REGISTRY.ADMIN.PAYROLL_RECORD_REVERSED,
 } as const;
 
 export enum PayrollStatusFilter {
@@ -63,6 +64,7 @@ export const PAYROLL_ERROR_CODES = {
   EMPTY_UPDATE: 'PAYROLL.PAYLOAD.EMPTY_UPDATE',
   STAFF_MISMATCH: 'PAYROLL.STAFF.IMMUTABLE',
   REVERSAL_REQUIRED: 'PAYROLL.PAYMENT.REVERSAL_REQUIRED',
+  INVALID_REVERSAL: 'PAYROLL.REVERSAL.INVALID',
   STAFF_NOT_FOUND: 'PAYROLL.STAFF.NOT_FOUND',
   BRANCH_NOT_FOUND: 'PAYROLL.BRANCH.NOT_FOUND',
   RECORD_NOT_FOUND: 'PAYROLL.RECORD.NOT_FOUND',
@@ -75,6 +77,7 @@ export const PAYROLL_MESSAGES = {
   LIST_LOADED: 'Payrolls loaded successfully.',
   CREATED: 'Payroll created successfully.',
   UPDATED: 'Payroll updated successfully.',
+  REVERSED: 'Payroll payment reversed successfully.',
   ERR_UNAUTHENTICATED: 'Authentication required to manage payrolls.',
   ERR_INVALID_ID: 'Identifier must be a valid UUID.',
   ERR_INVALID_MONTH: 'Month must follow YYYY-MM format.',
@@ -83,6 +86,7 @@ export const PAYROLL_MESSAGES = {
   ERR_EMPTY_UPDATE: 'At least one field must be provided to update a payroll record.',
   ERR_STAFF_MISMATCH: 'Staff member on an existing payroll cannot be changed.',
   ERR_REVERSAL_REQUIRED: 'Paid amount cannot be decreased directly; post a compensating reversal.',
+  ERR_INVALID_REVERSAL: 'Reversal amount must be greater than zero and cannot exceed the paid amount.',
   ERR_STAFF_NOT_FOUND: 'Active staff member was not found for this gym.',
   ERR_BRANCH_NOT_FOUND: 'Branch was not found for this gym.',
   ERR_RECORD_NOT_FOUND: 'Payroll record was not found for this gym.',

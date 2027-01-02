@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Regression test proving FE<->BE parity for finance_payments (FCR-046/047, numeric/string *Minor, nullable strings, enum badges, sticky z-index).
 import { describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import AdminFinanceOverviewPaymentsTable from '@/app/frontend_admin/admin_finance/finance_payments/components/payments_table/AdminFinancePaymentsPaymentsTable';
 import { paymentSchema } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchemas';
@@ -81,7 +82,12 @@ describe('finance_payments FE/BE parity & sticky z-index', () => {
   });
 
   it('maps uppercase BE methods/statuses, formats explicit currency anti-100x, and keeps corner th z-10 / body td without z-10', () => {
-    const { container } = render(<AdminFinanceOverviewPaymentsTable />);
+    const queryClient = new QueryClient();
+    const { container } = render(
+      <QueryClientProvider client={queryClient}>
+        <AdminFinanceOverviewPaymentsTable />
+      </QueryClientProvider>,
+    );
 
     const cornerTh = container.querySelector('thead th');
     expect(cornerTh?.className).toContain('z-10');
@@ -101,7 +107,7 @@ describe('finance_payments FE/BE parity & sticky z-index', () => {
     expect(statusBadges[0]?.className).toContain('bg-danger-bg');
     expect(statusBadges[1]?.className).toContain('bg-success-bg');
 
-    expect(within(bodyRows[0] as HTMLElement).getByText('—')).toBeTruthy();
+    expect(within(bodyRows[0]!.querySelectorAll('td')[2] as HTMLElement).getByText('—')).toBeTruthy();
     expect(bodyRows[1]?.textContent).toContain('₹5,900.00');
   });
 });

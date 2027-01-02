@@ -8,6 +8,6 @@ export const adminHrBranchReferenceMockHandlers = [
   http.get(`*${ADMIN_HR_STAFF_MANAGEMENT_API.branchReference}`, ({ request }) => {
     const url = new URL(request.url);
     if (url.searchParams.get('consumer') !== 'hr') return;
-    return HttpResponse.json({ success: true, message: 'Success', data: { items: MOCK_HR_BRANCH_REFERENCES }, requestId: globalThis.crypto.randomUUID() });
+    return HttpResponse.json({ success: true, message: 'Success', data: MOCK_HR_BRANCH_REFERENCES, requestId: globalThis.crypto.randomUUID() });
   }),
 ];

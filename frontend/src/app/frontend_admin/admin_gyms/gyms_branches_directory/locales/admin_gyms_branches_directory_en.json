@@ -188,5 +188,26 @@
     "notFoundTitle": "Page Not Found",
     "notFoundDescription": "The requested branches page could not be found.",
     "returnToDashboard": "Return to Dashboard"
+  },
+  "admin_gyms_equipment": {
+    "title": "Equipment Inventory",
+    "subtitle": "Track gym machines and equipment assets across all branches.",
+    "colBranch": "Branch",
+    "colName": "Equipment Name",
+    "colCode": "Asset Code",
+    "colQty": "Qty",
+    "colStatus": "Status",
+    "colActions": "Actions",
+    "selectBranch": "Select branch…",
+    "namePlaceholder": "e.g. Treadmill Pro X1",
+    "add": "Add",
+    "delete": "Delete",
+    "empty": "No equipment assets added yet.",
+    "error": "Unable to load equipment inventory.",
+    "retry": "Retry",
+    "validationBranch": "Please select a branch.",
+    "validationName": "Equipment name must be at least 2 characters.",
+    "confirmDeleteTitle": "Delete Equipment Asset",
+    "confirmDeleteMessage": "Remove {name} from branch inventory?"
   }
 }

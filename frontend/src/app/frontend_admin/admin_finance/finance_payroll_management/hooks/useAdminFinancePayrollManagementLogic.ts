@@ -88,6 +88,6 @@ export function useAdminFinancePayrollManagementLogic(uiInputs: AdminFinancePayr
     payrollStatus: payrollQuery.status, payrollError: payrollQuery.error ? safeRequestFailure : '',
     summaryStatus: summaryQuery.status, summaryError: summaryQuery.error ? safeRequestFailure : '',
     retryStaff: staffQuery.refetch, retryPayroll: payrollQuery.refetch, retrySummary: summaryQuery.refetch,
-    saving: mutations.isPending, loadAll, savePayroll: mutations.savePayroll, markPayrollPaid: mutations.markPayrollPaid,
+    saving: mutations.isPending, loadAll, savePayroll: mutations.savePayroll, markPayrollPaid: mutations.markPayrollPaid, reversePayroll: mutations.reversePayroll,
   };
 }

@@ -9,5 +9,10 @@ export const SUPERADMIN_BILLING_PLANS_MANAGEMENT_API = {
   BY_ID: (planId: string) => `/api/v1/superadmin/saas-billing/plans/${encodeURIComponent(planId)}`,
   ARCHIVE: (planId: string) => `/api/v1/superadmin/saas-billing/plans/${encodeURIComponent(planId)}/archive`,
   BUSINESS_CONTROLS: { BACKEND_API: { BASE: '/api/v1/superadmin/saas-billing/plans/business-controls' } },
+  UPGRADE_REQUESTS: '/api/v1/superadmin/saas-billing/plans/upgrade-requests',
+  APPROVE_UPGRADE_REQUEST: (requestId: string) =>
+    `/api/v1/superadmin/saas-billing/plans/upgrade-requests/${encodeURIComponent(requestId)}/approve`,
+  REJECT_UPGRADE_REQUEST: (requestId: string) =>
+    `/api/v1/superadmin/saas-billing/plans/upgrade-requests/${encodeURIComponent(requestId)}/reject`,
 } as const;
 

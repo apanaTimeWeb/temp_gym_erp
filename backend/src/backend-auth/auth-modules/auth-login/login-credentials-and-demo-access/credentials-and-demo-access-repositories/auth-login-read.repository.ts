@@ -39,6 +39,7 @@ export class AuthLoginReadRepository {
       passwordHash: user.passwordHash,
       fullName: user.fullName,
       mfaEnabled: Boolean(user.mfaEnabled),
+      mfaSecretEncrypted: user.mfaSecretEncrypted ?? null,
       isActive: user.isActive,
       memberships: memberships.map((m) => ({
         membershipId: m.id,

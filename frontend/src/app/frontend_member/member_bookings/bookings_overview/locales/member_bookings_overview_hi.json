@@ -1,0 +1,41 @@
+{
+  "MEMBER_BOOKINGS_OVERVIEW": {
+    "TITLE": "प्लान और पर्सनल ट्रेनिंग",
+    "SECTIONS": {
+      "WORKOUT_PLANS": "असाइन किए गए वर्कआउट प्लान",
+      "DIET_PLANS": "असाइन किए गए डाइट प्लान",
+      "PT_AND_SESSIONS": "PT पैकेज और सत्र"
+    },
+    "EMPTY": {
+      "WORKOUT_PLANS": "अभी कोई वर्कआउट प्लान असाइन नहीं है।",
+      "DIET_PLANS": "अभी कोई डाइट प्लान असाइन नहीं है।",
+      "PT_AND_SESSIONS": "अभी कोई पर्सनल ट्रेनिंग सत्र बुक नहीं है।"
+    },
+    "FALLBACK": {
+      "GENERAL_FITNESS": "सामान्य फिटनेस",
+      "ALL_LEVELS": "सभी",
+      "BALANCED": "संतुलित",
+      "CUSTOM": "कस्टम"
+    },
+    "SINCE": "{date} से",
+    "KCAL": "{value} kcal",
+    "TRAINER": "ट्रेनर: {name}",
+    "SESSIONS_PROGRESS": "{completed}/{total} पूर्ण ({remaining} शेष)",
+    "SESSION_MINUTES": "{minutes} मिनट",
+    "ACTIONS": {
+      "RETRY": "पुनः प्रयास करें"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "अभी बुकिंग और प्लान लोड नहीं हो सके।",
+      "NETWORK": "नेटवर्क त्रुटि। अपना कनेक्शन जांचें और पुनः प्रयास करें।"
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "बुकिंग अनुपलब्ध है",
+      "DESCRIPTION": "आपके प्लान और सत्र लोड नहीं हो सके। कृपया पुनः प्रयास करें।"
+    },
+    "NOT_FOUND": {
+      "TITLE": "बुकिंग पृष्ठ नहीं मिला",
+      "DESCRIPTION": "अनुरोधित बुकिंग पृष्ठ नहीं मिल सका।"
+    }
+  }
+}

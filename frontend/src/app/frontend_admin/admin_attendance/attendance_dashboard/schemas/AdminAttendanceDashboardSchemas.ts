@@ -88,7 +88,7 @@ export const staffAttendanceRoleSchema = z.enum([
 
 export const staffAttendanceShiftSchema = z.enum(['MORNING', 'EVENING', 'GENERAL']);
 
-export const staffAttendanceFormStatusSchema = z.enum(['PRESENT', 'LATE', 'ON_LEAVE']);
+export const staffAttendanceFormStatusSchema = z.enum(['PRESENT', 'LATE', 'ON_LEAVE', 'HALF_DAY']);
 export const staffAttendanceStatusSchema = staffAttendanceFormStatusSchema;
 
 export const staffAttendanceRecordSchema = z.object({

@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Atomic orchestrator for member subscription activate, renew, and freeze workflows (Rules 8, 41, 71, 103, 109).
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(TX + FOR UPDATE + outbox + audit).
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+
+import { formatDateInTimezone } from '@/core/utils/date-timezone.utils';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
@@ -16,8 +19,8 @@ import {
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-constants/manager-membership-lifecycle.constants';
 import {
   addCalendarDays,
+  computeMembershipChargeMinor,
   isValidMembershipCivilDate,
-  resolveAuthoritativePlanPriceMinor,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-domain/manager-membership-lifecycle.domain';
 import {
   MembershipInvalidDateRangeException,
@@ -41,6 +44,24 @@ import type {
   RenewMembershipDto,
 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-dto/manager-membership-lifecycle-actions.dto';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { EntityManager } from 'typeorm';
+
+interface LockedCouponRow {
+  id: string;
+  code: string;
+  discount_type: 'FLAT' | 'PERCENT';
+  discount_value_minor: number | string;
+  discount_percent: number | string;
+  min_order_amount_minor: number | string;
+  max_discount_minor: number | string;
+  currency: string;
+  assigned_branch_ids: unknown;
+  valid_from_date: string;
+  valid_until_date: string;
+  max_uses: number | string | null;
+  used_count: number | string;
+  status: string;
+}
 
 type ApiBody<T> = { success: true; message: string; data: T; requestId: string };
 
@@ -58,8 +79,61 @@ export class ManagerMembershipLifecycleOrchestratorService {
     private readonly subsRepo: ManagerMembershipSubscriptionsRepository,
   ) {}
 
+  private async redeemCouponForMembership(
+    manager: EntityManager,
+    input: { gymId: string; branchId: string; memberId: string; code: string; subtotalMinor: number; currency: string },
+  ): Promise<{ couponId: string; code: string; discountMinor: number }> {
+    const code = input.code.trim().toUpperCase();
+    const row = extractReturningRows<LockedCouponRow>(
+      await manager.query(
+        `SELECT "id", "code", "discount_type", "discount_value_minor", "discount_percent",
+                "min_order_amount_minor", "max_discount_minor", "currency", "assigned_branch_ids",
+                "valid_from_date"::text, "valid_until_date"::text, "max_uses", "used_count", "status"
+         FROM "coupons"
+         WHERE "gym_id" = $1::uuid AND UPPER("code") = $2 AND "deleted_at" IS NULL
+         LIMIT 1 FOR UPDATE`,
+        [input.gymId, code],
+      ),
+    )[0];
+    if (!row || row.status !== 'ACTIVE') {
+      throw new BadRequestException({ message: 'Coupon code is invalid or inactive.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.INVALID', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    const assigned = Array.isArray(row.assigned_branch_ids) ? row.assigned_branch_ids : ['all'];
+    if (!assigned.includes('all') && !assigned.includes(input.branchId)) {
+      throw new BadRequestException({ message: 'Coupon is not valid for this branch.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.BRANCH_NOT_ALLOWED', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    const today = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+    if (today < row.valid_from_date || today > row.valid_until_date) {
+      throw new BadRequestException({ message: 'Coupon is outside its valid date range.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.EXPIRED', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    if (row.max_uses !== null && Number(row.used_count) >= Number(row.max_uses)) {
+      throw new BadRequestException({ message: 'Coupon usage limit has been reached.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.LIMIT_REACHED', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    if (input.subtotalMinor < Number(row.min_order_amount_minor ?? 0)) {
+      throw new BadRequestException({ message: 'Plan amount does not meet minimum requirement for this coupon.', error: 'VALIDATION_ERROR', errorCode: 'MEMBERSHIP.COUPON.MIN_AMOUNT_NOT_MET', statusCode: HttpStatus.BAD_REQUEST });
+    }
+    let discountMinor = row.discount_type === 'PERCENT'
+      ? Math.round((input.subtotalMinor * Number(row.discount_percent ?? 0)) / 100)
+      : Number(row.discount_value_minor ?? 0);
+    if (row.discount_type === 'PERCENT' && Number(row.max_discount_minor ?? 0) > 0) {
+      discountMinor = Math.min(discountMinor, Number(row.max_discount_minor));
+    }
+    discountMinor = Math.max(0, Math.min(discountMinor, input.subtotalMinor));
+    await manager.query(
+      `UPDATE "coupons" SET "used_count" = "used_count" + 1, "updated_at" = now() WHERE "id" = $1::uuid AND "gym_id" = $2::uuid`,
+      [row.id, input.gymId],
+    );
+    await manager.query(
+      `INSERT INTO "coupon_redemptions" ("gym_id", "branch_id", "coupon_id", "member_id", "payment_id", "discount_minor", "currency")
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, NULL, $5::integer, $6)`,
+      [input.gymId, input.branchId, row.id, input.memberId, discountMinor, input.currency],
+    );
+    return { couponId: row.id, code: row.code, discountMinor };
+  }
+
   private rethrowKnownOrFail(error: unknown, op: string, gymId: string, requestId: string): never {
     if (
+      error instanceof BadRequestException ||
       error instanceof MembershipInvalidDateRangeException ||
       error instanceof MembershipMemberNotFoundException ||
       error instanceof MembershipMemberBlacklistedException ||
@@ -101,8 +175,19 @@ export class ManagerMembershipLifecycleOrchestratorService {
 
             const plan = await this.plansRepo.findPlanById(gymId, branchId, dto.planId, session.manager);
             if (!plan || !plan.is_active) throw new MembershipPlanNotFoundException();
-            const totalMinor = resolveAuthoritativePlanPriceMinor(plan);
-            if (totalMinor <= 0) throw new MembershipPlanPriceMissingException();
+            const charge = computeMembershipChargeMinor(plan, true);
+            if (charge.baseMinor <= 0) throw new MembershipPlanPriceMissingException();
+            const preDiscountSubtotal = charge.baseMinor + charge.joiningFeeMinor;
+            const coupon = dto.couponCode
+              ? await this.redeemCouponForMembership(session.manager, {
+                  gymId, branchId, memberId: dto.memberId, code: dto.couponCode,
+                  subtotalMinor: preDiscountSubtotal, currency: plan.currency,
+                })
+              : null;
+            const discountMinor = coupon?.discountMinor ?? 0;
+            const taxableMinor = Math.max(0, preDiscountSubtotal - discountMinor);
+            const gstMinor = Math.round((taxableMinor * charge.taxRateBps) / 10_000);
+            const totalMinor = taxableMinor + gstMinor;
 
             const latest = await this.subsRepo.lockLatestSubscriptionForMember(session.manager, gymId, branchId, dto.memberId);
             if (latest && latest.status === MemberSubscriptionStatus.ACTIVE && latest.endDate >= dto.startDate) {
@@ -111,7 +196,7 @@ export class ManagerMembershipLifecycleOrchestratorService {
 
             const endDate = addCalendarDays(dto.startDate, plan.duration_days || MEMBERSHIP_LIMITS.DEFAULT_DURATION_DAYS);
             const subId = await this.subsRepo.insertSubscription(session.manager, {
-              gymId, branchId, memberId: dto.memberId, planId: plan.id, couponId: null,
+              gymId, branchId, memberId: dto.memberId, planId: plan.id, couponId: coupon?.couponId ?? null,
               totalMinor, paidMinor: 0, dueMinor: totalMinor, currency: plan.currency,
               startDate: dto.startDate, endDate, freezeFrom: null, freezeUntil: null,
               actorId: actor.userId, status: MemberSubscriptionStatus.ACTIVE,
@@ -122,8 +207,19 @@ export class ManagerMembershipLifecycleOrchestratorService {
               entityType: MEMBERSHIP_AUDIT_ENTITIES.SUBSCRIPTION, gymId, branchId, aggregateId: subId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
               oldValue: { memberStatus: member.status },
-              newValue: { status: MemberSubscriptionStatus.ACTIVE, planId: plan.id, totalMinor, endDate },
-              eventPayload: { subscriptionId: subId, memberId: dto.memberId, planId: plan.id, totalMinor, currency: plan.currency, endDate },
+              newValue: {
+                status: MemberSubscriptionStatus.ACTIVE, planId: plan.id,
+                baseMinor: charge.baseMinor, joiningFeeMinor: charge.joiningFeeMinor,
+                couponCode: coupon?.code ?? null, discountMinor,
+                gstMinor, taxRateBps: charge.taxRateBps, totalMinor, endDate,
+              },
+              eventPayload: {
+                subscriptionId: subId, memberId: dto.memberId, planId: plan.id,
+                baseMinor: charge.baseMinor, joiningFeeMinor: charge.joiningFeeMinor,
+                couponCode: coupon?.code ?? null, discountMinor,
+                gstMinor, taxRateBps: charge.taxRateBps, totalMinor,
+                currency: plan.currency, endDate,
+              },
             });
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: MEMBERSHIP_MESSAGES.ACTIVATED, data: {}, requestId } };
@@ -159,38 +255,60 @@ export class ManagerMembershipLifecycleOrchestratorService {
 
             const plan = await this.plansRepo.findPlanById(gymId, branchId, dto.planId, session.manager);
             if (!plan || !plan.is_active) throw new MembershipPlanNotFoundException();
-            const baseMinor = resolveAuthoritativePlanPriceMinor(plan);
-            if (baseMinor <= 0) throw new MembershipPlanPriceMissingException();
+            const charge = computeMembershipChargeMinor(plan, false);
+            if (charge.baseMinor <= 0) throw new MembershipPlanPriceMissingException();
+            const coupon = dto.couponCode
+              ? await this.redeemCouponForMembership(session.manager, {
+                  gymId, branchId, memberId: dto.memberId, code: dto.couponCode,
+                  subtotalMinor: charge.baseMinor, currency: plan.currency,
+                })
+              : null;
+            const discountMinor = coupon?.discountMinor ?? 0;
+            const taxableMinor = Math.max(0, charge.baseMinor - discountMinor);
+            const gstMinor = Math.round((taxableMinor * charge.taxRateBps) / 10_000);
+            const renewalMinor = taxableMinor + gstMinor;
 
             const latest = await this.subsRepo.lockLatestSubscriptionForMember(session.manager, gymId, branchId, dto.memberId);
-            const startDate = latest ? latest.endDate : dto.newExpiryDate;
+            const todayCivil = formatDateInTimezone(new Date(), 'Asia/Kolkata');
+            // Preserve remaining paid days on early renewal; start today if expired or first renewal.
+            const startDate = latest && latest.endDate >= todayCivil ? latest.endDate : todayCivil;
             if (dto.newExpiryDate < startDate) {
-              throw new MembershipInvalidDateRangeException('newExpiryDate must be on or after the current expiry date.');
+              throw new MembershipInvalidDateRangeException('newExpiryDate must be on or after the renewal start date.');
             }
             const priorDueMinor = latest ? Math.max(0, Math.trunc(Number(latest.dueMinor))) : 0;
-            const totalMinor = baseMinor + priorDueMinor;
+            const totalMinor = renewalMinor + priorDueMinor;
 
             if (latest && (latest.status === MemberSubscriptionStatus.ACTIVE || latest.status === MemberSubscriptionStatus.FROZEN || priorDueMinor > 0)) {
               await this.subsRepo.supersedeSubscriptionOnRenew(session.manager, gymId, branchId, latest.id, dto.memberId, totalMinor);
             }
             const subId = await this.subsRepo.insertSubscription(session.manager, {
-              gymId, branchId, memberId: dto.memberId, planId: plan.id, couponId: null,
+              gymId, branchId, memberId: dto.memberId, planId: plan.id, couponId: coupon?.couponId ?? null,
               totalMinor, paidMinor: 0, dueMinor: totalMinor, currency: plan.currency,
               startDate, endDate: dto.newExpiryDate, freezeFrom: null, freezeUntil: null,
               actorId: actor.userId, status: MemberSubscriptionStatus.ACTIVE,
             });
             if (!latest) {
-              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', baseMinor);
+              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', renewalMinor);
             } else if (latest.status !== MemberSubscriptionStatus.ACTIVE && latest.status !== MemberSubscriptionStatus.FROZEN && priorDueMinor === 0) {
-              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', baseMinor);
+              await this.subsRepo.updateMemberStatus(session.manager, gymId, branchId, dto.memberId, 'ACTIVE', renewalMinor);
             }
             await this.subsRepo.recordEventAndAudit(session.manager, {
               eventName: MANAGER_MEMBERSHIP_LIFECYCLE_EVENTS.SUBSCRIPTION_RENEWED,
               entityType: MEMBERSHIP_AUDIT_ENTITIES.SUBSCRIPTION, gymId, branchId, aggregateId: subId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
               oldValue: latest ? { previousEndDate: latest.endDate, priorDueMinor } : null,
-              newValue: { status: MemberSubscriptionStatus.ACTIVE, endDate: dto.newExpiryDate, totalMinor },
-              eventPayload: { subscriptionId: subId, memberId: dto.memberId, planId: plan.id, priorDueMinor, totalMinor, currency: plan.currency },
+              newValue: {
+                status: MemberSubscriptionStatus.ACTIVE, startDate, endDate: dto.newExpiryDate,
+                baseMinor: charge.baseMinor, couponCode: coupon?.code ?? null, discountMinor,
+                gstMinor, taxRateBps: charge.taxRateBps,
+                priorDueMinor, totalMinor,
+              },
+              eventPayload: {
+                subscriptionId: subId, memberId: dto.memberId, planId: plan.id, startDate,
+                baseMinor: charge.baseMinor, couponCode: coupon?.code ?? null, discountMinor,
+                gstMinor, taxRateBps: charge.taxRateBps,
+                priorDueMinor, totalMinor, currency: plan.currency,
+              },
             });
           });
           return { statusCode: HttpStatus.OK, body: { success: true, message: MEMBERSHIP_MESSAGES.RENEWED, data: {}, requestId } };

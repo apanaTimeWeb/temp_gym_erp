@@ -125,6 +125,70 @@ export class SuperadminGymsWriteRepository {
     return Number(result?.rowCount ?? 0);
   }
 
+  /** Creates initial platform_saas_subscriptions (and ISSUED invoice for paid starts) atomically on gym onboarding. */
+  async provisionOnboardingSubscriptionAndInvoice(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      planIdentifier: string;
+      isTrial: boolean;
+      trialEndsAt: Date | null;
+      billingCycle: 'MONTHLY' | 'ANNUAL';
+    },
+  ): Promise<{ subscriptionId: string | null; invoiceId: string | null; invoiceNumber: string | null; planName: string | null }> {
+    const planRaw: unknown = await manager.query(
+      `SELECT "id", "name", "price_minor", "price_annual_minor", "currency", "billing_cycle"
+       FROM "platform_saas_plans"
+       WHERE "deleted_at" IS NULL AND "is_active" = true
+         AND ("id"::text = $1 OR UPPER("code") = UPPER($1) OR UPPER("name") = UPPER($1))
+       LIMIT 1`,
+      [input.planIdentifier.trim()],
+    );
+    const plan = extractReturningRows<{
+      id: string; name: string; price_minor: string | number; price_annual_minor: string | number; currency: string; billing_cycle: 'MONTHLY' | 'ANNUAL';
+    }>(planRaw)[0];
+    if (!plan) {
+      return { subscriptionId: null, invoiceId: null, invoiceNumber: null, planName: null };
+    }
+
+    const now = new Date();
+    const isAnnual = input.billingCycle === 'ANNUAL' || plan.billing_cycle === 'ANNUAL';
+    const planPriceMinor = Number(
+      isAnnual && Number(plan.price_annual_minor) > 0 ? plan.price_annual_minor : plan.price_minor,
+    );
+    const amountMinor = input.isTrial ? 0 : planPriceMinor;
+    const expiresAt = input.isTrial
+      ? (input.trialEndsAt ?? new Date(now.getTime() + 14 * 86_400_000))
+      : new Date(now.getTime() + (isAnnual ? 365 : 30) * 86_400_000);
+    const status = input.isTrial ? 'TRIAL' : 'ACTIVE';
+    const currency = plan.currency || 'INR';
+
+    const subscriptionId = generateUuidV4();
+    await manager.query(
+      `INSERT INTO "platform_saas_subscriptions"
+         ("id", "gym_id", "plan_id", "status", "auto_renew", "starts_at", "expires_at", "amount_minor", "currency")
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::plat_saas_sub_status_enum, true, $5, $6, $7::integer, $8)`,
+      [subscriptionId, input.gymId, plan.id, status, now, expiresAt, amountMinor, currency],
+    );
+
+    let invoiceId: string | null = null;
+    let invoiceNumber: string | null = null;
+    if (!input.isTrial && amountMinor > 0) {
+      invoiceId = generateUuidV4();
+      invoiceNumber = `SAAS-ONB-${generateUuidV4().slice(0, 8).toUpperCase()}`;
+      const dueAt = new Date(now.getTime() + 7 * 86_400_000);
+      await manager.query(
+        `INSERT INTO "platform_saas_invoices"
+           ("id", "gym_id", "subscription_id", "invoice_number", "subtotal_minor", "discount_minor", "tax_minor", "total_minor",
+            "currency", "status", "invoice_type", "plan_name", "notes", "issued_at", "due_at")
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::bigint, 0, 0, $5::bigint,
+                 $6, 'ISSUED'::plat_saas_inv_status_enum, 'RECURRING'::plat_saas_inv_type_enum, $7, $8, $9, $10)`,
+        [invoiceId, input.gymId, subscriptionId, invoiceNumber, amountMinor, currency, plan.name, 'Initial onboarding invoice', now, dueAt],
+      );
+    }
+    return { subscriptionId, invoiceId, invoiceNumber, planName: plan.name };
+  }
+
   /** Resets the active owner ADMIN user password and revokes active device sessions/refresh tokens atomically. */
   async resetOwnerAdminPassword(
     manager: EntityManager,

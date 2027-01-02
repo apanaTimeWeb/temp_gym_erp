@@ -19,7 +19,7 @@ export function useAdminHrBranchReference() {
   );
   return useQuery({
     queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),
-    queryFn: async () => (await AdminHrBranchReferenceApi.fetchHrBranchReferences()).data?.items ?? [],
+    queryFn: async () => (await AdminHrBranchReferenceApi.fetchHrBranchReferences()).data ?? [],
     staleTime: 300000,
     placeholderData: (previousData, previousQuery) =>
       isSameHrStaffTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,

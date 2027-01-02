@@ -48,7 +48,9 @@ export const EXPENSES_LIMITS = {
 
 export const EXPENSES_CACHE_CONFIG = {
   NAMESPACE: 'admin-finance-expenses',
+  SUMMARY_NAMESPACE: 'admin_finance_summary',
   TTL_SECONDS: 45,
+  VERSION_TTL_SECONDS: 86_400,
 } as const;
 
 export const EXPENSES_PATTERNS = {

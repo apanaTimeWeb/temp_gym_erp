@@ -7,7 +7,7 @@ export interface AuthDemoUser {
   id: string;
   name: string;
   email: string;
-  role: 'SUPERADMIN' | 'ADMIN' | 'MANAGER' | 'TRAINER';
+  role: 'SUPERADMIN' | 'ADMIN' | 'MANAGER' | 'TRAINER' | 'MEMBER';
   tenantId: string;
 }
 
@@ -44,6 +44,13 @@ const DEMO_USERS: Record<AuthDemoUser['role'], AuthDemoUser> = {
     name: 'Demo Trainer',
     email: 'trainer@gymsmart.com',
     role: 'TRAINER',
+    tenantId: 'tenant-demo',
+  },
+  MEMBER: {
+    id: 'mock-member',
+    name: 'Demo Member',
+    email: 'member@gymsmart.com',
+    role: 'MEMBER',
     tenantId: 'tenant-demo',
   },
 };

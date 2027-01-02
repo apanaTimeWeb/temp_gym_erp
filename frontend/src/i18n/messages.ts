@@ -1,6 +1,14 @@
 import { mergeLocaleSources } from '@/i18n/merge_locale_sources';
 import type { LocaleMessages } from '@/i18n/merge_locale_sources';
 import authLoginEn from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/locales/en.json';
+import authPasswordResetEn from '@/app/frontend_auth/auth_password_reset/password_reset_otp_recovery/locales/auth_password_reset_en.json';
+import memberDashboardOverviewEn from '@/app/frontend_member/member_dashboard/dashboard_overview/locales/member_dashboard_overview_en.json';
+import memberNavigationEn from '@/app/frontend_member/member_navigation/locales/member_navigation_en.json';
+import memberMembershipOverviewEn from '@/app/frontend_member/member_membership/membership_overview/locales/member_membership_overview_en.json';
+import memberAttendanceHistoryEn from '@/app/frontend_member/member_attendance/attendance_history/locales/member_attendance_history_en.json';
+import memberBookingsOverviewEn from '@/app/frontend_member/member_bookings/bookings_overview/locales/member_bookings_overview_en.json';
+import memberPaymentsHistoryEn from '@/app/frontend_member/member_payments/payments_history/locales/member_payments_history_en.json';
+import memberProfileSettingsEn from '@/app/frontend_member/member_profile/profile_settings/locales/member_profile_settings_en.json';
 import publicLandingEn from '@/app/frontend_public/public_landing/landing_experience/locales/public_landing_en.json';
 
 // Trainer Locales
@@ -154,6 +162,14 @@ import superadminTeamManagementEn from '@/app/frontend_superadmin/superadmin_tea
 
 const allSources: LocaleMessages[] = [
   authLoginEn,
+  authPasswordResetEn,
+  memberDashboardOverviewEn,
+  memberNavigationEn,
+  memberMembershipOverviewEn,
+  memberAttendanceHistoryEn,
+  memberBookingsOverviewEn,
+  memberPaymentsHistoryEn,
+  memberProfileSettingsEn,
   publicLandingEn,
   trainerNavigationEn,
   trainerDashboardOverviewEn,

@@ -4,7 +4,10 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, ChevronsUpDown, ChevronUp, Plus, RotateCcw } from 'lucide-react';
+import AdminFinancePaymentsRecordModal from '@/app/frontend_admin/admin_finance/finance_payments/components/payments_table/AdminFinancePaymentsRecordModal';
+import AdminFinancePaymentsRefundModal, { type RefundPaymentTarget } from '@/app/frontend_admin/admin_finance/finance_payments/components/payments_table/AdminFinancePaymentsRefundModal';
 import { useLocale, useTranslations } from 'next-intl';
 import { CopyButton } from '@/components/ui/CopyButton';
 import AdminFinanceEmptyState from '@/app/frontend_admin/admin_finance/finance_payments/components/empty_state/AdminFinancePaymentsEmptyState';
@@ -19,6 +22,7 @@ import {
   FINANCE_STATUS_STYLES,
   PAYMENTS_TABLE_HEADERS,
 } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsConstants';
+import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsQueryKeys';
 import { useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsLogic';
 import type { AdminFinanceSortDirection } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsSortTypes';
 import type { AdminFinancePaymentSortKey } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsUiTypes';
@@ -26,7 +30,7 @@ import { displayValue } from '@/app/frontend_admin/admin_finance/finance_payment
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormatCurrency';
 import { formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormatters';
 
-const TABLE_COLUMN_COUNT = 6;
+const TABLE_COLUMN_COUNT = 7;
 const PAYMENT_SORT_KEYS: AdminFinancePaymentSortKey[] = ['invoiceNo', 'member', 'amount', 'method', 'status', 'paidAt'];
 
 function normalizeMethodKey(raw: string): string {
@@ -50,10 +54,13 @@ function resolveStatusStyle(raw: string): { bg: string; text: string } {
 export default function AdminFinanceOverviewPaymentsTable() {
   const locale = useLocale();
   const t = useTranslations();
+  const queryClient = useQueryClient();
 
   const { payments, totalPayments, paymentsStatus, loadAll, currentPage, setCurrentPage } = useAdminFinanceLogic();
   const [sortKey, setSortKey] = useState<AdminFinancePaymentSortKey>('paidAt');
   const [sortDir, setSortDir] = useState<AdminFinanceSortDirection>('desc');
+  const [refundTarget, setRefundTarget] = useState<RefundPaymentTarget | null>(null);
+  const [showRecordModal, setShowRecordModal] = useState(false);
 
   const sortedPayments = useMemo(
     () =>
@@ -118,6 +125,9 @@ export default function AdminFinanceOverviewPaymentsTable() {
             </th>
           );
         })}
+        <th scope="col" className="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+          Actions
+        </th>
       </tr>
     </thead>
   );
@@ -170,7 +180,19 @@ export default function AdminFinanceOverviewPaymentsTable() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+    <div className="space-y-3">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          data-testid="admin_finance-record-payment-open"
+          onClick={() => setShowRecordModal(true)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+        >
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />
+          Record Payment
+        </button>
+      </div>
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="md:max-h-160 md:overflow-auto">
         <table data-admin-responsive-table className="w-full md:min-w-200 border-collapse max-md:[&_tbody_td]:gap-3 max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:text-start max-md:[&_tbody_td::before]:text-start">
           {renderTableHeader('admin_finance-admin_finance-payments-table-click-2-map63')}
@@ -236,6 +258,29 @@ export default function AdminFinanceOverviewPaymentsTable() {
                     <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">
                       {formatDate(payment.paidAt, locale)}
                     </td>
+                    <td className="px-4 py-3 text-end whitespace-nowrap">
+                      {['PAID', 'COMPLETED', 'SETTLED', 'PARTIAL'].includes(payment.status.toUpperCase()) ? (
+                        <button
+                          type="button"
+                          data-testid={`admin_finance-refund-btn-${payment.id}`}
+                          onClick={() =>
+                            setRefundTarget({
+                              id: payment.id,
+                              invoiceNo: payment.invoiceNo ?? payment.id,
+                              amountMinor: payment.amount,
+                              currency: payment.currency ?? 'INR',
+                            })
+                          }
+                          aria-label={`Refund payment ${payment.invoiceNo}`}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                        >
+                          <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
+                          Refund
+                        </button>
+                      ) : (
+                        <span className="text-xs text-secondary">—</span>
+                      )}
+                    </td>
                   </tr>
                 );
               })
@@ -252,6 +297,25 @@ export default function AdminFinanceOverviewPaymentsTable() {
           onPageChange={setCurrentPage}
         />
       </div>
+      {refundTarget && (
+        <AdminFinancePaymentsRefundModal
+          target={refundTarget}
+          onClose={() => setRefundTarget(null)}
+          onSuccess={() => {
+            void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_QUERY_KEYS.all });
+            void loadAll();
+          }}
+        />
+      )}
+      <AdminFinancePaymentsRecordModal
+        open={showRecordModal}
+        onClose={() => setShowRecordModal(false)}
+        onSuccess={() => {
+          void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_QUERY_KEYS.all });
+          void loadAll();
+        }}
+      />
+    </div>
     </div>
   );
 }

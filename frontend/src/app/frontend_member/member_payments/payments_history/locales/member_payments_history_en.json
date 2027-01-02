@@ -1,0 +1,28 @@
+{
+  "MEMBER_PAYMENTS_HISTORY": {
+    "TITLE": "Payments & Receipts",
+    "COLUMNS": {
+      "RECEIPT": "Receipt",
+      "DATE": "Date",
+      "METHOD": "Method",
+      "AMOUNT": "Amount",
+      "STATUS": "Status"
+    },
+    "EMPTY": "No payment receipts found.",
+    "ACTIONS": {
+      "RETRY": "Try Again"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Unable to load payments right now.",
+      "NETWORK": "Network error. Check your connection and try again."
+    },
+    "ROUTE_ERROR": {
+      "TITLE": "Payments Unavailable",
+      "DESCRIPTION": "We could not load your payment receipts. Please retry."
+    },
+    "NOT_FOUND": {
+      "TITLE": "Payments Page Not Found",
+      "DESCRIPTION": "The requested payments page could not be found."
+    }
+  }
+}

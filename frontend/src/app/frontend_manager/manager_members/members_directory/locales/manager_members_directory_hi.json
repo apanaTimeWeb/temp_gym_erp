@@ -321,6 +321,8 @@
     "COPY_NO_FREEZE": "फ्रीज़ उपलब्ध नहीं",
     "COPY_PHOTO_MAX_SIZE_ERROR": "फ़ाइल का आकार 2MB से कम होना चाहिए",
     "COPY_PHOTO_FORMAT_ERROR": "समर्थित फ़ॉर्मेट: JPG, PNG, WEBP",
+    "COPY_PHOTO_UPLOADING": "फ़ोटो अपलोड हो रही है...",
+    "COPY_PHOTO_UPLOAD_ERROR": "अभी फ़ोटो अपलोड नहीं हो सकी। कृपया पुनः प्रयास करें।",
     "COPY_MEMBER_PREVIEW_ALT": "सदस्य पूर्वावलोकन",
     "COPY_REMOVE_PHOTO": "फ़ोटो हटाएँ",
     "COPY_RECEIPT_SUBTITLE": "भुगतान रसीद",

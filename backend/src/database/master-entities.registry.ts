@@ -8,6 +8,7 @@ import { IdempotencyKeyEntity } from '@/core/entities/idempotency-key.entity';
 
 import { AuthUserTenantMembershipEntity } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-repositories/auth-user-tenant-membership.entity';
 import { AuthUserEntity } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-repositories/auth-user.entity';
+import { AuthPasswordResetChallengeEntity } from '@/backend-auth/auth-modules/auth-password-reset/password-reset-otp-recovery/otp-recovery-repositories/auth-password-reset-challenge.entity';
 import { AuthDeviceSessionEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-device-session.entity';
 import { AuthPushDeviceEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-push-device.entity';
 import { AuthRefreshTokenEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-refresh-token.entity';
@@ -46,7 +47,7 @@ import { PlatformRolePermissionEntity } from '@/backend-superadmin/superadmin-mo
 import { PlatformRoleEntity } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/platform-role.entity';
 import { PlatformTeamAlertPreferenceEntity } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/platform-team-alert-preference.entity';
 
-/** Authoritative MASTER_DB entity list (4 core + 39 domain = 43 total tables). */
+/** Authoritative MASTER_DB entity list (4 core + 40 domain = 44 total tables). */
 export const MASTER_HOST_ENTITIES = [
   EventsOutboxEntity,
   IdempotencyKeyEntity,
@@ -59,6 +60,7 @@ export const MASTER_HOST_ENTITIES = [
   AuthDeviceSessionEntity,
   AuthRefreshTokenEntity,
   AuthPushDeviceEntity,
+  AuthPasswordResetChallengeEntity,
   PlatformSuperadminProfileEntity,
   PlatformGymEntity,
   PlatformGymLifecycleEventEntity,

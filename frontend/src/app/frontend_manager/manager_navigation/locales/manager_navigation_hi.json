@@ -151,6 +151,10 @@
     "COPY_CLOSE_NAVIGATION_MENU": "नेविगेशन मेनू बंद करें",
     "COPY_CLEAR_MENU_SEARCH": "मेनू खोज साफ़ करें",
     "TEXT_NO_NOTIFICATIONS": "अभी कोई अपठित सूचना नहीं है।",
-    "TEXT_NOTIFICATIONS_DROPDOWN": "सूचना ड्रॉपडाउन"
+    "TEXT_NOTIFICATIONS_DROPDOWN": "सूचना ड्रॉपडाउन",
+    "CONTEXT_SWITCH_BRANCH": "ब्रांच बदलें",
+    "CONTEXT_AVAILABLE_BRANCHES_ARIA": "उपलब्ध जिम ब्रांच",
+    "CONTEXT_SWITCH_ERROR": "ब्रांच बदलने में असमर्थ।",
+    "CONTEXT_SWITCH_NETWORK_ERROR": "ब्रांच बदलते समय नेटवर्क त्रुटि हुई।"
   }
 }

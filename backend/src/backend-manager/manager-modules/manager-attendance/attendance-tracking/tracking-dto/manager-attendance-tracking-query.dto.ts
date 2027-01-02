@@ -41,8 +41,8 @@ export class ManagerAttendanceListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ALLOWED_RANGES }) @IsOptional() @Transform(({ value }: { value: unknown }) => (typeof value === 'string' && value.trim() === '' ? undefined : typeof value === 'string' ? value.trim().toLowerCase() : value)) @IsIn(ALLOWED_RANGES)
   range?: string;
 
-  @ApiPropertyOptional({ enum: ['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE'] })
-  @IsOptional() @Transform(normalizeUpperOptional) @IsIn(['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE'])
+  @ApiPropertyOptional({ enum: ['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE', 'HALF_DAY'] })
+  @IsOptional() @Transform(normalizeUpperOptional) @IsIn(['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'ON_LEAVE', 'HALF_DAY'])
   status?: string;
 
   @ApiPropertyOptional({ enum: ['MEMBER', 'STAFF'] })

@@ -59,10 +59,10 @@ export const ATTENDANCE_CACHE_CONFIG = {
 } as const;
 
 export type DbSubjectType = 'MEMBER' | 'STAFF';
-export type DbAttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'ON_LEAVE';
+export type DbAttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'ON_LEAVE' | 'HALF_DAY';
 export type DbSessionType = 'GENERAL' | 'PT' | 'CLASS';
 export type DbCheckInMethod = 'QR' | 'MANUAL' | 'BIOMETRIC';
-export type WireAttendanceStatus = 'PRESENT' | 'LATE' | 'LEAVE' | 'ABSENT';
+export type WireAttendanceStatus = 'PRESENT' | 'LATE' | 'LEAVE' | 'ABSENT' | 'HALF_DAY';
 export type WireSessionType = 'General' | 'PT' | 'Class';
 export type WireCheckInMethod = 'QR' | 'Manual' | 'Biometric';
 export type WireMemberStatus = 'ACTIVE' | 'PENDING' | 'EXPIRED' | 'FROZEN' | 'SUSPENDED' | 'BANNED';

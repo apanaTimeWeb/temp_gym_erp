@@ -2,16 +2,22 @@
 // RESPONSIBILITY: Renders the Admin payout summary with server-side filtering, pagination, and sortable headers.
 // DATA FLOW: feature data/state and user input → AdminFinancePayoutsManagementSummaryTable → accessible UI/events routed to owning hooks
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle, Clock, Loader2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Check, CheckCircle, Clock, Loader2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { z } from 'zod';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { apiFetch } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import AdminFinancePayoutsManagementEmptyState from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/empty_state/AdminFinancePayoutsManagementEmptyState';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/AdminFinancePayoutsManagementPagination';
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/searchable_dropdown/AdminFinancePayoutsManagementSearchableDropdown';
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/AdminFinancePayoutsManagementTableSkeleton';
 import AdminPayoutsSummaryTableSortIcon from '@/app/frontend_admin/admin_finance/finance_payouts_management/components/summary_table/AdminFinancePayoutsManagementSummaryTableSortIcon';
-import { ADMIN_PAYOUTS_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payouts_management/config/admin_finance_payouts_management.url_config';
+import { ADMIN_PAYOUTS_API, ADMIN_PAYOUTS_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payouts_management/config/admin_finance_payouts_management.url_config';
+import { ADMIN_PAYOUTS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementQueryKeys';
 import {
   PAYOUT_GYM_OPTIONS,
   PAYOUT_MONTH_OPTIONS,
@@ -25,18 +31,45 @@ import {
 import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
 import { AdminPayoutsFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payouts_management/utils/AdminFinancePayoutsManagementFormatCurrency';
 
-const TABLE_COLUMN_COUNT = 8;
+const TABLE_COLUMN_COUNT = 9;
 const NUMERIC_SUMMARY_KEYS = new Set(['grossRevenue', 'staffPayroll', 'operationalExpenses', 'platformFee', 'netProfit']);
+const payoutDecisionSchema = z.object({ id: z.string(), status: z.string() });
 
 export default function AdminFinancePayoutsManagementSummaryTable() {
   const t = useTranslations();
   const locale = useLocale();
+  const queryClient = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
   const tableColumns = PAYOUT_SUMMARY_COLUMN_OPTIONS.map((column) => ({ ...column, label: t(column.labelKey) }));
 
   const formatAmount = (val: number | undefined, currency?: string) =>
     val == null || !Number.isFinite(val) ? '—' : AdminPayoutsFormatCurrency(val, currency, locale);
 
   const logic = useAdminPayoutsLogic();
+
+  const handlePayoutDecision = async (id: string, action: 'settle' | 'reject') => {
+    setBusyId(id);
+    try {
+      const endpoint = action === 'settle' ? ADMIN_PAYOUTS_API.settle(id) : ADMIN_PAYOUTS_API.reject(id);
+      const res = await apiFetch(endpoint, {
+        method: 'PATCH',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({}),
+        dataSchema: payoutDecisionSchema,
+      });
+      if (!res.success) {
+        toast.error(res.message || 'Unable to update payout.', { id: `payout-err-${id}` });
+        return;
+      }
+      toast.success(action === 'settle' ? 'Payout settled (PAID).' : 'Payout rejected.', { id: `payout-ok-${id}` });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_PAYOUTS_QUERY_KEYS.all });
+      await logic.retryPayouts();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error && err.message ? err.message : 'Unable to update payout.', { id: `payout-err-${id}` });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
     <div className="space-y-3">
@@ -116,6 +149,9 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                       </th>
                     );
                   })}
+                  <th scope="col" className="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -130,7 +166,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                   </tr>
                 ) : (
                   logic.payouts.map((p) => (
-                    <tr key={`${p.gymId}-${p.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
+                    <tr key={p.id ?? `${p.gymId}-${p.month}`} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast group">
                       <td className="max-md:static sticky start-0 bg-card md:border-e md:border-border px-4 py-3 text-sm font-medium text-text-primary">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <Link
@@ -174,6 +210,36 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                           {' '}
                           {PAYOUT_STATUS_LABEL_KEYS[p.payoutStatus] ? t(PAYOUT_STATUS_LABEL_KEYS[p.payoutStatus] as string) : p.payoutStatus}
                         </span>
+                      </td>
+                      <td className="px-4 py-3 text-end whitespace-nowrap">
+                        {p.id && (p.payoutStatus === PAYOUT_STATUS_VALUES.PENDING || p.payoutStatus === PAYOUT_STATUS_VALUES.PROCESSING) ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={busyId === p.id}
+                              onClick={() => void handlePayoutDecision(p.id!, 'settle')}
+                              data-testid={`payout-settle-${p.id}`}
+                              aria-label="Settle payout"
+                              className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-success px-3 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                            >
+                              {busyId === p.id ? <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={16} strokeWidth={2} aria-hidden="true" />}
+                              Settle
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === p.id}
+                              onClick={() => void handlePayoutDecision(p.id!, 'reject')}
+                              data-testid={`payout-reject-${p.id}`}
+                              aria-label="Reject payout"
+                              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                            >
+                              <X size={16} strokeWidth={2} aria-hidden="true" />
+                              Reject
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-secondary">—</span>
+                        )}
                       </td>
                     </tr>
                   ))

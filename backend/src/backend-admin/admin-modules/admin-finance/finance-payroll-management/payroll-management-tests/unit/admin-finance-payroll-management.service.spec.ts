@@ -210,4 +210,42 @@ describe('AdminFinancePayrollManagement Controllers & Services', () => {
     });
     expect((await validate(extraUpdate, { whitelist: true, forbidNonWhitelisted: true })).length).toBeGreaterThan(0);
   });
+
+  it('reverses paid payroll (partial/full) with balanced SALARY_REVERSED journal and rejects invalid reversals', async () => {
+    const h = await createFinancePayrollHarness();
+    h.writeRepo.lockActiveById.mockResolvedValueOnce({
+      id: FIXTURE_PAYROLL_ID, staffId: FIXTURE_STAFF_ID, branchId: FIXTURE_BRANCH_ID, periodMonth: '2026-12',
+      totalMinor: 1000000, paidMinor: 1000000, pendingMinor: 0, currency: 'INR',
+      status: PayrollStatus.PAID, paidAt: new Date(), paymentMode: PayrollPaymentMode.BANK_TRANSFER, notes: null, referenceCode: null,
+    });
+    h.readRepo.findById.mockResolvedValueOnce({ ...MOCK_RAW_PAYROLL_ROW, total_minor: 1000000, paid_minor: 600000, pending_minor: 400000, status: PayrollStatus.PARTIAL });
+
+    const reversed = await h.commandController.reversePayroll(
+      ACTOR,
+      FIXTURE_PAYROLL_ID,
+      { reason: 'Overpayment adjustment', amountMinor: 400000 },
+      FIXTURE_IDEMPOTENCY_KEY,
+      undefined,
+      makeRes(),
+    );
+    expect(reversed.data.paidMinor).toBe(600000);
+    expect(reversed.data.status).toBe(PayrollStatus.PARTIAL);
+    expect(h.writeRepo.postBalancedJournal).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ entryType: 'SALARY_REVERSED', amountMinor: 400000, debitCode: 'CASH_BANK', creditCode: 'STAFF_PAYABLE' }),
+    );
+    expect(h.writeRepo.recordEventAndAudit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ eventName: PAYROLL_EVENTS.REVERSED }),
+    );
+
+    h.writeRepo.lockActiveById.mockResolvedValueOnce({
+      id: FIXTURE_PAYROLL_ID, staffId: FIXTURE_STAFF_ID, branchId: FIXTURE_BRANCH_ID, periodMonth: '2026-12',
+      totalMinor: 1000000, paidMinor: 0, pendingMinor: 1000000, currency: 'INR',
+      status: PayrollStatus.PENDING, paidAt: null, paymentMode: null, notes: null, referenceCode: null,
+    });
+    await expect(
+      h.commandController.reversePayroll(ACTOR, FIXTURE_PAYROLL_ID, { reason: 'Nothing paid' }, FIXTURE_IDEMPOTENCY_KEY, undefined, makeRes()),
+    ).rejects.toThrow();
+  });
 });

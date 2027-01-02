@@ -31,14 +31,14 @@ const mergeEnc = (incoming: string | undefined, prev: string | null, enc: (p: st
 /** Builds a sanitized, PII-encrypted StaffEntity insert payload. */
 export function buildStaffInsertValues(
   dto: CreateStaffDto,
-  ctx: { gymId: string; primaryBranchId: string; employeeCode: string; currency: string; joinDate: string },
+  ctx: { gymId: string; primaryBranchId: string; employeeCode: string; currency: string; joinDate: string; userId?: string | null },
   encrypt: (plain: string) => string,
 ): QueryDeepPartialEntity<StaffEntity> {
   return {
     gymId: ctx.gymId,
     branchId: ctx.primaryBranchId,
     primaryBranchId: ctx.primaryBranchId,
-    userId: null,
+    userId: ctx.userId ?? null,
     employeeCode: ctx.employeeCode,
     fullName: sanitizePlainText(dto.name),
     email: normalizeEmail(dto.email),

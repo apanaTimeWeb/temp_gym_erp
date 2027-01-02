@@ -40,6 +40,10 @@ import { AdminHrStaffManagementReadRepository } from '@/backend-admin/admin-modu
 import { AdminHrStaffManagementWriteRepository } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/admin-hr-staff-management-write.repository';
 import { StaffStatus } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/staff.entity';
 import {
+  AdminHrStaffManagementAuthAccountService,
+  type ProvisionedStaffAccount,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-auth-account.service';
+import {
   hashSensitiveForIdempotency,
   parseCivilIsoDate,
   redactStaffAuditPayload,
@@ -74,6 +78,7 @@ export class AdminHrStaffManagementOrchestratorService {
     private readonly readRepo: AdminHrStaffManagementReadRepository,
     private readonly writeRepo: AdminHrStaffManagementWriteRepository,
     @Optional() private readonly masterDb?: MasterDataSourceProvider,
+    @Optional() private readonly authAccountService?: AdminHrStaffManagementAuthAccountService,
   ) {}
 
   private async assertStaffQuotaAvailable(gymId: string): Promise<void> {
@@ -135,26 +140,42 @@ export class AdminHrStaffManagementOrchestratorService {
         },
         async () => {
           await this.assertStaffQuotaAvailable(gymId);
-          const created = await this.unitOfWork.execute(dataSource, async (session) => {
-            const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch, dto.assignedBranches);
-            const employeeCode = dto.employeeId ? sanitizePlainText(dto.employeeId).toUpperCase() : generateEmployeeCode();
-            const values = buildStaffInsertValues(
-              dto, { gymId, primaryBranchId: resolved.primaryBranchId, employeeCode, currency: resolved.currency, joinDate },
-              (p) => this.encryption.encrypt(p),
-            );
-            const staffId = await this.writeRepo.insertStaff(session.manager, values);
-            await this.writeRepo.syncBranchAssignments(session.manager, gymId, staffId, resolved.primaryBranchId, resolved.assignedBranchIds);
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: HR_STAFF_EVENTS.CREATED, gymId, branchId: resolved.primaryBranchId, aggregateId: staffId,
-              actorId: actor.userId, actorRole: actor.role, correlationId: requestId, oldValue: null,
-              newValue: redactStaffAuditPayload({ ...(dto as unknown as Record<string, unknown>), employeeCode }),
-              eventPayload: { gymId, staffId, employeeCode, primaryBranchId: resolved.primaryBranchId, accountInviteRequested: Boolean(dto.temporaryPassword) },
+          let provisioned: ProvisionedStaffAccount | null = null;
+          if (dto.temporaryPassword && this.authAccountService) {
+            const preBranch = await this.readRepo.findActiveBranches(dataSource.manager, gymId, [dto.primaryBranchId ?? dto.branch ?? ''].filter(Boolean));
+            const branchHint = preBranch[0]?.id;
+            if (!branchHint) throw new HrStaffBranchNotFoundException();
+            provisioned = await this.authAccountService.provisionLoginAccount({
+              gymId, primaryBranchId: branchHint, email: dto.email, fullName: dto.name,
+              roleCode: dto.role, password: dto.temporaryPassword, isActive: dto.isActive !== false,
             });
-            session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
-            const row = await this.readRepo.findById(gymId, staffId, session.manager);
-            if (!row) throw new HrStaffNotFoundException();
-            return mapStaffRowToWire(row, (c) => this.encryption.decrypt(c));
-          });
+          }
+          let created: StaffWire;
+          try {
+            created = await this.unitOfWork.execute(dataSource, async (session) => {
+              const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch, dto.assignedBranches);
+              const employeeCode = dto.employeeId ? sanitizePlainText(dto.employeeId).toUpperCase() : generateEmployeeCode();
+              const values = buildStaffInsertValues(
+                dto, { gymId, primaryBranchId: resolved.primaryBranchId, employeeCode, currency: resolved.currency, joinDate, userId: provisioned?.userId ?? null },
+                (p) => this.encryption.encrypt(p),
+              );
+              const staffId = await this.writeRepo.insertStaff(session.manager, values);
+              await this.writeRepo.syncBranchAssignments(session.manager, gymId, staffId, resolved.primaryBranchId, resolved.assignedBranchIds);
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: HR_STAFF_EVENTS.CREATED, gymId, branchId: resolved.primaryBranchId, aggregateId: staffId,
+                actorId: actor.userId, actorRole: actor.role, correlationId: requestId, oldValue: null,
+                newValue: redactStaffAuditPayload({ ...(dto as unknown as Record<string, unknown>), employeeCode }),
+                eventPayload: { gymId, staffId, employeeCode, primaryBranchId: resolved.primaryBranchId, accountProvisioned: Boolean(provisioned) },
+              });
+              session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
+              const row = await this.readRepo.findById(gymId, staffId, session.manager);
+              if (!row) throw new HrStaffNotFoundException();
+              return mapStaffRowToWire(row, (c) => this.encryption.decrypt(c));
+            });
+          } catch (tenantErr) {
+            await this.authAccountService?.rollbackProvisionedAccount(provisioned);
+            throw tenantErr;
+          }
           return { statusCode: HttpStatus.CREATED, body: { success: true as const, message: 'Staff member created successfully.', data: created, requestId } };
         },
       ),
@@ -180,35 +201,67 @@ export class AdminHrStaffManagementOrchestratorService {
           payload: this.fingerprintPayload(dto as unknown as Record<string, unknown>),
         },
         async () => {
-          const updated = await this.unitOfWork.execute(dataSource, async (session) => {
-            const existing = await this.writeRepo.lockActiveById(session.manager, gymId, staffId);
-            if (!existing) throw new HrStaffNotFoundException();
+          const syncCtx: { existingUserId: string | null; primaryBranchId: string; roleCode: string; nextActive: boolean; newlyProvisioned: ProvisionedStaffAccount | null } = {
+            existingUserId: null, primaryBranchId: '', roleCode: '', nextActive: true, newlyProvisioned: null,
+          };
+          let updated: StaffWire;
+          try {
+            updated = await this.unitOfWork.execute(dataSource, async (session) => {
+              const existing = await this.writeRepo.lockActiveById(session.manager, gymId, staffId);
+              if (!existing) throw new HrStaffNotFoundException();
 
-            let primaryBranchId = existing.primaryBranchId;
-            let assignedBranchIds: string[] | undefined;
-            if (dto.primaryBranchId !== undefined || dto.branch !== undefined || dto.assignedBranches !== undefined) {
-              const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch ?? existing.primaryBranchId, dto.assignedBranches);
-              primaryBranchId = resolved.primaryBranchId;
-              assignedBranchIds = resolved.assignedBranchIds;
-            }
-            const patch = buildStaffUpdatePatch(dto, existing, { primaryBranchId, joinDate, terminationDate }, (p) => this.encryption.encrypt(p));
-            await this.writeRepo.updateStaff(session.manager, gymId, staffId, patch);
-            if (assignedBranchIds !== undefined) {
-              await this.writeRepo.syncBranchAssignments(session.manager, gymId, staffId, primaryBranchId, assignedBranchIds);
-            }
-            const nextStatus = resolveNextStaffStatus(existing.status, dto.isActive);
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: HR_STAFF_EVENTS.UPDATED, gymId, branchId: primaryBranchId, aggregateId: staffId,
-              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
-              oldValue: { status: existing.status, salaryMinor: existing.salaryMinor },
-              newValue: redactStaffAuditPayload({ ...(dto as unknown as Record<string, unknown>), status: nextStatus }),
-              eventPayload: { gymId, staffId, status: nextStatus },
+              let primaryBranchId = existing.primaryBranchId;
+              let assignedBranchIds: string[] | undefined;
+              if (dto.primaryBranchId !== undefined || dto.branch !== undefined || dto.assignedBranches !== undefined) {
+                const preserved = dto.assignedBranches === undefined
+                  ? await this.readRepo.findActiveBranchIdsForStaff(session.manager, gymId, staffId)
+                  : dto.assignedBranches;
+                const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch ?? existing.primaryBranchId, preserved);
+                primaryBranchId = resolved.primaryBranchId;
+                assignedBranchIds = resolved.assignedBranchIds;
+              }
+              const nextStatus = resolveNextStaffStatus(existing.status, dto.isActive);
+              const nextRole = dto.role ?? existing.roleCode;
+              if (!existing.userId && dto.temporaryPassword && this.authAccountService) {
+                syncCtx.newlyProvisioned = await this.authAccountService.provisionLoginAccount({
+                  gymId, primaryBranchId, email: dto.email ?? existing.email, fullName: dto.name ?? existing.fullName,
+                  roleCode: nextRole, password: dto.temporaryPassword, isActive: nextStatus === StaffStatus.ACTIVE,
+                });
+              }
+              const patch = buildStaffUpdatePatch(dto, existing, { primaryBranchId, joinDate, terminationDate }, (p) => this.encryption.encrypt(p));
+              if (syncCtx.newlyProvisioned) patch.userId = syncCtx.newlyProvisioned.userId;
+              await this.writeRepo.updateStaff(session.manager, gymId, staffId, patch);
+              if (assignedBranchIds !== undefined) {
+                await this.writeRepo.syncBranchAssignments(session.manager, gymId, staffId, primaryBranchId, assignedBranchIds);
+              }
+              syncCtx.existingUserId = existing.userId;
+              syncCtx.primaryBranchId = primaryBranchId;
+              syncCtx.roleCode = nextRole;
+              syncCtx.nextActive = nextStatus === StaffStatus.ACTIVE;
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: HR_STAFF_EVENTS.UPDATED, gymId, branchId: primaryBranchId, aggregateId: staffId,
+                actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+                oldValue: { status: existing.status, salaryMinor: existing.salaryMinor },
+                newValue: redactStaffAuditPayload({ ...(dto as unknown as Record<string, unknown>), status: nextStatus }),
+                eventPayload: { gymId, staffId, status: nextStatus },
+              });
+              session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
+              const row = await this.readRepo.findById(gymId, staffId, session.manager);
+              if (!row) throw new HrStaffNotFoundException();
+              return mapStaffRowToWire(row, (c) => this.encryption.decrypt(c));
             });
-            session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
-            const row = await this.readRepo.findById(gymId, staffId, session.manager);
-            if (!row) throw new HrStaffNotFoundException();
-            return mapStaffRowToWire(row, (c) => this.encryption.decrypt(c));
-          });
+          } catch (tenantErr) {
+            await this.authAccountService?.rollbackProvisionedAccount(syncCtx.newlyProvisioned);
+            throw tenantErr;
+          }
+          if (syncCtx.existingUserId && this.authAccountService) {
+            await this.authAccountService.syncMembershipOnUpdate({
+              userId: syncCtx.existingUserId, gymId, primaryBranchId: syncCtx.primaryBranchId,
+              roleCode: dto.role !== undefined ? syncCtx.roleCode : undefined,
+              isActive: dto.isActive !== undefined ? syncCtx.nextActive : undefined,
+              temporaryPassword: dto.temporaryPassword,
+            });
+          }
           return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff member updated successfully.', data: updated, requestId } };
         },
       ),
@@ -227,6 +280,7 @@ export class AdminHrStaffManagementOrchestratorService {
       this.idempotency.executeOnce(
         { dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: `DELETE /api/v1/admin/hr/staff/${staffId}`, idempotencyKey, payload: { id: staffId } },
         async () => {
+          let deletedUserId: string | null = null;
           await this.unitOfWork.execute(dataSource, async (session) => {
             const existing = await this.writeRepo.lockActiveById(session.manager, gymId, staffId);
             if (!existing) throw new HrStaffNotFoundException();
@@ -240,6 +294,7 @@ export class AdminHrStaffManagementOrchestratorService {
             }
             const affected = await this.writeRepo.softDeleteStaff(session.manager, gymId, staffId);
             if (affected === 0) throw new HrStaffNotFoundException();
+            deletedUserId = existing.userId;
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: HR_STAFF_EVENTS.DELETED, gymId, branchId: null, aggregateId: staffId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
@@ -248,6 +303,9 @@ export class AdminHrStaffManagementOrchestratorService {
             });
             session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
           });
+          if (deletedUserId && this.authAccountService) {
+            await this.authAccountService.deactivateMemberships(gymId, [deletedUserId], true);
+          }
           return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff member removed successfully.', data: null, requestId } };
         },
       ),
@@ -276,13 +334,24 @@ export class AdminHrStaffManagementOrchestratorService {
               });
             }
             const updatedIds = await this.writeRepo.bulkDeactivate(session.manager, gymId, ids);
+            const linkedRows = updatedIds.length > 0
+              ? ((await session.manager.query(
+                  `SELECT "user_id" FROM "staff" WHERE "gym_id" = $1::uuid AND "id" = ANY($2::uuid[]) AND "user_id" IS NOT NULL`,
+                  [gymId, updatedIds],
+                )) as Array<{ user_id: string }>)
+              : [];
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: HR_STAFF_EVENTS.BULK_DEACTIVATED, gymId, branchId: null, aggregateId: gymId,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
               oldValue: null, newValue: { requestedCount: ids.length, deactivatedCount: updatedIds.length },
               eventPayload: { gymId, deactivatedIds: updatedIds },
             });
-            session.onAfterCommit(() => this.redisCache.delMany(updatedIds.map((id) => this.detailKey(gymId, id))));
+            session.onAfterCommit(() => {
+              this.redisCache.delMany(updatedIds.map((id) => this.detailKey(gymId, id)));
+              if (linkedRows.length > 0 && this.authAccountService) {
+                void this.authAccountService.deactivateMemberships(gymId, linkedRows.map((r) => r.user_id), false);
+              }
+            });
           });
           return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff deactivated successfully.', data: null, requestId } };
         },

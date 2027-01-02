@@ -3,9 +3,8 @@
 
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
-
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
@@ -36,6 +35,10 @@ import {
 import { toStaffWire } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-mappers/manager-staff-directory.mapper';
 import { ManagerStaffDirectoryReadRepository } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-repositories/manager-staff-directory-read.repository';
 import { ManagerStaffDirectoryWriteRepository } from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-repositories/manager-staff-directory-write.repository';
+import {
+  ManagerStaffDirectoryAuthAccountService,
+  type ProvisionedBranchStaffAccount,
+} from '@/backend-manager/manager-modules/manager-staff-hr/staff-directory/staff-directory-services/manager-staff-directory-auth-account.service';
 
 import type {
   CreateStaffDto,
@@ -63,6 +66,7 @@ export class ManagerStaffDirectoryOrchestratorService {
     private readonly readRepo: ManagerStaffDirectoryReadRepository,
     private readonly writeRepo: ManagerStaffDirectoryWriteRepository,
     @Optional() private readonly masterDb?: MasterDataSourceProvider,
+    @Optional() private readonly authAccountService?: ManagerStaffDirectoryAuthAccountService,
   ) {}
 
   private async assertStaffQuotaAvailable(gymId: string): Promise<void> {
@@ -118,33 +122,46 @@ export class ManagerStaffDirectoryOrchestratorService {
       async () => {
         try {
           await this.assertStaffQuotaAvailable(gymId);
-          const data = await this.unitOfWork.execute(ds, async (session) => {
-            const id = await this.writeRepo.insertStaffWithBranchLink(session.manager, {
-              gymId, branchId, employeeCode: generateEmployeeCode(), fullName: dto.name.trim(),
-              email: dto.email.trim().toLowerCase(), phone, roleCode: normalizedRole,
-              gender: normalizeGenderDb(dto.gender), address: dto.address?.trim() ?? null, department: dto.department?.trim() ?? null,
-              salaryMinor: dto.salary ?? 0, currency: STAFF_DIR_LIMITS.DEFAULT_CURRENCY,
-              salaryType: normalizeSalaryTypeDb(dto.salaryType), paymentCycle: dto.paymentCycle ?? 'Monthly',
-              status: dto.isActive === false ? 'INACTIVE' : 'ACTIVE',
-              joinedDate: dto.joinDate && STAFF_DIR_PATTERNS.ISO_DATE.test(dto.joinDate.slice(0, 10)) ? dto.joinDate.slice(0, 10) : null,
-              aadhaarEnc: dto.aadhaar?.trim() ? this.encryption.encrypt(dto.aadhaar.trim()) : null,
-              panEnc: dto.panNumber?.trim() ? this.encryption.encrypt(dto.panNumber.trim()) : null,
-              bankAccountEnc: dto.bankAccountNumber?.trim() ? this.encryption.encrypt(dto.bankAccountNumber.trim()) : null,
-              upiIdEnc: dto.upiId?.trim() ? this.encryption.encrypt(dto.upiId.trim()) : null,
-              bankName: dto.bankName?.trim() ?? null, ifscCode: dto.ifscCode?.trim().toUpperCase() ?? null,
-              emergencyName: dto.emergencyContactName?.trim() ?? null, emergencyPhone: dto.emergencyContactPhone?.trim() ?? null,
-              certifications: dto.certifications ?? [],
+          let provisioned: ProvisionedBranchStaffAccount | null = null;
+          if (dto.temporaryPassword?.trim() && this.authAccountService) {
+            provisioned = await this.authAccountService.provisionLoginAccount({
+              gymId, branchId, email: dto.email, fullName: dto.name,
+              roleCode: normalizedRole, password: dto.temporaryPassword.trim(), isActive: dto.isActive !== false,
             });
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: MANAGER_STAFF_DIRECTORY_EVENTS.CREATED, gymId, branchId, aggregateId: id,
-              actorId: actor.userId, actorRole: actor.role, correlationId: requestId, oldValue: null,
-              newValue: { roleCode: dto.role.trim().toUpperCase(), salaryMinor: dto.salary ?? 0 },
-              eventPayload: { staffId: id, roleCode: dto.role.trim().toUpperCase() },
+          }
+          let data: StaffWire;
+          try {
+            data = await this.unitOfWork.execute(ds, async (session) => {
+              const id = await this.writeRepo.insertStaffWithBranchLink(session.manager, {
+                gymId, branchId, userId: provisioned?.userId ?? null, employeeCode: generateEmployeeCode(), fullName: dto.name.trim(),
+                email: dto.email.trim().toLowerCase(), phone, roleCode: normalizedRole,
+                gender: normalizeGenderDb(dto.gender), address: dto.address?.trim() ?? null, department: dto.department?.trim() ?? null,
+                salaryMinor: dto.salary ?? 0, currency: STAFF_DIR_LIMITS.DEFAULT_CURRENCY,
+                salaryType: normalizeSalaryTypeDb(dto.salaryType), paymentCycle: dto.paymentCycle ?? 'Monthly',
+                status: dto.isActive === false ? 'INACTIVE' : 'ACTIVE',
+                joinedDate: dto.joinDate && STAFF_DIR_PATTERNS.ISO_DATE.test(dto.joinDate.slice(0, 10)) ? dto.joinDate.slice(0, 10) : null,
+                aadhaarEnc: dto.aadhaar?.trim() ? this.encryption.encrypt(dto.aadhaar.trim()) : null,
+                panEnc: dto.panNumber?.trim() ? this.encryption.encrypt(dto.panNumber.trim()) : null,
+                bankAccountEnc: dto.bankAccountNumber?.trim() ? this.encryption.encrypt(dto.bankAccountNumber.trim()) : null,
+                upiIdEnc: dto.upiId?.trim() ? this.encryption.encrypt(dto.upiId.trim()) : null,
+                bankName: dto.bankName?.trim() ?? null, ifscCode: dto.ifscCode?.trim().toUpperCase() ?? null,
+                emergencyName: dto.emergencyContactName?.trim() ?? null, emergencyPhone: dto.emergencyContactPhone?.trim() ?? null,
+                certifications: dto.certifications ?? [],
+              });
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: MANAGER_STAFF_DIRECTORY_EVENTS.CREATED, gymId, branchId, aggregateId: id,
+                actorId: actor.userId, actorRole: actor.role, correlationId: requestId, oldValue: null,
+                newValue: { roleCode: dto.role.trim().toUpperCase(), salaryMinor: dto.salary ?? 0, accountProvisioned: Boolean(provisioned) },
+                eventPayload: { staffId: id, roleCode: dto.role.trim().toUpperCase(), accountProvisioned: Boolean(provisioned) },
+              });
+              const created = await this.readRepo.findStaffById(gymId, branchId, id, session.manager);
+              if (!created) throw new StaffDirOperationFailedException();
+              return toStaffWire(created);
             });
-            const created = await this.readRepo.findStaffById(gymId, branchId, id, session.manager);
-            if (!created) throw new StaffDirOperationFailedException();
-            return toStaffWire(created);
-          });
+          } catch (tenantErr) {
+            await this.authAccountService?.rollbackProvisionedAccount(provisioned);
+            throw tenantErr;
+          }
           return { statusCode: HttpStatus.CREATED, body: { success: true, message: STAFF_DIR_MESSAGES.CREATED, data, requestId } };
         } catch (error) {
           return this.rethrowSafe('createStaff', error);
@@ -165,43 +182,76 @@ export class ManagerStaffDirectoryOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: `PATCH /api/v1/manager/hr/staff/${id}`, idempotencyKey, payload: redactedPayload },
       async () => {
         try {
-          const data = await this.unitOfWork.execute(ds, async (session) => {
-            const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
-            if (!locked) throw new StaffDirNotFoundException();
-            const patch: Record<string, unknown> = {};
-            if (dto.name !== undefined) patch.full_name = dto.name.trim();
-            if (dto.email !== undefined) patch.email = dto.email.trim().toLowerCase();
-            if (normPhone !== undefined) patch.phone = normPhone;
-            if (normalizedRole !== undefined) patch.role_code = normalizedRole;
-            if (dto.gender !== undefined) patch.gender = normalizeGenderDb(dto.gender);
-            if (dto.address !== undefined) patch.address = dto.address.trim();
-            if (dto.department !== undefined) patch.department = dto.department.trim();
-            if (dto.salary !== undefined) patch.salary_minor = dto.salary;
-            if (dto.salaryType !== undefined) patch.salary_type = normalizeSalaryTypeDb(dto.salaryType);
-            if (dto.paymentCycle !== undefined) patch.payment_cycle = dto.paymentCycle;
-            if (dto.isActive !== undefined) patch.status = dto.isActive ? 'ACTIVE' : 'INACTIVE';
-            if (dto.bankName !== undefined) patch.bank_name = dto.bankName.trim();
-            if (dto.ifscCode !== undefined) patch.ifsc_code = dto.ifscCode.trim().toUpperCase();
-            if (dto.emergencyContactName !== undefined) patch.emergency_contact_name = dto.emergencyContactName.trim();
-            if (dto.emergencyContactPhone !== undefined) patch.emergency_contact_phone = dto.emergencyContactPhone.trim();
-            if (dto.certifications !== undefined) patch.certifications = JSON.stringify(dto.certifications);
-            if (dto.aadhaar?.trim()) patch.aadhaar_encrypted = this.encryption.encrypt(dto.aadhaar.trim());
-            if (dto.panNumber?.trim()) patch.pan_encrypted = this.encryption.encrypt(dto.panNumber.trim());
-            if (dto.bankAccountNumber?.trim()) patch.bank_account_encrypted = this.encryption.encrypt(dto.bankAccountNumber.trim());
-            if (dto.upiId?.trim()) patch.upi_id_encrypted = this.encryption.encrypt(dto.upiId.trim());
-            if (Object.keys(patch).length === 0) throw new StaffDirEmptyUpdateException();
-            const ok = await this.writeRepo.updateStaffFields(session.manager, gymId, branchId, id, patch);
-            if (!ok) throw new StaffDirNotFoundException();
-            await this.writeRepo.recordEventAndAudit(session.manager, {
-              eventName: MANAGER_STAFF_DIRECTORY_EVENTS.UPDATED, gymId, branchId, aggregateId: id,
-              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
-              oldValue: { status: locked.status }, newValue: { updatedFields: Object.keys(patch) },
-              eventPayload: { staffId: id, updatedFieldCount: Object.keys(patch).length },
+          const syncCtx: { userId: string | null; roleCode: string; nextActive?: boolean; newlyProvisioned: ProvisionedBranchStaffAccount | null } = {
+            userId: null, roleCode: '', nextActive: undefined, newlyProvisioned: null,
+          };
+          let data: StaffWire;
+          try {
+            data = await this.unitOfWork.execute(ds, async (session) => {
+              const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
+              if (!locked) throw new StaffDirNotFoundException();
+              const patch: Record<string, unknown> = {};
+              if (dto.name !== undefined) patch.full_name = dto.name.trim();
+              if (dto.email !== undefined) patch.email = dto.email.trim().toLowerCase();
+              if (normPhone !== undefined) patch.phone = normPhone;
+              if (normalizedRole !== undefined) patch.role_code = normalizedRole;
+              if (dto.gender !== undefined) patch.gender = normalizeGenderDb(dto.gender);
+              if (dto.address !== undefined) patch.address = dto.address.trim();
+              if (dto.department !== undefined) patch.department = dto.department.trim();
+              if (dto.salary !== undefined) patch.salary_minor = dto.salary;
+              if (dto.salaryType !== undefined) patch.salary_type = normalizeSalaryTypeDb(dto.salaryType);
+              if (dto.paymentCycle !== undefined) patch.payment_cycle = dto.paymentCycle;
+              if (dto.isActive !== undefined) patch.status = dto.isActive ? 'ACTIVE' : 'INACTIVE';
+              if (dto.bankName !== undefined) patch.bank_name = dto.bankName.trim();
+              if (dto.ifscCode !== undefined) patch.ifsc_code = dto.ifscCode.trim().toUpperCase();
+              if (dto.emergencyContactName !== undefined) patch.emergency_contact_name = dto.emergencyContactName.trim();
+              if (dto.emergencyContactPhone !== undefined) patch.emergency_contact_phone = dto.emergencyContactPhone.trim();
+              if (dto.certifications !== undefined) patch.certifications = JSON.stringify(dto.certifications);
+              if (dto.aadhaar?.trim()) patch.aadhaar_encrypted = this.encryption.encrypt(dto.aadhaar.trim());
+              if (dto.panNumber?.trim()) patch.pan_encrypted = this.encryption.encrypt(dto.panNumber.trim());
+              if (dto.bankAccountNumber?.trim()) patch.bank_account_encrypted = this.encryption.encrypt(dto.bankAccountNumber.trim());
+              if (dto.upiId?.trim()) patch.upi_id_encrypted = this.encryption.encrypt(dto.upiId.trim());
+              const nextPassword = dto.temporaryPassword?.trim();
+              const currentRow = await this.readRepo.findStaffById(gymId, branchId, id, session.manager);
+              const effectiveRole = normalizedRole ?? currentRow?.role_code ?? '';
+              if (!locked.user_id && nextPassword && this.authAccountService) {
+                const provisionedAccount = await this.authAccountService.provisionLoginAccount({
+                  gymId, branchId, email: dto.email ?? currentRow?.email ?? '', fullName: dto.name ?? locked.full_name,
+                  roleCode: effectiveRole, password: nextPassword, isActive: dto.isActive ?? locked.status === 'ACTIVE',
+                });
+                syncCtx.newlyProvisioned = provisionedAccount;
+                if (provisionedAccount) patch.user_id = provisionedAccount.userId;
+              }
+              if (Object.keys(patch).length === 0 && !nextPassword) throw new StaffDirEmptyUpdateException();
+              if (Object.keys(patch).length > 0) {
+                const ok = await this.writeRepo.updateStaffFields(session.manager, gymId, branchId, id, patch);
+                if (!ok) throw new StaffDirNotFoundException();
+              }
+              syncCtx.userId = locked.user_id;
+              syncCtx.roleCode = effectiveRole;
+              syncCtx.nextActive = dto.isActive;
+              await this.writeRepo.recordEventAndAudit(session.manager, {
+                eventName: MANAGER_STAFF_DIRECTORY_EVENTS.UPDATED, gymId, branchId, aggregateId: id,
+                actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+                oldValue: { status: locked.status }, newValue: { updatedFields: Object.keys(patch) },
+                eventPayload: { staffId: id, updatedFieldCount: Object.keys(patch).length },
+              });
+              const updated = await this.readRepo.findStaffById(gymId, branchId, id, session.manager);
+              if (!updated) throw new StaffDirNotFoundException();
+              return toStaffWire(updated);
             });
-            const updated = await this.readRepo.findStaffById(gymId, branchId, id, session.manager);
-            if (!updated) throw new StaffDirNotFoundException();
-            return toStaffWire(updated);
-          });
+          } catch (tenantErr) {
+            await this.authAccountService?.rollbackProvisionedAccount(syncCtx.newlyProvisioned);
+            throw tenantErr;
+          }
+          if (syncCtx.userId && this.authAccountService) {
+            await this.authAccountService.syncMembershipOnUpdate({
+              userId: syncCtx.userId, gymId,
+              roleCode: normalizedRole !== undefined ? syncCtx.roleCode : undefined,
+              isActive: syncCtx.nextActive,
+              temporaryPassword: dto.temporaryPassword?.trim() || undefined,
+            });
+          }
           return { statusCode: HttpStatus.OK, body: { success: true, message: STAFF_DIR_MESSAGES.UPDATED, data, requestId } };
         } catch (error) {
           return this.rethrowSafe('updateStaff', error);
@@ -218,6 +268,7 @@ export class ManagerStaffDirectoryOrchestratorService {
       { dataSource: ds, actorId: actor.userId, tenantScope: `${gymId}:${branchId}`, endpoint: `DELETE /api/v1/manager/hr/staff/${id}`, idempotencyKey, payload: { id } },
       async () => {
         try {
+          let deletedUserId: string | null = null;
           await this.unitOfWork.execute(ds, async (session) => {
             const locked = await this.writeRepo.lockActiveById(session.manager, gymId, branchId, id);
             if (!locked) throw new StaffDirNotFoundException();
@@ -231,12 +282,16 @@ export class ManagerStaffDirectoryOrchestratorService {
             }
             const ok = await this.writeRepo.softDeleteById(session.manager, gymId, branchId, id);
             if (!ok) throw new StaffDirNotFoundException();
+            deletedUserId = locked.user_id;
             await this.writeRepo.recordEventAndAudit(session.manager, {
               eventName: MANAGER_STAFF_DIRECTORY_EVENTS.DELETED, gymId, branchId, aggregateId: id,
               actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
               oldValue: { status: locked.status }, newValue: { deleted: true }, eventPayload: { staffId: id },
             });
           });
+          if (deletedUserId && this.authAccountService) {
+            await this.authAccountService.deactivateMembership(gymId, deletedUserId);
+          }
           return { statusCode: HttpStatus.OK, body: { success: true, message: STAFF_DIR_MESSAGES.DELETED, data: { id }, requestId } };
         } catch (error) {
           return this.rethrowSafe('deleteStaff', error);

@@ -116,6 +116,38 @@
     },
     "errors": {
       "unexpected": "The request could not be completed. Please try again."
+    },
+    "upgrades": {
+      "title": "Plan Upgrade Requests",
+      "subtitle": "Approve requests to update subscriptions and issue invoices, or reject with a reason.",
+      "filterAria": "Filter upgrade requests by status",
+      "colGym": "Gym",
+      "colPlanChange": "Plan Change",
+      "colAmount": "Amount",
+      "colStatus": "Status",
+      "colNote": "Note",
+      "colActions": "Actions",
+      "approve": "Approve",
+      "reject": "Reject",
+      "retry": "Retry",
+      "loadFailed": "Could not load upgrade requests.",
+      "empty": "No upgrade requests found for this filter.",
+      "confirmApproveTitle": "Approve Plan Upgrade",
+      "confirmApproveMessage": "Approve upgrading {gymName} to {planName}? This updates their active subscription and issues a SaaS invoice.",
+      "approvedWithInvoice": "Upgrade approved. Invoice {invoiceNumber} issued.",
+      "rejectModalTitle": "Reject Upgrade Request",
+      "rejectModalDesc": "Provide a clear reason for rejecting {gymName} upgrade to {planName}.",
+      "rejectReasonLabel": "Rejection Reason",
+      "rejectReasonPlaceholder": "Enter reason (minimum 3 characters)...",
+      "rejectReasonMin": "Enter at least 3 characters.",
+      "confirmReject": "Confirm Reject",
+      "status": {
+        "ALL": "All",
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Cancelled"
+      }
     }
   }
 }

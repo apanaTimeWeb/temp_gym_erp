@@ -91,12 +91,12 @@ export function useManagerStoreProductsOrder(
   const addToOrder = (product: { id: string; name: string; price: number; unit?: string }) => ui.setOrderItems((prev) => prev.some((item) => item.productId === product.id) ? prev : [...prev, { productId: product.id, qty: 1, name: product.name, price: product.price, unit: product.unit }]);
   const removeFromOrder = (productId: string) => ui.setOrderItems((prev) => prev.filter((item) => item.productId !== productId));
   const updateOrderQty = (productId: string, qty: number) => { if (qty <= 0) return removeFromOrder(productId); ui.setOrderItems((prev) => prev.map((item) => item.productId === productId ? { ...item, qty } : item)); };
-  const placeOrder = async () => {
+  const placeOrder = async (extras?: { couponCode?: string; taxRateBps?: number }) => {
     if (!ui.orderItems.length) return;
     const confirmed = await confirm({ title: t('CONFIRM_SALE_TITLE'), message: t('CONFIRM_SALE_MESSAGE'), confirmText: t('CONFIRM_SALE'), cancelText: t('KEEP_EDITING'), type: 'warning' });
     if (!confirmed) return;
     try {
-      await mutations.placeOrder();
+      await mutations.placeOrder(extras);
     } catch (error: unknown) {
       showToast(getManagerStorePointOfSaleErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error');
     }

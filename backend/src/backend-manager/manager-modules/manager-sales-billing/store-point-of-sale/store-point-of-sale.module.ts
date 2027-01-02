@@ -5,6 +5,7 @@ import { Module } from '@nestjs/common';
 
 import { ManagerStorePointOfSaleCommandController } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-controllers/manager-store-point-of-sale-command.controller';
 import { ManagerStorePointOfSaleWriteRepository } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-repositories/manager-store-point-of-sale-write.repository';
+import { ManagerStorePointOfSaleLedgerCouponService } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-services/manager-store-point-of-sale-ledger-coupon.service';
 import { ManagerStorePointOfSaleOrchestratorService } from '@/backend-manager/manager-modules/manager-sales-billing/store-point-of-sale/store-point-of-sale-services/manager-store-point-of-sale-orchestrator.service';
 
 /** Autonomous POS checkout sub-module with zero .forRoot() calls and zero sibling imports. */
@@ -12,6 +13,7 @@ import { ManagerStorePointOfSaleOrchestratorService } from '@/backend-manager/ma
   controllers: [ManagerStorePointOfSaleCommandController],
   providers: [
     ManagerStorePointOfSaleWriteRepository,
+    ManagerStorePointOfSaleLedgerCouponService,
     ManagerStorePointOfSaleOrchestratorService,
   ],
 })

@@ -19,6 +19,29 @@ export function resetAdminSubscriptionsMockState(): void {
 
 export const adminSubscriptionsMockHandlers = [
   http.get('*/api/v1/admin/subscriptions/fetchPaymentMethods', ({ request }) => simulatedError(request) ? errorResponse('Payment methods request failed') : ok(paymentMethodsState)),
+  http.post('*/api/v1/admin/subscriptions/addPaymentMethod', async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const rawType = typeof body.methodType === 'string' ? body.methodType.toLowerCase() : 'card';
+    const isDefault = Boolean(body.isDefault) || paymentMethodsState.length === 0;
+    const item = {
+      id: globalThis.crypto.randomUUID(),
+      type: rawType as 'card' | 'upi' | 'netbanking',
+      ...(typeof body.brand === 'string' ? { brand: body.brand } : {}),
+      ...(typeof body.last4 === 'string' ? { last4: body.last4 } : {}),
+      ...(typeof body.expiryMonth === 'number' ? { expiryMonth: body.expiryMonth } : {}),
+      ...(typeof body.expiryYear === 'number' ? { expiryYear: body.expiryYear } : {}),
+      ...(typeof body.upiId === 'string' ? { upiId: body.upiId } : {}),
+      ...(typeof body.bankName === 'string' ? { bankName: body.bankName } : {}),
+      isDefault,
+    };
+    paymentMethodsState = isDefault
+      ? [...paymentMethodsState.map((p) => ({ ...p, isDefault: false })), item]
+      : [...paymentMethodsState, item];
+    return HttpResponse.json(
+      { success: true, message: 'Payment method added successfully.', data: item, requestId: globalThis.crypto.randomUUID() },
+      { status: StatusCodes.CREATED },
+    );
+  }),
   http.post('*/api/v1/admin/subscriptions/setDefaultPaymentMethod', async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     const id = typeof body.id === 'string' ? body.id.trim() : '';

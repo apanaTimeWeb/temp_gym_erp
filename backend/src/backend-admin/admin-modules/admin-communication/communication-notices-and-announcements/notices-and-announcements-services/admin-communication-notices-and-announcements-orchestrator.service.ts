@@ -1,12 +1,13 @@
 // RESPONSIBILITY: Atomic orchestrator for POST/PATCH/DELETE/pin announcements with Rule 103 idempotency, audience safety, outbox events, and afterCommit cache bump.
 // FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork(announcements + outbox + audit) -> onAfterCommit cache bump.
 
-import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { sanitizePlainText } from '@/core/utils/sanitization.utils';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { IdempotencyService, type IdempotencyResult } from '@/infrastructure/redis/idempotency.service';
@@ -60,11 +61,68 @@ export class AdminCommNoticesOrchestratorService {
     private readonly readRepo: AdminCommNoticesReadRepository,
     private readonly writeRepo: AdminCommNoticesWriteRepository,
     private readonly redisCache: RedisCacheService,
+    @Optional() private readonly masterDb?: MasterDataSourceProvider,
   ) {}
 
   private async bumpCacheVersion(gymId: string): Promise<void> {
     const key = this.redisCache.buildKey(ANNOUNCEMENTS_CACHE_CONFIG.NAMESPACE, gymId, 'ver');
     await this.redisCache.set(key, generateUuidV4(), ANNOUNCEMENTS_CACHE_CONFIG.TTL_SECONDS * 24);
+  }
+
+  private async bumpManagerInboxVersions(gymId: string, branchIds: readonly string[], recipientUserIds: readonly string[]): Promise<void> {
+    if (recipientUserIds.length === 0 || branchIds.length === 0) return;
+    const version = generateUuidV4();
+    const tasks: Array<Promise<void>> = [];
+    for (const userId of recipientUserIds) {
+      for (const branchId of branchIds) {
+        const key = this.redisCache.buildKey('manager-notifs-inbox', `${gymId}:${branchId}:${userId}`, 'inbox:ver');
+        tasks.push(this.redisCache.set(key, version, ANNOUNCEMENTS_CACHE_CONFIG.TTL_SECONDS * 24));
+      }
+    }
+    await Promise.all(tasks);
+  }
+
+  private mapPriorityToSeverity(priority: string): 'INFO' | 'WARNING' | 'CRITICAL' {
+    if (priority === 'HIGH') return 'CRITICAL';
+    if (priority === 'MEDIUM') return 'WARNING';
+    return 'INFO';
+  }
+
+  private async resolveFanOutRecipients(
+    manager: Parameters<AdminCommNoticesWriteRepository['findTenantRecipientUserIds']>[0],
+    gymId: string,
+    audience: readonly string[],
+    targetBranchIds: readonly string[],
+    actorUserId: string,
+  ): Promise<string[]> {
+    const ids = new Set<string>(
+      await this.writeRepo.findTenantRecipientUserIds(manager, gymId, audience, targetBranchIds),
+    );
+    const hasAll = audience.includes('ALL');
+    const roles: string[] = [];
+    if (hasAll || audience.includes('STAFF')) roles.push('MANAGER', 'TRAINER', 'STAFF');
+    else if (audience.includes('TRAINERS')) roles.push('TRAINER');
+    if (this.masterDb && roles.length > 0) {
+      try {
+        const masterDs = await this.masterDb.getDataSource();
+        const params: unknown[] = [gymId, roles];
+        let branchPredicate = '';
+        if (targetBranchIds.length > 0) {
+          params.push(targetBranchIds);
+          branchPredicate = ` AND ("branch_id" = ANY($${params.length}::uuid[]) OR "branch_id" IS NULL)`;
+        }
+        const rows = (await masterDs.query(
+          `SELECT DISTINCT "user_id" FROM "auth_user_tenant_memberships"
+           WHERE "gym_id" = $1::uuid AND "role"::text = ANY($2::text[]) AND "is_active" = true AND "deleted_at" IS NULL${branchPredicate}`,
+          params,
+        )) as Array<{ user_id?: string }>;
+        for (const r of rows) if (r.user_id) ids.add(r.user_id);
+      } catch (err) {
+        this.logger.warn(`MASTER_DB fan-out lookup skipped gymId=${gymId} err=${err instanceof Error ? err.name : 'unknown'}`);
+      }
+    }
+    ids.delete(actorUserId);
+    return [...ids];
   }
 
   private assertUuid(id: string): string {
@@ -124,13 +182,37 @@ export class AdminCommNoticesOrchestratorService {
           let createdId = '';
           await this.unitOfWork.execute(dataSource, async (session) => {
             createdId = await this.writeRepo.insertAnnouncement(session.manager, payload);
+            let fannedOutCount = 0;
+            let fannedOutRecipients: string[] = [];
+            if (payload.status === AnnouncementStatus.ACTIVE) {
+              fannedOutRecipients = await this.resolveFanOutRecipients(
+                session.manager,
+                gymId,
+                payload.audience,
+                payload.targetBranchIds,
+                actor.userId,
+              );
+              fannedOutCount = await this.writeRepo.insertNotificationsFanOut(session.manager, {
+                gymId,
+                branchId: payload.primaryBranchId,
+                recipientUserIds: fannedOutRecipients,
+                title: payload.title,
+                body: payload.body,
+                severity: this.mapPriorityToSeverity(payload.priority),
+              });
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: payload.primaryBranchId, actorId: actor.userId, actorRole: actor.role,
               aggregateId: createdId, correlationId: requestId, eventName: ANNOUNCEMENTS_EVENTS.CREATED,
-              eventPayload: { title: payload.title, priority: payload.priority, status: payload.status, audience: payload.audience, targetBranchIds: payload.targetBranchIds },
-              oldValue: null, newValue: { title: payload.title, status: payload.status, isPinned: payload.isPinned },
+              eventPayload: { title: payload.title, priority: payload.priority, status: payload.status, audience: payload.audience, targetBranchIds: payload.targetBranchIds, fannedOutCount },
+              oldValue: null, newValue: { title: payload.title, status: payload.status, isPinned: payload.isPinned, fannedOutCount },
             });
-            session.onAfterCommit(() => this.bumpCacheVersion(gymId));
+            session.onAfterCommit(async () => {
+              await this.bumpCacheVersion(gymId);
+              if (fannedOutRecipients.length > 0) {
+                await this.bumpManagerInboxVersions(gymId, payload.targetBranchIds, fannedOutRecipients);
+              }
+            });
           });
           const saved = await this.readRepo.findById(gymId, createdId);
           if (!saved) throw new AnnouncementsMutationFailedException();
@@ -176,14 +258,38 @@ export class AdminCommNoticesOrchestratorService {
               sameDates;
             if (unchanged) return;
             await this.writeRepo.updateAnnouncement(session.manager, gymId, id, payload);
+            let fannedOutRecipients: string[] = [];
+            let fannedOutCount = 0;
+            if (locked.status !== AnnouncementStatus.ACTIVE && payload.status === AnnouncementStatus.ACTIVE) {
+              fannedOutRecipients = await this.resolveFanOutRecipients(
+                session.manager,
+                gymId,
+                payload.audience,
+                payload.targetBranchIds,
+                actor.userId,
+              );
+              fannedOutCount = await this.writeRepo.insertNotificationsFanOut(session.manager, {
+                gymId,
+                branchId: payload.primaryBranchId,
+                recipientUserIds: fannedOutRecipients,
+                title: payload.title,
+                body: payload.body,
+                severity: this.mapPriorityToSeverity(payload.priority),
+              });
+            }
             await this.writeRepo.recordEventAndAudit(session.manager, {
               gymId, branchId: payload.primaryBranchId, actorId: actor.userId, actorRole: actor.role,
               aggregateId: id, correlationId: requestId, eventName: ANNOUNCEMENTS_EVENTS.UPDATED,
-              eventPayload: { title: payload.title, priority: payload.priority, status: payload.status, audience: payload.audience, targetBranchIds: payload.targetBranchIds },
+              eventPayload: { title: payload.title, priority: payload.priority, status: payload.status, audience: payload.audience, targetBranchIds: payload.targetBranchIds, fannedOutCount },
               oldValue: { title: locked.title, status: locked.status, isPinned: locked.isPinned },
-              newValue: { title: payload.title, status: payload.status, isPinned: payload.isPinned },
+              newValue: { title: payload.title, status: payload.status, isPinned: payload.isPinned, fannedOutCount },
             });
-            session.onAfterCommit(() => this.bumpCacheVersion(gymId));
+            session.onAfterCommit(async () => {
+              await this.bumpCacheVersion(gymId);
+              if (fannedOutRecipients.length > 0) {
+                await this.bumpManagerInboxVersions(gymId, payload.targetBranchIds, fannedOutRecipients);
+              }
+            });
           });
           const saved = await this.readRepo.findById(gymId, id);
           if (!saved) throw new AnnouncementsNotFoundException();

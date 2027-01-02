@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Exposes read-only HTTP endpoints for Admin Branches Directory with RAG projection (Rules 9, 12, 26, 48, 83, 116, 117).
 // FLOW: JwtAuthGuard + RolesGuard(ADMIN) -> QueryController -> QueryService -> ApiSuccess<T> or text/markdown.
 
-import { Controller, Get, HttpStatus, Param, Query } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Optional, Param, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { RATE_LIMIT_TIERS } from '@/core/config/rate-limit.config';
@@ -17,6 +17,7 @@ import {
   mapBranchDetailToRag,
   mapBranchListToRag,
 } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-mappers/admin-gyms-branches-directory-rag.mapper';
+import { AdminGymsBranchesDirectoryEquipmentService, type EquipmentWire } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-services/admin-gyms-branches-directory-equipment.service';
 import { AdminGymsBranchesDirectoryQueryService } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-services/admin-gyms-branches-directory-query.service';
 
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -30,7 +31,22 @@ import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
 @Roles(UserRole.ADMIN)
 @Controller('admin/branches')
 export class AdminGymsBranchesDirectoryQueryController {
-  constructor(private readonly queryService: AdminGymsBranchesDirectoryQueryService) {}
+  constructor(
+    private readonly queryService: AdminGymsBranchesDirectoryQueryService,
+    @Optional() private readonly equipmentService?: AdminGymsBranchesDirectoryEquipmentService,
+  ) {}
+
+  /** Lists non-deleted gym equipment inventory (optional branchId filter). */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_READ)
+  @Get('equipment')
+  @ApiOperation({ summary: 'List gym equipment inventory across branches' })
+  async listEquipment(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+    @Query('branchId') branchId?: string,
+  ): Promise<EquipmentWire[]> {
+    if (!actor) throw new AdminGymsBranchesDirectoryUnauthenticatedException();
+    return this.equipmentService ? this.equipmentService.listEquipment(branchId) : [];
+  }
 
   /**
    * Lists all non-deleted branches for the authenticated gym with Rule 118 P&L metrics.

@@ -20,10 +20,16 @@ import { CACHE_HEADER_VALUES, HTTP_HEADERS } from '@/core/constants/http-headers
 import { Idempotent } from '@/core/decorators/idempotent.decorator';
 import { RateLimitTier } from '@/core/decorators/rate-limit-tier.decorator';
 import { CurrentUser, Roles } from '@/core/decorators/roles.decorator';
+import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { SuperadminManualPaymentDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-dto/superadmin-billing-invoices-manual-payment.dto';
 import { SuperadminInvoiceUnauthenticatedException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-exceptions/superadmin-billing-invoices-management.exceptions';
 import { SuperadminBillingInvoicesOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-services/superadmin-billing-invoices-orchestrator.service';
+import {
+  SuperadminBillingRenewalService,
+  type RenewalRunSummary,
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-services/superadmin-billing-renewal.service';
 
 import type { InvoiceWireItem } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-types/superadmin-billing-invoices-management.types';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
@@ -40,7 +46,28 @@ function requireActorId(actor: AuthenticatedActor | undefined): string {
 @Roles(UserRole.SUPERADMIN)
 @Controller('superadmin/saas-billing/invoices')
 export class SuperadminBillingInvoicesCommandController {
-  constructor(private readonly orchestrator: SuperadminBillingInvoicesOrchestratorService) {}
+  constructor(
+    private readonly orchestrator: SuperadminBillingInvoicesOrchestratorService,
+    private readonly renewalService: SuperadminBillingRenewalService,
+  ) {}
+
+  /** Triggers an idempotent renewal invoice generation pass for due auto_renew subscriptions. */
+  @RateLimitTier(RATE_LIMIT_TIERS.AUTHENTICATED_WRITE)
+  @HttpCode(HttpStatus.OK)
+  @Post('run-renewals')
+  @ApiOperation({ summary: 'Generate recurring renewal invoices for due auto-renew subscriptions' })
+  async runRenewals(
+    @CurrentUser() actor: AuthenticatedActor | undefined,
+  ): Promise<{ success: true; message: string; data: RenewalRunSummary; requestId: string }> {
+    const actorId = requireActorId(actor);
+    const data = await this.renewalService.runRenewals(actorId);
+    return {
+      success: true,
+      message: `Renewal pass completed: ${data.renewed} renewed, ${data.skipped} skipped.`,
+      data,
+      requestId: getCurrentRequestContext()?.requestId ?? generateUuidV4(),
+    };
+  }
 
   /** Static route BEFORE :invoiceId — creates a PAID manual payment invoice idempotently. */
   @Idempotent()
